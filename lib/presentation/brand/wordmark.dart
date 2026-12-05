@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../tokens/colors.dart';
-import '../tokens/typography.dart';
+import '../theme/colors.dart';
+import '../theme/typography.dart';
 
 /// The Omran wordmark: «عمران» in Noto Kufi Arabic Black where the dot of the
 /// final ن is drawn as tree rings (thick outer gold ring, thin inner ring,
@@ -9,14 +9,14 @@ import '../tokens/typography.dart';
 ///
 /// Rules from the spec (PDF p4): never redraw the rings, never move the dot,
 /// never re-letter the word. Light variant for photos/dark surfaces.
-class OmranWordmark extends StatelessWidget {
-  const OmranWordmark({
+class Wordmark extends StatelessWidget {
+  const Wordmark({
     super.key,
     this.fontSize = 34,
-    this.color = OmranColors.textBrown,
-    this.ringColor = OmranColors.accentGold,
-    this.centerColor = OmranColors.accentGold,
-    this.backgroundColor = OmranColors.background,
+    this.color = AppColors.textBrown,
+    this.ringColor = AppColors.accentGold,
+    this.centerColor = AppColors.accentGold,
+    this.backgroundColor = AppColors.background,
     this.showEndorsement = true,
     this.endorsement = 'من وود للأثاث والتصنيع',
   });
@@ -34,7 +34,7 @@ class OmranWordmark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = OmranText.brandDisplay.copyWith(
+    final style = AppText.brandDisplay.copyWith(
       fontSize: fontSize,
       color: color,
     );
@@ -45,15 +45,11 @@ class OmranWordmark extends StatelessWidget {
         _WordmarkText(style: style, wordmark: this),
         if (showEndorsement) ...[
           const SizedBox(height: 6),
-          Container(
-            width: fontSize * 1.6,
-            height: 1,
-            color: OmranColors.oak300,
-          ),
+          Container(width: fontSize * 1.6, height: 1, color: AppColors.oak300),
           const SizedBox(height: 6),
           Text(
             endorsement,
-            style: OmranText.caption.copyWith(fontSize: fontSize * 0.36),
+            style: AppText.caption.copyWith(fontSize: fontSize * 0.36),
           ),
         ],
       ],
@@ -65,7 +61,7 @@ class _WordmarkText extends StatelessWidget {
   const _WordmarkText({required this.style, required this.wordmark});
 
   final TextStyle style;
-  final OmranWordmark wordmark;
+  final Wordmark wordmark;
 
   static const String _word = 'عمران';
 

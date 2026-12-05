@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 
 /// Omran color tokens. Source: docs/spec/02_DESIGN_PROMPT.md section 3.
 /// Do not add colors outside these ramps except neutral white.
-abstract final class OmranColors {
+abstract final class AppColors {
   // Oak (primary, warm wood) 100-900.
   static const Color oak100 = Color(0xFFFBF6EE);
   static const Color oak200 = Color(0xFFF4EADA);

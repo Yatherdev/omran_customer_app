@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../tokens/colors.dart';
-import '../tokens/spacing.dart';
-import '../tokens/typography.dart';
+import '../theme/colors.dart';
+import '../theme/spacing.dart';
+import '../theme/typography.dart';
 import 'buttons.dart';
 
 /// Empty state with icon, title, optional message and action.
-class OmranEmptyState extends StatelessWidget {
-  const OmranEmptyState({
+class AppEmptyState extends StatelessWidget {
+  const AppEmptyState({
     super.key,
     required this.title,
     this.message,
@@ -26,24 +26,20 @@ class OmranEmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(OmranSpace.x6),
+        padding: const EdgeInsets.all(AppSpacing.x6),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 48, color: OmranColors.oak400),
-            const SizedBox(height: OmranSpace.x3),
-            Text(title, style: OmranText.section, textAlign: TextAlign.center),
+            Icon(icon, size: 48, color: AppColors.oak400),
+            const SizedBox(height: AppSpacing.x3),
+            Text(title, style: AppText.section, textAlign: TextAlign.center),
             if (message != null) ...[
-              const SizedBox(height: OmranSpace.x2),
-              Text(
-                message!,
-                style: OmranText.body,
-                textAlign: TextAlign.center,
-              ),
+              const SizedBox(height: AppSpacing.x2),
+              Text(message!, style: AppText.body, textAlign: TextAlign.center),
             ],
             if (actionLabel != null && onAction != null) ...[
-              const SizedBox(height: OmranSpace.x4),
-              OmranButton(
+              const SizedBox(height: AppSpacing.x4),
+              AppButton(
                 label: actionLabel!,
                 onPressed: onAction,
                 expand: false,
@@ -57,8 +53,8 @@ class OmranEmptyState extends StatelessWidget {
 }
 
 /// Error state with retry.
-class OmranErrorState extends StatelessWidget {
-  const OmranErrorState({
+class AppErrorState extends StatelessWidget {
+  const AppErrorState({
     super.key,
     this.title = 'حصلت مشكلة',
     this.message = 'جرب تاني كمان شوية',
@@ -71,7 +67,7 @@ class OmranErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return OmranEmptyState(
+    return AppEmptyState(
       title: title,
       message: message,
       icon: Icons.cloud_off_outlined,
@@ -82,12 +78,12 @@ class OmranErrorState extends StatelessWidget {
 }
 
 /// Skeleton block for loading lists.
-class OmranSkeleton extends StatelessWidget {
-  const OmranSkeleton({
+class AppSkeleton extends StatelessWidget {
+  const AppSkeleton({
     super.key,
     this.width,
     this.height = 16,
-    this.radius = OmranRadius.tile,
+    this.radius = AppRadius.tile,
   });
 
   final double? width;
@@ -100,7 +96,7 @@ class OmranSkeleton extends StatelessWidget {
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: OmranColors.oak200,
+        color: AppColors.oak200,
         borderRadius: BorderRadius.circular(radius),
       ),
     );
@@ -108,21 +104,21 @@ class OmranSkeleton extends StatelessWidget {
 }
 
 /// Offline banner shown at the top when the device is offline.
-class OmranOfflineBanner extends StatelessWidget {
-  const OmranOfflineBanner({super.key});
+class AppOfflineBanner extends StatelessWidget {
+  const AppOfflineBanner({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      color: OmranColors.orangeChipBg,
+      color: AppColors.orangeChipBg,
       padding: const EdgeInsets.symmetric(
-        horizontal: OmranSpace.x4,
-        vertical: OmranSpace.x2,
+        horizontal: AppSpacing.x4,
+        vertical: AppSpacing.x2,
       ),
       child: Text(
         'مفيش اتصال بالإنترنت. هنعرض آخر بيانات محفوظة.',
-        style: OmranText.caption.copyWith(color: OmranColors.orangeChipText),
+        style: AppText.caption.copyWith(color: AppColors.orangeChipText),
         textAlign: TextAlign.center,
       ),
     );

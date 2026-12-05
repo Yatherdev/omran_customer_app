@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../tokens/colors.dart';
-import '../tokens/typography.dart';
+import '../theme/colors.dart';
+import '../theme/typography.dart';
 
 /// Customer bottom navigation. Item count and icons come from the app;
 /// labels are Arabic strings supplied by the caller.
-class OmranBottomNav extends StatelessWidget {
-  const OmranBottomNav({
+class AppBottomNav extends StatelessWidget {
+  const AppBottomNav({
     super.key,
     required this.currentIndex,
     required this.onTap,
@@ -15,20 +15,20 @@ class OmranBottomNav extends StatelessWidget {
 
   final int currentIndex;
   final ValueChanged<int> onTap;
-  final List<OmranNavItem> items;
+  final List<AppNavItem> items;
 
   @override
   Widget build(BuildContext context) {
     return NavigationBar(
       selectedIndex: currentIndex,
       onDestinationSelected: onTap,
-      backgroundColor: OmranColors.white,
-      indicatorColor: OmranColors.oak200,
+      backgroundColor: AppColors.white,
+      indicatorColor: AppColors.oak200,
       labelTextStyle: WidgetStateProperty.resolveWith(
-        (states) => OmranText.tiny.copyWith(
+        (states) => AppText.tiny.copyWith(
           color: states.contains(WidgetState.selected)
-              ? OmranColors.buttonBrown
-              : OmranColors.textBrown,
+              ? AppColors.buttonBrown
+              : AppColors.textBrown,
           fontWeight: states.contains(WidgetState.selected)
               ? FontWeight.w700
               : FontWeight.w400,
@@ -46,8 +46,8 @@ class OmranBottomNav extends StatelessWidget {
   }
 }
 
-class OmranNavItem {
-  const OmranNavItem({
+class AppNavItem {
+  const AppNavItem({
     required this.label,
     required this.icon,
     this.selectedIcon,
