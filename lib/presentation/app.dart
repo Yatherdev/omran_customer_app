@@ -9,6 +9,8 @@ import 'features/auth/phone_screen.dart';
 import 'features/auth/profile_screen.dart';
 import 'features/auth/welcome_screen.dart';
 import 'features/home/home_shell.dart';
+import 'features/request/category_screen.dart';
+import 'features/request/photo_slots_screen.dart';
 import 'theme/app_theme.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -39,6 +41,29 @@ final routerProvider = Provider<GoRouter>((ref) {
             OtpScreen(phone: state.extra as String? ?? ''),
       ),
       GoRoute(path: '/profile', builder: (_, __) => const ProfileScreen()),
+      GoRoute(path: '/categories', builder: (_, __) => const CategoryScreen()),
+      GoRoute(
+        path: '/request/:id/photos',
+        builder: (_, state) =>
+            PhotoSlotsScreen(requestId: state.pathParameters['id']!),
+      ),
+      // Request-flow steps not built yet land here until their screens exist.
+      GoRoute(
+        path: '/request/:id/factory',
+        builder: (_, __) => const _PlaceholderPage(title: 'اختار الخامات'),
+      ),
+      GoRoute(
+        path: '/request/:id/details',
+        builder: (_, __) => const _PlaceholderPage(title: 'تفاصيل إضافية'),
+      ),
+      GoRoute(
+        path: '/request/:id/summary',
+        builder: (_, __) => const _PlaceholderPage(title: 'المراجعة والإرسال'),
+      ),
+      GoRoute(
+        path: '/request/:id/sent',
+        builder: (_, __) => const _PlaceholderPage(title: 'تم الإرسال'),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (_, __, shell) => HomeShell(navigationShell: shell),
         branches: [

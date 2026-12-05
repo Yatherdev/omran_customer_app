@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
 import '../theme/colors.dart';
@@ -163,7 +165,16 @@ class _SlotThumb extends StatelessWidget {
               width: 72,
               height: 72,
               color: AppColors.oak200,
-              child: photo.imageUrl == null
+              child: photo.localPath != null
+                  ? Image.file(
+                      File(photo.localPath!),
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => const Icon(
+                        Icons.broken_image_outlined,
+                        color: AppColors.oak500,
+                      ),
+                    )
+                  : photo.imageUrl == null
                   ? const Icon(Icons.image_outlined, color: AppColors.oak500)
                   : Image.network(
                       photo.imageUrl!,
