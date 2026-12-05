@@ -70,6 +70,10 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
 
   static String _friendlyError(AuthException e) {
     final msg = e.message.toLowerCase();
+    if (msg.contains('phone_provider_disabled') ||
+        msg.contains('unsupported phone provider')) {
+      return 'خدمة الرسائل لسه متفعّلةش عند الإدارة';
+    }
     if (msg.contains('rate') || msg.contains('limit')) {
       return 'محاولات كتير، استنى شوية وحاول تاني';
     }

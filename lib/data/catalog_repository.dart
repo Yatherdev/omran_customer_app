@@ -46,6 +46,54 @@ class CatalogRepository {
     ];
   }
 
+  /// Approved manufacturers, optionally filtered by kind.
+  Future<List<Manufacturer>> fetchManufacturers({String? kind}) async {
+    var query = _client
+        .from('manufacturers')
+        .select('id, name, kind, logo_path, price_tier, catalog_year')
+        .eq('status', 'approved');
+    if (kind != null) query = query.eq('kind', kind);
+    final rows = await query.order('name');
+    return [
+      for (final r in rows)
+        Manufacturer(
+          id: r['id'] as String,
+          name: r['name'] as String,
+          kind: r['kind'] as String,
+          priceTier: r['price_tier'] as int? ?? 1,
+          logoPath: r['logo_path'] as String?,
+          catalogYear: r['catalog_year'] as int?,
+        ),
+    ];
+  }
+
+  /// All approved colors (for grouping/counts in C25 and the C26 grid).
+  Future<List<CatalogColor>> fetchAllColors() async {
+    final rows = await _client
+        .from('material_colors')
+        .select(
+          'id, manufacturer_id, code, name_ar, swatch_image_path, hex, '
+          'thickness_mm, sheet_size, finish, texture',
+        )
+        .eq('approval_status', 'approved')
+        .order('name_ar');
+    return [for (final r in rows) CatalogColor.fromJson(r)];
+  }
+
+  /// Approved colors for one manufacturer.
+  Future<List<CatalogColor>> fetchColors(String manufacturerId) async {
+    final rows = await _client
+        .from('material_colors')
+        .select(
+          'id, manufacturer_id, code, name_ar, swatch_image_path, hex, '
+          'thickness_mm, sheet_size, finish, texture',
+        )
+        .eq('manufacturer_id', manufacturerId)
+        .eq('approval_status', 'approved')
+        .order('name_ar');
+    return [for (final r in rows) CatalogColor.fromJson(r)];
+  }
+
   /// Signed URL (1h) for a private-bucket object. Public http(s) paths
   /// are returned as-is.
   Future<String> signedUrl(String bucket, String path) async {

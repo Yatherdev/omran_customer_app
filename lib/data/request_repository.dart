@@ -15,6 +15,9 @@ class RequestRepository {
   final SupabaseClient _client;
   static const _uuid = Uuid();
 
+  /// Escape hatch for one-off reads (e.g. expert profile name).
+  SupabaseClient get client => _client;
+
   Future<String> createDraft({required String categoryId}) async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) throw StateError('not signed in');
@@ -38,6 +41,11 @@ class RequestRepository {
         .select('*, categories(name_ar)')
         .eq('id', id)
         .maybeSingle();
+  }
+
+  /// Generic draft-field update for screens that save several columns at once.
+  Future<void> updateFields(String requestId, Map<String, dynamic> fields) async {
+    await _client.from('requests').update(fields).eq('id', requestId);
   }
 
   /// Light details step (C5): size mode + optional measurements/notes.
@@ -117,6 +125,49 @@ class RequestRepository {
         .from('request_photos')
         .update({'note': note})
         .eq('id', photoId);
+  }
+
+  // ---- material choices (C25-C27) -------------------------------------
+
+  Future<void> addMaterialChoice({
+    required String requestId,
+    String? requestPhotoId,
+    required String manufacturerId,
+    required String colorId,
+    String? note,
+    bool sampleRequested = false,
+  }) async {
+    await _client.from('request_material_choices').insert({
+      'request_id': requestId,
+      'request_photo_id': requestPhotoId,
+      'manufacturer_id': manufacturerId,
+      'color_id': colorId,
+      'note': note,
+      'sample_requested': sampleRequested,
+    });
+  }
+
+  Future<List<MaterialChoice>> fetchMaterialChoices(String requestId) async {
+    final rows = await _client
+        .from('request_material_choices')
+        .select('id, request_id, request_photo_id, manufacturer_id, color_id, note, sample_requested')
+        .eq('request_id', requestId);
+    return [
+      for (final r in rows)
+        MaterialChoice(
+          id: r['id'] as String,
+          requestId: r['request_id'] as String,
+          requestPhotoId: r['request_photo_id'] as String?,
+          manufacturerId: r['manufacturer_id'] as String,
+          colorId: r['color_id'] as String,
+          note: r['note'] as String?,
+          sampleRequested: r['sample_requested'] as bool? ?? false,
+        ),
+    ];
+  }
+
+  Future<void> deleteMaterialChoice(String id) async {
+    await _client.from('request_material_choices').delete().eq('id', id);
   }
 
   /// draft -> submitted via the RPC (validates required slots, assigns expert).
