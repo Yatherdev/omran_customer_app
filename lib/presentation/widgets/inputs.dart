@@ -141,6 +141,7 @@ class AppTextField extends StatelessWidget {
     this.onChanged,
     this.prefixIcon,
     this.suffix,
+    this.inputFormatters,
   });
 
   final TextEditingController? controller;
@@ -154,6 +155,7 @@ class AppTextField extends StatelessWidget {
   final ValueChanged<String>? onChanged;
   final IconData? prefixIcon;
   final Widget? suffix;
+  final List<TextInputFormatter>? inputFormatters;
 
   @override
   Widget build(BuildContext context) {
@@ -170,6 +172,7 @@ class AppTextField extends StatelessWidget {
           maxLines: maxLines,
           enabled: enabled,
           onChanged: onChanged,
+          inputFormatters: inputFormatters,
           decoration: InputDecoration(
             hintText: hint,
             errorText: error,

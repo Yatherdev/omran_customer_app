@@ -4,13 +4,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../data/auth_repository.dart';
+import '../data/models.dart';
 import 'features/auth/otp_screen.dart';
 import 'features/auth/phone_screen.dart';
 import 'features/auth/profile_screen.dart';
 import 'features/auth/welcome_screen.dart';
 import 'features/home/home_shell.dart';
+import 'features/request/catalog_screen.dart';
 import 'features/request/category_screen.dart';
+import 'features/request/color_detail_screen.dart';
+import 'features/request/details_screen.dart';
+import 'features/request/factory_screen.dart';
 import 'features/request/photo_slots_screen.dart';
+import 'features/request/sent_screen.dart';
+import 'features/request/summary_screen.dart';
 import 'theme/app_theme.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -47,22 +54,44 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) =>
             PhotoSlotsScreen(requestId: state.pathParameters['id']!),
       ),
-      // Request-flow steps not built yet land here until their screens exist.
       GoRoute(
         path: '/request/:id/factory',
-        builder: (_, __) => const _PlaceholderPage(title: 'اختار الخامات'),
+        builder: (_, state) =>
+            FactoryScreen(requestId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/request/:id/catalog/:makerId',
+        builder: (_, state) => CatalogScreen(
+          requestId: state.pathParameters['id']!,
+          manufacturerId: state.pathParameters['makerId']!,
+        ),
+      ),
+      GoRoute(
+        path: '/request/:id/color/:colorId',
+        builder: (_, state) => ColorDetailScreen(
+          requestId: state.pathParameters['id']!,
+          color: state.extra as CatalogColor,
+        ),
       ),
       GoRoute(
         path: '/request/:id/details',
-        builder: (_, __) => const _PlaceholderPage(title: 'تفاصيل إضافية'),
+        builder: (_, state) =>
+            DetailsScreen(requestId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/request/:id/summary',
-        builder: (_, __) => const _PlaceholderPage(title: 'المراجعة والإرسال'),
+        builder: (_, state) =>
+            SummaryScreen(requestId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/request/:id/sent',
-        builder: (_, __) => const _PlaceholderPage(title: 'تم الإرسال'),
+        builder: (_, state) =>
+            SentScreen(requestId: state.pathParameters['id']!),
+      ),
+      // C29 place photos (optional) - guided camera lands with C16.
+      GoRoute(
+        path: '/request/:id/place-photos',
+        builder: (_, __) => const _PlaceholderPage(title: 'صور المكان'),
       ),
       StatefulShellRoute.indexedStack(
         builder: (_, __, shell) => HomeShell(navigationShell: shell),

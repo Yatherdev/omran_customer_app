@@ -1,0 +1,142 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../data/catalog_repository.dart';
+import '../../../data/models.dart';
+import '../../theme/colors.dart';
+import '../../theme/spacing.dart';
+import '../../theme/typography.dart';
+import '../../widgets/buttons.dart';
+import '../../widgets/catalog_cards.dart';
+import '../../widgets/feedback.dart';
+
+const _kindFilters = [
+  ('الكل', null),
+  ('كونتر', 'countertop'),
+  ('MDF', 'mdf'),
+  ('قشرة', 'veneer'),
+  ('أكريليك', 'acrylic'),
+];
+
+final _catalogProvider = FutureProvider(
+  (ref) async {
+    final repo = ref.watch(catalogRepositoryProvider);
+    final manufacturers = await repo.fetchManufacturers();
+    final colors = await repo.fetchAllColors();
+    return (manufacturers: manufacturers, colors: colors);
+  },
+);
+
+/// C25 Choose factory [p18]: approved manufacturers with kind filter.
+/// Manufacturers with zero approved colors are hidden (spec rule).
+class FactoryScreen extends ConsumerStatefulWidget {
+  const FactoryScreen({super.key, required this.requestId});
+
+  final String requestId;
+
+  @override
+  ConsumerState<FactoryScreen> createState() => _FactoryScreenState();
+}
+
+class _FactoryScreenState extends ConsumerState<FactoryScreen> {
+  String? _kind;
+
+  @override
+  Widget build(BuildContext context) {
+    final data = ref.watch(_catalogProvider);
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('اختار الخامة')),
+      body: data.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (_, __) => AppErrorState(
+          title: 'مش قادرين نحمّل المصانع',
+          onRetry: () => ref.invalidate(_catalogProvider),
+        ),
+        data: (d) {
+          final byMaker = <String, List<CatalogColor>>{};
+          for (final c in d.colors) {
+            byMaker.putIfAbsent(c.manufacturerId, () => []).add(c);
+          }
+          final makers = d.manufacturers
+              .where((m) =>
+                  (_kind == null || m.kind == _kind) &&
+                  (byMaker[m.id]?.isNotEmpty ?? false))
+              .toList();
+
+          return ListView(
+            padding: const EdgeInsets.all(AppSpacing.screenPadding),
+            children: [
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    for (final (label, kind) in _kindFilters) ...[
+                      Padding(
+                        padding: const EdgeInsets.only(left: AppSpacing.x2),
+                        child: ChoiceChip(
+                          label: Text(label),
+                          selected: _kind == kind,
+                          onSelected: (_) => setState(() => _kind = kind),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.x4),
+              if (makers.isEmpty)
+                const AppEmptyState(
+                  title: 'مفيش خامات متاحة دلوقتي',
+                  message: 'جرّب قسم تاني أو تابع من غير خامات',
+                )
+              else
+                for (final m in makers) ...[
+                  Builder(
+                    builder: (_) {
+                      final colors = byMaker[m.id] ?? [];
+                      return FactoryCard(
+                        name: m.name,
+                        colorCount: colors.length,
+                        priceTier: m.priceTier,
+                        catalogYear: m.catalogYear,
+                        sampleColors: [
+                          for (final c in colors.take(5))
+                            _hexColor(c.hex) ?? AppColors.oak300,
+                        ],
+                        onTap: () => context.push(
+                          '/request/${widget.requestId}/catalog/${m.id}',
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: AppSpacing.x3),
+                ],
+              const SizedBox(height: AppSpacing.x4),
+              Text(
+                'فئة السعر للمقارنة. السعر الفعلي في عرض الخبير',
+                style: AppText.caption,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: AppSpacing.x4),
+              AppButton(
+                label: 'بدون اختيار الآن',
+                style: AppButtonStyle.outline,
+                onPressed: () =>
+                    context.push('/request/${widget.requestId}/details'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+Color? _hexColor(String? hex) {
+  if (hex == null || hex.isEmpty) return null;
+  final h = hex.replaceFirst('#', '');
+  final v = int.tryParse(h.length == 6 ? 'FF$h' : h, radix: 16);
+  return v == null ? null : Color(v);
+}
