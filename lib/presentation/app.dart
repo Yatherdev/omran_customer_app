@@ -1,0 +1,117 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../data/auth_repository.dart';
+import 'features/auth/otp_screen.dart';
+import 'features/auth/phone_screen.dart';
+import 'features/auth/profile_screen.dart';
+import 'features/auth/welcome_screen.dart';
+import 'features/home/home_shell.dart';
+import 'theme/app_theme.dart';
+
+final _rootNavigatorKey = GlobalKey<NavigatorState>();
+
+final routerProvider = Provider<GoRouter>((ref) {
+  // Rebuild the router whenever auth state changes so redirects re-run.
+  final authAsync = ref.watch(authStateProvider);
+  final loggedIn = authAsync.valueOrNull?.session != null;
+
+  return GoRouter(
+    navigatorKey: _rootNavigatorKey,
+    initialLocation: '/',
+    redirect: (context, state) {
+      final loc = state.matchedLocation;
+      final onAuthFlow =
+          loc == '/' || loc == '/welcome' || loc == '/phone' || loc == '/otp';
+      if (!loggedIn && !onAuthFlow) return '/welcome';
+      if (loggedIn && onAuthFlow) return '/home';
+      return null;
+    },
+    routes: [
+      GoRoute(path: '/', redirect: (_, __) => '/welcome'),
+      GoRoute(path: '/welcome', builder: (_, __) => const WelcomeScreen()),
+      GoRoute(path: '/phone', builder: (_, __) => const PhoneScreen()),
+      GoRoute(
+        path: '/otp',
+        builder: (_, state) =>
+            OtpScreen(phone: state.extra as String? ?? ''),
+      ),
+      GoRoute(path: '/profile', builder: (_, __) => const ProfileScreen()),
+      StatefulShellRoute.indexedStack(
+        builder: (_, __, shell) => HomeShell(navigationShell: shell),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(path: '/home', builder: (_, __) => const HomeScreen()),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/requests',
+                builder: (_, __) =>
+                    const _PlaceholderPage(title: 'طلباتي'),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/chat',
+                builder: (_, __) =>
+                    const _PlaceholderPage(title: 'المحادثات'),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/account',
+                builder: (_, __) =>
+                    const _PlaceholderPage(title: 'حسابي'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    ],
+  );
+});
+
+class _PlaceholderPage extends StatelessWidget {
+  const _PlaceholderPage({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(title)),
+      body: const Center(child: Text('قريباً')),
+    );
+  }
+}
+
+class OmranCustomerApp extends ConsumerWidget {
+  const OmranCustomerApp({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final router = ref.watch(routerProvider);
+    return MaterialApp.router(
+      title: 'عمران',
+      debugShowCheckedModeBanner: false,
+      theme: buildAppTheme(),
+      routerConfig: router,
+      locale: const Locale('ar'),
+      supportedLocales: const [Locale('ar'), Locale('en')],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+    );
+  }
+}

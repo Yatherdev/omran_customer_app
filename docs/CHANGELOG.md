@@ -17,3 +17,6 @@
 - 001: single-app layout, layered `lib/` = core/data/presentation (supersedes the monorepo proposal).
 - 002: plain Riverpod providers instead of `riverpod_generator` (simpler, same result).
 - Logo wordmark and app icon implemented as Flutter widgets (SVG assets not provided).
+- `supabase/migrations/20261205000002_catalog.sql`: categories (10 seeded), category_photo_slots (kitchen=5), manufacturers, material_colors (approve_catalog guard), material_costs (STRICT view), suppliers, catalog_imports(+rows). Applied to dev project.
+- `supabase/migrations/20261205000003_requests.sql`: requests, request_photos, request_material_choices, request_status_history (append-only via trigger). Status changes blocked for direct client writes; `guard_request_status` + `allow_status_change` (revoked from clients).
+- Auth flow: `core/env.dart` (dart-define config), `data/auth_repository.dart`, router with auth redirect, C1 welcome, C2 phone+OTP+profile screens, home shell with bottom nav.

@@ -1,21 +1,36 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'presentation/presentation.dart';
+import 'core/env.dart';
+import 'presentation/app.dart';
 
-void main() {
-  runApp(const OmranCustomerApp());
-}
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
 
-class OmranCustomerApp extends StatelessWidget {
-  const OmranCustomerApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'عمران',
-      debugShowCheckedModeBanner: false,
-      theme: buildAppTheme(),
-      home: const Scaffold(body: Center(child: Text('عمران'))),
+  if (!Env.isSupabaseConfigured) {
+    runApp(
+      const MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: Padding(
+              padding: EdgeInsets.all(24),
+              child: Text(
+                'Supabase مش متظبط. شغّل التطبيق بـ '
+                '--dart-define-from-file=env/dev.json',
+              ),
+            ),
+          ),
+        ),
+      ),
     );
+    return;
   }
+
+  await Supabase.initialize(
+    url: Env.supabaseUrl,
+    publishableKey: Env.supabaseAnonKey,
+  );
+
+  runApp(const ProviderScope(child: OmranCustomerApp()));
 }
