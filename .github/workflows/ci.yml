@@ -22,6 +22,5 @@ jobs:
         run: tools/check.sh format
       - name: Test
         run: tools/check.sh test
-      - name: Build customer APK (dev)
-        working-directory: apps/customer
-        run: flutter build apk --debug --flavor dev --dart-define-from-file=../../env/dev.ci.json
+      - name: Build APK (dev)
+        run: flutter build apk --debug --flavor dev --dart-define-from-file=env/dev.ci.json
