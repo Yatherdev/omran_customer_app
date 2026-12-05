@@ -93,7 +93,7 @@ class HomeScreen extends ConsumerWidget {
                   AppButton(
                     label: 'ابدأ طلب',
                     style: AppButtonStyle.bright,
-                    onPressed: () => context.go('/categories'),
+                    onPressed: () => context.push('/categories'),
                   ),
                 ],
               ),
