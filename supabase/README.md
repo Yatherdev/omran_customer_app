@@ -7,11 +7,13 @@ Backend for Omran. One project per environment (dev, prod). No local stack on th
 - `tests/` - pgTAP RLS and constraint tests.
 - `seed/` - dev seed data only.
 
-Setup (owner provides project URL + keys):
+Dev project: clmrgubicedylcdreqpc (eu-west-1). App keys live in `env/dev.json` (gitignored).
+
+Apply migrations (no Docker needed):
 
 ```sh
-npm i -g supabase
-supabase login
-supabase link --project-ref <dev-project-ref>
-supabase db push
+export SUPABASE_DB_PASSWORD=...   # owner keeps this
+python tools/db.py supabase/migrations/<file>.sql
 ```
+
+`tools/db.py` connects through the transaction pooler. Never commit the DB password.

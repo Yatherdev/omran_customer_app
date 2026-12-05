@@ -43,3 +43,14 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Omran local config (never commit real keys)
+.env
+.env.*
+env/*.json
+!env/*.example.json
+!env/dev.ci.json
+supabase/.temp/
+supabase/.branches/
+melos_*.log
+.env.local
