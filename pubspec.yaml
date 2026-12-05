@@ -1,0 +1,12 @@
+name: omran
+description: Omran (عمران) monorepo. Customer app, staff app, shared packages, Supabase backend.
+publish_to: none
+
+environment:
+  sdk: ^3.9.2
+
+workspace:
+  - apps/customer
+  - packages/omran_core
+  - packages/omran_ui
+  - packages/omran_data
