@@ -10,6 +10,9 @@
 - Docs scaffolds: `SCREEN_STATUS.md`, `OPEN_QUESTIONS.md`, `adr/`, `runbooks/`.
 - Spec pack copied to `docs/spec/`; UI PDF to `docs/design/` with rendered page images and extracted text.
 
+### Added (backend)
+- `supabase/migrations/20261205000001_base_identity.sql`: profiles, staff_members, staff_roles, role_permissions, user_permissions, `has_permission`/`is_staff`/`has_role` helpers, append-only `audit_logs` + `audit_row()` trigger, `app_config`, `feature_flags`, `devices`, `facilities`. RLS on all tables; pgTAP skeleton in `supabase/tests/0001_base.sql` (runs once a dev project exists).
+
 ### Decisions (see docs/adr)
 - 001: single-app layout, layered `lib/` = core/data/presentation (supersedes the monorepo proposal).
 - 002: plain Riverpod providers instead of `riverpod_generator` (simpler, same result).
