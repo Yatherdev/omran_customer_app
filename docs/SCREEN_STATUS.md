@@ -2,12 +2,12 @@
 
 One row per screen. Status: `todo`, `wip`, `done`. "Done" requires matching the PDF page, all states, widget + golden tests, and this file updated.
 
-## Customer app (apps/customer)
+## Customer app (app)
 
 | Screen | PDF page | Batch | Status | Tests |
 |---|---|---|---|---|
-| C1 Welcome | 13 | 1 | todo | |
-| C2 Sign up | 14 | 1 | todo | |
+| C1 Welcome | 13 | 1 | wip | widget smoke |
+| C2 Sign up | 14 | 1 | wip | pending real SMS test |
 | C3 Home | 15 | 1 | todo | |
 | C4 Category | 16 | 1 | todo | |
 | C24 Look photos | 17 | 1 | todo | |
