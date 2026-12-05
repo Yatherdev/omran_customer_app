@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:omran/core/enums.dart';
+import 'package:omran/presentation/component_gallery.dart';
 import 'package:omran/presentation/presentation.dart';
 
 Widget _wrap(Widget child) {
@@ -108,6 +110,45 @@ void main() {
       expect(find.text('جوز'), findsOneWidget);
       expect(find.text('NL-1126'), findsOneWidget);
     });
+  });
+
+  group('status chips', () {
+    testWidgets('availability chip renders', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          const AvailabilityChip(status: AvailabilityStatus.availableInStock),
+        ),
+      );
+      expect(find.text('في المخزن'), findsOneWidget);
+    });
+
+    testWidgets('feasibility chip renders', (tester) async {
+      await tester.pumpWidget(
+        _wrap(const FeasibilityChip(status: FeasibilityStatus.feasible)),
+      );
+      expect(find.text('ممكن تنفيذه'), findsOneWidget);
+    });
+  });
+
+  group('OtpInput', () {
+    testWidgets('accepts 6 digits and completes', (tester) async {
+      String? code;
+      await tester.pumpWidget(_wrap(OtpInput(onCompleted: (c) => code = c)));
+      final fields = find.byType(TextField);
+      for (var i = 0; i < 6; i++) {
+        await tester.enterText(fields.at(i), '${i + 1}');
+      }
+      await tester.pump();
+      expect(code, '123456');
+    });
+  });
+
+  testWidgets('component gallery builds', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(theme: buildAppTheme(), home: const ComponentGallery()),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('زر رئيسي'), findsOneWidget);
   });
 
   testWidgets('golden: core components', (tester) async {
