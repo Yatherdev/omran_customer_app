@@ -43,16 +43,3 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
-
-# Omran monorepo
-.env
-.env.*
-env/*.json
-!env/*.example.json
-!env/dev.ci.json
-supabase/.temp/
-supabase/.branches/
-**/build/
-**/.dart_tool/
-coverage/
-melos_*.log
