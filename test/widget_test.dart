@@ -3,7 +3,7 @@ import 'package:omran/main.dart';
 
 void main() {
   testWidgets('App shell smoke test', (WidgetTester tester) async {
-    await tester.pumpWidget(const OmranApp());
+    await tester.pumpWidget(const OmranCustomerApp());
     expect(find.text('عمران'), findsOneWidget);
   });
 }

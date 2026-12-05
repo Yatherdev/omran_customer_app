@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../tokens/colors.dart';
+import '../theme/colors.dart';
 
 /// Omran app icon: warm rounded tile with bold concentric growth rings.
 /// Mirrors docs/design/assets/omran_app_icon.svg (corner radius 230/1000,
 /// gradient #9A6A40 to #B98547, cream and gold rings).
-class OmranAppIcon extends StatelessWidget {
-  const OmranAppIcon({super.key, this.size = 96});
+class AppIcon extends StatelessWidget {
+  const AppIcon({super.key, this.size = 96});
 
   final double size;
 
@@ -52,7 +52,7 @@ class _AppIconPainter extends CustomPainter {
         center,
         r,
         Paint()
-          ..color = isGold ? const Color(0xFFF6D9A0) : OmranColors.white
+          ..color = isGold ? const Color(0xFFF6D9A0) : AppColors.white
           ..style = PaintingStyle.stroke
           ..strokeWidth = size.width * (isGold ? 0.045 : 0.02),
       );
@@ -62,7 +62,7 @@ class _AppIconPainter extends CustomPainter {
     canvas.drawCircle(
       center,
       size.width * 0.07,
-      Paint()..color = OmranColors.white,
+      Paint()..color = AppColors.white,
     );
     canvas.restore();
   }

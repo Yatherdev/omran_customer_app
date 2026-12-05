@@ -1,21 +1,20 @@
 import 'package:flutter/material.dart';
 
+import 'presentation/presentation.dart';
+
 void main() {
-  runApp(const OmranApp());
+  runApp(const OmranCustomerApp());
 }
 
-class OmranApp extends StatelessWidget {
-  const OmranApp({super.key});
+class OmranCustomerApp extends StatelessWidget {
+  const OmranCustomerApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'عمران',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF8A5B38)),
-      ),
+      theme: buildAppTheme(),
       home: const Scaffold(body: Center(child: Text('عمران'))),
     );
   }

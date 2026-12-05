@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../tokens/colors.dart';
-import '../tokens/spacing.dart';
-import '../tokens/typography.dart';
+import '../theme/colors.dart';
+import '../theme/spacing.dart';
+import '../theme/typography.dart';
 
 /// Omran app bar: back chevron on the right in RTL (handled by
 /// Directionality), centered title, optional overflow actions.
-class OmranAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const OmranAppBar({
+class AppHeader extends StatelessWidget implements PreferredSizeWidget {
+  const AppHeader({
     super.key,
     this.title,
     this.leading,
@@ -37,13 +37,13 @@ class OmranAppBar extends StatelessWidget implements PreferredSizeWidget {
 }
 
 /// Card with the soft warm shadow from the spec.
-class OmranCard extends StatelessWidget {
-  const OmranCard({
+class AppCard extends StatelessWidget {
+  const AppCard({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.all(OmranSpace.x4),
+    this.padding = const EdgeInsets.all(AppSpacing.x4),
     this.onTap,
-    this.color = OmranColors.white,
+    this.color = AppColors.white,
   });
 
   final Widget child;
@@ -55,17 +55,17 @@ class OmranCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: color,
-      borderRadius: BorderRadius.circular(OmranRadius.card),
+      borderRadius: BorderRadius.circular(AppRadius.card),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(OmranRadius.card),
+        borderRadius: BorderRadius.circular(AppRadius.card),
         child: Container(
           padding: padding,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(OmranRadius.card),
+            borderRadius: BorderRadius.circular(AppRadius.card),
             boxShadow: const [
               BoxShadow(
-                color: OmranColors.cardShadow,
+                color: AppColors.cardShadow,
                 blurRadius: 8,
                 offset: Offset(0, 2),
               ),
@@ -79,12 +79,12 @@ class OmranCard extends StatelessWidget {
 }
 
 /// Small rounded chip used for statuses, filters and tags.
-class OmranChip extends StatelessWidget {
-  const OmranChip({
+class AppChip extends StatelessWidget {
+  const AppChip({
     super.key,
     required this.label,
-    this.backgroundColor = OmranColors.softChip,
-    this.textColor = OmranColors.textBrown,
+    this.backgroundColor = AppColors.softChip,
+    this.textColor = AppColors.textBrown,
     this.icon,
   });
 
@@ -97,12 +97,12 @@ class OmranChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: OmranSpace.x3,
-        vertical: OmranSpace.x1,
+        horizontal: AppSpacing.x3,
+        vertical: AppSpacing.x1,
       ),
       decoration: BoxDecoration(
         color: backgroundColor,
-        borderRadius: BorderRadius.circular(OmranRadius.chip),
+        borderRadius: BorderRadius.circular(AppRadius.chip),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -113,7 +113,7 @@ class OmranChip extends StatelessWidget {
           ],
           Text(
             label,
-            style: OmranText.tiny.copyWith(
+            style: AppText.tiny.copyWith(
               color: textColor,
               fontWeight: FontWeight.w500,
             ),

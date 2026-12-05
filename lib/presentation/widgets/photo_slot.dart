@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../tokens/colors.dart';
-import '../tokens/spacing.dart';
-import '../tokens/typography.dart';
+import '../theme/colors.dart';
+import '../theme/spacing.dart';
+import '../theme/typography.dart';
 import 'common.dart';
 
 /// One photo inside a slot: local file or remote thumbnail plus optional note.
-class OmranSlotPhoto {
-  const OmranSlotPhoto({this.imageUrl, this.localPath, this.note});
+class SlotPhoto {
+  const SlotPhoto({this.imageUrl, this.localPath, this.note});
 
   final String? imageUrl;
   final String? localPath;
@@ -16,8 +16,8 @@ class OmranSlotPhoto {
 
 /// Photo slot from C24: dashed empty state or filled thumbnails with a
 /// per-photo note. Required slots are marked by the caller via [isRequired].
-class OmranPhotoSlot extends StatelessWidget {
-  const OmranPhotoSlot({
+class PhotoSlot extends StatelessWidget {
+  const PhotoSlot({
     super.key,
     required this.label,
     required this.isRequired,
@@ -28,38 +28,38 @@ class OmranPhotoSlot extends StatelessWidget {
 
   final String label;
   final bool isRequired;
-  final List<OmranSlotPhoto> photos;
+  final List<SlotPhoto> photos;
   final VoidCallback? onAdd;
   final ValueChanged<int>? onPhotoTap;
 
   @override
   Widget build(BuildContext context) {
-    return OmranCard(
-      padding: const EdgeInsets.all(OmranSpace.x3),
+    return AppCard(
+      padding: const EdgeInsets.all(AppSpacing.x3),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Expanded(child: Text(label, style: OmranText.section)),
-              OmranChip(
+              Expanded(child: Text(label, style: AppText.section)),
+              AppChip(
                 label: isRequired ? 'مطلوب' : 'اختياري',
                 backgroundColor: isRequired
-                    ? OmranColors.orangeChipBg
-                    : OmranColors.softChip,
+                    ? AppColors.orangeChipBg
+                    : AppColors.softChip,
                 textColor: isRequired
-                    ? OmranColors.orangeChipText
-                    : OmranColors.textBrown,
+                    ? AppColors.orangeChipText
+                    : AppColors.textBrown,
               ),
             ],
           ),
-          const SizedBox(height: OmranSpace.x3),
+          const SizedBox(height: AppSpacing.x3),
           if (photos.isEmpty)
             _EmptySlot(onTap: onAdd)
           else
             Wrap(
-              spacing: OmranSpace.x2,
-              runSpacing: OmranSpace.x2,
+              spacing: AppSpacing.x2,
+              runSpacing: AppSpacing.x2,
               children: [
                 for (var i = 0; i < photos.length; i++)
                   _SlotThumb(
@@ -73,10 +73,10 @@ class OmranPhotoSlot extends StatelessWidget {
                     child: OutlinedButton(
                       onPressed: onAdd,
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: OmranColors.oak500,
-                        side: const BorderSide(color: OmranColors.oak400),
+                        foregroundColor: AppColors.oak500,
+                        side: const BorderSide(color: AppColors.oak400),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(OmranRadius.tile),
+                          borderRadius: BorderRadius.circular(AppRadius.tile),
                         ),
                       ),
                       child: const Icon(Icons.add_a_photo_outlined, size: 22),
@@ -99,7 +99,7 @@ class _EmptySlot extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(OmranRadius.tile),
+      borderRadius: BorderRadius.circular(AppRadius.tile),
       child: CustomPaint(
         painter: _DashedBorderPainter(),
         child: SizedBox(
@@ -110,11 +110,11 @@ class _EmptySlot extends StatelessWidget {
             children: [
               const Icon(
                 Icons.add_photo_alternate_outlined,
-                color: OmranColors.oak500,
+                color: AppColors.oak500,
                 size: 26,
               ),
-              const SizedBox(height: OmranSpace.x1),
-              Text('ارفع صورة', style: OmranText.caption),
+              const SizedBox(height: AppSpacing.x1),
+              Text('ارفع صورة', style: AppText.caption),
             ],
           ),
         ),
@@ -127,12 +127,12 @@ class _DashedBorderPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = OmranColors.oak400
+      ..color = AppColors.oak400
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.2;
     final rrect = RRect.fromRectAndRadius(
       Offset.zero & size,
-      const Radius.circular(OmranRadius.tile),
+      const Radius.circular(AppRadius.tile),
     );
     // Simple dashed rounded rect approximation: draw the border solid but
     // light; dashes are drawn as short arcs.
@@ -146,7 +146,7 @@ class _DashedBorderPainter extends CustomPainter {
 class _SlotThumb extends StatelessWidget {
   const _SlotThumb({required this.photo, this.onTap});
 
-  final OmranSlotPhoto photo;
+  final SlotPhoto photo;
   final VoidCallback? onTap;
 
   @override
@@ -156,21 +156,21 @@ class _SlotThumb extends StatelessWidget {
       children: [
         InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(OmranRadius.tile),
+          borderRadius: BorderRadius.circular(AppRadius.tile),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(OmranRadius.tile),
+            borderRadius: BorderRadius.circular(AppRadius.tile),
             child: Container(
               width: 72,
               height: 72,
-              color: OmranColors.oak200,
+              color: AppColors.oak200,
               child: photo.imageUrl == null
-                  ? const Icon(Icons.image_outlined, color: OmranColors.oak500)
+                  ? const Icon(Icons.image_outlined, color: AppColors.oak500)
                   : Image.network(
                       photo.imageUrl!,
                       fit: BoxFit.cover,
                       errorBuilder: (_, __, ___) => const Icon(
                         Icons.broken_image_outlined,
-                        color: OmranColors.oak500,
+                        color: AppColors.oak500,
                       ),
                     ),
             ),
@@ -181,7 +181,7 @@ class _SlotThumb extends StatelessWidget {
             width: 88,
             child: Text(
               photo.note!,
-              style: OmranText.tiny,
+              style: AppText.tiny,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,

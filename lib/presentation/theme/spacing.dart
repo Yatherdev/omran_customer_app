@@ -1,6 +1,6 @@
 /// Omran spacing scale (4dp grid) and shape radii.
 /// Source: docs/spec/02_DESIGN_PROMPT.md section 4.
-abstract final class OmranSpace {
+abstract final class AppSpacing {
   static const double x1 = 4;
   static const double x2 = 8;
   static const double x3 = 12;
@@ -12,7 +12,7 @@ abstract final class OmranSpace {
   static const double screenPadding = x4;
 }
 
-abstract final class OmranRadius {
+abstract final class AppRadius {
   static const double card = 16;
   static const double tile = 12;
   static const double chip = 999;

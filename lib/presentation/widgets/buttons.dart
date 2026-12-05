@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 
-import '../tokens/colors.dart';
-import '../tokens/spacing.dart';
-import '../tokens/typography.dart';
+import '../theme/colors.dart';
+import '../theme/spacing.dart';
+import '../theme/typography.dart';
 
-enum OmranButtonStyle { primary, bright, outline, text }
+enum AppButtonStyle { primary, bright, outline, text }
 
 /// Omran button. Min height 48dp tap target per spec.
-class OmranButton extends StatelessWidget {
-  const OmranButton({
+class AppButton extends StatelessWidget {
+  const AppButton({
     super.key,
     required this.label,
     required this.onPressed,
-    this.style = OmranButtonStyle.primary,
+    this.style = AppButtonStyle.primary,
     this.icon,
     this.isLoading = false,
     this.expand = true,
@@ -20,7 +20,7 @@ class OmranButton extends StatelessWidget {
 
   final String label;
   final VoidCallback? onPressed;
-  final OmranButtonStyle style;
+  final AppButtonStyle style;
   final IconData? icon;
   final bool isLoading;
   final bool expand;
@@ -39,41 +39,41 @@ class OmranButton extends StatelessWidget {
             children: [
               if (icon != null) ...[
                 Icon(icon, size: 20),
-                const SizedBox(width: OmranSpace.x2),
+                const SizedBox(width: AppSpacing.x2),
               ],
               Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
             ],
           );
 
     final button = switch (style) {
-      OmranButtonStyle.primary => _Filled(
-        color: OmranColors.buttonBrown,
-        foreground: OmranColors.white,
+      AppButtonStyle.primary => _Filled(
+        color: AppColors.buttonBrown,
+        foreground: AppColors.white,
         onPressed: isLoading ? null : onPressed,
         child: child,
       ),
-      OmranButtonStyle.bright => _Filled(
-        color: OmranColors.accentGold,
+      AppButtonStyle.bright => _Filled(
+        color: AppColors.accentGold,
         foreground: const Color(0xFF3B2616),
         onPressed: isLoading ? null : onPressed,
         child: child,
       ),
-      OmranButtonStyle.outline => OutlinedButton(
+      AppButtonStyle.outline => OutlinedButton(
         onPressed: isLoading ? null : onPressed,
         style: OutlinedButton.styleFrom(
-          foregroundColor: OmranColors.textBrown,
-          side: const BorderSide(color: OmranColors.buttonBrown),
+          foregroundColor: AppColors.textBrown,
+          side: const BorderSide(color: AppColors.buttonBrown),
           minimumSize: const Size(0, 48),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(OmranRadius.button),
+            borderRadius: BorderRadius.circular(AppRadius.button),
           ),
         ),
         child: child,
       ),
-      OmranButtonStyle.text => TextButton(
+      AppButtonStyle.text => TextButton(
         onPressed: isLoading ? null : onPressed,
         style: TextButton.styleFrom(
-          foregroundColor: OmranColors.textBrown,
+          foregroundColor: AppColors.textBrown,
           minimumSize: const Size(0, 48),
         ),
         child: child,
@@ -105,9 +105,9 @@ class _Filled extends StatelessWidget {
         backgroundColor: color,
         foregroundColor: foreground,
         minimumSize: const Size(0, 48),
-        textStyle: OmranText.bodyMedium,
+        textStyle: AppText.bodyMedium,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(OmranRadius.button),
+          borderRadius: BorderRadius.circular(AppRadius.button),
         ),
       ),
       child: child,

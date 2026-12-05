@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:omran/ui/omran_ui.dart';
+import 'package:omran/presentation/presentation.dart';
 
 Widget _wrap(Widget child) {
   return MaterialApp(
-    theme: buildOmranTheme(),
+    theme: buildAppTheme(),
     home: Scaffold(
       body: Directionality(
         textDirection: TextDirection.rtl,
@@ -15,33 +15,31 @@ Widget _wrap(Widget child) {
 }
 
 void main() {
-  group('OmranWordmark', () {
+  group('Wordmark', () {
     testWidgets('renders wordmark text', (tester) async {
-      await tester.pumpWidget(_wrap(const OmranWordmark()));
+      await tester.pumpWidget(_wrap(const Wordmark()));
       expect(find.text('من وود للأثاث والتصنيع'), findsOneWidget);
     });
 
     testWidgets('hides endorsement when asked', (tester) async {
-      await tester.pumpWidget(
-        _wrap(const OmranWordmark(showEndorsement: false)),
-      );
+      await tester.pumpWidget(_wrap(const Wordmark(showEndorsement: false)));
       expect(find.text('من وود للأثاث والتصنيع'), findsNothing);
     });
   });
 
-  group('OmranAppIcon', () {
+  group('AppIcon', () {
     testWidgets('renders at requested size', (tester) async {
-      await tester.pumpWidget(_wrap(const OmranAppIcon(size: 48)));
-      final size = tester.getSize(find.byType(OmranAppIcon));
+      await tester.pumpWidget(_wrap(const AppIcon(size: 48)));
+      final size = tester.getSize(find.byType(AppIcon));
       expect(size, const Size(48, 48));
     });
   });
 
-  group('OmranButton', () {
-    for (final style in OmranButtonStyle.values) {
+  group('AppButton', () {
+    for (final style in AppButtonStyle.values) {
       testWidgets('renders ${style.name} style', (tester) async {
         await tester.pumpWidget(
-          _wrap(OmranButton(label: 'ابدأ', style: style, onPressed: () {})),
+          _wrap(AppButton(label: 'ابدأ', style: style, onPressed: () {})),
         );
         expect(find.text('ابدأ'), findsOneWidget);
       });
@@ -49,25 +47,25 @@ void main() {
 
     testWidgets('disabled when onPressed is null', (tester) async {
       await tester.pumpWidget(
-        _wrap(const OmranButton(label: 'ابدأ', onPressed: null)),
+        _wrap(const AppButton(label: 'ابدأ', onPressed: null)),
       );
       final button = tester.widget<FilledButton>(find.byType(FilledButton));
       expect(button.onPressed, isNull);
     });
   });
 
-  group('OmranChip', () {
+  group('AppChip', () {
     testWidgets('renders label', (tester) async {
-      await tester.pumpWidget(_wrap(const OmranChip(label: 'مطلوب')));
+      await tester.pumpWidget(_wrap(const AppChip(label: 'مطلوب')));
       expect(find.text('مطلوب'), findsOneWidget);
     });
   });
 
-  group('OmranPhotoSlot', () {
+  group('PhotoSlot', () {
     testWidgets('shows required badge and empty state', (tester) async {
       await tester.pumpWidget(
         _wrap(
-          const OmranPhotoSlot(
+          const PhotoSlot(
             label: 'شكل المطبخ العام',
             isRequired: true,
             photos: [],
@@ -79,11 +77,11 @@ void main() {
     });
   });
 
-  group('OmranFactoryCard', () {
+  group('FactoryCard', () {
     testWidgets('renders name, tier and count', (tester) async {
       await tester.pumpWidget(
         _wrap(
-          const OmranFactoryCard(
+          const FactoryCard(
             name: 'مصنع النيل',
             colorCount: 48,
             priceTier: 2,
@@ -97,17 +95,13 @@ void main() {
     });
   });
 
-  group('OmranColorSwatchTile', () {
+  group('ColorSwatchTile', () {
     testWidgets('renders name and code', (tester) async {
       await tester.pumpWidget(
         _wrap(
           const SizedBox(
             width: 200,
-            child: OmranColorSwatchTile(
-              name: 'جوز',
-              code: 'NL-1126',
-              priceTier: 2,
-            ),
+            child: ColorSwatchTile(name: 'جوز', code: 'NL-1126', priceTier: 2),
           ),
         ),
       );
@@ -119,34 +113,34 @@ void main() {
   testWidgets('golden: core components', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: buildOmranTheme(),
+        theme: buildAppTheme(),
         home: Scaffold(
           body: Directionality(
             textDirection: TextDirection.rtl,
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: const [
-                OmranWordmark(),
+                Wordmark(),
                 SizedBox(height: 24),
-                OmranAppIcon(size: 64),
+                AppIcon(size: 64),
                 SizedBox(height: 24),
-                OmranButton(label: 'ابدأ', onPressed: null),
+                AppButton(label: 'ابدأ', onPressed: null),
                 SizedBox(height: 12),
-                OmranButton(
+                AppButton(
                   label: 'زر فاتح',
-                  style: OmranButtonStyle.bright,
+                  style: AppButtonStyle.bright,
                   onPressed: null,
                 ),
                 SizedBox(height: 12),
-                OmranButton(
+                AppButton(
                   label: 'زر حدود',
-                  style: OmranButtonStyle.outline,
+                  style: AppButtonStyle.outline,
                   onPressed: null,
                 ),
                 SizedBox(height: 24),
-                OmranChip(label: 'متاح'),
+                AppChip(label: 'متاح'),
                 SizedBox(height: 24),
-                OmranFactoryCard(
+                FactoryCard(
                   name: 'مصنع النيل',
                   colorCount: 48,
                   priceTier: 2,
@@ -155,10 +149,10 @@ void main() {
                 SizedBox(height: 12),
                 SizedBox(
                   width: 160,
-                  child: OmranColorSwatchTile(name: 'جوز', code: 'NL-1126'),
+                  child: ColorSwatchTile(name: 'جوز', code: 'NL-1126'),
                 ),
                 SizedBox(height: 12),
-                OmranPhotoSlot(
+                PhotoSlot(
                   label: 'شكل المطبخ العام',
                   isRequired: true,
                   photos: [],

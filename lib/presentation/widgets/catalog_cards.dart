@@ -1,14 +1,14 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
-import '../tokens/colors.dart';
-import '../tokens/spacing.dart';
-import '../tokens/typography.dart';
+import '../theme/colors.dart';
+import '../theme/spacing.dart';
+import '../theme/typography.dart';
 import 'common.dart';
 
 /// Category card: photo first, name, reference-design count (PDF p6).
-class OmranCategoryCard extends StatelessWidget {
-  const OmranCategoryCard({
+class CategoryCard extends StatelessWidget {
+  const CategoryCard({
     super.key,
     required this.name,
     this.imageUrl,
@@ -23,7 +23,7 @@ class OmranCategoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return OmranCard(
+    return AppCard(
       padding: EdgeInsets.zero,
       onTap: onTap,
       child: Column(
@@ -33,28 +33,28 @@ class OmranCategoryCard extends StatelessWidget {
             aspectRatio: 4 / 3,
             child: ClipRRect(
               borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(OmranRadius.card),
+                top: Radius.circular(AppRadius.card),
               ),
               child: imageUrl == null
-                  ? Container(color: OmranColors.oak300)
+                  ? Container(color: AppColors.oak300)
                   : CachedNetworkImage(
                       imageUrl: imageUrl!,
                       fit: BoxFit.cover,
                       placeholder: (_, __) =>
-                          Container(color: OmranColors.oak200),
+                          Container(color: AppColors.oak200),
                       errorWidget: (_, __, ___) =>
-                          Container(color: OmranColors.oak300),
+                          Container(color: AppColors.oak300),
                     ),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(OmranSpace.x3),
+            padding: const EdgeInsets.all(AppSpacing.x3),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(name, style: OmranText.section),
+                Text(name, style: AppText.section),
                 if (referenceCount != null)
-                  Text('تصميم مرجعي $referenceCount', style: OmranText.caption),
+                  Text('تصميم مرجعي $referenceCount', style: AppText.caption),
               ],
             ),
           ),
@@ -65,8 +65,8 @@ class OmranCategoryCard extends StatelessWidget {
 }
 
 /// Factory card: logo circle, name, color count, price tier and sample dots.
-class OmranFactoryCard extends StatelessWidget {
-  const OmranFactoryCard({
+class FactoryCard extends StatelessWidget {
+  const FactoryCard({
     super.key,
     required this.name,
     required this.colorCount,
@@ -89,12 +89,12 @@ class OmranFactoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return OmranCard(
+    return AppCard(
       onTap: onTap,
       child: Row(
         children: [
           _LogoCircle(logoUrl: logoUrl, name: name),
-          const SizedBox(width: OmranSpace.x3),
+          const SizedBox(width: AppSpacing.x3),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -104,15 +104,15 @@ class OmranFactoryCard extends StatelessWidget {
                     Flexible(
                       child: Text(
                         name,
-                        style: OmranText.section,
+                        style: AppText.section,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    const SizedBox(width: OmranSpace.x2),
+                    const SizedBox(width: AppSpacing.x2),
                     Text(
                       _tierLabel,
-                      style: OmranText.title.copyWith(
-                        color: OmranColors.accentGold,
+                      style: AppText.title.copyWith(
+                        color: AppColors.accentGold,
                       ),
                     ),
                   ],
@@ -122,16 +122,16 @@ class OmranFactoryCard extends StatelessWidget {
                     if (catalogYear != null) 'كتالوج $catalogYear',
                     '$colorCount لون',
                   ].join(' · '),
-                  style: OmranText.caption,
+                  style: AppText.caption,
                 ),
                 if (sampleColors.isNotEmpty) ...[
-                  const SizedBox(height: OmranSpace.x2),
+                  const SizedBox(height: AppSpacing.x2),
                   _SampleDots(colors: sampleColors),
                 ],
               ],
             ),
           ),
-          const Icon(Icons.chevron_left, color: OmranColors.oak500),
+          const Icon(Icons.chevron_left, color: AppColors.oak500),
         ],
       ),
     );
@@ -150,7 +150,7 @@ class _LogoCircle extends StatelessWidget {
       width: 48,
       height: 48,
       decoration: const BoxDecoration(
-        color: OmranColors.oak200,
+        color: AppColors.oak200,
         shape: BoxShape.circle,
       ),
       clipBehavior: Clip.antiAlias,
@@ -158,7 +158,7 @@ class _LogoCircle extends StatelessWidget {
           ? Center(
               child: Text(
                 name.isEmpty ? '' : name.characters.first,
-                style: OmranText.section.copyWith(color: OmranColors.oak700),
+                style: AppText.section.copyWith(color: AppColors.oak700),
               ),
             )
           : CachedNetworkImage(imageUrl: logoUrl!, fit: BoxFit.cover),
@@ -183,7 +183,7 @@ class _SampleDots extends StatelessWidget {
             decoration: BoxDecoration(
               color: shown[i],
               shape: BoxShape.circle,
-              border: Border.all(color: OmranColors.border),
+              border: Border.all(color: AppColors.border),
             ),
           ),
           if (i < shown.length - 1) const SizedBox(width: 4),
@@ -194,8 +194,8 @@ class _SampleDots extends StatelessWidget {
 }
 
 /// Color swatch tile for the factory catalog grid (PDF p6/p19).
-class OmranColorSwatchTile extends StatelessWidget {
-  const OmranColorSwatchTile({
+class ColorSwatchTile extends StatelessWidget {
+  const ColorSwatchTile({
     super.key,
     required this.name,
     required this.code,
@@ -216,7 +216,7 @@ class OmranColorSwatchTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return OmranCard(
+    return AppCard(
       padding: EdgeInsets.zero,
       onTap: onTap,
       child: Column(
@@ -226,28 +226,28 @@ class OmranColorSwatchTile extends StatelessWidget {
             aspectRatio: 1,
             child: ClipRRect(
               borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(OmranRadius.card),
+                top: Radius.circular(AppRadius.card),
               ),
               child: imageUrl != null
                   ? CachedNetworkImage(
                       imageUrl: imageUrl!,
                       fit: BoxFit.cover,
                       placeholder: (_, __) =>
-                          Container(color: swatchColor ?? OmranColors.oak200),
+                          Container(color: swatchColor ?? AppColors.oak200),
                       errorWidget: (_, __, ___) =>
-                          Container(color: swatchColor ?? OmranColors.oak300),
+                          Container(color: swatchColor ?? AppColors.oak300),
                     )
                   : Container(
-                      color: swatchColor ?? OmranColors.oak300,
+                      color: swatchColor ?? AppColors.oak300,
                       child: const Icon(
                         Icons.palette_outlined,
-                        color: OmranColors.oak500,
+                        color: AppColors.oak500,
                       ),
                     ),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(OmranSpace.x2),
+            padding: const EdgeInsets.all(AppSpacing.x2),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -256,21 +256,21 @@ class OmranColorSwatchTile extends StatelessWidget {
                     Expanded(
                       child: Text(
                         name,
-                        style: OmranText.bodyMedium,
+                        style: AppText.bodyMedium,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     if (priceTier != null)
                       Text(
                         '\$' * priceTier!,
-                        style: OmranText.caption.copyWith(
-                          color: OmranColors.accentGold,
+                        style: AppText.caption.copyWith(
+                          color: AppColors.accentGold,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
                   ],
                 ),
-                Text(code, style: OmranText.tiny),
+                Text(code, style: AppText.tiny),
               ],
             ),
           ),

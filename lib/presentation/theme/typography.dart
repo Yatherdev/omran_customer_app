@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../tokens/colors.dart';
+import 'colors.dart';
 
 /// Omran text styles. Two families only:
 /// - Noto Kufi Arabic: wordmark, brand headlines, campaign lines.
 /// - Noto Sans Arabic: every app screen (400/500/700).
 /// Western digits everywhere. No emdash in any UI string.
-abstract final class OmranText {
+abstract final class AppText {
   static const String kufi = 'NotoKufiArabic';
   static const String sans = 'NotoSansArabic';
 
@@ -16,7 +16,7 @@ abstract final class OmranText {
     fontSize: 34,
     fontWeight: FontWeight.w800,
     height: 1.3,
-    color: OmranColors.textBrown,
+    color: AppColors.textBrown,
   );
 
   // Display: 28/700.
@@ -25,7 +25,7 @@ abstract final class OmranText {
     fontSize: 28,
     fontWeight: FontWeight.w700,
     height: 1.35,
-    color: OmranColors.deepText,
+    color: AppColors.deepText,
   );
 
   // Title: 20/700.
@@ -34,7 +34,7 @@ abstract final class OmranText {
     fontSize: 20,
     fontWeight: FontWeight.w700,
     height: 1.4,
-    color: OmranColors.deepText,
+    color: AppColors.deepText,
   );
 
   // Section: 16/700.
@@ -43,7 +43,7 @@ abstract final class OmranText {
     fontSize: 16,
     fontWeight: FontWeight.w700,
     height: 1.4,
-    color: OmranColors.deepText,
+    color: AppColors.deepText,
   );
 
   // Body: 14/400, line-height 1.6.
@@ -52,7 +52,7 @@ abstract final class OmranText {
     fontSize: 14,
     fontWeight: FontWeight.w400,
     height: 1.6,
-    color: OmranColors.deepText,
+    color: AppColors.deepText,
   );
 
   static const TextStyle bodyMedium = TextStyle(
@@ -60,7 +60,7 @@ abstract final class OmranText {
     fontSize: 14,
     fontWeight: FontWeight.w500,
     height: 1.6,
-    color: OmranColors.deepText,
+    color: AppColors.deepText,
   );
 
   // Caption: 12/400.
@@ -69,7 +69,7 @@ abstract final class OmranText {
     fontSize: 12,
     fontWeight: FontWeight.w400,
     height: 1.5,
-    color: OmranColors.textBrown,
+    color: AppColors.textBrown,
   );
 
   // Tiny: 10/400.
@@ -78,6 +78,6 @@ abstract final class OmranText {
     fontSize: 10,
     fontWeight: FontWeight.w400,
     height: 1.4,
-    color: OmranColors.textBrown,
+    color: AppColors.textBrown,
   );
 }
