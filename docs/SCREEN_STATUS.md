@@ -20,13 +20,13 @@ One row per screen. Status: `todo`, `wip`, `done`. "Done" requires matching the 
 | C16 Guided camera | 24 | 1 | done | |
 | C17 Photo review | 25 | 1 | done | |
 | C6 Sent and status | 26 | 1 | done | |
-| C18 Expert notes | 27 | 1 | todo | |
-| C7 Quote | 28 | 1 | todo | |
-| C8 Availability/feasibility | 29 | 1 | todo | |
+| C18 Expert notes | 27 | 1 | done | pins + reply via RPC |
+| C7 Quote | 28 | 1 | done | accept/reject/ask-change via quote_respond |
+| C8 Availability/feasibility | 29 | 1 | done | request_verification button |
 | C22 Alternatives | 30 | 2 | todo | |
-| C10 Chat | 31 | 1 | todo | |
+| C10 Chat | 31 | 1 | done | conversations tab + chat screen |
 | C11 Book visit | 32 | 2 | todo | |
-| C12 Contract | 33 | 1 | todo | |
+| C12 Contract | 33 | 1 | done | approve via contract_approve RPC |
 | C13 Payments | 34 | 2 | todo | |
 | C19 My requests | 35 | 2 | done | pulled into Batch 1 |
 | C14 Production tracking | 36 | 2 | todo | |

@@ -29,3 +29,9 @@
 - C28: work type row, material-choice delete, materials section hidden for painting.
 - C19 `طلباتي` (current/drafts/completed tabs) + request detail screen with expert rejection reason and resubmit.
 - C4 title changed to «اعملها بكام؟» per owner (overrides the retired-line rule; flagged for owner confirmation).
+
+### Added (B7-B9 quotes/chat/contract)
+- `supabase/migrations/20261205000008_quotes_chat_contracts.sql`: quotes/quote_versions/quote_items + `quote_item_costs` (STRICT - staff-only cost/margin), insert-only `availability_checks`/`feasibility_checks`, `verification_requests`, conversations/messages (internal notes hidden from customers by RLS), contracts with frozen flag, tasks, notifications, `quote_respond`/`request_verification`/`contract_approve`/`reply_photo_annotation` RPCs. Customer reads only non-draft versions of own quotes.
+- `supabase/migrations/20261205000009_chat_entry.sql`: `ensure_request_conversation` RPC.
+- `data/quote_repository.dart`, `data/chat_repository.dart`; models for QuoteVersion/QuoteItem/Contract/Conversation/ChatMessage/PhotoAnnotation.
+- Screens: C7 quote (accept/reject/ask change), C8 availability request, C12 contract, C18 expert notes (numbered pins + reply), C10 conversations tab + chat screen; request-detail action buttons wired to all of them.
