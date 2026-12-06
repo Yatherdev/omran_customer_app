@@ -64,7 +64,7 @@ final _homeCategoriesProvider = FutureProvider(
   },
 );
 
-/// Short tagline per category shown under the image card.
+/// Short tagline per category shown under the title.
 const _categoryHints = <String, String>{
   'مطابخ': 'مطبخك على ذوقك',
   'غرف نوم': 'نوم هادي بتصميمك',
@@ -214,7 +214,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 crossAxisCount: 2,
                 mainAxisSpacing: AppSpacing.x2,
                 crossAxisSpacing: AppSpacing.x3,
-                childAspectRatio: 1.0,
+                // Compact card: ~173w x ~205h.
+                childAspectRatio: 0.84,
               ),
               itemCount: visible.length,
               itemBuilder: (_, i) {
@@ -300,7 +301,7 @@ class _PriceCard extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.x2),
             Text(
-              'اعرف التكلفة',
+              'إعـرف التكلفة',
               style: AppText.brandDisplay.copyWith(
                 color: AppColors.white,
                 fontSize: 28,
@@ -308,7 +309,7 @@ class _PriceCard extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.x2),
             Text(
-              'اختار اللي تحبه وارفع صورته. الخبير يرجعلك بسعر مفصل',
+              'إختار اللي تحبه وأرفع صورته. فريقنا يرجعلك بسعر مفصل',
               style: AppText.body.copyWith(color: AppColors.oak200),
             ),
             const SizedBox(height: AppSpacing.x4),
@@ -550,134 +551,102 @@ class _CategoryTile extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(20),
         child: Container(
+          // Spec v9 §1: cream gradient, 1px #6B4528 border, radius 20,
+          // no shadow, 10 padding on all sides.
+          padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(20),
             gradient: const LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0xFF1E3A5F), Color(0xFF0E2038)],
+              colors: [Color(0xFFF7FAFD), Color(0xFFE2ECF4)],
             ),
-            border: Border.all(
-              color: const Color(0xFFFFF3DC).withValues(alpha: 0.18),
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF0E2038).withValues(alpha: 0.28),
-                blurRadius: 18,
-                offset: const Offset(0, 8),
-              ),
-            ],
+            border: Border.all(color: const Color(0xFF6B4528)),
           ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Top: image edge-to-edge with a soft fade into navy.
-                Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Spec v9 §2: white frame, fixed 158 height, radius 12,
+              // hairline warm border.
+              Container(
+                height: 118,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color:
+                        const Color(0xFF6B4528).withValues(alpha: 0.10),
+                  ),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(11),
                   child: Stack(
-                    fit: StackFit.expand,
                     children: [
-                      assetPath != null
-                          ? Image.asset(
-                              assetPath!,
-                              fit: BoxFit.cover,
-                              cacheWidth: 400,
-                              errorBuilder: (_, __, ___) =>
-                                  _gradientFallback(),
-                            )
-                          : imageUrl != null && imageUrl!.isNotEmpty
-                              ? AppImage(
-                                  url: imageUrl!, memCacheWidth: 400)
-                              : _gradientFallback(),
-                      Positioned(
-                        right: 0,
-                        left: 0,
-                        bottom: 0,
-                        height: 28,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                const Color(0xFF0E2038)
-                                    .withValues(alpha: 0),
-                                const Color(0xFF0E2038)
-                                    .withValues(alpha: 0.55),
-                              ],
-                            ),
-                          ),
+                      // Spec v9 §4.1: art box padding 10/26/26/4,
+                      // contained — never cropped, never stretched.
+                      Positioned.fill(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                              14, 8, 14, 4),
+                          child: assetPath != null
+                              ? Image.asset(
+                                  assetPath!,
+                                  fit: BoxFit.contain,
+                                  cacheWidth: 400,
+                                  alignment: Alignment.topCenter,
+                                  errorBuilder: (_, __, ___) =>
+                                      _gradientFallback(),
+                                )
+                              : imageUrl != null &&
+                                      imageUrl!.isNotEmpty
+                                  ? AppImage(
+                                      url: imageUrl!,
+                                      fit: BoxFit.contain,
+                                      memCacheWidth: 400,
+                                    )
+                                  : _gradientFallback(),
                         ),
                       ),
                     ],
                   ),
                 ),
-                // Bottom panel: the navy card gradient shows through;
-                // Kufi name in white, gold rule, soft-blue hint.
-                Container(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.x3,
-                    AppSpacing.x2,
-                    AppSpacing.x3,
-                    AppSpacing.x3,
-                  ),
-                  decoration: BoxDecoration(
-                    border: Border(
-                      top: BorderSide(
-                        color: AppColors.accentGold.withValues(alpha: 0.35),
-                        width: 1,
-                      ),
-                    ),
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        category.nameAr,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontFamily: AppText.kufi,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w800,
-                          height: 1.3,
-                          color: Color(0xFFFDF6EA),
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Container(
-                        width: 22,
-                        height: 2,
-                        decoration: BoxDecoration(
-                          color: AppColors.accentGold,
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                      if (hint != null) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          hint,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontFamily: AppText.sans,
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w400,
-                            height: 1.4,
-                            color: Color(0xFFB9CFE4),
-                          ),
-                        ),
-                      ],
-                    ],
+              ),
+              const SizedBox(height: 10),
+              // Spec v9 §5: title, 21/900 #6B4528, right-aligned RTL,
+              // single line with tail ellipsis + hint below.
+              Text(
+                category.nameAr,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.right,
+                style: const TextStyle(
+                  fontFamily: AppText.sans,
+                  fontSize: 21,
+                  fontWeight: FontWeight.w900,
+                  height: 1.5,
+                  color: Color(0xFF6B4528),
+                ),
+              ),
+              if (hint != null) ...[
+                const SizedBox(height: 2),
+                Text(
+                  hint,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.right,
+                  style: const TextStyle(
+                    fontFamily: AppText.sans,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w400,
+                    height: 1.4,
+                    color: Color(0xFF5C7186),
                   ),
                 ),
               ],
-            ),
+              const SizedBox(height: 4),
+            ],
           ),
         ),
       ),
