@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../data/chat_repository.dart';
+import '../../../data/quote_repository.dart';
 import '../../../data/request_repository.dart';
 import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
@@ -15,6 +17,28 @@ import 'requests_screen.dart' show myRequestsProvider, requestStatusLabel;
 final _requestDetailProvider = FutureProvider.family<Map<String, dynamic>?, String>(
   (ref, requestId) =>
       ref.watch(requestRepositoryProvider).fetchRequest(requestId),
+);
+
+/// Quote + contract presence for the action buttons on the detail screen.
+final _extrasProvider = FutureProvider.family<
+    ({bool hasQuote, String? contractStatus, String? conversationId}), String>(
+  (ref, requestId) async {
+    final repo = ref.watch(quoteRepositoryProvider);
+    final chat = ref.watch(chatRepositoryProvider);
+    final quote = await repo.fetchQuoteForRequest(requestId);
+    final contract = await repo.fetchContractForRequest(requestId);
+    String? convId;
+    try {
+      convId = await chat.openRequestChat(requestId);
+    } catch (_) {
+      convId = null;
+    }
+    return (
+      hasQuote: quote != null && quote.version.status != 'draft',
+      contractStatus: contract?.status,
+      conversationId: convId,
+    );
+  },
 );
 
 /// Request detail reached from C19. Shows status, work type, and — for
@@ -142,6 +166,11 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
                   ),
                 ),
               ],
+              const SizedBox(height: AppSpacing.x4),
+              _ActionButtons(
+                requestId: widget.requestId,
+                status: status,
+              ),
               const SizedBox(height: AppSpacing.x6),
               if (isDraft)
                 AppButton(
@@ -172,6 +201,60 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
           );
         },
       ),
+    );
+  }
+}
+
+/// Context actions on the request detail: quote, contract, expert notes,
+/// chat - shown only when the matching object exists.
+class _ActionButtons extends ConsumerWidget {
+  const _ActionButtons({required this.requestId, required this.status});
+
+  final String requestId;
+  final String status;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final extras = ref.watch(_extrasProvider(requestId)).valueOrNull;
+    if (extras == null) return const SizedBox.shrink();
+
+    final children = <Widget>[
+      if (extras.conversationId != null)
+        AppButton(
+          label: 'راسل الخبير',
+          style: AppButtonStyle.outline,
+          onPressed: () =>
+              context.push('/chat/${extras.conversationId}'),
+        ),
+      if (status == 'awaiting_customer')
+        AppButton(
+          label: 'ملاحظات الخبير',
+          onPressed: () => context.push('/request/$requestId/notes'),
+        ),
+      if (extras.hasQuote)
+        AppButton(
+          label: 'عرض السعر',
+          style: AppButtonStyle.outline,
+          onPressed: () => context.push('/request/$requestId/quote'),
+        ),
+      if (extras.contractStatus == 'sent' ||
+          extras.contractStatus == 'approved_electronically' ||
+          extras.contractStatus == 'signed_in_person')
+        AppButton(
+          label: 'العقد',
+          style: AppButtonStyle.outline,
+          onPressed: () => context.push('/request/$requestId/contract'),
+        ),
+    ];
+
+    if (children.isEmpty) return const SizedBox.shrink();
+    return Column(
+      children: [
+        for (var i = 0; i < children.length; i++) ...[
+          if (i > 0) const SizedBox(height: AppSpacing.x2),
+          children[i],
+        ],
+      ],
     );
   }
 }

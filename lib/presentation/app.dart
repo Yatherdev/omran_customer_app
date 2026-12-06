@@ -19,6 +19,12 @@ import 'features/request/guided_camera_screen.dart';
 import 'features/request/photo_review_screen.dart';
 import 'features/request/photo_slots_screen.dart';
 import 'features/request/place_photos_screen.dart';
+import 'features/chat/chat_screen.dart';
+import 'features/chat/conversations_screen.dart';
+import 'features/contract/contract_screen.dart';
+import 'features/expert_notes/expert_notes_screen.dart';
+import 'features/quote/availability_screen.dart';
+import 'features/quote/quote_screen.dart';
 import 'features/request/sent_screen.dart';
 import 'features/request/summary_screen.dart';
 import 'features/requests/request_detail_screen.dart';
@@ -115,6 +121,33 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) =>
             PhotoReviewScreen(requestId: state.pathParameters['id']!),
       ),
+      // C7 quote / C8 availability / C12 contract / C18 expert notes.
+      GoRoute(
+        path: '/request/:id/quote',
+        builder: (_, state) =>
+            QuoteScreen(requestId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/request/:id/quote/availability',
+        builder: (_, state) =>
+            AvailabilityScreen(requestId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/request/:id/contract',
+        builder: (_, state) =>
+            ContractScreen(requestId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/request/:id/notes',
+        builder: (_, state) =>
+            ExpertNotesScreen(requestId: state.pathParameters['id']!),
+      ),
+      // C10 chat (conversations list is the bottom-bar tab).
+      GoRoute(
+        path: '/chat/:conversationId',
+        builder: (_, state) =>
+            ChatScreen(conversationId: state.pathParameters['conversationId']!),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (_, __, shell) => HomeShell(navigationShell: shell),
         branches: [
@@ -135,8 +168,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/chat',
-                builder: (_, __) =>
-                    const _PlaceholderPage(title: 'المحادثات'),
+                builder: (_, __) => const ConversationsScreen(),
               ),
             ],
           ),

@@ -143,3 +143,154 @@ class RequestPhoto {
     sort: j['sort'] as int? ?? 0,
   );
 }
+
+// ---- quotes (C7/C8), contracts (C12), chat (C10), expert notes (C18) ----
+
+class QuoteItem {
+  const QuoteItem({
+    required this.id,
+    required this.kind,
+    required this.title,
+    this.spec = const {},
+    this.qty = 1,
+    this.unit,
+    this.unitPrice = 0,
+    this.lineTotal = 0,
+    this.availabilityStatus,
+    this.feasibilityStatus,
+    this.availabilityReason,
+    this.feasibilityReason,
+    this.sort = 0,
+  });
+
+  final String id;
+  final String kind;
+  final String title;
+  final Map<String, dynamic> spec;
+  final double qty;
+  final String? unit;
+  final double unitPrice;
+  final double lineTotal;
+  final String? availabilityStatus;
+  final String? feasibilityStatus;
+  final String? availabilityReason;
+  final String? feasibilityReason;
+  final int sort;
+}
+
+class QuoteVersion {
+  const QuoteVersion({
+    required this.id,
+    required this.versionNo,
+    required this.status,
+    this.validUntil,
+    this.paymentTerms,
+    this.warrantyTerms,
+    this.subtotal = 0,
+    this.transport = 0,
+    this.installation = 0,
+    this.total = 0,
+    this.customerResponse,
+    this.items = const [],
+  });
+
+  final String id;
+  final int versionNo;
+  final String status;
+  final String? validUntil;
+  final String? paymentTerms;
+  final String? warrantyTerms;
+  final double subtotal;
+  final double transport;
+  final double installation;
+  final double total;
+  final String? customerResponse;
+  final List<QuoteItem> items;
+}
+
+class Contract {
+  const Contract({
+    required this.id,
+    required this.quoteVersionId,
+    required this.status,
+    this.approvalMethod,
+    this.approvedAt,
+    this.frozen = false,
+  });
+
+  final String id;
+  final String quoteVersionId;
+  final String status;
+  final String? approvalMethod;
+  final String? approvedAt;
+  final bool frozen;
+}
+
+class Conversation {
+  const Conversation({
+    required this.id,
+    required this.type,
+    this.requestId,
+    required this.status,
+    this.lastMessage,
+    this.lastMessageAt,
+  });
+
+  final String id;
+  final String type;
+  final String? requestId;
+  final String status;
+  final String? lastMessage;
+  final String? lastMessageAt;
+}
+
+class ChatMessage {
+  const ChatMessage({
+    required this.id,
+    required this.conversationId,
+    required this.senderId,
+    required this.kind,
+    this.body,
+    this.mediaPath,
+    this.internal = false,
+    required this.createdAt,
+    this.mine = false,
+  });
+
+  final String id;
+  final String conversationId;
+  final String senderId;
+  final String kind;
+  final String? body;
+  final String? mediaPath;
+  final bool internal;
+  final String createdAt;
+  final bool mine;
+}
+
+class PhotoAnnotation {
+  const PhotoAnnotation({
+    required this.id,
+    required this.x,
+    required this.y,
+    required this.text,
+    this.reply,
+    this.createdAt,
+  });
+
+  final String id;
+  final double x;
+  final double y;
+  final String text;
+  final String? reply;
+  final String? createdAt;
+
+  factory PhotoAnnotation.fromJson(Map<String, dynamic> j) => PhotoAnnotation(
+        id: j['id'] as String? ?? '',
+        x: (j['x'] as num?)?.toDouble() ?? 0,
+        y: (j['y'] as num?)?.toDouble() ?? 0,
+        text: j['text'] as String? ?? '',
+        reply: j['reply'] as String?,
+        createdAt: j['created_at'] as String?,
+      );
+}
