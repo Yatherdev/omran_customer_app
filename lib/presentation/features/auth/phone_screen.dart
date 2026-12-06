@@ -144,6 +144,13 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
               isLoading: _loading,
               onPressed: _send,
             ),
+            const SizedBox(height: AppSpacing.x2),
+            Center(
+              child: TextButton(
+                onPressed: () => context.push('/email'),
+                child: const Text('سجّل بالإيميل بدل كده'),
+              ),
+            ),
             const SizedBox(height: AppSpacing.x4),
             Text(
               'بياناتك بتتستخدم لتجهيز عرض السعر والتواصل معاك فقط',
