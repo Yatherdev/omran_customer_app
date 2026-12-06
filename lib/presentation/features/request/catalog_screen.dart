@@ -141,7 +141,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                           crossAxisCount: 2,
                           mainAxisSpacing: AppSpacing.x3,
                           crossAxisSpacing: AppSpacing.x3,
-                          childAspectRatio: 0.95,
+                          childAspectRatio: 0.72,
                         ),
                         itemCount: colors.length,
                         itemBuilder: (_, i) {
