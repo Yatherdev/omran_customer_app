@@ -786,6 +786,12 @@ class AboutScreen extends StatelessWidget {
               label: 'سياسة الخصوصية',
               onTap: () => context.push('/account/legal/privacy'),
             ),
+            // Debug-only entry to the request-detail design variants.
+            AccountRow(
+              icon: Icons.design_services_outlined,
+              label: 'معاينة تصميم صفحة الطلب',
+              onTap: () => context.push('/request-variants'),
+            ),
           ]),
         ],
       ),
