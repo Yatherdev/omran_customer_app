@@ -64,6 +64,21 @@ final _homeCategoriesProvider = FutureProvider(
   },
 );
 
+/// Bundled category artwork (assets/sections) keyed by category name_ar.
+/// Used until catalog-media images are uploaded to the bucket.
+const _categoryAssets = <String, String>{
+  'مطابخ': 'assets/sections/kitchen.png',
+  'غرف نوم': 'assets/sections/bedroom.png',
+  'أطفال': 'assets/sections/fridge.png',
+  'دواليب': 'assets/sections/wardrobe.png',
+  'سفرة': 'assets/sections/dining.png',
+  'أنتريهات وركنات': 'assets/sections/sofa.png',
+  'تلفزيون': 'assets/sections/tv-unit.png',
+  'تخزين': 'assets/sections/closet.png',
+  'مكتبي': 'assets/sections/office.png',
+  'تصميم خاص': 'assets/sections/special_design.png',
+};
+
 String _greeting() {
   final h = DateTime.now().hour;
   if (h < 12) return 'صباح الخير';
@@ -192,6 +207,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 final c = visible[i];
                 return _CategoryTile(
                   category: c,
+                  assetPath: _categoryAssets[c.nameAr],
                   imageUrl: imageUrls[c.id],
                   onTap: () => context.push('/categories'),
                 );
@@ -484,13 +500,34 @@ class _StepProgress extends StatelessWidget {
 class _CategoryTile extends StatelessWidget {
   const _CategoryTile({
     required this.category,
+    required this.assetPath,
     required this.imageUrl,
     required this.onTap,
   });
 
   final Category category;
+  final String? assetPath;
   final String? imageUrl;
   final VoidCallback onTap;
+
+  Widget _gradientFallback() {
+    return const DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+          colors: [Color(0xFFB98547), Color(0xFF8A5A33)],
+        ),
+      ),
+      child: Center(
+        child: Icon(
+          Icons.weekend_outlined,
+          color: Color(0xFFFFF3DC),
+          size: 34,
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -515,25 +552,17 @@ class _CategoryTile extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                if (imageUrl != null && imageUrl!.isNotEmpty)
+                if (assetPath != null)
+                  Image.asset(
+                    assetPath!,
+                    fit: BoxFit.cover,
+                    cacheWidth: 400,
+                    errorBuilder: (_, __, ___) => _gradientFallback(),
+                  )
+                else if (imageUrl != null && imageUrl!.isNotEmpty)
                   AppImage(url: imageUrl!, memCacheWidth: 400)
                 else
-                  const DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topRight,
-                        end: Alignment.bottomLeft,
-                        colors: [Color(0xFFB98547), Color(0xFF8A5A33)],
-                      ),
-                    ),
-                    child: Center(
-                      child: Icon(
-                        Icons.weekend_outlined,
-                        color: Color(0xFFFFF3DC),
-                        size: 34,
-                      ),
-                    ),
-                  ),
+                  _gradientFallback(),
                 // Bottom scrim for the name.
                 Positioned(
                   right: 0,
