@@ -273,7 +273,7 @@ class _PriceCard extends StatelessWidget {
             ),
           ],
         ),
-        padding: const EdgeInsets.all(AppSpacing.x5),
+        padding: const EdgeInsets.all(AppSpacing.x3),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -281,19 +281,19 @@ class _PriceCard extends StatelessWidget {
             Align(
               alignment: AlignmentDirectional.topEnd,
               child: Container(
-                width: 64,
-                height: 54,
+                width: 48,
+                height: 42,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(
                     color: AppColors.onPrimary.withValues(alpha: 0.55),
-                    width: 10,
+                    width: 8,
                   ),
                 ),
                 child: Center(
                   child: Container(
-                    width: 22,
-                    height: 22,
+                    width: 16,
+                    height: 16,
                     decoration: const BoxDecoration(
                       shape: BoxShape.circle,
                       color: AppColors.onPrimary,
@@ -302,26 +302,26 @@ class _PriceCard extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: AppSpacing.x2),
+            const SizedBox(height: AppSpacing.x1),
             Text(
               'إعـرف التكلفة',
               style: AppText.brandDisplay.copyWith(
                 color: AppColors.white,
-                fontSize: 28,
+                fontSize: 22,
               ),
             ),
-            const SizedBox(height: AppSpacing.x2),
+            const SizedBox(height: AppSpacing.x1),
             Text(
               'إختار اللي تحبه وأرفع صورته. فريقنا يرجعلك بسعر مفصل',
               style: AppText.body.copyWith(color: AppColors.oak200),
             ),
-            const SizedBox(height: AppSpacing.x4),
+            const SizedBox(height: AppSpacing.x3),
             FilledButton(
               onPressed: onStart,
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.accentGold,
                 foregroundColor: AppColors.onPrimary,
-                minimumSize: const Size.fromHeight(50),
+                minimumSize: const Size.fromHeight(44),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(AppRadius.button),
                 ),
@@ -372,15 +372,15 @@ class _CurrentRequestCard extends StatelessWidget {
 
     return AppCard(
       onTap: () => context.push('/request/${request['id']}'),
-      padding: const EdgeInsets.all(AppSpacing.x4),
+      padding: const EdgeInsets.all(AppSpacing.x3),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               Container(
-                width: 40,
-                height: 40,
+                width: 34,
+                height: 34,
                 decoration: BoxDecoration(
                   color: AppColors.oak100,
                   borderRadius: BorderRadius.circular(12),
@@ -419,7 +419,7 @@ class _CurrentRequestCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.x4),
+          const SizedBox(height: AppSpacing.x3),
           _StepProgress(steps: _steps, currentStage: stage),
         ],
       ),
