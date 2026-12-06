@@ -38,6 +38,7 @@ import 'features/quote/quote_screen.dart';
 import 'features/request/sent_screen.dart';
 import 'features/request/summary_screen.dart';
 import 'features/requests/request_detail_screen.dart';
+import 'features/requests/request_detail_variants.dart';
 import 'features/requests/requests_screen.dart';
 import 'theme/app_theme.dart';
 
@@ -96,6 +97,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/profile', builder: (_, __) => const ProfileScreen()),
       GoRoute(path: '/categories', builder: (_, __) => const CategoryScreen()),
       // C19 request detail (status, rejection reason, resubmit).
+      GoRoute(
+        path: '/request-variants',
+        builder: (_, __) => const RequestDetailVariantsScreen(),
+      ),
       GoRoute(
         path: '/request/:id',
         builder: (_, state) =>
