@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../data/auth_repository.dart';
 import '../data/models.dart';
+import 'features/auth/email_screen.dart';
 import 'features/auth/otp_screen.dart';
 import 'features/auth/phone_screen.dart';
 import 'features/auth/profile_screen.dart';
@@ -44,7 +45,11 @@ final routerProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) {
       final loc = state.matchedLocation;
       final onAuthFlow =
-          loc == '/' || loc == '/welcome' || loc == '/phone' || loc == '/otp';
+          loc == '/' ||
+          loc == '/welcome' ||
+          loc == '/phone' ||
+          loc == '/email' ||
+          loc == '/otp';
       if (!loggedIn && !onAuthFlow) return '/welcome';
       if (loggedIn && onAuthFlow) return '/home';
       return null;
@@ -53,6 +58,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/', redirect: (_, __) => '/welcome'),
       GoRoute(path: '/welcome', builder: (_, __) => const WelcomeScreen()),
       GoRoute(path: '/phone', builder: (_, __) => const PhoneScreen()),
+      GoRoute(path: '/email', builder: (_, __) => const EmailScreen()),
       GoRoute(
         path: '/otp',
         builder: (_, state) =>

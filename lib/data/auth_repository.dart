@@ -45,6 +45,19 @@ class AuthRepository {
   bool _isDevBypass(String phone) =>
       Env.devBypassEnabled && phone == Env.devBypassPhone;
 
+  /// Email + password sign-in (alternative to phone OTP).
+  Future<AuthResponse> signInWithEmail(String email, String password) =>
+      _client.auth.signInWithPassword(email: email, password: password);
+
+  /// Email + password sign-up. The handle_new_user trigger creates the
+  /// customer profile; full_name/area are collected on /profile next.
+  Future<AuthResponse> signUpWithEmail(String email, String password) =>
+      _client.auth.signUp(
+        email: email,
+        password: password,
+        data: const {'kind': 'customer'},
+      );
+
   Future<void> signOut() => _client.auth.signOut();
 
   /// Returns the caller's profile row, or null when it does not exist yet.

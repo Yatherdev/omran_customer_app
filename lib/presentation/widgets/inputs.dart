@@ -142,6 +142,7 @@ class AppTextField extends StatelessWidget {
     this.prefixIcon,
     this.suffix,
     this.inputFormatters,
+    this.obscureText = false,
   });
 
   final TextEditingController? controller;
@@ -156,6 +157,7 @@ class AppTextField extends StatelessWidget {
   final IconData? prefixIcon;
   final Widget? suffix;
   final List<TextInputFormatter>? inputFormatters;
+  final bool obscureText;
 
   @override
   Widget build(BuildContext context) {
@@ -173,6 +175,7 @@ class AppTextField extends StatelessWidget {
           enabled: enabled,
           onChanged: onChanged,
           inputFormatters: inputFormatters,
+          obscureText: obscureText,
           decoration: InputDecoration(
             hintText: hint,
             errorText: error,
