@@ -69,12 +69,12 @@ final _homeCategoriesProvider = FutureProvider(
 const _categoryAssets = <String, String>{
   'مطابخ': 'assets/sections/kitchen.png',
   'غرف نوم': 'assets/sections/bedroom.png',
-  'أطفال': 'assets/sections/fridge.png',
+  'أطفال': 'assets/sections/closet.png',
   'دواليب': 'assets/sections/wardrobe.png',
   'سفرة': 'assets/sections/dining.png',
   'أنتريهات وركنات': 'assets/sections/sofa.png',
   'تلفزيون': 'assets/sections/tv-unit.png',
-  'تخزين': 'assets/sections/closet.png',
+  'تخزين': 'assets/sections/fridge.png',
   'مكتبي': 'assets/sections/office.png',
   'تصميم خاص': 'assets/sections/special_design.png',
 };
