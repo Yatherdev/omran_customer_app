@@ -15,7 +15,10 @@ import 'features/request/category_screen.dart';
 import 'features/request/color_detail_screen.dart';
 import 'features/request/details_screen.dart';
 import 'features/request/factory_screen.dart';
+import 'features/request/guided_camera_screen.dart';
+import 'features/request/photo_review_screen.dart';
 import 'features/request/photo_slots_screen.dart';
+import 'features/request/place_photos_screen.dart';
 import 'features/request/sent_screen.dart';
 import 'features/request/summary_screen.dart';
 import 'theme/app_theme.dart';
@@ -88,10 +91,21 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) =>
             SentScreen(requestId: state.pathParameters['id']!),
       ),
-      // C29 place photos (optional) - guided camera lands with C16.
+      // C29 place photos (optional) -> C16 guided camera -> C17 review.
       GoRoute(
         path: '/request/:id/place-photos',
-        builder: (_, __) => const _PlaceholderPage(title: 'صور المكان'),
+        builder: (_, state) =>
+            PlacePhotosScreen(requestId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/request/:id/guided-camera',
+        builder: (_, state) =>
+            GuidedCameraScreen(requestId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/request/:id/review',
+        builder: (_, state) =>
+            PhotoReviewScreen(requestId: state.pathParameters['id']!),
       ),
       StatefulShellRoute.indexedStack(
         builder: (_, __, shell) => HomeShell(navigationShell: shell),

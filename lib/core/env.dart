@@ -12,4 +12,15 @@ abstract final class Env {
 
   static bool get isSupabaseConfigured =>
       supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
+
+  // TEMP dev bypass: phone provider is not configured on the dev project
+  // yet, so this number+code signs in through a pre-made email account.
+  // Remove once SMS auth works. Never compiled into prod (flavor check).
+  static const String devBypassPhone = '+201507116315';
+  static const String devBypassEmail = 'omran.dev.test@gmail.com';
+  static const String devBypassPassword = '123456';
+
+  static bool get isDev => flavor == 'dev';
+  static bool get devBypassEnabled =>
+      isDev && devBypassPhone.isNotEmpty && devBypassEmail.isNotEmpty;
 }
