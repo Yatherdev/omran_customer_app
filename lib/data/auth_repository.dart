@@ -49,12 +49,17 @@ class AuthRepository {
   Future<AuthResponse> signInWithEmail(String email, String password) =>
       _client.auth.signInWithPassword(email: email, password: password);
 
+  /// Deep link the email confirmation redirects back into the app.
+  /// Must be whitelisted in Supabase -> Authentication -> URL Configuration.
+  static const String emailRedirectTo = 'omran://auth-callback';
+
   /// Email + password sign-up. The handle_new_user trigger creates the
   /// customer profile; full_name/area are collected on /profile next.
   Future<AuthResponse> signUpWithEmail(String email, String password) =>
       _client.auth.signUp(
         email: email,
         password: password,
+        emailRedirectTo: emailRedirectTo,
         data: const {'kind': 'customer'},
       );
 
