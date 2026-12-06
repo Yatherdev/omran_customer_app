@@ -214,7 +214,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 crossAxisCount: 2,
                 mainAxisSpacing: AppSpacing.x2,
                 crossAxisSpacing: AppSpacing.x3,
-                childAspectRatio: 0.72,
+                childAspectRatio: 0.74,
               ),
               itemCount: visible.length,
               itemBuilder: (_, i) {
@@ -550,53 +550,64 @@ class _CategoryTile extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Image card: fills nicely, no text overlay.
-            Expanded(
-              child: Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(18),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.textBrown.withValues(alpha: 0.10),
-                      blurRadius: 14,
-                      offset: const Offset(0, 5),
-                    ),
-                  ],
+            // Framed image card: white mat + hairline border + shadow,
+            // image contained inside with even padding on all sides.
+            Container(
+              height: 148,
+              padding: const EdgeInsets.all(7),
+              decoration: BoxDecoration(
+                color: AppColors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: AppColors.border,
+                  width: 1.2,
                 ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(18),
-                  child: assetPath != null
-                      ? Image.asset(
-                          assetPath!,
-                          fit: BoxFit.cover,
-                          cacheWidth: 400,
-                          errorBuilder: (_, __, ___) => _gradientFallback(),
-                        )
-                      : imageUrl != null && imageUrl!.isNotEmpty
-                          ? AppImage(url: imageUrl!, memCacheWidth: 400)
-                          : _gradientFallback(),
-                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.textBrown.withValues(alpha: 0.12),
+                    blurRadius: 16,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: assetPath != null
+                    ? Image.asset(
+                        assetPath!,
+                        fit: BoxFit.cover,
+                        cacheWidth: 400,
+                        errorBuilder: (_, __, ___) => _gradientFallback(),
+                      )
+                    : imageUrl != null && imageUrl!.isNotEmpty
+                        ? AppImage(url: imageUrl!, memCacheWidth: 400)
+                        : _gradientFallback(),
               ),
             ),
             const SizedBox(height: AppSpacing.x2),
-            // Info card: name + short hint.
+            // Compact info strip: name + hint on one elevated card.
             Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.x3,
-                vertical: AppSpacing.x2,
-              ),
+              height: 56,
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x3),
               decoration: BoxDecoration(
                 color: AppColors.white,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: AppColors.border),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.textBrown.withValues(alpha: 0.06),
+                    blurRadius: 8,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
               ),
               child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
                     category.nameAr,
@@ -607,8 +618,7 @@ class _CategoryTile extends StatelessWidget {
                       fontWeight: FontWeight.w800,
                     ),
                   ),
-                  if (hint != null) ...[
-                    const SizedBox(height: 2),
+                  if (hint != null)
                     Text(
                       hint,
                       maxLines: 1,
@@ -618,7 +628,6 @@ class _CategoryTile extends StatelessWidget {
                         fontSize: 11,
                       ),
                     ),
-                  ],
                 ],
               ),
             ),
