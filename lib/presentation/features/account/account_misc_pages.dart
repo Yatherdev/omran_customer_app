@@ -53,9 +53,9 @@ class FavoritesScreen extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: AppSpacing.x4),
-              const Text(
+              Text(
                 'الأسعار بتتأكد في العرض النهائي.',
-                style: TextStyle(fontSize: 12, color: AppColors.textBrown),
+                style: AppText.caption,
                 textAlign: TextAlign.center,
               ),
             ],
@@ -227,9 +227,9 @@ class WarrantiesScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: AppSpacing.x3),
               ],
-              const Text(
+              Text(
                 'الضمان بيمشي من تاريخ الشراء. لو خلص، تقدر تطلب صيانة مدفوعة من نفس الزرار.',
-                style: TextStyle(fontSize: 12, color: AppColors.textBrown),
+                style: AppText.caption,
                 textAlign: TextAlign.center,
               ),
             ],
@@ -264,8 +264,7 @@ class _StatusChip extends StatelessWidget {
       ),
       child: Text(
         active ? 'سارية' : 'منتهية',
-        style: TextStyle(
-          fontSize: 12,
+        style: AppText.caption.copyWith(
           color: active ? AppColors.sage700 : AppColors.clay700,
         ),
       ),
@@ -393,9 +392,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
             ),
           ),
           const SizedBox(height: AppSpacing.x4),
-          const Text(
+          Text(
             'تقدر تقفل أي نوع في أي وقت.',
-            style: TextStyle(fontSize: 12, color: AppColors.textBrown),
+            style: AppText.caption,
             textAlign: TextAlign.center,
           ),
         ],
@@ -445,9 +444,13 @@ class _NotifRow extends StatelessWidget {
 
 /// شكوى [spec 12i]: type dropdown + optional order + description + ≤3 photos.
 class ComplaintScreen extends ConsumerStatefulWidget {
-  const ComplaintScreen({super.key, this.initialKind});
+  const ComplaintScreen({super.key, this.initialKind, this.requestId});
 
   final String? initialKind;
+
+  /// C23: complaint linked to an order - hides the manual order field and
+  /// shows the TK- ticket number after submit.
+  final String? requestId;
 
   static const kinds = [
     'الطلب متأخر',
@@ -521,11 +524,13 @@ class _ComplaintScreenState extends ConsumerState<ComplaintScreen> {
     if (!_valid || _sending) return;
     setState(() => _sending = true);
     try {
-      await ref.read(accountRepositoryProvider).submitComplaint(
+      final ticket = await ref.read(accountRepositoryProvider).submitComplaint(
             kind: _kind!,
-            orderNumber: _order.text.trim().isEmpty
-                ? null
-                : _order.text.trim(),
+            orderNumber: widget.requestId == null &&
+                    _order.text.trim().isNotEmpty
+                ? _order.text.trim()
+                : null,
+            requestId: widget.requestId,
             description: _desc.text.trim(),
             photoPaths: _photoPaths,
           );
@@ -534,7 +539,11 @@ class _ComplaintScreenState extends ConsumerState<ComplaintScreen> {
         context: context,
         builder: (ctx) => AlertDialog(
           title: const Text('تم إرسال شكوتك'),
-          content: const Text('هنرجعلك في أقرب وقت.'),
+          content: Text(
+            ticket == null
+                ? 'هنرجعلك في أقرب وقت.'
+                : 'رقم بلاغك $ticket - هيرد عليك موظف خلال ساعات العمل.',
+          ),
           actions: [
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
@@ -590,12 +599,26 @@ class _ComplaintScreenState extends ConsumerState<ComplaintScreen> {
                   onChanged: (v) => setState(() => _kind = v),
                 ),
                 const SizedBox(height: AppSpacing.x4),
-                AppTextField(
-                  controller: _order,
-                  label: 'رقم الطلب',
-                  hint: 'اكتب رقم الطلب',
-                  suffix: const _OptionalChip(),
-                ),
+                if (widget.requestId == null)
+                  AppTextField(
+                    controller: _order,
+                    label: 'رقم الطلب',
+                    hint: 'اكتب رقم الطلب',
+                    suffix: const _OptionalChip(),
+                  )
+                else
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(AppSpacing.x3),
+                    decoration: BoxDecoration(
+                      color: AppColors.oak100,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      'البلاغ مرتبط بالطلب بتاعك',
+                      style: AppText.caption,
+                    ),
+                  ),
                 const SizedBox(height: AppSpacing.x4),
                 AppTextField(
                   controller: _desc,
@@ -683,7 +706,7 @@ class _ComplaintScreenState extends ConsumerState<ComplaintScreen> {
                       children: [
                         Icon(Icons.photo_camera_outlined,
                             color: AppColors.oak600),
-                        Text('أضف صورة', style: TextStyle(fontSize: 10)),
+                        Text('أضف صورة', style: AppText.tiny),
                       ],
                     ),
                   ),
@@ -731,9 +754,9 @@ class AboutScreen extends StatelessWidget {
               children: [
                 Text('عمران', style: AppText.brandDisplay),
                 const SizedBox(height: AppSpacing.x3),
-                const Text(
+                Text(
                   'صوّر اللي عاجبك، والخبير يحسبهالك بند بند — من الاختيار للتركيب والتوصيل.',
-                  style: TextStyle(fontSize: 14, color: AppColors.textBrown),
+                  style: AppText.body.copyWith(color: AppColors.textBrown),
                 ),
                 const SizedBox(height: AppSpacing.x2),
                 Text(
@@ -803,9 +826,9 @@ class LegalScreen extends StatelessWidget {
                       color: AppColors.clay100,
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Text(
+                    child: Text(
                       '[نص مؤقت — يتستبدل بنص العميل]',
-                      style: TextStyle(fontSize: 13, color: AppColors.clay700),
+                      style: AppText.caption.copyWith(color: AppColors.clay700),
                     ),
                   ),
                 ],

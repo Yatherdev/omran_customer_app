@@ -646,11 +646,12 @@ class _AddressSheetState extends ConsumerState<_AddressSheet> {
         top: AppSpacing.x4,
         bottom: MediaQuery.of(context).viewInsets.bottom + AppSpacing.x4,
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text('إضافة عنوان', style: AppText.section),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('إضافة عنوان', style: AppText.section),
           const SizedBox(height: AppSpacing.x4),
           Wrap(
             spacing: AppSpacing.x2,
@@ -707,7 +708,8 @@ class _AddressSheetState extends ConsumerState<_AddressSheet> {
             isLoading: _saving,
             onPressed: _save,
           ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -749,10 +751,10 @@ class LanguageScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.x4),
-          const AccountCard(
+          AccountCard(
             child: Text(
               'لما تغيّر اللغة التطبيق هيعيد التشغيل لوحده عشان يتطبق التغيير.',
-              style: TextStyle(fontSize: 13, color: AppColors.textBrown),
+              style: AppText.caption,
             ),
           ),
         ],

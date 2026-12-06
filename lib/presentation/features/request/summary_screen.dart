@@ -13,6 +13,7 @@ import '../../widgets/buttons.dart';
 import '../../widgets/common.dart';
 import '../../widgets/feedback.dart';
 import '../../widgets/photo_slot.dart';
+import '../../widgets/app_image.dart';
 
 class _Summary {
   const _Summary({
@@ -176,7 +177,7 @@ class SummaryScreen extends ConsumerWidget {
                           height: 96,
                           child: p.imageUrl == null
                               ? Container(color: AppColors.oak200)
-                              : Image.network(p.imageUrl!, fit: BoxFit.cover),
+                              : AppImage(url: p.imageUrl!, memCacheWidth: 288),
                         ),
                       ),
                     ),

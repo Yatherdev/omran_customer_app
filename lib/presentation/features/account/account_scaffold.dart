@@ -57,7 +57,8 @@ class AccountScaffold extends StatelessWidget {
   }
 }
 
-/// White rounded card used across the account pages.
+/// White rounded card used across the account pages: hairline border plus
+/// the warm soft shadow from the design tokens.
 class AccountCard extends StatelessWidget {
   const AccountCard({
     super.key,
@@ -75,18 +76,27 @@ class AccountCard extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         color: AppColors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.border),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x1A7A5233), // rgba(122,82,51,0.10)
+            blurRadius: 8,
+            offset: Offset(0, 2),
+          ),
+        ],
       ),
       child: child,
     );
   }
 }
 
-/// Gold section label above a card group.
+/// Gold section label above a card group, with an optional leading icon.
 class AccountSectionLabel extends StatelessWidget {
-  const AccountSectionLabel(this.text, {super.key});
+  const AccountSectionLabel(this.text, {super.key, this.icon});
 
   final String text;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -95,9 +105,20 @@ class AccountSectionLabel extends StatelessWidget {
         start: AppSpacing.x1,
         bottom: AppSpacing.x2,
       ),
-      child: Text(
-        text,
-        style: AppText.caption.copyWith(color: AppColors.accentGold),
+      child: Row(
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 15, color: AppColors.accentGold),
+            const SizedBox(width: AppSpacing.x1),
+          ],
+          Text(
+            text,
+            style: AppText.caption.copyWith(
+              color: AppColors.accentGold,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -128,18 +149,20 @@ class AccountRow extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.x4,
-          vertical: AppSpacing.x3,
+          vertical: AppSpacing.x3 + 2,
         ),
         child: Row(
           children: [
             Container(
-              width: 36,
-              height: 36,
+              width: 40,
+              height: 40,
               decoration: BoxDecoration(
-                color: AppColors.oak100,
-                borderRadius: BorderRadius.circular(10),
+                color: destructive
+                    ? AppColors.clay100
+                    : AppColors.oak100,
+                borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(icon, size: 20, color: color),
+              child: Icon(icon, size: 21, color: color),
             ),
             const SizedBox(width: AppSpacing.x3),
             Expanded(
@@ -150,7 +173,7 @@ class AccountRow extends StatelessWidget {
             ),
             if (trailing != null) trailing!,
             if (trailing == null)
-              Icon(Icons.chevron_left, color: AppColors.oak500),
+              const Icon(Icons.chevron_left, color: AppColors.oak400),
           ],
         ),
       ),

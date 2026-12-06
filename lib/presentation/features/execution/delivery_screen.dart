@@ -1,0 +1,239 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+
+import '../../../data/execution_repository.dart';
+import '../../../data/models.dart';
+import '../../theme/colors.dart';
+import '../../theme/spacing.dart';
+import '../../theme/typography.dart';
+import '../../widgets/buttons.dart';
+import '../../widgets/common.dart';
+import '../../widgets/feedback.dart';
+import '../../widgets/inputs.dart';
+
+final _deliveryProvider = FutureProvider.family<Delivery?, String>(
+  (ref, requestId) =>
+      ref.watch(executionRepositoryProvider).fetchDelivery(requestId),
+);
+
+/// C15 التسليم والتركيب والضمان [p39]: confirm receipt, star rating +
+/// review, warranty card, maintenance/complaint entry point.
+class DeliveryScreen extends ConsumerStatefulWidget {
+  const DeliveryScreen({super.key, required this.requestId});
+
+  final String requestId;
+
+  @override
+  ConsumerState<DeliveryScreen> createState() => _DeliveryScreenState();
+}
+
+class _DeliveryScreenState extends ConsumerState<DeliveryScreen> {
+  int _rating = 0;
+  final _review = TextEditingController();
+  bool _saving = false;
+  bool _loaded = false;
+
+  @override
+  void dispose() {
+    _review.dispose();
+    super.dispose();
+  }
+
+  void _prefill(Delivery? d) {
+    if (_loaded || d == null) return;
+    _loaded = true;
+    _rating = d.rating ?? 0;
+    _review.text = d.review ?? '';
+  }
+
+  Future<void> _submit() async {
+    setState(() => _saving = true);
+    try {
+      await ref.read(executionRepositoryProvider).submitDelivery(
+            requestId: widget.requestId,
+            rating: _rating == 0 ? null : _rating,
+            review: _review.text.trim().isEmpty ? null : _review.text.trim(),
+          );
+      ref.invalidate(_deliveryProvider(widget.requestId));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('شكراً - قيّمنا تجربتك')),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('حصلت مشكلة، حاول تاني')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final delivery = ref.watch(_deliveryProvider(widget.requestId));
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('الاستلام والضمان')),
+      body: delivery.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (_, __) => AppErrorState(
+          title: 'مش قادرين نحمّل بيانات التسليم',
+          onRetry: () => ref.invalidate(_deliveryProvider(widget.requestId)),
+        ),
+        data: (d) {
+          _prefill(d);
+          final warrantyEnd = d?.warrantyEnd;
+          final warrantyActive = warrantyEnd != null &&
+              DateTime.tryParse(warrantyEnd)?.isAfter(DateTime.now()) == true;
+
+          return ListView(
+            padding: const EdgeInsets.all(AppSpacing.screenPadding),
+            children: [
+              // Receipt confirmation.
+              AppCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.local_shipping_outlined,
+                            color: AppColors.sage700),
+                        const SizedBox(width: AppSpacing.x2),
+                        Text('الاستلام', style: AppText.section),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.x2),
+                    Text(
+                      d?.deliveredAt != null
+                          ? 'تم الاستلام ${DateFormat('d MMMM y', 'ar').format(DateTime.parse(d!.deliveredAt).toLocal())}'
+                          : 'التسليم بيتم من فريق التركيب. أكّد استلامك بعد ما تراجع كل حاجة.',
+                      style: AppText.body,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.x4),
+
+              // Rating + review.
+              AppCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('قيّم تجربتك', style: AppText.section),
+                    const SizedBox(height: AppSpacing.x3),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        for (var i = 1; i <= 5; i++)
+                          IconButton(
+                            onPressed: () =>
+                                setState(() => _rating = _rating == i ? 0 : i),
+                            icon: Icon(
+                              i <= _rating
+                                  ? Icons.star
+                                  : Icons.star_border,
+                              color: AppColors.accentGold,
+                              size: 32,
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.x2),
+                    AppTextField(
+                      controller: _review,
+                      label: 'اكتب تعليقك (اختياري)',
+                      hint: 'إيه اللي عجبك وإيه اللي ممكن يتحسن',
+                      maxLines: 3,
+                    ),
+                    const SizedBox(height: AppSpacing.x4),
+                    AppButton(
+                      label: 'إرسال التقييم',
+                      isLoading: _saving,
+                      onPressed: _submit,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.x4),
+
+              // Warranty card.
+              AppCard(
+                color: AppColors.sage100,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.verified_outlined,
+                            color: AppColors.sage700),
+                        const SizedBox(width: AppSpacing.x2),
+                        Text('بطاقة الضمان', style: AppText.section),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.x2),
+                    Text(
+                      warrantyEnd == null
+                          ? 'الضمان بيبدأ من تاريخ الاستلام الموقع.'
+                          : warrantyActive
+                              ? 'سارية لحد ${DateFormat('d MMMM y', 'ar').format(DateTime.parse(warrantyEnd))}'
+                              : 'انتهت في ${DateFormat('d MMMM y', 'ar').format(DateTime.parse(warrantyEnd))}',
+                      style: AppText.body.copyWith(
+                        color: warrantyActive
+                            ? AppColors.sage800
+                            : AppColors.textBrown,
+                      ),
+                    ),
+                    if (d?.warrantyMonths != null) ...[
+                      const SizedBox(height: AppSpacing.x1),
+                      Text(
+                        'مدة الضمان: ${d!.warrantyMonths} شهور',
+                        style: AppText.caption,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.x4),
+
+              // Maintenance / complaint entry.
+              AppCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('مشكلة بعد التسليم؟', style: AppText.section),
+                    const SizedBox(height: AppSpacing.x2),
+                    Text(
+                      'ارفع صورة للمشكلة من صفحة الشكاوى وهنرب عليك في خلال ساعات العمل.',
+                      style: AppText.caption,
+                    ),
+                    const SizedBox(height: AppSpacing.x3),
+                    OutlinedButton.icon(
+                      onPressed: () => context.push(
+                        '/account/complaint?kind=صيانة',
+                      ),
+                      icon: const Icon(Icons.build_outlined),
+                      label: const Text('طلب صيانة أو شكوى'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.textBrown,
+                        side: const BorderSide(color: AppColors.oak400),
+                        padding: const EdgeInsets.symmetric(
+                          vertical: AppSpacing.x3,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.x6),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}

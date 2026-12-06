@@ -7,6 +7,7 @@ import '../theme/typography.dart';
 import 'common.dart';
 import 'feedback.dart';
 import 'status_chips.dart';
+import 'app_image.dart';
 
 /// Circular progress ring used on C3/C6/C14.
 class ProgressRing extends StatelessWidget {
@@ -256,14 +257,7 @@ class CustomerReferenceSheet extends StatelessWidget {
               color: AppColors.oak200,
               child: item.imageUrl == null
                   ? const Icon(Icons.image_outlined, color: AppColors.oak500)
-                  : Image.network(
-                      item.imageUrl!,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => const Icon(
-                        Icons.broken_image_outlined,
-                        color: AppColors.oak500,
-                      ),
-                    ),
+                  : AppImage(url: item.imageUrl!),
             ),
           ),
         );
