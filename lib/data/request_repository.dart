@@ -148,6 +148,14 @@ class RequestRepository {
     await _client.from('request_photos').delete().eq('id', photo.id);
   }
 
+  /// Customer cancels a pre-contract request via the cancel_request RPC.
+  Future<void> cancelRequest(String requestId) async {
+    await _client.rpc<void>(
+      'cancel_request',
+      params: {'p_request_id': requestId},
+    );
+  }
+
   Future<void> updatePhotoNote(String photoId, String? note) async {
     await _client
         .from('request_photos')
