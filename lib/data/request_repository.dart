@@ -84,10 +84,13 @@ class RequestRepository {
   }
 
   /// Uploads bytes to request-media and records the row. Returns the new id.
+  /// [kind]: reference | place | expert_request. [slotKey]: category slot key
+  /// or place-shot key (wall/corner/tape) for kind=place.
   Future<String> addPhoto({
     required String requestId,
     required String slotKey,
     required List<int> bytes,
+    String kind = 'reference',
     String contentType = 'image/jpeg',
     String? note,
   }) async {
@@ -104,7 +107,7 @@ class RequestRepository {
         .insert({
           'request_id': requestId,
           'slot_key': slotKey,
-          'kind': 'reference',
+          'kind': kind,
           'storage_path': path,
           'note': note,
           'sort': 0,
@@ -145,6 +148,17 @@ class RequestRepository {
       'note': note,
       'sample_requested': sampleRequested,
     });
+  }
+
+  /// Place photos (kind=place) for C17 review.
+  Future<List<RequestPhoto>> fetchPlacePhotos(String requestId) async {
+    final rows = await _client
+        .from('request_photos')
+        .select()
+        .eq('request_id', requestId)
+        .eq('kind', 'place')
+        .order('created_at');
+    return [for (final r in rows) RequestPhoto.fromJson(r)];
   }
 
   Future<List<MaterialChoice>> fetchMaterialChoices(String requestId) async {

@@ -222,8 +222,7 @@ class ColorSwatchTile extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AspectRatio(
-            aspectRatio: 1,
+          Expanded(
             child: ClipRRect(
               borderRadius: const BorderRadius.vertical(
                 top: Radius.circular(AppRadius.card),
@@ -232,6 +231,8 @@ class ColorSwatchTile extends StatelessWidget {
                   ? CachedNetworkImage(
                       imageUrl: imageUrl!,
                       fit: BoxFit.cover,
+                      width: double.infinity,
+                      height: double.infinity,
                       placeholder: (_, __) =>
                           Container(color: swatchColor ?? AppColors.oak200),
                       errorWidget: (_, __, ___) =>

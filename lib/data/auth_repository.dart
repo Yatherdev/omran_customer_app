@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../core/env.dart';
+
 /// Single place that talks to Supabase Auth and the profiles table.
 /// Repositories stay thin; screens never call Supabase directly.
 class AuthRepository {
@@ -17,17 +19,31 @@ class AuthRepository {
   bool get isSignedIn => _client.auth.currentSession != null;
 
   /// Sends the SMS OTP. [phone] must be E.164, e.g. +201012345678.
-  Future<void> sendOtp(String phone) {
+  /// Dev bypass: the whitelisted number skips SMS entirely.
+  Future<void> sendOtp(String phone) async {
+    if (_isDevBypass(phone)) return;
     return _client.auth.signInWithOtp(phone: phone);
   }
 
-  Future<AuthResponse> verifyOtp(String phone, String token) {
+  Future<AuthResponse> verifyOtp(String phone, String token) async {
+    if (_isDevBypass(phone)) {
+      if (token != Env.devBypassPassword) {
+        throw const AuthException('الكود غير صحيح');
+      }
+      return _client.auth.signInWithPassword(
+        email: Env.devBypassEmail,
+        password: token,
+      );
+    }
     return _client.auth.verifyOTP(
       type: OtpType.sms,
       phone: phone,
       token: token,
     );
   }
+
+  bool _isDevBypass(String phone) =>
+      Env.devBypassEnabled && phone == Env.devBypassPhone;
 
   Future<void> signOut() => _client.auth.signOut();
 
