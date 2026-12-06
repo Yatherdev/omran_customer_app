@@ -214,7 +214,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 crossAxisCount: 2,
                 mainAxisSpacing: AppSpacing.x2,
                 crossAxisSpacing: AppSpacing.x3,
-                childAspectRatio: 0.74,
+                childAspectRatio: 1.0,
               ),
               itemCount: visible.length,
               itemBuilder: (_, i) {
@@ -278,7 +278,7 @@ class _PriceCard extends StatelessWidget {
               alignment: AlignmentDirectional.topEnd,
               child: Container(
                 width: 64,
-                height: 64,
+                height: 54,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(
@@ -303,7 +303,7 @@ class _PriceCard extends StatelessWidget {
               'اعرف التكلفة',
               style: AppText.brandDisplay.copyWith(
                 color: AppColors.white,
-                fontSize: 30,
+                fontSize: 28,
               ),
             ),
             const SizedBox(height: AppSpacing.x2),
@@ -550,69 +550,126 @@ class _CategoryTile extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(24),
         child: Container(
           decoration: BoxDecoration(
-            color: AppColors.white,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.border),
+            borderRadius: BorderRadius.circular(24),
+            gradient: const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0xFF1E3A5F), Color(0xFF0E2038)],
+            ),
+            border: Border.all(
+              color: const Color(0xFFFFF3DC).withValues(alpha: 0.18),
+            ),
             boxShadow: [
               BoxShadow(
-                color: AppColors.textBrown.withValues(alpha: 0.10),
-                blurRadius: 16,
-                offset: const Offset(0, 6),
+                color: const Color(0xFF0E2038).withValues(alpha: 0.28),
+                blurRadius: 18,
+                offset: const Offset(0, 8),
               ),
             ],
           ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Image fills the top of the card edge-to-edge.
+                // Top: image edge-to-edge with a soft fade into navy.
                 Expanded(
-                  flex: 3,
-                  child: assetPath != null
-                      ? Image.asset(
-                          assetPath!,
-                          fit: BoxFit.cover,
-                          cacheWidth: 400,
-                          errorBuilder: (_, __, ___) => _gradientFallback(),
-                        )
-                      : imageUrl != null && imageUrl!.isNotEmpty
-                          ? AppImage(url: imageUrl!, memCacheWidth: 400)
-                          : _gradientFallback(),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      assetPath != null
+                          ? Image.asset(
+                              assetPath!,
+                              fit: BoxFit.cover,
+                              cacheWidth: 400,
+                              errorBuilder: (_, __, ___) =>
+                                  _gradientFallback(),
+                            )
+                          : imageUrl != null && imageUrl!.isNotEmpty
+                              ? AppImage(
+                                  url: imageUrl!, memCacheWidth: 400)
+                              : _gradientFallback(),
+                      Positioned(
+                        right: 0,
+                        left: 0,
+                        bottom: 0,
+                        height: 28,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                const Color(0xFF0E2038)
+                                    .withValues(alpha: 0),
+                                const Color(0xFF0E2038)
+                                    .withValues(alpha: 0.55),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                // Info strip inside the same card.
+                // Bottom panel: the navy card gradient shows through;
+                // Kufi name in white, gold rule, soft-blue hint.
                 Container(
-                  color: AppColors.white,
                   padding: const EdgeInsets.fromLTRB(
                     AppSpacing.x3,
                     AppSpacing.x2,
                     AppSpacing.x3,
                     AppSpacing.x3,
                   ),
+                  decoration: BoxDecoration(
+                    border: Border(
+                      top: BorderSide(
+                        color: AppColors.accentGold.withValues(alpha: 0.35),
+                        width: 1,
+                      ),
+                    ),
+                  ),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
                         category.nameAr,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppText.bodyMedium.copyWith(
-                          color: AppColors.textBrown,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontFamily: AppText.kufi,
+                          fontSize: 15,
                           fontWeight: FontWeight.w800,
+                          height: 1.3,
+                          color: Color(0xFFFDF6EA),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Container(
+                        width: 22,
+                        height: 2,
+                        decoration: BoxDecoration(
+                          color: AppColors.accentGold,
+                          borderRadius: BorderRadius.circular(2),
                         ),
                       ),
                       if (hint != null) ...[
-                        const SizedBox(height: 2),
+                        const SizedBox(height: 4),
                         Text(
                           hint,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppText.caption.copyWith(
-                            color: AppColors.oak500,
-                            fontSize: 11,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontFamily: AppText.sans,
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w400,
+                            height: 1.4,
+                            color: Color(0xFFB9CFE4),
                           ),
                         ),
                       ],
