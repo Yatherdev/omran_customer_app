@@ -5,7 +5,7 @@ import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 
 /// Hairline divider color from the account-pages spec.
-const Color kAccountHairline = Color(0xFFEFE3D2);
+const Color kAccountHairline = AppColors.hairline;
 
 /// Shared scaffold for every حسابي sub-page: RTL back chevron at the
 /// top right, title next to it, scrollable body, optional pinned bottom.
@@ -80,7 +80,7 @@ class AccountCard extends StatelessWidget {
         border: Border.all(color: AppColors.border),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x1A7A5233), // rgba(122,82,51,0.10)
+            color: AppColors.shadow,
             blurRadius: 8,
             offset: Offset(0, 2),
           ),

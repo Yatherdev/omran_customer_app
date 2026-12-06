@@ -14,8 +14,8 @@ ThemeData buildAppTheme() {
       primary: AppColors.buttonBrown,
       onPrimary: AppColors.white,
       secondary: AppColors.accentGold,
-      onSecondary: const Color(0xFF3B2616),
-      surface: AppColors.white,
+      onSecondary: AppColors.onPrimary,
+      surface: AppColors.surface,
       onSurface: AppColors.deepText,
       error: AppColors.clay700,
     ),
@@ -30,14 +30,14 @@ ThemeData buildAppTheme() {
           bodySmall: AppText.caption,
         ),
     appBarTheme: const AppBarTheme(
-      backgroundColor: AppColors.background,
-      foregroundColor: AppColors.deepText,
+      backgroundColor: AppColors.surface,
+      foregroundColor: AppColors.heading,
       elevation: 0,
       centerTitle: true,
       titleTextStyle: AppText.title,
     ),
     cardTheme: CardThemeData(
-      color: AppColors.white,
+      color: AppColors.surface,
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.card),
@@ -58,7 +58,7 @@ ThemeData buildAppTheme() {
       ),
     ),
     bottomSheetTheme: const BottomSheetThemeData(
-      backgroundColor: AppColors.white,
+      backgroundColor: AppColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(AppRadius.sheetTop),
@@ -66,7 +66,7 @@ ThemeData buildAppTheme() {
       ),
     ),
     dialogTheme: DialogThemeData(
-      backgroundColor: AppColors.white,
+      backgroundColor: AppColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.card),
       ),
@@ -74,7 +74,7 @@ ThemeData buildAppTheme() {
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: AppColors.white,
+      fillColor: AppColors.inputFill,
       contentPadding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.x4,
         vertical: AppSpacing.x3,
@@ -100,7 +100,7 @@ ThemeData buildAppTheme() {
         borderSide: const BorderSide(color: AppColors.clay700, width: 1.5),
       ),
       labelStyle: AppText.bodyMedium,
-      hintStyle: AppText.body.copyWith(color: AppColors.oak500),
+      hintStyle: AppText.body.copyWith(color: AppColors.muted),
     ),
     progressIndicatorTheme: const ProgressIndicatorThemeData(
       color: AppColors.buttonBrown,

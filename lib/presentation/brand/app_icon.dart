@@ -33,7 +33,7 @@ class _AppIconPainter extends CustomPainter {
         ..shader = const LinearGradient(
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
-          colors: [Color(0xFF9A6A40), Color(0xFFB98547)],
+          colors: [AppColors.oakMid, AppColors.oak],
         ).createShader(rect),
     );
 
@@ -52,7 +52,7 @@ class _AppIconPainter extends CustomPainter {
         center,
         r,
         Paint()
-          ..color = isGold ? const Color(0xFFF6D9A0) : AppColors.white
+          ..color = isGold ? AppColors.oakHighlight : AppColors.white
           ..style = PaintingStyle.stroke
           ..strokeWidth = size.width * (isGold ? 0.045 : 0.02),
       );

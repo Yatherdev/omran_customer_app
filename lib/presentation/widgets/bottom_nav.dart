@@ -22,13 +22,13 @@ class AppBottomNav extends StatelessWidget {
     return NavigationBar(
       selectedIndex: currentIndex,
       onDestinationSelected: onTap,
-      backgroundColor: AppColors.white,
-      indicatorColor: AppColors.oak200,
+      backgroundColor: AppColors.surface,
+      indicatorColor: AppColors.inputFill,
       labelTextStyle: WidgetStateProperty.resolveWith(
         (states) => AppText.tiny.copyWith(
           color: states.contains(WidgetState.selected)
-              ? AppColors.buttonBrown
-              : AppColors.textBrown,
+              ? AppColors.navActive
+              : AppColors.navIdle,
           fontWeight: states.contains(WidgetState.selected)
               ? FontWeight.w700
               : FontWeight.w400,

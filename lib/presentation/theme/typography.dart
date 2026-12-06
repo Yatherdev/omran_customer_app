@@ -16,7 +16,7 @@ abstract final class AppText {
     fontSize: 34,
     fontWeight: FontWeight.w800,
     height: 1.3,
-    color: AppColors.textBrown,
+    color: AppColors.heading,
   );
 
   // Display: 28/700.
@@ -25,7 +25,7 @@ abstract final class AppText {
     fontSize: 28,
     fontWeight: FontWeight.w700,
     height: 1.35,
-    color: AppColors.deepText,
+    color: AppColors.heading,
   );
 
   // Title: 20/700.
@@ -34,7 +34,7 @@ abstract final class AppText {
     fontSize: 20,
     fontWeight: FontWeight.w700,
     height: 1.4,
-    color: AppColors.deepText,
+    color: AppColors.heading,
   );
 
   // Section: 16/700.
@@ -43,7 +43,7 @@ abstract final class AppText {
     fontSize: 16,
     fontWeight: FontWeight.w700,
     height: 1.4,
-    color: AppColors.deepText,
+    color: AppColors.heading,
   );
 
   // Body: 14/400, line-height 1.6.
@@ -52,7 +52,7 @@ abstract final class AppText {
     fontSize: 14,
     fontWeight: FontWeight.w400,
     height: 1.6,
-    color: AppColors.deepText,
+    color: AppColors.body,
   );
 
   static const TextStyle bodyMedium = TextStyle(
@@ -60,7 +60,7 @@ abstract final class AppText {
     fontSize: 14,
     fontWeight: FontWeight.w500,
     height: 1.6,
-    color: AppColors.deepText,
+    color: AppColors.body,
   );
 
   // Caption: 12/400.
@@ -69,7 +69,7 @@ abstract final class AppText {
     fontSize: 12,
     fontWeight: FontWeight.w400,
     height: 1.5,
-    color: AppColors.textBrown,
+    color: AppColors.muted,
   );
 
   // Tiny: 10/400.
@@ -78,6 +78,6 @@ abstract final class AppText {
     fontSize: 10,
     fontWeight: FontWeight.w400,
     height: 1.4,
-    color: AppColors.textBrown,
+    color: AppColors.muted,
   );
 }

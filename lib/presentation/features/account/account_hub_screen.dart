@@ -328,7 +328,7 @@ class _ProfileCard extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.topRight,
               end: Alignment.bottomLeft,
-              colors: [Color(0xFF9A6A40), Color(0xFFCFA46B)],
+              colors: [AppColors.heroGradientStart, AppColors.heroGradientEnd],
             ),
           ),
           child: Stack(
