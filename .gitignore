@@ -54,3 +54,4 @@ supabase/.temp/
 supabase/.branches/
 melos_*.log
 .env.local
+test/failures/
