@@ -13,7 +13,6 @@ import '../../theme/typography.dart';
 import '../../widgets/buttons.dart';
 import '../../widgets/common.dart';
 import '../../widgets/feedback.dart';
-import '../../widgets/inputs.dart';
 import '../../widgets/photo_slot.dart';
 
 /// C24 Look photos by slot [p17]: slots come from category_photo_slots.
@@ -30,7 +29,6 @@ class PhotoSlotsScreen extends ConsumerStatefulWidget {
 
 class _PhotoSlotsScreenState extends ConsumerState<PhotoSlotsScreen> {
   final _picker = ImagePicker();
-  final _subtype = TextEditingController();
 
   Map<String, dynamic>? _request;
   List<PhotoSlotDef> _slots = [];
@@ -38,20 +36,14 @@ class _PhotoSlotsScreenState extends ConsumerState<PhotoSlotsScreen> {
   final Map<String, String> _signedUrls = {};
   final Set<String> _uploadingSlots = {};
   WorkType? _workType;
+  String? _paintTier;
   bool _loading = true;
   String? _error;
 
-  static const _workTypes = [
-    (WorkType.counter, 'كونتر'),
-    (WorkType.upholstery, 'كبس'),
-    (WorkType.painting, 'دهانات'),
+  static const _paintTiers = [
+    ('medium', 'متوسط'),
+    ('premium', 'أعلى جودة'),
   ];
-
-  @override
-  void dispose() {
-    _subtype.dispose();
-    super.dispose();
-  }
 
   @override
   void initState() {
@@ -87,7 +79,10 @@ class _PhotoSlotsScreenState extends ConsumerState<PhotoSlotsScreen> {
         _slots = slots;
         _photos = photos;
         _workType = WorkType.fromDb(request['work_type'] as String?);
-        _subtype.text = request['work_subtype'] as String? ?? '';
+        _paintTier = switch (request['work_subtype']) {
+          'medium' || 'premium' => request['work_subtype'] as String,
+          _ => null,
+        };
         _signedUrls
           ..clear()
           ..addAll(urls);
@@ -261,8 +256,11 @@ class _PhotoSlotsScreenState extends ConsumerState<PhotoSlotsScreen> {
   }
 
   bool get _canContinue {
-    // Work type is required; required slots need at least one photo each.
-    return _workType != null &&
+    // Work type is required (painting also needs a quality tier);
+    // required slots need at least one photo each.
+    final typeOk = _workType != null &&
+        (_workType != WorkType.painting || _paintTier != null);
+    return typeOk &&
         _slots
             .where((s) => s.isRequired)
             .every((s) => _photos.any((p) => p.slotKey == s.key));
@@ -274,9 +272,7 @@ class _PhotoSlotsScreenState extends ConsumerState<PhotoSlotsScreen> {
     await ref.read(requestRepositoryProvider).saveWorkType(
           widget.requestId,
           workType: type.dbValue,
-          subtype: type == WorkType.painting
-              ? (_subtype.text.trim().isEmpty ? null : _subtype.text.trim())
-              : null,
+          subtype: type == WorkType.painting ? _paintTier : null,
         );
   }
 
@@ -319,8 +315,9 @@ class _PhotoSlotsScreenState extends ConsumerState<PhotoSlotsScreen> {
                 const SizedBox(height: AppSpacing.x4),
                 _WorkTypePicker(
                   workType: _workType,
-                  subtypeController: _subtype,
+                  paintTier: _paintTier,
                   onChanged: (t) => setState(() => _workType = t),
+                  onTierChanged: (t) => setState(() => _paintTier = t),
                 ),
                 const SizedBox(height: AppSpacing.x4),
                 for (final slot in _slots) ...[
@@ -354,7 +351,9 @@ class _PhotoSlotsScreenState extends ConsumerState<PhotoSlotsScreen> {
                     child: Text(
                       _workType == null
                           ? 'اختار نوع الشغل الأول'
-                          : 'لازم ترفع صورة واحدة على الأقل في الخانات المطلوبة',
+                          : _workType == WorkType.painting && _paintTier == null
+                              ? 'اختار فئة الدهان'
+                              : 'لازم ترفع صورة واحدة على الأقل في الخانات المطلوبة',
                       style: AppText.caption.copyWith(color: AppColors.clay700),
                       textAlign: TextAlign.center,
                     ),
@@ -368,19 +367,24 @@ class _PhotoSlotsScreenState extends ConsumerState<PhotoSlotsScreen> {
   }
 }
 
-/// Work type picker at the top of C24: counter / upholstery / painting.
-/// Painting gets a free-text subtype (e.g. interior walls) and skips the
-/// material steps entirely.
+/// Work type picker at the top of C24: «كونتر» or «كبس ودهانات» (one
+/// option that expands to upholstery/painting). Painting picks a quality
+/// tier instead of a material catalog and skips to details.
 class _WorkTypePicker extends StatelessWidget {
   const _WorkTypePicker({
     required this.workType,
-    required this.subtypeController,
+    required this.paintTier,
     required this.onChanged,
+    required this.onTierChanged,
   });
 
   final WorkType? workType;
-  final TextEditingController subtypeController;
+  final String? paintTier;
   final ValueChanged<WorkType?> onChanged;
+  final ValueChanged<String?> onTierChanged;
+
+  bool get _softSelected =>
+      workType == WorkType.upholstery || workType == WorkType.painting;
 
   @override
   Widget build(BuildContext context) {
@@ -394,21 +398,53 @@ class _WorkTypePicker extends StatelessWidget {
           Wrap(
             spacing: AppSpacing.x2,
             children: [
-              for (final (type, label) in _PhotoSlotsScreenState._workTypes)
-                ChoiceChip(
-                  label: Text(label),
-                  selected: workType == type,
-                  onSelected: (sel) =>
-                      onChanged(sel ? type : null),
-                ),
+              ChoiceChip(
+                label: const Text('كونتر'),
+                selected: workType == WorkType.counter,
+                onSelected: (sel) =>
+                    onChanged(sel ? WorkType.counter : null),
+              ),
+              ChoiceChip(
+                label: const Text('كبس ودهانات'),
+                selected: _softSelected,
+                onSelected: (sel) =>
+                    onChanged(sel ? WorkType.upholstery : null),
+              ),
             ],
           ),
+          if (_softSelected) ...[
+            const SizedBox(height: AppSpacing.x3),
+            Wrap(
+              spacing: AppSpacing.x2,
+              children: [
+                ChoiceChip(
+                  label: const Text('كبس'),
+                  selected: workType == WorkType.upholstery,
+                  onSelected: (_) => onChanged(WorkType.upholstery),
+                ),
+                ChoiceChip(
+                  label: const Text('دهانات'),
+                  selected: workType == WorkType.painting,
+                  onSelected: (_) => onChanged(WorkType.painting),
+                ),
+              ],
+            ),
+          ],
           if (workType == WorkType.painting) ...[
             const SizedBox(height: AppSpacing.x3),
-            AppTextField(
-              controller: subtypeController,
-              label: 'نوع الدهان',
-              hint: 'مثال: حوائط داخلية، أبواب، أثاث',
+            Text('فئة الدهان', style: AppText.bodyMedium),
+            const SizedBox(height: AppSpacing.x2),
+            Wrap(
+              spacing: AppSpacing.x2,
+              children: [
+                for (final (code, label) in _PhotoSlotsScreenState._paintTiers)
+                  ChoiceChip(
+                    label: Text(label),
+                    selected: paintTier == code,
+                    onSelected: (sel) =>
+                        onTierChanged(sel ? code : null),
+                  ),
+              ],
             ),
           ],
         ],

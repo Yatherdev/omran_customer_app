@@ -35,13 +35,25 @@ import 'theme/app_theme.dart';
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
 
 final routerProvider = Provider<GoRouter>((ref) {
-  // Rebuild the router whenever auth state changes so redirects re-run.
-  final authAsync = ref.watch(authStateProvider);
-  final loggedIn = authAsync.valueOrNull?.session != null;
+  // Rebuild-free auth gating: rebuild the router on every auth emission
+  // duplicates the StatefulShellRoute's GlobalKey. Instead listen for
+  // changes and refresh redirects via a ValueNotifier.
+  final authRepo = ref.watch(authRepositoryProvider);
+  var loggedIn = authRepo.isSignedIn;
+  final notifier = ValueNotifier(0);
+  final sub = authRepo.authStates.listen((_) {
+    loggedIn = authRepo.isSignedIn;
+    notifier.value++;
+  });
+  ref.onDispose(() {
+    sub.cancel();
+    notifier.dispose();
+  });
 
   return GoRouter(
     navigatorKey: _rootNavigatorKey,
     initialLocation: '/',
+    refreshListenable: notifier,
     redirect: (context, state) {
       final loc = state.matchedLocation;
       final onAuthFlow =

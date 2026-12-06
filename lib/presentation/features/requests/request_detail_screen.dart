@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/enums.dart' show paintTierLabel;
 import '../../../data/chat_repository.dart';
 import '../../../data/quote_repository.dart';
 import '../../../data/request_repository.dart';
@@ -139,7 +140,7 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
                     const SizedBox(height: AppSpacing.x2),
                     Text(
                       'نوع الشغل: ${_workTypeLabel(r['work_type'] as String?)}'
-                      '${(r['work_subtype'] as String?)?.isNotEmpty == true ? ' · ${r['work_subtype']}' : ''}',
+                      '${(r['work_subtype'] as String?)?.isNotEmpty == true ? ' · ${paintTierLabel(r['work_subtype'] as String?)}' : ''}',
                       style: AppText.bodyMedium,
                     ),
                     if (createdAt != null) ...[
