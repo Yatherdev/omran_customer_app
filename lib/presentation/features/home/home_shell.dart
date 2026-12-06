@@ -551,87 +551,77 @@ class _CategoryTile extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Framed image card: white mat + hairline border + shadow,
-            // image contained inside with even padding on all sides.
-            Container(
-              height: 148,
-              padding: const EdgeInsets.all(7),
-              decoration: BoxDecoration(
-                color: AppColors.white,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: AppColors.border,
-                  width: 1.2,
+        child: Container(
+          decoration: BoxDecoration(
+            color: AppColors.white,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: AppColors.border),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.textBrown.withValues(alpha: 0.10),
+                blurRadius: 16,
+                offset: const Offset(0, 6),
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Image fills the top of the card edge-to-edge.
+                Expanded(
+                  flex: 3,
+                  child: assetPath != null
+                      ? Image.asset(
+                          assetPath!,
+                          fit: BoxFit.cover,
+                          cacheWidth: 400,
+                          errorBuilder: (_, __, ___) => _gradientFallback(),
+                        )
+                      : imageUrl != null && imageUrl!.isNotEmpty
+                          ? AppImage(url: imageUrl!, memCacheWidth: 400)
+                          : _gradientFallback(),
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.textBrown.withValues(alpha: 0.12),
-                    blurRadius: 16,
-                    offset: const Offset(0, 6),
+                // Info strip inside the same card.
+                Container(
+                  color: AppColors.white,
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.x3,
+                    AppSpacing.x2,
+                    AppSpacing.x3,
+                    AppSpacing.x3,
                   ),
-                ],
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(14),
-                child: assetPath != null
-                    ? Image.asset(
-                        assetPath!,
-                        fit: BoxFit.cover,
-                        cacheWidth: 400,
-                        errorBuilder: (_, __, ___) => _gradientFallback(),
-                      )
-                    : imageUrl != null && imageUrl!.isNotEmpty
-                        ? AppImage(url: imageUrl!, memCacheWidth: 400)
-                        : _gradientFallback(),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.x2),
-            // Compact info strip: name + hint on one elevated card.
-            Container(
-              height: 56,
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x3),
-              decoration: BoxDecoration(
-                color: AppColors.white,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.border),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.textBrown.withValues(alpha: 0.06),
-                    blurRadius: 8,
-                    offset: const Offset(0, 3),
-                  ),
-                ],
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    category.nameAr,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.bodyMedium.copyWith(
-                      color: AppColors.textBrown,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  if (hint != null)
-                    Text(
-                      hint,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.caption.copyWith(
-                        color: AppColors.oak500,
-                        fontSize: 11,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        category.nameAr,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.bodyMedium.copyWith(
+                          color: AppColors.textBrown,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
-                    ),
-                ],
-              ),
+                      if (hint != null) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          hint,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppText.caption.copyWith(
+                            color: AppColors.oak500,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
