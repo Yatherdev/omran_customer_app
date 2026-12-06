@@ -5,10 +5,10 @@ import 'package:go_router/go_router.dart';
 import '../../../data/auth_repository.dart';
 import '../../../data/catalog_repository.dart';
 import '../../../data/models.dart';
-import '../../brand/wordmark.dart';
 import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
+import '../../widgets/app_image.dart';
 import '../../widgets/bottom_nav.dart';
 import '../../widgets/common.dart';
 import '../requests/requests_screen.dart'
@@ -47,8 +47,21 @@ class HomeShell extends ConsumerWidget {
   }
 }
 
+/// Categories with signed catalog-media URLs (same signing as C4).
 final _homeCategoriesProvider = FutureProvider(
-  (ref) => ref.watch(catalogRepositoryProvider).fetchCategories(),
+  (ref) async {
+    final repo = ref.watch(catalogRepositoryProvider);
+    final items = await repo.fetchCategories();
+    final urls = <String, String?>{};
+    for (final c in items) {
+      final path = c.imagePath;
+      if (path == null || path.isEmpty) continue;
+      urls[c.id] = path.startsWith('http')
+          ? path
+          : await repo.signedUrl('catalog-media', path);
+    }
+    return (items: items, urls: urls);
+  },
 );
 
 String _greeting() {
@@ -58,19 +71,30 @@ String _greeting() {
   return 'مساء النور';
 }
 
-/// C3 Home [p15]: greeting, current request card with status + next step,
-/// «اطلب بالقسم» shortcuts, and the big «اعرف التكلفة» brand card.
-class HomeScreen extends ConsumerWidget {
+/// C3 Home [p15]: greeting, «اعرف التكلفة» brand card, live request card
+/// with a 3-step progress line, and «اطلب بالقسم» grid.
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  bool _showAllCategories = false;
+  static const _collapsedCount = 4;
+
+  @override
+  Widget build(BuildContext context) {
     final profileAsync = ref.watch(profileProvider);
     final profile = profileAsync.valueOrNull;
     final name = (profile?['full_name'] as String?) ?? '';
     final requests = ref.watch(myRequestsProvider).valueOrNull ?? const [];
-    final categories = ref.watch(_homeCategoriesProvider).valueOrNull ??
+    final categoriesAsync = ref.watch(_homeCategoriesProvider);
+    final categories = categoriesAsync.valueOrNull?.items ??
         const <Category>[];
+    final imageUrls = categoriesAsync.valueOrNull?.urls ??
+        const <String, String?>{};
 
     // Incomplete profile (e.g. landed here via email-confirm deep link)
     // goes through the same name+area step as OTP sign-up.
@@ -91,6 +115,10 @@ class HomeScreen extends ConsumerWidget {
         break;
       }
     }
+
+    final visible = _showAllCategories
+        ? categories
+        : categories.take(_collapsedCount).toList();
 
     return SafeArea(
       child: ListView(
@@ -114,90 +142,60 @@ class HomeScreen extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.x4),
 
-          // Current request card (only when a live request exists).
+          // Big brand card first: know the cost.
+          _PriceCard(onStart: () => context.push('/categories')),
+          const SizedBox(height: AppSpacing.x4),
+
+          // Live request card with 3-step progress.
           if (current != null) ...[
             _CurrentRequestCard(request: current),
-            const SizedBox(height: AppSpacing.x4),
+            const SizedBox(height: AppSpacing.x5),
           ],
 
-          // Big brand card: know the cost.
-          AppCard(
-            padding: EdgeInsets.zero,
-            child: Container(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topRight,
-                  end: Alignment.bottomLeft,
-                  colors: [Color(0xFF9A6A40), Color(0xFFCFA46B)],
-                ),
-                borderRadius: BorderRadius.all(Radius.circular(AppRadius.card)),
-              ),
-              padding: const EdgeInsets.all(AppSpacing.x5),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const Wordmark(
-                    fontSize: 30,
-                    color: Color(0xFFFFF8EC),
-                    ringColor: Color(0xFFF6D9A0),
-                    centerColor: Color(0xFFF6D9A0),
-                    backgroundColor: Color(0xFFB98547),
-                    showEndorsement: false,
-                  ),
-                  const SizedBox(height: AppSpacing.x3),
-                  Text(
-                    'اعرف التكلفة',
-                    style: AppText.brandDisplay.copyWith(
-                      color: AppColors.white,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.x2),
-                  Text(
-                    'اختار اللي تحبه وارفع صورته. الخبير يرجعلك بسعر مفصل',
-                    style: AppText.body.copyWith(color: AppColors.oak200),
-                  ),
-                  const SizedBox(height: AppSpacing.x4),
-                  FilledButton(
-                    onPressed: () => context.push('/categories'),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.accentGold,
-                      foregroundColor: const Color(0xFF3B2616),
-                      minimumSize: const Size.fromHeight(50),
-                      shape: RoundedRectangleBorder(
-                        borderRadius:
-                            BorderRadius.circular(AppRadius.button),
-                      ),
-                    ),
-                    child: const Text('ابدأ طلب جديد'),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.x5),
-
-          // Category shortcuts (اطلب بالقسم).
+          // Category shortcuts (اطلب بالقسم) - 2-column grid.
           if (categories.isNotEmpty) ...[
-            Text('اطلب بالقسم', style: AppText.section),
+            Row(
+              children: [
+                Text('اطلب بالقسم', style: AppText.section),
+                const Spacer(),
+                if (categories.length > _collapsedCount)
+                  TextButton(
+                    onPressed: () => setState(
+                      () => _showAllCategories = !_showAllCategories,
+                    ),
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppColors.textBrown,
+                      minimumSize: const Size(0, 40),
+                      padding:
+                          const EdgeInsets.symmetric(horizontal: AppSpacing.x2),
+                    ),
+                    child: Text(
+                      _showAllCategories ? 'عرض أقل' : 'المزيد',
+                      style: AppText.bodyMedium,
+                    ),
+                  ),
+              ],
+            ),
             const SizedBox(height: AppSpacing.x3),
-            SizedBox(
-              height: 40,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: categories.length,
-                separatorBuilder: (_, __) =>
-                    const SizedBox(width: AppSpacing.x2),
-                itemBuilder: (_, i) {
-                  final c = categories[i];
-                  return ActionChip(
-                    label: Text(c.nameAr),
-                    onPressed: () => context.push('/categories'),
-                    backgroundColor: AppColors.white,
-                    side: const BorderSide(color: AppColors.border),
-                    labelStyle: AppText.bodyMedium,
-                  );
-                },
+            GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              gridDelegate:
+                  const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                mainAxisSpacing: AppSpacing.x3,
+                crossAxisSpacing: AppSpacing.x3,
+                childAspectRatio: 1.35,
               ),
+              itemCount: visible.length,
+              itemBuilder: (_, i) {
+                final c = visible[i];
+                return _CategoryTile(
+                  category: c,
+                  imageUrl: imageUrls[c.id],
+                  onTap: () => context.push('/categories'),
+                );
+              },
             ),
             const SizedBox(height: AppSpacing.x4),
           ],
@@ -214,49 +212,370 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
-/// Live request summary on home: category, status chip, next step.
+/// Gradient «اعرف التكلفة» brand card (no wordmark text on home).
+class _PriceCard extends StatelessWidget {
+  const _PriceCard({required this.onStart});
+
+  final VoidCallback onStart;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      padding: EdgeInsets.zero,
+      child: Container(
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            begin: Alignment.topRight,
+            end: Alignment.bottomLeft,
+            colors: [Color(0xFF8A5A33), Color(0xFFD9B077)],
+          ),
+          borderRadius:
+              BorderRadius.circular(AppRadius.card),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF8A5A33).withValues(alpha: 0.28),
+              blurRadius: 18,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+        padding: const EdgeInsets.all(AppSpacing.x5),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Decorative concentric rings (brand motif).
+            Align(
+              alignment: AlignmentDirectional.topEnd,
+              child: Container(
+                width: 64,
+                height: 64,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: const Color(0xFFFFF3DC).withValues(alpha: 0.55),
+                    width: 10,
+                  ),
+                ),
+                child: Center(
+                  child: Container(
+                    width: 22,
+                    height: 22,
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Color(0xFFFFF3DC),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.x2),
+            Text(
+              'اعرف التكلفة',
+              style: AppText.brandDisplay.copyWith(
+                color: AppColors.white,
+                fontSize: 30,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.x2),
+            Text(
+              'اختار اللي تحبه وارفع صورته. الخبير يرجعلك بسعر مفصل',
+              style: AppText.body.copyWith(color: AppColors.oak200),
+            ),
+            const SizedBox(height: AppSpacing.x4),
+            FilledButton(
+              onPressed: onStart,
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.accentGold,
+                foregroundColor: const Color(0xFF3B2616),
+                minimumSize: const Size.fromHeight(50),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.button),
+                ),
+              ),
+              child: const Text('ابدأ طلب جديد'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Live request summary on home: category, status chip, and a 3-step
+/// progress line (الطلب / العرض والتعاقد / التنفيذ والتسليم).
 class _CurrentRequestCard extends StatelessWidget {
   const _CurrentRequestCard({required this.request});
 
   final Map<String, dynamic> request;
+
+  /// Milestone index reached for [status]:
+  /// 0 = request received, 1 = quote/contract stage, 2 = production+delivery.
+  static int _stageOf(String status) {
+    if (const {'in_production', 'ready_for_delivery', 'delivered', 'closed'}
+        .contains(status)) {
+      return 2;
+    }
+    if (const {
+      'quoted',
+      'negotiating',
+      'verification_requested',
+      'awaiting_contract',
+      'contracted',
+    }.contains(status)) {
+      return 1;
+    }
+    return 0;
+  }
+
+  static const _steps = ['طلبك', 'العرض والتعاقد', 'التنفيذ والتسليم'];
 
   @override
   Widget build(BuildContext context) {
     final category =
         (request['categories'] as Map?)?['name_ar'] as String? ?? 'طلبك';
     final status = request['status'] as String? ?? '';
+    final stage = _stageOf(status);
+
     return AppCard(
       onTap: () => context.push('/request/${request['id']}'),
-      child: Row(
+      padding: const EdgeInsets.all(AppSpacing.x4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: AppColors.oak100,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: const Icon(
-              Icons.assignment_outlined,
-              color: AppColors.textBrown,
-            ),
-          ),
-          const SizedBox(width: AppSpacing.x3),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('طلبك الحالي', style: AppText.caption),
-                Text(category, style: AppText.section),
-                Text(
+          Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: AppColors.oak100,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(
+                  Icons.assignment_outlined,
+                  color: AppColors.textBrown,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.x3),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('طلبك الحالي', style: AppText.caption),
+                    Text(category, style: AppText.section),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.x2,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.sage100,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
                   requestStatusLabel(status),
-                  style: AppText.caption.copyWith(color: AppColors.sage700),
+                  style: AppText.caption.copyWith(
+                    color: AppColors.sage700,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.x4),
+          _StepProgress(steps: _steps, currentStage: stage),
+        ],
+      ),
+    );
+  }
+}
+
+/// Horizontal 3-step progress line: filled line up to [currentStage],
+/// nodes for each step, labels underneath.
+class _StepProgress extends StatelessWidget {
+  const _StepProgress({required this.steps, required this.currentStage});
+
+  final List<String> steps;
+  final int currentStage;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        for (var i = 0; i < steps.length; i++) ...[
+          if (i > 0)
+            Expanded(
+              child: Container(
+                height: 3,
+                margin: const EdgeInsets.only(bottom: 18),
+                decoration: BoxDecoration(
+                  color: i <= currentStage
+                      ? AppColors.sage600
+                      : AppColors.border,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+          Column(
+            children: [
+              Container(
+                width: 26,
+                height: 26,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: i < currentStage
+                      ? AppColors.sage600
+                      : i == currentStage
+                          ? AppColors.accentGold
+                          : AppColors.oak100,
+                  border: Border.all(
+                    color: i <= currentStage
+                        ? AppColors.sage600
+                        : AppColors.border,
+                    width: 2,
+                  ),
+                ),
+                child: Center(
+                  child: i < currentStage
+                      ? const Icon(Icons.check,
+                          size: 15, color: AppColors.white)
+                      : Text(
+                          '${i + 1}',
+                          style: AppText.caption.copyWith(
+                            color: i == currentStage
+                                ? const Color(0xFF3B2616)
+                                : AppColors.oak500,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                ),
+              ),
+              const SizedBox(height: 4),
+              SizedBox(
+                width: 74,
+                child: Text(
+                  steps[i],
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.caption.copyWith(
+                    color: i <= currentStage
+                        ? AppColors.textBrown
+                        : AppColors.oak500,
+                    fontWeight:
+                        i == currentStage ? FontWeight.w800 : FontWeight.w500,
+                    fontSize: 11,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Rectangular category tile for the home grid: image fills the card,
+/// name sits on a bottom scrim. Falls back to a wood gradient.
+class _CategoryTile extends StatelessWidget {
+  const _CategoryTile({
+    required this.category,
+    required this.imageUrl,
+    required this.onTap,
+  });
+
+  final Category category;
+  final String? imageUrl;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(18),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.textBrown.withValues(alpha: 0.10),
+                blurRadius: 14,
+                offset: const Offset(0, 5),
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(18),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (imageUrl != null && imageUrl!.isNotEmpty)
+                  AppImage(url: imageUrl!, memCacheWidth: 400)
+                else
+                  const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topRight,
+                        end: Alignment.bottomLeft,
+                        colors: [Color(0xFFB98547), Color(0xFF8A5A33)],
+                      ),
+                    ),
+                    child: Center(
+                      child: Icon(
+                        Icons.weekend_outlined,
+                        color: Color(0xFFFFF3DC),
+                        size: 34,
+                      ),
+                    ),
+                  ),
+                // Bottom scrim for the name.
+                Positioned(
+                  right: 0,
+                  left: 0,
+                  bottom: 0,
+                  child: Container(
+                    padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.x3, AppSpacing.x6, AppSpacing.x3,
+                        AppSpacing.x3),
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Colors.transparent, Color(0xCC2E1D10)],
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            category.nameAr,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.bodyMedium.copyWith(
+                              color: AppColors.white,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                        const Icon(
+                          Icons.chevron_left,
+                          color: AppColors.white,
+                          size: 18,
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ],
             ),
           ),
-          const Icon(Icons.chevron_left, color: AppColors.oak500),
-        ],
+        ),
       ),
     );
   }
