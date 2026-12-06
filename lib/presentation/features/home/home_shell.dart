@@ -64,6 +64,20 @@ final _homeCategoriesProvider = FutureProvider(
   },
 );
 
+/// Short tagline per category shown under the image card.
+const _categoryHints = <String, String>{
+  'مطابخ': 'مطبخك على ذوقك',
+  'غرف نوم': 'نوم هادي بتصميمك',
+  'أطفال': 'غرفة تنمو معاه',
+  'دواليب': 'تخزين مرتب وأنيق',
+  'سفرة': 'سفرة تجمع الكل',
+  'أنتريهات وركنات': 'ركن يستقبلك',
+  'تلفزيون': 'تلفزيونك بمكانه',
+  'تخزين': 'كل حاجة ليها مكان',
+  'مكتبي': 'شغل بارتياح',
+  'تصميم خاص': 'فكرتك، بصماتك',
+};
+
 /// Bundled category artwork (assets/sections) keyed by category name_ar.
 /// Used until catalog-media images are uploaded to the bucket.
 const _categoryAssets = <String, String>{
@@ -198,9 +212,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               gridDelegate:
                   const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
-                mainAxisSpacing: AppSpacing.x3,
+                mainAxisSpacing: AppSpacing.x2,
                 crossAxisSpacing: AppSpacing.x3,
-                childAspectRatio: 1.35,
+                childAspectRatio: 0.72,
               ),
               itemCount: visible.length,
               itemBuilder: (_, i) {
@@ -531,79 +545,84 @@ class _CategoryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hint = _categoryHints[category.nameAr];
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(18),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.textBrown.withValues(alpha: 0.10),
-                blurRadius: 14,
-                offset: const Offset(0, 5),
-              ),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(18),
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                if (assetPath != null)
-                  Image.asset(
-                    assetPath!,
-                    fit: BoxFit.cover,
-                    cacheWidth: 400,
-                    errorBuilder: (_, __, ___) => _gradientFallback(),
-                  )
-                else if (imageUrl != null && imageUrl!.isNotEmpty)
-                  AppImage(url: imageUrl!, memCacheWidth: 400)
-                else
-                  _gradientFallback(),
-                // Bottom scrim for the name.
-                Positioned(
-                  right: 0,
-                  left: 0,
-                  bottom: 0,
-                  child: Container(
-                    padding: const EdgeInsets.fromLTRB(
-                        AppSpacing.x3, AppSpacing.x6, AppSpacing.x3,
-                        AppSpacing.x3),
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Colors.transparent, Color(0xCC2E1D10)],
-                      ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Image card: fills nicely, no text overlay.
+            Expanded(
+              child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(18),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.textBrown.withValues(alpha: 0.10),
+                      blurRadius: 14,
+                      offset: const Offset(0, 5),
                     ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            category.nameAr,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppText.bodyMedium.copyWith(
-                              color: AppColors.white,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ),
-                        const Icon(
-                          Icons.chevron_left,
-                          color: AppColors.white,
-                          size: 18,
-                        ),
-                      ],
+                  ],
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(18),
+                  child: assetPath != null
+                      ? Image.asset(
+                          assetPath!,
+                          fit: BoxFit.cover,
+                          cacheWidth: 400,
+                          errorBuilder: (_, __, ___) => _gradientFallback(),
+                        )
+                      : imageUrl != null && imageUrl!.isNotEmpty
+                          ? AppImage(url: imageUrl!, memCacheWidth: 400)
+                          : _gradientFallback(),
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.x2),
+            // Info card: name + short hint.
+            Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.x3,
+                vertical: AppSpacing.x2,
+              ),
+              decoration: BoxDecoration(
+                color: AppColors.white,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    category.nameAr,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.bodyMedium.copyWith(
+                      color: AppColors.textBrown,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
-                ),
-              ],
+                  if (hint != null) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      hint,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.caption.copyWith(
+                        color: AppColors.oak500,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );
