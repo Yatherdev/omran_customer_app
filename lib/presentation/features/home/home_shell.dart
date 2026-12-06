@@ -214,8 +214,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 crossAxisCount: 2,
                 mainAxisSpacing: AppSpacing.x2,
                 crossAxisSpacing: AppSpacing.x3,
-                // Compact card: ~173w x ~205h.
-                childAspectRatio: 0.84,
+                // Compact card: ~173w x ~170h.
+                childAspectRatio: 1.0,
               ),
               itemCount: visible.length,
               itemBuilder: (_, i) {
@@ -555,7 +555,7 @@ class _CategoryTile extends StatelessWidget {
         child: Container(
           // Spec v9 §1: cream gradient, 1px #6B4528 border, radius 20,
           // no shadow, 10 padding on all sides.
-          padding: const EdgeInsets.all(10),
+          padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
             gradient: const LinearGradient(
@@ -571,7 +571,7 @@ class _CategoryTile extends StatelessWidget {
               // Spec v9 §2: white frame, fixed 158 height, radius 12,
               // hairline warm border.
               Container(
-                height: 118,
+                height: 96,
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(12),
@@ -589,7 +589,7 @@ class _CategoryTile extends StatelessWidget {
                       Positioned.fill(
                         child: Padding(
                           padding: const EdgeInsets.fromLTRB(
-                              14, 8, 14, 4),
+                              10, 6, 10, 3),
                           child: assetPath != null
                               ? Image.asset(
                                   assetPath!,
@@ -613,7 +613,7 @@ class _CategoryTile extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
               // Spec v9 §5: title, 21/900 #6B4528, right-aligned RTL,
               // single line with tail ellipsis + hint below.
               Text(
@@ -623,14 +623,14 @@ class _CategoryTile extends StatelessWidget {
                 textAlign: TextAlign.right,
                 style: const TextStyle(
                   fontFamily: AppText.sans,
-                  fontSize: 21,
+                  fontSize: 18,
                   fontWeight: FontWeight.w900,
-                  height: 1.5,
+                  height: 1.4,
                   color: Color(0xFF6B4528),
                 ),
               ),
               if (hint != null) ...[
-                const SizedBox(height: 2),
+                const SizedBox(height: 1),
                 Text(
                   hint,
                   maxLines: 1,
@@ -638,14 +638,14 @@ class _CategoryTile extends StatelessWidget {
                   textAlign: TextAlign.right,
                   style: const TextStyle(
                     fontFamily: AppText.sans,
-                    fontSize: 11,
+                    fontSize: 10,
                     fontWeight: FontWeight.w400,
                     height: 1.4,
                     color: Color(0xFF5C7186),
                   ),
                 ),
               ],
-              const SizedBox(height: 4),
+              const SizedBox(height: 2),
             ],
           ),
         ),
