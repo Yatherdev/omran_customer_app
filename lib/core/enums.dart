@@ -50,11 +50,31 @@ enum RequestStatus {
   readyForDelivery('ready_for_delivery'),
   delivered('delivered'),
   closed('closed'),
-  cancelled('cancelled');
+  cancelled('cancelled'),
+  rejected('rejected');
 
   const RequestStatus(this.dbValue);
   final String dbValue;
 
   static RequestStatus fromDb(String value) =>
       values.firstWhere((e) => e.dbValue == value);
+}
+
+/// Work type chosen on the photo upload screen (C24). Painting requests
+/// skip the factory/color steps; 'fabric' catalogs serve upholstery.
+enum WorkType {
+  counter('counter'),
+  upholstery('upholstery'),
+  painting('painting');
+
+  const WorkType(this.dbValue);
+  final String dbValue;
+
+  static WorkType? fromDb(String? value) {
+    if (value == null) return null;
+    for (final e in values) {
+      if (e.dbValue == value) return e;
+    }
+    return null;
+  }
 }

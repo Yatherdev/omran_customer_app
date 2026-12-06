@@ -1,0 +1,177 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+
+import '../../../data/request_repository.dart';
+import '../../theme/colors.dart';
+import '../../theme/spacing.dart';
+import '../../theme/typography.dart';
+import '../../widgets/buttons.dart';
+import '../../widgets/common.dart';
+import '../../widgets/feedback.dart';
+import 'requests_screen.dart' show myRequestsProvider, requestStatusLabel;
+
+final _requestDetailProvider = FutureProvider.family<Map<String, dynamic>?, String>(
+  (ref, requestId) =>
+      ref.watch(requestRepositoryProvider).fetchRequest(requestId),
+);
+
+/// Request detail reached from C19. Shows status, work type, and — for
+/// rejected requests — the expert's reason plus resubmit/edit actions.
+class RequestDetailScreen extends ConsumerStatefulWidget {
+  const RequestDetailScreen({super.key, required this.requestId});
+
+  final String requestId;
+
+  @override
+  ConsumerState<RequestDetailScreen> createState() =>
+      _RequestDetailScreenState();
+}
+
+class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
+  bool _resubmitting = false;
+
+  Future<void> _resubmit() async {
+    setState(() => _resubmitting = true);
+    try {
+      await ref.read(requestRepositoryProvider).submit(widget.requestId);
+      ref.invalidate(_requestDetailProvider(widget.requestId));
+      ref.invalidate(myRequestsProvider);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('اتبعت تاني للخبير')),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('مفيش حاجة اتغيرت، عدّل الصور أو التفاصيل الأول'),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _resubmitting = false);
+    }
+  }
+
+  String _workTypeLabel(String? v) => switch (v) {
+        'counter' => 'كونتر',
+        'upholstery' => 'كبس',
+        'painting' => 'دهانات',
+        _ => '-',
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final request = ref.watch(_requestDetailProvider(widget.requestId));
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('تفاصيل الطلب')),
+      body: request.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (_, __) => AppErrorState(
+          title: 'مش قادرين نحمّل الطلب',
+          onRetry: () =>
+              ref.invalidate(_requestDetailProvider(widget.requestId)),
+        ),
+        data: (r) {
+          if (r == null) {
+            return const AppEmptyState(title: 'الطلب مش موجود');
+          }
+          final status = r['status'] as String? ?? 'draft';
+          final isDraft = status == 'draft' || (r['draft'] as bool? ?? true);
+          final rejected = status == 'rejected';
+          final category =
+              (r['categories'] as Map?)?['name_ar'] as String? ?? 'طلب';
+          final createdAt = DateTime.tryParse(
+            r['created_at'] as String? ?? '',
+          );
+          final reason = r['rejection_reason'] as String?;
+
+          return ListView(
+            padding: const EdgeInsets.all(AppSpacing.screenPadding),
+            children: [
+              AppCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(category, style: AppText.section),
+                        ),
+                        Text(
+                          requestStatusLabel(status),
+                          style: AppText.caption.copyWith(
+                            color: rejected
+                                ? AppColors.clay700
+                                : AppColors.sage700,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.x2),
+                    Text(
+                      'نوع الشغل: ${_workTypeLabel(r['work_type'] as String?)}'
+                      '${(r['work_subtype'] as String?)?.isNotEmpty == true ? ' · ${r['work_subtype']}' : ''}',
+                      style: AppText.bodyMedium,
+                    ),
+                    if (createdAt != null) ...[
+                      const SizedBox(height: AppSpacing.x1),
+                      Text(
+                        DateFormat('d MMM yyyy', 'ar').format(createdAt),
+                        style: AppText.caption,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              if (rejected && (reason?.isNotEmpty ?? false)) ...[
+                const SizedBox(height: AppSpacing.x3),
+                AppCard(
+                  color: AppColors.clay100,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('الخبير محتاج تعديل', style: AppText.section),
+                      const SizedBox(height: AppSpacing.x2),
+                      Text(reason!, style: AppText.bodyMedium),
+                    ],
+                  ),
+                ),
+              ],
+              const SizedBox(height: AppSpacing.x6),
+              if (isDraft)
+                AppButton(
+                  label: 'كمّل الطلب',
+                  onPressed: () =>
+                      context.push('/request/${widget.requestId}/photos'),
+                )
+              else if (rejected) ...[
+                AppButton(
+                  label: 'عدّل الصور والتفاصيل',
+                  onPressed: () =>
+                      context.push('/request/${widget.requestId}/photos'),
+                ),
+                const SizedBox(height: AppSpacing.x2),
+                AppButton(
+                  label: 'أعد إرسال الطلب',
+                  style: AppButtonStyle.outline,
+                  isLoading: _resubmitting,
+                  onPressed: _resubmit,
+                ),
+              ] else
+                Text(
+                  'الطلب عند الخبير. أي تحديث هيجيلك هنا وفي المحادثات.',
+                  style: AppText.caption,
+                  textAlign: TextAlign.center,
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}

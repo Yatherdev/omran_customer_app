@@ -7,6 +7,7 @@ import '../../../data/models.dart';
 import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
+import '../../widgets/buttons.dart';
 import '../../widgets/catalog_cards.dart';
 import '../../widgets/feedback.dart';
 
@@ -166,6 +167,16 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
             ],
           );
         },
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.screenPadding),
+          child: AppButton(
+            label: 'التالي: التفاصيل',
+            onPressed: () =>
+                context.push('/request/${widget.requestId}/details'),
+          ),
+        ),
       ),
     );
   }

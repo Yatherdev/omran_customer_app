@@ -38,7 +38,7 @@ class CategoryScreen extends ConsumerWidget {
     final categories = ref.watch(_categoriesProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('اعملها عمران؟')),
+      appBar: AppBar(title: const Text('اعملها بكام؟')),
       body: SafeArea(
         child: categories.when(
           loading: () => const Center(child: CircularProgressIndicator()),

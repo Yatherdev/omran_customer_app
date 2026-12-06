@@ -73,6 +73,31 @@ class RequestRepository {
         .eq('id', requestId);
   }
 
+  /// All requests of the signed-in customer, newest first (C19).
+  Future<List<Map<String, dynamic>>> fetchMyRequests() async {
+    final userId = _client.auth.currentUser?.id;
+    if (userId == null) return const [];
+    return _client
+        .from('requests')
+        .select('id, status, draft, category_id, work_type, work_subtype, '
+            'rejection_reason, created_at, categories(name_ar)')
+        .eq('customer_id', userId)
+        .order('created_at', ascending: false);
+  }
+
+  /// Work type chosen on C24: counter | upholstery | painting.
+  /// [subtype] is free text, used for the paint category.
+  Future<void> saveWorkType(
+    String requestId, {
+    required String workType,
+    String? subtype,
+  }) async {
+    await _client.from('requests').update({
+      'work_type': workType,
+      'work_subtype': subtype,
+    }).eq('id', requestId);
+  }
+
   Future<List<RequestPhoto>> fetchPhotos(String requestId) async {
     final rows = await _client
         .from('request_photos')

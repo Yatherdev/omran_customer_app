@@ -19,12 +19,16 @@ class _Summary {
     required this.photos,
     required this.choices,
     required this.categoryName,
+    required this.workType,
+    required this.workSubtype,
   });
 
   final Map<String, dynamic> request;
   final List<SlotPhoto> photos;
   final List<({MaterialChoice choice, String maker, String color, int tier})> choices;
   final String categoryName;
+  final String workType;
+  final String? workSubtype;
 }
 
 final _summaryProvider = FutureProvider.family<_Summary, String>(
@@ -55,6 +59,8 @@ final _summaryProvider = FutureProvider.family<_Summary, String>(
       request: request,
       photos: photos,
       categoryName: categoryName,
+      workType: request['work_type'] as String? ?? '',
+      workSubtype: request['work_subtype'] as String?,
       choices: [
         for (final ch in choices)
           (
@@ -67,6 +73,13 @@ final _summaryProvider = FutureProvider.family<_Summary, String>(
     );
   },
 );
+
+String _workTypeLabel(String dbValue) => switch (dbValue) {
+      'counter' => 'كونتر',
+      'upholstery' => 'كبس',
+      'painting' => 'دهانات',
+      _ => dbValue,
+    };
 
 /// C28 Summary and send [p22]: review photos + material choices, then
 /// submit-request. Indicative range is hidden unless the flag is on.
@@ -106,6 +119,15 @@ class SummaryScreen extends ConsumerWidget {
         );
       }
     }
+  }
+
+  Future<void> _deleteChoice(
+    BuildContext context,
+    WidgetRef ref,
+    String choiceId,
+  ) async {
+    await ref.read(requestRepositoryProvider).deleteMaterialChoice(choiceId);
+    ref.invalidate(_summaryProvider(requestId));
   }
 
   @override
@@ -161,41 +183,67 @@ class SummaryScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.x4),
-            Row(
-              children: [
-                Expanded(
-                  child: Text('الخامات المختارة', style: AppText.section),
-                ),
-                TextButton(
-                  onPressed: () =>
-                      context.push('/request/$requestId/factory'),
-                  child: const Text('تعديل'),
-                ),
-              ],
-            ),
-            if (s.choices.isEmpty)
-              Text('مفيش خامات مختارة', style: AppText.caption)
-            else
-              for (final ch in s.choices)
-                AppCard(
-                  padding: const EdgeInsets.all(AppSpacing.x3),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          '${ch.color} · ${ch.maker}',
-                          style: AppText.bodyMedium,
-                        ),
-                      ),
-                      Text('\$' * ch.tier, style: AppText.caption),
-                      if (ch.choice.sampleRequested) ...[
-                        const SizedBox(width: AppSpacing.x2),
-                        const Icon(Icons.science_outlined,
-                            size: 16, color: AppColors.textBrown),
-                      ],
-                    ],
+            AppCard(
+              padding: const EdgeInsets.all(AppSpacing.x3),
+              child: Row(
+                children: [
+                  const Icon(Icons.handyman_outlined,
+                      color: AppColors.textBrown),
+                  const SizedBox(width: AppSpacing.x2),
+                  Expanded(
+                    child: Text(
+                      'نوع الشغل: ${_workTypeLabel(s.workType)}'
+                      '${s.workSubtype == null ? '' : ' · ${s.workSubtype}'}',
+                      style: AppText.bodyMedium,
+                    ),
                   ),
-                ),
+                ],
+              ),
+            ),
+            if (s.workType != 'painting') ...[
+              const SizedBox(height: AppSpacing.x4),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text('الخامات المختارة', style: AppText.section),
+                  ),
+                  TextButton(
+                    onPressed: () =>
+                        context.push('/request/$requestId/factory'),
+                    child: const Text('تعديل'),
+                  ),
+                ],
+              ),
+              if (s.choices.isEmpty)
+                Text('مفيش خامات مختارة', style: AppText.caption)
+              else
+                for (final ch in s.choices)
+                  AppCard(
+                    padding: const EdgeInsets.all(AppSpacing.x3),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            '${ch.color} · ${ch.maker}',
+                            style: AppText.bodyMedium,
+                          ),
+                        ),
+                        Text('\$' * ch.tier, style: AppText.caption),
+                        if (ch.choice.sampleRequested) ...[
+                          const SizedBox(width: AppSpacing.x2),
+                          const Icon(Icons.science_outlined,
+                              size: 16, color: AppColors.textBrown),
+                        ],
+                        IconButton(
+                          icon: const Icon(Icons.close,
+                              size: 18, color: AppColors.clay700),
+                          tooltip: 'حذف الاختيار',
+                          onPressed: () => _deleteChoice(context, ref, ch.choice.id),
+                        ),
+                      ],
+                    ),
+                  ),
+            ],
             const SizedBox(height: AppSpacing.x4),
             AppCard(
               padding: const EdgeInsets.all(AppSpacing.x3),

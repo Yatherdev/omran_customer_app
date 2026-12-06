@@ -22,6 +22,7 @@ class PhotoSlot extends StatelessWidget {
   const PhotoSlot({
     super.key,
     required this.label,
+    this.hint,
     required this.isRequired,
     required this.photos,
     this.onAdd,
@@ -29,6 +30,7 @@ class PhotoSlot extends StatelessWidget {
   });
 
   final String label;
+  final String? hint;
   final bool isRequired;
   final List<SlotPhoto> photos;
   final VoidCallback? onAdd;
@@ -55,6 +57,10 @@ class PhotoSlot extends StatelessWidget {
               ),
             ],
           ),
+          if (hint != null) ...[
+            const SizedBox(height: AppSpacing.x1),
+            Text(hint!, style: AppText.caption),
+          ],
           const SizedBox(height: AppSpacing.x3),
           if (photos.isEmpty)
             _EmptySlot(onTap: onAdd)

@@ -17,6 +17,7 @@ const _kindFilters = [
   ('MDF', 'mdf'),
   ('قشرة', 'veneer'),
   ('أكريليك', 'acrylic'),
+  ('قماش', 'fabric'),
 ];
 
 final _catalogProvider = FutureProvider(

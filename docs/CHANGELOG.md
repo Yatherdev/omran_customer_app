@@ -20,3 +20,12 @@
 - `supabase/migrations/20261205000002_catalog.sql`: categories (10 seeded), category_photo_slots (kitchen=5), manufacturers, material_colors (approve_catalog guard), material_costs (STRICT view), suppliers, catalog_imports(+rows). Applied to dev project.
 - `supabase/migrations/20261205000003_requests.sql`: requests, request_photos, request_material_choices, request_status_history (append-only via trigger). Status changes blocked for direct client writes; `guard_request_status` + `allow_status_change` (revoked from clients).
 - Auth flow: `core/env.dart` (dart-define config), `data/auth_repository.dart`, router with auth redirect, C1 welcome, C2 phone+OTP+profile screens, home shell with bottom nav.
+
+### Added (owner feedback round)
+- `supabase/migrations/20261205000006_request_rejected_status.sql`: `rejected` added to `request_status`.
+- `supabase/migrations/20261205000007_work_type_slots_reject.sql`: `requests.work_type`/`work_subtype`/`rejection_reason`, `category_photo_slots.hint_ar`, per-category component slots (only one required photo slot each; custom design uses an inspiration slot), `manufacturers.kind` gains `fabric`, `reject_request` RPC for staff, `submit_request` allows resubmission from `rejected` and requires a work type.
+- C24: work-type picker (counter/upholstery/painting) with free-text paint subtype; painting skips C25-C27; slot hints shown per category.
+- C25: `fabric` (قماش) kind filter. C26/C27: explicit "التالي: التفاصيل" next-step buttons.
+- C28: work type row, material-choice delete, materials section hidden for painting.
+- C19 `طلباتي` (current/drafts/completed tabs) + request detail screen with expert rejection reason and resubmit.
+- C4 title changed to «اعملها بكام؟» per owner (overrides the retired-line rule; flagged for owner confirmation).
