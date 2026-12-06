@@ -1,0 +1,246 @@
+import 'package:flutter/material.dart';
+
+import '../../theme/colors.dart';
+import '../../theme/spacing.dart';
+import '../../theme/typography.dart';
+
+/// Hairline divider color from the account-pages spec.
+const Color kAccountHairline = Color(0xFFEFE3D2);
+
+/// Shared scaffold for every حسابي sub-page: RTL back chevron at the
+/// top right, title next to it, scrollable body, optional pinned bottom.
+class AccountScaffold extends StatelessWidget {
+  const AccountScaffold({
+    super.key,
+    required this.title,
+    required this.child,
+    this.bottom,
+  });
+
+  final String title;
+  final Widget child;
+  final Widget? bottom;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.screenPadding,
+                vertical: AppSpacing.x3,
+              ),
+              child: Row(
+                children: [
+                  // RTL: back chevron sits at the right edge, pointing right.
+                  IconButton(
+                    onPressed: () => Navigator.maybePop(context),
+                    icon: const Icon(
+                      Icons.chevron_right,
+                      color: AppColors.textBrown,
+                    ),
+                  ),
+                  Expanded(child: Text(title, style: AppText.title)),
+                ],
+              ),
+            ),
+            const Divider(height: 1, color: kAccountHairline),
+            Expanded(child: child),
+            if (bottom != null) bottom!,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// White rounded card used across the account pages.
+class AccountCard extends StatelessWidget {
+  const AccountCard({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(AppSpacing.x4),
+  });
+
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: padding,
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: child,
+    );
+  }
+}
+
+/// Gold section label above a card group.
+class AccountSectionLabel extends StatelessWidget {
+  const AccountSectionLabel(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(
+        start: AppSpacing.x1,
+        bottom: AppSpacing.x2,
+      ),
+      child: Text(
+        text,
+        style: AppText.caption.copyWith(color: AppColors.accentGold),
+      ),
+    );
+  }
+}
+
+/// One row inside an AccountCard group: icon tile + label + chevron.
+class AccountRow extends StatelessWidget {
+  const AccountRow({
+    super.key,
+    required this.icon,
+    required this.label,
+    this.onTap,
+    this.trailing,
+    this.destructive = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback? onTap;
+  final Widget? trailing;
+  final bool destructive;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = destructive ? AppColors.clay700 : AppColors.textBrown;
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.x4,
+          vertical: AppSpacing.x3,
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: AppColors.oak100,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, size: 20, color: color),
+            ),
+            const SizedBox(width: AppSpacing.x3),
+            Expanded(
+              child: Text(
+                label,
+                style: AppText.bodyMedium.copyWith(color: color),
+              ),
+            ),
+            if (trailing != null) trailing!,
+            if (trailing == null)
+              Icon(Icons.chevron_left, color: AppColors.oak500),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Hairline-separated column of AccountRows inside an AccountCard.
+class AccountGroup extends StatelessWidget {
+  const AccountGroup({super.key, required this.rows});
+
+  final List<Widget> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    return AccountCard(
+      padding: EdgeInsets.zero,
+      child: Column(
+        children: [
+          for (var i = 0; i < rows.length; i++) ...[
+            if (i > 0) const Divider(height: 1, color: kAccountHairline),
+            rows[i],
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Approved empty-state block used on المفضلة / ضماناتي / العناوين.
+class AccountEmptyState extends StatelessWidget {
+  const AccountEmptyState({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.message,
+    this.actionLabel,
+    this.onAction,
+    this.footer,
+  });
+
+  final IconData icon;
+  final String title;
+  final String message;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+  final String? footer;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.x6),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 72,
+              height: 72,
+              decoration: const BoxDecoration(
+                color: AppColors.oak100,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, size: 32, color: AppColors.oak600),
+            ),
+            const SizedBox(height: AppSpacing.x4),
+            Text(title, style: AppText.section),
+            const SizedBox(height: AppSpacing.x2),
+            Text(
+              message,
+              style: AppText.caption,
+              textAlign: TextAlign.center,
+            ),
+            if (actionLabel != null) ...[
+              const SizedBox(height: AppSpacing.x4),
+              FilledButton(
+                onPressed: onAction,
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.textBrown,
+                ),
+                child: Text(actionLabel!),
+              ),
+            ],
+            if (footer != null) ...[
+              const SizedBox(height: AppSpacing.x4),
+              Text(footer!, style: AppText.caption, textAlign: TextAlign.center),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
