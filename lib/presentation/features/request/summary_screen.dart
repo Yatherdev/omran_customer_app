@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/enums.dart' show paintTierLabel;
 import '../../../data/catalog_repository.dart';
 import '../../../data/models.dart';
 import '../../../data/request_repository.dart';
@@ -193,7 +194,7 @@ class SummaryScreen extends ConsumerWidget {
                   Expanded(
                     child: Text(
                       'نوع الشغل: ${_workTypeLabel(s.workType)}'
-                      '${s.workSubtype == null ? '' : ' · ${s.workSubtype}'}',
+                      '${s.workSubtype == null ? '' : ' · ${paintTierLabel(s.workSubtype)}'}',
                       style: AppText.bodyMedium,
                     ),
                   ),
