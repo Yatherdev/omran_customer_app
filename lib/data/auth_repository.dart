@@ -63,6 +63,19 @@ class AuthRepository {
         data: const {'kind': 'customer'},
       );
 
+  /// بياناتي: request an OTP on a NEW phone number. The number is only
+  /// saved after [confirmPhoneChange] verifies the code.
+  Future<void> requestPhoneChange(String phone) =>
+      _client.auth.updateUser(UserAttributes(phone: phone));
+
+  /// بياناتي: verify the phone-change OTP.
+  Future<void> confirmPhoneChange(String phone, String token) =>
+      _client.auth.verifyOTP(
+        type: OtpType.phoneChange,
+        phone: phone,
+        token: token,
+      );
+
   Future<void> signOut() => _client.auth.signOut();
 
   /// Returns the caller's profile row, or null when it does not exist yet.
@@ -71,10 +84,40 @@ class AuthRepository {
     if (userId == null) return null;
     final row = await _client
         .from('profiles')
-        .select('id, kind, full_name, phone, area')
+        .select(
+            'id, kind, full_name, phone, area, email, birth_date, language, notification_prefs')
         .eq('id', userId)
         .maybeSingle();
     return row;
+  }
+
+  /// بياناتي page: name, email, birth date. Phone changes go through the
+  /// OTP flow, never a plain update.
+  Future<void> saveAccountDetails({
+    required String fullName,
+    String? email,
+    String? birthDateIso,
+  }) async {
+    final userId = currentUserId;
+    if (userId == null) return;
+    await _client.from('profiles').update({
+      'full_name': fullName,
+      'email': email,
+      'birth_date': birthDateIso,
+    }).eq('id', userId);
+  }
+
+  /// Persists language + notification switches on the profile row.
+  Future<void> savePreferences({
+    String? language,
+    Map<String, bool>? notificationPrefs,
+  }) async {
+    final userId = currentUserId;
+    if (userId == null) return;
+    await _client.from('profiles').update({
+      if (language != null) 'language': language,
+      if (notificationPrefs != null) 'notification_prefs': notificationPrefs,
+    }).eq('id', userId);
   }
 
   /// Saves the short post-signup profile (name + area, C2).

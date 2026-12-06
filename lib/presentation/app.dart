@@ -5,6 +5,9 @@ import 'package:go_router/go_router.dart';
 
 import '../data/auth_repository.dart';
 import '../data/models.dart';
+import 'features/account/account_hub_screen.dart';
+import 'features/account/account_misc_pages.dart';
+import 'features/account/account_profile_pages.dart';
 import 'features/auth/email_screen.dart';
 import 'features/auth/otp_screen.dart';
 import 'features/auth/phone_screen.dart';
@@ -33,6 +36,14 @@ import 'features/requests/requests_screen.dart';
 import 'theme/app_theme.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
+
+/// App locale, seeded from the profile and persisted via savePreferences.
+/// 'ar' is RTL, 'en' mirrors to LTR.
+final localeProvider = StateProvider<Locale>((ref) {
+  final profile = ref.watch(profileProvider).valueOrNull;
+  final lang = profile?['language'] as String? ?? 'ar';
+  return Locale(lang == 'en' ? 'en' : 'ar');
+});
 
 final routerProvider = Provider<GoRouter>((ref) {
   // Rebuild-free auth gating: rebuild the router on every auth emission
@@ -166,6 +177,73 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) =>
             ChatScreen(conversationId: state.pathParameters['conversationId']!),
       ),
+      // حسابي sub-pages (spec 12). Top-level so back returns to the tab.
+      GoRoute(
+        path: '/account/details',
+        builder: (_, __) => const AccountDetailsScreen(),
+      ),
+      GoRoute(
+        path: '/account/addresses',
+        builder: (_, __) => const AddressesScreen(),
+      ),
+      GoRoute(
+        path: '/account/language',
+        builder: (_, __) => const LanguageScreen(),
+      ),
+      GoRoute(
+        path: '/account/favorites',
+        builder: (_, __) => const FavoritesScreen(),
+      ),
+      GoRoute(
+        path: '/account/warranties',
+        builder: (_, __) => const WarrantiesScreen(),
+      ),
+      GoRoute(
+        path: '/account/notifications',
+        builder: (_, __) => const NotificationsScreen(),
+      ),
+      GoRoute(
+        path: '/account/complaint',
+        builder: (_, state) =>
+            ComplaintScreen(initialKind: state.uri.queryParameters['kind']),
+      ),
+      GoRoute(
+        path: '/account/about',
+        builder: (_, __) => const AboutScreen(),
+      ),
+      GoRoute(
+        path: '/account/legal/replacement',
+        builder: (_, __) => const LegalScreen(
+          title: 'سياسة الاستبدال',
+          headings: [
+            'مدة الاستبدال',
+            'حالة المنتج',
+            'المنتجات المخصصة',
+            'طريقة الطلب',
+            'مصاريف النقل',
+          ],
+        ),
+      ),
+      GoRoute(
+        path: '/account/legal/terms',
+        builder: (_, __) => const LegalScreen(
+          title: 'الشروط والأحكام',
+          headings: [
+            'استخدام التطبيق',
+            'الأسعار والعروض',
+            'الطلبات المخصصة',
+            'التنفيذ والتوصيل',
+            'المسؤولية',
+          ],
+        ),
+      ),
+      GoRoute(
+        path: '/account/legal/privacy',
+        builder: (_, __) => const LegalScreen(
+          title: 'سياسة الخصوصية',
+          headings: ['جمع البيانات', 'استخدام البيانات', 'مشاركة البيانات'],
+        ),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (_, __, shell) => HomeShell(navigationShell: shell),
         branches: [
@@ -194,8 +272,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/account',
-                builder: (_, __) =>
-                    const _PlaceholderPage(title: 'حسابي'),
+                builder: (_, __) => const AccountHubScreen(),
               ),
             ],
           ),
@@ -204,20 +281,6 @@ final routerProvider = Provider<GoRouter>((ref) {
     ],
   );
 });
-
-class _PlaceholderPage extends StatelessWidget {
-  const _PlaceholderPage({required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: const Center(child: Text('قريباً')),
-    );
-  }
-}
 
 class OmranCustomerApp extends ConsumerWidget {
   const OmranCustomerApp({super.key});
@@ -230,7 +293,7 @@ class OmranCustomerApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
       routerConfig: router,
-      locale: const Locale('ar'),
+      locale: ref.watch(localeProvider),
       supportedLocales: const [Locale('ar'), Locale('en')],
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,

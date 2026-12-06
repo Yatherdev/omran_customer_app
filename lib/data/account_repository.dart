@@ -1,0 +1,231 @@
+import 'dart:typed_data';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:uuid/uuid.dart';
+
+import 'auth_repository.dart';
+
+/// Saved delivery address (max 5, one default - enforced in the UI and
+/// by convention; the DB allows the rows, the app owns the limit).
+class CustomerAddress {
+  const CustomerAddress({
+    required this.id,
+    required this.label,
+    required this.city,
+    required this.street,
+    this.landmark,
+    required this.isDefault,
+  });
+
+  final String id;
+  final String label;
+  final String city;
+  final String street;
+  final String? landmark;
+  final bool isDefault;
+
+  factory CustomerAddress.fromJson(Map<String, dynamic> j) =>
+      CustomerAddress(
+        id: j['id'] as String,
+        label: j['label'] as String? ?? 'البيت',
+        city: j['city'] as String? ?? '',
+        street: j['street'] as String? ?? '',
+        landmark: j['landmark'] as String?,
+        isDefault: j['is_default'] as bool? ?? false,
+      );
+}
+
+class FavoriteItem {
+  const FavoriteItem({
+    required this.id,
+    required this.itemKey,
+    this.title,
+    this.imagePath,
+  });
+
+  final String id;
+  final String itemKey;
+  final String? title;
+  final String? imagePath;
+
+  factory FavoriteItem.fromJson(Map<String, dynamic> j) => FavoriteItem(
+        id: j['id'] as String,
+        itemKey: j['item_key'] as String,
+        title: j['title'] as String?,
+        imagePath: j['image_path'] as String?,
+      );
+}
+
+class Warranty {
+  const Warranty({
+    required this.id,
+    required this.productName,
+    this.orderRef,
+    this.purchasedAt,
+    this.expiresAt,
+  });
+
+  final String id;
+  final String productName;
+  final String? orderRef;
+  final String? purchasedAt;
+  final String? expiresAt;
+
+  bool get isActive =>
+      expiresAt != null && DateTime.tryParse(expiresAt!)?.isAfter(
+            DateTime.now(),
+          ) ==
+          true;
+
+  factory Warranty.fromJson(Map<String, dynamic> j) => Warranty(
+        id: j['id'] as String,
+        productName: j['product_name'] as String? ?? '',
+        orderRef: j['order_ref'] as String?,
+        purchasedAt: j['purchased_at'] as String?,
+        expiresAt: j['expires_at'] as String?,
+      );
+}
+
+/// Everything the حسابي tab needs that is not auth/profile itself.
+class AccountRepository {
+  AccountRepository(this._client);
+
+  final SupabaseClient _client;
+
+  String get _uid => _client.auth.currentUser!.id;
+
+  // -- addresses ---------------------------------------------------------
+
+  Future<List<CustomerAddress>> fetchAddresses() async {
+    final rows = await _client
+        .from('customer_addresses')
+        .select('id, label, city, street, landmark, is_default, sort')
+        .eq('customer_id', _uid)
+        .order('is_default', ascending: false)
+        .order('sort');
+    return [for (final r in rows) CustomerAddress.fromJson(r)];
+  }
+
+  Future<void> saveAddress(CustomerAddress? existing, {
+    required String label,
+    required String city,
+    required String street,
+    String? landmark,
+    required bool isDefault,
+  }) async {
+    if (isDefault) {
+      await _client
+          .from('customer_addresses')
+          .update({'is_default': false})
+          .eq('customer_id', _uid)
+          .eq('is_default', true);
+    }
+    final row = {
+      'customer_id': _uid,
+      'label': label,
+      'city': city,
+      'street': street,
+      'landmark': landmark,
+      'is_default': isDefault,
+    };
+    if (existing == null) {
+      await _client.from('customer_addresses').insert(row);
+    } else {
+      await _client
+          .from('customer_addresses')
+          .update(row)
+          .eq('id', existing.id);
+    }
+  }
+
+  Future<void> deleteAddress(String id) async {
+    await _client.from('customer_addresses').delete().eq('id', id);
+    // Promote the next address if the default was removed.
+    final rest = await fetchAddresses();
+    if (rest.isNotEmpty && !rest.any((a) => a.isDefault)) {
+      await _client
+          .from('customer_addresses')
+          .update({'is_default': true})
+          .eq('id', rest.first.id);
+    }
+  }
+
+  // -- favorites -----------------------------------------------------------
+
+  Future<List<FavoriteItem>> fetchFavorites() async {
+    final rows = await _client
+        .from('favorites')
+        .select('id, item_key, title, image_path')
+        .eq('customer_id', _uid)
+        .order('created_at', ascending: false);
+    return [for (final r in rows) FavoriteItem.fromJson(r)];
+  }
+
+  Future<void> removeFavorite(String id) =>
+      _client.from('favorites').delete().eq('id', id);
+
+  // -- warranties ----------------------------------------------------------
+
+  Future<List<Warranty>> fetchWarranties() async {
+    final rows = await _client
+        .from('warranties')
+        .select('id, product_name, order_ref, purchased_at, expires_at')
+        .eq('customer_id', _uid)
+        .order('expires_at', ascending: true);
+    return [for (final r in rows) Warranty.fromJson(r)];
+  }
+
+  // -- complaints ----------------------------------------------------------
+
+  /// Uploads one complaint photo to request-media; returns the storage
+  /// path stored in complaints.photo_paths.
+  Future<String> uploadComplaintPhoto(List<int> bytes) async {
+    final path = 'complaints/$_uid/${const Uuid().v4()}.jpg';
+    await _client.storage.from('request-media').uploadBinary(
+          path,
+          Uint8List.fromList(bytes),
+          fileOptions: const FileOptions(contentType: 'image/jpeg'),
+        );
+    return path;
+  }
+
+  /// kind comes from the fixed complaint-type list; photos are storage
+  /// paths under the request-media bucket uploaded by the caller.
+  Future<void> submitComplaint({
+    required String kind,
+    String? orderNumber,
+    required String description,
+    List<String> photoPaths = const [],
+  }) =>
+      _client.from('complaints').insert({
+        'customer_id': _uid,
+        'kind': kind,
+        'order_number': orderNumber,
+        'description': description,
+        'photo_paths': photoPaths,
+      });
+
+  // -- config / account ----------------------------------------------------
+
+  /// workshop_phone from app_config (واتساب / اتصل بينا rows).
+  Future<String?> fetchWorkshopPhone() async {
+    final row = await _client
+        .from('app_config')
+        .select('value')
+        .eq('key', 'workshop_phone')
+        .maybeSingle();
+    final v = row?['value'];
+    if (v is String) return v.isEmpty ? null : v;
+    return null;
+  }
+
+  /// Deletes the auth user; throws AuthException('open_orders') when the
+  /// customer still has a non-terminal request.
+  Future<void> deleteAccount() =>
+      _client.rpc<void>('delete_my_account');
+}
+
+final accountRepositoryProvider = Provider<AccountRepository>(
+  (ref) => AccountRepository(ref.watch(supabaseClientProvider)),
+);

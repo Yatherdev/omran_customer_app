@@ -418,7 +418,7 @@ class _WorkTypePicker extends StatelessWidget {
               spacing: AppSpacing.x2,
               children: [
                 ChoiceChip(
-                  label: const Text('كبس'),
+                  label: const Text('قماش'),
                   selected: workType == WorkType.upholstery,
                   onSelected: (_) => onChanged(WorkType.upholstery),
                 ),
