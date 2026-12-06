@@ -9,6 +9,7 @@ import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 import '../../widgets/common.dart';
 import '../../widgets/feedback.dart';
+import '../../widgets/app_image.dart';
 
 final _notesProvider = FutureProvider.family<
     List<({RequestPhoto photo, List<PhotoAnnotation> notes})>, String>(
@@ -163,7 +164,7 @@ class _AnnotatedPhoto extends ConsumerWidget {
         if (url == null) {
           return Container(color: AppColors.oak200);
         }
-        return Image.network(url, fit: BoxFit.cover);
+        return AppImage(url: url);
       },
     );
   }

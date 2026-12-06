@@ -10,6 +10,7 @@ import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 import '../../widgets/buttons.dart';
 import '../../widgets/common.dart';
+import '../../widgets/app_image.dart';
 
 /// C27 Color detail [p20]: specs + apply-to-photo or request-sample.
 /// Recolor preview is Batch 2 behind flag recolor_preview_enabled.
@@ -126,7 +127,7 @@ class _ColorDetailScreenState extends ConsumerState<ColorDetailScreen> {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(AppRadius.card),
               child: c.swatchPath != null && c.swatchPath!.startsWith('http')
-                  ? Image.network(c.swatchPath!, fit: BoxFit.cover)
+                  ? AppImage(url: c.swatchPath!)
                   : Container(
                       color: _hex(c.hex) ?? AppColors.oak300,
                       child: const Icon(Icons.palette_outlined,

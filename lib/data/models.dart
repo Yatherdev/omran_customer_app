@@ -294,3 +294,184 @@ class PhotoAnnotation {
         createdAt: j['created_at'] as String?,
       );
 }
+
+// ---- execution phase (C11/C13/C14/C15/C20/C21/C22/C23) ----
+
+class ProductionStage {
+  const ProductionStage({
+    required this.id,
+    required this.nameAr,
+    required this.status,
+    required this.sort,
+    this.completedAt,
+    this.eta,
+    this.customerNote,
+    this.delayReason,
+  });
+
+  final String id;
+  final String nameAr;
+  final String status; // pending | active | done | delayed
+  final int sort;
+  final String? completedAt;
+  final String? eta;
+  final String? customerNote;
+  final String? delayReason;
+
+  factory ProductionStage.fromJson(Map<String, dynamic> j) =>
+      ProductionStage(
+        id: j['id'] as String,
+        nameAr: j['name_ar'] as String? ?? '',
+        status: j['status'] as String? ?? 'pending',
+        sort: j['sort'] as int? ?? 0,
+        completedAt: j['completed_at'] as String?,
+        eta: j['eta'] as String?,
+        customerNote: j['customer_note'] as String?,
+        delayReason: j['delay_reason'] as String?,
+      );
+}
+
+class ProductionPhoto {
+  const ProductionPhoto({
+    required this.id,
+    this.stageId,
+    required this.storagePath,
+    this.caption,
+    required this.sort,
+  });
+
+  final String id;
+  final String? stageId;
+  final String storagePath;
+  final String? caption;
+  final int sort;
+
+  factory ProductionPhoto.fromJson(Map<String, dynamic> j) =>
+      ProductionPhoto(
+        id: j['id'] as String,
+        stageId: j['stage_id'] as String?,
+        storagePath: j['storage_path'] as String,
+        caption: j['caption'] as String?,
+        sort: j['sort'] as int? ?? 0,
+      );
+}
+
+class Payment {
+  const Payment({
+    required this.id,
+    required this.label,
+    required this.amount,
+    this.dueDate,
+    required this.status,
+    this.paidAt,
+    this.receiptPath,
+    required this.sort,
+  });
+
+  final String id;
+  final String label;
+  final double amount;
+  final String? dueDate;
+  final String status; // paid | due | upcoming | overdue
+  final String? paidAt;
+  final String? receiptPath;
+  final int sort;
+
+  factory Payment.fromJson(Map<String, dynamic> j) => Payment(
+        id: j['id'] as String,
+        label: j['label'] as String? ?? '',
+        amount: (j['amount'] as num?)?.toDouble() ?? 0,
+        dueDate: j['due_date'] as String?,
+        status: j['status'] as String? ?? 'upcoming',
+        paidAt: j['paid_at'] as String?,
+        receiptPath: j['receipt_path'] as String?,
+        sort: j['sort'] as int? ?? 0,
+      );
+}
+
+class Booking {
+  const Booking({
+    required this.id,
+    required this.kind,
+    required this.scheduledAt,
+    required this.status,
+    this.note,
+  });
+
+  final String id;
+  final String kind; // workshop_visit | expert_meeting
+  final String scheduledAt;
+  final String status; // requested | confirmed | done | cancelled
+  final String? note;
+
+  factory Booking.fromJson(Map<String, dynamic> j) => Booking(
+        id: j['id'] as String,
+        kind: j['kind'] as String? ?? 'workshop_visit',
+        scheduledAt: j['scheduled_at'] as String? ?? '',
+        status: j['status'] as String? ?? 'requested',
+        note: j['note'] as String?,
+      );
+}
+
+class ChangeRequest {
+  const ChangeRequest({
+    required this.id,
+    required this.description,
+    this.priceImpact,
+    this.durationDays,
+    required this.status,
+    this.staffNote,
+    required this.createdAt,
+  });
+
+  final String id;
+  final String description;
+  final double? priceImpact;
+  final int? durationDays;
+  final String status;
+  final String? staffNote;
+  final String createdAt;
+
+  factory ChangeRequest.fromJson(Map<String, dynamic> j) => ChangeRequest(
+        id: j['id'] as String,
+        description: j['description'] as String? ?? '',
+        priceImpact: (j['price_impact'] as num?)?.toDouble(),
+        durationDays: j['duration_days'] as int?,
+        status: j['status'] as String? ?? 'pending_quote',
+        staffNote: j['staff_note'] as String?,
+        createdAt: j['created_at'] as String? ?? '',
+      );
+}
+
+class Delivery {
+  const Delivery({
+    required this.id,
+    required this.deliveredAt,
+    this.signaturePath,
+    this.rating,
+    this.review,
+    this.warrantyMonths,
+    this.warrantyStart,
+    this.warrantyEnd,
+  });
+
+  final String id;
+  final String deliveredAt;
+  final String? signaturePath;
+  final int? rating;
+  final String? review;
+  final int? warrantyMonths;
+  final String? warrantyStart;
+  final String? warrantyEnd;
+
+  factory Delivery.fromJson(Map<String, dynamic> j) => Delivery(
+        id: j['id'] as String,
+        deliveredAt: j['delivered_at'] as String? ?? '',
+        signaturePath: j['signature_path'] as String?,
+        rating: j['rating'] as int?,
+        review: j['review'] as String?,
+        warrantyMonths: j['warranty_months'] as int?,
+        warrantyStart: j['warranty_start'] as String?,
+        warrantyEnd: j['warranty_end'] as String?,
+      );
+}

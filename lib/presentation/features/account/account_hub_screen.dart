@@ -36,65 +36,23 @@ class AccountHubScreen extends ConsumerWidget {
             }
             final name = (p['full_name'] as String?)?.trim() ?? '';
             final phone = (p['phone'] as String?) ?? '';
+            final email = (p['email'] as String?) ?? '';
             final initial = name.isEmpty ? '؟' : name.characters.first;
 
             return ListView(
               padding: const EdgeInsets.all(AppSpacing.screenPadding),
               children: [
-                // Header card.
-                Material(
-                  color: AppColors.textBrown,
-                  borderRadius: BorderRadius.circular(16),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(16),
-                    onTap: () => context.push('/account/details'),
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppSpacing.x4),
-                      child: Row(
-                        children: [
-                          CircleAvatar(
-                            radius: 26,
-                            backgroundColor: AppColors.accentGold,
-                            child: Text(
-                              initial,
-                              style: AppText.title.copyWith(
-                                color: AppColors.white,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: AppSpacing.x3),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  name.isEmpty ? 'حسابي' : name,
-                                  style: AppText.section.copyWith(
-                                    color: AppColors.white,
-                                  ),
-                                ),
-                                if (phone.isNotEmpty)
-                                  Text(
-                                    phone,
-                                    style: AppText.caption.copyWith(
-                                      color: AppColors.oak200,
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                          const Icon(
-                            Icons.chevron_left,
-                            color: AppColors.oak200,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
+                // Membership-style profile card.
+                _ProfileCard(
+                  name: name.isEmpty ? 'حسابي' : name,
+                  phone: phone,
+                  email: email,
+                  initial: initial,
+                  onTap: () => context.push('/account/details'),
                 ),
                 const SizedBox(height: AppSpacing.x5),
 
-                const AccountSectionLabel('بياناتي'),
+                const AccountSectionLabel('بياناتي', icon: Icons.badge_outlined),
                 AccountGroup(rows: [
                   AccountRow(
                     icon: Icons.person_outline,
@@ -114,7 +72,7 @@ class AccountHubScreen extends ConsumerWidget {
                 ]),
                 const SizedBox(height: AppSpacing.x4),
 
-                const AccountSectionLabel('محتواي'),
+                const AccountSectionLabel('محتواي', icon: Icons.auto_awesome_outlined),
                 AccountGroup(rows: [
                   AccountRow(
                     icon: Icons.favorite_border,
@@ -129,7 +87,7 @@ class AccountHubScreen extends ConsumerWidget {
                 ]),
                 const SizedBox(height: AppSpacing.x4),
 
-                const AccountSectionLabel('التفضيلات'),
+                const AccountSectionLabel('التفضيلات', icon: Icons.tune_outlined),
                 AccountGroup(rows: [
                   AccountRow(
                     icon: Icons.notifications_outlined,
@@ -139,7 +97,7 @@ class AccountHubScreen extends ConsumerWidget {
                 ]),
                 const SizedBox(height: AppSpacing.x4),
 
-                const AccountSectionLabel('الدعم'),
+                const AccountSectionLabel('الدعم', icon: Icons.support_agent_outlined),
                 AccountGroup(rows: [
                   AccountRow(
                     icon: Icons.chat_outlined,
@@ -159,7 +117,7 @@ class AccountHubScreen extends ConsumerWidget {
                 ]),
                 const SizedBox(height: AppSpacing.x4),
 
-                const AccountSectionLabel('عن التطبيق'),
+                const AccountSectionLabel('عن التطبيق', icon: Icons.info_outline),
                 AccountGroup(rows: [
                   AccountRow(
                     icon: Icons.info_outline,
@@ -209,7 +167,8 @@ class AccountHubScreen extends ConsumerWidget {
     );
   }
 
-  /// واتساب / اتصل بينا: open directly, no route. Number comes from
+
+/// واتساب / اتصل بينا: open directly, no route. Number comes from
   /// app_config.workshop_phone at runtime.
   Future<void> _contact(
     BuildContext context,
@@ -295,7 +254,7 @@ class AccountHubScreen extends ConsumerWidget {
                     Expanded(
                       child: Text(
                         'ده هيمسح حسابك وبياناتك ومفضلتك نهائي، مفيش رجوع بعد التأكيد.',
-                        style: TextStyle(fontSize: 13),
+                        style: AppText.caption,
                       ),
                     ),
                   ],
@@ -305,10 +264,7 @@ class AccountHubScreen extends ConsumerWidget {
                 const SizedBox(height: AppSpacing.x3),
                 Text(
                   serverReason!,
-                  style: const TextStyle(
-                    color: AppColors.clay700,
-                    fontSize: 13,
-                  ),
+                  style: AppText.caption.copyWith(color: AppColors.clay700),
                 ),
               ],
             ],
@@ -340,4 +296,184 @@ class AccountHubScreen extends ConsumerWidget {
       await ref.read(authRepositoryProvider).signOut();
     }
   }
+}
+
+  /// Membership card: warm wood gradient, faint growth rings, avatar with a
+/// gold ring, name + contact lines, «من وود» endorsement. Taps through to
+/// بياناتي.
+class _ProfileCard extends StatelessWidget {
+  const _ProfileCard({
+    required this.name,
+    required this.phone,
+    required this.email,
+    required this.initial,
+    required this.onTap,
+  });
+
+  final String name;
+  final String phone;
+  final String email;
+  final String initial;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      borderRadius: BorderRadius.circular(24),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Ink(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topRight,
+              end: Alignment.bottomLeft,
+              colors: [Color(0xFF9A6A40), Color(0xFFCFA46B)],
+            ),
+          ),
+          child: Stack(
+            children: [
+              // Faint growth-ring motif, echoing the wordmark dot.
+              const PositionedDirectional(
+                top: -60,
+                end: -40,
+                child: _Rings(),
+              ),
+              const PositionedDirectional(
+                bottom: -70,
+                start: -50,
+                child: _Rings(),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(AppSpacing.x5),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          width: 60,
+                          height: 60,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: AppColors.white.withValues(alpha: 0.14),
+                            border: Border.all(
+                              color: AppColors.accentGold,
+                              width: 1.5,
+                            ),
+                          ),
+                          child: Center(
+                            child: Text(
+                              initial,
+                              style: AppText.title.copyWith(
+                                color: AppColors.white,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const Spacer(),
+                        const Icon(
+                          Icons.edit_outlined,
+                          color: AppColors.oak200,
+                          size: 20,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.x4),
+                    Text(
+                      name,
+                      style: AppText.title.copyWith(color: AppColors.white),
+                    ),
+                    const SizedBox(height: AppSpacing.x1),
+                    if (phone.isNotEmpty)
+                      Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: Text(
+                          phone,
+                          textAlign: TextAlign.right,
+                          style: AppText.bodyMedium.copyWith(
+                            color: AppColors.oak200,
+                          ),
+                        ),
+                      ),
+                    if (email.isNotEmpty)
+                      Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: Text(
+                          email,
+                          textAlign: TextAlign.right,
+                          style: AppText.caption.copyWith(
+                            color: AppColors.oak200,
+                          ),
+                        ),
+                      ),
+                    const SizedBox(height: AppSpacing.x4),
+                    Container(
+                      height: 1,
+                      color: AppColors.white.withValues(alpha: 0.25),
+                    ),
+                    const SizedBox(height: AppSpacing.x2),
+                    Row(
+                      children: [
+                        Text(
+                          'OMRAN',
+                          style: AppText.tiny.copyWith(
+                            color: AppColors.accentGold,
+                            letterSpacing: 2,
+                          ),
+                        ),
+                        const Spacer(),
+                        Text(
+                          'من وود للأثاث والتصنيع',
+                          style: AppText.tiny.copyWith(
+                            color: AppColors.oak200,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Concentric circles for the card backdrop (very low opacity).
+class _Rings extends StatelessWidget {
+  const _Rings();
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      size: const Size(220, 220),
+      painter: _RingsPainter(),
+    );
+  }
+}
+
+class _RingsPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..color = AppColors.white.withValues(alpha: 0.10);
+    final center = Offset(size.width / 2, size.height / 2);
+    for (var r = 30.0; r < size.width / 2; r += 26) {
+      canvas.drawCircle(center, r, paint);
+    }
+    // Gold dot at the centre, echoing the wordmark.
+    canvas.drawCircle(
+      center,
+      5,
+      Paint()..color = AppColors.accentGold.withValues(alpha: 0.5),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

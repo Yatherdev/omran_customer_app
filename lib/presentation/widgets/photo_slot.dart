@@ -6,6 +6,7 @@ import '../theme/colors.dart';
 import '../theme/spacing.dart';
 import '../theme/typography.dart';
 import 'common.dart';
+import 'app_image.dart';
 
 /// One photo inside a slot: local file or remote thumbnail plus optional note.
 class SlotPhoto {
@@ -182,14 +183,7 @@ class _SlotThumb extends StatelessWidget {
                     )
                   : photo.imageUrl == null
                   ? const Icon(Icons.image_outlined, color: AppColors.oak500)
-                  : Image.network(
-                      photo.imageUrl!,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => const Icon(
-                        Icons.broken_image_outlined,
-                        color: AppColors.oak500,
-                      ),
-                    ),
+                  : AppImage(url: photo.imageUrl!),
             ),
           ),
         ),

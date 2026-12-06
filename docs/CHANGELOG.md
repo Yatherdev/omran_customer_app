@@ -21,6 +21,16 @@
 - `supabase/migrations/20261205000003_requests.sql`: requests, request_photos, request_material_choices, request_status_history (append-only via trigger). Status changes blocked for direct client writes; `guard_request_status` + `allow_status_change` (revoked from clients).
 - Auth flow: `core/env.dart` (dart-define config), `data/auth_repository.dart`, router with auth redirect, C1 welcome, C2 phone+OTP+profile screens, home shell with bottom nav.
 
+### Added (UI/perf + execution phase)
+- C3 home rebuilt per PDF p15: greeting, current-request card, «اطلب بالقسم» shortcuts, gradient «اعرف التكلفة» brand card with light wordmark.
+- C4 categories as rectangular row cards (thumbnail + name + chevron) with 5-step progress bar and signed catalog images.
+- حسابي hub: membership-style gradient profile card with growth-ring motif; refined group labels/rows; AccountCard border+shadow.
+- Typography fix: all hardcoded TextStyle replaced with AppText tokens (bundled Noto fonts everywhere).
+- Perf: shared AppImage (CachedNetworkImage) replaces Image.network across photo/catalog surfaces; address sheet scrollable under keyboard.
+- Migration 0011 (pending apply): production_stages, production_photos, payments, bookings, change_requests, deliveries, complaints.request_id + TK- ticket numbers.
+- New screens: C14 production tracking, C20 stage photos, C13 payments, C11 booking, C21 change request, C15 delivery/rating/warranty, C22 material alternatives, C23 order-linked complaint.
+- Request detail gains status-gated actions for the execution phase.
+
 ### Added (owner feedback round)
 - `supabase/migrations/20261205000006_request_rejected_status.sql`: `rejected` added to `request_status`.
 - `supabase/migrations/20261205000007_work_type_slots_reject.sql`: `requests.work_type`/`work_subtype`/`rejection_reason`, `category_photo_slots.hint_ar`, per-category component slots (only one required photo slot each; custom design uses an inspiration slot), `manufacturers.kind` gains `fabric`, `reject_request` RPC for staff, `submit_request` allows resubmission from `rejected` and requires a work type.

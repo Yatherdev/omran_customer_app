@@ -64,6 +64,75 @@ class CategoryCard extends StatelessWidget {
   }
 }
 
+/// Horizontal category row for C4: thumbnail on the start edge, name and
+/// chevron. Rectangular, list-style - used instead of the square grid.
+class CategoryRowCard extends StatelessWidget {
+  const CategoryRowCard({
+    super.key,
+    required this.name,
+    this.imageUrl,
+    this.onTap,
+  });
+
+  final String name;
+  final String? imageUrl;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      padding: EdgeInsets.zero,
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.x3),
+        child: Row(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: SizedBox(
+                width: 72,
+                height: 72,
+                child: imageUrl == null
+                    ? Container(
+                        color: AppColors.oak200,
+                        child: const Icon(
+                          Icons.weekend_outlined,
+                          color: AppColors.oak600,
+                          size: 30,
+                        ),
+                      )
+                    : CachedNetworkImage(
+                        imageUrl: imageUrl!,
+                        fit: BoxFit.cover,
+                        memCacheWidth: 216,
+                        placeholder: (_, __) =>
+                            Container(color: AppColors.oak200),
+                        errorWidget: (_, __, ___) => Container(
+                          color: AppColors.oak200,
+                          child: const Icon(
+                            Icons.weekend_outlined,
+                            color: AppColors.oak600,
+                            size: 30,
+                          ),
+                        ),
+                      ),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.x3),
+            Expanded(
+              child: Text(
+                name,
+                style: AppText.section,
+              ),
+            ),
+            const Icon(Icons.chevron_left, color: AppColors.oak500),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// Factory card: logo circle, name, color count, price tier and sample dots.
 class FactoryCard extends StatelessWidget {
   const FactoryCard({

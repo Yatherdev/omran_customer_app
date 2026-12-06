@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/colors.dart';
 import '../theme/spacing.dart';
 import '../theme/typography.dart';
+import 'app_image.dart';
 
 /// One numbered pin drawn over a photo (expert notes, C18/S16).
 class PhotoPin {
@@ -78,11 +79,7 @@ class _Single extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        Image.network(
-          imageUrl,
-          fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => Container(color: AppColors.oak700),
-        ),
+        AppImage(url: imageUrl),
         for (final pin in pins)
           Align(
             alignment: pin.position,
@@ -121,10 +118,10 @@ class _BeforeAfter extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              Image.network(afterUrl, fit: BoxFit.cover),
+              AppImage(url: afterUrl),
               ClipRect(
                 clipper: _LeftClip(split),
-                child: Image.network(beforeUrl, fit: BoxFit.cover),
+                child: AppImage(url: beforeUrl),
               ),
               PositionedDirectional(
                 start: width * split - 1,

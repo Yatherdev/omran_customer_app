@@ -192,19 +192,28 @@ class AccountRepository {
 
   /// kind comes from the fixed complaint-type list; photos are storage
   /// paths under the request-media bucket uploaded by the caller.
-  Future<void> submitComplaint({
+  /// Returns the ticket number (TK-XXXX) for C23 tracking.
+  Future<String?> submitComplaint({
     required String kind,
     String? orderNumber,
+    String? requestId,
     required String description,
     List<String> photoPaths = const [],
-  }) =>
-      _client.from('complaints').insert({
-        'customer_id': _uid,
-        'kind': kind,
-        'order_number': orderNumber,
-        'description': description,
-        'photo_paths': photoPaths,
-      });
+  }) async {
+    final rows = await _client
+        .from('complaints')
+        .insert({
+          'customer_id': _uid,
+          'kind': kind,
+          'order_number': orderNumber,
+          'request_id': requestId,
+          'description': description,
+          'photo_paths': photoPaths,
+        })
+        .select('ticket_no')
+        .single();
+    return rows['ticket_no'] as String?;
+  }
 
   // -- config / account ----------------------------------------------------
 

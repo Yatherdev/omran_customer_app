@@ -23,17 +23,17 @@ One row per screen. Status: `todo`, `wip`, `done`. "Done" requires matching the 
 | C18 Expert notes | 27 | 1 | done | pins + reply via RPC |
 | C7 Quote | 28 | 1 | done | accept/reject/ask-change via quote_respond |
 | C8 Availability/feasibility | 29 | 1 | done | request_verification button |
-| C22 Alternatives | 30 | 2 | todo | |
+| C22 Alternatives | 30 | 2 | built | same-maker approved colors; adopt sends change_request |
 | C10 Chat | 31 | 1 | done | conversations tab + chat screen |
-| C11 Book visit | 32 | 2 | todo | |
+| C11 Book visit | 32 | 2 | built | bookings table; day+slot picker |
 | C12 Contract | 33 | 1 | done | approve via contract_approve RPC |
-| C13 Payments | 34 | 2 | todo | |
+| C13 Payments | 34 | 2 | built | payments table; no card data |
 | C19 My requests | 35 | 2 | done | pulled into Batch 1 |
-| C14 Production tracking | 36 | 2 | todo | |
-| C20 Stage photos | 37 | 2 | todo | |
-| C21 Change request | 38 | 2 | todo | |
-| C15 Delivery and warranty | 39 | 2 | todo | |
-| C23 Complaint/maintenance | 40 | 2 | todo | |
+| C14 Production tracking | 36 | 2 | built | production_stages timeline |
+| C20 Stage photos | 37 | 2 | built | production_photos grouped by stage |
+| C21 Change request | 38 | 2 | built | change_requests + ref photos |
+| C15 Delivery and warranty | 39 | 2 | built | deliveries table; rating + warranty card |
+| C23 Complaint/maintenance | 40 | 2 | built | complaints.request_id + TK- ticket no |
 
 C9 is deleted (replaced by C25-C27). Do not build.
 

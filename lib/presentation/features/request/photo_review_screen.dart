@@ -10,6 +10,7 @@ import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 import '../../widgets/buttons.dart';
 import '../../widgets/feedback.dart';
+import '../../widgets/app_image.dart';
 
 class _ReviewItem {
   const _ReviewItem({required this.photo, required this.url});
@@ -159,7 +160,7 @@ class _PhotoReviewScreenState extends ConsumerState<PhotoReviewScreen> {
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
-                        Image.network(item.url, fit: BoxFit.cover),
+                        AppImage(url: item.url),
                         Positioned(
                           top: 4,
                           right: 4,
