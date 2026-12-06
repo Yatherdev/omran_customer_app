@@ -53,8 +53,8 @@ class AppCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: color,
+    final Widget card = Material(
+      color: Colors.transparent,
       borderRadius: BorderRadius.circular(AppRadius.card),
       child: InkWell(
         onTap: onTap,
@@ -63,9 +63,17 @@ class AppCard extends StatelessWidget {
           padding: padding,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppRadius.card),
+            // Theme spec: 180deg card gradient + 1pt walnut border,
+            // single soft shadow.
+            gradient: const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [AppColors.cardTop, AppColors.cardBottom],
+            ),
+            border: Border.all(color: AppColors.cardBorder),
             boxShadow: const [
               BoxShadow(
-                color: AppColors.cardShadow,
+                color: AppColors.shadow,
                 blurRadius: 8,
                 offset: Offset(0, 2),
               ),
@@ -75,6 +83,32 @@ class AppCard extends StatelessWidget {
         ),
       ),
     );
+    // Flat colored variant for tinted surfaces.
+    if (color != AppColors.white) {
+      return Material(
+        color: color,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          child: Container(
+            padding: padding,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppRadius.card),
+              boxShadow: const [
+                BoxShadow(
+                  color: AppColors.shadow,
+                  blurRadius: 8,
+                  offset: Offset(0, 2),
+                ),
+              ],
+            ),
+            child: child,
+          ),
+        ),
+      );
+    }
+    return card;
   }
 }
 

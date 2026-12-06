@@ -54,7 +54,7 @@ class AppButton extends StatelessWidget {
       ),
       AppButtonStyle.bright => _Filled(
         color: AppColors.accentGold,
-        foreground: const Color(0xFF3B2616),
+        foreground: AppColors.onPrimary,
         onPressed: isLoading ? null : onPressed,
         child: child,
       ),

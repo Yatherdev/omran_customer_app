@@ -1,62 +1,107 @@
 import 'package:flutter/widgets.dart';
 
-/// Omran color tokens. Source: docs/spec/02_DESIGN_PROMPT.md section 3.
-/// Do not add colors outside these ramps except neutral white.
+/// Omran color tokens — warm grey page + walnut brand theme
+/// (omran-theme-ramadi-jawz). Widgets read roles/tokens, never raw hex.
 abstract final class AppColors {
-  // Oak (primary, warm wood) 100-900.
-  static const Color oak100 = Color(0xFFFBF6EE);
-  static const Color oak200 = Color(0xFFF4EADA);
-  static const Color oak300 = Color(0xFFE9D6B8);
-  static const Color oak400 = Color(0xFFDDBE92);
-  static const Color oak500 = Color(0xFFCFA46B);
-  static const Color oak600 = Color(0xFFB98547);
-  static const Color oak700 = Color(0xFF9A6A36);
-  static const Color oak800 = Color(0xFF7A5233);
-  static const Color oak900 = Color(0xFF553822);
+  // Surface roles.
+  static const Color page = Color(0xFFF0EDE9);
+  static const Color surface = Color(0xFFFCFBF9);
+  static const Color cardTop = Color(0xFFF7F4F0);
+  static const Color cardBottom = Color(0xFFE9E2DA);
+  static const Color cardBorder = Color(0xFF4E3423);
+  static const Color hairline = Color(0xFFE0D8CF);
+  static const Color inputFill = Color(0xFFF2EEE9);
 
-  // Sage (success, calm, "available") 100-900.
-  static const Color sage100 = Color(0xFFF2F7F3);
-  static const Color sage200 = Color(0xFFE3EDE5);
-  static const Color sage300 = Color(0xFFCFE0D3);
-  static const Color sage400 = Color(0xFFBFD4C5);
-  static const Color sage500 = Color(0xFFA5C1AE);
-  static const Color sage600 = Color(0xFF8FB09B);
-  static const Color sage700 = Color(0xFF779A85);
-  static const Color sage800 = Color(0xFF5F7F6B);
-  static const Color sage900 = Color(0xFF3F5A49);
+  // Text roles.
+  static const Color heading = Color(0xFF2A1D14);
+  static const Color body = Color(0xFF4E4034);
+  static const Color muted = Color(0xFF655548);
+  static const Color disabledText = Color(0xFFA79A8C);
+  static const Color onPrimary = Color(0xFFFFFFFF);
 
-  // Clay (warning, problem only) 100-900.
-  static const Color clay100 = Color(0xFFFCF1EE);
-  static const Color clay200 = Color(0xFFF6D9D1);
-  static const Color clay300 = Color(0xFFEDB9AC);
-  static const Color clay400 = Color(0xFFE39A88);
-  static const Color clay500 = Color(0xFFD9826B);
-  static const Color clay600 = Color(0xFFC76A4F);
-  static const Color clay700 = Color(0xFFB8402F);
-  static const Color clay800 = Color(0xFF8F3022);
-  static const Color clay900 = Color(0xFF5F2016);
+  // Brand roles.
+  static const Color primary = Color(0xFF4E3423);
+  static const Color accent = Color(0xFF7C5530);
+  static const Color labelSection = Color(0xFF7A5A2E);
 
-  // Extra values used in the PDF.
+  // Semantic roles.
+  static const Color success = Color(0xFF3F6B4A);
+  static const Color successTint = Color(0xFFE8EFE8);
+  static const Color warning = Color(0xFF8A5A12);
+  static const Color warningTint = Color(0xFFF7EDDA);
+  static const Color error = Color(0xFFA8402A);
+  static const Color errorTint = Color(0xFFF8E8E3);
+  static const Color errorBorder = Color(0xFFEFD9D2);
+
+  // Navigation roles.
+  static const Color navIdle = Color(0xFF6E5F51);
+  static const Color navActive = Color(0xFF4E3423);
+
+  // Overlay roles.
+  static const Color scrim = Color(0x991A140F);
+  static const Color shadow = Color(0x1A2A1D14);
+
+  // Illustration palette (locked — product art only, never UI).
+  static const Color oak = Color(0xFF6B4528);
+  static const Color oakMid = Color(0xFF8A5B38);
+  static const Color oakHighlight = Color(0xFFC9A27A);
+
+  // ---- Legacy ramps kept for existing widgets; values re-skinned ----
+
+  // Warm neutral ramp (was oak). 100-900 light->dark.
+  static const Color oak100 = page;
+  static const Color oak200 = inputFill;
+  static const Color oak300 = hairline;
+  static const Color oak400 = Color(0xFFD9D0C4);
+  static const Color oak500 = muted;
+  static const Color oak600 = body;
+  static const Color oak700 = primary;
+  static const Color oak800 = Color(0xFF3A2C22);
+  static const Color oak900 = heading;
+
+  // Calm green ramp (was sage), anchored on success.
+  static const Color sage100 = successTint;
+  static const Color sage200 = Color(0xFFDDE7DE);
+  static const Color sage300 = Color(0xFFC9D8CB);
+  static const Color sage400 = Color(0xFFAEC6B4);
+  static const Color sage500 = Color(0xFF8FAF99);
+  static const Color sage600 = Color(0xFF6E9478);
+  static const Color sage700 = success;
+  static const Color sage800 = Color(0xFF35593D);
+  static const Color sage900 = Color(0xFF2A4530);
+
+  // Warm alert ramp (was clay), anchored on warning/error.
+  static const Color clay100 = errorTint;
+  static const Color clay200 = errorBorder;
+  static const Color clay300 = Color(0xFFE2BCAE);
+  static const Color clay400 = Color(0xFFD69C8B);
+  static const Color clay500 = Color(0xFFC9806B);
+  static const Color clay600 = Color(0xFFB35F4B);
+  static const Color clay700 = error;
+  static const Color clay800 = Color(0xFF8A341F);
+  static const Color clay900 = Color(0xFF5C2415);
+
+  // Extra values.
   static const Color white = Color(0xFFFFFFFF);
-  static const Color accentGold = Color(0xFFD39A4A);
-  static const Color buttonBrown = Color(0xFF8A5B38);
-  static const Color textBrown = Color(0xFF6B4528);
-  static const Color deepText = Color(0xFF2B1D14);
-  static const Color background = oak100;
-  static const Color softChip = Color(0xFFF0E2CB);
-  static const Color border = oak300;
-  static const Color infoChipBg = Color(0xFFD9E6F3);
-  static const Color infoChipText = Color(0xFF1F4D7A);
-  static const Color orangeChipBg = Color(0xFFFBE5C8);
-  static const Color orangeChipText = Color(0xFF8A5207);
+  static const Color accentGold = accent;
+  static const Color buttonBrown = primary;
+  static const Color textBrown = primary;
+  static const Color deepText = heading;
+  static const Color background = page;
+  static const Color softChip = inputFill;
+  static const Color border = hairline;
+  static const Color infoChipBg = inputFill;
+  static const Color infoChipText = muted;
+  static const Color orangeChipBg = warningTint;
+  static const Color orangeChipText = warning;
 
-  // Featured/hero gradient stops.
-  static const Color heroGradientStart = Color(0xFF9A6A40);
-  static const Color heroGradientEnd = Color(0xFFCFA46B);
+  // Featured/hero gradient stops (walnut brand).
+  static const Color heroGradientStart = primary;
+  static const Color heroGradientEnd = accent;
 
-  // Camera screen surface (the only darker surface, charcoal brown).
-  static const Color cameraSurface = Color(0xFF3A2A1E);
+  // Camera screen surface (dark walnut).
+  static const Color cameraSurface = Color(0xFF2A1D14);
 
-  // Soft warm shadow used on cards.
-  static const Color cardShadow = Color(0x1A7A5233);
+  // Soft shadow used on cards.
+  static const Color cardShadow = shadow;
 }

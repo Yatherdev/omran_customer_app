@@ -258,13 +258,16 @@ class _PriceCard extends StatelessWidget {
           gradient: const LinearGradient(
             begin: Alignment.topRight,
             end: Alignment.bottomLeft,
-            colors: [Color(0xFF8A5A33), Color(0xFFD9B077)],
+            colors: [
+              AppColors.heroGradientStart,
+              AppColors.heroGradientEnd,
+            ],
           ),
           borderRadius:
               BorderRadius.circular(AppRadius.card),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF8A5A33).withValues(alpha: 0.28),
+              color: AppColors.primary.withValues(alpha: 0.28),
               blurRadius: 18,
               offset: const Offset(0, 8),
             ),
@@ -283,7 +286,7 @@ class _PriceCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: const Color(0xFFFFF3DC).withValues(alpha: 0.55),
+                    color: AppColors.onPrimary.withValues(alpha: 0.55),
                     width: 10,
                   ),
                 ),
@@ -293,7 +296,7 @@ class _PriceCard extends StatelessWidget {
                     height: 22,
                     decoration: const BoxDecoration(
                       shape: BoxShape.circle,
-                      color: Color(0xFFFFF3DC),
+                      color: AppColors.onPrimary,
                     ),
                   ),
                 ),
@@ -317,7 +320,7 @@ class _PriceCard extends StatelessWidget {
               onPressed: onStart,
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.accentGold,
-                foregroundColor: const Color(0xFF3B2616),
+                foregroundColor: AppColors.onPrimary,
                 minimumSize: const Size.fromHeight(50),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(AppRadius.button),
@@ -477,8 +480,8 @@ class _StepProgress extends StatelessWidget {
                           '${i + 1}',
                           style: AppText.caption.copyWith(
                             color: i == currentStage
-                                ? const Color(0xFF3B2616)
-                                : AppColors.oak500,
+                                ? AppColors.onPrimary
+                                : AppColors.muted,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
@@ -531,13 +534,13 @@ class _CategoryTile extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
-          colors: [Color(0xFFB98547), Color(0xFF8A5A33)],
+          colors: [AppColors.oakMid, AppColors.oak],
         ),
       ),
       child: Center(
         child: Icon(
           Icons.weekend_outlined,
-          color: Color(0xFFFFF3DC),
+          color: AppColors.oakHighlight,
           size: 34,
         ),
       ),
@@ -553,27 +556,21 @@ class _CategoryTile extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(20),
         child: Container(
-          // Frosted-glass card: translucent sage gradient, soft
-          // depth shadow, faint white glass edge, no hard border.
+          // Theme card face: warm-grey gradient + 1pt walnut border.
           padding: const EdgeInsets.all(6),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
             gradient: const LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [
-                Color(0xE6F8FBF8),
-                Color(0xE0DFEFE3),
-              ],
+              colors: [AppColors.cardTop, AppColors.cardBottom],
             ),
-            border: Border.all(
-              color: Colors.white.withValues(alpha: 0.85),
-            ),
-            boxShadow: [
+            border: Border.all(color: AppColors.cardBorder),
+            boxShadow: const [
               BoxShadow(
-                color: const Color(0xFF3E5C48).withValues(alpha: 0.16),
-                blurRadius: 14,
-                offset: const Offset(0, 6),
+                color: AppColors.shadow,
+                blurRadius: 10,
+                offset: Offset(0, 4),
               ),
             ],
           ),
@@ -585,12 +582,9 @@ class _CategoryTile extends StatelessWidget {
               Container(
                 height: 58,
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppColors.white,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                    color:
-                        const Color(0xFF6B4528).withValues(alpha: 0.08),
-                  ),
+                  border: Border.all(color: AppColors.hairline),
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(9),
@@ -637,7 +631,7 @@ class _CategoryTile extends StatelessWidget {
                   fontSize: 14,
                   fontWeight: FontWeight.w800,
                   height: 1.35,
-                  color: Color(0xFF3F5A45),
+                  color: AppColors.heading,
                 ),
               ),
               if (hint != null) ...[
@@ -652,7 +646,7 @@ class _CategoryTile extends StatelessWidget {
                     fontSize: 9.5,
                     fontWeight: FontWeight.w400,
                     height: 1.4,
-                    color: Color(0xFF6E8B77),
+                    color: AppColors.muted,
                   ),
                 ),
               ],
