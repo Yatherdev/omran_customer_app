@@ -148,32 +148,30 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(
-                          child: Text(category, style: AppText.section),
-                        ),
-                        Text(
-                          requestStatusLabel(status),
-                          style: AppText.caption.copyWith(
-                            color: rejected
-                                ? AppColors.clay700
-                                : AppColors.sage700,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(category, style: AppText.section),
+                              const SizedBox(height: 4),
+                              Text(
+                                'نوع الشغل: ${_workTypeLabel(r['work_type'] as String?)}'
+                                '${(r['work_subtype'] as String?)?.isNotEmpty == true ? ' · ${paintTierLabel(r['work_subtype'] as String?)}' : ''}'
+                                '${createdAt != null ? ' · ${DateFormat('d MMM yyyy', 'ar').format(createdAt)}' : ''}',
+                                style: AppText.caption,
+                              ),
+                            ],
                           ),
                         ),
+                        const SizedBox(width: AppSpacing.x2),
+                        _StatusPill(label: requestStatusLabel(status)),
                       ],
                     ),
-                    const SizedBox(height: AppSpacing.x2),
-                    Text(
-                      'نوع الشغل: ${_workTypeLabel(r['work_type'] as String?)}'
-                      '${(r['work_subtype'] as String?)?.isNotEmpty == true ? ' · ${paintTierLabel(r['work_subtype'] as String?)}' : ''}',
-                      style: AppText.bodyMedium,
-                    ),
-                    if (createdAt != null) ...[
-                      const SizedBox(height: AppSpacing.x1),
-                      Text(
-                        DateFormat('d MMM yyyy', 'ar').format(createdAt),
-                        style: AppText.caption,
-                      ),
+                    if (!rejected && status != 'cancelled') ...[
+                      const SizedBox(height: 18),
+                      _RequestTimeline(status: status),
                     ],
                   ],
                 ),
@@ -628,5 +626,142 @@ class _CancelRequestButton extends ConsumerWidget {
         showAppToast(context, 'تعذر إلغاء الطلب');
       }
     }
+  }
+}
+
+/// Gold status pill used in the detail header (variant-B style).
+class _StatusPill extends StatelessWidget {
+  const _StatusPill({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+      decoration: BoxDecoration(
+        color: AppColors.accentGold.withValues(alpha: 0.15),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        label,
+        style: AppText.caption.copyWith(
+          color: AppColors.accent,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+  }
+}
+
+/// 4-step lifecycle timeline inside the detail header card.
+class _RequestTimeline extends StatelessWidget {
+  const _RequestTimeline({required this.status});
+
+  final String status;
+
+  static const _steps = [
+    'استلام الطلب',
+    'عرض السعر',
+    'توقيع العقد',
+    'الإنتاج والتسليم',
+  ];
+
+  /// Index of the step currently in progress; steps before it are done.
+  static int _currentIndex(String status) => switch (status) {
+        'draft' => 0,
+        'submitted' || 'in_review' || 'awaiting_customer' => 1,
+        'quoted' ||
+        'negotiating' ||
+        'verification_requested' ||
+        'awaiting_contract' =>
+          2,
+        'contracted' || 'in_production' || 'ready_for_delivery' => 3,
+        'delivered' || 'closed' => 4,
+        _ => 0,
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final current = _currentIndex(status);
+    return Column(
+      children: [
+        for (var i = 0; i < _steps.length; i++)
+          _TimelineRow(
+            title: _steps[i],
+            done: i < current,
+            current: i == current && current < _steps.length,
+            last: i == _steps.length - 1,
+          ),
+      ],
+    );
+  }
+}
+
+class _TimelineRow extends StatelessWidget {
+  const _TimelineRow({
+    required this.title,
+    required this.done,
+    required this.current,
+    required this.last,
+  });
+
+  final String title;
+  final bool done;
+  final bool current;
+  final bool last;
+
+  @override
+  Widget build(BuildContext context) {
+    final nodeColor = done || current ? AppColors.primary : AppColors.hairline;
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            width: 24,
+            child: Column(
+              children: [
+                Container(
+                  width: 14,
+                  height: 14,
+                  margin: const EdgeInsets.only(top: 4),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: nodeColor,
+                    border: current
+                        ? Border.all(color: AppColors.accentGold, width: 3)
+                        : null,
+                  ),
+                  child: done
+                      ? const Icon(Icons.check, size: 9, color: Colors.white)
+                      : null,
+                ),
+                if (!last)
+                  Expanded(
+                    child: Container(
+                      width: 2,
+                      color: done ? AppColors.primary : AppColors.hairline,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(bottom: last ? 0 : 16),
+              child: Text(
+                title,
+                style: AppText.bodyMedium.copyWith(
+                  color: done || current ? AppColors.heading : AppColors.muted,
+                  fontWeight: current ? FontWeight.w700 : FontWeight.w400,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
