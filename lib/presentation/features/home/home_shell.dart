@@ -214,8 +214,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 crossAxisCount: 2,
                 mainAxisSpacing: AppSpacing.x2,
                 crossAxisSpacing: AppSpacing.x3,
-                // Compact card: ~173w x ~170h.
-                childAspectRatio: 1.0,
+                // Landscape glass card: ~173w x ~115h.
+                childAspectRatio: 1.5,
               ),
               itemCount: visible.length,
               itemBuilder: (_, i) {
@@ -553,17 +553,29 @@ class _CategoryTile extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(20),
         child: Container(
-          // Spec v9 §1: cream gradient, 1px #6B4528 border, radius 20,
-          // no shadow, 10 padding on all sides.
-          padding: const EdgeInsets.all(8),
+          // Frosted-glass card: translucent sage gradient, soft
+          // depth shadow, faint white glass edge, no hard border.
+          padding: const EdgeInsets.all(6),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(18),
             gradient: const LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0xFFF7FAFD), Color(0xFFE2ECF4)],
+              colors: [
+                Color(0xE6F8FBF8),
+                Color(0xE0DFEFE3),
+              ],
             ),
-            border: Border.all(color: const Color(0xFF6B4528)),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.85),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF3E5C48).withValues(alpha: 0.16),
+                blurRadius: 14,
+                offset: const Offset(0, 6),
+              ),
+            ],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -571,17 +583,17 @@ class _CategoryTile extends StatelessWidget {
               // Spec v9 §2: white frame, fixed 158 height, radius 12,
               // hairline warm border.
               Container(
-                height: 96,
+                height: 58,
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(10),
                   border: Border.all(
                     color:
-                        const Color(0xFF6B4528).withValues(alpha: 0.10),
+                        const Color(0xFF6B4528).withValues(alpha: 0.08),
                   ),
                 ),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(11),
+                  borderRadius: BorderRadius.circular(9),
                   child: Stack(
                     children: [
                       // Spec v9 §4.1: art box padding 10/26/26/4,
@@ -589,7 +601,7 @@ class _CategoryTile extends StatelessWidget {
                       Positioned.fill(
                         child: Padding(
                           padding: const EdgeInsets.fromLTRB(
-                              10, 6, 10, 3),
+                              8, 4, 8, 2),
                           child: assetPath != null
                               ? Image.asset(
                                   assetPath!,
@@ -613,9 +625,8 @@ class _CategoryTile extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 8),
-              // Spec v9 §5: title, 21/900 #6B4528, right-aligned RTL,
-              // single line with tail ellipsis + hint below.
+              const SizedBox(height: 5),
+              // Title + hint, compact.
               Text(
                 category.nameAr,
                 maxLines: 1,
@@ -623,10 +634,10 @@ class _CategoryTile extends StatelessWidget {
                 textAlign: TextAlign.right,
                 style: const TextStyle(
                   fontFamily: AppText.sans,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w900,
-                  height: 1.4,
-                  color: Color(0xFF6B4528),
+                  fontSize: 14,
+                  fontWeight: FontWeight.w800,
+                  height: 1.35,
+                  color: Color(0xFF3F5A45),
                 ),
               ),
               if (hint != null) ...[
@@ -638,14 +649,14 @@ class _CategoryTile extends StatelessWidget {
                   textAlign: TextAlign.right,
                   style: const TextStyle(
                     fontFamily: AppText.sans,
-                    fontSize: 10,
+                    fontSize: 9.5,
                     fontWeight: FontWeight.w400,
                     height: 1.4,
-                    color: Color(0xFF5C7186),
+                    color: Color(0xFF6E8B77),
                   ),
                 ),
               ],
-              const SizedBox(height: 2),
+              const Spacer(),
             ],
           ),
         ),
