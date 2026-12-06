@@ -92,6 +92,9 @@ class _EmailScreenState extends ConsumerState<EmailScreen> {
     if (msg.contains('weak') || msg.contains('password')) {
       return 'الباسورد ضعيف، اختار باسورد أقوى';
     }
+    if (msg.contains('not confirmed') || msg.contains('email not confirmed')) {
+      return 'لازم تأكّد إيميلك الأول - افتح اللينك اللي وصلك';
+    }
     if (msg.contains('rate') || msg.contains('limit')) {
       return 'محاولات كتير، استنى شوية وحاول تاني';
     }
@@ -119,31 +122,44 @@ class _EmailScreenState extends ConsumerState<EmailScreen> {
               }),
             ),
             const SizedBox(height: AppSpacing.x4),
-            AppTextField(
-              controller: _emailController,
-              label: 'الإيميل',
-              hint: 'name@example.com',
-              keyboardType: TextInputType.emailAddress,
-            ),
-            const SizedBox(height: AppSpacing.x4),
-            AppTextField(
-              controller: _passwordController,
-              label: 'الباسورد',
-              hint: '••••••',
-              obscureText: true,
-              onChanged: (_) {
-                if (_error != null) setState(() => _error = null);
-              },
-            ),
-            if (_signUp) ...[
-              const SizedBox(height: AppSpacing.x4),
-              AppTextField(
-                controller: _confirmController,
-                label: 'تأكيد الباسورد',
-                hint: '••••••',
-                obscureText: true,
+            AutofillGroup(
+              child: Column(
+                children: [
+                  AppTextField(
+                    controller: _emailController,
+                    label: 'الإيميل',
+                    hint: 'name@example.com',
+                    keyboardType: TextInputType.emailAddress,
+                    autofillHints: const [AutofillHints.email],
+                  ),
+                  const SizedBox(height: AppSpacing.x4),
+                  AppTextField(
+                    controller: _passwordController,
+                    label: 'الباسورد',
+                    hint: '••••••',
+                    obscureText: true,
+                    autofillHints: [
+                      _signUp
+                          ? AutofillHints.newPassword
+                          : AutofillHints.password,
+                    ],
+                    onChanged: (_) {
+                      if (_error != null) setState(() => _error = null);
+                    },
+                  ),
+                  if (_signUp) ...[
+                    const SizedBox(height: AppSpacing.x4),
+                    AppTextField(
+                      controller: _confirmController,
+                      label: 'تأكيد الباسورد',
+                      hint: '••••••',
+                      obscureText: true,
+                      autofillHints: const [AutofillHints.newPassword],
+                    ),
+                  ],
+                ],
               ),
-            ],
+            ),
             if (_error != null) ...[
               const SizedBox(height: AppSpacing.x2),
               Text(

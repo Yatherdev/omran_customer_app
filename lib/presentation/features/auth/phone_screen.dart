@@ -121,6 +121,7 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
                         LengthLimitingTextInputFormatter(11),
                       ],
                       style: AppText.bodyMedium,
+                      autofillHints: const [AutofillHints.telephoneNumber],
                       decoration: const InputDecoration(
                         hintText: '1xx xxx xxxx',
                         errorText: null,

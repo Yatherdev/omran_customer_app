@@ -143,6 +143,7 @@ class AppTextField extends StatelessWidget {
     this.suffix,
     this.inputFormatters,
     this.obscureText = false,
+    this.autofillHints,
   });
 
   final TextEditingController? controller;
@@ -158,6 +159,7 @@ class AppTextField extends StatelessWidget {
   final Widget? suffix;
   final List<TextInputFormatter>? inputFormatters;
   final bool obscureText;
+  final Iterable<String>? autofillHints;
 
   @override
   Widget build(BuildContext context) {
@@ -176,6 +178,7 @@ class AppTextField extends StatelessWidget {
           onChanged: onChanged,
           inputFormatters: inputFormatters,
           obscureText: obscureText,
+          autofillHints: autofillHints,
           decoration: InputDecoration(
             hintText: hint,
             errorText: error,

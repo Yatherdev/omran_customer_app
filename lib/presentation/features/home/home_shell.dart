@@ -52,8 +52,17 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final profile = ref.watch(profileProvider).valueOrNull;
+    final profileAsync = ref.watch(profileProvider);
+    final profile = profileAsync.valueOrNull;
     final name = (profile?['full_name'] as String?) ?? '';
+
+    // Incomplete profile (e.g. landed here via email-confirm deep link)
+    // goes through the same name+area step as OTP sign-up.
+    if (profileAsync.hasValue && name.isEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) context.go('/profile');
+      });
+    }
 
     return SafeArea(
       child: ListView(
