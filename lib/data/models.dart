@@ -19,6 +19,7 @@ class PhotoSlotDef {
     required this.id,
     required this.key,
     required this.labelAr,
+    this.hintAr,
     required this.isRequired,
     required this.maxPhotos,
     required this.sort,
@@ -27,6 +28,7 @@ class PhotoSlotDef {
   final String id;
   final String key;
   final String labelAr;
+  final String? hintAr;
   final bool isRequired;
   final int maxPhotos;
   final int sort;

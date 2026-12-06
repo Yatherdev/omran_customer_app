@@ -30,7 +30,7 @@ class CatalogRepository {
   Future<List<PhotoSlotDef>> fetchPhotoSlots(String categoryId) async {
     final rows = await _client
         .from('category_photo_slots')
-        .select('id, key, label_ar, required, max_photos, sort')
+        .select('id, key, label_ar, hint_ar, required, max_photos, sort')
         .eq('category_id', categoryId)
         .order('sort');
     return [
@@ -39,6 +39,7 @@ class CatalogRepository {
           id: r['id'] as String,
           key: r['key'] as String,
           labelAr: r['label_ar'] as String,
+          hintAr: r['hint_ar'] as String?,
           isRequired: r['required'] as bool? ?? false,
           maxPhotos: r['max_photos'] as int? ?? 5,
           sort: r['sort'] as int? ?? 0,

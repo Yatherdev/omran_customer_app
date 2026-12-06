@@ -169,6 +169,13 @@ class _ColorDetailScreenState extends ConsumerState<ColorDetailScreen> {
             style: AppButtonStyle.outline,
             onPressed: _busy ? null : _requestSample,
           ),
+          const SizedBox(height: AppSpacing.x4),
+          AppButton(
+            label: 'التالي: التفاصيل',
+            style: AppButtonStyle.outline,
+            onPressed: () =>
+                context.push('/request/${widget.requestId}/details'),
+          ),
         ],
       ),
     );

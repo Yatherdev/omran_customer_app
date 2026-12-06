@@ -21,6 +21,8 @@ import 'features/request/photo_slots_screen.dart';
 import 'features/request/place_photos_screen.dart';
 import 'features/request/sent_screen.dart';
 import 'features/request/summary_screen.dart';
+import 'features/requests/request_detail_screen.dart';
+import 'features/requests/requests_screen.dart';
 import 'theme/app_theme.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -52,6 +54,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: '/profile', builder: (_, __) => const ProfileScreen()),
       GoRoute(path: '/categories', builder: (_, __) => const CategoryScreen()),
+      // C19 request detail (status, rejection reason, resubmit).
+      GoRoute(
+        path: '/request/:id',
+        builder: (_, state) =>
+            RequestDetailScreen(requestId: state.pathParameters['id']!),
+      ),
       GoRoute(
         path: '/request/:id/photos',
         builder: (_, state) =>
@@ -119,8 +127,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/requests',
-                builder: (_, __) =>
-                    const _PlaceholderPage(title: 'طلباتي'),
+                builder: (_, __) => const RequestsScreen(),
               ),
             ],
           ),
