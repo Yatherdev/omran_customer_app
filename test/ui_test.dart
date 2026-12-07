@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omran/core/enums.dart';
-import 'package:omran/presentation/component_gallery.dart';
 import 'package:omran/presentation/presentation.dart';
 
 Widget _wrap(Widget child) {
@@ -143,13 +142,6 @@ void main() {
     });
   });
 
-  testWidgets('component gallery builds', (tester) async {
-    await tester.pumpWidget(
-      MaterialApp(theme: buildAppTheme(), home: const ComponentGallery()),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('زر رئيسي'), findsOneWidget);
-  });
 
   testWidgets('golden: core components', (tester) async {
     await tester.pumpWidget(

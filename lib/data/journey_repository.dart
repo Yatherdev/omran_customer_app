@@ -45,6 +45,24 @@ class JourneyRepository {
       });
 }
 
+  /// Owner-managed display strings (workshop name etc.).
+  Future<String> configValue(String key) async {
+    final row = await _client
+        .from('app_config')
+        .select('value')
+        .eq('key', key)
+        .maybeSingle();
+    final v = row?['value'];
+    return v is String ? v : '';
+  }
+}
+
 final journeyRepositoryProvider = Provider<JourneyRepository>(
   (ref) => JourneyRepository(ref.watch(supabaseClientProvider)),
+);
+
+final workshopNameProvider = FutureProvider<String>(
+  (ref) => ref
+      .watch(journeyRepositoryProvider)
+      .configValue('workshop_name_ar'),
 );

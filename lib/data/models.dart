@@ -208,23 +208,6 @@ class QuoteVersion {
   final List<QuoteItem> items;
 }
 
-class Contract {
-  const Contract({
-    required this.id,
-    required this.quoteVersionId,
-    required this.status,
-    this.approvalMethod,
-    this.approvedAt,
-    this.frozen = false,
-  });
-
-  final String id;
-  final String quoteVersionId;
-  final String status;
-  final String? approvalMethod;
-  final String? approvedAt;
-  final bool frozen;
-}
 
 class Conversation {
   const Conversation({

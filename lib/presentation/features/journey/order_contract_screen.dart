@@ -147,7 +147,7 @@ class _ContractBody extends StatelessWidget {
                     horizontal: 13, vertical: 4),
                 child: Column(children: [
                   _PartyRow(
-                    name: 'وود للأثاث والتصنيع',
+                    name: ref.watch(workshopNameProvider).valueOrNull ?? '',
                     sub: 'الورشة',
                     pill: 'الطرف الأول',
                   ),

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../data/catalog_repository.dart';
 import '../../../../data/chat_repository.dart';
+import '../../../../data/journey_repository.dart';
 import '../../../../data/models.dart';
 import '../../../../data/quote_repository.dart';
 import '../../../../data/request_repository.dart';
@@ -51,13 +52,15 @@ final requestExtrasProvider =
     final chat = ref.watch(chatRepositoryProvider);
     // Each lookup is isolated: one failing source must not blank the rest.
     ({QuoteVersion version, String status})? quote;
-    Contract? contract;
+    bool hasContract = false;
     String? convId;
     try {
       quote = await repo.fetchQuoteForRequest(requestId);
     } catch (_) {}
     try {
-      contract = await repo.fetchContractForRequest(requestId);
+      final data =
+          await ref.watch(journeyRepositoryProvider).contract(requestId);
+      hasContract = data['contract'] != null;
     } catch (_) {}
     try {
       convId = await chat.openRequestChat(requestId);
@@ -65,7 +68,7 @@ final requestExtrasProvider =
     return (
       hasQuote: quote != null && quote.version.status != 'draft',
       quoteVersionId: quote?.version.id,
-      contractStatus: contract?.status,
+      contractStatus: hasContract ? 'issued' : null,
       conversationId: convId,
     );
   },
