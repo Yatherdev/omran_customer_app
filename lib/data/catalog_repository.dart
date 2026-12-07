@@ -51,8 +51,7 @@ class CatalogRepository {
   Future<List<Manufacturer>> fetchManufacturers({String? kind}) async {
     var query = _client
         .from('manufacturers')
-        .select('id, name, kind, logo_path, price_tier, catalog_year')
-        .eq('status', 'approved');
+        .select('id, name, kind, logo_path, price_tier, catalog_year');
     if (kind != null) query = query.eq('kind', kind);
     final rows = await query.order('name');
     return [
@@ -74,9 +73,8 @@ class CatalogRepository {
         .from('material_colors')
         .select(
           'id, manufacturer_id, code, name_ar, swatch_image_path, hex, '
-          'thickness_mm, sheet_size, finish, texture',
+          'thickness_mm, sheet_size, finish, texture, board_price, price_unit',
         )
-        .eq('approval_status', 'approved')
         .order('name_ar');
     return [for (final r in rows) CatalogColor.fromJson(r)];
   }
@@ -87,10 +85,9 @@ class CatalogRepository {
         .from('material_colors')
         .select(
           'id, manufacturer_id, code, name_ar, swatch_image_path, hex, '
-          'thickness_mm, sheet_size, finish, texture',
+          'thickness_mm, sheet_size, finish, texture, board_price, price_unit',
         )
         .eq('manufacturer_id', manufacturerId)
-        .eq('approval_status', 'approved')
         .order('name_ar');
     return [for (final r in rows) CatalogColor.fromJson(r)];
   }

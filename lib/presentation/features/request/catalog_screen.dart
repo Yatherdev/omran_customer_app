@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/formatters.dart';
 import '../../../data/catalog_repository.dart';
 import '../../../data/models.dart';
 import '../../theme/colors.dart';
@@ -156,6 +157,9 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                                     ? c.swatchPath!
                                     : null,
                             swatchColor: _hex(c.hex),
+                            fromPrice: c.boardPrice == null
+                                ? null
+                                : 'يبدأ من ${formatEgp(c.boardPrice)}',
                             onTap: () => context.push(
                               '/request/${widget.requestId}/color/${c.id}',
                               extra: c,

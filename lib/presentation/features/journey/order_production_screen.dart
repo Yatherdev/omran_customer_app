@@ -353,6 +353,19 @@ class _StageRow extends ConsumerWidget {
                         style: AppText.caption.copyWith(
                             color: AppColors.muted, height: 1.65)),
                   ],
+                  if (record?['expected_on'] != null &&
+                      record!['happened_on'] == null) ...[
+                    const SizedBox(height: 2),
+                    Text('متوقع: ${formatDateAr(record!['expected_on'] as String?)}',
+                        style: AppText.tiny.copyWith(
+                            color: AppColors.labelSection)),
+                  ],
+                  if (record?['delay_reason'] != null) ...[
+                    const SizedBox(height: 2),
+                    Text('سبب التأخير: ${record!['delay_reason']}',
+                        style: AppText.tiny
+                            .copyWith(color: AppColors.warning)),
+                  ],
                   if (urls.isNotEmpty) ...[
                     const SizedBox(height: 6),
                     StagePhotoRail(urls: urls),

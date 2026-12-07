@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
@@ -29,6 +30,7 @@ class PaymentRepository {
     return QuoteSnapshot(
       offerId: j['offer_id'] as String,
       requestId: j['request_id'] as String? ?? '',
+      orderNumber: j['order_number'] as String? ?? '',
       offerNumber: j['offer_number'] as String? ?? '',
       issuedAt: DateTime.tryParse(j['issued_at'] as String? ?? ''),
       validUntil: j['valid_until'] as String?,
@@ -134,44 +136,36 @@ class PaymentRepository {
     );
   }
 
-  /// Available visit slots for one day (YYYY-MM-DD).
-  Future<List<VisitSlot>> getVisitSlots(String date) async {
-    final res = await _client.rpc<dynamic>('get_visit_slots', params: {'p_date': date});
-    return [
-      for (final s in (res as List))
-        VisitSlot(
-          start: DateTime.parse(s['start'] as String).toLocal(),
-          end: DateTime.parse(s['end'] as String).toLocal(),
-          available: s['available'] as bool? ?? false,
-        ),
-    ];
-  }
-
-  Future<VisitBooking> bookVisit({
-    required String paymentId,
-    required DateTime slotStart,
+  /// Request a booking (visit / measurement / delivery / installation)
+  /// with its own date and time. Staff confirm it afterwards.
+  Future<String> requestBooking({
+    required String requestId,
+    required String kind,
+    required DateTime date,
+    required TimeOfDay time,
+    String? note,
   }) async {
-    final res = await _client.rpc<dynamic>(
-      'book_workshop_visit',
-      params: {
-        'p_payment_id': paymentId,
-        'p_slot_start': slotStart.toUtc().toIso8601String(),
-      },
-    );
-    final m = Map<String, dynamic>.from(res as Map);
-    return VisitBooking(
-      visitId: m['visit_id'] as String,
-      code: m['code'] as String,
-      slotStart: DateTime.parse(m['slot_start'] as String).toLocal(),
-      slotEnd: DateTime.parse(m['slot_end'] as String).toLocal(),
-    );
+    final res = await _client.rpc<String>('request_booking', params: {
+      'p_request_id': requestId,
+      'p_kind': kind,
+      'p_date': '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}',
+      'p_time': '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}',
+      'p_note': note,
+    });
+    return res;
   }
 
-  Future<void> cancelVisit(String bookingId) async {
-    await _client.rpc<dynamic>(
-      'cancel_workshop_visit',
-      params: {'p_booking_id': bookingId},
-    );
+  Future<void> cancelBooking(String bookingId) =>
+      _client.rpc<void>('cancel_booking', params: {'p_booking_id': bookingId});
+
+  /// Bookings for a request, newest first.
+  Future<List<Map<String, dynamic>>> fetchBookings(String requestId) async {
+    final rows = await _client
+        .from('bookings')
+        .select()
+        .eq('request_id', requestId)
+        .order('scheduled_at', ascending: false);
+    return [for (final r in rows) Map<String, dynamic>.from(r)];
   }
 
   /// Latest payment row for a request (deposit obligation).
@@ -186,17 +180,6 @@ class PaymentRepository {
     return OrderPayment.fromJson(rows);
   }
 
-  /// Latest visit booking for a request.
-  Future<Map<String, dynamic>?> fetchLatestVisit(String requestId) async {
-    return _client
-        .from('bookings')
-        .select()
-        .eq('request_id', requestId)
-        .eq('kind', 'workshop_visit')
-        .order('scheduled_at', ascending: false)
-        .limit(1)
-        .maybeSingle();
-  }
 }
 
 final paymentRepositoryProvider = Provider<PaymentRepository>(
@@ -225,6 +208,7 @@ class QuoteSnapshot {
   const QuoteSnapshot({
     required this.offerId,
     required this.requestId,
+    required this.orderNumber,
     required this.offerNumber,
     required this.issuedAt,
     required this.validUntil,
@@ -247,6 +231,7 @@ class QuoteSnapshot {
 
   final String offerId;
   final String requestId;
+  final String orderNumber;
   final String offerNumber;
   final DateTime? issuedAt;
   final String? validUntil;
@@ -315,28 +300,3 @@ class OrderPayment {
       );
 }
 
-class VisitSlot {
-  const VisitSlot({
-    required this.start,
-    required this.end,
-    required this.available,
-  });
-
-  final DateTime start;
-  final DateTime end;
-  final bool available;
-}
-
-class VisitBooking {
-  const VisitBooking({
-    required this.visitId,
-    required this.code,
-    required this.slotStart,
-    required this.slotEnd,
-  });
-
-  final String visitId;
-  final String code;
-  final DateTime slotStart;
-  final DateTime slotEnd;
-}
