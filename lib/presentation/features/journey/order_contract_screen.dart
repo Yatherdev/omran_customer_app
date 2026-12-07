@@ -1,0 +1,464 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../core/formatters.dart';
+import '../../../../data/journey_repository.dart';
+import '../../theme/colors.dart';
+import '../../theme/spacing.dart';
+import '../../theme/typography.dart';
+import '../../widgets/buttons.dart';
+import '../../widgets/common.dart';
+import '../../widgets/feedback.dart';
+import '../../widgets/overlays.dart';
+import 'journey_shared.dart';
+
+final _contractProvider =
+    FutureProvider.family<Map<String, dynamic>, String>(
+  (ref, id) => ref.watch(journeyRepositoryProvider).contract(id),
+);
+
+/// /order/:id/contract — deal facts + signature.
+class OrderContractScreen extends ConsumerStatefulWidget {
+  const OrderContractScreen({super.key, required this.requestId});
+  final String requestId;
+
+  @override
+  ConsumerState<OrderContractScreen> createState() =>
+      _OrderContractScreenState();
+}
+
+class _OrderContractScreenState extends ConsumerState<OrderContractScreen> {
+  bool _busy = false;
+
+  Future<void> _sign(Map data) async {
+    final name = data['customer_name'] as String? ?? '';
+    final confirmed = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) => _SignSheet(initialName: name),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() => _busy = true);
+    try {
+      await ref.read(journeyRepositoryProvider).signContract(
+          widget.requestId, name, 'android-app');
+      ref.invalidate(_contractProvider(widget.requestId));
+      if (mounted) showAppToast(context, 'تم توقيع العقد');
+    } catch (_) {
+      if (mounted) showAppToast(context, 'حصلت مشكلة، حاول تاني');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final snap = ref.watch(_contractProvider(widget.requestId));
+    return Scaffold(
+      appBar: JourneyAppBar(
+          title: 'توقيع العقد',
+          reference: snap.value?['contract']?['number'] as String?),
+      body: snap.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (_, __) => AppErrorState(
+            title: 'مش قادرين نحمّل العقد',
+            onRetry: () =>
+                ref.invalidate(_contractProvider(widget.requestId))),
+        data: (d) => _ContractBody(
+            data: d, requestId: widget.requestId,
+            busy: _busy, onSign: () => _sign(d)),
+      ),
+    );
+  }
+}
+
+class _ContractBody extends StatelessWidget {
+  const _ContractBody(
+      {required this.data,
+      required this.requestId,
+      required this.busy,
+      required this.onSign});
+  final Map<String, dynamic> data;
+  final String requestId;
+  final bool busy;
+  final VoidCallback onSign;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = data['contract'] as Map?;
+
+    if (c == null) {
+      return ListView(
+        padding: const EdgeInsets.all(AppSpacing.screenPadding),
+        children: [
+          AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('العقد لسه بيتجهّز', style: AppText.section),
+                const SizedBox(height: AppSpacing.x2),
+                Text(
+                  'أول ما الورشة تجهّز العقد هيظهر هنا وتقدر توقّعه من التطبيق.',
+                  style: AppText.bodyMedium
+                      .copyWith(color: AppColors.muted, height: 1.7),
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
+
+    final signed = c['signed_at'] != null;
+    final issued = formatDateAr(c['issued_at'] as String?);
+    final lead = c['lead_days'] as num? ?? 0;
+    final warranty = c['warranty_months'] as num? ?? 0;
+    final repl = c['replacement_days'] as num? ?? 0;
+    final delivery = formatDateAr(c['delivery_date'] as String?);
+
+    return Column(
+      children: [
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.all(AppSpacing.screenPadding),
+            children: [
+              Row(
+                children: [
+                  JourneyChip(
+                    label: signed ? 'اتوقّع' : 'جاهز للتوقيع',
+                    fg: signed
+                        ? AppColors.success
+                        : AppColors.accent,
+                    bg: signed
+                        ? AppColors.successTint
+                        : AppColors.cardTop,
+                  ),
+                  const Spacer(),
+                  Text('عقد رقم ${c['number'] ?? ''} · $issued',
+                      style: AppText.tiny
+                          .copyWith(color: AppColors.disabledText)),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.x3),
+              // parties
+              AppCard(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 13, vertical: 4),
+                child: Column(children: [
+                  _PartyRow(
+                    name: 'وود للأثاث والتصنيع',
+                    sub: 'الورشة',
+                    pill: 'الطرف الأول',
+                  ),
+                  _PartyRow(
+                    name: data['customer_name'] as String? ?? '',
+                    sub: 'العميل · ${data['customer_phone'] ?? ''}',
+                    pill: 'الطرف التاني',
+                    last: true,
+                  ),
+                ]),
+              ),
+              const SizedBox(height: AppSpacing.x3),
+              // facts
+              AppCard(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 13, vertical: 2),
+                child: Column(children: [
+                  FactRow(
+                      label: 'المنتج',
+                      value: c['product_line'] as String? ?? ''),
+                  FactRow(
+                      label: 'الإجمالي',
+                      value: formatEgp(c['total_egp'] as num?),
+                      amount: true,
+                      valueColor: AppColors.primary),
+                  FactRow(
+                      label: 'المقدم',
+                      value: formatEgp(c['deposit_egp'] as num?),
+                      amount: true,
+                      valueColor: AppColors.primary),
+                  FactRow(
+                      label: 'الباقي عند التسليم',
+                      value: formatEgp(c['balance_egp'] as num?),
+                      amount: true,
+                      valueColor: AppColors.muted),
+                  FactRow(
+                      label: 'مدة التنفيذ',
+                      value: '${formatCountAr(lead)} يوم عمل'),
+                  FactRow(
+                      label: 'التسليم المتوقع', value: delivery),
+                  FactRow(
+                      label: 'الضمان',
+                      value:
+                          '${formatCountAr(warranty)} شهر على التصنيع'),
+                  FactRow(
+                      label: 'الاستبدال',
+                      value: '${formatCountAr(repl)} يوم',
+                      last: true),
+                ]),
+              ),
+              const SizedBox(height: AppSpacing.x3),
+              // terms
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 13, vertical: 11),
+                decoration: BoxDecoration(
+                  color: AppColors.cardTop,
+                  border: Border.all(color: const Color(0xFFEFE9E0)),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('٣ بنود بتهمك', style: AppText.section),
+                    const SizedBox(height: AppSpacing.x2),
+                    _term('السعر شامل الخامات والتشطيب والتركيب'),
+                    _term('الإنتاج بيبدأ بعد استلام المقدم'),
+                    _term('لو فيه عيب في التصنيع بنستبدل أو نصلح مجانًا'),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.x3),
+              SignatureTarget(
+                signedName: signed ? c['signature_name'] as String? : null,
+                signedLine: signed
+                    ? '${formatDateAr(c['signed_at'] as String?)} · ${c['signature_device'] ?? ''}'
+                    : null,
+                onTap: onSign,
+              ),
+              const SizedBox(height: AppSpacing.x3),
+              AppCard(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 13, vertical: 11),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('بعد التوقيع', style: AppText.section),
+                    const SizedBox(height: AppSpacing.x2),
+                    _step('١', 'إيصال المقدم هيوصلك على واتساب'),
+                    _step('٢', 'طلبك هيدخل جدول الورشة'),
+                    _step('٣', 'هتتابع كل مرحلة بالصور والتواريخ'),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        JourneyActionBar(children: [
+          if (signed)
+            Expanded(
+              flex: 3,
+              child: AppButton(
+                label: 'الإنتاج والتسليم',
+                onPressed: () =>
+                    context.push('/order/$requestId/production'),
+              ),
+            )
+          else ...[
+            Expanded(
+              flex: 3,
+              child: AppButton(
+                label: 'توقيع العقد',
+                isLoading: busy,
+                onPressed: onSign,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: AppButton(
+                label: 'اقرأ العقد',
+                style: AppButtonStyle.outline,
+                onPressed: () => _showTerms(context, c['terms']),
+              ),
+            ),
+          ],
+        ]),
+      ],
+    );
+  }
+
+  Widget _term(String t) => Padding(
+        padding: const EdgeInsets.only(bottom: 4),
+        child: Text('· $t',
+            style: AppText.caption
+                .copyWith(color: AppColors.muted, height: 1.85)),
+      );
+
+  Widget _step(String n, String t) => Padding(
+        padding: const EdgeInsets.only(bottom: 5),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(n,
+                style: AppText.tiny.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.accent)),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(t,
+                  style: AppText.caption
+                      .copyWith(color: AppColors.muted, height: 1.6)),
+            ),
+          ],
+        ),
+      );
+
+  void _showTerms(BuildContext context, dynamic terms) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) => DraggableScrollableSheet(
+        expand: false,
+        builder: (_, controller) => Column(
+          children: [
+            const SizedBox(height: 8),
+            Container(
+              width: 36, height: 4,
+              decoration: BoxDecoration(
+                color: AppColors.hairline,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text('بنود العقد', style: AppText.section),
+            ),
+            Expanded(
+              child: ListView(
+                controller: controller,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                children: [
+                  Text(terms as String? ?? '—',
+                      style: AppText.bodyMedium
+                          .copyWith(color: AppColors.body, height: 1.8)),
+                  const SizedBox(height: 24),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PartyRow extends StatelessWidget {
+  const _PartyRow(
+      {required this.name,
+      required this.sub,
+      required this.pill,
+      this.last = false});
+  final String name;
+  final String sub;
+  final String pill;
+  final bool last;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      decoration: BoxDecoration(
+        border: last
+            ? null
+            : const Border(bottom: BorderSide(color: Color(0xFFEFE9E0))),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(name,
+                    style: AppText.caption.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.heading)),
+                Text(sub,
+                    style: AppText.tiny
+                        .copyWith(color: AppColors.disabledText)),
+              ],
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(
+                horizontal: 8, vertical: 3),
+            decoration: BoxDecoration(
+              color: AppColors.cardTop,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: AppColors.hairline),
+            ),
+            child: Text(pill,
+                style: AppText.tiny.copyWith(color: AppColors.muted)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SignSheet extends StatefulWidget {
+  const _SignSheet({required this.initialName});
+  final String initialName;
+
+  @override
+  State<_SignSheet> createState() => _SignSheetState();
+}
+
+class _SignSheetState extends State<_SignSheet> {
+  late final TextEditingController _ctrl =
+      TextEditingController(text: widget.initialName);
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(
+          bottom: MediaQuery.of(context).viewInsets.bottom),
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 36, height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.hairline,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text('تأكيد التوقيع',
+                  textAlign: TextAlign.center,
+                  style: AppText.section),
+              const SizedBox(height: 8),
+              TextField(
+                controller: _ctrl,
+                decoration: const InputDecoration(
+                    labelText: 'الاسم اللي هيظهر على العقد'),
+              ),
+              const SizedBox(height: 8),
+              Text('بالتوقيع إنت موافق على بنود العقد',
+                  style: AppText.caption
+                      .copyWith(color: AppColors.muted)),
+              const SizedBox(height: 12),
+              AppButton(
+                label: 'وقّع العقد',
+                onPressed: () => Navigator.of(context).pop(true),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

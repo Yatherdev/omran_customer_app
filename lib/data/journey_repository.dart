@@ -1,0 +1,50 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'auth_repository.dart';
+
+/// RPC access for the order journey screens (spec omran-order-journey).
+/// Every screen makes exactly one call; the server composes the snapshot.
+class JourneyRepository {
+  JourneyRepository(this._client);
+  final SupabaseClient _client;
+
+  Future<Map<String, dynamic>> _call(String fn, String requestId,
+      [Map<String, dynamic>? params]) async {
+    final res = await _client.rpc<dynamic>(fn, params: {
+      'p_request_id': requestId,
+      ...?params,
+    });
+    return Map<String, dynamic>.from(res as Map);
+  }
+
+  Future<Map<String, dynamic>> receipt(String requestId) =>
+      _call('get_order_receipt', requestId);
+  Future<Map<String, dynamic>> review(String requestId) =>
+      _call('get_order_review', requestId);
+  Future<Map<String, dynamic>> contract(String requestId) =>
+      _call('get_order_contract', requestId);
+  Future<Map<String, dynamic>> stages(String requestId) =>
+      _call('get_order_stages', requestId);
+  Future<Map<String, dynamic>> journey(String requestId) =>
+      _call('get_order_journey', requestId);
+
+  Future<String> respondToChange(String changeId, bool accept) async {
+    final res = await _client.rpc<dynamic>('respond_to_change', params: {
+      'p_change_id': changeId,
+      'p_accept': accept,
+    });
+    return (res as Map)['state'] as String? ?? '';
+  }
+
+  Future<void> signContract(String requestId, String name, String device) =>
+      _client.rpc<dynamic>('sign_contract', params: {
+        'p_request_id': requestId,
+        'p_name_ar': name,
+        'p_device': device,
+      });
+}
+
+final journeyRepositoryProvider = Provider<JourneyRepository>(
+  (ref) => JourneyRepository(ref.watch(supabaseClientProvider)),
+);

@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/formatters.dart';
 import '../../../data/payment_repository.dart';
 
 /// Quotation-flow palette — the approved document spec, kept local so the
@@ -138,53 +139,47 @@ class _MetaRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final date = snapshot.issuedAt == null
         ? '—'
-        : DateFormat('d MMMM y', 'ar').format(snapshot.issuedAt!);
+        : formatDateAr(snapshot.issuedAt!.toIso8601String());
     final valid = snapshot.validUntil == null
         ? '—'
-        : DateFormat('d MMMM y', 'ar')
-            .format(DateTime.tryParse(snapshot.validUntil!) ?? DateTime.now());
+        : formatDateAr(snapshot.validUntil);
+    // One line, three values: offer number, date, valid-until (spec 5c.3).
     return Row(
       children: [
-        _MetaCell(label: 'رقم العرض', value: snapshot.offerNumber),
-        _MetaCell(label: 'التاريخ', value: date),
-        _MetaCell(label: 'صالح لحد', value: valid),
+        Expanded(
+          child: Text(snapshot.offerNumber,
+              textAlign: TextAlign.right,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontFamily: Q.plex,
+                fontSize: 8.4,
+                color: Q.label,
+              )),
+        ),
+        Expanded(
+          child: Text(date,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontFamily: Q.plex,
+                fontSize: 8.4,
+                color: Q.label,
+              )),
+        ),
+        Expanded(
+          child: Text(valid,
+              textAlign: TextAlign.left,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontFamily: Q.plex,
+                fontSize: 8.4,
+                color: Q.label,
+              )),
+        ),
       ],
-    );
-  }
-}
-
-class _MetaCell extends StatelessWidget {
-  const _MetaCell({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Column(
-        children: [
-          Text(
-            label,
-            style: const TextStyle(
-              fontFamily: Q.plex,
-              fontSize: 6.4,
-              letterSpacing: 1.3,
-              color: Q.label,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            value,
-            style: const TextStyle(
-              fontFamily: Q.amiri,
-              fontSize: 9.8,
-              fontWeight: FontWeight.w700,
-              color: Q.ink,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

@@ -32,9 +32,12 @@ class QuoteDocumentScreen extends ConsumerStatefulWidget {
 
 class _QuoteDocumentScreenState extends ConsumerState<QuoteDocumentScreen> {
   final _exportKey = GlobalKey();
+  final _measureKey = GlobalKey();
   QuoteSnapshot? _snapshot;
   Object? _error;
   bool _downloading = false;
+  double? _docScaledHeight;
+  bool _measured = false;
 
   @override
   void initState() {
@@ -47,10 +50,41 @@ class _QuoteDocumentScreenState extends ConsumerState<QuoteDocumentScreen> {
       final s = await ref
           .read(paymentRepositoryProvider)
           .getQuote(widget.versionId);
-      if (mounted) setState(() => _snapshot = s);
+      if (mounted) {
+        setState(() => _snapshot = s);
+        WidgetsBinding.instance.addPostFrameCallback((_) => _measureDoc());
+      }
     } catch (e) {
       if (mounted) setState(() => _error = e);
     }
+  }
+
+  /// Document renders 25% larger on screen (spec 5c.2): laid out at
+  /// width/1.25 inside a Transform.scale, height measured once.
+  void _measureDoc() {
+    if (_measured) return;
+    _measured = true;
+    final ctx = _measureKey.currentContext;
+    if (ctx == null || !mounted) return;
+    final h = ctx.size?.height;
+    if (h != null) setState(() => _docScaledHeight = h * 1.25);
+  }
+
+  Widget _scaledDocument(QuoteSnapshot snap, double maxWidth) {
+    const scale = 1.25;
+    final w = maxWidth / scale;
+    return SizedBox(
+      height: _docScaledHeight ?? w * 1.5,
+      child: Transform.scale(
+        scale: scale,
+        alignment: Alignment.topCenter,
+        child: SizedBox(
+          key: _measureKey,
+          width: w,
+          child: QuoteDocument(snapshot: snap),
+        ),
+      ),
+    );
   }
 
   @override
@@ -75,10 +109,12 @@ class _QuoteDocumentScreenState extends ConsumerState<QuoteDocumentScreen> {
           : Column(
               children: [
                 Expanded(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 12),
-                    child: QuoteDocument(snapshot: snap),
+                  child: LayoutBuilder(
+                    builder: (ctx, c) => SingleChildScrollView(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 12),
+                      child: _scaledDocument(snap, c.maxWidth - 32),
+                    ),
                   ),
                 ),
                 QuoteActionBar(

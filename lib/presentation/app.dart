@@ -45,6 +45,10 @@ import 'features/payment_flow/proof_screens.dart';
 import 'features/payment_flow/transfer_screen.dart';
 import 'features/payment_flow/visit_confirmed_screen.dart';
 import 'features/payment_flow/visit_screen.dart';
+import 'features/journey/order_contract_screen.dart';
+import 'features/journey/order_production_screen.dart';
+import 'features/journey/order_receipt_screen.dart';
+import 'features/journey/order_review_screen.dart';
 import 'features/quote_doc/quote_document_screen.dart';
 import 'features/request/sent_screen.dart';
 import 'features/request/summary_screen.dart';
@@ -235,6 +239,27 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/quote/:versionId',
         builder: (_, state) =>
             QuoteDocumentScreen(versionId: state.pathParameters['versionId']!),
+      ),
+      // Order journey screens (spec omran-order-journey).
+      GoRoute(
+        path: '/order/:id/receipt',
+        builder: (_, state) =>
+            OrderReceiptScreen(requestId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/order/:id/review',
+        builder: (_, state) =>
+            OrderReviewScreen(requestId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/order/:id/contract',
+        builder: (_, state) =>
+            OrderContractScreen(requestId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/order/:id/production',
+        builder: (_, state) =>
+            OrderProductionScreen(requestId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/pay/:requestId/vodafone',

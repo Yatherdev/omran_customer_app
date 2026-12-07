@@ -14,7 +14,7 @@ import 'action_buttons.dart';
 import 'cancel_button.dart';
 import 'detail_data.dart';
 import 'detail_header.dart';
-import 'journey_timeline.dart';
+import 'journey_cards.dart';
 import 'photos_card.dart';
 import 'summary_card.dart';
 
@@ -68,41 +68,39 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
     }
   }
 
-  /// Journey stage → destination. Only stages with a real page are wired.
+  /// Journey stage → destination. All five stages have screens now.
   void _onStageTap(int stage, String status, RequestExtras? extras) {
+    final id = widget.requestId;
     switch (stage) {
+      case 0:
+        context.push('/order/$id/receipt');
+      case 1:
+        context.push('/order/$id/review');
       case 2:
         final v = extras?.quoteVersionId;
         if (v != null) {
           context.push('/quote/$v');
         } else {
-          context.push('/request/${widget.requestId}/quote-doc');
+          context.push('/request/$id/quote-doc');
         }
       case 3:
-        context.push('/request/${widget.requestId}/contract');
+        context.push('/order/$id/contract');
       case 4:
-        if (status == 'in_production' || status == 'ready_for_delivery') {
-          context.push('/request/${widget.requestId}/production');
-        } else if (status == 'delivered' || status == 'closed') {
-          context.push('/request/${widget.requestId}/delivery');
-        } else if (status == 'contracted') {
-          context.push('/request/${widget.requestId}/payments');
-        }
+        context.push('/order/$id/production');
     }
   }
 
   Set<int> _interactiveStages(String status, RequestExtras? extras) {
-    final stages = <int>{};
-    if (JourneyTimeline.reached(2, status)) stages.add(2);
-    if (JourneyTimeline.reached(3, status)) stages.add(3);
-    if (JourneyTimeline.reached(4, status) &&
-        const {
-          'contracted',
-          'in_production',
-          'ready_for_delivery',
-          'delivered',
-          'closed',
-        }.contains(status)) {
+    // reached() inside JourneyTimeline gates tap-ability; this set only
+    // marks which stages have a destination screen.
+    final stages = <int>{0, 1, 2, 3};
+    if (const {
+      'contracted',
+      'in_production',
+      'ready_for_delivery',
+      'delivered',
+      'closed',
+    }.contains(status)) {
       stages.add(4);
     }
     return stages;
@@ -155,9 +153,10 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
                 ),
               ],
               const SizedBox(height: AppSpacing.x4),
-              if (_showsSummary(status))
-                OrderSummaryCard(request: r, status: status)
-              else
+              if (_showsSummary(status)) ...[
+                _JourneyExtras(requestId: widget.requestId),
+                OrderSummaryCard(request: r, status: status),
+              ] else
                 RequestPhotosCard(
                   requestId: widget.requestId,
                   status: status,
@@ -201,6 +200,34 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
           );
         },
       ),
+    );
+  }
+}
+
+/// Pieces chips + cost card + delivery strip from get_order_journey.
+class _JourneyExtras extends ConsumerWidget {
+  const _JourneyExtras({required this.requestId});
+  final String requestId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final j = ref.watch(orderJourneyProvider(requestId)).valueOrNull;
+    if (j == null) return const SizedBox.shrink();
+    final items = (j['items'] as List? ?? const []);
+    final cost = j['cost'] as Map? ?? const {};
+    final delivery = j['delivery'] as Map? ?? const {};
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        PiecesChips(items: items),
+        if (items.isNotEmpty) const SizedBox(height: AppSpacing.x3),
+        if (cost.isNotEmpty) ...[
+          CostCard(cost: cost),
+          const SizedBox(height: AppSpacing.x3),
+        ],
+        if (delivery.isNotEmpty) DeliveryStrip(delivery: delivery),
+        const SizedBox(height: AppSpacing.x4),
+      ],
     );
   }
 }
