@@ -67,6 +67,7 @@ class _OrderContractScreenState extends ConsumerState<OrderContractScreen> {
                 ref.invalidate(_contractProvider(widget.requestId))),
         data: (d) => _ContractBody(
             data: d, requestId: widget.requestId,
+            workshopName: ref.watch(workshopNameProvider).valueOrNull ?? '',
             busy: _busy, onSign: () => _sign(d)),
       ),
     );
@@ -77,10 +78,12 @@ class _ContractBody extends StatelessWidget {
   const _ContractBody(
       {required this.data,
       required this.requestId,
+      required this.workshopName,
       required this.busy,
       required this.onSign});
   final Map<String, dynamic> data;
   final String requestId;
+  final String workshopName;
   final bool busy;
   final VoidCallback onSign;
 
@@ -147,7 +150,7 @@ class _ContractBody extends StatelessWidget {
                     horizontal: 13, vertical: 4),
                 child: Column(children: [
                   _PartyRow(
-                    name: ref.watch(workshopNameProvider).valueOrNull ?? '',
+                    name: workshopName,
                     sub: 'الورشة',
                     pill: 'الطرف الأول',
                   ),
