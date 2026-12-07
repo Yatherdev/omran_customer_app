@@ -2,10 +2,14 @@
 /// dates, times and counts use Arabic-Indic numerals (spec 3h).
 library;
 
-String _arDigits(String s) => s.replaceAllMapped(
+/// Western -> Arabic-Indic digits. Convert at the edge only (auth spec 3h):
+/// never inside a widget twice, never on an email, phone or password.
+String toArabicDigits(String s) => s.replaceAllMapped(
       RegExp('[0-9]'),
       (m) => String.fromCharCode(m.group(0)!.codeUnitAt(0) - 0x30 + 0x0660),
     );
+
+String _arDigits(String s) => toArabicDigits(s);
 
 /// 2026-12-07 -> «٧ ديسمبر ٢٠٢٦»
 String formatDateAr(String? iso) {
@@ -44,4 +48,4 @@ String formatEgp(num? amount) {
 }
 
 /// LTR isolate marks so dimension strings like 300x260x60 never reverse.
-String ltrIsolate(String text) => '\u2066' + text + '\u2069';
+String ltrIsolate(String text) => '⁦${text}⁩';

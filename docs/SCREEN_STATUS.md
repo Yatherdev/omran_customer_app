@@ -34,6 +34,12 @@ One row per screen. Status: `todo`, `wip`, `done`. "Done" requires matching the 
 | C21 Change request | 38 | 2 | built | change_requests + ref photos |
 | C15 Delivery and warranty | 39 | 2 | built | deliveries table; rating + warranty card |
 | C23 Complaint/maintenance | 40 | 2 | built | complaints.request_id + TK- ticket no |
+| A1 Login (email) | auth v2 | auth | built | widget smoke in test/widget_test.dart |
+| A1-phone Login (disabled) | auth v2 | auth | built | tab draws «قريبًا», toast only, flag-gated |
+| A2 Sign up | auth v2 | auth | built | widget pending |
+| A3 Forgot password | auth v2 | auth | built | widget pending |
+| A4 Email confirm | auth v2 | auth | built | widget pending |
+| A5 Reset password | auth v2 | auth | built | widget pending |
 
 C9 is deleted (replaced by C25-C27). Do not build.
 
