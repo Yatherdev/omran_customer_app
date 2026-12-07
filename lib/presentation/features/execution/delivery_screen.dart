@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
-import '../../../data/execution_repository.dart';
+import '../../../data/delivery_repository.dart';
 import '../../../data/models.dart';
 import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
@@ -15,7 +15,7 @@ import '../../widgets/inputs.dart';
 
 final _deliveryProvider = FutureProvider.family<Delivery?, String>(
   (ref, requestId) =>
-      ref.watch(executionRepositoryProvider).fetchDelivery(requestId),
+      ref.watch(deliveryRepositoryProvider).fetchDelivery(requestId),
 );
 
 /// C15 التسليم والتركيب والضمان [p39]: confirm receipt, star rating +
@@ -51,7 +51,7 @@ class _DeliveryScreenState extends ConsumerState<DeliveryScreen> {
   Future<void> _submit() async {
     setState(() => _saving = true);
     try {
-      await ref.read(executionRepositoryProvider).submitDelivery(
+      await ref.read(deliveryRepositoryProvider).submitDelivery(
             requestId: widget.requestId,
             rating: _rating == 0 ? null : _rating,
             review: _review.text.trim().isEmpty ? null : _review.text.trim(),

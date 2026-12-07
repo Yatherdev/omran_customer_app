@@ -33,16 +33,8 @@ import 'features/request/photo_slots_screen.dart';
 import 'features/request/place_photos_screen.dart';
 import 'features/chat/chat_screen.dart';
 import 'features/chat/conversations_screen.dart';
-import 'features/contract/contract_screen.dart';
-import 'features/execution/alternatives_screen.dart';
-import 'features/execution/booking_screen.dart';
-import 'features/execution/change_request_screen.dart';
 import 'features/execution/delivery_screen.dart';
-import 'features/execution/payments_screen.dart';
-import 'features/execution/production_screen.dart';
 import 'features/expert_notes/expert_notes_screen.dart';
-import 'features/quote/availability_screen.dart';
-import 'features/quote/quote_screen.dart';
 import 'features/payment_flow/proof_screens.dart';
 import 'features/payment_flow/transfer_screen.dart';
 import 'features/payment_flow/visit_confirmed_screen.dart';
@@ -195,60 +187,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       // C7 quote / C8 availability / C12 contract / C18 expert notes.
       GoRoute(
-        path: '/request/:id/quote',
-        builder: (_, state) =>
-            QuoteScreen(requestId: state.pathParameters['id']!),
-      ),
-      GoRoute(
-        path: '/request/:id/quote/availability',
-        builder: (_, state) =>
-            AvailabilityScreen(requestId: state.pathParameters['id']!),
-      ),
-      GoRoute(
-        path: '/request/:id/contract',
-        builder: (_, state) =>
-            ContractScreen(requestId: state.pathParameters['id']!),
-      ),
-      GoRoute(
         path: '/request/:id/notes',
         builder: (_, state) =>
             ExpertNotesScreen(requestId: state.pathParameters['id']!),
       ),
       // Execution phase (C11/C13/C14/C15/C20/C21/C22).
       GoRoute(
-        path: '/request/:id/production',
-        builder: (_, state) =>
-            ProductionScreen(requestId: state.pathParameters['id']!),
-      ),
-      GoRoute(
-        path: '/request/:id/production/photos',
-        builder: (_, state) =>
-            ProductionPhotosScreen(requestId: state.pathParameters['id']!),
-      ),
-      GoRoute(
-        path: '/request/:id/payments',
-        builder: (_, state) =>
-            PaymentsScreen(requestId: state.pathParameters['id']!),
-      ),
-      GoRoute(
-        path: '/request/:id/book',
-        builder: (_, state) =>
-            BookingScreen(requestId: state.pathParameters['id']!),
-      ),
-      GoRoute(
-        path: '/request/:id/change',
-        builder: (_, state) =>
-            ChangeRequestScreen(requestId: state.pathParameters['id']!),
-      ),
-      GoRoute(
         path: '/request/:id/delivery',
         builder: (_, state) =>
             DeliveryScreen(requestId: state.pathParameters['id']!),
-      ),
-      GoRoute(
-        path: '/request/:id/alternatives',
-        builder: (_, state) =>
-            AlternativesScreen(requestId: state.pathParameters['id']!),
       ),
       // Quotation document + payment flow (spec omran-quotation-flow).
       GoRoute(

@@ -5,8 +5,7 @@ import 'auth_repository.dart';
 import 'models.dart';
 
 /// Quotes, verification and contracts for the customer app.
-/// Status changes go through RPCs only (quote_respond,
-/// request_verification, contract_approve) - same pattern as submit_request.
+/// Status changes go through RPCs only (quote_respond) - same pattern as submit_request.
 class QuoteRepository {
   QuoteRepository(this._client);
 
@@ -110,42 +109,8 @@ class QuoteRepository {
     );
   }
 
-  /// C8 button: «طلب التأكد النهائي» - does not book or contract.
-  Future<void> requestVerification(String versionId) async {
-    await _client.rpc<void>(
-      'request_verification',
-      params: {'p_version_id': versionId},
-    );
-  }
 
-  /// Latest contract for a request, if any.
-  Future<Contract?> fetchContractForRequest(String requestId) async {
-    final rows = await _client
-        .from('contracts')
-        .select('id, quote_version_id, status, approval_method, approved_at, frozen, quote_versions!inner(quote_id, quotes!inner(request_id))')
-        .eq('quote_versions.quotes.request_id', requestId)
-        .order('created_at', ascending: false)
-        .limit(1);
-    if (rows.isEmpty) return null;
-    final r = rows.first;
-    return Contract(
-      id: r['id'] as String,
-      quoteVersionId: r['quote_version_id'] as String,
-      status: r['status'] as String? ?? 'draft',
-      approvalMethod: r['approval_method'] as String?,
-      approvedAt: r['approved_at'] as String?,
-      frozen: r['frozen'] as bool? ?? false,
-    );
-  }
 
-  /// C12 approve. The Edge Function wrapper will add OTP re-verification
-  /// before release; this calls the backend rule directly for now.
-  Future<void> approveContract(String contractId) async {
-    await _client.rpc<void>(
-      'contract_approve',
-      params: {'p_contract_id': contractId},
-    );
-  }
 
   /// Photos of a request that carry expert annotations (C18).
   Future<List<({RequestPhoto photo, List<PhotoAnnotation> notes})>>
