@@ -53,14 +53,55 @@ class AuthRepository {
   /// Must be whitelisted in Supabase -> Authentication -> URL Configuration.
   static const String emailRedirectTo = 'omran://auth-callback';
 
+  /// Auth v2 deep links (spec 7c). The scheme is omran:// (the app's own);
+  /// the prompt's wood:// names map onto these three paths.
+  static const String confirmRedirectTo = 'omran://auth/confirm';
+  static const String resetRedirectTo = 'omran://auth/reset';
+  static const String oauthRedirectTo = 'omran://auth/callback';
+
   /// Email + password sign-up. The handle_new_user trigger creates the
-  /// customer profile; full_name/area are collected on /profile next.
-  Future<AuthResponse> signUpWithEmail(String email, String password) =>
+  /// customer profile; full_name is collected on A2 and passed through.
+  Future<AuthResponse> signUpWithEmail(
+    String email,
+    String password, {
+    String? fullName,
+  }) =>
       _client.auth.signUp(
         email: email,
         password: password,
-        emailRedirectTo: emailRedirectTo,
-        data: const {'kind': 'customer'},
+        emailRedirectTo: confirmRedirectTo,
+        data: {
+          'kind': 'customer',
+          if (fullName != null && fullName.isNotEmpty) 'full_name': fullName,
+        },
+      );
+
+  /// A4: verify the six-digit signup code.
+  Future<AuthResponse> verifyEmailOtp(String email, String token) =>
+      _client.auth.verifyOTP(type: OtpType.signup, token: token, email: email);
+
+  /// A4: resend the signup code and restart its countdown on screen.
+  Future<void> resendSignupOtp(String email) =>
+      _client.auth.resend(type: OtpType.signup, email: email);
+
+  /// A3: ask Supabase to mail a recovery link to [email].
+  Future<void> sendPasswordReset(String email) =>
+      _client.auth.resetPasswordForEmail(email, redirectTo: resetRedirectTo);
+
+  /// A5: set the new password on the live recovery session.
+  Future<UserResponse> updatePassword(String newPassword) =>
+      _client.auth.updateUser(UserAttributes(password: newPassword));
+
+  /// A5: sign out every session except this device after a reset.
+  Future<void> signOutOtherSessions() =>
+      _client.auth.signOut(scope: SignOutScope.others);
+
+  /// Google / Facebook sign-in. Opens the system browser, never a web view.
+  Future<void> signInWithProvider(OAuthProvider provider) =>
+      _client.auth.signInWithOAuth(
+        provider,
+        redirectTo: oauthRedirectTo,
+        authScreenLaunchMode: LaunchMode.externalApplication,
       );
 
   /// بياناتي: request an OTP on a NEW phone number. The number is only
@@ -148,4 +189,44 @@ final authStateProvider = StreamProvider<AuthState>(
 final profileProvider = FutureProvider<Map<String, dynamic>?>((ref) async {
   ref.watch(authStateProvider);
   return ref.watch(authRepositoryProvider).fetchProfile();
+});
+
+/// Auth feature flags (phone/email/google/facebook). Read through the
+/// anon-safe get_auth_flags RPC; a missing key falls back to the spec
+/// default so a half-migrated project does not break the front door.
+class AuthFlags {
+  const AuthFlags({
+    this.phone = false,
+    this.email = true,
+    this.google = true,
+    this.facebook = true,
+  });
+  final bool phone;
+  final bool email;
+  final bool google;
+  final bool facebook;
+
+  static const fallback = AuthFlags();
+
+  factory AuthFlags.fromJson(Map<String, dynamic>? json) {
+    if (json == null) return fallback;
+    bool b(String k, bool d) => json[k] is bool ? json[k] as bool : d;
+    return AuthFlags(
+      phone: b('phone_auth_enabled', false),
+      email: b('email_auth_enabled', true),
+      google: b('google_auth_enabled', true),
+      facebook: b('facebook_auth_enabled', true),
+    );
+  }
+}
+
+final authFlagsProvider = FutureProvider<AuthFlags>((ref) async {
+  try {
+    final res = await ref
+        .watch(supabaseClientProvider)
+        .rpc<dynamic>('get_auth_flags');
+    return AuthFlags.fromJson(Map<String, dynamic>.from(res as Map));
+  } catch (_) {
+    return AuthFlags.fallback;
+  }
 });

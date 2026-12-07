@@ -14,11 +14,13 @@ import 'features/account/warranties_screen.dart';
 import 'features/account/account_details_screen.dart';
 import 'features/account/addresses_screen.dart';
 import 'features/account/language_screen.dart';
-import 'features/auth/email_screen.dart';
-import 'features/auth/otp_screen.dart';
-import 'features/auth/phone_screen.dart';
 import 'features/auth/profile_screen.dart';
-import 'features/auth/welcome_screen.dart';
+import 'features/auth_v2/auth_intro.dart';
+import 'features/auth_v2/confirm_screen.dart';
+import 'features/auth_v2/forgot_screen.dart';
+import 'features/auth_v2/login_screen.dart';
+import 'features/auth_v2/reset_screen.dart';
+import 'features/auth_v2/signup_screen.dart';
 import 'features/home/home_shell.dart';
 import 'features/request/catalog_screen.dart';
 import 'features/request/category_screen.dart';
@@ -89,26 +91,40 @@ final routerProvider = Provider<GoRouter>((ref) {
     refreshListenable: notifier,
     redirect: (context, state) {
       final loc = state.matchedLocation;
-      final onAuthFlow =
-          loc == '/' ||
-          loc == '/welcome' ||
-          loc == '/phone' ||
-          loc == '/email' ||
-          loc == '/otp';
-      if (!loggedIn && !onAuthFlow) return '/welcome';
+      final onAuthFlow = loc.startsWith('/auth/');
+      // Legal pages are static copy; the signup terms line links to them
+      // before a session exists.
+      final publicLegal = loc == '/account/legal/terms' ||
+          loc == '/account/legal/privacy';
+      if (!loggedIn && !onAuthFlow && !publicLegal) return '/auth/login';
       if (loggedIn && onAuthFlow) return '/home';
       return null;
     },
     routes: [
-      GoRoute(path: '/', redirect: (_, __) => '/welcome'),
-      GoRoute(path: '/welcome', builder: (_, __) => const WelcomeScreen()),
-      GoRoute(path: '/phone', builder: (_, __) => const PhoneScreen()),
-      GoRoute(path: '/email', builder: (_, __) => const EmailScreen()),
+      GoRoute(path: '/', redirect: (_, __) => '/auth/login'),
+      GoRoute(path: '/auth/login', builder: (_, __) => const LoginScreen()),
       GoRoute(
-        path: '/otp',
-        builder: (_, state) =>
-            OtpScreen(phone: state.extra as String? ?? ''),
+        path: '/auth/signup',
+        builder: (_, state) {
+          final extra = state.extra as Map<String, dynamic>?;
+          return SignupScreen(
+            initialEmail: extra?['email'] as String?,
+            initialName: extra?['name'] as String?,
+          );
+        },
       ),
+      GoRoute(path: '/auth/forgot', builder: (_, __) => const ForgotScreen()),
+      GoRoute(
+        path: '/auth/confirm',
+        builder: (_, state) {
+          final extra = state.extra as Map<String, dynamic>? ?? const {};
+          return ConfirmScreen(
+            email: extra['email'] as String? ?? '',
+            name: extra['name'] as String?,
+          );
+        },
+      ),
+      GoRoute(path: '/auth/reset', builder: (_, __) => const ResetScreen()),
       GoRoute(path: '/profile', builder: (_, __) => const ProfileScreen()),
       GoRoute(path: '/categories', builder: (_, __) => const CategoryScreen()),
       // C19 request detail (status, rejection reason, resubmit).
@@ -414,11 +430,20 @@ final routerProvider = Provider<GoRouter>((ref) {
   );
 });
 
-class OmranCustomerApp extends ConsumerWidget {
+class OmranCustomerApp extends ConsumerStatefulWidget {
   const OmranCustomerApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<OmranCustomerApp> createState() => _OmranCustomerAppState();
+}
+
+class _OmranCustomerAppState extends ConsumerState<OmranCustomerApp> {
+  // One boolean on the root state guards the once-per-process mark intro
+  // (spec 5d). A static would survive a hot restart and replay it.
+  bool _introDone = false;
+
+  @override
+  Widget build(BuildContext context) {
     final router = ref.watch(routerProvider);
     return MaterialApp.router(
       title: 'عمران',
@@ -432,6 +457,20 @@ class OmranCustomerApp extends ConsumerWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
+      builder: (context, child) {
+        final navigator = child ?? const SizedBox.shrink();
+        if (_introDone) return navigator;
+        return Stack(
+          children: [
+            navigator,
+            Positioned.fill(
+              child: AuthIntroOverlay(
+                onFinished: () => setState(() => _introDone = true),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }
