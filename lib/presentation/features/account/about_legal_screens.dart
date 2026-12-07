@@ -66,7 +66,7 @@ class AboutScreen extends StatelessWidget {
 }
 
 /// سياسة الاستبدال / الشروط والأحكام / سياسة الخصوصية [spec 12k]:
-/// fixed headings + placeholder-marked body until client text arrives.
+/// fixed headings; body text is published by the owner before launch.
 class LegalScreen extends StatelessWidget {
   const LegalScreen({
     super.key,
@@ -99,8 +99,8 @@ class LegalScreen extends StatelessWidget {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
-                      '[نص مؤقت — يتستبدل بنص العميل]',
-                      style: AppText.caption.copyWith(color: AppColors.clay700),
+                      'النص الكامل هيُعرض هنا فور اعتماده.',
+                      style: AppText.caption.copyWith(color: AppColors.muted),
                     ),
                   ),
                 ],

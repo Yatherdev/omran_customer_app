@@ -104,9 +104,10 @@ class ChatRepository {
 
   // -- writes ----------------------------------------------------------------
 
-  /// Send text. Idempotent via client_msg_id (safe on retry).
+  /// Send text. [clientMsgId] must be generated once per composed message and
+  /// reused on retry so a double tap never creates a duplicate.
   Future<String> sendMessage(String conversationId, String body,
-      {String? topic}) async {
+      {String? topic, String? clientMsgId}) async {
     if (topic != null) {
       await setTopic(conversationId, topic);
     }
@@ -114,7 +115,7 @@ class ChatRepository {
       'p_conversation_id': conversationId,
       'p_body': body,
       'p_kind': 'text',
-      'p_client_msg_id': _uuid.v4(),
+      'p_client_msg_id': clientMsgId ?? _uuid.v4(),
     });
     return res;
   }
@@ -125,6 +126,7 @@ class ChatRepository {
     File file, {
     required String kind, // 'image' | 'file'
     String? caption,
+    String? clientMsgId,
   }) async {
     final ext = file.path.split('.').last;
     final path = '$conversationId/${_uuid.v4()}.$ext';
@@ -136,7 +138,7 @@ class ChatRepository {
       'p_body': caption,
       'p_kind': kind,
       'p_media_path': path,
-      'p_client_msg_id': _uuid.v4(),
+      'p_client_msg_id': clientMsgId ?? _uuid.v4(),
     });
     return res;
   }

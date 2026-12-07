@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../../data/chat_repository.dart';
 import '../../../data/models.dart';
@@ -57,6 +58,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   final _input = TextEditingController();
   final _scroll = ScrollController();
   bool _sending = false;
+
+  /// Stable idempotency key: generated once per composed message and reused
+  /// on retry, cleared on success so the next message gets a fresh id.
+  String? _pendingMsgId;
+  String? _pendingFileMsgId;
+  static const _uuid = Uuid();
 
   String get _uid => Supabase.instance.client.auth.currentUser?.id ?? '';
   RealtimeChannel? _msgChannel;
@@ -149,12 +156,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final text = _input.text.trim();
     if ((text.isEmpty && topic == null) || _sending) return;
     setState(() => _sending = true);
+    final clientMsgId = _pendingMsgId ??= _uuid.v4();
     try {
       await ref.read(chatRepositoryProvider).sendMessage(
             widget.conversationId,
             text.isEmpty ? ' ' : text,
             topic: topic,
+            clientMsgId: clientMsgId,
           );
+      _pendingMsgId = null;
       _input.clear();
       _typingChannel?.track({'typing': false});
       ref.invalidate(_messagesProvider(widget.conversationId));
@@ -198,12 +208,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   Future<void> _sendFile(File file, {required String kind}) async {
     setState(() => _sending = true);
+    final clientMsgId = _pendingFileMsgId ??= _uuid.v4();
     try {
       await ref.read(chatRepositoryProvider).sendAttachment(
             widget.conversationId,
             file,
             kind: kind,
+            clientMsgId: clientMsgId,
           );
+      _pendingFileMsgId = null;
       ref.invalidate(_messagesProvider(widget.conversationId));
       _scrollToEnd();
     } catch (_) {

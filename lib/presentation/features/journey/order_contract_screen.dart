@@ -158,7 +158,7 @@ class _ContractBody extends StatelessWidget {
                     horizontal: 13, vertical: 4),
                 child: Column(children: [
                   _PartyRow(
-                    name: workshopName,
+                    name: workshopName.isEmpty ? 'الورشة' : workshopName,
                     sub: 'الورشة',
                     pill: 'الطرف الأول',
                   ),
