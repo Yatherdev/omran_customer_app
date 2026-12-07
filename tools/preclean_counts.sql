@@ -1,0 +1,26 @@
+select 'requests' t, count(*) from requests
+union all select 'request_photos', count(*) from request_photos
+union all select 'quotes', count(*) from quotes
+union all select 'quote_versions', count(*) from quote_versions
+union all select 'payments_legacy', count(*) from payments
+union all select 'order_payments', count(*) from order_payments
+union all select 'contracts_legacy', count(*) from contracts
+union all select 'order_contracts', count(*) from order_contracts
+union all select 'change_requests_legacy', count(*) from change_requests
+union all select 'order_change_requests', count(*) from order_change_requests
+union all select 'production_stages', count(*) from production_stages
+union all select 'production_photos', count(*) from production_photos
+union all select 'order_stages', count(*) from order_stages
+union all select 'conversations', count(*) from conversations
+union all select 'messages', count(*) from messages
+union all select 'notifications', count(*) from notifications
+union all select 'tasks', count(*) from tasks
+union all select 'bookings', count(*) from bookings
+union all select 'deliveries', count(*) from deliveries
+union all select 'payment_proofs', count(*) from payment_proofs
+union all select 'complaints', count(*) from complaints
+union all select 'warranties', count(*) from warranties
+union all select 'favorites', count(*) from favorites
+union all select 'customer_addresses', count(*) from customer_addresses
+union all select 'profiles', count(*) from profiles
+union all select 'auth_users', count(*) from auth.users;

@@ -24,7 +24,11 @@ def main() -> int:
         return 1
     password = os.environ.get("SUPABASE_DB_PASSWORD")
     if not password:
-        print("Set SUPABASE_DB_PASSWORD first.")
+        pw_file = os.path.expanduser("~/.omran_db_password")
+        if os.path.exists(pw_file):
+            password = open(pw_file, encoding="utf-8").read().strip()
+    if not password:
+        print("Set SUPABASE_DB_PASSWORD or create ~/.omran_db_password.")
         return 1
     sql = open(sys.argv[1], encoding="utf-8").read()
     conn = psycopg2.connect(
