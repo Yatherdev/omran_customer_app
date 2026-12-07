@@ -73,11 +73,13 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
     switch (stage) {
       case 2:
         final v = extras?.quoteVersionId;
-        if (v != null) context.push('/quote/$v');
-      case 3:
-        if (extras?.contractStatus != null) {
-          context.push('/request/${widget.requestId}/contract');
+        if (v != null) {
+          context.push('/quote/$v');
+        } else {
+          context.push('/request/${widget.requestId}/quote-doc');
         }
+      case 3:
+        context.push('/request/${widget.requestId}/contract');
       case 4:
         if (status == 'in_production' || status == 'ready_for_delivery') {
           context.push('/request/${widget.requestId}/production');
@@ -91,13 +93,8 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
 
   Set<int> _interactiveStages(String status, RequestExtras? extras) {
     final stages = <int>{};
-    if (JourneyTimeline.reached(2, status) && extras?.quoteVersionId != null) {
-      stages.add(2);
-    }
-    if (JourneyTimeline.reached(3, status) &&
-        extras?.contractStatus != null) {
-      stages.add(3);
-    }
+    if (JourneyTimeline.reached(2, status)) stages.add(2);
+    if (JourneyTimeline.reached(3, status)) stages.add(3);
     if (JourneyTimeline.reached(4, status) &&
         const {
           'contracted',

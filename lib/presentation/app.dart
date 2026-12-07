@@ -48,6 +48,7 @@ import 'features/payment_flow/visit_screen.dart';
 import 'features/quote_doc/quote_document_screen.dart';
 import 'features/request/sent_screen.dart';
 import 'features/request/summary_screen.dart';
+import 'features/requests/detail/quote_doc_resolver.dart';
 import 'features/requests/detail/request_detail_screen.dart';
 import 'features/requests/requests_screen.dart';
 import 'theme/app_theme.dart';
@@ -111,6 +112,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/request/:id',
         builder: (_, state) =>
             RequestDetailScreen(requestId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/request/:id/quote-doc',
+        builder: (_, state) =>
+            QuoteDocResolver(requestId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/request/:id/photos',
