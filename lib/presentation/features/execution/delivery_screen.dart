@@ -87,7 +87,20 @@ class _DeliveryScreenState extends ConsumerState<DeliveryScreen> {
         ),
         data: (d) {
           _prefill(d);
-          final warrantyEnd = d?.warrantyEnd;
+          if (d == null) {
+            return const Center(
+              child: Padding(
+                padding: EdgeInsets.all(AppSpacing.screenPadding),
+                child: Text(
+                  'التسليم لسه ما اتسجلش عندنا. أول ما فريق الورشة '
+                  'يسلّم الطلب هتقدر تقيّم هنا.',
+                  style: AppText.bodyMedium,
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            );
+          }
+          final warrantyEnd = d.warrantyEnd;
           final warrantyActive = warrantyEnd != null &&
               DateTime.tryParse(warrantyEnd)?.isAfter(DateTime.now()) == true;
 
@@ -109,7 +122,7 @@ class _DeliveryScreenState extends ConsumerState<DeliveryScreen> {
                     ),
                     const SizedBox(height: AppSpacing.x2),
                     Text(
-                      d?.deliveredAt != null
+                      d.deliveredAt != null
                           ? 'تم الاستلام ${DateFormat('d MMMM y', 'ar').format(DateTime.parse(d!.deliveredAt).toLocal())}'
                           : 'التسليم بيتم من فريق التركيب. أكّد استلامك بعد ما تراجع كل حاجة.',
                       style: AppText.body,
@@ -188,7 +201,7 @@ class _DeliveryScreenState extends ConsumerState<DeliveryScreen> {
                             : AppColors.textBrown,
                       ),
                     ),
-                    if (d?.warrantyMonths != null) ...[
+                    if (d.warrantyMonths != null) ...[
                       const SizedBox(height: AppSpacing.x1),
                       Text(
                         'مدة الضمان: ${d!.warrantyMonths} شهور',

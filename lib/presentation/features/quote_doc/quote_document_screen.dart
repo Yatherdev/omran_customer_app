@@ -241,7 +241,7 @@ class _QuoteDocumentScreenState extends ConsumerState<QuoteDocumentScreen> {
       rendered.image.dispose();
       if (byteData == null) throw StateError('encode failed');
       final dir = await getTemporaryDirectory();
-      final safe = snap.offerNumber.replaceAll(RegExp('[^0-9A-Za-z-]'), '');
+      final safe = (snap.orderNumber.isNotEmpty ? snap.orderNumber : snap.offerNumber).replaceAll(RegExp('[^0-9A-Za-z-]'), '');
       final file = File('${dir.path}/omran-quote-$safe.png');
       await file.writeAsBytes(byteData.buffer.asUint8List());
       await SharePlus.instance.share(
@@ -308,7 +308,7 @@ class _QuoteDocumentScreenState extends ConsumerState<QuoteDocumentScreen> {
 
       final bytes = await doc.save();
       final dir = await getTemporaryDirectory();
-      final safe = snap.offerNumber.replaceAll(RegExp('[^0-9A-Za-z-]'), '');
+      final safe = (snap.orderNumber.isNotEmpty ? snap.orderNumber : snap.offerNumber).replaceAll(RegExp('[^0-9A-Za-z-]'), '');
       final file = File('${dir.path}/omran-quote-$safe.pdf');
       await file.writeAsBytes(bytes);
       await SharePlus.instance.share(

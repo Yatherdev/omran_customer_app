@@ -260,9 +260,9 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/visit/:requestId/done',
         builder: (_, state) => VisitConfirmedScreen(
           requestId: state.pathParameters['requestId']!,
-          code: state.uri.queryParameters['code'] ?? '',
-          startIso: state.uri.queryParameters['start'] ?? '',
-          endIso: state.uri.queryParameters['end'] ?? '',
+          bookingId: state.uri.queryParameters['id'] ?? '',
+          dateIso: state.uri.queryParameters['date'] ?? '',
+          timeHHmm: state.uri.queryParameters['time'] ?? '',
         ),
       ),
       // C10 chat (conversations list is the bottom-bar tab).

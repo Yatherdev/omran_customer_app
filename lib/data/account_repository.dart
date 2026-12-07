@@ -215,6 +215,20 @@ class AccountRepository {
     return rows['ticket_no'] as String?;
   }
 
+  /// Customer's complaints via my_complaints() (3-day auto-close applied).
+  Future<List<Map<String, dynamic>>> fetchMyComplaints() async {
+    final res = await _client.rpc('my_complaints');
+    return [
+      for (final r in (res as List).cast<Map<String, dynamic>>()) r
+    ];
+  }
+
+  /// Customer confirms closure (p_confirm=true) or reopens a resolved
+  /// complaint (p_confirm=false) — resolved only.
+  Future<void> respondToComplaint(String id, bool confirm) =>
+      _client.rpc('respond_to_complaint',
+          params: {'p_complaint_id': id, 'p_confirm': confirm});
+
   // -- config / account ----------------------------------------------------
 
   /// workshop_phone from app_config (واتساب / اتصل بينا rows).

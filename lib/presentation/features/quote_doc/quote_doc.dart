@@ -147,7 +147,7 @@ class _MetaRow extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: Text(snapshot.offerNumber,
+          child: Text(snapshot.orderNumber.isNotEmpty ? snapshot.orderNumber : snapshot.offerNumber,
               textAlign: TextAlign.right,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,

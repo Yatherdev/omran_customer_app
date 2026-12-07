@@ -9,6 +9,7 @@ import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 import '../../widgets/buttons.dart';
 import '../../widgets/inputs.dart';
+import '../../widgets/feedback.dart';
 import 'account_scaffold.dart';
 
 /// المفضلة [spec 12f]: saved products grid + approved empty state.
@@ -285,8 +286,136 @@ class _ComplaintScreenState extends ConsumerState<ComplaintScreen> {
           ),
           const SizedBox(height: AppSpacing.x2),
           Text('تقدر ترفع لحد ٣ صور', style: AppText.caption),
+          const SizedBox(height: AppSpacing.x6),
+          const _MyComplaints(),
         ],
       ),
+    );
+  }
+}
+
+/// My complaints list with status + confirm/reopen for resolved ones.
+class _MyComplaints extends ConsumerStatefulWidget {
+  const _MyComplaints();
+
+  @override
+  ConsumerState<_MyComplaints> createState() => _MyComplaintsState();
+}
+
+class _MyComplaintsState extends ConsumerState<_MyComplaints> {
+  List<Map<String, dynamic>>? _rows;
+  String? _error;
+  String? _busyId;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final rows = await ref.read(accountRepositoryProvider).fetchMyComplaints();
+      if (mounted) setState(() { _rows = rows; _error = null; });
+    } catch (_) {
+      if (mounted) setState(() => _error = 'حصلت مشكلة');
+    }
+  }
+
+  Future<void> _respond(String id, bool confirm) async {
+    setState(() => _busyId = id);
+    try {
+      await ref.read(accountRepositoryProvider).respondToComplaint(id, confirm);
+      await _load();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('حصلت مشكلة، حاول تاني')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busyId = null);
+    }
+  }
+
+  static const _statusAr = {
+    'open': 'مفتوحة',
+    'in_progress': 'قيد المعالجة',
+    'resolved': 'اتحلّت — مستنية تأكيدك',
+    'closed': 'مقفولة',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = _rows;
+    if (_error != null) {
+      return AppErrorState(title: _error!, onRetry: _load);
+    }
+    if (rows == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (rows.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('شكاويك', style: AppText.section),
+        const SizedBox(height: AppSpacing.x2),
+        for (final c in rows)
+          AccountCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '${c['ticket_no'] ?? ''} — ${c['kind'] ?? ''}',
+                        style: AppText.bodyMedium
+                            .copyWith(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                    Text(
+                      _statusAr[c['status'] as String?] ??
+                          (c['status'] as String? ?? ''),
+                      style: AppText.caption.copyWith(
+                        color: c['status'] == 'resolved'
+                            ? AppColors.warning
+                            : AppColors.muted,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(c['description'] as String? ?? '',
+                    style: AppText.caption, maxLines: 2),
+                if (c['status'] == 'resolved') ...[
+                  const SizedBox(height: AppSpacing.x2),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: AppButton(
+                          label: 'اتحلّت — أقفل البلاغ',
+                          isLoading: _busyId == c['id'],
+                          onPressed: () => _respond(c['id'] as String, true),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: AppButton(
+                          label: 'لسه فيه مشكلة',
+                          style: AppButtonStyle.outline,
+                          onPressed: _busyId == c['id']
+                              ? () {}
+                              : () => _respond(c['id'] as String, false),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          ),
+      ],
     );
   }
 }

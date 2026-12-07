@@ -64,6 +64,8 @@ class CatalogColor {
     this.sheetSize,
     this.finish,
     this.texture,
+    this.boardPrice,
+    this.priceUnit,
   });
 
   final String id;
@@ -77,6 +79,10 @@ class CatalogColor {
   final String? finish;
   final String? texture;
 
+  /// Public selling price shown as a from-price in the catalog.
+  final double? boardPrice;
+  final String? priceUnit; // sheet | m2 | piece
+
   factory CatalogColor.fromJson(Map<String, dynamic> j) => CatalogColor(
     id: j['id'] as String,
     manufacturerId: j['manufacturer_id'] as String,
@@ -88,6 +94,8 @@ class CatalogColor {
     sheetSize: j['sheet_size'] as String?,
     finish: j['finish'] as String?,
     texture: j['texture'] as String?,
+    boardPrice: (j['board_price'] as num?)?.toDouble(),
+    priceUnit: j['price_unit'] as String?,
   );
 }
 
@@ -392,14 +400,14 @@ class Booking {
   });
 
   final String id;
-  final String kind; // workshop_visit | expert_meeting
+  final String kind; // visit | measurement | delivery | installation
   final String scheduledAt;
   final String status; // requested | confirmed | done | cancelled
   final String? note;
 
   factory Booking.fromJson(Map<String, dynamic> j) => Booking(
         id: j['id'] as String,
-        kind: j['kind'] as String? ?? 'workshop_visit',
+        kind: j['kind'] as String? ?? 'visit',
         scheduledAt: j['scheduled_at'] as String? ?? '',
         status: j['status'] as String? ?? 'requested',
         note: j['note'] as String?,

@@ -271,6 +271,7 @@ class ColorSwatchTile extends StatelessWidget {
     this.swatchColor,
     this.imageUrl,
     this.priceTier,
+    this.fromPrice,
     this.onTap,
     this.isSelected = false,
   });
@@ -280,6 +281,9 @@ class ColorSwatchTile extends StatelessWidget {
   final Color? swatchColor;
   final String? imageUrl;
   final int? priceTier;
+
+  /// Formatted public board price, e.g. "يبدأ من 1,200 ج.م".
+  final String? fromPrice;
   final VoidCallback? onTap;
   final bool isSelected;
 
@@ -340,6 +344,10 @@ class ColorSwatchTile extends StatelessWidget {
                   ],
                 ),
                 Text(code, style: AppText.tiny),
+                if (fromPrice != null)
+                  Text(fromPrice!,
+                      style: AppText.tiny
+                          .copyWith(color: AppColors.primary)),
               ],
             ),
           ),

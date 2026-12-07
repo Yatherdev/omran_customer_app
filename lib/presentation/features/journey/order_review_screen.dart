@@ -87,7 +87,11 @@ class _ReviewBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final review = data['review'] as Map?;
-    final change = data['change'] as Map?;
+    final changes = ((data['changes'] as List?) ?? const [])
+        .whereType<Map>()
+        .toList();
+    final pendingChanges =
+        changes.where((c) => c['state'] == 'pending').toList();
 
     // NO REVIEW YET
     if (review == null) {
@@ -116,7 +120,11 @@ class _ReviewBody extends StatelessWidget {
     final notes = (review['notes'] as List? ?? const [])
         .whereType<Map>()
         .toList();
-    final state = change?['state'] as String?;
+    final state = changes.isEmpty
+        ? null
+        : (changes.any((c) => c['state'] == 'pending')
+            ? 'pending'
+            : changes.first['state'] as String?);
     final date = formatDateAr(review['reviewed_at'] as String?);
     final time = formatTimeAr(review['reviewed_at'] as String?);
 
@@ -188,9 +196,10 @@ class _ReviewBody extends StatelessWidget {
                         last: i == notes.length - 1),
                 ]),
               ),
-              if (change != null) ...[
+              for (final c in changes) ...[
                 const SizedBox(height: AppSpacing.x3),
-                _ChangeCard(change: change),
+                _ChangeCard(
+                    change: c, busy: busy, onRespond: onRespond),
               ],
               const SizedBox(height: AppSpacing.x3),
               const JourneySectionHeader(title: 'إيه اللي جاي'),
@@ -205,29 +214,8 @@ class _ReviewBody extends StatelessWidget {
             ],
           ),
         ),
-        // pinned action bar
-        if (state == null || state == 'pending')
-          JourneyActionBar(children: [
-            Expanded(
-              flex: 3,
-              child: AppButton(
-                label: 'تمام، عدّلوا',
-                isLoading: busy,
-                onPressed: change == null
-                    ? () {}
-                    : () => onRespond(change['id'] as String, true),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: AppButton(
-                label: 'عايز أتكلم',
-                style: AppButtonStyle.outline,
-                onPressed: () => context.push('/chat'),
-              ),
-            ),
-          ])
-        else if (state == 'accepted')
+        // pinned action bar — each change answers on its own card below
+        if (pendingChanges.isEmpty && state == 'accepted')
           JourneyActionBar(children: [
             Expanded(
               child: AppButton(
@@ -287,8 +275,13 @@ class _NoteRow extends StatelessWidget {
 }
 
 class _ChangeCard extends StatelessWidget {
-  const _ChangeCard({required this.change});
+  const _ChangeCard(
+      {required this.change,
+      required this.busy,
+      required this.onRespond});
   final Map change;
+  final bool busy;
+  final Future<void> Function(String, bool) onRespond;
 
   @override
   Widget build(BuildContext context) {
@@ -346,6 +339,33 @@ class _ChangeCard extends StatelessWidget {
           const SizedBox(height: 6),
           Text('لو مش موافق مش هيتعمل أي تغيير والطلب يفضل زي ما هو.',
               style: AppText.tiny.copyWith(color: AppColors.disabledText)),
+          if (state == 'pending' || state == null) ...[
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  flex: 3,
+                  child: AppButton(
+                    label: 'تمام، عدّلوا',
+                    isLoading: busy,
+                    onPressed: () =>
+                        onRespond(change['id'] as String, true),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: AppButton(
+                    label: 'لا',
+                    style: AppButtonStyle.outline,
+                    onPressed: busy
+                        ? () {}
+                        : () =>
+                            onRespond(change['id'] as String, false),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );

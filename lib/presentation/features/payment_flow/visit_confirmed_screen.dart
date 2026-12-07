@@ -16,20 +16,22 @@ class VisitConfirmedScreen extends ConsumerWidget {
   const VisitConfirmedScreen({
     super.key,
     required this.requestId,
-    required this.code,
-    required this.startIso,
-    required this.endIso,
+    required this.bookingId,
+    required this.dateIso,
+    required this.timeHHmm,
   });
 
   final String requestId;
-  final String code;
-  final String startIso;
-  final String endIso;
+  final String bookingId;
+  final String dateIso;
+  final String timeHHmm;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final start = DateTime.tryParse(startIso)?.toLocal();
-    final end = DateTime.tryParse(endIso)?.toLocal();
+    final start = dateIso.isEmpty ? null : DateTime.tryParse(dateIso);
+    final timeLabel = timeHHmm.isEmpty
+        ? null
+        : '${timeHHmm.substring(0, 2)}:${timeHHmm.substring(3)}';
     final config = ref.watch(publicConfigProvider).valueOrNull;
     final address = configValue(config, 'workshop_address');
     final whatsapp = configValue(config, 'whatsapp');
@@ -63,7 +65,7 @@ class VisitConfirmedScreen extends ConsumerWidget {
       appBar: AppBar(
         backgroundColor: Q.sheet,
         automaticallyImplyLeading: false,
-        title: const Text('تم تأكيد الزيارة'),
+        title: const Text('تم إرسال طلب الموعد'),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
@@ -95,12 +97,14 @@ class VisitConfirmedScreen extends ConsumerWidget {
               children: [
                 if (start != null)
                   row('اليوم', DateFormat('EEEE d MMMM y', 'ar').format(start)),
-                if (start != null && end != null)
-                  row('الساعة',
-                      '${DateFormat('h:mm a', 'en').format(start)} - ${DateFormat('h:mm a', 'en').format(end)}',
-                      ltr: true),
+                if (timeLabel != null) row('الساعة', timeLabel, ltr: true),
                 if (address.isNotEmpty) row('العنوان', address),
-                row('رقم الحجز', code, ltr: true),
+                const SizedBox(height: 8),
+                const Text(
+                  'طلبك وصل للورشة وهيأكّد معاك الموعد. هتلاقي التأكيد هنا.',
+                  style: TextStyle(
+                      fontFamily: Q.plex, fontSize: 10, color: Q.label),
+                ),
               ],
             ),
           ),
