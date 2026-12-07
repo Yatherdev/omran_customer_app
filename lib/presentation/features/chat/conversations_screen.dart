@@ -10,6 +10,7 @@ import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 import '../../widgets/common.dart';
 import '../../widgets/feedback.dart';
+import '../../widgets/live_refresh.dart';
 
 final _conversationsProvider = FutureProvider((ref) async {
   return ref.watch(chatRepositoryProvider).fetchConversations();
@@ -23,7 +24,13 @@ class ConversationsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final convs = ref.watch(_conversationsProvider);
 
-    return Scaffold(
+    return LiveRefresh(
+      specs: const [
+        ('conversations', null, null),
+        ('messages', null, null),
+      ],
+      onEvent: () => ref.invalidate(_conversationsProvider),
+      child: Scaffold(
       appBar: AppBar(title: const Text('المحادثات')),
       body: convs.when(
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -52,6 +59,7 @@ class ConversationsScreen extends ConsumerWidget {
             ),
           );
         },
+      ),
       ),
     );
   }

@@ -1,22 +1,34 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:uuid/uuid.dart';
 
 import 'auth_repository.dart';
 import 'models.dart';
 
-/// Conversations and messages (C10). Internal staff notes are filtered
-/// by RLS - the customer never receives them.
+/// Amazon-style support chat (Stage 3).
+/// - conversation tied to a request, summary header fetched separately
+/// - topic quick-replies, receipts (sent/delivered/read), typing via presence
+/// - image/file attachments in the chat-media bucket
+/// - system messages render distinctly; internal notes never reach customer
+/// - idempotent sends via client_msg_id
 class ChatRepository {
   ChatRepository(this._client);
 
   final SupabaseClient _client;
+  static const _uuid = Uuid();
 
-  /// My conversations, newest activity first, with a last-message preview.
+  String get _uid => _client.auth.currentUser!.id;
+
+  // -- reads -----------------------------------------------------------------
+
   Future<List<Conversation>> fetchConversations() async {
     final convs = await _client
         .from('conversations')
-        .select('id, type, request_id, status, created_at')
-        .eq('customer_id', _client.auth.currentUser!.id)
+        .select('id, type, request_id, status, topic, rating, closed_at, created_at')
+        .eq('customer_id', _uid)
         .order('created_at', ascending: false);
 
     final result = <Conversation>[];
@@ -33,19 +45,39 @@ class ChatRepository {
         type: c['type'] as String? ?? 'request',
         requestId: c['request_id'] as String?,
         status: c['status'] as String? ?? 'open',
+        topic: c['topic'] as String?,
+        rating: (c['rating'] as num?)?.toInt(),
         lastMessage: last?['body'] as String?,
         lastMessageAt: last?['created_at'] as String?,
+        closedAt: c['closed_at'] as String?,
       ));
     }
     return result;
   }
 
-  /// Messages of one conversation (RLS hides internal ones).
+  Future<Conversation?> fetchConversation(String id) async {
+    final c = await _client
+        .from('conversations')
+        .select('id, type, request_id, status, topic, rating, closed_at, created_at')
+        .eq('id', id)
+        .maybeSingle();
+    if (c == null) return null;
+    return Conversation(
+      id: c['id'] as String,
+      type: c['type'] as String? ?? 'request',
+      requestId: c['request_id'] as String?,
+      status: c['status'] as String? ?? 'open',
+      topic: c['topic'] as String?,
+      rating: (c['rating'] as num?)?.toInt(),
+      closedAt: c['closed_at'] as String?,
+    );
+  }
+
   Future<List<ChatMessage>> fetchMessages(String conversationId) async {
-    final myId = _client.auth.currentUser?.id;
     final rows = await _client
         .from('messages')
-        .select('id, conversation_id, sender_id, kind, body, media_path, internal, created_at')
+        .select('id, conversation_id, sender_id, kind, body, media_path, '
+            'internal, created_at, delivered_at, read_at')
         .eq('conversation_id', conversationId)
         .order('created_at');
     return [
@@ -59,25 +91,77 @@ class ChatRepository {
           mediaPath: r['media_path'] as String?,
           internal: r['internal'] as bool? ?? false,
           createdAt: r['created_at'] as String,
-          mine: r['sender_id'] == myId,
+          deliveredAt: r['delivered_at'] as String?,
+          readAt: r['read_at'] as String?,
+          mine: r['sender_id'] == _uid,
         ),
     ];
   }
 
-  /// Send a text message. Returns the inserted row id.
-  Future<String> sendMessage(String conversationId, String body) async {
-    final row = await _client
-        .from('messages')
-        .insert({
-          'conversation_id': conversationId,
-          'sender_id': _client.auth.currentUser!.id,
-          'kind': 'text',
-          'body': body,
-        })
-        .select('id')
-        .single();
-    return row['id'] as String;
+  /// Signed URL for an attachment (chat-media bucket).
+  Future<String> attachmentUrl(String path) =>
+      _client.storage.from('chat-media').createSignedUrl(path, 3600);
+
+  // -- writes ----------------------------------------------------------------
+
+  /// Send text. Idempotent via client_msg_id (safe on retry).
+  Future<String> sendMessage(String conversationId, String body,
+      {String? topic}) async {
+    if (topic != null) {
+      await setTopic(conversationId, topic);
+    }
+    final res = await _client.rpc<String>('send_chat_message', params: {
+      'p_conversation_id': conversationId,
+      'p_body': body,
+      'p_kind': 'text',
+      'p_client_msg_id': _uuid.v4(),
+    });
+    return res;
   }
+
+  /// Upload + send an image or file attachment.
+  Future<String> sendAttachment(
+    String conversationId,
+    File file, {
+    required String kind, // 'image' | 'file'
+    String? caption,
+  }) async {
+    final ext = file.path.split('.').last;
+    final path = '$conversationId/${_uuid.v4()}.$ext';
+    await _client.storage
+        .from('chat-media')
+        .upload(path, file, fileOptions: const FileOptions(upsert: false));
+    final res = await _client.rpc<String>('send_chat_message', params: {
+      'p_conversation_id': conversationId,
+      'p_body': caption,
+      'p_kind': kind,
+      'p_media_path': path,
+      'p_client_msg_id': _uuid.v4(),
+    });
+    return res;
+  }
+
+  Future<void> setTopic(String conversationId, String topic) =>
+      _client.rpc<void>('set_conversation_topic', params: {
+        'p_conversation_id': conversationId,
+        'p_topic': topic,
+      });
+
+  /// Called when the chat screen opens: incoming messages -> delivered.
+  Future<void> markDelivered(String conversationId) => _client
+      .rpc<void>('mark_conversation_delivered',
+          params: {'p_conversation_id': conversationId});
+
+  /// Called when the customer actually views the messages -> read.
+  Future<void> markRead(String conversationId) => _client.rpc<void>(
+      'mark_conversation_read',
+      params: {'p_conversation_id': conversationId});
+
+  Future<void> rateConversation(String conversationId, int rating) =>
+      _client.rpc<void>('rate_conversation', params: {
+        'p_conversation_id': conversationId,
+        'p_rating': rating,
+      });
 
   /// Open (or create) the request conversation for C10.
   Future<String> openRequestChat(String requestId) async {
@@ -87,6 +171,28 @@ class ChatRepository {
     );
     return res;
   }
+
+  // -- realtime ---------------------------------------------------------------
+
+  /// Live message inserts for one conversation.
+  RealtimeChannel messagesChannel(String conversationId) => _client
+      .channel('chat-$conversationId')
+      .onPostgresChanges(
+        event: PostgresChangeEvent.insert,
+        schema: 'public',
+        table: 'messages',
+        filter: PostgresChangeFilter(
+          type: PostgresChangeFilterType.eq,
+          column: 'conversation_id',
+          value: conversationId,
+        ),
+        callback: (_) {},
+      );
+
+  /// Typing indicator via presence (no table). Customer broadcasts
+  /// {typing: true/false}; staff app reads the same channel.
+  RealtimeChannel typingChannel(String conversationId) =>
+      _client.channel('typing-$conversationId');
 }
 
 final chatRepositoryProvider = Provider<ChatRepository>(

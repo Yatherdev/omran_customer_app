@@ -10,6 +10,7 @@ import '../../theme/typography.dart';
 import '../../widgets/buttons.dart';
 import '../../widgets/common.dart';
 import '../../widgets/feedback.dart';
+import '../../widgets/live_refresh.dart';
 import '../../widgets/overlays.dart';
 import 'journey_shared.dart';
 
@@ -55,7 +56,13 @@ class _OrderContractScreenState extends ConsumerState<OrderContractScreen> {
   @override
   Widget build(BuildContext context) {
     final snap = ref.watch(_contractProvider(widget.requestId));
-    return Scaffold(
+    return LiveRefresh(
+      specs: [
+        ('order_contracts', 'request_id', widget.requestId),
+        ('requests', 'id', widget.requestId),
+      ],
+      onEvent: () => ref.invalidate(_contractProvider(widget.requestId)),
+      child: Scaffold(
       appBar: JourneyAppBar(
           title: 'توقيع العقد',
           reference: snap.value?['contract']?['number'] as String?),
@@ -69,6 +76,7 @@ class _OrderContractScreenState extends ConsumerState<OrderContractScreen> {
             data: d, requestId: widget.requestId,
             workshopName: ref.watch(workshopNameProvider).valueOrNull ?? '',
             busy: _busy, onSign: () => _sign(d)),
+      ),
       ),
     );
   }

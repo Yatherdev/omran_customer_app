@@ -10,6 +10,7 @@ import '../../theme/typography.dart';
 import '../../widgets/buttons.dart';
 import '../../widgets/common.dart';
 import '../../widgets/feedback.dart';
+import '../../widgets/live_refresh.dart';
 import '../../widgets/overlays.dart';
 import 'journey_shared.dart';
 
@@ -47,7 +48,14 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
   @override
   Widget build(BuildContext context) {
     final snap = ref.watch(_reviewProvider(widget.requestId));
-    return Scaffold(
+    return LiveRefresh(
+      specs: [
+        ('order_reviews', 'request_id', widget.requestId),
+        ('order_change_requests', 'request_id', widget.requestId),
+        ('requests', 'id', widget.requestId),
+      ],
+      onEvent: () => ref.invalidate(_reviewProvider(widget.requestId)),
+      child: Scaffold(
       appBar: JourneyAppBar(
           title: 'مراجعة الفريق',
           reference: snap.value?['review']?['id'] as String?),
@@ -59,6 +67,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
         data: (d) => _ReviewBody(
             data: d, requestId: widget.requestId,
             busy: _busy, onRespond: _respond),
+      ),
       ),
     );
   }

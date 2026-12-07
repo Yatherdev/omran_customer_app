@@ -9,6 +9,7 @@ import '../../../theme/typography.dart';
 import '../../../widgets/buttons.dart';
 import '../../../widgets/common.dart';
 import '../../../widgets/feedback.dart';
+import '../../../widgets/live_refresh.dart';
 import '../requests_screen.dart' show myRequestsProvider;
 import 'action_buttons.dart';
 import 'cancel_button.dart';
@@ -111,7 +112,23 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
     final request = ref.watch(requestDetailProvider(widget.requestId));
     final extras = ref.watch(requestExtrasProvider(widget.requestId)).valueOrNull;
 
-    return Scaffold(
+    final rid = widget.requestId;
+    return LiveRefresh(
+      specs: [
+        ('requests', 'id', rid),
+        ('request_status_history', 'request_id', rid),
+        ('order_payments', 'request_id', rid),
+        ('order_stages', 'request_id', rid),
+        ('order_contracts', 'request_id', rid),
+        ('order_reviews', 'request_id', rid),
+        ('order_change_requests', 'request_id', rid),
+      ],
+      onEvent: () {
+        ref.invalidate(requestDetailProvider(rid));
+        ref.invalidate(requestExtrasProvider(rid));
+        ref.invalidate(orderJourneyProvider(rid));
+      },
+      child: Scaffold(
       appBar: AppBar(title: const Text('تفاصيل الطلب')),
       body: request.when(
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -199,6 +216,7 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
             ],
           );
         },
+      ),
       ),
     );
   }
