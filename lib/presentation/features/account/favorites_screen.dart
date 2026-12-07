@@ -6,6 +6,7 @@ import '../../../data/account_repository.dart';
 import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
+import '../../widgets/feedback.dart';
 import 'account_scaffold.dart';
 
 /// المفضلة [spec 12f]: saved products grid + approved empty state.
@@ -20,7 +21,10 @@ class FavoritesScreen extends ConsumerWidget {
       title: 'المفضلة',
       child: favs.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, __) => const Center(child: Text('حصلت مشكلة، حاول تاني')),
+        error: (_, __) => AppErrorState(
+          title: 'مش قادرين نحمّل المفضلة',
+          onRetry: () => ref.invalidate(_favoritesProvider),
+        ),
         data: (items) {
           if (items.isEmpty) {
             return AccountEmptyState(

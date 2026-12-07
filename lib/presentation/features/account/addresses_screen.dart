@@ -6,6 +6,7 @@ import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 import '../../widgets/buttons.dart';
+import '../../widgets/feedback.dart';
 import '../../widgets/inputs.dart';
 import 'account_scaffold.dart';
 
@@ -67,6 +68,12 @@ class _AddressesScreenState extends ConsumerState<AddressesScreen> {
       child: FutureBuilder<List<CustomerAddress>>(
         future: _future,
         builder: (context, snap) {
+          if (snap.hasError) {
+            return AppErrorState(
+              title: 'مش قادرين نحمّل العناوين',
+              onRetry: _reload,
+            );
+          }
           if (!snap.hasData) {
             return const Center(child: CircularProgressIndicator());
           }

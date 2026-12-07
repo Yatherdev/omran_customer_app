@@ -141,7 +141,16 @@ class TransferInstructionsScreen extends ConsumerWidget {
               ],
             ),
           ),
-          if (number.isNotEmpty) ...[
+          if (number.isEmpty) ...[
+            const SizedBox(height: 12),
+            const PaymentCard(
+              child: Text(
+                'تفاصيل التحويل مش متاحة حالياً. كلمنا وهنبعتلك الرقم على طول.',
+                style: TextStyle(
+                    fontFamily: Q.plex, fontSize: 12, color: Q.label),
+              ),
+            ),
+          ] else ...[
             const SizedBox(height: 12),
             PaymentCard(
               child: Column(

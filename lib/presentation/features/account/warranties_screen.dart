@@ -7,6 +7,7 @@ import '../../../data/account_repository.dart';
 import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
+import '../../widgets/feedback.dart';
 import 'account_scaffold.dart';
 
 /// المفضلة [spec 12f]: saved products grid + approved empty state.
@@ -21,7 +22,10 @@ class WarrantiesScreen extends ConsumerWidget {
       title: 'ضماناتي',
       child: warranties.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, __) => const Center(child: Text('حصلت مشكلة، حاول تاني')),
+        error: (_, __) => AppErrorState(
+          title: 'مش قادرين نحمّل الضمانات',
+          onRetry: () => ref.invalidate(_warrantiesProvider),
+        ),
         data: (items) {
           if (items.isEmpty) {
             return AccountEmptyState(

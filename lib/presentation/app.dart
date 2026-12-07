@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../data/app_bootstrap.dart';
 import '../data/auth_repository.dart';
 import '../data/models.dart';
 import 'features/account/account_hub_screen.dart';
@@ -28,6 +29,7 @@ import 'features/request/details_screen.dart';
 import 'features/request/factory_screen.dart';
 import 'features/request/guided_camera_screen.dart';
 import 'features/request/photo_review_screen.dart';
+import 'features/system/system_screens.dart';
 import 'features/request/photo_slots_screen.dart';
 import 'features/request/place_photos_screen.dart';
 import 'features/chat/chat_screen.dart';
@@ -387,6 +389,24 @@ class _OmranCustomerAppState extends ConsumerState<OmranCustomerApp> {
   @override
   Widget build(BuildContext context) {
     final router = ref.watch(routerProvider);
+    final boot = ref.watch(bootstrapConfigProvider);
+    // While the config loads (or fails), let the app run normally — the gate
+    // only blocks once we positively know maintenance/update is required.
+    final gate = boot.valueOrNull;
+    if (gate != null && gate.maintenanceMode) {
+      return MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: MaintenanceScreen(message: gate.maintenanceMessage),
+      );
+    }
+    if (gate != null && gate.updateRequired) {
+      return MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: UpdateRequiredScreen(
+          onRetry: () => ref.invalidate(bootstrapConfigProvider),
+        ),
+      );
+    }
     return MaterialApp.router(
       title: 'عمران',
       debugShowCheckedModeBanner: false,
