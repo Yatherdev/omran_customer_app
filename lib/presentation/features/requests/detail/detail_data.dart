@@ -49,14 +49,19 @@ final requestExtrasProvider =
   (ref, requestId) async {
     final repo = ref.watch(quoteRepositoryProvider);
     final chat = ref.watch(chatRepositoryProvider);
-    final quote = await repo.fetchQuoteForRequest(requestId);
-    final contract = await repo.fetchContractForRequest(requestId);
+    // Each lookup is isolated: one failing source must not blank the rest.
+    ({QuoteVersion version, String status})? quote;
+    Contract? contract;
     String? convId;
     try {
+      quote = await repo.fetchQuoteForRequest(requestId);
+    } catch (_) {}
+    try {
+      contract = await repo.fetchContractForRequest(requestId);
+    } catch (_) {}
+    try {
       convId = await chat.openRequestChat(requestId);
-    } catch (_) {
-      convId = null;
-    }
+    } catch (_) {}
     return (
       hasQuote: quote != null && quote.version.status != 'draft',
       quoteVersionId: quote?.version.id,
