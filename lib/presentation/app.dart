@@ -9,7 +9,6 @@ import 'features/account/account_hub_screen.dart';
 import 'features/account/about_legal_screens.dart';
 import 'features/account/complaint_screen.dart';
 import 'features/account/favorites_screen.dart';
-import 'features/account/notifications_screen.dart';
 import 'features/account/warranties_screen.dart';
 import 'features/account/account_details_screen.dart';
 import 'features/account/addresses_screen.dart';
@@ -290,10 +289,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/account/warranties',
         builder: (_, __) => const WarrantiesScreen(),
-      ),
-      GoRoute(
-        path: '/account/notifications',
-        builder: (_, __) => const NotificationsScreen(),
       ),
       GoRoute(
         path: '/account/complaint',

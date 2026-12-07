@@ -43,8 +43,6 @@ class JourneyRepository {
         'p_name_ar': name,
         'p_device': device,
       });
-}
-
   /// Owner-managed display strings (workshop name etc.).
   Future<String> configValue(String key) async {
     final row = await _client

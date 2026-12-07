@@ -87,16 +87,6 @@ class AccountHubScreen extends ConsumerWidget {
                 ]),
                 const SizedBox(height: AppSpacing.x4),
 
-                const AccountSectionLabel('التفضيلات', icon: Icons.tune_outlined),
-                AccountGroup(rows: [
-                  AccountRow(
-                    icon: Icons.notifications_outlined,
-                    label: 'الإشعارات',
-                    onTap: () => context.push('/account/notifications'),
-                  ),
-                ]),
-                const SizedBox(height: AppSpacing.x4),
-
                 const AccountSectionLabel('الدعم', icon: Icons.support_agent_outlined),
                 AccountGroup(rows: [
                   AccountRow(
