@@ -47,7 +47,7 @@ final _photosProvider = FutureProvider.family<List<({RequestPhoto photo, String 
 
 /// Quote + contract presence for the action buttons on the detail screen.
 final _extrasProvider = FutureProvider.family<
-    ({bool hasQuote, String? contractStatus, String? conversationId}), String>(
+    ({bool hasQuote, String? quoteVersionId, String? contractStatus, String? conversationId}), String>(
   (ref, requestId) async {
     final repo = ref.watch(quoteRepositoryProvider);
     final chat = ref.watch(chatRepositoryProvider);
@@ -61,6 +61,7 @@ final _extrasProvider = FutureProvider.family<
     }
     return (
       hasQuote: quote != null && quote.version.status != 'draft',
+      quoteVersionId: quote?.version.id,
       contractStatus: contract?.status,
       conversationId: convId,
     );
@@ -261,11 +262,11 @@ class _ActionButtons extends ConsumerWidget {
           label: 'ملاحظات الخبير',
           onPressed: () => context.push('/request/$requestId/notes'),
         ),
-      if (extras.hasQuote)
+      if (extras.hasQuote && extras.quoteVersionId != null)
         AppButton(
           label: 'عرض السعر',
           style: AppButtonStyle.outline,
-          onPressed: () => context.push('/request/$requestId/quote'),
+          onPressed: () => context.push('/quote/${extras.quoteVersionId}'),
         ),
       if (extras.contractStatus == 'sent' ||
           extras.contractStatus == 'approved_electronically' ||

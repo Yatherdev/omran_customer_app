@@ -27,6 +27,9 @@ dependencies:
   url_launcher: ^6.3.2
   package_info_plus: ^9.0.1
   shared_preferences: ^2.5.5
+  pdf: ^3.12.0
+  path_provider: ^2.1.5
+  share_plus: ^12.0.2
 
 dev_dependencies:
   flutter_test:
@@ -58,3 +61,12 @@ flutter:
           weight: 800
         - asset: assets/fonts/NotoKufiArabic-Black.ttf
           weight: 900
+    - family: Amiri
+      fonts:
+        - asset: assets/fonts/Amiri-Bold.ttf
+          weight: 700
+    - family: IBMPlexSansArabic
+      fonts:
+        - asset: assets/fonts/IBMPlexSansArabic-Regular.ttf
+        - asset: assets/fonts/IBMPlexSansArabic-Bold.ttf
+          weight: 700

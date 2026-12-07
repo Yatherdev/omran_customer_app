@@ -35,6 +35,8 @@ import 'features/execution/production_screen.dart';
 import 'features/expert_notes/expert_notes_screen.dart';
 import 'features/quote/availability_screen.dart';
 import 'features/quote/quote_screen.dart';
+import 'features/payment/payment_flow_screens.dart';
+import 'features/payment/quote_document_screen.dart';
 import 'features/request/sent_screen.dart';
 import 'features/request/summary_screen.dart';
 import 'features/requests/request_detail_screen.dart';
@@ -217,6 +219,52 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/request/:id/alternatives',
         builder: (_, state) =>
             AlternativesScreen(requestId: state.pathParameters['id']!),
+      ),
+      // Quotation document + payment flow (spec omran-quotation-flow).
+      GoRoute(
+        path: '/quote/:versionId',
+        builder: (_, state) =>
+            QuoteDocumentScreen(versionId: state.pathParameters['versionId']!),
+      ),
+      GoRoute(
+        path: '/pay/:requestId/vodafone',
+        builder: (_, state) => TransferInstructionsScreen(
+          requestId: state.pathParameters['requestId']!,
+          method: 'vodafone_cash',
+        ),
+      ),
+      GoRoute(
+        path: '/pay/:requestId/instapay',
+        builder: (_, state) => TransferInstructionsScreen(
+          requestId: state.pathParameters['requestId']!,
+          method: 'instapay',
+        ),
+      ),
+      GoRoute(
+        path: '/pay/:requestId/proof',
+        builder: (_, state) => PaymentProofScreen(
+          requestId: state.pathParameters['requestId']!,
+          paymentId: state.uri.queryParameters['payment'] ?? '',
+        ),
+      ),
+      GoRoute(
+        path: '/pay/:requestId/review',
+        builder: (_, state) =>
+            ProofReviewScreen(requestId: state.pathParameters['requestId']!),
+      ),
+      GoRoute(
+        path: '/visit/:requestId',
+        builder: (_, state) =>
+            WorkshopVisitScreen(requestId: state.pathParameters['requestId']!),
+      ),
+      GoRoute(
+        path: '/visit/:requestId/done',
+        builder: (_, state) => VisitConfirmedScreen(
+          requestId: state.pathParameters['requestId']!,
+          code: state.uri.queryParameters['code'] ?? '',
+          startIso: state.uri.queryParameters['start'] ?? '',
+          endIso: state.uri.queryParameters['end'] ?? '',
+        ),
       ),
       // C10 chat (conversations list is the bottom-bar tab).
       GoRoute(
