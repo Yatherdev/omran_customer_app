@@ -65,12 +65,16 @@ class QuoteActionBar extends StatelessWidget {
             _BarButton(
               label: 'تحميل',
               filled: false,
+              icon: Icons.download,
+              iconColor: Q.primary,
               onTap: onDownload,
             ),
             const SizedBox(width: 8),
             _BarButton(
               label: 'تأكيد الطلب',
               filled: true,
+              icon: Icons.verified,
+              iconColor: Q.btnText,
               enabled: canConfirm && !busy,
               onTap: onConfirm,
             ),
@@ -87,12 +91,16 @@ class _BarButton extends StatelessWidget {
     required this.filled,
     required this.onTap,
     this.enabled = true,
+    this.icon,
+    this.iconColor,
   });
 
   final String label;
   final bool filled;
   final bool enabled;
   final VoidCallback onTap;
+  final IconData? icon;
+  final Color? iconColor;
 
   @override
   Widget build(BuildContext context) {
@@ -113,16 +121,27 @@ class _BarButton extends StatelessWidget {
               border: filled ? null : Border.all(color: Q.btnLine),
             ),
             alignment: Alignment.center,
-            child: Text(
-              label,
-              style: TextStyle(
-                fontFamily: Q.plex,
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                color: filled
-                    ? (enabled ? Q.btnText : Q.quiet)
-                    : Q.primary,
-              ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (icon != null) ...[
+                  Icon(icon, size: filled ? 16 : 15,
+                      color: iconColor ??
+                          (filled ? Q.btnText : Q.primary)),
+                  const SizedBox(width: 5),
+                ],
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontFamily: Q.plex,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: filled
+                        ? (enabled ? Q.btnText : Q.quiet)
+                        : Q.primary,
+                  ),
+                ),
+              ],
             ),
           ),
         ),

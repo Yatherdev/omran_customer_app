@@ -1,0 +1,47 @@
+/// Shared formatters for the order journey. Money stays Western digits;
+/// dates, times and counts use Arabic-Indic numerals (spec 3h).
+library;
+
+String _arDigits(String s) => s.replaceAllMapped(
+      RegExp('[0-9]'),
+      (m) => String.fromCharCode(m.group(0)!.codeUnitAt(0) - 0x30 + 0x0660),
+    );
+
+/// 2026-12-07 -> «٧ ديسمبر ٢٠٢٦»
+String formatDateAr(String? iso) {
+  if (iso == null || iso.isEmpty) return '';
+  final d = DateTime.tryParse(iso);
+  if (d == null) return '';
+  const months = [
+    'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+    'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
+  ];
+  return _arDigits('${d.day} ${months[d.month - 1]} ${d.year}');
+}
+
+/// ISO -> «٣:٤٠ م»
+String formatTimeAr(String? iso) {
+  if (iso == null || iso.isEmpty) return '';
+  final d = DateTime.tryParse(iso);
+  if (d == null) return '';
+  final h = d.hour % 12 == 0 ? 12 : d.hour % 12;
+  final m = d.minute.toString().padLeft(2, '0');
+  return _arDigits('$h:$m ${d.hour < 12 ? 'ص' : 'م'}');
+}
+
+String formatCountAr(num? n) => n == null ? '' : _arDigits('$n');
+
+/// Western digits + thousands separator + ج.م
+String formatEgp(num? amount) {
+  if (amount == null) return '';
+  final s = amount.round().toString();
+  final buf = StringBuffer();
+  for (var i = 0; i < s.length; i++) {
+    if (i > 0 && (s.length - i) % 3 == 0) buf.write(',');
+    buf.write(s[i]);
+  }
+  return '${buf.toString()} ج.م';
+}
+
+/// LTR isolate marks so dimension strings like 300x260x60 never reverse.
+String ltrIsolate(String text) => '\u2066' + text + '\u2069';
