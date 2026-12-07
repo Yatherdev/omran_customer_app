@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -24,39 +22,17 @@ class _ForgotScreenState extends ConsumerState<ForgotScreen> {
   String? _emailError;
   String? _lineError;
   bool _loading = false;
-  bool _sent = false;
-  Timer? _lockTimer;
-  int _lockSeconds = 0;
 
   static final _emailRe = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
   @override
   void dispose() {
-    _lockTimer?.cancel();
     _email.dispose();
     super.dispose();
   }
 
-  void _startLock() {
-    _lockTimer?.cancel();
-    setState(() {
-      _sent = true;
-      _lockSeconds = 60;
-    });
-    _lockTimer = Timer.periodic(const Duration(seconds: 1), (t) {
-      if (!mounted) return t.cancel();
-      setState(() {
-        _lockSeconds--;
-        if (_lockSeconds <= 0) {
-          _sent = false;
-          t.cancel();
-        }
-      });
-    });
-  }
-
   Future<void> _send() async {
-    if (_loading || _sent) return;
+    if (_loading) return;
     final email = _email.text.trim();
     var ok = true;
     if (email.isEmpty) {
@@ -77,9 +53,10 @@ class _ForgotScreenState extends ConsumerState<ForgotScreen> {
       await ref.read(authRepositoryProvider).sendPasswordReset(email);
       if (!mounted) return;
       // Supabase returns success even for unregistered addresses by design;
-      // never reveal which (spec 6a4).
-      _startLock();
+      // never reveal which — confirm with the snackbar, keep the screen.
       setState(() => _loading = false);
+      showAuthToast(
+          context, '${AuthStrings.eForgotSentOn} ${_email.text.trim()}');
     } catch (e) {
       if (!mounted) return;
       final failure = mapAuthError(e);
@@ -102,7 +79,7 @@ class _ForgotScreenState extends ConsumerState<ForgotScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const OmranMark(size: 124),
-          const SizedBox(height: 24),
+          const SizedBox(height: 26),
           Text(
             AuthStrings.forgotTitle,
             textAlign: TextAlign.center,
@@ -133,7 +110,7 @@ class _ForgotScreenState extends ConsumerState<ForgotScreen> {
             hint: AuthStrings.fieldEmailHint,
             controller: _email,
             error: _emailError,
-            enabled: !_loading && !_sent,
+            enabled: !_loading,
             ltr: true,
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.done,
@@ -144,16 +121,12 @@ class _ForgotScreenState extends ConsumerState<ForgotScreen> {
           ),
           const SizedBox(height: 32),
           AuthPrimaryButton(
-            label: _sent ? AuthStrings.forgotCtaSent : AuthStrings.forgotCta,
+            label: AuthStrings.forgotCta,
             loading: _loading,
-            enabled: !_sent,
             onPressed: _send,
           ),
           if (_lineError != null) AuthLineError(_lineError!),
-          if (_sent)
-            AuthNote('${AuthStrings.forgotNoteSent} ${_email.text.trim()}')
-          else
-            const AuthNote(AuthStrings.forgotNote),
+          const AuthNote(AuthStrings.forgotNote),
         ],
       ),
     );

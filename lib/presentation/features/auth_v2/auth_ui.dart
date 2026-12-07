@@ -26,6 +26,8 @@ abstract final class AuthColors {
   static const tick = Color(0xFF3F6B4E);
   static const pillBg = Color(0xFFF7F4F0);
   static const facebook = Color(0xFF1877F2);
+  static const closeIcon = Color(0xFF5A524B);
+  static const backIcon = Color(0xFF3B302A);
   static const googleBlue = Color(0xFF4285F4);
 }
 
@@ -192,6 +194,8 @@ class AuthScaffold extends StatelessWidget {
                         padding: const EdgeInsetsDirectional.only(start: 18),
                         child: _GlyphButton(
                           icon: Icons.chevron_right,
+                          size: 16,
+                          color: AuthColors.backIcon,
                           onTap: onBack!,
                         ),
                       ),
@@ -203,6 +207,8 @@ class AuthScaffold extends StatelessWidget {
                         padding: const EdgeInsetsDirectional.only(start: 18),
                         child: _GlyphButton(
                           icon: Icons.close,
+                          size: 14,
+                          color: AuthColors.closeIcon,
                           onTap: onClose!,
                         ),
                       ),
@@ -241,9 +247,15 @@ class AuthScaffold extends StatelessWidget {
 }
 
 class _GlyphButton extends StatelessWidget {
-  const _GlyphButton({required this.icon, required this.onTap});
+  const _GlyphButton(
+      {required this.icon,
+      required this.onTap,
+      this.size = 16,
+      this.color = AuthColors.ink});
   final IconData icon;
   final VoidCallback onTap;
+  final double size;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
@@ -253,7 +265,7 @@ class _GlyphButton extends StatelessWidget {
       child: SizedBox(
         width: 36,
         height: 36,
-        child: Icon(icon, size: 16, color: AuthColors.ink),
+        child: Icon(icon, size: size, color: color),
       ),
     );
   }
@@ -278,6 +290,8 @@ class AuthField extends StatefulWidget {
     this.trailing,
     this.autofocus = false,
     this.height = 66,
+    this.showPasswordToggle = true,
+    this.autofillHints,
   });
 
   final String label;
@@ -295,6 +309,8 @@ class AuthField extends StatefulWidget {
   final Widget? trailing;
   final bool autofocus;
   final double height;
+  final bool showPasswordToggle;
+  final Iterable<String>? autofillHints;
 
   @override
   State<AuthField> createState() => _AuthFieldState();
@@ -338,7 +354,7 @@ class _AuthFieldState extends State<AuthField> {
           child: Row(
             children: [
               Text(widget.label,
-                  style: _t(13.5, FontWeight.w700, AuthColors.label)),
+                  style: _t(13.5, FontWeight.w600, AuthColors.label)),
               if (widget.trailing != null) ...[
                 const Spacer(),
                 widget.trailing!,
@@ -368,6 +384,7 @@ class _AuthFieldState extends State<AuthField> {
                   textInputAction: widget.textInputAction,
                   maxLength: widget.maxLength,
                   autofocus: widget.autofocus,
+                  autofillHints: widget.autofillHints,
                   onChanged: widget.onChanged,
                   onSubmitted: widget.onSubmitted,
                   style: _t(16.5, FontWeight.w400, AuthColors.ink),
@@ -384,7 +401,7 @@ class _AuthFieldState extends State<AuthField> {
                   ),
                 ),
               ),
-              if (widget.obscure)
+              if (widget.obscure && widget.showPasswordToggle)
                 GestureDetector(
                   onTap: widget.enabled
                       ? () => setState(() => _obscured = !_obscured)
@@ -396,7 +413,7 @@ class _AuthFieldState extends State<AuthField> {
                     child: Center(
                       child: Text(
                         _obscured ? AuthStrings.actionShow : AuthStrings.actionHide,
-                        style: _t(13, FontWeight.w700, AuthColors.label),
+                        style: _t(13, FontWeight.w600, AuthColors.label),
                       ),
                     ),
                   ),
@@ -404,19 +421,18 @@ class _AuthFieldState extends State<AuthField> {
             ],
           ),
         ),
-        SizedBox(
-          height: 17,
-          child: hasError
-              ? Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Text(
-                    widget.error!,
-                    style: _t(12.5, FontWeight.w400, AuthColors.error,
-                        height: 1.65),
-                  ),
-                )
-              : null,
-        ),
+        if (hasError)
+          Padding(
+            padding: const EdgeInsets.only(top: 9),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                widget.error!,
+                style: _t(12.5, FontWeight.w400, AuthColors.error,
+                    height: 1.65),
+              ),
+            ),
+          ),
       ],
     );
   }
@@ -828,7 +844,8 @@ class _AuthOtpRowState extends State<AuthOtpRow>
         decoration: BoxDecoration(
           color: !widget.enabled ? AuthColors.fieldDisabled : AuthColors.field,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: border, width: 1.5),
+          border: Border.all(
+              color: filled ? AuthColors.ink : border, width: 1.5),
         ),
         child: Center(
           child: filled

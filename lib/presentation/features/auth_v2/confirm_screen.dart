@@ -32,7 +32,8 @@ class _ConfirmScreenState extends ConsumerState<ConfirmScreen> {
   String? _lineError;
 
   // Countdown: the deadline, not the remaining seconds (10c).
-  static const _resendSeconds = 60;
+  // Displays ٠٠:٥٩ -> ٠٠:٠٠ per spec.
+  static const _resendSeconds = 59;
   late DateTime _deadline;
   Timer? _ticker;
 
@@ -178,7 +179,7 @@ class _ConfirmScreenState extends ConsumerState<ConfirmScreen> {
             ),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 30),
+          const SizedBox(height: 28),
           AuthOtpRow(
             controller: _code,
             focusNode: _codeFocus,
@@ -207,36 +208,38 @@ class _ConfirmScreenState extends ConsumerState<ConfirmScreen> {
                 ),
               ),
             ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              remaining > 0
-                  ? Text(
-                      '${AuthStrings.confirmResendIn} $countdown',
-                      style: const TextStyle(
-                        fontFamily: 'IBMPlexSansArabic',
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w400,
-                        color: AuthColors.muted,
-                      ),
-                    )
-                  : GestureDetector(
-                      onTap: _resend,
-                      behavior: HitTestBehavior.opaque,
-                      child: const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 8),
-                        child: Text(
-                          AuthStrings.confirmResend,
-                          style: TextStyle(
-                            fontFamily: 'IBMPlexSansArabic',
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w700,
-                            color: AuthColors.ink,
+              Flexible(
+                child: remaining > 0
+                    ? Text(
+                        '${AuthStrings.confirmResendIn} $countdown',
+                        style: const TextStyle(
+                          fontFamily: 'IBMPlexSansArabic',
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w400,
+                          color: AuthColors.muted,
+                        ),
+                      )
+                    : GestureDetector(
+                        onTap: _resend,
+                        behavior: HitTestBehavior.opaque,
+                        child: const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 8),
+                          child: Text(
+                            AuthStrings.confirmResend,
+                            style: TextStyle(
+                              fontFamily: 'IBMPlexSansArabic',
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              color: AuthColors.ink,
+                            ),
                           ),
                         ),
                       ),
-                    ),
+              ),
               GestureDetector(
                 onTap: _changeEmail,
                 behavior: HitTestBehavior.opaque,
@@ -255,7 +258,7 @@ class _ConfirmScreenState extends ConsumerState<ConfirmScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 28),
+          const SizedBox(height: 32),
           AuthPrimaryButton(
             label: AuthStrings.confirmCta,
             loading: _loading,

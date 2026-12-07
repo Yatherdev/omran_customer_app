@@ -122,8 +122,8 @@ class _DeliveryScreenState extends ConsumerState<DeliveryScreen> {
                     ),
                     const SizedBox(height: AppSpacing.x2),
                     Text(
-                      d.deliveredAt != null
-                          ? 'تم الاستلام ${DateFormat('d MMMM y', 'ar').format(DateTime.parse(d!.deliveredAt).toLocal())}'
+                      d.deliveredAt.isNotEmpty
+                          ? 'تم الاستلام ${DateFormat('d MMMM y', 'ar').format(DateTime.parse(d.deliveredAt).toLocal())}'
                           : 'التسليم بيتم من فريق التركيب. أكّد استلامك بعد ما تراجع كل حاجة.',
                       style: AppText.body,
                     ),
@@ -204,7 +204,7 @@ class _DeliveryScreenState extends ConsumerState<DeliveryScreen> {
                     if (d.warrantyMonths != null) ...[
                       const SizedBox(height: AppSpacing.x1),
                       Text(
-                        'مدة الضمان: ${d!.warrantyMonths} شهور',
+                        'مدة الضمان: ${d.warrantyMonths} شهور',
                         style: AppText.caption,
                       ),
                     ],
