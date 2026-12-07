@@ -10,10 +10,6 @@ class DeliveryRepository {
 
   final SupabaseClient _client;
 
-  String get _uid =>
-      _client.auth.currentUser?.id ??
-      (throw StateError('not signed in'));
-
   Future<Delivery?> fetchDelivery(String requestId) async {
     final row = await _client
         .from('deliveries')

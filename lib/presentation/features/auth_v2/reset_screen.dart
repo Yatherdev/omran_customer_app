@@ -133,7 +133,7 @@ class _ResetScreenState extends ConsumerState<ResetScreen> {
               color: AuthColors.label,
             ),
           ),
-          const SizedBox(height: 30),
+          const SizedBox(height: 28),
           AuthField(
             label: AuthStrings.resetFieldNew,
             controller: _newPassword,
@@ -150,6 +150,7 @@ class _ResetScreenState extends ConsumerState<ResetScreen> {
             controller: _confirm,
             error: _confirmError,
             obscure: true,
+            showPasswordToggle: false,
             enabled: !_loading,
             onChanged: (_) {
               if (_confirmError != null) setState(() => _confirmError = null);
@@ -172,7 +173,7 @@ class _ResetScreenState extends ConsumerState<ResetScreen> {
                         size: 9, color: AuthColors.tick)
                     : null,
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 7),
               const Expanded(
                 child: Text(
                   AuthStrings.resetRule,

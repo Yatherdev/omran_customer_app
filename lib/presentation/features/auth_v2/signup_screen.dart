@@ -228,14 +228,14 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                 style: TextStyle(
                   fontFamily: 'IBMPlexSansArabic',
                   fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   color: AuthColors.muted,
                 ),
               ),
             ),
             onChanged: (_) => clear('password'),
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: 28),
           AuthPrimaryButton(
             label: AuthStrings.ctaSignup,
             height: 62,
@@ -245,7 +245,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
           if (_lineError != null) AuthLineError(_lineError!),
           const SizedBox(height: 20),
           const AuthOrDivider(),
-          const SizedBox(height: 18),
+          const SizedBox(height: 10),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
