@@ -13,6 +13,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../../data/payment_repository.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/live_refresh.dart';
 import '../../widgets/overlays.dart';
 import 'quote_action_bar.dart';
 import 'quote_confirm_sheet.dart';
@@ -90,7 +91,10 @@ class _QuoteDocumentScreenState extends ConsumerState<QuoteDocumentScreen> {
   @override
   Widget build(BuildContext context) {
     final snap = _snapshot;
-    return Scaffold(
+    return LiveRefresh(
+      specs: [('quote_versions', 'id', widget.versionId)],
+      onEvent: _load,
+      child: Scaffold(
       backgroundColor: Q.page,
       appBar: AppBar(
         backgroundColor: Q.sheet,
@@ -125,6 +129,7 @@ class _QuoteDocumentScreenState extends ConsumerState<QuoteDocumentScreen> {
                 ),
               ],
             ),
+      ),
     );
   }
 

@@ -215,16 +215,22 @@ class Conversation {
     required this.type,
     this.requestId,
     required this.status,
+    this.topic,
+    this.rating,
     this.lastMessage,
     this.lastMessageAt,
+    this.closedAt,
   });
 
   final String id;
   final String type;
   final String? requestId;
   final String status;
+  final String? topic;
+  final int? rating;
   final String? lastMessage;
   final String? lastMessageAt;
+  final String? closedAt;
 }
 
 class ChatMessage {
@@ -237,6 +243,8 @@ class ChatMessage {
     this.mediaPath,
     this.internal = false,
     required this.createdAt,
+    this.deliveredAt,
+    this.readAt,
     this.mine = false,
   });
 
@@ -248,6 +256,8 @@ class ChatMessage {
   final String? mediaPath;
   final bool internal;
   final String createdAt;
+  final String? deliveredAt;
+  final String? readAt;
   final bool mine;
 }
 

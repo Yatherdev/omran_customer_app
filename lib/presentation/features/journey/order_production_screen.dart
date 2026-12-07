@@ -11,6 +11,7 @@ import '../../theme/typography.dart';
 import '../../widgets/buttons.dart';
 import '../../widgets/common.dart';
 import '../../widgets/feedback.dart';
+import '../../widgets/live_refresh.dart';
 import 'journey_shared.dart';
 
 final _stagesProvider =
@@ -48,7 +49,13 @@ class OrderProductionScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final snap = ref.watch(_stagesProvider(requestId));
-    return Scaffold(
+    return LiveRefresh(
+      specs: [
+        ('order_stages', 'request_id', requestId),
+        ('order_stage_photos', 'request_id', requestId),
+      ],
+      onEvent: () => ref.invalidate(_stagesProvider(requestId)),
+      child: Scaffold(
       appBar: JourneyAppBar(
           title: 'الإنتاج والتسليم',
           reference: snap.value?['order_number'] as String?),
@@ -68,6 +75,7 @@ class OrderProductionScreen extends ConsumerWidget {
           ),
         ),
       ]),
+      ),
     );
   }
 }

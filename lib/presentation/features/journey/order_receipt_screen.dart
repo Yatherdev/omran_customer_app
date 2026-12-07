@@ -9,6 +9,7 @@ import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 import '../../widgets/common.dart';
 import '../../widgets/feedback.dart';
+import '../../widgets/live_refresh.dart';
 import 'journey_shared.dart';
 
 final _receiptProvider =
@@ -36,7 +37,13 @@ class OrderReceiptScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final snap = ref.watch(_receiptProvider(requestId));
-    return Scaffold(
+    return LiveRefresh(
+      specs: [
+        ('requests', 'id', requestId),
+        ('request_status_history', 'request_id', requestId),
+      ],
+      onEvent: () => ref.invalidate(_receiptProvider(requestId)),
+      child: Scaffold(
       appBar: JourneyAppBar(
           title: 'استلام الطلب', reference: snap.value?['order_number'] as String?),
       body: snap.when(
@@ -45,6 +52,7 @@ class OrderReceiptScreen extends ConsumerWidget {
             title: 'مش قادرين نحمّل الطلب',
             onRetry: () => ref.invalidate(_receiptProvider(requestId))),
         data: (d) => _ReceiptBody(data: d, requestId: requestId),
+      ),
       ),
     );
   }
