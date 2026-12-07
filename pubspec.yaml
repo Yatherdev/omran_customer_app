@@ -70,3 +70,6 @@ flutter:
         - asset: assets/fonts/IBMPlexSansArabic-Regular.ttf
         - asset: assets/fonts/IBMPlexSansArabic-Bold.ttf
           weight: 700
+
+dependency_overrides:
+  archive: 4.7.1
