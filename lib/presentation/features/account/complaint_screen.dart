@@ -1,0 +1,309 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
+
+import '../../../data/account_repository.dart';
+import '../../theme/colors.dart';
+import '../../theme/spacing.dart';
+import '../../theme/typography.dart';
+import '../../widgets/buttons.dart';
+import '../../widgets/inputs.dart';
+import 'account_scaffold.dart';
+
+/// المفضلة [spec 12f]: saved products grid + approved empty state.
+
+class ComplaintScreen extends ConsumerStatefulWidget {
+  const ComplaintScreen({super.key, this.initialKind, this.requestId});
+
+  final String? initialKind;
+
+  /// C23: complaint linked to an order - hides the manual order field and
+  /// shows the TK- ticket number after submit.
+  final String? requestId;
+
+  static const kinds = [
+    'الطلب متأخر',
+    'المنتج فيه عيب',
+    'المقاسات غلط',
+    'مشكلة في الدفع',
+    'مشكلة في التركيب',
+    'صيانة',
+    'حاجة تانية',
+  ];
+
+  @override
+  ConsumerState<ComplaintScreen> createState() => _ComplaintScreenState();
+}
+
+class _ComplaintScreenState extends ConsumerState<ComplaintScreen> {
+  final _picker = ImagePicker();
+  final _order = TextEditingController();
+  final _desc = TextEditingController();
+  String? _kind;
+  final List<String> _photoPaths = [];
+  final List<String> _photoPreviews = [];
+  bool _sending = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _kind = widget.initialKind != null &&
+            ComplaintScreen.kinds.contains(widget.initialKind)
+        ? widget.initialKind
+        : null;
+  }
+
+  @override
+  void dispose() {
+    _order.dispose();
+    _desc.dispose();
+    super.dispose();
+  }
+
+  bool get _valid =>
+      _kind != null && _desc.text.trim().length >= 10;
+
+  Future<void> _addPhoto() async {
+    if (_photoPaths.length >= 3) return;
+    try {
+      final f = await _picker.pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 1600,
+        imageQuality: 80,
+      );
+      if (f == null) return;
+      final bytes = await f.readAsBytes();
+      final path = await ref
+          .read(accountRepositoryProvider)
+          .uploadComplaintPhoto(bytes);
+      setState(() {
+        _photoPaths.add(path);
+        _photoPreviews.add(f.path);
+      });
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('حصلت مشكلة في رفع الصورة')),
+        );
+      }
+    }
+  }
+
+  Future<void> _submit() async {
+    if (!_valid || _sending) return;
+    setState(() => _sending = true);
+    try {
+      final ticket = await ref.read(accountRepositoryProvider).submitComplaint(
+            kind: _kind!,
+            orderNumber: widget.requestId == null &&
+                    _order.text.trim().isNotEmpty
+                ? _order.text.trim()
+                : null,
+            requestId: widget.requestId,
+            description: _desc.text.trim(),
+            photoPaths: _photoPaths,
+          );
+      if (!mounted) return;
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('تم إرسال شكوتك'),
+          content: Text(
+            ticket == null
+                ? 'هنرجعلك في أقرب وقت.'
+                : 'رقم بلاغك $ticket - هيرد عليك موظف خلال ساعات العمل.',
+          ),
+          actions: [
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('تمام'),
+            ),
+          ],
+        ),
+      );
+      if (ok == true && mounted) context.pop();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('حصلت مشكلة، حاول تاني')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AccountScaffold(
+      title: 'شكوى',
+      bottom: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.screenPadding),
+          child: AppButton(
+            label: 'إرسال',
+            isLoading: _sending,
+            onPressed: _valid ? _submit : null,
+          ),
+        ),
+      ),
+      child: ListView(
+        padding: const EdgeInsets.all(AppSpacing.screenPadding),
+        children: [
+          AccountCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('نوع المشكلة', style: AppText.bodyMedium),
+                const SizedBox(height: AppSpacing.x2),
+                DropdownButtonFormField<String>(
+                  initialValue: _kind,
+                  decoration: const InputDecoration(
+                    hintText: 'اختار نوع المشكلة',
+                  ),
+                  items: [
+                    for (final k in ComplaintScreen.kinds)
+                      DropdownMenuItem(value: k, child: Text(k)),
+                  ],
+                  onChanged: (v) => setState(() => _kind = v),
+                ),
+                const SizedBox(height: AppSpacing.x4),
+                if (widget.requestId == null)
+                  AppTextField(
+                    controller: _order,
+                    label: 'رقم الطلب',
+                    hint: 'اكتب رقم الطلب',
+                    suffix: const _OptionalChip(),
+                  )
+                else
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(AppSpacing.x3),
+                    decoration: BoxDecoration(
+                      color: AppColors.oak100,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      'البلاغ مرتبط بالطلب بتاعك',
+                      style: AppText.caption,
+                    ),
+                  ),
+                const SizedBox(height: AppSpacing.x4),
+                AppTextField(
+                  controller: _desc,
+                  label: 'الوصف',
+                  hint: 'اكتب اللي حصل بالتفصيل، وإحنا هنتواصل معاك.',
+                  maxLines: 4,
+                  onChanged: (_) => setState(() {}),
+                ),
+                if (_desc.text.trim().isNotEmpty &&
+                    _desc.text.trim().length < 10)
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.x1),
+                    child: Text(
+                      'اكتب ١٠ حروف على الأقل',
+                      style: AppText.caption
+                          .copyWith(color: AppColors.clay700),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.x4),
+          Text('صور (اختياري)', style: AppText.bodyMedium),
+          const SizedBox(height: AppSpacing.x2),
+          Wrap(
+            spacing: AppSpacing.x2,
+            runSpacing: AppSpacing.x2,
+            children: [
+              for (var i = 0; i < _photoPaths.length; i++)
+                Stack(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Image.network(
+                        'file://${_photoPreviews[i]}',
+                        width: 72,
+                        height: 72,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Container(
+                          width: 72,
+                          height: 72,
+                          color: AppColors.oak200,
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      child: GestureDetector(
+                        onTap: () => setState(() {
+                          _photoPaths.removeAt(i);
+                          _photoPreviews.removeAt(i);
+                        }),
+                        child: Container(
+                          decoration: const BoxDecoration(
+                            color: AppColors.clay700,
+                            shape: BoxShape.circle,
+                          ),
+                          padding: const EdgeInsets.all(2),
+                          child: const Icon(
+                            Icons.close,
+                            size: 14,
+                            color: AppColors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              if (_photoPaths.length < 3)
+                InkWell(
+                  onTap: _addPhoto,
+                  child: Container(
+                    width: 72,
+                    height: 72,
+                    decoration: BoxDecoration(
+                      border: Border.all(
+                        color: AppColors.oak400,
+                        style: BorderStyle.solid,
+                      ),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.photo_camera_outlined,
+                            color: AppColors.oak600),
+                        Text('أضف صورة', style: AppText.tiny),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.x2),
+          Text('تقدر ترفع لحد ٣ صور', style: AppText.caption),
+        ],
+      ),
+    );
+  }
+}
+
+class _OptionalChip extends StatelessWidget {
+  const _OptionalChip();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: AppColors.oak100,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text('اختياري', style: AppText.caption),
+    );
+  }
+}
+

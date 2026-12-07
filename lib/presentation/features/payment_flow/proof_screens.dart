@@ -1,0 +1,374 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'dart:ui' as ui;
+
+import 'payment_flow_data.dart';
+
+// ---------------------------------------------------------------------------
+// S4 — upload transfer proof  +  S5 — under review
+// ---------------------------------------------------------------------------
+
+class PaymentProofScreen extends ConsumerStatefulWidget {
+  const PaymentProofScreen({
+    super.key,
+    required this.requestId,
+    required this.paymentId,
+  });
+
+  final String requestId;
+  final String paymentId;
+
+  @override
+  ConsumerState<PaymentProofScreen> createState() => _PaymentProofScreenState();
+}
+
+class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
+  final _picker = ImagePicker();
+  XFile? _image;
+  final _refController = TextEditingController();
+  bool _busy = false;
+  String? _error;
+
+  Future<void> _pick() async {
+    final f = await _picker.pickImage(
+      source: ImageSource.gallery,
+      maxWidth: 1600,
+      imageQuality: 80,
+    );
+    if (f != null && mounted) setState(() => _image = f);
+  }
+
+  Future<void> _send() async {
+    final img = _image;
+    if (img == null || _busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final bytes = await img.readAsBytes();
+      await ref.read(paymentRepositoryProvider).submitPaymentProof(
+            paymentId: widget.paymentId,
+            requestId: widget.requestId,
+            bytes: bytes,
+            reference: _refController.text.trim().isEmpty
+                ? null
+                : _refController.text.trim(),
+          );
+      ref.invalidate(depositPaymentProvider(widget.requestId));
+      if (mounted) {
+        context.pushReplacement('/pay/${widget.requestId}/review');
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _error = 'تعذر رفع الصورة، حاول تاني';
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final img = _image;
+    return Scaffold(
+      backgroundColor: Q.page,
+      appBar: AppBar(
+        backgroundColor: Q.sheet,
+        title: const Text('ارفع صورة التحويل'),
+        iconTheme: const IconThemeData(color: Q.ink),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          GestureDetector(
+            onTap: _pick,
+            child: img == null
+                ? Container(
+                    height: 140,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: Q.tile,
+                      border: Border.all(
+                        color: Q.dash,
+                        style: BorderStyle.solid,
+                      ),
+                    ),
+                    child: const Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.add_a_photo_outlined,
+                            size: 28, color: Q.copper),
+                        SizedBox(height: 8),
+                        Text('اضغط وارفع صورة التحويل',
+                            style: TextStyle(
+                                fontFamily: Q.plex,
+                                fontSize: 11,
+                                color: Q.ink)),
+                        SizedBox(height: 4),
+                        Text('تقدر ترفع صورة واحدة',
+                            style: TextStyle(
+                                fontFamily: Q.plex,
+                                fontSize: 8.4,
+                                color: Q.label)),
+                      ],
+                    ),
+                  )
+                : Stack(
+                    children: [
+                      ClipRect(
+                        child: Image.network(
+                          img.path,
+                          fit: BoxFit.cover,
+                          width: double.infinity,
+                          height: 220,
+                          errorBuilder: (_, __, ___) => Container(
+                            height: 220,
+                            color: Q.tile,
+                            child: const Icon(Icons.image,
+                                size: 40, color: Q.label),
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        top: 8,
+                        left: 8,
+                        child: GestureDetector(
+                          onTap: () => setState(() => _image = null),
+                          child: Container(
+                            width: 28,
+                            height: 28,
+                            decoration: const BoxDecoration(
+                              color: Color(0x992A1D14),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(Icons.close,
+                                size: 14, color: Q.sheet),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+          ),
+          const SizedBox(height: 16),
+          const Text('رقم عملية التحويل (اختياري)',
+              style: TextStyle(
+                  fontFamily: Q.plex, fontSize: 8.4, color: Q.label)),
+          const SizedBox(height: 6),
+          TextField(
+            controller: _refController,
+            keyboardType: TextInputType.number,
+            textDirection: ui.TextDirection.ltr,
+            decoration: InputDecoration(
+              filled: true,
+              fillColor: Q.sheet,
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(11),
+                borderSide: const BorderSide(color: Q.btnLine),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(11),
+                borderSide: const BorderSide(color: Q.btnLine),
+              ),
+            ),
+          ),
+          if (_error != null) ...[
+            const SizedBox(height: 8),
+            Text(_error!,
+                style: const TextStyle(
+                    fontFamily: Q.plex, fontSize: 9.5, color: Q.fail)),
+          ],
+          const SizedBox(height: 24),
+        ],
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+          decoration: const BoxDecoration(
+            color: Q.page,
+            border: Border(top: BorderSide(color: Q.barLine)),
+          ),
+          child: SizedBox(
+            width: double.infinity,
+            height: 50,
+            child: FilledButton(
+              onPressed: img == null || _busy ? null : _send,
+              style: FilledButton.styleFrom(
+                backgroundColor: Q.primary,
+                disabledBackgroundColor: Q.sheetBorder,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+              child: _busy
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                          strokeWidth: 2, color: Q.btnText))
+                  : const Text('إرسال',
+                      style: TextStyle(
+                          fontFamily: Q.plex,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: Q.btnText)),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class ProofReviewScreen extends ConsumerWidget {
+  const ProofReviewScreen({super.key, required this.requestId});
+
+  final String requestId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final payment = ref.watch(depositPaymentProvider(requestId)).valueOrNull;
+    final config = ref.watch(publicConfigProvider).valueOrNull;
+    final hours = configValue(config, 'proof_hold_hours');
+    final whatsapp = configValue(config, 'whatsapp');
+
+    return Scaffold(
+      backgroundColor: Q.page,
+      appBar: AppBar(
+        backgroundColor: Q.sheet,
+        automaticallyImplyLeading: false,
+        title: const Text('إرسال التحويل'),
+      ),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 32),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: 64,
+                height: 64,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Q.dash),
+                ),
+                child: const Icon(Icons.schedule,
+                    size: 24, color: Q.copper),
+              ),
+              const SizedBox(height: 20),
+              const Text('تم رفع التحويل',
+                  style: TextStyle(
+                      fontFamily: Q.amiri,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
+                      color: Q.ink)),
+              const SizedBox(height: 8),
+              Text(
+                'بنراجع التحويل وبنأكدلك في أقرب وقت، '
+                'غالبًا خلال ${hours.isEmpty ? 24 : hours} ساعة',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                    fontFamily: Q.plex,
+                    fontSize: 11,
+                    height: 1.7,
+                    color: Q.label),
+              ),
+              const SizedBox(height: 24),
+              PaymentCard(
+                child: Column(
+                  children: [
+                    _SummaryRow(
+                        label: 'المبلغ',
+                        value: egpText(payment?.amountEgp ?? 0)),
+                    const Divider(height: 1, color: Q.rowLine),
+                    _SummaryRow(
+                        label: 'الطريقة',
+                        value: payment?.method == 'vodafone_cash'
+                            ? 'فودافون كاش'
+                            : payment?.method == 'instapay'
+                                ? 'إنستاباي'
+                                : 'كاش في الورشة'),
+                    const Divider(height: 1, color: Q.rowLine),
+                    _SummaryRow(label: 'رقم الطلب', value: requestId),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 24),
+              SizedBox(
+                width: double.infinity,
+                height: 48,
+                child: FilledButton(
+                  onPressed: () => context.pop(),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: Q.primary,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  child: const Text('رجوع للطلب',
+                      style: TextStyle(
+                          fontFamily: Q.plex,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: Q.btnText)),
+                ),
+              ),
+              if (whatsapp.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                TextButton(
+                  onPressed: () => launchUrl(
+                    Uri.parse('https://wa.me/$whatsapp'),
+                    mode: LaunchMode.externalApplication,
+                  ),
+                  child: const Text('كلّم الورشة',
+                      style: TextStyle(
+                          fontFamily: Q.plex,
+                          fontSize: 9,
+                          color: Q.primary)),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SummaryRow extends StatelessWidget {
+  const _SummaryRow({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: Row(
+        children: [
+          Text(label,
+              style: const TextStyle(
+                  fontFamily: Q.plex, fontSize: 8.4, color: Q.label)),
+          const Spacer(),
+          Directionality(
+            textDirection: ui.TextDirection.ltr,
+            child: Text(value,
+                style: const TextStyle(
+                    fontFamily: Q.amiri,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: Q.ink)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
