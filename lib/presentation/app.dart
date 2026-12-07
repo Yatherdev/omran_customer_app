@@ -6,8 +6,14 @@ import 'package:go_router/go_router.dart';
 import '../data/auth_repository.dart';
 import '../data/models.dart';
 import 'features/account/account_hub_screen.dart';
-import 'features/account/account_misc_pages.dart';
-import 'features/account/account_profile_pages.dart';
+import 'features/account/about_legal_screens.dart';
+import 'features/account/complaint_screen.dart';
+import 'features/account/favorites_screen.dart';
+import 'features/account/notifications_screen.dart';
+import 'features/account/warranties_screen.dart';
+import 'features/account/account_details_screen.dart';
+import 'features/account/addresses_screen.dart';
+import 'features/account/language_screen.dart';
 import 'features/auth/email_screen.dart';
 import 'features/auth/otp_screen.dart';
 import 'features/auth/phone_screen.dart';
@@ -35,12 +41,14 @@ import 'features/execution/production_screen.dart';
 import 'features/expert_notes/expert_notes_screen.dart';
 import 'features/quote/availability_screen.dart';
 import 'features/quote/quote_screen.dart';
-import 'features/payment/payment_flow_screens.dart';
-import 'features/payment/quote_document_screen.dart';
+import 'features/payment_flow/proof_screens.dart';
+import 'features/payment_flow/transfer_screen.dart';
+import 'features/payment_flow/visit_confirmed_screen.dart';
+import 'features/payment_flow/visit_screen.dart';
+import 'features/quote_doc/quote_document_screen.dart';
 import 'features/request/sent_screen.dart';
 import 'features/request/summary_screen.dart';
-import 'features/requests/request_detail_screen.dart';
-import 'features/requests/request_detail_variants.dart';
+import 'features/requests/detail/request_detail_screen.dart';
 import 'features/requests/requests_screen.dart';
 import 'theme/app_theme.dart';
 
@@ -99,10 +107,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/profile', builder: (_, __) => const ProfileScreen()),
       GoRoute(path: '/categories', builder: (_, __) => const CategoryScreen()),
       // C19 request detail (status, rejection reason, resubmit).
-      GoRoute(
-        path: '/request-variants',
-        builder: (_, __) => const RequestDetailVariantsScreen(),
-      ),
       GoRoute(
         path: '/request/:id',
         builder: (_, state) =>

@@ -1,0 +1,46 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+
+export '../../../data/payment_repository.dart';
+import '../../../data/payment_repository.dart';
+export '../quote_doc/quote_doc.dart' show Q;
+import '../quote_doc/quote_doc.dart' show Q;
+
+String egpText(num v) => '${NumberFormat('#,##0', 'en').format(v)} ج.م';
+
+final depositPaymentProvider = FutureProvider.family<OrderPayment?, String>(
+  (ref, requestId) =>
+      ref.watch(paymentRepositoryProvider).fetchDepositPayment(requestId),
+);
+
+final publicConfigProvider = FutureProvider<Map<String, dynamic>>(
+  (ref) => ref.watch(paymentRepositoryProvider).getPublicConfig(),
+);
+
+String configValue(Map<String, dynamic>? c, String k) {
+  final v = c?[k];
+  if (v == null) return '';
+  final s = v.toString();
+  return s.startsWith('TODO-OWNER') ? '' : s;
+}
+
+class PaymentCard extends StatelessWidget {
+  const PaymentCard({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Q.sheet,
+        border: Border.all(color: Q.sheetBorder),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: child,
+    );
+  }
+}

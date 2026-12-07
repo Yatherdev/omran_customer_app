@@ -1,0 +1,67 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../data/catalog_repository.dart';
+import '../../../../data/chat_repository.dart';
+import '../../../../data/models.dart';
+import '../../../../data/quote_repository.dart';
+import '../../../../data/request_repository.dart';
+
+/// Providers for the request detail screen. Kept in one file so the screen
+/// and its widgets share the same fetch/invalidation surface.
+
+final requestDetailProvider =
+    FutureProvider.family<Map<String, dynamic>?, String>(
+  (ref, requestId) =>
+      ref.watch(requestRepositoryProvider).fetchRequest(requestId),
+);
+
+/// Reference photos for the request, with signed display URLs.
+final requestPhotosProvider = FutureProvider.family<
+    List<({RequestPhoto photo, String url})>, String>(
+  (ref, requestId) async {
+    final repo = ref.watch(requestRepositoryProvider);
+    final catalog = ref.watch(catalogRepositoryProvider);
+    final photos = await repo.fetchPhotos(requestId);
+    final out = <({RequestPhoto photo, String url})>[];
+    for (final p in photos) {
+      if (p.kind == 'expert_request') continue;
+      try {
+        final url = await catalog.signedUrl('request-media', p.storagePath);
+        out.add((photo: p, url: url));
+      } catch (_) {
+        // Skip photos whose URL cannot be signed.
+      }
+    }
+    return out;
+  },
+);
+
+/// Quote + contract presence for the action buttons and journey timeline.
+typedef RequestExtras = ({
+  bool hasQuote,
+  String? quoteVersionId,
+  String? contractStatus,
+  String? conversationId,
+});
+
+final requestExtrasProvider =
+    FutureProvider.family<RequestExtras, String>(
+  (ref, requestId) async {
+    final repo = ref.watch(quoteRepositoryProvider);
+    final chat = ref.watch(chatRepositoryProvider);
+    final quote = await repo.fetchQuoteForRequest(requestId);
+    final contract = await repo.fetchContractForRequest(requestId);
+    String? convId;
+    try {
+      convId = await chat.openRequestChat(requestId);
+    } catch (_) {
+      convId = null;
+    }
+    return (
+      hasQuote: quote != null && quote.version.status != 'draft',
+      quoteVersionId: quote?.version.id,
+      contractStatus: contract?.status,
+      conversationId: convId,
+    );
+  },
+);
