@@ -55,3 +55,4 @@ supabase/.branches/
 melos_*.log
 .env.local
 test/failures/
+uids.json
