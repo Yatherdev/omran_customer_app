@@ -194,7 +194,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ? () => _social('google')
                   : () {},
             ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 20),
           AuthFooterLine(
             question: AuthStrings.noAccountLine,
             action: AuthStrings.signupLink,
