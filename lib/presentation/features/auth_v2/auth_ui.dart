@@ -51,22 +51,22 @@ abstract final class AuthDims {
   static const double cardPaddingBottom = 12;
 
   // the lockup, sized by height only
-  static const double lockupHeight = 96;
+  static const double lockupHeight = 88;
   static const double lockupAspect = 986 / 426;
   static const double lockupClear = 0.0469;
   static const double lockupWidgetHeight = lockupHeight * (1 + 2 * lockupClear);
 
   // the two gaps around the lockup, per screen
-  static const double markGapLogin = 14;
-  static const double formGapLogin = 14;
-  static const double taglineGapLogin = 14;
-  static const double markGapSignup = 14;
-  static const double formGapSignup = 14;
-  static const double taglineGapSignup = 12;
-  static const double markGapForgot = 10;
-  static const double formGapForgot = 12;
-  static const double markGapConfirm = 10;
-  static const double formGapConfirm = 12;
+  static const double markGapLogin = 8;
+  static const double formGapLogin = 10;
+  static const double taglineGapLogin = 10;
+  static const double markGapSignup = 8;
+  static const double formGapSignup = 10;
+  static const double taglineGapSignup = 10;
+  static const double markGapForgot = 8;
+  static const double formGapForgot = 10;
+  static const double markGapConfirm = 8;
+  static const double formGapConfirm = 10;
   static const double markGapReset = 4;
   static const double formGapReset = 4;
   static const double topGapSuccess = 24;
@@ -500,7 +500,15 @@ class _AuthFieldState extends State<AuthField> {
                   textAlign: widget.ltr ? TextAlign.left : TextAlign.right,
                   decoration: InputDecoration(
                     isCollapsed: true,
+                    filled: false,
+                    fillColor: Colors.transparent,
+                    hoverColor: Colors.transparent,
                     border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    errorBorder: InputBorder.none,
+                    focusedErrorBorder: InputBorder.none,
+                    disabledBorder: InputBorder.none,
                     counterText: '',
                     hintText: widget.hint,
                     hintStyle:
@@ -573,11 +581,9 @@ class _AuthPrimaryButtonState extends State<AuthPrimaryButton> {
   @override
   Widget build(BuildContext context) {
     final disabled = !widget.enabled;
-    final bg = disabled
-        ? AuthColors.fieldDisabled
-        : _pressed
-            ? AuthColors.accentPressed
-            : AuthColors.accent;
+    final bg = _pressed || disabled
+        ? AuthColors.accentPressed
+        : AuthColors.accent;
     return GestureDetector(
       onTapDown: disabled || widget.loading
           ? null
@@ -610,7 +616,7 @@ class _AuthPrimaryButtonState extends State<AuthPrimaryButton> {
                 )
               : Text(
                   widget.label,
-                  style: _t(15, FontWeight.w700, disabled ? AuthColors.muted : AuthColors.onAccent,
+                  style: _t(15, FontWeight.w700, AuthColors.onAccent,
                       spacing: -0.2),
                 ),
         ),
