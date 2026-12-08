@@ -7,6 +7,8 @@ import '../../../core/auth_strings.dart';
 import '../../../data/auth_error_map.dart';
 import '../../../data/auth_repository.dart';
 import 'auth_ui.dart';
+import '../../theme/colors.dart';
+import '../../theme/typography.dart';
 
 /// A2 إنشاء حساب (spec 6a3, PDF C2). Mandatory: no customer reaches the app
 /// without an account. Three fields, one walnut button, social row, terms.
@@ -223,11 +225,11 @@ class _TermsLine extends StatelessWidget {
   final VoidCallback onPrivacy;
 
   static const _style = TextStyle(
-    fontFamily: 'IBMPlexSansArabic',
+    fontFamily: AppText.sans,
     fontSize: 11,
     fontWeight: FontWeight.w400,
     height: 1.65,
-    color: AuthColors.muted,
+    color: AppColors.faint,
   );
 
   @override
@@ -243,7 +245,7 @@ class _TermsLine extends StatelessWidget {
               child: const Text(AuthStrings.termsTerms,
                   style: TextStyle(
                       decoration: TextDecoration.underline,
-                      decorationColor: AuthColors.dash,
+                      decorationColor: AppColors.dash,
                       decorationThickness: 1)),
             ),
           ),
@@ -254,7 +256,7 @@ class _TermsLine extends StatelessWidget {
               child: const Text(AuthStrings.termsPrivacy,
                   style: TextStyle(
                       decoration: TextDecoration.underline,
-                      decorationColor: AuthColors.dash,
+                      decorationColor: AppColors.dash,
                       decorationThickness: 1)),
             ),
           ),

@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../../../core/auth_strings.dart';
+import '../../../core/auth_strings.dart';
 import 'auth_ui.dart';
+import '../../theme/colors.dart';
+import '../../theme/spacing.dart';
+import '../../theme/typography.dart';
 
 /// The account exists and the address is confirmed. The approved screen puts
 /// the lockup first, then the walnut check circle, then the headline: the check
@@ -58,12 +61,12 @@ class SuccessScreen extends StatelessWidget {
               width: AuthDims.successCircle,
               height: AuthDims.successCircle,
               decoration: const BoxDecoration(
-                color: AuthColors.accent,
+                color: AppColors.primary,
                 shape: BoxShape.circle,
               ),
               child: const Icon(
                 Icons.check,
-                color: AuthColors.onAccent,
+                color: AppColors.onAccent,
                 size: AuthDims.successCheckIcon,
               ),
             ),
@@ -79,10 +82,10 @@ class SuccessScreen extends StatelessWidget {
           if (address != null && address.isNotEmpty)
             Container(
               padding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  const EdgeInsets.symmetric(horizontal: AppSpacing.x4, vertical: 14),
               decoration: BoxDecoration(
-                color: AuthColors.fieldDisabled,
-                borderRadius: BorderRadius.circular(14),
+                color: AppColors.cardTop,
+                borderRadius: BorderRadius.circular(AppRadius.button),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -93,9 +96,9 @@ class SuccessScreen extends StatelessWidget {
                       Text(
                         AuthStrings.successEmailLabel,
                         style: const TextStyle(
-                          fontFamily: 'IBMPlexSansArabic',
+                          fontFamily: AppText.sans,
                           fontSize: 13,
-                          color: AuthColors.label,
+                          color: AppColors.fieldLabel,
                         ),
                       ),
                       Flexible(
@@ -104,10 +107,10 @@ class SuccessScreen extends StatelessWidget {
                           textDirection: TextDirection.ltr,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            fontFamily: 'IBMPlexSansArabic',
+                            fontFamily: AppText.sans,
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
-                            color: AuthColors.ink,
+                            color: AppColors.heading,
                           ),
                         ),
                       ),
@@ -118,7 +121,7 @@ class SuccessScreen extends StatelessWidget {
                     const Divider(
                       height: 1,
                       thickness: 1,
-                      color: AuthColors.fieldBorderReal,
+                      color: AppColors.inputBorder,
                     ),
                     const SizedBox(height: 10),
                     Row(
@@ -127,18 +130,18 @@ class SuccessScreen extends StatelessWidget {
                         Text(
                           AuthStrings.successStateLabel,
                           style: const TextStyle(
-                            fontFamily: 'IBMPlexSansArabic',
+                            fontFamily: AppText.sans,
                             fontSize: 13,
-                            color: AuthColors.label,
+                            color: AppColors.fieldLabel,
                           ),
                         ),
                         Text(
                           AuthStrings.successStateValue,
                           style: const TextStyle(
-                            fontFamily: 'IBMPlexSansArabic',
+                            fontFamily: AppText.sans,
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
-                            color: AuthColors.tick,
+                            color: AppColors.success,
                           ),
                         ),
                       ],

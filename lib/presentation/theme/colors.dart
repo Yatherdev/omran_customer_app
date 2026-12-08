@@ -104,4 +104,13 @@ abstract final class AppColors {
 
   // Soft shadow used on cards.
   static const Color cardShadow = shadow;
+
+  // Secondary text and auth-field roles.
+  static const Color fieldLabel = Color(0xFF7A6B5E);
+  static const Color faint = Color(0xFF8A7C6F);
+  static const Color onAccent = Color(0xFFF6EEE0);
+  static const Color accentPressed = Color(0xFF3E2917);
+  static const Color inputBorder = Color(0xFFDDD5CA);
+  static const Color dash = Color(0xFFCFC2B2);
+  static const Color socialFacebook = Color(0xFF1877F2);
 }

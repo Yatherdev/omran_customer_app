@@ -7,6 +7,8 @@ import '../../../core/auth_strings.dart';
 import '../../../data/auth_error_map.dart';
 import '../../../data/auth_repository.dart';
 import 'auth_ui.dart';
+import '../../theme/colors.dart';
+import '../../theme/typography.dart';
 
 /// A1 تسجيل الدخول — email only (v7 pack: tabs and the alternate mode and
 /// Facebook removed; Google stays behind authFlagsProvider).
@@ -168,10 +170,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               child: const Text(
                 AuthStrings.forgotPasswordLink,
                 style: TextStyle(
-                  fontFamily: 'IBMPlexSansArabic',
+                  fontFamily: AppText.sans,
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: AuthColors.ink,
+                  color: AppColors.heading,
                 ),
               ),
             ),
