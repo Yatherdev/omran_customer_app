@@ -2,6 +2,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+
+import '../../../core/formatters.dart';
 
 import '../../../core/auth_strings.dart';
 
@@ -9,6 +12,7 @@ import '../../../core/auth_strings.dart';
 /// five auth screens. Values are the approved render's own constants.
 abstract final class AuthColors {
   static const ground = Color(0xFFF0EDE9);
+  static const surface = Color(0xFFFFFFFF);
   static const field = Color(0xFFFFFFFF);
   static const fieldDisabled = Color(0xFFF7F4F0);
   static const fieldBorderReal = Color(0xFFDDD5CA);
@@ -16,6 +20,8 @@ abstract final class AuthColors {
   static const ink = Color(0xFF2A1D14);
   static const label = Color(0xFF7A6B5E);
   static const muted = Color(0xFF8A7C6F);
+  static const quiet = Color(0xFF8A7C6F);
+  static const iconChip = Color(0xFFF7F4F0);
   static const accent = Color(0xFF4E3423);
   static const onAccent = Color(0xFFF6EEE0);
   static const accentPressed = Color(0xFF3E2917);
@@ -29,6 +35,84 @@ abstract final class AuthColors {
   static const closeIcon = Color(0xFF5A524B);
   static const backIcon = Color(0xFF3B302A);
   static const googleBlue = Color(0xFF4285F4);
+}
+
+
+/// v7 geometry tokens (pack section 2). Every measured value on the six
+/// approved auth screens lives here.
+abstract final class AuthDims {
+  const AuthDims._();
+
+  // the card
+  static const double cardInset = 22;
+  static const double cardRadius = 28;
+  static const double cardPaddingH = 24;
+  static const double cardPaddingTop = 24;
+  static const double cardPaddingBottom = 24;
+
+  // the lockup, sized by height only
+  static const double lockupHeight = 118;
+  static const double lockupAspect = 986 / 426;
+  static const double lockupClear = 0.0469;
+  static const double lockupWidgetHeight = lockupHeight * (1 + 2 * lockupClear);
+
+  // the two gaps around the lockup, per screen
+  static const double markGapLogin = 35.5;
+  static const double formGapLogin = 32.5;
+  static const double taglineGapLogin = 34;
+  static const double markGapSignup = 32;
+  static const double formGapSignup = 28;
+  static const double taglineGapSignup = 26;
+  static const double markGapForgot = 19;
+  static const double formGapForgot = 19.5;
+  static const double markGapConfirm = 19;
+  static const double formGapConfirm = 19.5;
+  static const double markGapReset = 5;
+  static const double formGapReset = 5;
+  static const double topGapSuccess = 65.5;
+  static const double markGapSuccess = 47;
+
+  // the headline block
+  static const double headlineSize = 27;
+  static const double headlineHeight = 1.3;
+  static const double titleBarWidth = 40;
+  static const double titleBarHeight = 4;
+  static const double titleBarRadius = 2;
+  static const double gapAfterHeadline = 14;
+  static const double gapAfterBar = 16;
+  static const double subtitleSize = 14;
+  static const double subtitleHeight = 1.5;
+
+  // the tagline
+  static const double taglineSize = 16;
+  static const double taglineSubSize = 12.5;
+  static const double taglineLineGap = 6;
+
+  // fields and buttons
+  static const double fieldHeight = 50;
+  static const double fieldRadius = 25;
+  static const double fieldGap = 14;
+  static const double buttonHeight = 44;
+  static const double buttonRadius = 22;
+
+  // the OTP row
+  static const double otpBoxWidth = 41.5;
+  static const double otpBoxHeight = 58;
+  static const double otpBoxRadius = 14;
+  static const double otpBoxGap = 9.5;
+
+  // success
+  static const double successCircle = 78;
+  static const double successCheckIcon = 36;
+
+  // the back control
+  static const double backCircle = 40;
+  static const double headerGap = 11;
+}
+
+/// Asset paths for the v7 auth kit.
+abstract final class AuthAssets {
+  static const String lockupLight = 'assets/brand/omran-lockup-light.svg';
 }
 
 // IBM Plex Sans Arabic ships Regular + Bold only; spec weight 600 maps to the
@@ -166,12 +250,16 @@ class AuthScaffold extends StatelessWidget {
   const AuthScaffold({
     super.key,
     required this.child,
+    this.head,
     this.onBack,
     this.onClose,
     this.bottom,
   });
 
   final Widget child;
+
+  /// Rendered above the child, under the back row (v7 headline slot).
+  final Widget? head;
   final VoidCallback? onBack;
   final VoidCallback? onClose;
   final Widget? bottom;
@@ -192,12 +280,7 @@ class AuthScaffold extends StatelessWidget {
                       alignment: AlignmentDirectional.centerStart,
                       child: Padding(
                         padding: const EdgeInsetsDirectional.only(start: 18),
-                        child: _GlyphButton(
-                          icon: Icons.chevron_right,
-                          size: 16,
-                          color: AuthColors.backIcon,
-                          onTap: onBack!,
-                        ),
+                        child: _BackCircle(onTap: onBack!),
                       ),
                     ),
                   if (onClose != null)
@@ -217,17 +300,45 @@ class AuthScaffold extends StatelessWidget {
               ),
             ),
             Expanded(
-              child: LayoutBuilder(
-                builder: (context, cons) => SingleChildScrollView(
-                  padding: const EdgeInsetsDirectional.only(
-                      start: 24, end: 24, bottom: 18),
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                        minHeight: math.max(0.0, cons.maxHeight - 18)),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [child],
+              child: Padding(
+                padding: const EdgeInsets.all(AuthDims.cardInset),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: AuthColors.surface,
+                    borderRadius:
+                        BorderRadius.circular(AuthDims.cardRadius),
+                    boxShadow: const <BoxShadow>[
+                      BoxShadow(
+                        color: Color(0x0D000000),
+                        blurRadius: 24,
+                        offset: Offset(0, 10),
+                      ),
+                    ],
+                  ),
+                  child: ClipRRect(
+                    borderRadius:
+                        BorderRadius.circular(AuthDims.cardRadius),
+                    child: LayoutBuilder(
+                      builder: (context, cons) => SingleChildScrollView(
+                        padding: const EdgeInsetsDirectional.only(
+                            start: AuthDims.cardPaddingH,
+                            end: AuthDims.cardPaddingH,
+                            top: AuthDims.cardPaddingTop,
+                            bottom: AuthDims.cardPaddingBottom),
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                              minHeight:
+                                  math.max(0.0, cons.maxHeight - 18)),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (head != null) head!,
+                              child,
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -271,6 +382,30 @@ class _GlyphButton extends StatelessWidget {
   }
 }
 
+/// v7 back control: 40 circle, chip fill, chevron (pack 4.9c).
+class _BackCircle extends StatelessWidget {
+  const _BackCircle({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        width: AuthDims.backCircle,
+        height: AuthDims.backCircle,
+        decoration: const BoxDecoration(
+          color: AuthColors.iconChip,
+          shape: BoxShape.circle,
+        ),
+        child: const Icon(Icons.chevron_right,
+            size: 20, color: AuthColors.backIcon),
+      ),
+    );
+  }
+}
+
 /// A labelled auth field with the seven shared states (spec 3f).
 class AuthField extends StatefulWidget {
   const AuthField({
@@ -289,7 +424,7 @@ class AuthField extends StatefulWidget {
     this.maxLength,
     this.trailing,
     this.autofocus = false,
-    this.height = 66,
+    this.height = AuthDims.fieldHeight,
     this.showPasswordToggle = true,
     this.autofillHints,
   });
@@ -368,7 +503,7 @@ class _AuthFieldState extends State<AuthField> {
             color: !widget.enabled
                 ? AuthColors.fieldDisabled
                 : AuthColors.field,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(AuthDims.fieldRadius),
             border: Border.all(color: borderColor, width: 1.5),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -447,7 +582,7 @@ class AuthPrimaryButton extends StatefulWidget {
     required this.onPressed,
     this.loading = false,
     this.enabled = true,
-    this.height = 66,
+    this.height = AuthDims.buttonHeight,
   });
 
   final String label;
@@ -488,7 +623,7 @@ class _AuthPrimaryButtonState extends State<AuthPrimaryButton> {
         width: double.infinity,
         decoration: BoxDecoration(
           color: bg,
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(AuthDims.buttonRadius),
           boxShadow: disabled || widget.loading
               ? null
               : [
@@ -511,7 +646,7 @@ class _AuthPrimaryButtonState extends State<AuthPrimaryButton> {
                 )
               : Text(
                   widget.label,
-                  style: _t(19, FontWeight.w700, disabled ? AuthColors.muted : AuthColors.onAccent,
+                  style: _t(15, FontWeight.w700, disabled ? AuthColors.muted : AuthColors.onAccent,
                       spacing: -0.2),
                 ),
         ),
@@ -791,14 +926,15 @@ class _AuthOtpRowState extends State<AuthOtpRow>
             ? AuthColors.fieldBorderDisabled
             : AuthColors.fieldBorderReal;
     return SizedBox(
-      height: 66,
+      height: AuthDims.otpBoxHeight,
       child: Stack(
         children: [
           Row(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               for (var i = 0; i < 6; i++) ...[
-                if (i > 0) const SizedBox(width: 8),
-                Expanded(child: _cell(i, text, border)),
+                if (i > 0) const SizedBox(width: AuthDims.otpBoxGap),
+                _cell(i, text, border),
               ],
             ],
           ),
@@ -840,32 +976,205 @@ class _AuthOtpRowState extends State<AuthOtpRow>
     return GestureDetector(
       onTap: widget.enabled ? () => _focus.requestFocus() : null,
       child: Container(
-        height: 66,
+        width: AuthDims.otpBoxWidth,
+        height: AuthDims.otpBoxHeight,
         decoration: BoxDecoration(
           color: !widget.enabled ? AuthColors.fieldDisabled : AuthColors.field,
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(AuthDims.otpBoxRadius),
           border: Border.all(
               color: filled ? AuthColors.ink : border, width: 1.5),
         ),
         child: Center(
           child: filled
               ? Text(
-                  text[i],
-                  style: _t(26, FontWeight.w700, digitColor),
+                  toArabicDigits(text[i]),
+                  style: _t(20, FontWeight.w600, digitColor),
                 )
               : isCurrent
                   ? FadeTransition(
                       opacity: _caret,
                       child: Container(
                         width: 2,
-                        height: 24,
+                        height: 22,
                         color: AuthColors.ink,
                       ),
                     )
                   : Text('—',
-                      style: _t(26, FontWeight.w700, digitColor)),
+                      style: _t(20, FontWeight.w600, digitColor)),
         ),
       ),
+    );
+  }
+}
+
+
+// ===========================================================================
+// v7 widgets (pack sections 4.2-4.5)
+// ===========================================================================
+
+/// The approved lockup: 118 tall, width follows the 986:426 artwork ratio,
+/// with the brand clear space (4.69%) baked into the widget box.
+class AuthLockup extends StatelessWidget {
+  const AuthLockup({super.key, this.height = AuthDims.lockupHeight});
+
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final double clear = height * AuthDims.lockupClear;
+    return Padding(
+      padding: EdgeInsets.all(clear),
+      child: Center(
+        child: SizedBox(
+          height: height,
+          width: height * AuthDims.lockupAspect,
+          child: SvgPicture.asset(
+            AuthAssets.lockupLight,
+            height: height,
+            width: height * AuthDims.lockupAspect,
+            fit: BoxFit.contain,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Headline block: line 1 ink, line 2 accent, 40x4 bar, quiet subtitle.
+class AuthHeadline extends StatelessWidget {
+  const AuthHeadline({
+    super.key,
+    required this.firstLine,
+    required this.secondLine,
+    this.subtitle,
+    this.centered = false,
+  });
+
+  final String firstLine;
+  final String secondLine;
+  final String? subtitle;
+  final bool centered;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment:
+          centered ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+      children: <Widget>[
+        RichText(
+          textAlign: centered ? TextAlign.center : TextAlign.start,
+          text: TextSpan(
+            style: const TextStyle(
+              fontFamily: 'IBMPlexSansArabic',
+              fontSize: AuthDims.headlineSize,
+              fontWeight: FontWeight.w700,
+              height: AuthDims.headlineHeight,
+              color: AuthColors.ink,
+            ),
+            children: <InlineSpan>[
+              TextSpan(text: firstLine),
+              const TextSpan(text: '\n'),
+              TextSpan(
+                text: secondLine,
+                style: const TextStyle(color: AuthColors.accent),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AuthDims.gapAfterHeadline),
+        Container(
+          width: AuthDims.titleBarWidth,
+          height: AuthDims.titleBarHeight,
+          decoration: BoxDecoration(
+            color: AuthColors.accent,
+            borderRadius: BorderRadius.circular(AuthDims.titleBarRadius),
+          ),
+        ),
+        if (subtitle != null) ...<Widget>[
+          const SizedBox(height: AuthDims.gapAfterBar),
+          Text(
+            subtitle!,
+            textAlign: centered ? TextAlign.center : TextAlign.start,
+            style: const TextStyle(
+              fontFamily: 'IBMPlexSansArabic',
+              fontSize: AuthDims.subtitleSize,
+              height: AuthDims.subtitleHeight,
+              color: AuthColors.quiet,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// The one email field used by login, signup and forgot (v7 4.4). LTR text,
+/// same pill as every other field.
+class AuthEmailField extends StatelessWidget {
+  const AuthEmailField({
+    super.key,
+    required this.controller,
+    this.error,
+    this.enabled = true,
+    this.textInputAction = TextInputAction.next,
+    this.onChanged,
+    this.onSubmitted,
+  });
+
+  final TextEditingController controller;
+  final String? error;
+  final bool enabled;
+  final TextInputAction textInputAction;
+  final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
+
+  @override
+  Widget build(BuildContext context) {
+    return AuthField(
+      controller: controller,
+      label: AuthStrings.emailLabel,
+      hint: 'name@example.com',
+      error: error,
+      enabled: enabled,
+      ltr: true,
+      keyboardType: TextInputType.emailAddress,
+      textInputAction: textInputAction,
+      autofillHints: const <String>[AutofillHints.email],
+      onChanged: onChanged,
+      onSubmitted: onSubmitted,
+    );
+  }
+}
+
+/// Two centred tagline lines under the lockup (login + signup only).
+class AuthTagline extends StatelessWidget {
+  const AuthTagline({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: <Widget>[
+        Text(
+          AuthStrings.taglineLine1,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontFamily: 'IBMPlexSansArabic',
+            fontSize: AuthDims.taglineSize,
+            fontWeight: FontWeight.w700,
+            color: AuthColors.ink,
+          ),
+        ),
+        const SizedBox(height: AuthDims.taglineLineGap),
+        Text(
+          AuthStrings.taglineLine2,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontFamily: 'IBMPlexSansArabic',
+            fontSize: AuthDims.taglineSubSize,
+            color: AuthColors.quiet,
+          ),
+        ),
+      ],
     );
   }
 }

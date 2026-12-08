@@ -31,7 +31,6 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
   String? _passwordError;
   String? _lineError;
   bool _loading = false;
-  String? _socialLoading;
 
   @override
   void initState() {
@@ -139,28 +138,8 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     }
   }
 
-  Future<void> _social(String provider) async {
-    if (_loading || _socialLoading != null) return;
-    setState(() => _socialLoading = provider);
-    try {
-      await ref.read(authRepositoryProvider).signInWithProvider(
-            provider == 'google'
-                ? OAuthProvider.google
-                : OAuthProvider.facebook,
-          );
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _socialLoading = null;
-          _lineError = mapAuthError(e).message;
-        });
-      }
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    final flags = ref.watch(authFlagsProvider).valueOrNull ?? AuthFlags.fallback;
     void clear(String? which) => setState(() {
           if (which == 'name') _nameError = null;
           if (which == 'email') _emailError = null;
@@ -168,113 +147,65 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
         });
 
     return AuthScaffold(
-      onBack: () => context.pop(),
+      head: const AuthHeadline(
+        firstLine: AuthStrings.signupHeadline1,
+        secondLine: AuthStrings.signupHeadline2,
+        subtitle: AuthStrings.signupSubtitle,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const OmranMark(size: 76),
-          const SizedBox(height: 18),
-          Text(
-            AuthStrings.signupTitle,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontFamily: 'IBMPlexSansArabic',
-              fontSize: 30,
-              fontWeight: FontWeight.w700,
-              height: 1.14,
-              letterSpacing: -1.1,
-              color: AuthColors.ink,
-            ),
-          ),
-          const SizedBox(height: 24),
+          const SizedBox(height: AuthDims.markGapSignup),
+          const AuthLockup(),
+          const SizedBox(height: AuthDims.formGapSignup),
+          const AuthTagline(),
+          const SizedBox(height: AuthDims.taglineGapSignup),
           AuthField(
-            label: AuthStrings.fieldName,
-            hint: AuthStrings.fieldNameHint,
             controller: _name,
+            label: AuthStrings.nameLabel,
             error: _nameError,
             enabled: !_loading,
-            height: 62,
             textInputAction: TextInputAction.next,
+            autofillHints: const <String>[AutofillHints.name],
             onChanged: (_) => clear('name'),
           ),
-          const SizedBox(height: 14),
-          AuthField(
-            label: AuthStrings.fieldEmail,
-            hint: AuthStrings.fieldEmailHint,
+          const SizedBox(height: AuthDims.fieldGap),
+          AuthEmailField(
             controller: _email,
             error: _emailError,
             enabled: !_loading,
-            ltr: true,
-            keyboardType: TextInputType.emailAddress,
-            height: 62,
-            textInputAction: TextInputAction.next,
             onChanged: (_) => clear('email'),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: AuthDims.fieldGap),
           AuthField(
-            label: AuthStrings.fieldPassword,
-            hint: AuthStrings.fieldPasswordHintSignup,
             controller: _password,
+            label: AuthStrings.passwordLabel,
             error: _passwordError,
             obscure: true,
             enabled: !_loading,
-            height: 62,
             textInputAction: TextInputAction.done,
+            autofillHints: const <String>[AutofillHints.newPassword],
             onSubmitted: (_) => _signup(),
-            trailing: const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 8),
-              child: Text(
-                AuthStrings.rulePassword,
-                style: TextStyle(
-                  fontFamily: 'IBMPlexSansArabic',
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w600,
-                  color: AuthColors.muted,
-                ),
-              ),
-            ),
             onChanged: (_) => clear('password'),
           ),
-          const SizedBox(height: 28),
+          const SizedBox(height: 20),
           AuthPrimaryButton(
-            label: AuthStrings.ctaSignup,
-            height: 62,
+            label: AuthStrings.signupButton,
             loading: _loading,
+            enabled: !_loading,
             onPressed: _signup,
           ),
           if (_lineError != null) AuthLineError(_lineError!),
-          const SizedBox(height: 20),
-          const AuthOrDivider(),
-          const SizedBox(height: 10),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              AuthSocialButton(
-                provider: 'facebook',
-                loading: _socialLoading == 'facebook',
-                onTap: flags.facebook && !_loading
-                    ? () => _social('facebook')
-                    : () {},
-              ),
-              const SizedBox(width: 12),
-              AuthSocialButton(
-                provider: 'google',
-                loading: _socialLoading == 'google',
-                onTap: flags.google && !_loading
-                    ? () => _social('google')
-                    : () {},
-              ),
-            ],
-          ),
-          const SizedBox(height: 18),
-          AuthFooterLine(
-            question: AuthStrings.footerHaveAccount,
-            action: AuthStrings.footerLogin,
-            onAction: () => context.pop(),
-          ),
+          const SizedBox(height: 16),
           _TermsLine(
             onTerms: () => context.push('/account/legal/terms'),
             onPrivacy: () => context.push('/account/legal/privacy'),
+          ),
+          const SizedBox(height: 24),
+          AuthFooterLine(
+            question: AuthStrings.haveAccountLine,
+            action: AuthStrings.loginLink,
+            onAction: () => context.pop(),
           ),
         ],
       ),

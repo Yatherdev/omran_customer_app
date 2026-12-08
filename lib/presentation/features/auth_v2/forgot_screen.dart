@@ -75,58 +75,41 @@ class _ForgotScreenState extends ConsumerState<ForgotScreen> {
   Widget build(BuildContext context) {
     return AuthScaffold(
       onBack: () => context.pop(),
+      head: const AuthHeadline(
+        firstLine: AuthStrings.forgotHeadline1,
+        secondLine: AuthStrings.forgotHeadline2,
+        subtitle: AuthStrings.forgotSubtitle,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const OmranMark(size: 124),
-          const SizedBox(height: 26),
-          Text(
-            AuthStrings.forgotTitle,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontFamily: 'IBMPlexSansArabic',
-              fontSize: 36,
-              fontWeight: FontWeight.w700,
-              height: 1.14,
-              letterSpacing: -1.1,
-              color: AuthColors.ink,
-            ),
-          ),
-          const SizedBox(height: 14),
-          Text(
-            AuthStrings.forgotSub,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontFamily: 'IBMPlexSansArabic',
-              fontSize: 14.5,
-              fontWeight: FontWeight.w400,
-              height: 1.72,
-              color: AuthColors.label,
-            ),
-          ),
-          const SizedBox(height: 30),
-          AuthField(
-            label: AuthStrings.fieldEmail,
-            hint: AuthStrings.fieldEmailHint,
+          const SizedBox(height: AuthDims.markGapForgot),
+          const AuthLockup(),
+          const SizedBox(height: AuthDims.formGapForgot),
+          AuthEmailField(
             controller: _email,
             error: _emailError,
             enabled: !_loading,
-            ltr: true,
-            keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.done,
-            onSubmitted: (_) => _send(),
             onChanged: (_) {
               if (_emailError != null) setState(() => _emailError = null);
             },
+            onSubmitted: (_) => _send(),
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: 20),
           AuthPrimaryButton(
-            label: AuthStrings.forgotCta,
+            label: AuthStrings.sendCodeButton,
             loading: _loading,
+            enabled: !_loading,
             onPressed: _send,
           ),
           if (_lineError != null) AuthLineError(_lineError!),
-          const AuthNote(AuthStrings.forgotNote),
+          const SizedBox(height: 24),
+          AuthFooterLine(
+            question: AuthStrings.rememberedItLine,
+            action: AuthStrings.loginLink,
+            onAction: () => context.push('/auth/login'),
+          ),
         ],
       ),
     );

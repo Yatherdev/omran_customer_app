@@ -104,4 +104,51 @@ abstract final class AuthStrings {
   static const ePasswordRejected = 'الباسورد مرفوض. جرب باسورد تاني';
   static const eSamePassword = 'الباسورد الجديد لازم يختلف عن القديم';
   static const eSessionEnded = 'انتهت الجلسة. سجّل دخول تاني';
+
+  // ===== v7 pack =====
+  // headline block
+  static const loginHeadline1 = 'خلي بيتك يبقى';
+  static const loginHeadline2 = 'على مزاجك';
+  static const loginSubtitle = 'ادخل عشان تتابع طلباتك وتفاصيل شغلك';
+  static const signupHeadline1 = 'اعمل حسابك';
+  static const signupHeadline2 = 'في دقيقة';
+  static const signupSubtitle = 'الاسم ورقم الموبايل وكلمة سر، وخلاص';
+  static const confirmHeadline1 = 'اكتب الكود';
+  static const confirmHeadline2 = 'اللي وصلك';
+  static const confirmSubtitle = 'بعتنالك 6 أرقام على رقم موبايلك';
+  static const forgotHeadline1 = 'نسيت كلمة السر؟';
+  static const forgotHeadline2 = 'هنرجّعها لك';
+  static const forgotSubtitle = 'اكتب رقم الموبايل وهنبعتلك كود تغيير';
+  static const resetHeadline1 = 'كلمة سر جديدة';
+  static const resetHeadline2 = 'خليها قوية';
+  static const resetSubtitle = 'لازم 8 حروف على الأقل، وفيها رقم أو رمز';
+
+  // v7 tagline (login + signup only)
+  static const taglineLine1 = 'أثاث بيتعمل على مقاسك';
+  static const taglineLine2 = 'كل قطعة بتتعمل على مقاس بيتك';
+
+  // v7 field labels / buttons / footers referenced by the v7 build tree
+  static const emailLabel = 'الإيميل';
+  static const passwordLabel = 'كلمة السر';
+  static const forgotPasswordLink = 'نسيت كلمة السر؟';
+  static const loginButton = 'دخول';
+  static const noAccountLine = 'معندكش حساب؟';
+  static const signupLink = 'جديد';
+  static const nameLabel = 'الاسم';
+  static const signupButton = 'اعمل الحساب';
+  static const signupTermsNote =
+      'بإنشاء الحساب أنت موافق على شروط الاستخدام و سياسة الخصوصية';
+  static const haveAccountLine = 'عندك حساب؟';
+  static const loginLink = 'ادخل';
+  static const sendCodeButton = 'ابعت الكود';
+  static const rememberedItLine = 'رجعت تذكرتها؟';
+  static const resendWaiting = 'مبعتناش الكود؟ ابعت تاني بعد';
+  static const resendNow = 'ابعت تاني';
+  static const confirmButton = 'تأكيد';
+  static const changeEmail = 'تغيير الرقم';
+  static const newPasswordLabel = 'كلمة السر الجديدة';
+  static const confirmPasswordLabel = 'تأكيد كلمة السر';
+  static const passwordRule = 'لازم 8 حروف على الأقل، وفيها رقم أو رمز';
+  static const savePasswordButton = 'احفظ كلمة السر';
+  static const resetAfterSaveNote = 'هترجع تسجل دخول بعد الحفظ';
 }

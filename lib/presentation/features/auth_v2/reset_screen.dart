@@ -101,102 +101,111 @@ class _ResetScreenState extends ConsumerState<ResetScreen> {
   @override
   Widget build(BuildContext context) {
     final hasSession = _hasSession;
+    // Keep the expired-link gate: no session -> recover CTA + AUTH-18.
+    if (!hasSession) {
+      return AuthScaffold(
+        onBack: () => context.go('/auth/login'),
+        head: const AuthHeadline(
+          firstLine: AuthStrings.resetHeadline1,
+          secondLine: AuthStrings.resetHeadline2,
+          subtitle: AuthStrings.resetSubtitle,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SizedBox(height: AuthDims.markGapReset),
+            const AuthLockup(),
+            const SizedBox(height: AuthDims.formGapReset),
+            AuthPrimaryButton(
+              label: AuthStrings.resetCtaRecover,
+              onPressed: () => context.push('/auth/forgot'),
+            ),
+            const AuthLineError(AuthStrings.eLinkExpired),
+          ],
+        ),
+      );
+    }
     return AuthScaffold(
-      // back goes to A1, not the email client (6a6)
       onBack: () => context.go('/auth/login'),
+      head: const AuthHeadline(
+        firstLine: AuthStrings.resetHeadline1,
+        secondLine: AuthStrings.resetHeadline2,
+        subtitle: AuthStrings.resetSubtitle,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const OmranMark(size: 104),
-          const SizedBox(height: 22),
-          Text(
-            AuthStrings.resetTitle,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontFamily: 'IBMPlexSansArabic',
-              fontSize: 35,
-              fontWeight: FontWeight.w700,
-              height: 1.14,
-              letterSpacing: -1.1,
-              color: AuthColors.ink,
-            ),
-          ),
-          const SizedBox(height: 14),
-          Text(
-            AuthStrings.resetSub,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontFamily: 'IBMPlexSansArabic',
-              fontSize: 14.5,
-              fontWeight: FontWeight.w400,
-              height: 1.72,
-              color: AuthColors.label,
-            ),
-          ),
-          const SizedBox(height: 28),
+          const SizedBox(height: AuthDims.markGapReset),
+          const AuthLockup(),
+          const SizedBox(height: AuthDims.formGapReset),
           AuthField(
-            label: AuthStrings.resetFieldNew,
             controller: _newPassword,
+            label: AuthStrings.newPasswordLabel,
             error: _newError,
             obscure: true,
             enabled: !_loading,
+            textInputAction: TextInputAction.next,
+            autofillHints: const <String>[AutofillHints.newPassword],
             onChanged: (_) {
               if (_newError != null) setState(() => _newError = null);
             },
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AuthDims.fieldGap),
           AuthField(
-            label: AuthStrings.resetFieldConfirm,
             controller: _confirm,
+            label: AuthStrings.confirmPasswordLabel,
             error: _confirmError,
             obscure: true,
             showPasswordToggle: false,
             enabled: !_loading,
+            textInputAction: TextInputAction.done,
+            autofillHints: const <String>[AutofillHints.newPassword],
             onChanged: (_) {
               if (_confirmError != null) setState(() => _confirmError = null);
             },
           ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Container(
-                width: 16,
-                height: 16,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: _ruleOk
-                      ? AuthColors.tickBg
-                      : AuthColors.tickBg,
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: AuthColors.fieldDisabled,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Row(
+              children: <Widget>[
+                Icon(
+                  _ruleOk
+                      ? Icons.check_circle
+                      : Icons.check_circle_outline,
+                  size: 18,
+                  color: _ruleOk ? AuthColors.tick : AuthColors.tick,
                 ),
-                child: _ruleOk
-                    ? const Icon(Icons.check,
-                        size: 9, color: AuthColors.tick)
-                    : null,
-              ),
-              const SizedBox(width: 7),
-              const Expanded(
-                child: Text(
-                  AuthStrings.resetRule,
-                  style: TextStyle(
-                    fontFamily: 'IBMPlexSansArabic',
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w400,
-                    color: AuthColors.muted,
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    AuthStrings.passwordRule,
+                    textAlign: TextAlign.start,
+                    style: const TextStyle(
+                      fontFamily: 'IBMPlexSansArabic',
+                      fontSize: 12.5,
+                      height: 1.5,
+                      color: AuthColors.label,
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: 20),
           AuthPrimaryButton(
-            label: hasSession ? AuthStrings.resetCta : AuthStrings.resetCtaRecover,
+            label: AuthStrings.savePasswordButton,
             loading: _loading,
+            enabled: !_loading,
             onPressed: _save,
           ),
-          if (!hasSession)
-            const AuthLineError(AuthStrings.eLinkExpired)
-          else if (_lineError != null)
-            AuthLineError(_lineError!),
+          if (_lineError != null) AuthLineError(_lineError!),
+          const SizedBox(height: 24),
+          const AuthNote(AuthStrings.resetAfterSaveNote),
         ],
       ),
     );
