@@ -90,7 +90,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       final publicLegal = loc == '/account/legal/terms' ||
           loc == '/account/legal/privacy';
       if (!loggedIn && !onAuthFlow && !publicLegal) return '/auth/login';
-      if (loggedIn && onAuthFlow) return '/home';
+      if (loggedIn &&
+          onAuthFlow &&
+          !(loc == '/auth/reset' && AuthRepository.recoverySessionActive)) {
+        return '/home';
+      }
       return null;
     },
     routes: [

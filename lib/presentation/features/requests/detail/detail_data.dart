@@ -6,20 +6,24 @@ import '../../../../data/journey_repository.dart';
 import '../../../../data/models.dart';
 import '../../../../data/quote_repository.dart';
 import '../../../../data/request_repository.dart';
+import '../../../../data/realtime_db_tick.dart';
 
 /// Providers for the request detail screen. Kept in one file so the screen
 /// and its widgets share the same fetch/invalidation surface.
 
 final requestDetailProvider =
     FutureProvider.family<Map<String, dynamic>?, String>(
-  (ref, requestId) =>
-      ref.watch(requestRepositoryProvider).fetchRequest(requestId),
+  (ref, requestId) {
+    ref.watch(realtimeDbTickProvider);
+    return ref.watch(requestRepositoryProvider).fetchRequest(requestId);
+  },
 );
 
 /// Reference photos for the request, with signed display URLs.
 final requestPhotosProvider = FutureProvider.family<
     List<({RequestPhoto photo, String url})>, String>(
   (ref, requestId) async {
+    ref.watch(realtimeDbTickProvider);
     final repo = ref.watch(requestRepositoryProvider);
     final catalog = ref.watch(catalogRepositoryProvider);
     final photos = await repo.fetchPhotos(requestId);
@@ -48,6 +52,7 @@ typedef RequestExtras = ({
 final requestExtrasProvider =
     FutureProvider.family<RequestExtras, String>(
   (ref, requestId) async {
+    ref.watch(realtimeDbTickProvider);
     final repo = ref.watch(quoteRepositoryProvider);
     final chat = ref.watch(chatRepositoryProvider);
     // Each lookup is isolated: one failing source must not blank the rest.

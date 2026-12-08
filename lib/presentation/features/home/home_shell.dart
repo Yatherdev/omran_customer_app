@@ -11,6 +11,7 @@ import '../../theme/typography.dart';
 import '../../widgets/app_image.dart';
 import '../../widgets/bottom_nav.dart';
 import '../../widgets/common.dart';
+import '../../../data/realtime_db_tick.dart';
 import '../requests/requests_screen.dart'
     show myRequestsProvider, requestStatusLabel;
 
@@ -50,6 +51,7 @@ class HomeShell extends ConsumerWidget {
 /// Categories with signed catalog-media URLs (same signing as C4).
 final _homeCategoriesProvider = FutureProvider(
   (ref) async {
+    ref.watch(realtimeDbTickProvider);
     final repo = ref.watch(catalogRepositoryProvider);
     final items = await repo.fetchCategories();
     final urls = <String, String?>{};

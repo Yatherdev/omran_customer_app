@@ -5,9 +5,13 @@ abstract final class Env {
     'FLAVOR',
     defaultValue: 'dev',
   );
-  static const String supabaseUrl = String.fromEnvironment('SUPABASE_URL');
+  static const String supabaseUrl = String.fromEnvironment(
+    'SUPABASE_URL',
+    defaultValue: 'https://clmrgubicedylcdreqpc.supabase.co',
+  );
   static const String supabaseAnonKey = String.fromEnvironment(
     'SUPABASE_ANON_KEY',
+    defaultValue: 'sb_publishable_F7ucDFeULCxSoyXSfIoGTQ__nejgaKT',
   );
 
   static bool get isSupabaseConfigured =>

@@ -6,16 +6,22 @@ export '../../../data/payment_repository.dart';
 import '../../../data/payment_repository.dart';
 export '../quote_doc/quote_doc.dart' show Q;
 import '../quote_doc/quote_doc.dart' show Q;
+import '../../../data/realtime_db_tick.dart';
 
 String egpText(num v) => '${NumberFormat('#,##0', 'en').format(v)} ج.م';
 
 final depositPaymentProvider = FutureProvider.family<OrderPayment?, String>(
-  (ref, requestId) =>
-      ref.watch(paymentRepositoryProvider).fetchDepositPayment(requestId),
+  (ref, requestId) {
+    ref.watch(realtimeDbTickProvider);
+    return ref.watch(paymentRepositoryProvider).fetchDepositPayment(requestId);
+  },
 );
 
 final publicConfigProvider = FutureProvider<Map<String, dynamic>>(
-  (ref) => ref.watch(paymentRepositoryProvider).getPublicConfig(),
+  (ref) {
+    ref.watch(realtimeDbTickProvider);
+    return ref.watch(paymentRepositoryProvider).getPublicConfig();
+  },
 );
 
 String configValue(Map<String, dynamic>? c, String k) {

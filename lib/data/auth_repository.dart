@@ -88,9 +88,35 @@ class AuthRepository {
   Future<void> sendPasswordReset(String email) =>
       _client.auth.resetPasswordForEmail(email, redirectTo: resetRedirectTo);
 
+  /// True while the live session is a recovery session (password reset).
+  /// The router must not bounce /auth/reset to /home while this is set.
+  static bool recoverySessionActive = false;
+
+  /// Email links carry token_hash — verify without the 6-digit code.
+  /// Returns true on success.
+  Future<bool> verifyEmailLink({
+    required OtpType type,
+    required String tokenHash,
+  }) async {
+    try {
+      await _client.auth.verifyOTP(
+        type: type,
+        tokenHash: tokenHash,
+      );
+      if (type == OtpType.recovery) recoverySessionActive = true;
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   /// A5: set the new password on the live recovery session.
-  Future<UserResponse> updatePassword(String newPassword) =>
-      _client.auth.updateUser(UserAttributes(password: newPassword));
+  Future<UserResponse> updatePassword(String newPassword) async {
+    final res = await _client.auth
+        .updateUser(UserAttributes(password: newPassword));
+    recoverySessionActive = false;
+    return res;
+  }
 
   /// A5: sign out every session except this device after a reset.
   Future<void> signOutOtherSessions() =>

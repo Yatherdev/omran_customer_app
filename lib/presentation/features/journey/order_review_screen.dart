@@ -13,10 +13,14 @@ import '../../widgets/feedback.dart';
 import '../../widgets/live_refresh.dart';
 import '../../widgets/overlays.dart';
 import 'journey_shared.dart';
+import '../../../data/realtime_db_tick.dart';
 
 final _reviewProvider =
     FutureProvider.family<Map<String, dynamic>, String>(
-  (ref, id) => ref.watch(journeyRepositoryProvider).review(id),
+  (ref, id) {
+    ref.watch(realtimeDbTickProvider);
+    return ref.watch(journeyRepositoryProvider).review(id);
+  },
 );
 
 /// /order/:id/review — the workshop's review + one change request.

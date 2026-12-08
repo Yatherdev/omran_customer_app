@@ -13,14 +13,19 @@ import '../../widgets/common.dart';
 import '../../widgets/feedback.dart';
 import '../../widgets/live_refresh.dart';
 import 'journey_shared.dart';
+import '../../../data/realtime_db_tick.dart';
 
 final _stagesProvider =
     FutureProvider.family<Map<String, dynamic>, String>(
-  (ref, id) => ref.watch(journeyRepositoryProvider).stages(id),
+  (ref, id) {
+    ref.watch(realtimeDbTickProvider);
+    return ref.watch(journeyRepositoryProvider).stages(id);
+  },
 );
 
 final _stagePhotoUrlsProvider = FutureProvider
     .family<List<String>, (String, List)>((ref, args) async {
+    ref.watch(realtimeDbTickProvider);
   final catalog = ref.watch(catalogRepositoryProvider);
   final out = <String>[];
   for (final p in args.$2) {
