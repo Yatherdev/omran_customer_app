@@ -8,8 +8,8 @@ import '../../../data/auth_error_map.dart';
 import '../../../data/auth_repository.dart';
 import 'auth_ui.dart';
 
-/// A1 تسجيل الدخول — email state (spec 6a1). The phone tab is drawn and
-/// dead behind `phone_auth_enabled` (default OFF): tap -> haptic + toast.
+/// A1 تسجيل الدخول — email only (v7 pack: tabs and the alternate mode and
+/// Facebook removed; Google stays behind authFlagsProvider).
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
