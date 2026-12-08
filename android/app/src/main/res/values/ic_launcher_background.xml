@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Omran app icon ground, sampled from the approved icon artwork -->
+    <color name="ic_launcher_background">#F0EDE9</color>
+    <!-- the app's page ground, also behind the splash lockup -->
+    <color name="omran_splash_background">#F0EDE9</color>
+</resources>
