@@ -20,6 +20,7 @@ import 'features/auth_v2/confirm_screen.dart';
 import 'features/auth_v2/forgot_screen.dart';
 import 'features/auth_v2/login_screen.dart';
 import 'features/auth_v2/reset_screen.dart';
+import 'features/auth_v2/success_screen.dart';
 import 'features/auth_v2/signup_screen.dart';
 import 'features/home/home_shell.dart';
 import 'features/request/catalog_screen.dart';
@@ -92,7 +93,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (!loggedIn && !onAuthFlow && !publicLegal) return '/auth/login';
       if (loggedIn &&
           onAuthFlow &&
-          !(loc == '/auth/reset' && AuthRepository.recoverySessionActive)) {
+          !(loc == '/auth/reset' && AuthRepository.recoverySessionActive) &&
+          loc != '/auth/success') {
         return '/home';
       }
       return null;
@@ -122,6 +124,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         },
       ),
       GoRoute(path: '/auth/reset', builder: (_, __) => const ResetScreen()),
+      GoRoute(
+        path: '/auth/success',
+        builder: (_, state) =>
+            SuccessScreen(email: state.extra as String?),
+      ),
       GoRoute(path: '/profile', builder: (_, __) => const ProfileScreen()),
       GoRoute(path: '/categories', builder: (_, __) => const CategoryScreen()),
       // C19 request detail (status, rejection reason, resubmit).

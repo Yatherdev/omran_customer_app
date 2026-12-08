@@ -6,7 +6,6 @@ library;
 abstract final class AuthStrings {
   // A1 login
   static const loginTitle = 'مرحبًا بعودتك!';
-  static const tabPhone = 'موبايل';
   static const tabEmail = 'إيميل';
   static const tabSoon = 'قريبًا';
   static const fieldEmail = 'الإيميل';
@@ -21,12 +20,6 @@ abstract final class AuthStrings {
   static const footerNoAccount = 'ليس لديك حساب؟';
   static const footerSignup = 'إنشاء حساب';
 
-  // A1 phone state (disabled)
-  static const phoneLabel = 'رقم الموبايل';
-  static const phoneHint = '100 123 4567';
-  static const phoneCta = 'إرسال الكود';
-  static const phoneNote = 'هيتفعّل الدخول بالموبايل قريب. استخدم الإيميل دلوقتي.';
-  static const phoneToast = 'الدخول بالموبايل هيتفعّل قريب';
 
   // A2 signup
   static const signupTitle = 'أهلاً بيك في عمران';
@@ -90,7 +83,6 @@ abstract final class AuthStrings {
   static const eRateLimit = 'محاولات كتير. استنى شوية وجرب تاني';
   static const eOffline = 'مفيش اتصال بالإنترنت. جرب تاني';
   static const eUnknown = 'حصلت مشكلة. جرب تاني';
-  static const ePhoneSoon = 'الدخول بالموبايل هيتفعّل قريب';
   static const eEmailRegistered = 'الإيميل ده مسجل قبل كده. سجّل دخول';
   static const eWeakPassword = 'الباسورد ضعيف. جرب باسورد أقوى';
   static const eForgotSentOn = 'بعتنالك رابط على';
@@ -112,13 +104,13 @@ abstract final class AuthStrings {
   static const loginSubtitle = 'ادخل عشان تتابع طلباتك وتفاصيل شغلك';
   static const signupHeadline1 = 'اعمل حسابك';
   static const signupHeadline2 = 'في دقيقة';
-  static const signupSubtitle = 'الاسم ورقم الموبايل وكلمة سر، وخلاص';
+  static const signupSubtitle = 'الاسم والإيميل وكلمة سر، وخلاص';
   static const confirmHeadline1 = 'اكتب الكود';
   static const confirmHeadline2 = 'اللي وصلك';
-  static const confirmSubtitle = 'بعتنالك 6 أرقام على رقم موبايلك';
+  static const confirmSubtitle = 'بعتنالك ٦ أرقام على إيميلك';
   static const forgotHeadline1 = 'نسيت كلمة السر؟';
   static const forgotHeadline2 = 'هنرجّعها لك';
-  static const forgotSubtitle = 'اكتب رقم الموبايل وهنبعتلك كود تغيير';
+  static const forgotSubtitle = 'اكتب إيميلك وهنبعتلك كود تغيير';
   static const resetHeadline1 = 'كلمة سر جديدة';
   static const resetHeadline2 = 'خليها قوية';
   static const resetSubtitle = 'لازم 8 حروف على الأقل، وفيها رقم أو رمز';
@@ -151,4 +143,13 @@ abstract final class AuthStrings {
   static const passwordRule = 'لازم 8 حروف على الأقل، وفيها رقم أو رمز';
   static const savePasswordButton = 'احفظ كلمة السر';
   static const resetAfterSaveNote = 'هترجع تسجل دخول بعد الحفظ';
+  // v7 success screen (delta pack)
+  static const successHeadline1 = 'حسابك اتعمل';
+  static const successHeadline2 = 'أهلاً بيك في عمران';
+  static const successSubtitle = 'تقدر تتابع طلباتك وتفاصيل شغلك من هنا';
+  static const successEmailLabel = 'الإيميل';
+  static const successStateLabel = 'حالة الحساب';
+  static const successStateValue = 'مفعّل';
+  static const openAppButton = 'افتح التطبيق';
+
 }

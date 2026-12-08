@@ -96,7 +96,10 @@ class _ConfirmScreenState extends ConsumerState<ConfirmScreen> {
       await ref
           .read(authRepositoryProvider)
           .verifyEmailOtp(widget.email, token);
-      // session created -> router gate swaps to the shell
+      // confirmed -> the success screen, stack cleared (delta pack 5)
+      if (mounted) {
+        context.go('/auth/success', extra: widget.email);
+      }
     } catch (e) {
       if (!mounted) return;
       final failure = mapAuthError(e);

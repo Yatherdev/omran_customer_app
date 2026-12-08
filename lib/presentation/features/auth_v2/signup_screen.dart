@@ -103,7 +103,11 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
               'name': _name.text.trim(),
             });
       }
-      // session != null: the router gate swaps to the shell by itself.
+      // session != null (confirm email off): straight to the success screen,
+      // stack cleared so back can't return to signup (delta pack 6)
+      if (mounted) {
+        context.go('/auth/success', extra: _email.text.trim());
+      }
     } on AuthException catch (e) {
       if (!mounted) return;
       final failure = mapAuthError(e);
