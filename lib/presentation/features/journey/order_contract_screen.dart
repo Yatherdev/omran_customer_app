@@ -13,10 +13,14 @@ import '../../widgets/feedback.dart';
 import '../../widgets/live_refresh.dart';
 import '../../widgets/overlays.dart';
 import 'journey_shared.dart';
+import '../../../data/realtime_db_tick.dart';
 
 final _contractProvider =
     FutureProvider.family<Map<String, dynamic>, String>(
-  (ref, id) => ref.watch(journeyRepositoryProvider).contract(id),
+  (ref, id) {
+    ref.watch(realtimeDbTickProvider);
+    return ref.watch(journeyRepositoryProvider).contract(id);
+  },
 );
 
 /// /order/:id/contract — deal facts + signature.

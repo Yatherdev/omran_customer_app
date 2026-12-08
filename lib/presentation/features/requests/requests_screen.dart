@@ -9,6 +9,7 @@ import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 import '../../widgets/common.dart';
 import '../../widgets/feedback.dart';
+import '../../../data/realtime_db_tick.dart';
 
 /// Arabic label for a request status, shared by C19 and the detail screen.
 String requestStatusLabel(String dbValue) => switch (dbValue) {
@@ -34,6 +35,7 @@ String requestStatusLabel(String dbValue) => switch (dbValue) {
 enum _RequestsTab { current, drafts, completed }
 
 final myRequestsProvider = FutureProvider((ref) async {
+      ref.watch(realtimeDbTickProvider); // realtime refresh
   return ref.watch(requestRepositoryProvider).fetchMyRequests();
 });
 

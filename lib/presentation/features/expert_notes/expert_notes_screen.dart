@@ -10,11 +10,14 @@ import '../../theme/typography.dart';
 import '../../widgets/common.dart';
 import '../../widgets/feedback.dart';
 import '../../widgets/app_image.dart';
+import '../../../data/realtime_db_tick.dart';
 
 final _notesProvider = FutureProvider.family<
     List<({RequestPhoto photo, List<PhotoAnnotation> notes})>, String>(
-  (ref, requestId) =>
-      ref.watch(quoteRepositoryProvider).fetchAnnotatedPhotos(requestId),
+  (ref, requestId) {
+    ref.watch(realtimeDbTickProvider);
+    return ref.watch(quoteRepositoryProvider).fetchAnnotatedPhotos(requestId);
+  },
 );
 
 /// C18 Expert notes on my photos [p27]: numbered pins on the customer's

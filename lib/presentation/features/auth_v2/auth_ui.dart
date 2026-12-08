@@ -222,8 +222,8 @@ class AuthScaffold extends StatelessWidget {
                   padding: const EdgeInsetsDirectional.only(
                       start: 24, end: 24, bottom: 18),
                   child: ConstrainedBox(
-                    constraints:
-                        BoxConstraints(minHeight: cons.maxHeight - 18),
+                    constraints: BoxConstraints(
+                        minHeight: math.max(0.0, cons.maxHeight - 18)),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       mainAxisSize: MainAxisSize.min,

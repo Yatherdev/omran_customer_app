@@ -11,6 +11,7 @@ import '../../widgets/common.dart';
 import '../../widgets/feedback.dart';
 import '../../widgets/live_refresh.dart';
 import 'journey_shared.dart';
+import '../../../data/realtime_db_tick.dart';
 
 final _receiptProvider =
     FutureProvider.family<Map<String, dynamic>, String>(
@@ -19,6 +20,7 @@ final _receiptProvider =
 
 final _receiptPhotoUrlsProvider =
     FutureProvider.family<List<String>, (String, List)>((ref, args) async {
+      ref.watch(realtimeDbTickProvider); // realtime refresh
   final catalog = ref.watch(catalogRepositoryProvider);
   final out = <String>[];
   for (final p in args.$2) {

@@ -6,11 +6,15 @@ import '../../../../data/journey_repository.dart';
 import '../../../theme/colors.dart';
 import '../../../theme/typography.dart';
 import '../../../widgets/common.dart';
+import '../../../../data/realtime_db_tick.dart';
 
 /// get_order_journey snapshot for the tracking screen (one call).
 final orderJourneyProvider =
     FutureProvider.family<Map<String, dynamic>, String>(
-  (ref, id) => ref.watch(journeyRepositoryProvider).journey(id),
+  (ref, id) {
+    ref.watch(realtimeDbTickProvider);
+    return ref.watch(journeyRepositoryProvider).journey(id);
+  },
 );
 
 /// «القطع في الطلب» — wrapped chips, one per offer item.

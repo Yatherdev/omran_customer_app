@@ -12,10 +12,13 @@ import '../../widgets/buttons.dart';
 import '../../widgets/common.dart';
 import '../../widgets/feedback.dart';
 import '../../widgets/inputs.dart';
+import '../../../data/realtime_db_tick.dart';
 
 final _deliveryProvider = FutureProvider.family<Delivery?, String>(
-  (ref, requestId) =>
-      ref.watch(deliveryRepositoryProvider).fetchDelivery(requestId),
+  (ref, requestId) {
+    ref.watch(realtimeDbTickProvider);
+    return ref.watch(deliveryRepositoryProvider).fetchDelivery(requestId);
+  },
 );
 
 /// C15 التسليم والتركيب والضمان [p39]: confirm receipt, star rating +

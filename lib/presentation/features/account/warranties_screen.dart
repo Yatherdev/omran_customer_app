@@ -9,6 +9,7 @@ import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 import '../../widgets/feedback.dart';
 import 'account_scaffold.dart';
+import '../../../data/realtime_db_tick.dart';
 
 /// المفضلة [spec 12f]: saved products grid + approved empty state.
 
@@ -121,7 +122,10 @@ class WarrantiesScreen extends ConsumerWidget {
 }
 
 final _warrantiesProvider = FutureProvider(
-  (ref) => ref.watch(accountRepositoryProvider).fetchWarranties(),
+  (ref) {
+    ref.watch(realtimeDbTickProvider);
+    return ref.watch(accountRepositoryProvider).fetchWarranties();
+  },
 );
 
 class _StatusChip extends StatelessWidget {

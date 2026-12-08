@@ -16,16 +16,21 @@ import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 import '../../widgets/feedback.dart';
 import '../../widgets/overlays.dart';
+import '../../../data/realtime_db_tick.dart';
 
 final _messagesProvider = FutureProvider.family<List<ChatMessage>, String>(
-  (ref, conversationId) =>
-      ref.watch(chatRepositoryProvider).fetchMessages(conversationId),
+  (ref, conversationId) {
+    ref.watch(realtimeDbTickProvider);
+    return ref.watch(chatRepositoryProvider).fetchMessages(conversationId);
+  },
 );
 
 final _conversationProvider =
     FutureProvider.family<Conversation?, String>(
-  (ref, conversationId) =>
-      ref.watch(chatRepositoryProvider).fetchConversation(conversationId),
+  (ref, conversationId) {
+    ref.watch(realtimeDbTickProvider);
+    return ref.watch(chatRepositoryProvider).fetchConversation(conversationId);
+  },
 );
 
 /// Order summary for the chat header.

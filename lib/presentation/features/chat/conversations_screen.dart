@@ -11,8 +11,10 @@ import '../../theme/typography.dart';
 import '../../widgets/common.dart';
 import '../../widgets/feedback.dart';
 import '../../widgets/live_refresh.dart';
+import '../../../data/realtime_db_tick.dart';
 
 final _conversationsProvider = FutureProvider((ref) async {
+      ref.watch(realtimeDbTickProvider); // realtime refresh
   return ref.watch(chatRepositoryProvider).fetchConversations();
 });
 
