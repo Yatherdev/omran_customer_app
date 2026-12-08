@@ -192,7 +192,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
             onSubmitted: (_) => _signup(),
             onChanged: (_) => clear('password'),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
           AuthPrimaryButton(
             label: AuthStrings.signupButton,
             loading: _loading,
@@ -205,7 +205,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
             onTerms: () => context.push('/account/legal/terms'),
             onPrivacy: () => context.push('/account/legal/privacy'),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 20),
           AuthFooterLine(
             question: AuthStrings.haveAccountLine,
             action: AuthStrings.loginLink,

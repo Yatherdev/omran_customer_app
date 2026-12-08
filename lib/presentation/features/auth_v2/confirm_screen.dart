@@ -214,7 +214,7 @@ class _ConfirmScreenState extends ConsumerState<ConfirmScreen> {
             onPressed: _submit,
           ),
           if (_lineError != null) AuthLineError(_lineError!),
-          const SizedBox(height: 24),
+          const SizedBox(height: 20),
           AuthFooterLine(
             question: AuthStrings.rememberedItLine,
             action: AuthStrings.loginLink,

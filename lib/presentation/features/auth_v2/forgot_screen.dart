@@ -96,7 +96,7 @@ class _ForgotScreenState extends ConsumerState<ForgotScreen> {
             },
             onSubmitted: (_) => _send(),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
           AuthPrimaryButton(
             label: AuthStrings.sendCodeButton,
             loading: _loading,
@@ -104,7 +104,7 @@ class _ForgotScreenState extends ConsumerState<ForgotScreen> {
             onPressed: _send,
           ),
           if (_lineError != null) AuthLineError(_lineError!),
-          const SizedBox(height: 24),
+          const SizedBox(height: 20),
           AuthFooterLine(
             question: AuthStrings.rememberedItLine,
             action: AuthStrings.loginLink,

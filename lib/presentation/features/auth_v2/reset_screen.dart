@@ -204,7 +204,7 @@ class _ResetScreenState extends ConsumerState<ResetScreen> {
             onPressed: _save,
           ),
           if (_lineError != null) AuthLineError(_lineError!),
-          const SizedBox(height: 24),
+          const SizedBox(height: 20),
           const AuthNote(AuthStrings.resetAfterSaveNote),
         ],
       ),

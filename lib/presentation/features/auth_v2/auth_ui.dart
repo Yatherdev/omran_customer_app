@@ -47,8 +47,8 @@ abstract final class AuthDims {
   static const double cardInset = 22;
   static const double cardRadius = 28;
   static const double cardPaddingH = 24;
-  static const double cardPaddingTop = 24;
-  static const double cardPaddingBottom = 24;
+  static const double cardPaddingTop = 10;
+  static const double cardPaddingBottom = 16;
 
   // the lockup, sized by height only
   static const double lockupHeight = 118;
@@ -57,20 +57,20 @@ abstract final class AuthDims {
   static const double lockupWidgetHeight = lockupHeight * (1 + 2 * lockupClear);
 
   // the two gaps around the lockup, per screen
-  static const double markGapLogin = 35.5;
-  static const double formGapLogin = 32.5;
-  static const double taglineGapLogin = 34;
-  static const double markGapSignup = 32;
-  static const double formGapSignup = 28;
-  static const double taglineGapSignup = 26;
-  static const double markGapForgot = 19;
-  static const double formGapForgot = 19.5;
-  static const double markGapConfirm = 19;
-  static const double formGapConfirm = 19.5;
-  static const double markGapReset = 5;
-  static const double formGapReset = 5;
-  static const double topGapSuccess = 65.5;
-  static const double markGapSuccess = 47;
+  static const double markGapLogin = 22;
+  static const double formGapLogin = 20;
+  static const double taglineGapLogin = 18;
+  static const double markGapSignup = 20;
+  static const double formGapSignup = 18;
+  static const double taglineGapSignup = 16;
+  static const double markGapForgot = 14;
+  static const double formGapForgot = 14;
+  static const double markGapConfirm = 14;
+  static const double formGapConfirm = 14;
+  static const double markGapReset = 4;
+  static const double formGapReset = 4;
+  static const double topGapSuccess = 40;
+  static const double markGapSuccess = 28;
 
   // the headline block
   static const double headlineSize = 24;
@@ -78,8 +78,8 @@ abstract final class AuthDims {
   static const double titleBarWidth = 40;
   static const double titleBarHeight = 4;
   static const double titleBarRadius = 2;
-  static const double gapAfterHeadline = 14;
-  static const double gapAfterBar = 16;
+  static const double gapAfterHeadline = 10;
+  static const double gapAfterBar = 10;
   static const double subtitleSize = 13;
   static const double subtitleHeight = 1.5;
 
@@ -91,9 +91,9 @@ abstract final class AuthDims {
   // fields and buttons
   static const double fieldHeight = 50;
   static const double fieldRadius = 25;
-  static const double fieldGap = 14;
-  static const double buttonHeight = 44;
-  static const double buttonRadius = 22;
+  static const double fieldGap = 12;
+  static const double buttonHeight = 50;
+  static const double buttonRadius = 25;
 
   // the OTP row
   static const double otpBoxWidth = 41.5;
@@ -430,7 +430,6 @@ class AuthField extends StatefulWidget {
 }
 
 class _AuthFieldState extends State<AuthField> {
-  bool _focused = false;
   bool _obscured = true;
   late final FocusNode _node;
 
@@ -438,8 +437,7 @@ class _AuthFieldState extends State<AuthField> {
   void initState() {
     super.initState();
     _obscured = widget.obscure;
-    _node = FocusNode()
-      ..addListener(() => setState(() => _focused = _node.hasFocus));
+    _node = FocusNode();
   }
 
   @override
@@ -455,9 +453,7 @@ class _AuthFieldState extends State<AuthField> {
         ? AuthColors.error
         : !widget.enabled
             ? AuthColors.fieldBorderDisabled
-            : _focused
-                ? AuthColors.ink
-                : AuthColors.fieldBorderReal;
+            : AuthColors.fieldBorderReal;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
