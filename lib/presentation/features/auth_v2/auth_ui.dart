@@ -47,30 +47,30 @@ abstract final class AuthDims {
   static const double cardInset = 22;
   static const double cardRadius = 28;
   static const double cardPaddingH = 24;
-  static const double cardPaddingTop = 10;
-  static const double cardPaddingBottom = 16;
+  static const double cardPaddingTop = 6;
+  static const double cardPaddingBottom = 12;
 
   // the lockup, sized by height only
-  static const double lockupHeight = 118;
+  static const double lockupHeight = 96;
   static const double lockupAspect = 986 / 426;
   static const double lockupClear = 0.0469;
   static const double lockupWidgetHeight = lockupHeight * (1 + 2 * lockupClear);
 
   // the two gaps around the lockup, per screen
-  static const double markGapLogin = 22;
-  static const double formGapLogin = 20;
-  static const double taglineGapLogin = 18;
-  static const double markGapSignup = 20;
-  static const double formGapSignup = 18;
-  static const double taglineGapSignup = 16;
-  static const double markGapForgot = 14;
-  static const double formGapForgot = 14;
-  static const double markGapConfirm = 14;
-  static const double formGapConfirm = 14;
+  static const double markGapLogin = 14;
+  static const double formGapLogin = 14;
+  static const double taglineGapLogin = 14;
+  static const double markGapSignup = 14;
+  static const double formGapSignup = 14;
+  static const double taglineGapSignup = 12;
+  static const double markGapForgot = 10;
+  static const double formGapForgot = 12;
+  static const double markGapConfirm = 10;
+  static const double formGapConfirm = 12;
   static const double markGapReset = 4;
   static const double formGapReset = 4;
-  static const double topGapSuccess = 40;
-  static const double markGapSuccess = 28;
+  static const double topGapSuccess = 24;
+  static const double markGapSuccess = 18;
 
   // the headline block
   static const double headlineSize = 24;
@@ -78,8 +78,8 @@ abstract final class AuthDims {
   static const double titleBarWidth = 40;
   static const double titleBarHeight = 4;
   static const double titleBarRadius = 2;
-  static const double gapAfterHeadline = 10;
-  static const double gapAfterBar = 10;
+  static const double gapAfterHeadline = 8;
+  static const double gapAfterBar = 8;
   static const double subtitleSize = 13;
   static const double subtitleHeight = 1.5;
 
@@ -91,7 +91,7 @@ abstract final class AuthDims {
   // fields and buttons
   static const double fieldHeight = 50;
   static const double fieldRadius = 25;
-  static const double fieldGap = 12;
+  static const double fieldGap = 10;
   static const double buttonHeight = 50;
   static const double buttonRadius = 25;
 
@@ -311,7 +311,7 @@ class AuthScaffold extends StatelessWidget {
                     constraints: BoxConstraints(
                         minHeight: math.max(0.0, cons.maxHeight - 18)),
                     child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisAlignment: MainAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         if (head != null) head!,
@@ -449,11 +449,7 @@ class _AuthFieldState extends State<AuthField> {
   @override
   Widget build(BuildContext context) {
     final hasError = widget.error != null;
-    final borderColor = hasError
-        ? AuthColors.error
-        : !widget.enabled
-            ? AuthColors.fieldBorderDisabled
-            : AuthColors.fieldBorderReal;
+    final borderColor = hasError ? AuthColors.error : null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -478,7 +474,9 @@ class _AuthFieldState extends State<AuthField> {
                 ? AuthColors.fieldDisabled
                 : AuthColors.field,
             borderRadius: BorderRadius.circular(AuthDims.fieldRadius),
-            border: Border.all(color: borderColor, width: 1.5),
+            border: borderColor == null
+                ? null
+                : Border.all(color: borderColor, width: 1.5),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Row(
@@ -672,7 +670,6 @@ class AuthSocialButton extends StatelessWidget {
         decoration: BoxDecoration(
           color: AuthColors.field,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AuthColors.fieldBorderReal, width: 1.5),
         ),
         child: Center(
           child: loading
