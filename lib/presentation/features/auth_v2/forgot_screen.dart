@@ -6,6 +6,7 @@ import '../../../core/auth_strings.dart';
 import '../../../data/auth_error_map.dart';
 import '../../../data/auth_repository.dart';
 import 'auth_ui.dart';
+import '../../theme/spacing.dart';
 
 /// A3 نسيت الباسورد (spec 6a4). No separate "check your email" screen
 /// (DECISION D7): on success the button locks for 60 s as «اتبعت» and the
@@ -96,7 +97,7 @@ class _ForgotScreenState extends ConsumerState<ForgotScreen> {
             },
             onSubmitted: (_) => _send(),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.x4),
           AuthPrimaryButton(
             label: AuthStrings.sendCodeButton,
             loading: _loading,
@@ -104,7 +105,7 @@ class _ForgotScreenState extends ConsumerState<ForgotScreen> {
             onPressed: _send,
           ),
           if (_lineError != null) AuthLineError(_lineError!),
-          const SizedBox(height: 20),
+          const SizedBox(height: AppSpacing.x5),
           AuthFooterLine(
             question: AuthStrings.rememberedItLine,
             action: AuthStrings.loginLink,

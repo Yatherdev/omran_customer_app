@@ -167,9 +167,9 @@ class _ResetScreenState extends ConsumerState<ResetScreen> {
               if (_confirmError != null) setState(() => _confirmError = null);
             },
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.x4),
           Container(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(AuthDims.cardPad),
             decoration: BoxDecoration(
               color: AppColors.cardTop,
               borderRadius: BorderRadius.circular(AppRadius.button),
@@ -180,26 +180,21 @@ class _ResetScreenState extends ConsumerState<ResetScreen> {
                   _ruleOk
                       ? Icons.check_circle
                       : Icons.check_circle_outline,
-                  size: 18,
+                  size: AuthDims.iconMd,
                   color: _ruleOk ? AppColors.success : AppColors.success,
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpacing.x2),
                 Expanded(
                   child: Text(
                     AuthStrings.passwordRule,
                     textAlign: TextAlign.start,
-                    style: const TextStyle(
-                      fontFamily: AppText.sans,
-                      fontSize: 12.5,
-                      height: 1.5,
-                      color: AppColors.fieldLabel,
-                    ),
+style: AppText.authRule,
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: AppSpacing.x5),
           AuthPrimaryButton(
             label: AuthStrings.savePasswordButton,
             loading: _loading,
@@ -207,7 +202,7 @@ class _ResetScreenState extends ConsumerState<ResetScreen> {
             onPressed: _save,
           ),
           if (_lineError != null) AuthLineError(_lineError!),
-          const SizedBox(height: 20),
+          const SizedBox(height: AppSpacing.x5),
           const AuthNote(AuthStrings.resetAfterSaveNote),
         ],
       ),

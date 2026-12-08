@@ -7,7 +7,7 @@ import '../../../core/auth_strings.dart';
 import '../../../data/auth_error_map.dart';
 import '../../../data/auth_repository.dart';
 import 'auth_ui.dart';
-import '../../theme/colors.dart';
+import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 
 /// A1 تسجيل الدخول — email only (v7 pack: tabs and the alternate mode and
@@ -169,12 +169,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               onPressed: _loading ? null : () => context.push('/auth/forgot'),
               child: const Text(
                 AuthStrings.forgotPasswordLink,
-                style: TextStyle(
-                  fontFamily: AppText.sans,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.heading,
-                ),
+style: AppText.authLink,
               ),
             ),
           ),
@@ -185,9 +180,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             onPressed: _login,
           ),
           if (_lineError != null) AuthLineError(_lineError!),
-          const SizedBox(height: 10),
+          const SizedBox(height: AuthDims.gapSm),
           const AuthOrDivider(),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.x4),
           if (flags.google)
             AuthSocialButton(
               provider: 'google',
@@ -196,7 +191,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ? () => _social('google')
                   : () {},
             ),
-          const SizedBox(height: 20),
+          const SizedBox(height: AppSpacing.x5),
           AuthFooterLine(
             question: AuthStrings.noAccountLine,
             action: AuthStrings.signupLink,

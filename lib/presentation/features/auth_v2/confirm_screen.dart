@@ -9,7 +9,7 @@ import '../../../core/formatters.dart';
 import '../../../data/auth_error_map.dart';
 import '../../../data/auth_repository.dart';
 import 'auth_ui.dart';
-import '../../theme/colors.dart';
+import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 
 /// A4 تأكيد الإيميل (spec 6a5). Six-digit code, auto-submit on the sixth
@@ -170,45 +170,30 @@ class _ConfirmScreenState extends ConsumerState<ConfirmScreen> {
           ),
           if (_otpErrorText != null)
             Padding(
-              padding: const EdgeInsets.only(top: 9),
+              padding: const EdgeInsets.only(top: AuthDims.gapXs),
               child: Text(
                 _otpErrorText!,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontFamily: AppText.sans,
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w400,
-                  height: 1.65,
-                  color: AppColors.error,
-                ),
+style: AppText.authError,
               ),
             ),
-          const SizedBox(height: 20),
+          const SizedBox(height: AppSpacing.x5),
           Center(
             child: remaining > 0
                 ? Text(
                     '${AuthStrings.resendWaiting} $countdown',
                     textDirection: TextDirection.rtl,
-                    style: const TextStyle(
-                      fontFamily: AppText.sans,
-                      fontSize: 13,
-                      color: AppColors.faint,
-                    ),
+                    style: AppText.authCaption,
                   )
                 : TextButton(
                     onPressed: _resend,
                     child: const Text(
                       AuthStrings.resendNow,
-                      style: TextStyle(
-                        fontFamily: AppText.sans,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.heading,
-                      ),
+style: AppText.authAction,
                     ),
                   ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: AppSpacing.x5),
           AuthPrimaryButton(
             label: AuthStrings.confirmButton,
             loading: _loading,
@@ -216,24 +201,19 @@ class _ConfirmScreenState extends ConsumerState<ConfirmScreen> {
             onPressed: _submit,
           ),
           if (_lineError != null) AuthLineError(_lineError!),
-          const SizedBox(height: 20),
+          const SizedBox(height: AppSpacing.x5),
           AuthFooterLine(
             question: AuthStrings.rememberedItLine,
             action: AuthStrings.loginLink,
             onAction: () => context.push('/auth/login'),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.x2),
           Center(
             child: TextButton(
               onPressed: _changeEmail,
               child: const Text(
                 AuthStrings.changeEmail,
-                style: TextStyle(
-                  fontFamily: AppText.sans,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.faint,
-                ),
+style: AppText.authLinkMuted,
               ),
             ),
           ),
