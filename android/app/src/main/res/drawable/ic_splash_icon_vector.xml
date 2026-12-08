@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Omran splash icon for Android 12+ (windowSplashScreenAnimatedIcon).
+     240dp canvas; the app icon sits inside the 160dp circle the system keeps. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="240dp"
+    android:height="240dp"
+    android:viewportWidth="240"
+    android:viewportHeight="240">
+    <path
+        android:pathData="M40,120 a80,80 0 1,0 160,0 a80,80 0 1,0 -160,0 Z"
+        android:fillColor="#F0EDE9" />
+    <path android:pathData="M72.112,106.264 L120.000,86.618 L167.888,106.264" android:fillColor="@android:color/transparent" android:strokeColor="#2B1A12" android:strokeWidth="9.823" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M72.112,138.190 L80.707,138.190 L80.707,149.855 L100.967,149.855 L100.967,158.450 L72.112,158.450 Z" android:fillColor="#2B1A12"/>
+    <path android:pathData="M167.888,138.190 L159.293,138.190 L159.293,149.855 L139.033,149.855 L139.033,158.450 L167.888,158.450 Z" android:fillColor="#2B1A12"/>
+    <path android:pathData="M108.949,111.176 L131.051,111.176 L131.051,133.278 L108.949,133.278 Z" android:fillColor="#C8742C"/>
+</vector>
