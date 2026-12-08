@@ -7,36 +7,9 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../../core/formatters.dart';
 
 import '../../../core/auth_strings.dart';
-
-/// Auth-surface tokens (spec 12e-a): an `auth` token set used only by the
-/// five auth screens. Values are the approved render's own constants.
-abstract final class AuthColors {
-  static const ground = Color(0xFFF0EDE9);
-  static const surface = Color(0xFFFFFFFF);
-  static const field = Color(0xFFFFFFFF);
-  static const fieldDisabled = Color(0xFFF7F4F0);
-  static const fieldBorderReal = Color(0xFFDDD5CA);
-  static const fieldBorderDisabled = Color(0xFFE0D8CF);
-  static const ink = Color(0xFF2A1D14);
-  static const label = Color(0xFF7A6B5E);
-  static const muted = Color(0xFF8A7C6F);
-  static const quiet = Color(0xFF8A7C6F);
-  static const iconChip = Color(0xFFF7F4F0);
-  static const accent = Color(0xFF4E3423);
-  static const onAccent = Color(0xFFF6EEE0);
-  static const accentPressed = Color(0xFF3E2917);
-  static const error = Color(0xFF8C3A2B);
-  static const dash = Color(0xFFCFC2B2);
-  static const dashDisabled = Color(0xFFD8CFC3);
-  static const tickBg = Color(0xFFF2F7F3);
-  static const tick = Color(0xFF3F6B4E);
-  static const pillBg = Color(0xFFF7F4F0);
-  static const facebook = Color(0xFF1877F2);
-  static const closeIcon = Color(0xFF5A524B);
-  static const backIcon = Color(0xFF3B302A);
-  static const googleBlue = Color(0xFF4285F4);
-}
-
+import '../../theme/colors.dart';
+import '../../theme/spacing.dart';
+import '../../theme/typography.dart';
 
 /// v7 geometry tokens (pack section 2). Every measured value on the six
 /// approved auth screens lives here.
@@ -46,9 +19,9 @@ abstract final class AuthDims {
   // the card
   static const double cardInset = 22;
   static const double cardRadius = 28;
-  static const double cardPaddingH = 24;
+  static const double cardPaddingH = AppSpacing.x6;
   static const double cardPaddingTop = 6;
-  static const double cardPaddingBottom = 12;
+  static const double cardPaddingBottom = AppSpacing.x3;
 
   // the lockup, sized by height only
   static const double lockupHeight = 88;
@@ -90,15 +63,15 @@ abstract final class AuthDims {
 
   // fields and buttons
   static const double fieldHeight = 50;
-  static const double fieldRadius = 25;
+  static const double fieldRadius = AppRadius.chip;
   static const double fieldGap = 10;
   static const double buttonHeight = 50;
-  static const double buttonRadius = 25;
+  static const double buttonRadius = AppRadius.chip;
 
   // the OTP row
   static const double otpBoxWidth = 41.5;
   static const double otpBoxHeight = 58;
-  static const double otpBoxRadius = 14;
+  static const double otpBoxRadius = AppRadius.button;
   static const double otpBoxGap = 9.5;
 
   // success
@@ -115,14 +88,12 @@ abstract final class AuthAssets {
   static const String lockupLight = 'assets/brand/omran-lockup-light.svg';
 }
 
-// IBM Plex Sans Arabic ships Regular + Bold only; spec weight 600 maps to the
-// nearest bundled weight (Bold) per section 3b "use the nearest bundled one".
-const String _plex = 'IBMPlexSansArabic';
+// Auth text uses the app-wide Noto Sans Arabic (theme/typography.dart).
 
 TextStyle _t(double size, FontWeight w, Color c,
         {double? height, double? spacing}) =>
     TextStyle(
-      fontFamily: _plex,
+      fontFamily: AppText.sans,
       fontSize: size,
       fontWeight: w,
       height: height,
@@ -189,7 +160,7 @@ class _MarkPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final ink = AuthColors.ink;
+    final ink = AppColors.heading;
     final stroke = Paint()
       ..color = ink
       ..style = PaintingStyle.stroke
@@ -267,7 +238,7 @@ class AuthScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AuthColors.ground,
+      backgroundColor: AppColors.page,
       body: SafeArea(
         child: Column(
           children: [
@@ -291,7 +262,7 @@ class AuthScaffold extends StatelessWidget {
                         child: _GlyphButton(
                           icon: Icons.close,
                           size: 14,
-                          color: AuthColors.closeIcon,
+                          color: AppColors.muted,
                           onTap: onClose!,
                         ),
                       ),
@@ -325,7 +296,7 @@ class AuthScaffold extends StatelessWidget {
             if (bottom != null)
               Padding(
                 padding: const EdgeInsetsDirectional.only(
-                    start: 24, end: 24, bottom: 18),
+                    start: AppSpacing.x6, end: AppSpacing.x6, bottom: 18),
                 child: bottom,
               ),
           ],
@@ -340,7 +311,7 @@ class _GlyphButton extends StatelessWidget {
       {required this.icon,
       required this.onTap,
       this.size = 16,
-      this.color = AuthColors.ink});
+      this.color = AppColors.heading});
   final IconData icon;
   final VoidCallback onTap;
   final double size;
@@ -374,11 +345,11 @@ class _BackCircle extends StatelessWidget {
         width: AuthDims.backCircle,
         height: AuthDims.backCircle,
         decoration: const BoxDecoration(
-          color: AuthColors.iconChip,
+          color: AppColors.cardTop,
           shape: BoxShape.circle,
         ),
         child: const Icon(Icons.chevron_right,
-            size: 20, color: AuthColors.backIcon),
+            size: 20, color: AppColors.heading),
       ),
     );
   }
@@ -449,7 +420,7 @@ class _AuthFieldState extends State<AuthField> {
   @override
   Widget build(BuildContext context) {
     final hasError = widget.error != null;
-    final borderColor = hasError ? AuthColors.error : null;
+    final borderColor = hasError ? AppColors.error : null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -459,7 +430,7 @@ class _AuthFieldState extends State<AuthField> {
           child: Row(
             children: [
               Text(widget.label,
-                  style: _t(13, FontWeight.w600, AuthColors.label)),
+                  style: _t(13, FontWeight.w600, AppColors.fieldLabel)),
               if (widget.trailing != null) ...[
                 const Spacer(),
                 widget.trailing!,
@@ -471,14 +442,14 @@ class _AuthFieldState extends State<AuthField> {
           height: widget.height,
           decoration: BoxDecoration(
             color: !widget.enabled
-                ? AuthColors.fieldDisabled
-                : AuthColors.field,
+                ? AppColors.cardTop
+                : AppColors.white,
             borderRadius: BorderRadius.circular(AuthDims.fieldRadius),
             border: borderColor == null
                 ? null
                 : Border.all(color: borderColor, width: 1.5),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 20),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x5),
           child: Row(
             children: [
               Expanded(
@@ -494,8 +465,8 @@ class _AuthFieldState extends State<AuthField> {
                   autofillHints: widget.autofillHints,
                   onChanged: widget.onChanged,
                   onSubmitted: widget.onSubmitted,
-                  style: _t(15, FontWeight.w400, AuthColors.ink),
-                  cursorColor: AuthColors.ink,
+                  style: _t(15, FontWeight.w400, AppColors.heading),
+                  cursorColor: AppColors.heading,
                   textDirection: widget.ltr ? TextDirection.ltr : null,
                   textAlign: widget.ltr ? TextAlign.left : TextAlign.right,
                   decoration: InputDecoration(
@@ -512,7 +483,7 @@ class _AuthFieldState extends State<AuthField> {
                     counterText: '',
                     hintText: widget.hint,
                     hintStyle:
-                        _t(15, FontWeight.w400, AuthColors.muted),
+                        _t(15, FontWeight.w400, AppColors.faint),
                   ),
                 ),
               ),
@@ -528,7 +499,7 @@ class _AuthFieldState extends State<AuthField> {
                     child: Center(
                       child: Text(
                         _obscured ? AuthStrings.actionShow : AuthStrings.actionHide,
-                        style: _t(13, FontWeight.w600, AuthColors.label),
+                        style: _t(13, FontWeight.w600, AppColors.fieldLabel),
                       ),
                     ),
                   ),
@@ -543,7 +514,7 @@ class _AuthFieldState extends State<AuthField> {
               alignment: AlignmentDirectional.centerStart,
               child: Text(
                 widget.error!,
-                style: _t(12.5, FontWeight.w400, AuthColors.error,
+                style: _t(12.5, FontWeight.w400, AppColors.error,
                     height: 1.65),
               ),
             ),
@@ -582,8 +553,8 @@ class _AuthPrimaryButtonState extends State<AuthPrimaryButton> {
   Widget build(BuildContext context) {
     final disabled = !widget.enabled;
     final bg = _pressed || disabled
-        ? AuthColors.accentPressed
-        : AuthColors.accent;
+        ? AppColors.accentPressed
+        : AppColors.primary;
     return GestureDetector(
       onTapDown: disabled || widget.loading
           ? null
@@ -611,12 +582,12 @@ class _AuthPrimaryButtonState extends State<AuthPrimaryButton> {
                   height: 20,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: AuthColors.onAccent,
+                    color: AppColors.onAccent,
                   ),
                 )
               : Text(
                   widget.label,
-                  style: _t(15, FontWeight.w700, AuthColors.onAccent,
+                  style: _t(15, FontWeight.w700, AppColors.onAccent,
                       spacing: -0.2),
                 ),
         ),
@@ -637,7 +608,7 @@ class AuthOrDivider extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14),
           child: Text(AuthStrings.dividerOr,
-              style: _t(13, FontWeight.w400, AuthColors.muted)),
+              style: _t(13, FontWeight.w400, AppColors.faint)),
         ),
         const Expanded(child: _Hairline()),
       ],
@@ -649,7 +620,7 @@ class _Hairline extends StatelessWidget {
   const _Hairline();
   @override
   Widget build(BuildContext context) =>
-      Container(height: 1, color: AuthColors.fieldBorderReal);
+      Container(height: 1, color: AppColors.inputBorder);
 }
 
 /// One social button: 56x56 white, hairline, brand glyph only (3f).
@@ -674,8 +645,8 @@ class AuthSocialButton extends StatelessWidget {
         width: 56,
         height: 56,
         decoration: BoxDecoration(
-          color: AuthColors.field,
-          borderRadius: BorderRadius.circular(16),
+          color: AppColors.white,
+          borderRadius: BorderRadius.circular(AppRadius.card),
         ),
         child: Center(
           child: loading
@@ -684,14 +655,14 @@ class AuthSocialButton extends StatelessWidget {
                   height: 18,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: AuthColors.label,
+                    color: AppColors.fieldLabel,
                   ),
                 )
               : provider == 'google'
                   ? Image.asset('assets/brand/google-g@2x.png',
                       width: 24, height: 24)
                   : const Icon(Icons.facebook,
-                      size: 26, color: AuthColors.facebook),
+                      size: 26, color: AppColors.socialFacebook),
         ),
       ),
     );
@@ -720,16 +691,16 @@ class AuthFooterLine extends StatelessWidget {
       onTap: onAction,
       behavior: HitTestBehavior.opaque,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.x3),
         child: Text.rich(
           TextSpan(
             children: [
               TextSpan(
                   text: '$question ',
-                  style: _t(13, FontWeight.w400, AuthColors.label)),
+                  style: _t(13, FontWeight.w400, AppColors.fieldLabel)),
               TextSpan(
                   text: action,
-                  style: _t(13, FontWeight.w700, AuthColors.ink)),
+                  style: _t(13, FontWeight.w700, AppColors.heading)),
             ],
           ),
           textAlign: TextAlign.center,
@@ -751,7 +722,7 @@ class AuthNote extends StatelessWidget {
         child: Text(
           text,
           textAlign: TextAlign.center,
-          style: _t(12.5, FontWeight.w400, color ?? AuthColors.muted,
+          style: _t(12.5, FontWeight.w400, color ?? AppColors.faint,
               height: 1.65),
         ),
       );
@@ -768,7 +739,7 @@ class AuthLineError extends StatelessWidget {
         child: Text(
           text,
           textAlign: TextAlign.center,
-          style: _t(12.5, FontWeight.w400, AuthColors.error, height: 1.65),
+          style: _t(12.5, FontWeight.w400, AppColors.error, height: 1.65),
         ),
       );
 }
@@ -832,10 +803,10 @@ class _AuthOtpRowState extends State<AuthOtpRow>
   Widget build(BuildContext context) {
     final text = widget.controller.text;
     final border = widget.error
-        ? AuthColors.error
+        ? AppColors.error
         : !widget.enabled
-            ? AuthColors.fieldBorderDisabled
-            : AuthColors.fieldBorderReal;
+            ? AppColors.hairline
+            : AppColors.inputBorder;
     return SizedBox(
       height: AuthDims.otpBoxHeight,
       child: Stack(
@@ -880,20 +851,20 @@ class _AuthOtpRowState extends State<AuthOtpRow>
     final filled = i < text.length;
     final isCurrent = i == text.length && widget.enabled;
     final digitColor = filled
-        ? AuthColors.ink
+        ? AppColors.heading
         : !widget.enabled
-            ? AuthColors.dashDisabled
-            : AuthColors.dash;
+            ? AppColors.hairline
+            : AppColors.dash;
     return GestureDetector(
       onTap: widget.enabled ? () => _focus.requestFocus() : null,
       child: Container(
         width: AuthDims.otpBoxWidth,
         height: AuthDims.otpBoxHeight,
         decoration: BoxDecoration(
-          color: !widget.enabled ? AuthColors.fieldDisabled : AuthColors.field,
+          color: !widget.enabled ? AppColors.cardTop : AppColors.white,
           borderRadius: BorderRadius.circular(AuthDims.otpBoxRadius),
           border: Border.all(
-              color: filled ? AuthColors.ink : border, width: 1.5),
+              color: filled ? AppColors.heading : border, width: 1.5),
         ),
         child: Center(
           child: filled
@@ -907,7 +878,7 @@ class _AuthOtpRowState extends State<AuthOtpRow>
                       child: Container(
                         width: 2,
                         height: 22,
-                        color: AuthColors.ink,
+                        color: AppColors.heading,
                       ),
                     )
                   : Text('—',
@@ -976,18 +947,18 @@ class AuthHeadline extends StatelessWidget {
           textAlign: centered ? TextAlign.center : TextAlign.start,
           text: TextSpan(
             style: const TextStyle(
-              fontFamily: 'IBMPlexSansArabic',
+              fontFamily: AppText.sans,
               fontSize: AuthDims.headlineSize,
               fontWeight: FontWeight.w700,
               height: AuthDims.headlineHeight,
-              color: AuthColors.ink,
+              color: AppColors.heading,
             ),
             children: <InlineSpan>[
               TextSpan(text: firstLine),
               const TextSpan(text: '\n'),
               TextSpan(
                 text: secondLine,
-                style: const TextStyle(color: AuthColors.accent),
+                style: const TextStyle(color: AppColors.primary),
               ),
             ],
           ),
@@ -997,7 +968,7 @@ class AuthHeadline extends StatelessWidget {
           width: AuthDims.titleBarWidth,
           height: AuthDims.titleBarHeight,
           decoration: BoxDecoration(
-            color: AuthColors.accent,
+            color: AppColors.primary,
             borderRadius: BorderRadius.circular(AuthDims.titleBarRadius),
           ),
         ),
@@ -1007,10 +978,10 @@ class AuthHeadline extends StatelessWidget {
             subtitle!,
             textAlign: centered ? TextAlign.center : TextAlign.start,
             style: const TextStyle(
-              fontFamily: 'IBMPlexSansArabic',
+              fontFamily: AppText.sans,
               fontSize: AuthDims.subtitleSize,
               height: AuthDims.subtitleHeight,
-              color: AuthColors.quiet,
+              color: AppColors.faint,
             ),
           ),
         ],
@@ -1069,10 +1040,10 @@ class AuthTagline extends StatelessWidget {
           AuthStrings.taglineLine1,
           textAlign: TextAlign.center,
           style: const TextStyle(
-            fontFamily: 'IBMPlexSansArabic',
+            fontFamily: AppText.sans,
             fontSize: AuthDims.taglineSize,
             fontWeight: FontWeight.w700,
-            color: AuthColors.ink,
+            color: AppColors.heading,
           ),
         ),
         const SizedBox(height: AuthDims.taglineLineGap),
@@ -1080,9 +1051,9 @@ class AuthTagline extends StatelessWidget {
           AuthStrings.taglineLine2,
           textAlign: TextAlign.center,
           style: const TextStyle(
-            fontFamily: 'IBMPlexSansArabic',
+            fontFamily: AppText.sans,
             fontSize: AuthDims.taglineSubSize,
-            color: AuthColors.quiet,
+            color: AppColors.faint,
           ),
         ),
       ],
@@ -1099,10 +1070,10 @@ void showAuthToast(BuildContext context, String message) {
         content: Text(message,
             textAlign: TextAlign.center,
             style: _t(12.5, FontWeight.w400, Colors.white)),
-        backgroundColor: AuthColors.ink.withValues(alpha: 0.92),
+        backgroundColor: AppColors.heading.withValues(alpha: 0.92),
         behavior: SnackBarBehavior.floating,
-        margin: const EdgeInsets.only(bottom: 16, left: 40, right: 40),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        margin: const EdgeInsets.only(bottom: AppSpacing.x4, left: 40, right: 40),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.tile)),
         duration: const Duration(seconds: 2),
       ),
     );

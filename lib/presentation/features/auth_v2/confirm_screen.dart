@@ -9,6 +9,8 @@ import '../../../core/formatters.dart';
 import '../../../data/auth_error_map.dart';
 import '../../../data/auth_repository.dart';
 import 'auth_ui.dart';
+import '../../theme/colors.dart';
+import '../../theme/typography.dart';
 
 /// A4 تأكيد الإيميل (spec 6a5). Six-digit code, auto-submit on the sixth
 /// digit after 120 ms, 60 s resend countdown stored as a deadline (not
@@ -173,11 +175,11 @@ class _ConfirmScreenState extends ConsumerState<ConfirmScreen> {
                 _otpErrorText!,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                  fontFamily: 'IBMPlexSansArabic',
+                  fontFamily: AppText.sans,
                   fontSize: 12.5,
                   fontWeight: FontWeight.w400,
                   height: 1.65,
-                  color: AuthColors.error,
+                  color: AppColors.error,
                 ),
               ),
             ),
@@ -188,9 +190,9 @@ class _ConfirmScreenState extends ConsumerState<ConfirmScreen> {
                     '${AuthStrings.resendWaiting} $countdown',
                     textDirection: TextDirection.rtl,
                     style: const TextStyle(
-                      fontFamily: 'IBMPlexSansArabic',
+                      fontFamily: AppText.sans,
                       fontSize: 13,
-                      color: AuthColors.quiet,
+                      color: AppColors.faint,
                     ),
                   )
                 : TextButton(
@@ -198,10 +200,10 @@ class _ConfirmScreenState extends ConsumerState<ConfirmScreen> {
                     child: const Text(
                       AuthStrings.resendNow,
                       style: TextStyle(
-                        fontFamily: 'IBMPlexSansArabic',
+                        fontFamily: AppText.sans,
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
-                        color: AuthColors.ink,
+                        color: AppColors.heading,
                       ),
                     ),
                   ),
@@ -227,10 +229,10 @@ class _ConfirmScreenState extends ConsumerState<ConfirmScreen> {
               child: const Text(
                 AuthStrings.changeEmail,
                 style: TextStyle(
-                  fontFamily: 'IBMPlexSansArabic',
+                  fontFamily: AppText.sans,
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: AuthColors.quiet,
+                  color: AppColors.faint,
                 ),
               ),
             ),
