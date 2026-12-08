@@ -73,19 +73,19 @@ abstract final class AuthDims {
   static const double markGapSuccess = 47;
 
   // the headline block
-  static const double headlineSize = 27;
+  static const double headlineSize = 24;
   static const double headlineHeight = 1.3;
   static const double titleBarWidth = 40;
   static const double titleBarHeight = 4;
   static const double titleBarRadius = 2;
   static const double gapAfterHeadline = 14;
   static const double gapAfterBar = 16;
-  static const double subtitleSize = 14;
+  static const double subtitleSize = 13;
   static const double subtitleHeight = 1.5;
 
   // the tagline
-  static const double taglineSize = 16;
-  static const double taglineSubSize = 12.5;
+  static const double taglineSize = 15;
+  static const double taglineSubSize = 12;
   static const double taglineLineGap = 6;
 
   // fields and buttons
@@ -300,45 +300,23 @@ class AuthScaffold extends StatelessWidget {
               ),
             ),
             Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(AuthDims.cardInset),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: AuthColors.surface,
-                    borderRadius:
-                        BorderRadius.circular(AuthDims.cardRadius),
-                    boxShadow: const <BoxShadow>[
-                      BoxShadow(
-                        color: Color(0x0D000000),
-                        blurRadius: 24,
-                        offset: Offset(0, 10),
-                      ),
-                    ],
-                  ),
-                  child: ClipRRect(
-                    borderRadius:
-                        BorderRadius.circular(AuthDims.cardRadius),
-                    child: LayoutBuilder(
-                      builder: (context, cons) => SingleChildScrollView(
-                        padding: const EdgeInsetsDirectional.only(
-                            start: AuthDims.cardPaddingH,
-                            end: AuthDims.cardPaddingH,
-                            top: AuthDims.cardPaddingTop,
-                            bottom: AuthDims.cardPaddingBottom),
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                              minHeight:
-                                  math.max(0.0, cons.maxHeight - 18)),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              if (head != null) head!,
-                              child,
-                            ],
-                          ),
-                        ),
-                      ),
+              child: LayoutBuilder(
+                builder: (context, cons) => SingleChildScrollView(
+                  padding: const EdgeInsetsDirectional.only(
+                      start: AuthDims.cardPaddingH,
+                      end: AuthDims.cardPaddingH,
+                      top: AuthDims.cardPaddingTop,
+                      bottom: AuthDims.cardPaddingBottom),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                        minHeight: math.max(0.0, cons.maxHeight - 18)),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (head != null) head!,
+                        child,
+                      ],
                     ),
                   ),
                 ),
@@ -489,7 +467,7 @@ class _AuthFieldState extends State<AuthField> {
           child: Row(
             children: [
               Text(widget.label,
-                  style: _t(13.5, FontWeight.w600, AuthColors.label)),
+                  style: _t(13, FontWeight.w600, AuthColors.label)),
               if (widget.trailing != null) ...[
                 const Spacer(),
                 widget.trailing!,
@@ -522,7 +500,7 @@ class _AuthFieldState extends State<AuthField> {
                   autofillHints: widget.autofillHints,
                   onChanged: widget.onChanged,
                   onSubmitted: widget.onSubmitted,
-                  style: _t(16.5, FontWeight.w400, AuthColors.ink),
+                  style: _t(15, FontWeight.w400, AuthColors.ink),
                   cursorColor: AuthColors.ink,
                   textDirection: widget.ltr ? TextDirection.ltr : null,
                   textAlign: widget.ltr ? TextAlign.left : TextAlign.right,
@@ -532,7 +510,7 @@ class _AuthFieldState extends State<AuthField> {
                     counterText: '',
                     hintText: widget.hint,
                     hintStyle:
-                        _t(16.5, FontWeight.w400, AuthColors.muted),
+                        _t(15, FontWeight.w400, AuthColors.muted),
                   ),
                 ),
               ),
@@ -624,15 +602,7 @@ class _AuthPrimaryButtonState extends State<AuthPrimaryButton> {
         decoration: BoxDecoration(
           color: bg,
           borderRadius: BorderRadius.circular(AuthDims.buttonRadius),
-          boxShadow: disabled || widget.loading
-              ? null
-              : [
-                  BoxShadow(
-                    color: const Color(0xFF4E3423).withValues(alpha: 0.18),
-                    blurRadius: 20,
-                    offset: const Offset(0, 8),
-                  ),
-                ],
+          boxShadow: null,
         ),
         child: Center(
           child: widget.loading
@@ -719,76 +689,18 @@ class AuthSocialButton extends StatelessWidget {
                   ),
                 )
               : provider == 'google'
-                  ? const _GoogleGlyph()
-                  : const _FacebookGlyph(),
+                  ? Image.asset('assets/brand/google-g@2x.png',
+                      width: 24, height: 24)
+                  : const Icon(Icons.facebook,
+                      size: 26, color: AuthColors.facebook),
         ),
       ),
     );
   }
 }
 
-class _GoogleGlyph extends StatelessWidget {
-  const _GoogleGlyph();
-  @override
-  Widget build(BuildContext context) => SizedBox(
-        width: 24,
-        height: 24,
-        child: CustomPaint(painter: _GooglePainter()),
-      );
-}
 
-class _GooglePainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final colors = [
-      const Color(0xFF4285F4),
-      const Color(0xFF34A853),
-      const Color(0xFFFBBC05),
-      const Color(0xFFEA4335),
-    ];
-    // simplified four-colour G built from arcs
-    final c = size.center(Offset.zero);
-    final r = size.width / 2;
-    for (var i = 0; i < 4; i++) {
-      final paint = Paint()
-        ..color = colors[i]
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = r * 0.32
-        ..strokeCap = StrokeCap.butt;
-      canvas.drawArc(
-        Rect.fromCircle(center: c, radius: r * 0.72),
-        i * math.pi / 2 - 0.5,
-        math.pi / 2 + 0.4,
-        false,
-        paint,
-      );
-    }
-    final bar = Paint()
-      ..color = colors[2]
-      ..strokeWidth = r * 0.3
-      ..strokeCap = StrokeCap.round;
-    canvas.drawLine(
-        Offset(c.dx, c.dy - r * 0.05), Offset(c.dx + r * 0.55, c.dy - r * 0.05), bar);
-  }
 
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-class _FacebookGlyph extends StatelessWidget {
-  const _FacebookGlyph();
-  @override
-  Widget build(BuildContext context) => const Text(
-        'f',
-        style: TextStyle(
-          fontFamily: 'sans-serif',
-          fontSize: 30,
-          fontWeight: FontWeight.w700,
-          color: AuthColors.facebook,
-          height: 1,
-        ),
-      );
-}
 
 /// Footer line: muted question + bold ink action (3f).
 class AuthFooterLine extends StatelessWidget {
@@ -815,10 +727,10 @@ class AuthFooterLine extends StatelessWidget {
             children: [
               TextSpan(
                   text: '$question ',
-                  style: _t(14, FontWeight.w400, AuthColors.label)),
+                  style: _t(13, FontWeight.w400, AuthColors.label)),
               TextSpan(
                   text: action,
-                  style: _t(14, FontWeight.w700, AuthColors.ink)),
+                  style: _t(13, FontWeight.w700, AuthColors.ink)),
             ],
           ),
           textAlign: TextAlign.center,

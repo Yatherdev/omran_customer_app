@@ -124,16 +124,16 @@ abstract final class AuthStrings {
   static const passwordLabel = 'كلمة السر';
   static const forgotPasswordLink = 'نسيت كلمة السر؟';
   static const loginButton = 'دخول';
-  static const noAccountLine = 'معندكش حساب؟';
-  static const signupLink = 'جديد';
+  static const noAccountLine = 'ليس لديك حساب؟';
+  static const signupLink = 'إنشاء حساب';
   static const nameLabel = 'الاسم';
   static const signupButton = 'اعمل الحساب';
   static const signupTermsNote =
       'بإنشاء الحساب أنت موافق على شروط الاستخدام و سياسة الخصوصية';
-  static const haveAccountLine = 'عندك حساب؟';
-  static const loginLink = 'ادخل';
+  static const haveAccountLine = 'لديك حساب بالفعل؟';
+  static const loginLink = 'تسجيل الدخول';
   static const sendCodeButton = 'ابعت الكود';
-  static const rememberedItLine = 'رجعت تذكرتها؟';
+  static const rememberedItLine = 'هل تذكرتها؟';
   static const resendWaiting = 'مبعتناش الكود؟ ابعت تاني بعد';
   static const resendNow = 'ابعت تاني';
   static const confirmButton = 'تأكيد';
