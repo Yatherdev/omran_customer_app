@@ -81,25 +81,36 @@ abstract final class AuthDims {
   // the back control
   static const double backCircle = 40;
   static const double headerGap = 11;
+
+  // chrome and widget metrics
+  static const double actionBarHeight = 44;
+  static const double edgeInset = 18;
+  static const double glyphButton = 36;
+  static const double touchTarget = 48;
+  static const double socialButton = 56;
+  static const double toastInset = 40;
+  static const double caretWidth = 2;
+  static const double caretHeight = 22;
+  static const double gapXs = 9;
+  static const double gapSm = 10;
+  static const double cardPad = 14;
+  static const double noteGap = 14;
+  static const double orPad = 14;
+  static const double successCheckGap = 21;
+  static const double successSectionGap = 22;
+
+  // icon sizes
+  static const double iconXs = 14;
+  static const double iconSm = 16;
+  static const double iconMd = 18;
+  static const double iconLg = 20;
+  static const double iconXl = 26;
 }
 
 /// Asset paths for the v7 auth kit.
 abstract final class AuthAssets {
   static const String lockupLight = 'assets/brand/omran-lockup-light.svg';
 }
-
-// Auth text uses the app-wide Noto Sans Arabic (theme/typography.dart).
-
-TextStyle _t(double size, FontWeight w, Color c,
-        {double? height, double? spacing}) =>
-    TextStyle(
-      fontFamily: AppText.sans,
-      fontSize: size,
-      fontWeight: w,
-      height: height,
-      letterSpacing: spacing,
-      color: c,
-    );
 
 /// cubic-bezier solver for the three approved easings (spec 5b).
 double _cubicBezier(double x1, double y1, double x2, double y2, double x) {
@@ -243,14 +254,14 @@ class AuthScaffold extends StatelessWidget {
         child: Column(
           children: [
             SizedBox(
-              height: 44,
+              height: AuthDims.actionBarHeight,
               child: Stack(
                 children: [
                   if (onBack != null)
                     Align(
                       alignment: AlignmentDirectional.centerStart,
                       child: Padding(
-                        padding: const EdgeInsetsDirectional.only(start: 18),
+                        padding: const EdgeInsetsDirectional.only(start: AuthDims.edgeInset),
                         child: _BackCircle(onTap: onBack!),
                       ),
                     ),
@@ -258,10 +269,10 @@ class AuthScaffold extends StatelessWidget {
                     Align(
                       alignment: AlignmentDirectional.centerStart,
                       child: Padding(
-                        padding: const EdgeInsetsDirectional.only(start: 18),
+                        padding: const EdgeInsetsDirectional.only(start: AuthDims.edgeInset),
                         child: _GlyphButton(
                           icon: Icons.close,
-                          size: 14,
+                          size: AuthDims.iconXs,
                           color: AppColors.muted,
                           onTap: onClose!,
                         ),
@@ -280,7 +291,7 @@ class AuthScaffold extends StatelessWidget {
                       bottom: AuthDims.cardPaddingBottom),
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
-                        minHeight: math.max(0.0, cons.maxHeight - 18)),
+                        minHeight: math.max(0.0, cons.maxHeight - AuthDims.edgeInset)),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
@@ -296,7 +307,7 @@ class AuthScaffold extends StatelessWidget {
             if (bottom != null)
               Padding(
                 padding: const EdgeInsetsDirectional.only(
-                    start: AppSpacing.x6, end: AppSpacing.x6, bottom: 18),
+                    start: AppSpacing.x6, end: AppSpacing.x6, bottom: AuthDims.edgeInset),
                 child: bottom,
               ),
           ],
@@ -310,7 +321,7 @@ class _GlyphButton extends StatelessWidget {
   const _GlyphButton(
       {required this.icon,
       required this.onTap,
-      this.size = 16,
+      this.size = AuthDims.iconSm,
       this.color = AppColors.heading});
   final IconData icon;
   final VoidCallback onTap;
@@ -323,8 +334,8 @@ class _GlyphButton extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: SizedBox(
-        width: 36,
-        height: 36,
+        width: AuthDims.glyphButton,
+        height: AuthDims.glyphButton,
         child: Icon(icon, size: size, color: color),
       ),
     );
@@ -426,11 +437,11 @@ class _AuthFieldState extends State<AuthField> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.only(bottom: 9),
+          padding: const EdgeInsets.only(bottom: AuthDims.gapXs),
           child: Row(
             children: [
               Text(widget.label,
-                  style: _t(13, FontWeight.w600, AppColors.fieldLabel)),
+                  style: AppText.authLabel),
               if (widget.trailing != null) ...[
                 const Spacer(),
                 widget.trailing!,
@@ -465,7 +476,7 @@ class _AuthFieldState extends State<AuthField> {
                   autofillHints: widget.autofillHints,
                   onChanged: widget.onChanged,
                   onSubmitted: widget.onSubmitted,
-                  style: _t(15, FontWeight.w400, AppColors.heading),
+                  style: AppText.authField,
                   cursorColor: AppColors.heading,
                   textDirection: widget.ltr ? TextDirection.ltr : null,
                   textAlign: widget.ltr ? TextAlign.left : TextAlign.right,
@@ -483,7 +494,7 @@ class _AuthFieldState extends State<AuthField> {
                     counterText: '',
                     hintText: widget.hint,
                     hintStyle:
-                        _t(15, FontWeight.w400, AppColors.faint),
+                        AppText.authField.copyWith(color: AppColors.faint),
                   ),
                 ),
               ),
@@ -494,12 +505,12 @@ class _AuthFieldState extends State<AuthField> {
                       : null,
                   behavior: HitTestBehavior.opaque,
                   child: SizedBox(
-                    width: 48,
-                    height: 48,
+                    width: AuthDims.touchTarget,
+                    height: AuthDims.touchTarget,
                     child: Center(
                       child: Text(
                         _obscured ? AuthStrings.actionShow : AuthStrings.actionHide,
-                        style: _t(13, FontWeight.w600, AppColors.fieldLabel),
+                        style: AppText.authLabel,
                       ),
                     ),
                   ),
@@ -509,13 +520,12 @@ class _AuthFieldState extends State<AuthField> {
         ),
         if (hasError)
           Padding(
-            padding: const EdgeInsets.only(top: 9),
+            padding: const EdgeInsets.only(top: AuthDims.gapXs),
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               child: Text(
                 widget.error!,
-                style: _t(12.5, FontWeight.w400, AppColors.error,
-                    height: 1.65),
+                style: AppText.authError,
               ),
             ),
           ),
@@ -578,8 +588,8 @@ class _AuthPrimaryButtonState extends State<AuthPrimaryButton> {
         child: Center(
           child: widget.loading
               ? const SizedBox(
-                  width: 20,
-                  height: 20,
+                  width: AuthDims.iconLg,
+                  height: AuthDims.iconLg,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
                     color: AppColors.onAccent,
@@ -587,8 +597,7 @@ class _AuthPrimaryButtonState extends State<AuthPrimaryButton> {
                 )
               : Text(
                   widget.label,
-                  style: _t(15, FontWeight.w700, AppColors.onAccent,
-                      spacing: -0.2),
+                  style: AppText.authButton,
                 ),
         ),
       ),
@@ -606,9 +615,9 @@ class AuthOrDivider extends StatelessWidget {
       children: [
         const Expanded(child: _Hairline()),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14),
+          padding: const EdgeInsets.symmetric(horizontal: AuthDims.orPad),
           child: Text(AuthStrings.dividerOr,
-              style: _t(13, FontWeight.w400, AppColors.faint)),
+              style: AppText.authCaption),
         ),
         const Expanded(child: _Hairline()),
       ],
@@ -642,8 +651,8 @@ class AuthSocialButton extends StatelessWidget {
     return GestureDetector(
       onTap: loading ? null : onTap,
       child: Container(
-        width: 56,
-        height: 56,
+        width: AuthDims.socialButton,
+        height: AuthDims.socialButton,
         decoration: BoxDecoration(
           color: AppColors.white,
           borderRadius: BorderRadius.circular(AppRadius.card),
@@ -651,8 +660,8 @@ class AuthSocialButton extends StatelessWidget {
         child: Center(
           child: loading
               ? const SizedBox(
-                  width: 18,
-                  height: 18,
+                  width: AuthDims.iconMd,
+                  height: AuthDims.iconMd,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
                     color: AppColors.fieldLabel,
@@ -660,9 +669,9 @@ class AuthSocialButton extends StatelessWidget {
                 )
               : provider == 'google'
                   ? Image.asset('assets/brand/google-g@2x.png',
-                      width: 24, height: 24)
+                      width: AppSpacing.x6, height: AppSpacing.x6)
                   : const Icon(Icons.facebook,
-                      size: 26, color: AppColors.socialFacebook),
+                      size: AuthDims.iconXl, color: AppColors.socialFacebook),
         ),
       ),
     );
@@ -697,10 +706,10 @@ class AuthFooterLine extends StatelessWidget {
             children: [
               TextSpan(
                   text: '$question ',
-                  style: _t(13, FontWeight.w400, AppColors.fieldLabel)),
+                  style: AppText.authMeta),
               TextSpan(
                   text: action,
-                  style: _t(13, FontWeight.w700, AppColors.heading)),
+                  style: AppText.authAction),
             ],
           ),
           textAlign: TextAlign.center,
@@ -718,12 +727,13 @@ class AuthNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 14),
+        padding: const EdgeInsets.only(top: AuthDims.noteGap),
         child: Text(
           text,
           textAlign: TextAlign.center,
-          style: _t(12.5, FontWeight.w400, color ?? AppColors.faint,
-              height: 1.65),
+          style: (color == null
+              ? AppText.authNote
+              : AppText.authNote.copyWith(color: color)),
         ),
       );
 }
@@ -735,11 +745,11 @@ class AuthLineError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 14),
+        padding: const EdgeInsets.only(top: AuthDims.noteGap),
         child: Text(
           text,
           textAlign: TextAlign.center,
-          style: _t(12.5, FontWeight.w400, AppColors.error, height: 1.65),
+          style: AppText.authError,
         ),
       );
 }
@@ -870,19 +880,19 @@ class _AuthOtpRowState extends State<AuthOtpRow>
           child: filled
               ? Text(
                   toArabicDigits(text[i]),
-                  style: _t(20, FontWeight.w600, digitColor),
+                  style: AppText.authOtp.copyWith(color: digitColor),
                 )
               : isCurrent
                   ? FadeTransition(
                       opacity: _caret,
                       child: Container(
-                        width: 2,
-                        height: 22,
+                        width: AuthDims.caretWidth,
+                        height: AuthDims.caretHeight,
                         color: AppColors.heading,
                       ),
                     )
                   : Text('—',
-                      style: _t(20, FontWeight.w600, digitColor)),
+                      style: AppText.authOtp.copyWith(color: digitColor)),
         ),
       ),
     );
@@ -946,13 +956,7 @@ class AuthHeadline extends StatelessWidget {
         RichText(
           textAlign: centered ? TextAlign.center : TextAlign.start,
           text: TextSpan(
-            style: const TextStyle(
-              fontFamily: AppText.sans,
-              fontSize: AuthDims.headlineSize,
-              fontWeight: FontWeight.w700,
-              height: AuthDims.headlineHeight,
-              color: AppColors.heading,
-            ),
+            style: AppText.authHeadline,
             children: <InlineSpan>[
               TextSpan(text: firstLine),
               const TextSpan(text: '\n'),
@@ -977,12 +981,7 @@ class AuthHeadline extends StatelessWidget {
           Text(
             subtitle!,
             textAlign: centered ? TextAlign.center : TextAlign.start,
-            style: const TextStyle(
-              fontFamily: AppText.sans,
-              fontSize: AuthDims.subtitleSize,
-              height: AuthDims.subtitleHeight,
-              color: AppColors.faint,
-            ),
+            style: AppText.authSubtitle,
           ),
         ],
       ],
@@ -1039,22 +1038,13 @@ class AuthTagline extends StatelessWidget {
         Text(
           AuthStrings.taglineLine1,
           textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontFamily: AppText.sans,
-            fontSize: AuthDims.taglineSize,
-            fontWeight: FontWeight.w700,
-            color: AppColors.heading,
-          ),
+          style: AppText.authTagline,
         ),
         const SizedBox(height: AuthDims.taglineLineGap),
         Text(
           AuthStrings.taglineLine2,
           textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontFamily: AppText.sans,
-            fontSize: AuthDims.taglineSubSize,
-            color: AppColors.faint,
-          ),
+          style: AppText.authTaglineSub,
         ),
       ],
     );
@@ -1069,7 +1059,7 @@ void showAuthToast(BuildContext context, String message) {
       SnackBar(
         content: Text(message,
             textAlign: TextAlign.center,
-            style: _t(12.5, FontWeight.w400, Colors.white)),
+            style: AppText.authToast),
         backgroundColor: AppColors.heading.withValues(alpha: 0.92),
         behavior: SnackBarBehavior.floating,
         margin: const EdgeInsets.only(bottom: AppSpacing.x4, left: 40, right: 40),

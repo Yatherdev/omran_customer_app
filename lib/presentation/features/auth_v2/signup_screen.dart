@@ -8,6 +8,7 @@ import '../../../data/auth_error_map.dart';
 import '../../../data/auth_repository.dart';
 import 'auth_ui.dart';
 import '../../theme/colors.dart';
+import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 
 /// A2 إنشاء حساب (spec 6a3, PDF C2). Mandatory: no customer reaches the app
@@ -194,7 +195,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
             onSubmitted: (_) => _signup(),
             onChanged: (_) => clear('password'),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.x4),
           AuthPrimaryButton(
             label: AuthStrings.signupButton,
             loading: _loading,
@@ -202,12 +203,12 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
             onPressed: _signup,
           ),
           if (_lineError != null) AuthLineError(_lineError!),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.x4),
           _TermsLine(
             onTerms: () => context.push('/account/legal/terms'),
             onPrivacy: () => context.push('/account/legal/privacy'),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: AppSpacing.x5),
           AuthFooterLine(
             question: AuthStrings.haveAccountLine,
             action: AuthStrings.loginLink,
@@ -224,13 +225,7 @@ class _TermsLine extends StatelessWidget {
   final VoidCallback onTerms;
   final VoidCallback onPrivacy;
 
-  static const _style = TextStyle(
-    fontFamily: AppText.sans,
-    fontSize: 11,
-    fontWeight: FontWeight.w400,
-    height: 1.65,
-    color: AppColors.faint,
-  );
+  static const _style = AppText.authTerms;
 
   @override
   Widget build(BuildContext context) {

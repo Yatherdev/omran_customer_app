@@ -71,14 +71,14 @@ class SuccessScreen extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 21),
+          const SizedBox(height: AuthDims.successCheckGap),
           const AuthHeadline(
             firstLine: AuthStrings.successHeadline1,
             secondLine: AuthStrings.successHeadline2,
             subtitle: AuthStrings.successSubtitle,
             centered: true,
           ),
-          const SizedBox(height: 22),
+          const SizedBox(height: AuthDims.successSectionGap),
           if (address != null && address.isNotEmpty)
             Container(
               padding:
@@ -95,54 +95,36 @@ class SuccessScreen extends StatelessWidget {
                     children: <Widget>[
                       Text(
                         AuthStrings.successEmailLabel,
-                        style: const TextStyle(
-                          fontFamily: AppText.sans,
-                          fontSize: 13,
-                          color: AppColors.fieldLabel,
-                        ),
+style: AppText.authMeta,
                       ),
                       Flexible(
                         child: Text(
                           address,
                           textDirection: TextDirection.ltr,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontFamily: AppText.sans,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.heading,
-                          ),
+style: AppText.authLink,
                         ),
                       ),
                     ],
                   ),
                   if (confirmed) ...<Widget>[
-                    const SizedBox(height: 10),
+                    const SizedBox(height: AuthDims.gapSm),
                     const Divider(
                       height: 1,
                       thickness: 1,
                       color: AppColors.inputBorder,
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: AuthDims.gapSm),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: <Widget>[
                         Text(
                           AuthStrings.successStateLabel,
-                          style: const TextStyle(
-                            fontFamily: AppText.sans,
-                            fontSize: 13,
-                            color: AppColors.fieldLabel,
-                          ),
+style: AppText.authMeta,
                         ),
                         Text(
                           AuthStrings.successStateValue,
-                          style: const TextStyle(
-                            fontFamily: AppText.sans,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.success,
-                          ),
+style: AppText.authLink.copyWith(color: AppColors.success),
                         ),
                       ],
                     ),
@@ -150,7 +132,7 @@ class SuccessScreen extends StatelessWidget {
                 ],
               ),
             ),
-          const SizedBox(height: 22),
+          const SizedBox(height: AuthDims.successSectionGap),
           AuthPrimaryButton(
             label: AuthStrings.openAppButton,
             onPressed: () => Navigator.of(context).pushNamedAndRemoveUntil(
