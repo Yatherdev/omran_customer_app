@@ -139,47 +139,17 @@ class _ConfirmScreenState extends ConsumerState<ConfirmScreen> {
 
     return AuthScaffold(
       onBack: () => context.pop(),
+      head: const AuthHeadline(
+        firstLine: AuthStrings.confirmHeadline1,
+        secondLine: AuthStrings.confirmHeadline2,
+        subtitle: AuthStrings.confirmSubtitle,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const OmranMark(size: 112),
-          const SizedBox(height: 24),
-          Text(
-            AuthStrings.confirmTitle,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontFamily: 'IBMPlexSansArabic',
-              fontSize: 35,
-              fontWeight: FontWeight.w700,
-              height: 1.14,
-              letterSpacing: -1.1,
-              color: AuthColors.ink,
-            ),
-          ),
-          const SizedBox(height: 14),
-          Text.rich(
-            TextSpan(
-              style: const TextStyle(
-                fontFamily: 'IBMPlexSansArabic',
-                fontSize: 14.5,
-                fontWeight: FontWeight.w400,
-                height: 1.72,
-                color: AuthColors.label,
-              ),
-              children: [
-                const TextSpan(text: '${AuthStrings.confirmSubPrefix} '),
-                TextSpan(
-                  text: widget.email,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: AuthColors.ink,
-                  ),
-                ),
-              ],
-            ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 28),
+          const SizedBox(height: AuthDims.markGapConfirm),
+          const AuthLockup(),
+          const SizedBox(height: AuthDims.formGapConfirm),
           AuthOtpRow(
             controller: _code,
             focusNode: _codeFocus,
@@ -208,64 +178,60 @@ class _ConfirmScreenState extends ConsumerState<ConfirmScreen> {
                 ),
               ),
             ),
-          const SizedBox(height: 16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Flexible(
-                child: remaining > 0
-                    ? Text(
-                        '${AuthStrings.confirmResendIn} $countdown',
-                        style: const TextStyle(
-                          fontFamily: 'IBMPlexSansArabic',
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w400,
-                          color: AuthColors.muted,
-                        ),
-                      )
-                    : GestureDetector(
-                        onTap: _resend,
-                        behavior: HitTestBehavior.opaque,
-                        child: const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 8),
-                          child: Text(
-                            AuthStrings.confirmResend,
-                            style: TextStyle(
-                              fontFamily: 'IBMPlexSansArabic',
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w700,
-                              color: AuthColors.ink,
-                            ),
-                          ),
-                        ),
-                      ),
-              ),
-              GestureDetector(
-                onTap: _changeEmail,
-                behavior: HitTestBehavior.opaque,
-                child: const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-                  child: Text(
-                    AuthStrings.confirmChange,
-                    style: TextStyle(
+          const SizedBox(height: 20),
+          Center(
+            child: remaining > 0
+                ? Text(
+                    '${AuthStrings.resendWaiting} $countdown',
+                    textDirection: TextDirection.rtl,
+                    style: const TextStyle(
                       fontFamily: 'IBMPlexSansArabic',
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w700,
-                      color: AuthColors.label,
+                      fontSize: 13,
+                      color: AuthColors.quiet,
+                    ),
+                  )
+                : TextButton(
+                    onPressed: _resend,
+                    child: const Text(
+                      AuthStrings.resendNow,
+                      style: TextStyle(
+                        fontFamily: 'IBMPlexSansArabic',
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: AuthColors.ink,
+                      ),
                     ),
                   ),
-                ),
-              ),
-            ],
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: 20),
           AuthPrimaryButton(
-            label: AuthStrings.confirmCta,
+            label: AuthStrings.confirmButton,
             loading: _loading,
+            enabled: _code.text.length == 6 && !_loading,
             onPressed: _submit,
           ),
           if (_lineError != null) AuthLineError(_lineError!),
-          const AuthNote(AuthStrings.confirmNote),
+          const SizedBox(height: 24),
+          AuthFooterLine(
+            question: AuthStrings.rememberedItLine,
+            action: AuthStrings.loginLink,
+            onAction: () => context.push('/auth/login'),
+          ),
+          const SizedBox(height: 8),
+          Center(
+            child: TextButton(
+              onPressed: _changeEmail,
+              child: const Text(
+                AuthStrings.changeEmail,
+                style: TextStyle(
+                  fontFamily: 'IBMPlexSansArabic',
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: AuthColors.quiet,
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );
