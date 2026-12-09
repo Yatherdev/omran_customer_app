@@ -187,6 +187,7 @@ class AuthScaffold extends StatelessWidget {
                     top: AuthDims.cardPaddingTop,
                     bottom: AuthDims.cardPaddingBottom),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   mainAxisAlignment: MainAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [

@@ -19,7 +19,7 @@ import '../auth_ui.dart';
 class AuthLockup extends StatefulWidget {
   const AuthLockup({
     super.key,
-    this.width = 273.1,
+    this.width = 232,
     this.reveal = true,
     this.durationMs = 1500,
   });
