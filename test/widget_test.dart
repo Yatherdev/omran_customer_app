@@ -19,12 +19,12 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.text('مرحبًا بعودتك!'), findsOneWidget);
+    expect(find.text('خلي بيتك يبقى'), findsOneWidget);
+    expect(find.text('على مزاجك'), findsOneWidget);
     expect(find.text('دخول'), findsOneWidget);
     expect(find.text('الإيميل'), findsOneWidget);
-    expect(find.text('الباسورد'), findsNWidgets(2)); // label + hint
-    expect(find.text('موبايل'), findsOneWidget);
-    expect(find.text('قريبًا'), findsOneWidget);
+    expect(find.text('كلمة السر'), findsOneWidget);
+    expect(find.text('نسيت كلمة السر؟'), findsOneWidget);
   });
 
   testWidgets('OmranMark paints at spec sizes', (WidgetTester tester) async {
