@@ -9,28 +9,103 @@ import '../../../theme/typography.dart';
 import '../auth_ui.dart';
 
 
-/// The approved lockup: 118 tall, width follows the 986:426 artwork ratio,
-/// with the brand clear space (4.69%) baked into the widget box.
-class AuthLockup extends StatelessWidget {
-  const AuthLockup({super.key, this.height = AuthDims.lockupHeight});
+/// The approved lockup reveal: the orange tile fades in behind the ink
+/// wordmark while the white R stays put. The widget box is exactly the
+/// 986:426 viewBox at [width]; height follows the ratio.
+///
+/// The tile opacity is the only animated value: it starts at 0.08 and eases
+/// to 1.0 once per appearance (never loops, never restarts on rebuild).
+/// Reduce Motion / [reveal] false renders the settled frame immediately.
+class AuthLockup extends StatefulWidget {
+  const AuthLockup({
+    super.key,
+    this.width = 273.1,
+    this.reveal = true,
+    this.durationMs = 1500,
+  });
 
-  final double height;
+  final double width;
+  final bool reveal;
+  final int durationMs;
+
+  @override
+  State<AuthLockup> createState() => _AuthLockupState();
+}
+
+class _AuthLockupState extends State<AuthLockup>
+    with SingleTickerProviderStateMixin {
+  static const Color _tileColor = Color(0xFFC8742C);
+
+  // The #C8742C rect inside omran-lockup-light.svg (x 536.84, y 258,
+  // 145x171) expressed as fractions of the viewBox '107 130 986 426'.
+  static const double _tileLeft = (536.84 - 107) / 986;
+  static const double _tileTop = (258 - 130) / 426;
+  static const double _tileWidth = 145 / 986;
+  static const double _tileHeight = 171 / 426;
+
+  late final AnimationController _ctrl = AnimationController(
+    vsync: this,
+    duration: Duration(milliseconds: widget.durationMs),
+  );
+  bool _started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    if (!widget.reveal || MediaQuery.disableAnimationsOf(context)) {
+      _ctrl.value = 1;
+    } else {
+      _ctrl.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final double clear = height * AuthDims.lockupClear;
-    return Padding(
-      padding: EdgeInsets.all(clear),
-      child: Center(
-        child: SizedBox(
-          height: height,
-          width: height * AuthDims.lockupAspect,
-          child: SvgPicture.asset(
-            AuthAssets.lockupLight,
-            height: height,
-            width: height * AuthDims.lockupAspect,
-            fit: BoxFit.contain,
-          ),
+    final double h = widget.width * 426 / 986;
+    return SizedBox(
+      width: widget.width,
+      height: h,
+      child: ClipRect(
+        child: Stack(
+          fit: StackFit.expand,
+          children: <Widget>[
+            Positioned(
+              left: widget.width * _tileLeft,
+              top: h * _tileTop,
+              width: widget.width * _tileWidth,
+              height: h * _tileHeight,
+              child: AnimatedBuilder(
+                animation: _ctrl,
+                builder: (context, _) {
+                  final t = Curves.easeOutSine.transform(_ctrl.value);
+                  return Opacity(
+                    opacity: 0.08 + 0.92 * t,
+                    child: const ColoredBox(color: _tileColor),
+                  );
+                },
+              ),
+            ),
+            SvgPicture.asset(
+              AuthAssets.lockupLightNor,
+              fit: BoxFit.fill,
+            ),
+            SvgPicture.asset(
+              AuthAssets.lockupLightR,
+              fit: BoxFit.fill,
+              colorFilter: const ColorFilter.mode(
+                Color(0xFFFFFFFF),
+                BlendMode.srcIn,
+              ),
+            ),
+          ],
         ),
       ),
     );
