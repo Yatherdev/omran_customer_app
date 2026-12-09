@@ -36,12 +36,16 @@ class _AuthLockupState extends State<AuthLockup>
     with SingleTickerProviderStateMixin {
   static const Color _tileColor = Color(0xFFC8742C);
 
-  // The #C8742C rect inside omran-lockup-light.svg (x 536.84, y 258,
-  // 145x171) expressed as fractions of the viewBox '107 130 986 426'.
-  static const double _tileLeft = (536.84 - 107) / 986;
-  static const double _tileTop = (258 - 130) / 426;
+  // The orange tile sits centred on the R glyph. The R's bounds inside the
+  // approved viewBox '107 130 986 426' are x 561.68-656.99, y 301.55-429;
+  // its centre is (609.34, 365.28), i.e. (0.5096, 0.5523) of the viewBox.
+  // The tile keeps the 145x171 size of the rect it replaces.
+  static const double _rCx = (609.34 - 107) / 986;
+  static const double _rCy = (365.28 - 130) / 426;
   static const double _tileWidth = 145 / 986;
   static const double _tileHeight = 171 / 426;
+  static const double _tileLeft = _rCx - _tileWidth / 2;
+  static const double _tileTop = _rCy - _tileHeight / 2;
 
   late final AnimationController _ctrl = AnimationController(
     vsync: this,
