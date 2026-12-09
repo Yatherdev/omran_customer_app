@@ -74,10 +74,13 @@ class _AuthLockupState extends State<AuthLockup>
   @override
   Widget build(BuildContext context) {
     final double h = widget.width * 426 / 986;
-    return SizedBox(
-      width: widget.width,
-      height: h,
-      child: ClipRect(
+    // Center keeps the box at [width] even inside stretch columns — without
+    // it tight cross-axis constraints would blow the lockup up to full width.
+    return Center(
+      child: SizedBox(
+        width: widget.width,
+        height: h,
+        child: ClipRect(
         child: Stack(
           fit: StackFit.expand,
           children: <Widget>[
@@ -110,6 +113,7 @@ class _AuthLockupState extends State<AuthLockup>
               ),
             ),
           ],
+        ),
         ),
       ),
     );
