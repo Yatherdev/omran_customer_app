@@ -7,9 +7,7 @@ import '../../../core/auth_strings.dart';
 import '../../../data/auth_error_map.dart';
 import '../../../data/auth_repository.dart';
 import 'auth_ui.dart';
-import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
-import '../../theme/typography.dart';
 
 /// A2 إنشاء حساب (spec 6a3, PDF C2). Mandatory: no customer reaches the app
 /// without an account. Three fields, one walnut button, social row, terms.
@@ -204,7 +202,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
           ),
           if (_lineError != null) AuthLineError(_lineError!),
           const SizedBox(height: AppSpacing.x4),
-          _TermsLine(
+          AuthTermsLine(
             onTerms: () => context.push('/account/legal/terms'),
             onPrivacy: () => context.push('/account/legal/privacy'),
           ),
@@ -220,45 +218,3 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
   }
 }
 
-class _TermsLine extends StatelessWidget {
-  const _TermsLine({required this.onTerms, required this.onPrivacy});
-  final VoidCallback onTerms;
-  final VoidCallback onPrivacy;
-
-  static const _style = AppText.authTerms;
-
-  @override
-  Widget build(BuildContext context) {
-    return Text.rich(
-      TextSpan(
-        style: _style,
-        children: [
-          TextSpan(text: '${AuthStrings.termsPrefix} '),
-          WidgetSpan(
-            child: GestureDetector(
-              onTap: onTerms,
-              child: const Text(AuthStrings.termsTerms,
-                  style: TextStyle(
-                      decoration: TextDecoration.underline,
-                      decorationColor: AppColors.dash,
-                      decorationThickness: 1)),
-            ),
-          ),
-          const TextSpan(text: ' ${AuthStrings.termsAnd} '),
-          WidgetSpan(
-            child: GestureDetector(
-              onTap: onPrivacy,
-              child: const Text(AuthStrings.termsPrivacy,
-                  style: TextStyle(
-                      decoration: TextDecoration.underline,
-                      decorationColor: AppColors.dash,
-                      decorationThickness: 1)),
-            ),
-          ),
-          const TextSpan(text: '.'),
-        ],
-      ),
-      textAlign: TextAlign.center,
-    );
-  }
-}
