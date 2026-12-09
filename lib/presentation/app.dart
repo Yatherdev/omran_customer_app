@@ -47,6 +47,7 @@ import 'features/journey/order_receipt_screen.dart';
 import 'features/journey/order_review_screen.dart';
 import 'features/quote_doc/quote_document_screen.dart';
 import 'features/request/sent_screen.dart';
+import 'features/splash/splash_screen.dart';
 import 'features/request/summary_screen.dart';
 import 'features/requests/detail/quote_doc_resolver.dart';
 import 'features/requests/detail/request_detail_screen.dart';
@@ -81,10 +82,12 @@ final routerProvider = Provider<GoRouter>((ref) {
 
   return GoRouter(
     navigatorKey: _rootNavigatorKey,
-    initialLocation: '/',
+    initialLocation: '/splash',
     refreshListenable: notifier,
     redirect: (context, state) {
       final loc = state.matchedLocation;
+      // The splash gates itself and navigates to '/' when done.
+      if (loc == '/splash') return null;
       final onAuthFlow = loc.startsWith('/auth/');
       // Legal pages are static copy; the signup terms line links to them
       // before a session exists.
@@ -101,6 +104,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     },
     routes: [
       GoRoute(path: '/', redirect: (_, __) => '/auth/login'),
+      GoRoute(path: '/splash', builder: (_, __) => const SplashScreen()),
       GoRoute(path: '/auth/login', builder: (_, __) => const LoginScreen()),
       GoRoute(
         path: '/auth/signup',

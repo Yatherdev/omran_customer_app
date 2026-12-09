@@ -104,4 +104,7 @@ abstract final class AuthDims {
 /// Asset paths for the v7 auth kit.
 abstract final class AuthAssets {
   static const String lockupLight = 'assets/brand/omran-lockup-light.svg';
+  static const String lockupLightNor =
+      'assets/brand/omran-lockup-light-nor.svg';
+  static const String lockupLightR = 'assets/brand/omran-lockup-light-r.svg';
 }
