@@ -36,17 +36,16 @@ import 'features/chat/chat_screen.dart';
 import 'features/chat/conversations_screen.dart';
 import 'features/execution/delivery_screen.dart';
 import 'features/expert_notes/expert_notes_screen.dart';
-import 'features/payment_flow/proof_screens.dart';
-import 'features/payment_flow/transfer_screen.dart';
-import 'features/payment_flow/visit_confirmed_screen.dart';
-import 'features/payment_flow/visit_screen.dart';
+import 'features/payment/proof_screens.dart';
+import 'features/payment/transfer_screen.dart';
+import 'features/payment/visit_confirmed_screen.dart';
+import 'features/payment/visit_screen.dart';
 import 'features/journey/order_contract_screen.dart';
 import 'features/journey/order_production_screen.dart';
 import 'features/journey/order_receipt_screen.dart';
 import 'features/journey/order_review_screen.dart';
 import 'features/quote_doc/quote_document_screen.dart';
 import 'features/request/sent_screen.dart';
-import 'features/splash/splash_screen.dart';
 import 'features/request/summary_screen.dart';
 import 'features/requests/detail/quote_doc_resolver.dart';
 import 'features/requests/detail/request_detail_screen.dart';
@@ -81,12 +80,10 @@ final routerProvider = Provider<GoRouter>((ref) {
 
   return GoRouter(
     navigatorKey: _rootNavigatorKey,
-    initialLocation: '/splash',
+    initialLocation: '/',
     refreshListenable: notifier,
     redirect: (context, state) {
       final loc = state.matchedLocation;
-      // The splash gates itself and navigates to '/' when done.
-      if (loc == '/splash') return null;
       final onAuthFlow = loc.startsWith('/auth/');
       // Legal pages are static copy; the signup terms line links to them
       // before a session exists.
@@ -103,7 +100,6 @@ final routerProvider = Provider<GoRouter>((ref) {
     },
     routes: [
       GoRoute(path: '/', redirect: (_, __) => '/auth/login'),
-      GoRoute(path: '/splash', builder: (_, __) => const SplashScreen()),
       GoRoute(path: '/auth/login', builder: (_, __) => const LoginScreen()),
       GoRoute(
         path: '/auth/signup',

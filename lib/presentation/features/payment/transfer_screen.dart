@@ -7,7 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'dart:ui' as ui;
 
 import '../../widgets/overlays.dart';
-import 'payment_flow_data.dart';
+import 'payment_data.dart';
 
 // ---------------------------------------------------------------------------
 // S3 / S6 — transfer instructions (vodafone_cash | instapay)
