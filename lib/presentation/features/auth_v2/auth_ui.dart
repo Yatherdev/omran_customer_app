@@ -20,8 +20,8 @@ abstract final class AuthDims {
   static const double cardInset = 22;
   static const double cardRadius = 28;
   static const double cardPaddingH = AppSpacing.x6;
-  static const double cardPaddingTop = 6;
-  static const double cardPaddingBottom = AppSpacing.x3;
+  static const double cardPaddingTop = 24;
+  static const double cardPaddingBottom = 22;
 
   // the lockup, sized by height only
   static const double lockupHeight = 88;
@@ -30,9 +30,17 @@ abstract final class AuthDims {
   static const double lockupWidgetHeight = lockupHeight * (1 + 2 * lockupClear);
 
   // the two gaps around the lockup, per screen
-  static const double markGapLogin = 8;
-  static const double formGapLogin = 10;
-  static const double taglineGapLogin = 10;
+  static const double markGapLogin = 42;
+  static const double formGapLogin = 36;
+  static const double taglineGapLogin = 42;
+
+  // login-only gaps (approved spec)
+  static const double fieldGapLogin = 25;
+  static const double forgotGapLogin = 17;
+  static const double buttonGapLogin = 28;
+  static const double dividerGapLogin = 25;
+  static const double socialGapLogin = 25;
+  static const double footerGapLogin = 34;
   static const double markGapSignup = 8;
   static const double formGapSignup = 10;
   static const double taglineGapSignup = 10;
@@ -46,26 +54,21 @@ abstract final class AuthDims {
   static const double markGapSuccess = 18;
 
   // the headline block
-  static const double headlineSize = 24;
-  static const double headlineHeight = 1.3;
+  static const double headlineLineGap = 11;
   static const double titleBarWidth = 40;
   static const double titleBarHeight = 4;
   static const double titleBarRadius = 2;
-  static const double gapAfterHeadline = 8;
-  static const double gapAfterBar = 8;
-  static const double subtitleSize = 13;
-  static const double subtitleHeight = 1.5;
+  static const double gapAfterHeadline = 22;
+  static const double gapAfterBar = 28;
 
   // the tagline
-  static const double taglineSize = 15;
-  static const double taglineSubSize = 12;
-  static const double taglineLineGap = 6;
+  static const double taglineLineGap = 8;
 
   // fields and buttons
   static const double fieldHeight = 50;
   static const double fieldRadius = AppRadius.chip;
   static const double fieldGap = 10;
-  static const double buttonHeight = 50;
+  static const double buttonHeight = 44;
   static const double buttonRadius = AppRadius.chip;
 
   // the OTP row
@@ -254,7 +257,9 @@ class AuthScaffold extends StatelessWidget {
         child: Column(
           children: [
             SizedBox(
-              height: AuthDims.actionBarHeight,
+              height: (onBack != null || onClose != null)
+                  ? AuthDims.actionBarHeight
+                  : 0,
               child: Stack(
                 children: [
                   if (onBack != null)
@@ -282,23 +287,38 @@ class AuthScaffold extends StatelessWidget {
               ),
             ),
             Expanded(
-              child: LayoutBuilder(
-                builder: (context, cons) => SingleChildScrollView(
-                  padding: const EdgeInsetsDirectional.only(
-                      start: AuthDims.cardPaddingH,
-                      end: AuthDims.cardPaddingH,
-                      top: AuthDims.cardPaddingTop,
-                      bottom: AuthDims.cardPaddingBottom),
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                        minHeight: math.max(0.0, cons.maxHeight - AuthDims.edgeInset)),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (head != null) head!,
-                        child,
-                      ],
+              child: Padding(
+                padding: const EdgeInsets.all(AuthDims.cardInset),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius:
+                        BorderRadius.circular(AuthDims.cardRadius),
+                    boxShadow: const <BoxShadow>[
+                      BoxShadow(
+                        color: AppColors.shadow,
+                        blurRadius: 24,
+                        offset: Offset(0, 10),
+                      ),
+                    ],
+                  ),
+                  child: ClipRRect(
+                    borderRadius:
+                        BorderRadius.circular(AuthDims.cardRadius),
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsetsDirectional.only(
+                          start: AuthDims.cardPaddingH,
+                          end: AuthDims.cardPaddingH,
+                          top: AuthDims.cardPaddingTop,
+                          bottom: AuthDims.cardPaddingBottom),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (head != null) head!,
+                          child,
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -562,9 +582,7 @@ class _AuthPrimaryButtonState extends State<AuthPrimaryButton> {
   @override
   Widget build(BuildContext context) {
     final disabled = !widget.enabled;
-    final bg = _pressed || disabled
-        ? AppColors.accentPressed
-        : AppColors.primary;
+    final bg = _pressed ? AppColors.accentPressed : AppColors.primary;
     return GestureDetector(
       onTapDown: disabled || widget.loading
           ? null
@@ -953,19 +971,16 @@ class AuthHeadline extends StatelessWidget {
       crossAxisAlignment:
           centered ? CrossAxisAlignment.center : CrossAxisAlignment.start,
       children: <Widget>[
-        RichText(
+        Text(
+          firstLine,
           textAlign: centered ? TextAlign.center : TextAlign.start,
-          text: TextSpan(
-            style: AppText.authHeadline,
-            children: <InlineSpan>[
-              TextSpan(text: firstLine),
-              const TextSpan(text: '\n'),
-              TextSpan(
-                text: secondLine,
-                style: const TextStyle(color: AppColors.primary),
-              ),
-            ],
-          ),
+          style: AppText.authHeadline,
+        ),
+        const SizedBox(height: AuthDims.headlineLineGap),
+        Text(
+          secondLine,
+          textAlign: centered ? TextAlign.center : TextAlign.start,
+          style: AppText.authHeadline.copyWith(color: AppColors.primary),
         ),
         const SizedBox(height: AuthDims.gapAfterHeadline),
         Container(
