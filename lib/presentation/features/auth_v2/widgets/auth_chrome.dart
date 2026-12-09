@@ -180,40 +180,19 @@ class AuthScaffold extends StatelessWidget {
               ),
             ),
             Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(AuthDims.cardInset),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius:
-                        BorderRadius.circular(AuthDims.cardRadius),
-                    boxShadow: const <BoxShadow>[
-                      BoxShadow(
-                        color: AppColors.shadow,
-                        blurRadius: 24,
-                        offset: Offset(0, 10),
-                      ),
-                    ],
-                  ),
-                  child: ClipRRect(
-                    borderRadius:
-                        BorderRadius.circular(AuthDims.cardRadius),
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsetsDirectional.only(
-                          start: AuthDims.cardPaddingH,
-                          end: AuthDims.cardPaddingH,
-                          top: AuthDims.cardPaddingTop,
-                          bottom: AuthDims.cardPaddingBottom),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (head != null) head!,
-                          child,
-                        ],
-                      ),
-                    ),
-                  ),
+              child: SingleChildScrollView(
+                padding: const EdgeInsetsDirectional.only(
+                    start: AuthDims.cardPaddingH,
+                    end: AuthDims.cardPaddingH,
+                    top: AuthDims.cardPaddingTop,
+                    bottom: AuthDims.cardPaddingBottom),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (head != null) head!,
+                    child,
+                  ],
                 ),
               ),
             ),
