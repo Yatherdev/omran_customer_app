@@ -21,17 +21,17 @@ abstract final class AuthDims {
   static const double lockupWidgetHeight = lockupHeight * (1 + 2 * lockupClear);
 
   // the two gaps around the lockup, per screen
-  static const double markGapLogin = 42;
-  static const double formGapLogin = 36;
-  static const double taglineGapLogin = 42;
+  static const double markGapLogin = 32;
+  static const double formGapLogin = 26;
+  static const double taglineGapLogin = 32;
 
-  // login-only gaps (approved spec)
-  static const double fieldGapLogin = 25;
-  static const double forgotGapLogin = 17;
-  static const double buttonGapLogin = 28;
-  static const double dividerGapLogin = 25;
-  static const double socialGapLogin = 25;
-  static const double footerGapLogin = 34;
+  // login-only gaps
+  static const double fieldGapLogin = 20;
+  static const double forgotGapLogin = 14;
+  static const double buttonGapLogin = 22;
+  static const double dividerGapLogin = 20;
+  static const double socialGapLogin = 20;
+  static const double footerGapLogin = 26;
   static const double markGapSignup = 8;
   static const double formGapSignup = 10;
   static const double taglineGapSignup = 10;
@@ -55,11 +55,11 @@ abstract final class AuthDims {
   // the tagline
   static const double taglineLineGap = 8;
 
-  // fields and buttons
-  static const double fieldHeight = 50;
+  // fields and buttons — one height, one stadium radius
+  static const double fieldHeight = 48;
   static const double fieldRadius = AppRadius.chip;
   static const double fieldGap = 10;
-  static const double buttonHeight = 44;
+  static const double buttonHeight = 48;
   static const double buttonRadius = AppRadius.chip;
 
   // the OTP row
