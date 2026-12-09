@@ -15,7 +15,6 @@ import 'features/account/account_details_screen.dart';
 import 'features/account/addresses_screen.dart';
 import 'features/account/language_screen.dart';
 import 'features/auth/profile_screen.dart';
-import 'features/auth_v2/auth_intro.dart';
 import 'features/auth_v2/confirm_screen.dart';
 import 'features/auth_v2/forgot_screen.dart';
 import 'features/auth_v2/login_screen.dart';
@@ -397,10 +396,6 @@ class OmranCustomerApp extends ConsumerStatefulWidget {
 }
 
 class _OmranCustomerAppState extends ConsumerState<OmranCustomerApp> {
-  // One boolean on the root state guards the once-per-process mark intro
-  // (spec 5d). A static would survive a hot restart and replay it.
-  bool _introDone = false;
-
   @override
   Widget build(BuildContext context) {
     final router = ref.watch(routerProvider);
@@ -434,20 +429,6 @@ class _OmranCustomerAppState extends ConsumerState<OmranCustomerApp> {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      builder: (context, child) {
-        final navigator = child ?? const SizedBox.shrink();
-        if (_introDone) return navigator;
-        return Stack(
-          children: [
-            navigator,
-            Positioned.fill(
-              child: AuthIntroOverlay(
-                onFinished: () => setState(() => _introDone = true),
-              ),
-            ),
-          ],
-        );
-      },
     );
   }
 }
