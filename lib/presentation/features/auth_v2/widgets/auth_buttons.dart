@@ -120,9 +120,11 @@ class AuthSocialButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: loading ? null : onTap,
-      child: Container(
+    // Center keeps the 56px box centred inside stretch columns.
+    return Center(
+      child: GestureDetector(
+        onTap: loading ? null : onTap,
+        child: Container(
         width: AuthDims.socialButton,
         height: AuthDims.socialButton,
         decoration: BoxDecoration(
@@ -144,6 +146,7 @@ class AuthSocialButton extends StatelessWidget {
                       width: AppSpacing.x6, height: AppSpacing.x6)
                   : const Icon(Icons.facebook,
                       size: AuthDims.iconXl, color: AppColors.socialFacebook),
+        ),
         ),
       ),
     );
