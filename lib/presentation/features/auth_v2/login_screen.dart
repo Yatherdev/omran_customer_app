@@ -7,7 +7,6 @@ import '../../../core/auth_strings.dart';
 import '../../../data/auth_error_map.dart';
 import '../../../data/auth_repository.dart';
 import 'auth_ui.dart';
-import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 
 /// A1 تسجيل الدخول — email only (v7 pack: tabs and the alternate mode and
@@ -149,7 +148,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               setState(() {});
             },
           ),
-          const SizedBox(height: AuthDims.fieldGap),
+          const SizedBox(height: AuthDims.fieldGapLogin),
           AuthField(
             label: AuthStrings.passwordLabel,
             controller: _password,
@@ -163,16 +162,23 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               setState(() {});
             },
           ),
+          const SizedBox(height: AuthDims.forgotGapLogin),
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: TextButton(
               onPressed: _loading ? null : () => context.push('/auth/forgot'),
+              style: TextButton.styleFrom(
+                minimumSize: Size.zero,
+                padding: EdgeInsets.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
               child: const Text(
                 AuthStrings.forgotPasswordLink,
-style: AppText.authLink,
+                style: AppText.authLink,
               ),
             ),
           ),
+          const SizedBox(height: AuthDims.buttonGapLogin),
           AuthPrimaryButton(
             label: AuthStrings.loginButton,
             loading: _loading,
@@ -180,9 +186,9 @@ style: AppText.authLink,
             onPressed: _login,
           ),
           if (_lineError != null) AuthLineError(_lineError!),
-          const SizedBox(height: AuthDims.gapSm),
+          const SizedBox(height: AuthDims.dividerGapLogin),
           const AuthOrDivider(),
-          const SizedBox(height: AppSpacing.x4),
+          const SizedBox(height: AuthDims.socialGapLogin),
           if (flags.google)
             AuthSocialButton(
               provider: 'google',
@@ -191,7 +197,7 @@ style: AppText.authLink,
                   ? () => _social('google')
                   : () {},
             ),
-          const SizedBox(height: AppSpacing.x5),
+          const SizedBox(height: AuthDims.footerGapLogin),
           AuthFooterLine(
             question: AuthStrings.noAccountLine,
             action: AuthStrings.signupLink,
