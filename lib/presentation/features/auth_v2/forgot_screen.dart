@@ -21,10 +21,14 @@ class ForgotScreen extends ConsumerStatefulWidget {
 class _ForgotScreenState extends ConsumerState<ForgotScreen> {
   final _email = TextEditingController();
   String? _emailError;
-  String? _lineError;
   bool _loading = false;
+  bool _emailTouched = false;
 
-  static final _emailRe = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+
+  String? _emailErrorFor(String v) {
+    final e = v.trim();
+    return e.isEmpty ? AuthStrings.vEmailEmpty : null;
+  }
 
   @override
   void dispose() {
@@ -34,41 +38,39 @@ class _ForgotScreenState extends ConsumerState<ForgotScreen> {
 
   Future<void> _send() async {
     if (_loading) return;
-    final email = _email.text.trim();
-    var ok = true;
-    if (email.isEmpty) {
-      _emailError = AuthStrings.vEmailEmpty;
-      ok = false;
-    } else if (!_emailRe.hasMatch(email)) {
-      _emailError = AuthStrings.vEmailMalformed;
-      ok = false;
-    }
+    _emailTouched = true;
+    _emailError = _emailErrorFor(_email.text);
     setState(() {});
-    if (!ok) return;
+    if (_emailError != null) return;
 
     setState(() {
       _loading = true;
-      _lineError = null;
     });
     try {
-      await ref.read(authRepositoryProvider).sendPasswordReset(email);
+      await ref
+          .read(authRepositoryProvider)
+          .sendPasswordReset(_email.text.trim());
       if (!mounted) return;
       // Supabase returns success even for unregistered addresses by design;
       // never reveal which — confirm with the snackbar, keep the screen.
       setState(() => _loading = false);
       showAuthToast(
-          context, '${AuthStrings.eForgotSentOn} ${_email.text.trim()}');
+        context,
+        '${AuthStrings.eForgotSentOn} ${_email.text.trim()}',
+        isError: false,
+      );
     } catch (e) {
       if (!mounted) return;
       final failure = mapAuthError(e);
-      setState(() {
-        _loading = false;
-        if (failure.slot == AuthErrorSlot.email) {
+      if (failure.slot == AuthErrorSlot.email) {
+        setState(() {
+          _loading = false;
           _emailError = failure.message;
-        } else {
-          _lineError = failure.message;
-        }
-      });
+        });
+      } else {
+        setState(() => _loading = false);
+        showAuthToast(context, failure.message);
+      }
     }
   }
 
@@ -79,7 +81,6 @@ class _ForgotScreenState extends ConsumerState<ForgotScreen> {
       head: const AuthHeadline(
         firstLine: AuthStrings.forgotHeadline1,
         secondLine: AuthStrings.forgotHeadline2,
-        subtitle: AuthStrings.forgotSubtitle,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -87,13 +88,30 @@ class _ForgotScreenState extends ConsumerState<ForgotScreen> {
           const SizedBox(height: AuthDims.markGapForgot),
           const AuthLockup(),
           const SizedBox(height: AuthDims.formGapForgot),
+          const AuthTagline(
+            line1: AuthStrings.forgotTagline1,
+            line2: AuthStrings.forgotTagline2,
+          ),
+          const SizedBox(height: AuthDims.taglineGapForgot),
           AuthEmailField(
             controller: _email,
             error: _emailError,
             enabled: !_loading,
+            showLabel: false,
+            prefixIcon: Icons.mail_outline_rounded,
             textInputAction: TextInputAction.done,
             onChanged: (_) {
-              if (_emailError != null) setState(() => _emailError = null);
+              if (_emailTouched) {
+                _emailError = _emailErrorFor(_email.text);
+              }
+              setState(() {});
+            },
+            onFocusChange: (hasFocus) {
+              if (hasFocus) return;
+              setState(() {
+                _emailTouched = true;
+                _emailError = _emailErrorFor(_email.text);
+              });
             },
             onSubmitted: (_) => _send(),
           ),
@@ -104,7 +122,6 @@ class _ForgotScreenState extends ConsumerState<ForgotScreen> {
             enabled: !_loading,
             onPressed: _send,
           ),
-          if (_lineError != null) AuthLineError(_lineError!),
           const SizedBox(height: AppSpacing.x5),
           AuthFooterLine(
             question: AuthStrings.rememberedItLine,

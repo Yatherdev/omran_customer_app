@@ -22,6 +22,7 @@ abstract final class AppColors {
   // Brand roles.
   static const Color primary = Color(0xFF4E3423);
   static const Color accent = Color(0xFF7C5530);
+  static const Color brandOrange = Color(0xFFC8742C);
   static const Color labelSection = Color(0xFF7A5A2E);
 
   // Semantic roles.

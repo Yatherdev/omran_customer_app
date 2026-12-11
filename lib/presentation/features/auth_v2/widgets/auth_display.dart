@@ -1,9 +1,11 @@
+import 'dart:async';
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../core/auth_strings.dart';
 import '../../../theme/colors.dart';
-import '../../../theme/spacing.dart';
 import '../../../theme/typography.dart';
 
 import '../auth_ui.dart';
@@ -19,7 +21,7 @@ import '../auth_ui.dart';
 class AuthLockup extends StatefulWidget {
   const AuthLockup({
     super.key,
-    this.width = 232,
+    this.width = 280,
     this.reveal = true,
     this.durationMs = 1500,
   });
@@ -174,22 +176,29 @@ class AuthHeadline extends StatelessWidget {
   }
 }
 
-/// Two centred tagline lines under the lockup (login + signup only).
+/// Two centred tagline lines under the lockup (login + signup + forgot).
 class AuthTagline extends StatelessWidget {
-  const AuthTagline({super.key});
+  const AuthTagline({
+    super.key,
+    this.line1 = AuthStrings.taglineLine1,
+    this.line2 = AuthStrings.taglineLine2,
+  });
+
+  final String line1;
+  final String line2;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: <Widget>[
         Text(
-          AuthStrings.taglineLine1,
+          line1,
           textAlign: TextAlign.center,
           style: AppText.authTagline,
         ),
         const SizedBox(height: AuthDims.taglineLineGap),
         Text(
-          AuthStrings.taglineLine2,
+          line2,
           textAlign: TextAlign.center,
           style: AppText.authTaglineSub,
         ),
@@ -198,22 +207,182 @@ class AuthTagline extends StatelessWidget {
   }
 }
 
-/// Toast per spec 6a1 D4: dark ink pill, bottom, 16 above edge.
-void showAuthToast(BuildContext context, String message) {
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(
-      SnackBar(
-        content: Text(message,
-            textAlign: TextAlign.center,
-            style: AppText.authToast),
-        backgroundColor: AppColors.heading.withValues(alpha: 0.92),
-        behavior: SnackBarBehavior.floating,
-        margin: const EdgeInsets.only(bottom: AppSpacing.x4, left: 40, right: 40),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.tile)),
-        duration: const Duration(seconds: 2),
+/// Glass toast for auth feedback. Slides down from the top with a spring
+/// settle, frosted blur behind it, auto-dismisses after ~3 s, tap to close.
+/// [isError] picks the accent: red for failures, green for confirmations.
+void showAuthToast(
+  BuildContext context,
+  String message, {
+  bool isError = true,
+}) {
+  final overlay = Overlay.of(context);
+  late final OverlayEntry entry;
+  entry = OverlayEntry(
+    builder: (_) => _AuthToastOverlay(
+      message: message,
+      isError: isError,
+      onDismissed: entry.remove,
+    ),
+  );
+  overlay.insert(entry);
+}
+
+class _AuthToastOverlay extends StatefulWidget {
+  const _AuthToastOverlay({
+    required this.message,
+    required this.isError,
+    required this.onDismissed,
+  });
+
+  final String message;
+  final bool isError;
+  final VoidCallback onDismissed;
+
+  @override
+  State<_AuthToastOverlay> createState() => _AuthToastOverlayState();
+}
+
+class _AuthToastOverlayState extends State<_AuthToastOverlay>
+    with SingleTickerProviderStateMixin {
+  static const _visibleFor = Duration(milliseconds: 3200);
+  static const _dismissFor = Duration(milliseconds: 180);
+
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 340),
+    reverseDuration: _dismissFor,
+  );
+  late final Animation<Offset> _slide = Tween<Offset>(
+    begin: const Offset(0, -0.6),
+    end: Offset.zero,
+  ).animate(CurvedAnimation(
+    parent: _controller,
+    curve: Curves.easeOutCubic,
+    reverseCurve: Curves.easeInCubic,
+  ));
+  late final Animation<double> _fade = CurvedAnimation(
+    parent: _controller,
+    curve: const Interval(0.15, 1, curve: Curves.easeOut),
+    reverseCurve: Curves.easeIn,
+  );
+  late final Animation<double> _scale = Tween<double>(
+    begin: 0.92,
+    end: 1,
+  ).animate(CurvedAnimation(
+    parent: _controller,
+    curve: Curves.easeOutBack,
+    reverseCurve: Curves.easeIn,
+  ));
+
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.forward();
+    _timer = Timer(_visibleFor, _dismiss);
+  }
+
+  void _dismiss() {
+    _timer?.cancel();
+    _controller.reverse().then((_) => widget.onDismissed());
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = widget.isError ? AppColors.error : AppColors.success;
+    return Positioned(
+      top: 0,
+      left: 0,
+      right: 0,
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.only(
+            start: AuthDims.edgeInset + 8,
+            end: AuthDims.edgeInset + 8,
+            top: 8,
+          ),
+          child: SlideTransition(
+            position: _slide,
+            child: FadeTransition(
+              opacity: _fade,
+              child: ScaleTransition(
+                scale: _scale,
+                alignment: Alignment.topCenter,
+                child: GestureDetector(
+                  onTap: _dismiss,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(18),
+                    child: BackdropFilter(
+                      filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 14, vertical: 12),
+                        decoration: BoxDecoration(
+                          color: const Color(0xE61A120C),
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.16),
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.28),
+                              blurRadius: 24,
+                              offset: const Offset(0, 8),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 30,
+                              height: 30,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: accent.withValues(alpha: 0.22),
+                              ),
+                              child: Icon(
+                                widget.isError
+                                    ? Icons.error_outline_rounded
+                                    : Icons.check_circle_outline_rounded,
+                                size: 17,
+                                color: accent,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Flexible(
+                              child: Text(
+                                widget.message,
+                                style: AppText.authToast.copyWith(
+                                  color: Colors.white,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  height: 1.45,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
+  }
 }
 
 /// Signup terms line: muted prefix + two underlined tappable links.
@@ -234,10 +403,11 @@ class AuthTermsLine extends StatelessWidget {
           WidgetSpan(
             child: GestureDetector(
               onTap: onTerms,
-              child: const Text(AuthStrings.termsTerms,
-                  style: TextStyle(
+              child: Text(AuthStrings.termsTerms,
+                  style: _style.copyWith(
+                      color: AppColors.brandOrange,
                       decoration: TextDecoration.underline,
-                      decorationColor: AppColors.dash,
+                      decorationColor: AppColors.brandOrange,
                       decorationThickness: 1)),
             ),
           ),
@@ -245,10 +415,11 @@ class AuthTermsLine extends StatelessWidget {
           WidgetSpan(
             child: GestureDetector(
               onTap: onPrivacy,
-              child: const Text(AuthStrings.termsPrivacy,
-                  style: TextStyle(
+              child: Text(AuthStrings.termsPrivacy,
+                  style: _style.copyWith(
+                      color: AppColors.brandOrange,
                       decoration: TextDecoration.underline,
-                      decorationColor: AppColors.dash,
+                      decorationColor: AppColors.brandOrange,
                       decorationThickness: 1)),
             ),
           ),

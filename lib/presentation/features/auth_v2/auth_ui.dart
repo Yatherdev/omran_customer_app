@@ -10,8 +10,8 @@ abstract final class AuthDims {
   // the card
   static const double cardInset = 22;
   static const double cardRadius = 28;
-  static const double cardPaddingH = AppSpacing.x6;
-  static const double cardPaddingTop = 24;
+  static const double cardPaddingH = 20;
+  static const double cardPaddingTop = 15;
   static const double cardPaddingBottom = 22;
 
   // the lockup, sized by height only
@@ -21,22 +21,24 @@ abstract final class AuthDims {
   static const double lockupWidgetHeight = lockupHeight * (1 + 2 * lockupClear);
 
   // the two gaps around the lockup, per screen
-  static const double markGapLogin = 32;
-  static const double formGapLogin = 26;
+  static const double markGapLogin = 8;
+  static const double formGapLogin = 16;
   static const double taglineGapLogin = 32;
+  
 
   // login-only gaps
   static const double fieldGapLogin = 20;
   static const double forgotGapLogin = 14;
   static const double buttonGapLogin = 22;
-  static const double dividerGapLogin = 20;
-  static const double socialGapLogin = 20;
-  static const double footerGapLogin = 26;
+  static const double dividerGapLogin = 10;
+  static const double socialGapLogin = 10;
+  static const double footerGapLogin = 8;
   static const double markGapSignup = 8;
   static const double formGapSignup = 10;
   static const double taglineGapSignup = 10;
   static const double markGapForgot = 8;
   static const double formGapForgot = 10;
+  static const double taglineGapForgot = 20;
   static const double markGapConfirm = 8;
   static const double formGapConfirm = 10;
   static const double markGapReset = 4;
@@ -56,10 +58,10 @@ abstract final class AuthDims {
   static const double taglineLineGap = 8;
 
   // fields and buttons — one height, one stadium radius
-  static const double fieldHeight = 48;
+  static const double fieldHeight = 58;
   static const double fieldRadius = AppRadius.chip;
   static const double fieldGap = 10;
-  static const double buttonHeight = 48;
+  static const double buttonHeight = 58;
   static const double buttonRadius = AppRadius.chip;
 
   // the OTP row

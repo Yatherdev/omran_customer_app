@@ -23,11 +23,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _password = TextEditingController();
   String? _emailError;
   String? _passwordError;
-  String? _lineError;
   bool _loading = false;
   bool _emailOk = false;
   bool _passwordOk = false;
+  bool _emailTouched = false;
+  bool _passwordTouched = false;
   String? _socialLoading; // 'google' | 'facebook'
+
+  String? _emailErrorFor(String v) {
+    final e = v.trim();
+    return e.isEmpty ? AuthStrings.vEmailEmpty : null;
+  }
+
+  String? _passwordErrorFor(String v) =>
+      v.isEmpty ? AuthStrings.vPasswordEmpty : null;
 
   @override
   void dispose() {
@@ -37,21 +46,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   bool _validate() {
-    var ok = true;
-    final email = _email.text.trim();
-    if (email.isEmpty) {
-      _emailError = AuthStrings.vEmailEmpty;
-      ok = false;
-    } else if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
-      _emailError = AuthStrings.vEmailMalformed;
-      ok = false;
-    }
-    if (_password.text.isEmpty) {
-      _passwordError = AuthStrings.vPasswordEmpty;
-      ok = false;
-    }
+    _emailTouched = _passwordTouched = true;
+    _emailError = _emailErrorFor(_email.text);
+    _passwordError = _passwordErrorFor(_password.text);
     setState(() {});
-    return ok;
+    return _emailError == null && _passwordError == null;
   }
 
   Future<void> _login() async {
@@ -59,7 +58,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     if (!_validate()) return;
     setState(() {
       _loading = true;
-      _lineError = null;
     });
     final repo = ref.read(authRepositoryProvider);
     try {
@@ -68,6 +66,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     } on AuthException catch (e) {
       if (!mounted) return;
       final failure = mapAuthError(e);
+      String? toastMsg;
       setState(() {
         _loading = false;
         switch (failure.slot) {
@@ -78,9 +77,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           case AuthErrorSlot.otp:
           case AuthErrorSlot.newPassword:
           case AuthErrorSlot.none:
-            _lineError = failure.message;
+            toastMsg = failure.message;
         }
       });
+      if (toastMsg != null) showAuthToast(context, toastMsg!);
       // AUTH-02: resend + route to A4 with the email filled
       if (e.message.toLowerCase().contains('email_not_confirmed')) {
         try {
@@ -92,10 +92,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       }
     } catch (e) {
       if (!mounted) return;
-      setState(() {
-        _loading = false;
-        _lineError = mapAuthError(e).message;
-      });
+      final msg = mapAuthError(e).message;
+      setState(() => _loading = false);
+      showAuthToast(context, msg);
     }
   }
 
@@ -111,10 +110,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       // returns via deep link -> auth state change -> shell
     } catch (e) {
       if (mounted) {
+        final msg = mapAuthError(e).message;
         setState(() {
           _socialLoading = null;
-          _lineError = mapAuthError(e).message;
         });
+        showAuthToast(context, msg);
       }
     }
   }
@@ -126,7 +126,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       head: const AuthHeadline(
         firstLine: AuthStrings.loginHeadline1,
         secondLine: AuthStrings.loginHeadline2,
-        subtitle: AuthStrings.loginSubtitle,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -140,12 +139,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             controller: _email,
             error: _emailError,
             enabled: !_loading,
+            showLabel: false,
+            prefixIcon: Icons.mail_outline_rounded,
             textInputAction: TextInputAction.next,
             onChanged: (v) {
-              _emailOk = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
-                  .hasMatch(v.trim());
-              if (_emailError != null) setState(() => _emailError = null);
+              _emailOk = v.trim().isNotEmpty;
+              if (_emailTouched) _emailError = _emailErrorFor(v);
               setState(() {});
+            },
+            onFocusChange: (hasFocus) {
+              if (hasFocus) return;
+              setState(() {
+                _emailTouched = true;
+                _emailError = _emailErrorFor(_email.text);
+              });
             },
           ),
           const SizedBox(height: AuthDims.fieldGapLogin),
@@ -155,11 +162,23 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             error: _passwordError,
             obscure: true,
             enabled: !_loading,
+            showLabel: false,
+            prefixIcon: Icons.lock_outline_rounded,
+            hint: AuthStrings.passwordHintDots,
             autofillHints: const [AutofillHints.password],
             onChanged: (v) {
               _passwordOk = v.isNotEmpty;
-              if (_passwordError != null) setState(() => _passwordError = null);
+              if (_passwordTouched) {
+                _passwordError = _passwordErrorFor(v);
+              }
               setState(() {});
+            },
+            onFocusChange: (hasFocus) {
+              if (hasFocus) return;
+              setState(() {
+                _passwordTouched = true;
+                _passwordError = _passwordErrorFor(_password.text);
+              });
             },
           ),
           const SizedBox(height: AuthDims.forgotGapLogin),
@@ -185,7 +204,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             enabled: _emailOk && _passwordOk,
             onPressed: _login,
           ),
-          if (_lineError != null) AuthLineError(_lineError!),
           const SizedBox(height: AuthDims.dividerGapLogin),
           const AuthOrDivider(),
           const SizedBox(height: AuthDims.socialGapLogin),

@@ -31,7 +31,6 @@ class _ConfirmScreenState extends ConsumerState<ConfirmScreen> {
   bool _loading = false;
   bool _otpError = false;
   String? _otpErrorText;
-  String? _lineError;
 
   // Countdown: the deadline, not the remaining seconds (10c).
   // Displays ٠٠:٥٩ -> ٠٠:٠٠ per spec.
@@ -92,7 +91,6 @@ class _ConfirmScreenState extends ConsumerState<ConfirmScreen> {
       _loading = true;
       _otpError = false;
       _otpErrorText = null;
-      _lineError = null;
     });
     try {
       await ref
@@ -105,6 +103,7 @@ class _ConfirmScreenState extends ConsumerState<ConfirmScreen> {
     } catch (e) {
       if (!mounted) return;
       final failure = mapAuthError(e);
+      String? toastMsg;
       setState(() {
         _loading = false;
         _code.clear();
@@ -113,9 +112,10 @@ class _ConfirmScreenState extends ConsumerState<ConfirmScreen> {
           _otpError = true;
           _otpErrorText = failure.message;
         } else {
-          _lineError = failure.message;
+          toastMsg = failure.message;
         }
       });
+      if (toastMsg != null) showAuthToast(context, toastMsg!);
     }
   }
 
@@ -125,7 +125,7 @@ class _ConfirmScreenState extends ConsumerState<ConfirmScreen> {
       await ref.read(authRepositoryProvider).resendSignupOtp(widget.email);
       _restartCountdown();
     } catch (e) {
-      if (mounted) setState(() => _lineError = mapAuthError(e).message);
+      if (mounted) showAuthToast(context, mapAuthError(e).message);
     }
   }
 
@@ -147,7 +147,6 @@ class _ConfirmScreenState extends ConsumerState<ConfirmScreen> {
       head: const AuthHeadline(
         firstLine: AuthStrings.confirmHeadline1,
         secondLine: AuthStrings.confirmHeadline2,
-        subtitle: AuthStrings.confirmSubtitle,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -200,7 +199,6 @@ style: AppText.authAction,
             enabled: _code.text.length == 6 && !_loading,
             onPressed: _submit,
           ),
-          if (_lineError != null) AuthLineError(_lineError!),
           const SizedBox(height: AppSpacing.x5),
           AuthFooterLine(
             question: AuthStrings.rememberedItLine,
