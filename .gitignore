@@ -56,3 +56,7 @@ melos_*.log
 .env.local
 test/failures/
 uids.json
+docs/spec/
+tool/
+ui_dump*.xml
+screen_check.png
