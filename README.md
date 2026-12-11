@@ -31,22 +31,18 @@ The whole customer experience is Arabic and right-to-left, with Egyptian colloqu
 
 ## Screenshots
 
-> Placeholders below. Replace each one with a real capture from the running app before sharing this repo.
+> The screens below are the capture list for this README. No screenshots are committed yet, so the images are not embedded; the table keeps the intended shot for each screen so a capture session can follow it exactly.
 
-| Home | Request photos | Quote document |
+| # | Screen | What the shot should show |
 |---|---|---|
-| ![Home](docs/screenshots/01-home.png) | ![Photo slots](docs/screenshots/02-request-photos.png) | ![Quote](docs/screenshots/03-quote.png) |
-| Greeting, current order card and category shortcuts | Per-category photo slots with notes and guided capture | Versioned quote with line items, availability and totals |
-
-| Contract signature | Payment proof | Production tracking |
-|---|---|---|
-| ![Contract](docs/screenshots/04-contract.png) | ![Payment](docs/screenshots/05-payment.png) | ![Production](docs/screenshots/06-production.png) |
-| Frozen order contract with e-signature sheet | Deposit instructions and transfer receipt upload | Five production stages with photos and dates |
-
-| Chat | Account hub |
-|---|---|
-| ![Chat](docs/screenshots/07-chat.png) | ![Account](docs/screenshots/08-account.png) |
-| Request conversation with the workshop team | Profile, addresses, warranties and support |
+| 1 | Home | Greeting, current order card and category shortcuts |
+| 2 | Request photos | A kitchen with three of five slots filled, one carrying a note |
+| 3 | Quote document | A sent quote with several line items, availability labels and the total |
+| 4 | Contract signature | The issued contract, then the signature sheet open |
+| 5 | Payment proof | Receipt photo attached and the reference field filled |
+| 6 | Production tracking | At least two stages with photos and dates |
+| 7 | Chat | A real exchange with an image attachment |
+| 8 | Account hub | Profile card plus the support rows |
 
 **How to capture them**
 
