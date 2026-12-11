@@ -22,8 +22,9 @@ void main() {
     expect(find.text('خلي بيتك يبقى'), findsOneWidget);
     expect(find.text('على مزاجك'), findsOneWidget);
     expect(find.text('دخول'), findsOneWidget);
-    expect(find.text('الإيميل'), findsOneWidget);
-    expect(find.text('كلمة السر'), findsOneWidget);
+    expect(find.byIcon(Icons.mail_outline_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.lock_outline_rounded), findsOneWidget);
+    expect(find.text('name@example.com'), findsOneWidget);
     expect(find.text('نسيت كلمة السر؟'), findsOneWidget);
   });
 

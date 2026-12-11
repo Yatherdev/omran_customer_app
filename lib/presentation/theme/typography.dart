@@ -202,7 +202,7 @@ abstract final class AppText {
 
   static const TextStyle authTerms = TextStyle(
     fontFamily: sans,
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: FontWeight.w400,
     height: 1.65,
     color: AppColors.faint,

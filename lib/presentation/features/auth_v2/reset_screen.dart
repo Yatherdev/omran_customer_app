@@ -25,14 +25,28 @@ class _ResetScreenState extends ConsumerState<ResetScreen> {
   final _confirm = TextEditingController();
   String? _newError;
   String? _confirmError;
-  String? _lineError;
   bool _loading = false;
   bool _ruleOk = false;
+  bool _newTouched = false;
+  bool _confirmTouched = false;
 
   static bool _rule(String p) =>
       p.length >= 8 &&
       p.contains(RegExp('[A-Z]')) &&
       p.contains(RegExp('[0-9]'));
+
+  String? _newErrorFor(String v) {
+    if (v.isEmpty) return AuthStrings.vPasswordChoose;
+    if (v.length < 8) return AuthStrings.vPasswordShort;
+    if (!_rule(v)) return AuthStrings.vPasswordWeak;
+    return null;
+  }
+
+  String? _confirmErrorFor(String v) {
+    if (v.isEmpty) return AuthStrings.vConfirmEmpty;
+    if (v != _newPassword.text) return AuthStrings.vPasswordsDiffer;
+    return null;
+  }
 
   @override
   void initState() {
@@ -53,14 +67,12 @@ class _ResetScreenState extends ConsumerState<ResetScreen> {
   bool get _hasSession =>
       ref.read(authRepositoryProvider).isSignedIn;
 
-  String? _validate() {
-    final p = _newPassword.text;
-    if (p.isEmpty) return AuthStrings.vPasswordChoose;
-    if (p.length < 8) return AuthStrings.vPasswordShort;
-    if (!_rule(p)) return AuthStrings.vPasswordWeak;
-    if (_confirm.text.isEmpty) return AuthStrings.vConfirmEmpty;
-    if (_confirm.text != p) return AuthStrings.vPasswordsDiffer;
-    return null;
+  bool _validate() {
+    _newTouched = _confirmTouched = true;
+    _newError = _newErrorFor(_newPassword.text);
+    _confirmError = _confirmErrorFor(_confirm.text);
+    setState(() {});
+    return _newError == null && _confirmError == null;
   }
 
   Future<void> _save() async {
@@ -69,23 +81,9 @@ class _ResetScreenState extends ConsumerState<ResetScreen> {
       context.push('/auth/forgot');
       return;
     }
-    final error = _validate();
-    if (error != null) {
-      // spec order maps each failure to its own field
-      setState(() {
-        if (_newPassword.text.isEmpty ||
-            _newPassword.text.length < 8 ||
-            !_rule(_newPassword.text)) {
-          _newError = error;
-        } else {
-          _confirmError = error;
-        }
-      });
-      return;
-    }
+    if (!_validate()) return;
     setState(() {
       _loading = true;
-      _lineError = null;
     });
     final repo = ref.read(authRepositoryProvider);
     try {
@@ -94,10 +92,9 @@ class _ResetScreenState extends ConsumerState<ResetScreen> {
       // session refreshed -> router gate swaps to the shell
     } catch (e) {
       if (!mounted) return;
-      setState(() {
-        _loading = false;
-        _lineError = mapAuthError(e).message;
-      });
+      final msg = mapAuthError(e).message;
+      setState(() => _loading = false);
+      showAuthToast(context, msg);
     }
   }
 
@@ -111,7 +108,6 @@ class _ResetScreenState extends ConsumerState<ResetScreen> {
         head: const AuthHeadline(
           firstLine: AuthStrings.resetHeadline1,
           secondLine: AuthStrings.resetHeadline2,
-          subtitle: AuthStrings.resetSubtitle,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -133,7 +129,6 @@ class _ResetScreenState extends ConsumerState<ResetScreen> {
       head: const AuthHeadline(
         firstLine: AuthStrings.resetHeadline1,
         secondLine: AuthStrings.resetHeadline2,
-        subtitle: AuthStrings.resetSubtitle,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -147,10 +142,25 @@ class _ResetScreenState extends ConsumerState<ResetScreen> {
             error: _newError,
             obscure: true,
             enabled: !_loading,
+            showLabel: false,
+            prefixIcon: Icons.lock_outline_rounded,
+            hint: AuthStrings.fieldPasswordHintSignup,
             textInputAction: TextInputAction.next,
             autofillHints: const <String>[AutofillHints.newPassword],
             onChanged: (_) {
-              if (_newError != null) setState(() => _newError = null);
+              if (_newTouched) _newError = _newErrorFor(_newPassword.text);
+              // التأكيد بيعتمد على قيمة الباسورد الجديد
+              if (_confirmTouched) {
+                _confirmError = _confirmErrorFor(_confirm.text);
+              }
+              setState(() {});
+            },
+            onFocusChange: (hasFocus) {
+              if (hasFocus) return;
+              setState(() {
+                _newTouched = true;
+                _newError = _newErrorFor(_newPassword.text);
+              });
             },
           ),
           const SizedBox(height: AuthDims.fieldGap),
@@ -161,10 +171,23 @@ class _ResetScreenState extends ConsumerState<ResetScreen> {
             obscure: true,
             showPasswordToggle: false,
             enabled: !_loading,
+            showLabel: false,
+            prefixIcon: Icons.lock_outline_rounded,
+            hint: AuthStrings.confirmPasswordHint,
             textInputAction: TextInputAction.done,
             autofillHints: const <String>[AutofillHints.newPassword],
             onChanged: (_) {
-              if (_confirmError != null) setState(() => _confirmError = null);
+              if (_confirmTouched) {
+                _confirmError = _confirmErrorFor(_confirm.text);
+              }
+              setState(() {});
+            },
+            onFocusChange: (hasFocus) {
+              if (hasFocus) return;
+              setState(() {
+                _confirmTouched = true;
+                _confirmError = _confirmErrorFor(_confirm.text);
+              });
             },
           ),
           const SizedBox(height: AppSpacing.x4),
@@ -201,7 +224,6 @@ style: AppText.authRule,
             enabled: !_loading,
             onPressed: _save,
           ),
-          if (_lineError != null) AuthLineError(_lineError!),
           const SizedBox(height: AppSpacing.x5),
           const AuthNote(AuthStrings.resetAfterSaveNote),
         ],

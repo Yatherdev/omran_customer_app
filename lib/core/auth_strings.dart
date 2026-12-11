@@ -26,6 +26,8 @@ abstract final class AuthStrings {
   static const fieldName = 'الاسم';
   static const fieldNameHint = 'الاسم اللي تحب نناديك بيه';
   static const fieldPasswordHintSignup = 'باسورد من ٨ أحرف';
+  static const passwordHintDots = '••••••••';
+  static const confirmPasswordHint = 'أعد كتابة كلمة السر';
   static const rulePassword = '٨ أحرف على الأقل';
   static const ctaSignup = 'إنشاء الحساب';
   static const footerHaveAccount = 'عندك حساب؟';
@@ -102,7 +104,7 @@ abstract final class AuthStrings {
   static const loginHeadline1 = 'خلي بيتك يبقى';
   static const loginHeadline2 = 'على مزاجك';
   static const loginSubtitle = 'ادخل عشان تتابع طلباتك وتفاصيل شغلك';
-  static const signupHeadline1 = 'اعمل حسابك';
+  static const signupHeadline1 = 'سجّل حسابك';
   static const signupHeadline2 = 'في دقيقة';
   static const signupSubtitle = 'الاسم والإيميل وكلمة سر، وخلاص';
   static const confirmHeadline1 = 'اكتب الكود';
@@ -117,7 +119,11 @@ abstract final class AuthStrings {
 
   // v7 tagline (login + signup only)
   static const taglineLine1 = 'أثاث بيتعمل على مقاسك';
-  static const taglineLine2 = 'كل قطعة بتتعمل على مقاس بيتك';
+  static const taglineLine2 = 'وصنعة تفضل معاك سنين';
+
+  // forgot tagline (under the lockup on A3)
+  static const forgotTagline1 = 'استرجاع آمن وسريع';
+  static const forgotTagline2 = 'كود التغيير بيوصلك على إيميلك';
 
   // v7 field labels / buttons / footers referenced by the v7 build tree
   static const emailLabel = 'الإيميل';
@@ -127,7 +133,7 @@ abstract final class AuthStrings {
   static const noAccountLine = 'ليس لديك حساب؟';
   static const signupLink = 'إنشاء حساب';
   static const nameLabel = 'الاسم';
-  static const signupButton = 'اعمل الحساب';
+  static const signupButton = 'تسجيل حساب';
   static const signupTermsNote =
       'بإنشاء الحساب أنت موافق على شروط الاستخدام و سياسة الخصوصية';
   static const haveAccountLine = 'لديك حساب بالفعل؟';

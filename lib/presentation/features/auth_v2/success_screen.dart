@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/auth_strings.dart';
@@ -75,7 +76,6 @@ class SuccessScreen extends StatelessWidget {
           const AuthHeadline(
             firstLine: AuthStrings.successHeadline1,
             secondLine: AuthStrings.successHeadline2,
-            subtitle: AuthStrings.successSubtitle,
             centered: true,
           ),
           const SizedBox(height: AuthDims.successSectionGap),
@@ -135,10 +135,7 @@ style: AppText.authLink.copyWith(color: AppColors.success),
           const SizedBox(height: AuthDims.successSectionGap),
           AuthPrimaryButton(
             label: AuthStrings.openAppButton,
-            onPressed: () => Navigator.of(context).pushNamedAndRemoveUntil(
-              '/home',
-              (Route<dynamic> route) => false,
-            ),
+            onPressed: () => context.go('/home'),
           ),
         ],
       ),

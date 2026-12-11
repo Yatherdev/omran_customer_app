@@ -27,11 +27,16 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
   late final TextEditingController _name;
   late final TextEditingController _email;
   late final TextEditingController _password;
+  late final TextEditingController _confirm;
   String? _nameError;
   String? _emailError;
   String? _passwordError;
-  String? _lineError;
+  String? _confirmError;
   bool _loading = false;
+  bool _nameTouched = false;
+  bool _emailTouched = false;
+  bool _passwordTouched = false;
+  bool _confirmTouched = false;
 
   @override
   void initState() {
@@ -39,6 +44,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     _name = TextEditingController(text: widget.initialName ?? '');
     _email = TextEditingController(text: widget.initialEmail ?? '');
     _password = TextEditingController();
+    _confirm = TextEditingController();
   }
 
   @override
@@ -46,38 +52,47 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     _name.dispose();
     _email.dispose();
     _password.dispose();
+    _confirm.dispose();
     super.dispose();
   }
 
-  static final _emailRe = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+
+
+  String? _nameErrorFor(String v) {
+    final n = v.trim();
+    if (n.isEmpty) return AuthStrings.vNameEmpty;
+    if (n.length < 2) return AuthStrings.vNameShort;
+    return null;
+  }
+
+  String? _emailErrorFor(String v) {
+    final e = v.trim();
+    return e.isEmpty ? AuthStrings.vEmailEmpty : null;
+  }
+
+  String? _passwordErrorFor(String v) {
+    if (v.isEmpty) return AuthStrings.vPasswordChoose;
+    if (v.length < 8) return AuthStrings.vPasswordShort;
+    return null;
+  }
+
+  String? _confirmErrorFor(String v) {
+    if (v.isEmpty) return AuthStrings.vConfirmEmpty;
+    if (v != _password.text) return AuthStrings.vPasswordsDiffer;
+    return null;
+  }
 
   bool _validate() {
-    var ok = true;
-    final name = _name.text.trim();
-    if (name.isEmpty) {
-      _nameError = AuthStrings.vNameEmpty;
-      ok = false;
-    } else if (name.length < 2) {
-      _nameError = AuthStrings.vNameShort;
-      ok = false;
-    }
-    final email = _email.text.trim();
-    if (email.isEmpty) {
-      _emailError = AuthStrings.vEmailEmpty;
-      ok = false;
-    } else if (!_emailRe.hasMatch(email)) {
-      _emailError = AuthStrings.vEmailMalformed;
-      ok = false;
-    }
-    if (_password.text.isEmpty) {
-      _passwordError = AuthStrings.vPasswordChoose;
-      ok = false;
-    } else if (_password.text.length < 8) {
-      _passwordError = AuthStrings.vPasswordShort;
-      ok = false;
-    }
+    _nameTouched = _emailTouched = _passwordTouched = _confirmTouched = true;
+    _nameError = _nameErrorFor(_name.text);
+    _emailError = _emailErrorFor(_email.text);
+    _passwordError = _passwordErrorFor(_password.text);
+    _confirmError = _confirmErrorFor(_confirm.text);
     setState(() {});
-    return ok;
+    return _nameError == null &&
+        _emailError == null &&
+        _passwordError == null &&
+        _confirmError == null;
   }
 
   Future<void> _signup() async {
@@ -85,7 +100,6 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     if (!_validate()) return;
     setState(() {
       _loading = true;
-      _lineError = null;
     });
     final repo = ref.read(authRepositoryProvider);
     try {
@@ -95,14 +109,30 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
         fullName: _name.text.trim(),
       );
       if (!mounted) return;
-      // Branch on the response, not a flag (spec 6a3 step 4):
-      // confirmation ON -> user with no session -> A4; OFF -> session -> shell.
+      // تأكيد الإيميل متقفل من Supabase — أي إيميل يدخل على طول.
+      // لو الـ session=null (تأكيد مفتوح على السيرفر) نحاول sign-in تلقائي؛
+      // لو فشل نرجع لشاشة الـ OTP كـ fallback.
       if (res.session == null) {
+        try {
+          final signIn = await repo.signInWithEmail(
+            _email.text.trim(),
+            _password.text,
+          );
+          if (!mounted) return;
+          if (signIn.session != null) {
+            context.go('/auth/success', extra: _email.text.trim());
+            return;
+          }
+        } catch (_) {
+          // fall through to OTP confirm screen
+        }
+        if (!mounted) return;
         context.pushReplacement('/auth/confirm',
             extra: {
               'email': _email.text.trim(),
               'name': _name.text.trim(),
             });
+        return;
       }
       // session != null (confirm email off): straight to the success screen,
       // stack cleared so back can't return to signup (delta pack 6)
@@ -112,6 +142,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     } on AuthException catch (e) {
       if (!mounted) return;
       final failure = mapAuthError(e);
+      String? toastMsg;
       setState(() {
         _loading = false;
         switch (failure.slot) {
@@ -122,9 +153,10 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
             _passwordError = failure.message;
           case AuthErrorSlot.otp:
           case AuthErrorSlot.none:
-            _lineError = failure.message;
+            toastMsg = failure.message;
         }
       });
+      if (toastMsg != null) showAuthToast(context, toastMsg!);
       // user_already_exists after a successful signup means the account
       // exists and the person is mid-confirmation -> A4, not an error.
       if (e.message.toLowerCase().contains('already')) {
@@ -136,26 +168,59 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
       }
     } catch (e) {
       if (!mounted) return;
-      setState(() {
-        _loading = false;
-        _lineError = mapAuthError(e).message;
-      });
+      final msg = mapAuthError(e).message;
+      setState(() => _loading = false);
+      showAuthToast(context, msg);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    void clear(String? which) => setState(() {
-          if (which == 'name') _nameError = null;
-          if (which == 'email') _emailError = null;
-          if (which == 'password') _passwordError = null;
+    void revalidate(String which) => setState(() {
+          if (which == 'name' && _nameTouched) {
+            _nameError = _nameErrorFor(_name.text);
+          }
+          if (which == 'email' && _emailTouched) {
+            _emailError = _emailErrorFor(_email.text);
+          }
+          if (which == 'password' && _passwordTouched) {
+            _passwordError = _passwordErrorFor(_password.text);
+            // التأكيد بيعتمد على قيمة الباسورد
+            if (_confirmTouched) {
+              _confirmError = _confirmErrorFor(_confirm.text);
+            }
+          }
+          if (which == 'confirm' && _confirmTouched) {
+            _confirmError = _confirmErrorFor(_confirm.text);
+          }
+        });
+
+    void blur(String which) => setState(() {
+          if (which == 'name') {
+            _nameTouched = true;
+            _nameError = _nameErrorFor(_name.text);
+          }
+          if (which == 'email') {
+            _emailTouched = true;
+            _emailError = _emailErrorFor(_email.text);
+          }
+          if (which == 'password') {
+            _passwordTouched = true;
+            _passwordError = _passwordErrorFor(_password.text);
+            if (_confirmTouched) {
+              _confirmError = _confirmErrorFor(_confirm.text);
+            }
+          }
+          if (which == 'confirm') {
+            _confirmTouched = true;
+            _confirmError = _confirmErrorFor(_confirm.text);
+          }
         });
 
     return AuthScaffold(
       head: const AuthHeadline(
         firstLine: AuthStrings.signupHeadline1,
         secondLine: AuthStrings.signupHeadline2,
-        subtitle: AuthStrings.signupSubtitle,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -170,16 +235,27 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
             label: AuthStrings.nameLabel,
             error: _nameError,
             enabled: !_loading,
+            showLabel: false,
+            prefixIcon: Icons.person_outline_rounded,
+            hint: AuthStrings.fieldNameHint,
             textInputAction: TextInputAction.next,
             autofillHints: const <String>[AutofillHints.name],
-            onChanged: (_) => clear('name'),
+            onChanged: (_) => revalidate('name'),
+            onFocusChange: (f) {
+              if (!f) blur('name');
+            },
           ),
           const SizedBox(height: AuthDims.fieldGap),
           AuthEmailField(
             controller: _email,
             error: _emailError,
             enabled: !_loading,
-            onChanged: (_) => clear('email'),
+            showLabel: false,
+            prefixIcon: Icons.mail_outline_rounded,
+            onChanged: (_) => revalidate('email'),
+            onFocusChange: (f) {
+              if (!f) blur('email');
+            },
           ),
           const SizedBox(height: AuthDims.fieldGap),
           AuthField(
@@ -188,10 +264,34 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
             error: _passwordError,
             obscure: true,
             enabled: !_loading,
+            showLabel: false,
+            prefixIcon: Icons.lock_outline_rounded,
+            hint: AuthStrings.fieldPasswordHintSignup,
             textInputAction: TextInputAction.done,
             autofillHints: const <String>[AutofillHints.newPassword],
             onSubmitted: (_) => _signup(),
-            onChanged: (_) => clear('password'),
+            onChanged: (_) => revalidate('password'),
+            onFocusChange: (f) {
+              if (!f) blur('password');
+            },
+          ),
+          const SizedBox(height: AuthDims.fieldGap),
+          AuthField(
+            controller: _confirm,
+            label: AuthStrings.confirmPasswordLabel,
+            error: _confirmError,
+            obscure: true,
+            enabled: !_loading,
+            showLabel: false,
+            prefixIcon: Icons.lock_outline_rounded,
+            hint: AuthStrings.confirmPasswordHint,
+            textInputAction: TextInputAction.done,
+            autofillHints: const <String>[AutofillHints.newPassword],
+            onSubmitted: (_) => _signup(),
+            onChanged: (_) => revalidate('confirm'),
+            onFocusChange: (f) {
+              if (!f) blur('confirm');
+            },
           ),
           const SizedBox(height: AppSpacing.x4),
           AuthPrimaryButton(
@@ -200,7 +300,6 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
             enabled: !_loading,
             onPressed: _signup,
           ),
-          if (_lineError != null) AuthLineError(_lineError!),
           const SizedBox(height: AppSpacing.x4),
           AuthTermsLine(
             onTerms: () => context.push('/account/legal/terms'),

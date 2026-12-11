@@ -29,6 +29,9 @@ class AuthField extends StatefulWidget {
     this.height = AuthDims.fieldHeight,
     this.showPasswordToggle = true,
     this.autofillHints,
+    this.showLabel = true,
+    this.prefixIcon,
+    this.onFocusChange,
   });
 
   final String label;
@@ -48,6 +51,9 @@ class AuthField extends StatefulWidget {
   final double height;
   final bool showPasswordToggle;
   final Iterable<String>? autofillHints;
+  final bool showLabel;
+  final IconData? prefixIcon;
+  final ValueChanged<bool>? onFocusChange;
 
   @override
   State<AuthField> createState() => _AuthFieldState();
@@ -61,7 +67,8 @@ class _AuthFieldState extends State<AuthField> {
   void initState() {
     super.initState();
     _obscured = widget.obscure;
-    _node = FocusNode();
+    _node = FocusNode()
+      ..addListener(() => widget.onFocusChange?.call(_node.hasFocus));
   }
 
   @override
@@ -78,19 +85,20 @@ class _AuthFieldState extends State<AuthField> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: AuthDims.gapXs),
-          child: Row(
-            children: [
-              Text(widget.label,
-                  style: AppText.authLabel),
-              if (widget.trailing != null) ...[
-                const Spacer(),
-                widget.trailing!,
+        if (widget.showLabel)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AuthDims.gapXs),
+            child: Row(
+              children: [
+                Text(widget.label,
+                    style: AppText.authLabel),
+                if (widget.trailing != null) ...[
+                  const Spacer(),
+                  widget.trailing!,
+                ],
               ],
-            ],
+            ),
           ),
-        ),
         Container(
           height: widget.height,
           decoration: BoxDecoration(
@@ -102,9 +110,29 @@ class _AuthFieldState extends State<AuthField> {
                 ? null
                 : Border.all(color: borderColor, width: 1.5),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x5),
+          padding: EdgeInsetsDirectional.only(
+            // لما فيه أيقونة بادئة: بادينج البداية أصغر عشان الأيقونة
+            // تبقى أقرب لحرفية الفيلد
+            start: widget.prefixIcon != null ? 10 : AppSpacing.x5,
+            end: AppSpacing.x5,
+          ),
           child: Row(
             children: [
+              if (widget.prefixIcon != null) ...[
+                Container(
+                  padding: const EdgeInsets.all(9),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: AppColors.primary.withValues(alpha: 0.12),
+                  ),
+                  child: Icon(
+                    widget.prefixIcon,
+                    size: 24,
+                    color: AppColors.primary,
+                  ),
+                ),
+                const SizedBox(width: AuthDims.gapSm),
+              ],
               Expanded(
                 child: TextField(
                   controller: widget.controller,
@@ -134,9 +162,7 @@ class _AuthFieldState extends State<AuthField> {
                     focusedErrorBorder: InputBorder.none,
                     disabledBorder: InputBorder.none,
                     counterText: '',
-                    hintText: widget.hint,
-                    hintStyle:
-                        AppText.authField.copyWith(color: AppColors.faint),
+                    hintText: widget.hint
                   ),
                 ),
               ),
@@ -187,6 +213,10 @@ class AuthEmailField extends StatelessWidget {
     this.textInputAction = TextInputAction.next,
     this.onChanged,
     this.onSubmitted,
+    this.showLabel = true,
+    this.prefixIcon,
+    this.height = AuthDims.fieldHeight,
+    this.onFocusChange,
   });
 
   final TextEditingController controller;
@@ -195,6 +225,10 @@ class AuthEmailField extends StatelessWidget {
   final TextInputAction textInputAction;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
+  final bool showLabel;
+  final IconData? prefixIcon;
+  final double height;
+  final ValueChanged<bool>? onFocusChange;
 
   @override
   Widget build(BuildContext context) {
@@ -210,6 +244,10 @@ class AuthEmailField extends StatelessWidget {
       autofillHints: const <String>[AutofillHints.email],
       onChanged: onChanged,
       onSubmitted: onSubmitted,
+      showLabel: showLabel,
+      prefixIcon: prefixIcon,
+      height: height,
+      onFocusChange: onFocusChange,
     );
   }
 }
