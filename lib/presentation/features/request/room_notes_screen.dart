@@ -1,0 +1,222 @@
+// SCREEN 4: ملاحظات الأوضة
+// آخر خطوة في كل أوضة. الصور مرقّمة فوق، والملاحظة بتتكتب في الأوضة نفسها.
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../data/catalog_repository.dart';
+import '../../../data/models.dart';
+import '../../../data/request_repository.dart';
+import '../../../theme/app_tokens.dart';
+import '../../../widgets/app_banner.dart';
+import '../../../widgets/app_button.dart';
+import '../../../widgets/app_empty_state.dart';
+import '../../../widgets/app_field.dart';
+import '../../../widgets/app_flow_body.dart';
+import '../../../widgets/app_hero.dart';
+import '../../../widgets/app_section_label.dart';
+import '../../../theme/app_icons.dart';
+import '../../../widgets/app_skeleton.dart';
+import '../../../widgets/app_thumb_strip.dart';
+import 'full_furnishing_journey.dart';
+
+class RoomNotesScreen extends ConsumerStatefulWidget {
+  const RoomNotesScreen({
+    super.key,
+    required this.requestId,
+    required this.index,
+  });
+
+  final String requestId;
+  final int index;
+
+  @override
+  ConsumerState<RoomNotesScreen> createState() => _RoomNotesScreenState();
+}
+
+class _RoomNotesScreenState extends ConsumerState<RoomNotesScreen> {
+  final TextEditingController _notes = TextEditingController();
+  final Map<String, String> _urls = <String, String>{};
+
+  RoomLoad? _load;
+  List<RequestPhoto> _photos = <RequestPhoto>[];
+  bool _loading = true;
+  bool _saving = false;
+  String? _error;
+
+  String get _roomName => _load?.name ?? '';
+
+  @override
+  void initState() {
+    super.initState();
+    _read();
+  }
+
+  @override
+  void dispose() {
+    _notes.dispose();
+    super.dispose();
+  }
+
+  Future<void> _read() async {
+    final load = roomLoadFromRequest(
+      await ref.read(roomRequestProvider(widget.requestId).future),
+      widget.requestId,
+      widget.index,
+    );
+    if (!mounted) return;
+    if (!load.ok) {
+      setState(() {
+        _load = load;
+        _loading = false;
+        _error = load.error;
+      });
+      return;
+    }
+    List<RequestPhoto> photos = <RequestPhoto>[];
+    try {
+      final all = await ref
+          .read(requestRepositoryProvider)
+          .fetchPhotos(widget.requestId);
+      photos = <RequestPhoto>[
+        for (final p in all)
+          if (p.roomIndex == widget.index) p,
+      ];
+    } catch (_) {
+      photos = <RequestPhoto>[];
+    }
+    if (!mounted) return;
+    _notes.text = (load.room['notes'] as String?) ?? '';
+    setState(() {
+      _load = load;
+      _photos = photos;
+      _loading = false;
+      _error = null;
+    });
+    final catalog = ref.read(catalogRepositoryProvider);
+    for (final photo in photos) {
+      if (_urls.containsKey(photo.id)) continue;
+      final url = await catalog.signedUrl('request-media', photo.storagePath);
+      if (!mounted) return;
+      setState(() => _urls[photo.id] = url);
+    }
+  }
+
+  Future<void> _next() async {
+    final load = _load;
+    if (load == null || !load.ok) return;
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      final room = Map<String, dynamic>.from(load.room);
+      room['notes'] = _notes.text.trim();
+      await saveRoom(
+        ref.read(requestRepositoryProvider),
+        widget.requestId,
+        widget.index,
+        room,
+      );
+      ref.invalidate(roomRequestProvider(widget.requestId));
+      if (!mounted) return;
+      setState(() => _saving = true);
+      await ref.read(roomRequestProvider(widget.requestId).future);
+      if (!mounted) return;
+      if (load.hasNext) {
+        context.push(
+          '/request/${widget.requestId}/room/${widget.index + 1}/camera',
+        );
+      } else {
+        // فلو الفرش الكامل بيقف عند الميزانية على طول — مكان التنفيذ
+        // وأولوياتك مش بيستخدموا في الرحلة دي.
+        context.push('/request/${widget.requestId}/budget');
+      }
+    } catch (_) {
+      if (mounted) setState(() => _error = 'الملاحظات ماحفظتش، جرّب تاني');
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final load = _load;
+    final broken = !_loading && (load == null || !load.ok);
+    return AppFlowBody(
+      busy: _saving,
+      banner: _error == null || broken
+          ? null
+          : AppBanner(
+              message: _error!,
+              tone: AppBannerTone.danger,
+              iconPaths: OmranIcons.alert,
+            ),
+      body: _loading
+          ? const AppSkeletonList(rows: 4)
+          : broken
+              ? AppErrorState(
+                  title: load?.error ?? 'الأوضة مش موجودة في الطلب',
+                  onRetry: _read,
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    AppHero(
+                      title: 'ملاحظاتك على $_roomName',
+                      message:
+                          'اكتب اللي يهمك في الأوضة دي. لو عندك ملاحظة على صورة معينة، اكتب رقمها زي ما هو فوق.',
+                    ),
+                    if (_photos.isNotEmpty) ...<Widget>[
+                      const SizedBox(height: AppSpace.x4),
+                      const AppSectionLabel('صورك'),
+                      const SizedBox(height: AppSpace.x2),
+                      AppThumbStrip(
+                        children: <Widget>[
+                          for (var i = 0; i < _photos.length; i++)
+                            AppThumb(
+                              number: i + 1,
+                              imageUrl: _urls[_photos[i].id],
+                            ),
+                        ],
+                      ),
+                    ],
+                    const SizedBox(height: AppSpace.x4),
+                    const AppSectionLabel('ملاحظاتك'),
+                    const SizedBox(height: AppSpace.x2),
+                    AppTextField(
+                      controller: _notes,
+                      hint: 'مثال: صورة رقم ٢ هي الحيطة اللي هيتحط عليها الدولاب',
+                      maxLines: 5,
+                    ),
+                    const SizedBox(height: AppSpace.x3),
+                    const AppBanner(
+                      message: 'الملاحظة اختيارية. تقدر تكمّل من غيرها.',
+                      tone: AppBannerTone.info,
+                      iconPaths: OmranIcons.info,
+                    ),
+                  ],
+                ),
+      primary: broken
+          ? null
+          : AppButton(
+              label: load == null || !load.ok
+                  ? 'كمّل'
+                  : (load.hasNext
+                      ? 'خلصت $_roomName · التالي: ${load.nextName}'
+                      : 'خلصت $_roomName · الميزانية'),
+              onPressed: _loading || _saving ? null : _next,
+            ),
+      secondary: AppButtonSecondary(
+        label: broken ? 'رجوع للاختيار' : 'رجوع',
+        onPressed: () {
+          if (broken) {
+            context.go('/full-furnishing');
+          } else {
+            goBack(context);
+          }
+        },
+      ),
+    );
+  }
+}

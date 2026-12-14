@@ -1,0 +1,79 @@
+import 'package:flutter/material.dart';
+import '../theme/app_tokens.dart';
+
+/// جسم الشاشة جوه الـshell: المحتوى اللي بيسكرول والفوتر.
+/// الهيدر والشريطين مش هنا — الـshell هو اللي بيرسمهم وبيقعد ثابت.
+class AppFlowBody extends StatelessWidget {
+  const AppFlowBody({
+    super.key,
+    required this.body,
+    this.primary,
+    this.secondary,
+    this.banner,
+    this.busy = false,
+  });
+
+  final Widget body;
+  final Widget? primary;
+  final Widget? secondary;
+
+  /// شريط فوق المحتوى: أوفلاين، خطأ، أو تنبيه.
+  final Widget? banner;
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        if (banner != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.screenPadding,
+              0,
+              AppSpace.screenPadding,
+              AppSpace.blockGap,
+            ),
+            child: banner,
+          ),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.screenPadding,
+              AppSpace.x2,
+              AppSpace.screenPadding,
+              AppSpace.x6,
+            ),
+            children: [body],
+          ),
+        ),
+        if (busy)
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: AppSpace.screenPadding),
+            child: LinearProgressIndicator(
+              minHeight: 3,
+              color: AppColors.accent,
+              backgroundColor: AppColors.stepTrack,
+            ),
+          ),
+        if (primary != null || secondary != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.screenPadding,
+              AppSpace.x2,
+              AppSpace.screenPadding,
+              AppSpace.x4,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (primary != null) primary!,
+                if (primary != null && secondary != null)
+                  const SizedBox(height: AppSpace.blockGap),
+                if (secondary != null) secondary!,
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}

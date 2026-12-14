@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../data/request_repository.dart';
+import '../../../theme/app_icons.dart';
 import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
@@ -232,8 +233,7 @@ class _GuidedCameraScreenState extends ConsumerState<GuidedCameraScreen>
                         children: [
                           IconButton(
                             iconSize: 32,
-                            icon: const Icon(Icons.photo_library_outlined,
-                                color: AppColors.white),
+                            icon: AppIcon(OmranIcons.image, size: 32, color: AppColors.white),
                             onPressed: _busy ? null : _fromGallery,
                           ),
                           GestureDetector(
@@ -270,8 +270,7 @@ class _GuidedCameraScreenState extends ConsumerState<GuidedCameraScreen>
                           ),
                           IconButton(
                             iconSize: 28,
-                            icon: const Icon(Icons.check,
-                                color: AppColors.white),
+                            icon: AppIcon(OmranIcons.check, size: 28, color: AppColors.white),
                             onPressed: () =>
                                 context.push('/request/${widget.requestId}/review'),
                           ),

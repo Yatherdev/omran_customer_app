@@ -1,0 +1,73 @@
+import 'package:flutter/material.dart';
+import '../theme/app_tokens.dart';
+
+/// One row of the review screen: a title, the real values, and an edit action.
+/// `missing = true` renders the "add this" row on a tinted background.
+class AppSummaryRow extends StatelessWidget {
+  const AppSummaryRow({
+    super.key,
+    required this.title,
+    required this.detail,
+    this.onEdit,
+    this.missing = false,
+    this.onAdd,
+  });
+
+  final String title;
+  final String detail;
+  final VoidCallback? onEdit;
+  final bool missing;
+  final VoidCallback? onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: missing
+          ? BoxDecoration(
+              color: AppColors.warmBg,
+              borderRadius: BorderRadius.circular(AppRadius.banner),
+              border: Border.all(color: AppColors.warmBorder),
+            )
+          : null,
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: AppType.bodyStrong),
+                const SizedBox(height: 2),
+                Text(
+                  detail,
+                  style: AppType.tiny.copyWith(color: missing ? AppColors.warm : AppColors.ink2),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpace.x2),
+          if (missing)
+            TextButton(
+              onPressed: onAdd,
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpace.x2),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: Text('زوّد', style: AppType.label.copyWith(color: AppColors.warm)),
+            )
+          else
+            TextButton(
+              onPressed: onEdit,
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpace.x2),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: Text('تعديل', style: AppType.label.copyWith(color: AppColors.accent)),
+            ),
+        ],
+      ),
+    );
+  }
+}

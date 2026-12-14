@@ -1,122 +1,490 @@
+// SCREEN 10 — استلمنا طلبك (الإيصال)
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../../data/request_repository.dart';
-import '../../theme/colors.dart';
-import '../../theme/spacing.dart';
-import '../../theme/typography.dart';
-import '../../widgets/buttons.dart';
-import '../../widgets/common.dart';
-import '../../widgets/feedback.dart';
+import '../../../theme/app_icons.dart';
+import '../../../theme/app_tokens.dart';
+import '../../../widgets/app_skeleton.dart';
 
-final _sentProvider = FutureProvider.family<
-    ({Map<String, dynamic>? request, String? expertName}), String>(
-  (ref, requestId) async {
-    final repo = ref.watch(requestRepositoryProvider);
-    final request = await repo.fetchRequest(requestId);
-    String? expertName;
-    final expertId = request?['assigned_expert_id'] as String?;
-    if (expertId != null) {
-      final row = await repo.client
-          .from('profiles')
-          .select('full_name')
-          .eq('id', expertId)
-          .maybeSingle();
-      expertName = row?['full_name'] as String?;
-    }
-    return (request: request, expertName: expertName);
-  },
-);
-
-/// C6 Sent and status [p26]: confirmation, free quote promise, stage
-/// timeline, assigned expert name. AI pre-analysis label stays honest:
-/// "استرشادي، مش سعر".
-class SentScreen extends ConsumerWidget {
+class SentScreen extends ConsumerStatefulWidget {
   const SentScreen({super.key, required this.requestId});
 
   final String requestId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final request = ref.watch(_sentProvider(requestId));
+  ConsumerState<SentScreen> createState() => _SentScreenState();
+}
 
-    return Scaffold(
-      appBar: AppBar(title: Text('الطلب #${requestId.substring(0, 8)}')),
-      body: request.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, __) => AppErrorState(
-          title: 'مش قادرين نحمّل حالة الطلب',
-          onRetry: () => ref.invalidate(_sentProvider(requestId)),
-        ),
-        data: (s) {
-          final expertName = s.expertName;
-          return ListView(
-            padding: const EdgeInsets.all(AppSpacing.screenPadding),
-            children: [
-              const Icon(Icons.check_circle, color: AppColors.sage700, size: 56),
-              const SizedBox(height: AppSpacing.x2),
-              Text('وصلنا طلبك', style: AppText.display, textAlign: TextAlign.center),
-              const SizedBox(height: AppSpacing.x1),
-              Text(
-                'مراجعة الخبير وعرض السعر مجانيين',
-                style: AppText.body.copyWith(color: AppColors.textBrown),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: AppSpacing.x6),
-              AppCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _stage(Icons.check_circle_outline, 'استلمنا طلبك', 'تم', true),
-                    _stage(Icons.auto_awesome_outlined, 'تحليل مبدئي للصور', 'استرشادي، مش سعر', true),
-                    _stage(
-                      Icons.person_outline,
-                      'مراجعة الخبير',
-                      expertName == null ? 'الرد خلال 24 ساعة' : 'الرد خلال 24 ساعة · $expertName',
-                      false,
-                    ),
-                    _stage(Icons.request_quote_outlined, 'عرض السعر المفصل', '', false),
-                  ],
+class _SentScreenState extends ConsumerState<SentScreen> {
+  Map<String, dynamic>? _request;
+  bool _loading = true;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final request = await ref
+          .read(requestRepositoryProvider)
+          .fetchRequest(widget.requestId);
+      if (!mounted) return;
+      setState(() {
+        _request = request;
+        _loading = false;
+      });
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _loading = false;
+          _error = 'مش قادرين نحمّل رقم طلبك، جرّب تاني';
+        });
+      }
+    }
+  }
+
+  String get _orderNumber {
+    final raw = widget.requestId.replaceAll('-', '');
+    return raw.length >= 6
+        ? raw.substring(0, 6).toUpperCase()
+        : raw.toUpperCase();
+  }
+
+  String get _section {
+    final c = _request?['categories'] as Map<String, dynamic>?;
+    return (c?['name_ar'] as String?) ?? '';
+  }
+
+  String get _createdAt {
+    final raw = _request?['submitted_at'] as String?;
+    final parsed = raw == null ? null : DateTime.tryParse(raw);
+    if (parsed == null) return '';
+    return DateFormat('d MMMM y', 'ar').format(parsed);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        context.go('/home');
+      },
+      child: Scaffold(
+        backgroundColor: AppColors.surfaceCanvasDeep,
+        body: SafeArea(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              return SingleChildScrollView(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: constraints.maxHeight,
+                  ),
+                  child: _loading
+                      ? const AppSkeletonList(rows: 3)
+                      : _error != null
+                          ? Center(
+                              child: Padding(
+                                padding: const EdgeInsets.all(24),
+                                child: Text(
+                                  _error!,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                ),
+                              ),
+                            )
+                          : Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(horizontal: 26),
+                                  child: const _Header(),
+                                ),
+                                const SizedBox(height: 76),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 26,
+                                  ),
+                                  child: Center(child: _ticket()),
+                                ),
+                              ],
+                            ),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.x6),
-              AppButton(
-                label: 'راسل الخبير',
-                onPressed: () => context.go('/chat'),
-              ),
-              const SizedBox(height: AppSpacing.x2),
-              AppButton(
-                label: 'الرئيسية',
-                style: AppButtonStyle.outline,
-                onPressed: () => context.go('/home'),
-              ),
-            ],
-          );
-        },
+              );
+            },
+          ),
+        ),
       ),
     );
   }
 
-  Widget _stage(IconData icon, String title, String subtitle, bool done) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.x2),
-      child: Row(
+  Widget _ticket() {
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 420),
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.topCenter,
         children: [
-          Icon(icon, color: done ? AppColors.sage700 : AppColors.oak400, size: 22),
-          const SizedBox(width: AppSpacing.x3),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: AppText.bodyMedium),
-                if (subtitle.isNotEmpty)
-                  Text(subtitle, style: AppText.tiny),
+          Container(
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: AppColors.surfaceCard,
+              borderRadius: BorderRadius.circular(22),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x6B3A2618),
+                  offset: Offset(0, 26),
+                  blurRadius: 48,
+                  spreadRadius: -26,
+                ),
+                BoxShadow(
+                  color: Color(0x0D3A2618),
+                  offset: Offset(0, 2),
+                  blurRadius: 4,
+                ),
               ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // رقم الطلب.
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 58, 24, 0),
+                  child: Column(
+                    children: [
+                      Text(
+                        'رقم الطلب',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w400,
+                          color: AppColors.textMuted,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Directionality(
+                        textDirection: ui.TextDirection.ltr,
+                        child: Text(
+                          _orderNumber,
+                          style: TextStyle(
+                            fontSize: 25,
+                            fontWeight: FontWeight.w500,
+                            letterSpacing: 2.6,
+                            color: AppColors.brandWalnutDeep,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                // الفاصل المقطوع الأول.
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 28),
+                  child: _TicketCut(),
+                ),
+                // صف البيانات: نوع الطلب + الوقت.
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(child: _dataCell('نوع الطلب', _section)),
+                      const SizedBox(width: 16),
+                      Expanded(child: _dataCell('الوقت', _createdAt)),
+                    ],
+                  ),
+                ),
+                // الفاصل المقطوع التاني.
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 28),
+                  child: _TicketCut(),
+                ),
+                // اللي جاي.
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'اللي جاي',
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 17),
+                      _nextStep(
+                        'مراجعة فنية للتصميم والمقاسات',
+                        'خلال ٢٤ ساعة عمل',
+                      ),
+                      const SizedBox(height: 17),
+                      _nextStep('عرض السعر', 'بعد المراجعة، ويبقى ساري ٧ أيام'),
+                    ],
+                  ),
+                ),
+                // الزرار.
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+                  child: _sentButton(),
+                ),
+              ],
+            ),
+          ),
+          // الشارة.
+          Positioned(
+            top: -38,
+            child: Container(
+              width: 76,
+              height: 76,
+              decoration: BoxDecoration(
+                color: AppColors.brandWalnut,
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.surfaceCanvasDeep,
+                    spreadRadius: 7,
+                  ),
+                  const BoxShadow(
+                    color: Color(0xB249311F),
+                    offset: Offset(0, 14),
+                    blurRadius: 24,
+                    spreadRadius: -12,
+                  ),
+                ],
+              ),
+              child: AppIcon(
+                OmranIcons.check,
+                size: 30,
+                color: AppColors.onBrand,
+                strokeWidth: 1.8,
+              ),
             ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _dataCell(String label, String value) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 11.5,
+            fontWeight: FontWeight.w400,
+            color: AppColors.textMuted,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w500,
+            color: AppColors.textPrimary,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _nextStep(String title, String detail) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 18,
+          height: 18,
+          margin: const EdgeInsets.only(top: 1),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: AppColors.brandWalnut.withValues(alpha: 0.35),
+            ),
+          ),
+          child: Center(
+            child: AppIcon(
+              OmranIcons.check,
+              size: 9,
+              color: AppColors.brandWalnut,
+              strokeWidth: 1.3,
+            ),
+          ),
+        ),
+        const SizedBox(width: 11),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  height: 1.55,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                detail,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w300,
+                  height: 1.6,
+                  color: AppColors.textMuted,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _sentButton() {
+    final radius = BorderRadius.circular(14);
+    return Material(
+      color: AppColors.brandWalnut,
+      borderRadius: radius,
+      child: InkWell(
+        borderRadius: radius,
+        onTap: () => context.push('/request/${widget.requestId}/tracking'),
+        child: SizedBox(
+          height: 54,
+          child: Center(
+            child: Text(
+              'تابع طلبك',
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w500,
+                color: AppColors.onBrand,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// الفاصل المقطوع بتاع التذكرة: خط متقطع + دايرة في كل طرف.
+class _TicketCut extends StatelessWidget {
+  const _TicketCut();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 1,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned.fill(
+            child: CustomPaint(
+              painter: _DashedLinePainter(color: AppColors.borderDashed),
+            ),
+          ),
+          PositionedDirectional(
+            start: -8,
+            top: -8,
+            child: _cutCircle(),
+          ),
+          PositionedDirectional(
+            end: -8,
+            top: -8,
+            child: _cutCircle(),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _cutCircle() {
+    return Container(
+      width: 16,
+      height: 16,
+      decoration: const BoxDecoration(
+        color: AppColors.surfaceCanvasDeep,
+        shape: BoxShape.circle,
+      ),
+    );
+  }
+}
+
+class _DashedLinePainter extends CustomPainter {
+  const _DashedLinePainter({required this.color});
+
+  final Color color;
+
+  static const double _dash = 4;
+  static const double _gap = 4;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1;
+    final y = size.height / 2;
+    var x = 0.0;
+    while (x < size.width) {
+      final end = (x + _dash).clamp(0.0, size.width);
+      canvas.drawLine(Offset(x, y), Offset(end, y), paint);
+      x += _dash + _gap;
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DashedLinePainter oldDelegate) =>
+      oldDelegate.color != color;
+}
+
+class _Header extends StatelessWidget {
+  const _Header();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Text(
+          'استلمنا طلبك',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 27,
+            fontWeight: FontWeight.w300,
+            height: 1.4,
+            letterSpacing: 0,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        const SizedBox(height: 10),
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 290),
+          child: Text(
+            'هنراجع التصميم والمقاسات والخامات، ونتواصل معاك لو محتاجين أي تفاصيل قبل عرض السعر.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w300,
+              height: 1.95,
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

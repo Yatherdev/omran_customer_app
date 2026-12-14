@@ -50,6 +50,7 @@ flutter:
     - assets/fonts/
     - assets/sections/
     - assets/brand/
+    - assets/images/hero/
 
   fonts:
     - family: NotoSansArabic

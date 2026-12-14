@@ -11,11 +11,14 @@ class CatalogRepository {
 
   final SupabaseClient _client;
 
+  /// Journey v2: only customer-visible sections reach the app.
+  /// Legacy categories keep customer_visible = false (hidden, not deleted).
   Future<List<Category>> fetchCategories() async {
     final rows = await _client
         .from('categories')
         .select('id, name_ar, image_path, sort')
         .eq('active', true)
+        .eq('customer_visible', true)
         .order('sort');
     return [
       for (final r in rows)
@@ -25,6 +28,16 @@ class CatalogRepository {
           imagePath: r['image_path'] as String?,
         ),
     ];
+  }
+
+  /// Journey v2: measurement field definitions for one section.
+  Future<List<FieldDef>> fetchFieldDefs(String categoryId) async {
+    final rows = await _client
+        .from('category_field_defs')
+        .select('id, category_id, field_key, label_ar, hint_ar, required, sort')
+        .eq('category_id', categoryId)
+        .order('sort');
+    return [for (final r in rows) FieldDef.fromJson(r)];
   }
 
   Future<List<PhotoSlotDef>> fetchPhotoSlots(String categoryId) async {

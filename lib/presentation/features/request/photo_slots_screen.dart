@@ -1,89 +1,80 @@
+// SCREEN 1 — صورك
+// Replaces the slot-based screen of the same name: the design has no slots,
+// only one strip of up to eight numbered reference photos.
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
-import '../../../core/enums.dart';
 import '../../../data/catalog_repository.dart';
 import '../../../data/models.dart';
 import '../../../data/request_repository.dart';
-import '../../theme/colors.dart';
-import '../../theme/spacing.dart';
-import '../../theme/typography.dart';
-import '../../widgets/buttons.dart';
-import '../../widgets/common.dart';
-import '../../widgets/feedback.dart';
-import '../../widgets/photo_slot.dart';
+import '../../../theme/app_icons.dart';
+import '../../../theme/app_tokens.dart';
+import '../../../widgets/app_banner.dart';
+import '../../../widgets/app_button.dart';
+import '../../../widgets/app_chip.dart';
+import '../../../widgets/app_confirm_dialog.dart';
+import '../../../widgets/app_drop_zone.dart';
+import '../../../widgets/app_flow_scaffold.dart';
+import 'order_steps.dart';
+import '../../../widgets/app_hero.dart';
+import '../../../widgets/app_section_label.dart';
+import '../../../widgets/app_skeleton.dart';
+import '../../../widgets/app_thumb_strip.dart';
+import '../../../widgets/app_toast.dart';
 
-/// C24 Look photos by slot [p17]: slots come from category_photo_slots.
-/// Photos upload to request-media right away; the upload queue with
-/// retry/offline persistence lands in the hardening milestone.
 class PhotoSlotsScreen extends ConsumerStatefulWidget {
-  const PhotoSlotsScreen({super.key, required this.requestId});
+  const PhotoSlotsScreen({super.key, this.requestId});
 
-  final String requestId;
+  /// Null until the draft exists: the design creates the draft on the first
+  /// successful upload, so the screen opens without an id.
+  final String? requestId;
 
   @override
   ConsumerState<PhotoSlotsScreen> createState() => _PhotoSlotsScreenState();
 }
 
 class _PhotoSlotsScreenState extends ConsumerState<PhotoSlotsScreen> {
+  static const _max = 8;
+
   final _picker = ImagePicker();
-
-  Map<String, dynamic>? _request;
-  List<PhotoSlotDef> _slots = [];
+  final List<XFile> _local = [];
+  final Map<String, String> _urls = {};
   List<RequestPhoto> _photos = [];
-  final Map<String, String> _signedUrls = {};
-  final Set<String> _uploadingSlots = {};
-  WorkType? _workType;
-  String? _paintTier;
+  String? _requestId;
   bool _loading = true;
+  bool _busy = false;
+  bool _offline = false;
   String? _error;
-
-  static const _paintTiers = [
-    ('medium', 'متوسط'),
-    ('premium', 'أعلى جودة'),
-  ];
 
   @override
   void initState() {
     super.initState();
+    _requestId = widget.requestId;
     _load();
   }
 
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    try {
-      final repo = ref.read(requestRepositoryProvider);
-      final catalog = ref.read(catalogRepositoryProvider);
-      final request = await repo.fetchRequest(widget.requestId);
-      if (request == null) throw StateError('request gone');
-      final categoryId = request['category_id'] as String?;
-      final slots = categoryId == null
-          ? <PhotoSlotDef>[]
-          : await catalog.fetchPhotoSlots(categoryId);
-      final photos = await repo.fetchPhotos(widget.requestId);
+  int get _count => _photos.length + _local.length;
+  bool get _full => _count >= _max;
 
-      // Signed URLs for remote thumbs (1h expiry, cached in state).
+  Future<void> _load() async {
+    if (_requestId == null) {
+      setState(() => _loading = false);
+      return;
+    }
+    try {
+      final photos = await ref.read(requestRepositoryProvider).fetchPhotos(_requestId!);
       final urls = <String, String>{};
       for (final p in photos) {
-        urls[p.id] = await catalog.signedUrl('request-media', p.storagePath);
+        urls[p.id] = await ref.read(catalogRepositoryProvider).signedUrl('request-media', p.storagePath);
       }
-
       if (!mounted) return;
       setState(() {
-        _request = request;
-        _slots = slots;
         _photos = photos;
-        _workType = WorkType.fromDb(request['work_type'] as String?);
-        _paintTier = switch (request['work_subtype']) {
-          'medium' || 'premium' => request['work_subtype'] as String,
-          _ => null,
-        };
-        _signedUrls
+        _urls
           ..clear()
           ..addAll(urls);
         _loading = false;
@@ -92,362 +83,170 @@ class _PhotoSlotsScreenState extends ConsumerState<PhotoSlotsScreen> {
       if (mounted) {
         setState(() {
           _loading = false;
-          _error = 'مش قادرين نحمّل الطلب، حاول تاني';
+          _error = 'مش قادرين نحمّل صورك، جرّب تاني';
         });
       }
     }
   }
 
-  List<SlotPhoto> _slotPhotos(String slotKey) {
-    return [
-      for (final p in _photos.where((p) => p.slotKey == slotKey))
-        SlotPhoto(imageUrl: _signedUrls[p.id], note: p.note),
-    ];
-  }
-
-  Future<void> _addPhotos(PhotoSlotDef slot, ImageSource source) async {
+  Future<void> _pick() async {
     List<XFile> picked;
     try {
-      if (source == ImageSource.gallery) {
-        picked = await _picker.pickMultiImage(
-          maxWidth: 1920,
-          imageQuality: 85,
-        );
-      } else {
-        final f = await _picker.pickImage(
-          source: source,
-          maxWidth: 1920,
-          imageQuality: 85,
-        );
-        picked = f == null ? const [] : [f];
-      }
+      picked = await _picker.pickMultiImage(maxWidth: 1920, imageQuality: 85);
     } catch (_) {
-      _toast('مش قادرين نفتح الصور');
+      showAppToast(context, 'مش قادرين نفتح الصور');
       return;
     }
     if (picked.isEmpty || !mounted) return;
-
-    setState(() => _uploadingSlots.add(slot.key));
-    var failures = 0;
-    for (final file in picked) {
-      try {
-        final bytes = await file.readAsBytes();
-        await ref
-            .read(requestRepositoryProvider)
-            .addPhoto(
-              requestId: widget.requestId,
-              slotKey: slot.key,
-              bytes: bytes,
-            );
-      } catch (_) {
-        failures++;
-      }
-    }
-    await _load();
-    if (mounted) {
-      setState(() => _uploadingSlots.remove(slot.key));
-      if (failures > 0) _toast('بعض الصور مترفعتش، حاول تاني');
-    }
+    setState(() {
+      _local.addAll(picked.take(_max - _count));
+      _busy = true;
+    });
+    await _upload();
   }
 
-  void _toast(String msg) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(msg)));
-  }
-
-  Future<void> _chooseSource(PhotoSlotDef slot) async {
-    final source = await showModalBottomSheet<ImageSource>(
-      context: context,
-      builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.photo_camera_outlined),
-              title: const Text('الكاميرا'),
-              onTap: () => Navigator.pop(ctx, ImageSource.camera),
-            ),
-            ListTile(
-              leading: const Icon(Icons.photo_library_outlined),
-              title: const Text('المعرض'),
-              onTap: () => Navigator.pop(ctx, ImageSource.gallery),
-            ),
-          ],
-        ),
-      ),
-    );
-    if (source != null) _addPhotos(slot, source);
-  }
-
-  Future<void> _photoActions(RequestPhoto photo, PhotoSlotDef slot) async {
-    final action = await showModalBottomSheet<String>(
-      context: context,
-      builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.notes_outlined),
-              title: const Text('إضافة ملاحظة'),
-              onTap: () => Navigator.pop(ctx, 'note'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.delete_outline, color: AppColors.clay700),
-              title: const Text('حذف الصورة'),
-              onTap: () => Navigator.pop(ctx, 'delete'),
-            ),
-          ],
-        ),
-      ),
-    );
-    if (!mounted || action == null) return;
-    if (action == 'delete') {
-      final ok = await showDialog<bool>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: const Text('حذف الصورة؟'),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('إلغاء'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('حذف'),
-            ),
-          ],
-        ),
-      );
-      if (ok == true) {
-        await ref.read(requestRepositoryProvider).deletePhoto(photo);
-        await _load();
+  Future<void> _upload() async {
+    try {
+      final id = await _ensureDraft();
+      for (final file in List<XFile>.from(_local)) {
+        await _uploadPhoto(id, await file.readAsBytes());
+        if (mounted) setState(() => _local.remove(file));
       }
-    } else {
-      final controller = TextEditingController(text: photo.note ?? '');
-      final note = await showDialog<String>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: Text('ملاحظة: ${slot.labelAr}'),
-          content: TextField(
-            controller: controller,
-            maxLines: 3,
-            decoration: const InputDecoration(hintText: 'مثال: عايزه زي ده بس بدون الجزيرة'),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('إلغاء'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(ctx, controller.text.trim()),
-              child: const Text('حفظ'),
-            ),
-          ],
-        ),
-      );
-      if (note != null) {
-        await ref
-            .read(requestRepositoryProvider)
-            .updatePhotoNote(photo.id, note.isEmpty ? null : note);
-        await _load();
-      }
+      setState(() => _offline = false);
+    } catch (_) {
+      if (mounted) setState(() => _error = 'مش قادرين نرفع الصورة، جرّب تاني');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+      await _load();
     }
   }
 
-  bool get _canContinue {
-    // Work type is required (painting also needs a quality tier);
-    // required slots need at least one photo each.
-    final typeOk = _workType != null &&
-        (_workType != WorkType.painting || _paintTier != null);
-    return typeOk &&
-        _slots
-            .where((s) => s.isRequired)
-            .every((s) => _photos.any((p) => p.slotKey == s.key));
+  Future<String> _ensureDraft() async {
+    final existing = _requestId;
+    if (existing != null) return existing;
+    final id = await ref.read(requestRepositoryProvider).createDraft();
+    _requestId = id;
+    return id;
   }
 
-  Future<void> _saveWorkType() async {
-    final type = _workType;
-    if (type == null) return;
-    await ref.read(requestRepositoryProvider).saveWorkType(
-          widget.requestId,
-          workType: type.dbValue,
-          subtype: type == WorkType.painting ? _paintTier : null,
+  Future<void> _uploadPhoto(String requestId, List<int> bytes) async {
+    await ref.read(requestRepositoryProvider).addPhoto(
+          requestId: requestId,
+          slotKey: null,
+          bytes: bytes,
+          kind: 'reference',
+          sort: _photos.length + _local.length,
         );
   }
 
-  Future<void> _next() async {
-    try {
-      await _saveWorkType();
-    } catch (_) {
-      _toast('حصلت مشكلة، حاول تاني');
-      return;
-    }
-    if (!mounted) return;
-    // Painting requests have no material catalog: skip to details.
-    if (_workType == WorkType.painting) {
-      context.push('/request/${widget.requestId}/details');
-    } else {
-      context.push('/request/${widget.requestId}/factory');
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final categoryName =
-        (_request?['categories'] as Map?)?['name_ar'] as String? ?? '';
-
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('شكل اللي عايزه${categoryName.isEmpty ? '' : ' · $categoryName'}'),
-      ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : _error != null
-          ? AppErrorState(title: _error!, onRetry: _load)
-          : ListView(
-              padding: const EdgeInsets.all(AppSpacing.screenPadding),
-              children: [
-                Text(
-                  'الخانات بتتغير حسب القسم. ارفع صورة أو أكتر لكل خانة',
-                  style: AppText.caption,
-                ),
-                const SizedBox(height: AppSpacing.x4),
-                _WorkTypePicker(
-                  workType: _workType,
-                  paintTier: _paintTier,
-                  onChanged: (t) => setState(() => _workType = t),
-                  onTierChanged: (t) => setState(() => _paintTier = t),
-                ),
-                const SizedBox(height: AppSpacing.x4),
-                for (final slot in _slots) ...[
-                  PhotoSlot(
-                    label: slot.labelAr,
-                    hint: slot.hintAr,
-                    isRequired: slot.isRequired,
-                    photos: _slotPhotos(slot.key),
-                    onAdd: _uploadingSlots.contains(slot.key)
-                        ? null
-                        : () => _chooseSource(slot),
-                    onPhotoTap: (i) {
-                      final photo = _photos
-                          .where((p) => p.slotKey == slot.key)
-                          .elementAt(i);
-                      _photoActions(photo, slot);
-                    },
-                  ),
-                  const SizedBox(height: AppSpacing.x3),
-                ],
-                const SizedBox(height: AppSpacing.x2),
-                AppButton(
-                  label: _workType == WorkType.painting
-                      ? 'التالي: التفاصيل'
-                      : 'التالي: اختار الخامات',
-                  onPressed: _canContinue ? _next : null,
-                ),
-                if (!_canContinue)
-                  Padding(
-                    padding: const EdgeInsets.only(top: AppSpacing.x2),
-                    child: Text(
-                      _workType == null
-                          ? 'اختار نوع الشغل الأول'
-                          : _workType == WorkType.painting && _paintTier == null
-                              ? 'اختار فئة الدهان'
-                              : 'لازم ترفع صورة واحدة على الأقل في الخانات المطلوبة',
-                      style: AppText.caption.copyWith(color: AppColors.clay700),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-              ],
-            ),
-      bottomNavigationBar: _uploadingSlots.isNotEmpty
-          ? const LinearProgressIndicator()
-          : null,
+  Future<void> _remove(RequestPhoto photo) async {
+    final ok = await showAppConfirmDialog(
+      context,
+      title: 'تحذف الصورة؟',
+      message: 'الصورة وملاحظتها هيتشالوا من الطلب.',
+      confirmLabel: 'احذف',
+      destructive: true,
     );
+    if (!ok) return;
+    try {
+      await ref.read(requestRepositoryProvider).deletePhoto(photo);
+      await _load();
+    } catch (_) {
+      if (mounted) setState(() => _error = 'مش قادرين نحذف الصورة، جرّب تاني');
+    }
   }
-}
-
-/// Work type picker at the top of C24: «كونتر» or «كبس ودهانات» (one
-/// option that expands to upholstery/painting). Painting picks a quality
-/// tier instead of a material catalog and skips to details.
-class _WorkTypePicker extends StatelessWidget {
-  const _WorkTypePicker({
-    required this.workType,
-    required this.paintTier,
-    required this.onChanged,
-    required this.onTierChanged,
-  });
-
-  final WorkType? workType;
-  final String? paintTier;
-  final ValueChanged<WorkType?> onChanged;
-  final ValueChanged<String?> onTierChanged;
-
-  bool get _softSelected =>
-      workType == WorkType.upholstery || workType == WorkType.painting;
 
   @override
   Widget build(BuildContext context) {
-    return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.x3),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('نوع الشغل', style: AppText.section),
-          const SizedBox(height: AppSpacing.x2),
-          Wrap(
-            spacing: AppSpacing.x2,
-            children: [
-              ChoiceChip(
-                label: const Text('كونتر'),
-                selected: workType == WorkType.counter,
-                onSelected: (sel) =>
-                    onChanged(sel ? WorkType.counter : null),
-              ),
-              ChoiceChip(
-                label: const Text('كبس ودهانات'),
-                selected: _softSelected,
-                onSelected: (sel) =>
-                    onChanged(sel ? WorkType.upholstery : null),
-              ),
-            ],
-          ),
-          if (_softSelected) ...[
-            const SizedBox(height: AppSpacing.x3),
-            Wrap(
-              spacing: AppSpacing.x2,
-              children: [
-                ChoiceChip(
-                  label: const Text('قماش'),
-                  selected: workType == WorkType.upholstery,
-                  onSelected: (_) => onChanged(WorkType.upholstery),
+    final hasPhotos = _count > 0;
+    return AppFlowScaffold(
+      title: 'صورك',
+      steps: OrderSteps.single, step: 1,
+      onBack: () => context.pop(),
+      busy: _busy,
+      banner: _offline
+          ? const AppBanner(
+              message: 'مش متصل — الصور هتترفع لما النت يرجع',
+              tone: AppBannerTone.warning,
+              iconPaths: OmranIcons.alert,
+            )
+          : _error == null
+              ? null
+              : AppBanner(
+                  message: _error!,
+                  tone: AppBannerTone.danger,
+                  iconPaths: OmranIcons.alert,
+                  actionLabel: 'جرّب تاني',
+                  onAction: () {
+                    setState(() => _error = null);
+                    _upload();
+                  },
                 ),
-                ChoiceChip(
-                  label: const Text('دهانات'),
-                  selected: workType == WorkType.painting,
-                  onSelected: (_) => onChanged(WorkType.painting),
-                ),
-              ],
-            ),
-          ],
-          if (workType == WorkType.painting) ...[
-            const SizedBox(height: AppSpacing.x3),
-            Text('فئة الدهان', style: AppText.bodyMedium),
-            const SizedBox(height: AppSpacing.x2),
-            Wrap(
-              spacing: AppSpacing.x2,
+      body: _loading
+          ? const AppSkeletonList(rows: 3)
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final (code, label) in _PhotoSlotsScreenState._paintTiers)
-                  ChoiceChip(
-                    label: Text(label),
-                    selected: paintTier == code,
-                    onSelected: (sel) =>
-                        onTierChanged(sel ? code : null),
+                const AppHero(
+                  title: 'ارفع صور التصميم من جهازك',
+                  message: 'لحد ٨ صور. ارفع اللي عاجبك، وارجع زوّد صور بعدين لو افتكرت حاجة — الطلب مش بيقفل.',
+                ),
+                const SizedBox(height: AppSpace.x4),
+                if (!_full)
+                  AppDropZone(
+                    label: 'اختار صور من جهازك',
+                    hint: 'JPG أو PNG · لحد ٨ صور',
+                    onTap: _pick,
                   ),
+                if (hasPhotos) ...[
+                  const SizedBox(height: AppSpace.x4),
+                  AppSectionLabel(
+                    'الصور اللي رفعتها',
+                    trailing: AppCounterChip(current: _count, max: _max),
+                  ),
+                  const SizedBox(height: AppSpace.x2),
+                  AppThumbStrip(
+                    children: [
+                      for (var i = 0; i < _photos.length; i++)
+                        AppThumb(
+                          number: i + 1,
+                          imageUrl: _urls[_photos[i].id],
+                          onTap: () => context.push('/request/$_requestId/photo-notes', extra: i),
+                          onLongPress: () => _remove(_photos[i]),
+                        ),
+                      for (var i = 0; i < _local.length; i++)
+                        AppThumb(
+                          number: _photos.length + i + 1,
+                          file: File(_local[i].path),
+                          uploading: true,
+                        ),
+                      if (!_full) AppAddThumb(onTap: _pick),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpace.x4),
+                  const AppBanner(
+                    message: 'كل صورة بتاخد رقمها لوحدها. الأرقام دي هي اللي هتستخدمها في الملاحظات.',
+                    tone: AppBannerTone.warning,
+                    iconPaths: OmranIcons.image,
+                  ),
+                ],
+                const SizedBox(height: AppSpace.x4),
+                const AppBanner(
+                  message: 'صورك بتتحفظ في طلبك، ومش بتتشال من جهازك.',
+                  tone: AppBannerTone.info,
+                  iconPaths: OmranIcons.lock,
+                ),
               ],
             ),
-          ],
-        ],
+      primary: AppButton(
+        label: 'كمّل للملاحظات',
+        onPressed: hasPhotos && !_busy && !_offline
+            ? () => context.push('/request/${_requestId ?? 'new'}/photo-notes')
+            : null,
+      ),
+      secondary: AppButtonSecondary(
+        label: 'مش لاقي تصميم؟ اختار من معرض عمران',
+        onPressed: () => context.push('/gallery'),
       ),
     );
   }

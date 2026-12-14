@@ -3,15 +3,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../data/auth_repository.dart';
-import '../../../data/catalog_repository.dart';
-import '../../../data/models.dart';
+import '../../../theme/app_sections.dart';
 import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
-import '../../widgets/app_image.dart';
 import '../../widgets/bottom_nav.dart';
 import '../../widgets/common.dart';
-import '../../../data/realtime_db_tick.dart';
+import '../../widgets/hero_carousel.dart';
+import '../../widgets/hero_logo_badge.dart';
+import '../../widgets/open_order_button.dart';
+import '../../../widgets/app_full_furnishing_card.dart';
+import '../../../widgets/app_send_photo_card.dart';
 import '../requests/requests_screen.dart'
     show myRequestsProvider, requestStatusLabel;
 
@@ -48,53 +50,6 @@ class HomeShell extends ConsumerWidget {
   }
 }
 
-/// Categories with signed catalog-media URLs (same signing as C4).
-final _homeCategoriesProvider = FutureProvider(
-  (ref) async {
-    ref.watch(realtimeDbTickProvider);
-    final repo = ref.watch(catalogRepositoryProvider);
-    final items = await repo.fetchCategories();
-    final urls = <String, String?>{};
-    for (final c in items) {
-      final path = c.imagePath;
-      if (path == null || path.isEmpty) continue;
-      urls[c.id] = path.startsWith('http')
-          ? path
-          : await repo.signedUrl('catalog-media', path);
-    }
-    return (items: items, urls: urls);
-  },
-);
-
-/// Short tagline per category shown under the title.
-const _categoryHints = <String, String>{
-  'مطابخ': 'مطبخك على ذوقك',
-  'غرف نوم': 'نوم هادي بتصميمك',
-  'أطفال': 'غرفة تنمو معاه',
-  'دواليب': 'تخزين مرتب وأنيق',
-  'سفرة': 'سفرة تجمع الكل',
-  'أنتريهات وركنات': 'ركن يستقبلك',
-  'تلفزيون': 'تلفزيونك بمكانه',
-  'تخزين': 'كل حاجة ليها مكان',
-  'مكتبي': 'شغل بارتياح',
-  'تصميم خاص': 'فكرتك، بصماتك',
-};
-
-/// Bundled category artwork (assets/sections) keyed by category name_ar.
-/// Used until catalog-media images are uploaded to the bucket.
-const _categoryAssets = <String, String>{
-  'مطابخ': 'assets/sections/kitchen.png',
-  'غرف نوم': 'assets/sections/bedroom.png',
-  'أطفال': 'assets/sections/closet.png',
-  'دواليب': 'assets/sections/wardrobe.png',
-  'سفرة': 'assets/sections/dining.png',
-  'أنتريهات وركنات': 'assets/sections/sofa.png',
-  'تلفزيون': 'assets/sections/tv-unit.png',
-  'تخزين': 'assets/sections/fridge.png',
-  'مكتبي': 'assets/sections/office.png',
-  'تصميم خاص': 'assets/sections/special_design.png',
-};
-
 String _greeting() {
   final h = DateTime.now().hour;
   if (h < 12) return 'صباح الخير';
@@ -112,20 +67,14 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
-  bool _showAllCategories = false;
-  static const _collapsedCount = 4;
-
   @override
   Widget build(BuildContext context) {
     final profileAsync = ref.watch(profileProvider);
     final profile = profileAsync.valueOrNull;
     final name = (profile?['full_name'] as String?) ?? '';
     final requests = ref.watch(myRequestsProvider).valueOrNull ?? const [];
-    final categoriesAsync = ref.watch(_homeCategoriesProvider);
-    final categories = categoriesAsync.valueOrNull?.items ??
-        const <Category>[];
-    final imageUrls = categoriesAsync.valueOrNull?.urls ??
-        const <String, String?>{};
+    final fullFurnishing =
+        omranSections.firstWhere((s) => s.id == 'full_furnishing');
 
     // Incomplete profile (e.g. landed here via email-confirm deep link)
     // goes through the same name+area step as OTP sign-up.
@@ -146,10 +95,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         break;
       }
     }
-
-    final visible = _showAllCategories
-        ? categories
-        : categories.take(_collapsedCount).toList();
 
     return SafeArea(
       child: ListView(
@@ -174,64 +119,26 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           const SizedBox(height: AppSpacing.x4),
 
           // Big brand card first: know the cost.
-          _PriceCard(onStart: () => context.push('/categories')),
+          _PriceCard(onStart: () => context.push('/request/new/photos')),
           const SizedBox(height: AppSpacing.x4),
 
-          // Live request card with 3-step progress.
-          if (current != null) ...[
-            _CurrentRequestCard(request: current),
-            const SizedBox(height: AppSpacing.x5),
-          ],
+          // The status card: the order journey when there is an order, the
+          // «ابعت صورة أوضتك» invite when there is not. Never empty.
+          if (current != null)
+            _CurrentRequestCard(request: current)
+          else
+            AppSendPhotoCard(
+              onTap: () => context.push('/request/new/photos'),
+            ),
+          const SizedBox(height: AppSpacing.x4),
 
-          // Category shortcuts (اطلب بالقسم) - 2-column grid.
-          if (categories.isNotEmpty) ...[
-            Row(
-              children: [
-                Text('اطلب بالقسم', style: AppText.section),
-                const Spacer(),
-                if (categories.length > _collapsedCount)
-                  TextButton(
-                    onPressed: () => setState(
-                      () => _showAllCategories = !_showAllCategories,
-                    ),
-                    style: TextButton.styleFrom(
-                      foregroundColor: AppColors.textBrown,
-                      minimumSize: const Size(0, 40),
-                      padding:
-                          const EdgeInsets.symmetric(horizontal: AppSpacing.x2),
-                    ),
-                    child: Text(
-                      _showAllCategories ? 'عرض أقل' : 'المزيد',
-                      style: AppText.bodyMedium,
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.x3),
-            GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              gridDelegate:
-                  const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                mainAxisSpacing: AppSpacing.x2,
-                crossAxisSpacing: AppSpacing.x3,
-                // Landscape glass card: ~173w x ~115h.
-                childAspectRatio: 1.5,
-              ),
-              itemCount: visible.length,
-              itemBuilder: (_, i) {
-                final c = visible[i];
-                return _CategoryTile(
-                  category: c,
-                  assetPath: _categoryAssets[c.nameAr],
-                  imageUrl: imageUrls[c.id],
-                  onTap: () => context.push('/categories'),
-                );
-              },
-            ),
-            const SizedBox(height: AppSpacing.x4),
-          ],
+          // The one entry into the full-furnishing journey.
+          AppFullFurnishingCard(
+            title: fullFurnishing.title,
+            caption: fullFurnishing.caption,
+            onTap: () => context.push('/full-furnishing'),
+          ),
+          const SizedBox(height: AppSpacing.x4),
 
           Text(
             'من وود للأثاث والتصنيع',
@@ -245,7 +152,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 }
 
-/// Gradient «اعرف التكلفة» brand card (no wordmark text on home).
+/// «اعرف التكلفة» hero card: rotating room photo, full lockup top-left,
+/// Arabic headline, and the «ابدأ طلب جديد» camera-glass CTA.
 class _PriceCard extends StatelessWidget {
   const _PriceCard({required this.onStart});
 
@@ -253,86 +161,92 @@ class _PriceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppCard(
-      padding: EdgeInsets.zero,
-      child: Container(
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            begin: Alignment.topRight,
-            end: Alignment.bottomLeft,
-            colors: [
-              AppColors.heroGradientStart,
-              AppColors.heroGradientEnd,
-            ],
-          ),
-          borderRadius:
-              BorderRadius.circular(AppRadius.card),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.primary.withValues(alpha: 0.28),
-              blurRadius: 18,
-              offset: const Offset(0, 8),
-            ),
-          ],
-        ),
-        padding: const EdgeInsets.all(AppSpacing.x3),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Decorative concentric rings (brand motif).
-            Align(
-              alignment: AlignmentDirectional.topEnd,
-              child: Container(
-                width: 48,
-                height: 42,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: AppColors.onPrimary.withValues(alpha: 0.55),
-                    width: 8,
-                  ),
+    final BorderRadius buttonRadius =
+        BorderRadius.circular(AppRadius.button);
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final double cardWidth = constraints.maxWidth;
+        return AppCard(
+          padding: EdgeInsets.zero,
+          child: Container(
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppRadius.card),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.primary.withValues(alpha: 0.28),
+                  blurRadius: 18,
+                  offset: const Offset(0, 8),
                 ),
-                child: Center(
+              ],
+            ),
+            child: Stack(
+              children: [
+                const Positioned.fill(child: HeroCarousel()),
+                // Dark scrim so the cream text and the logo stay readable.
+                Positioned.fill(
                   child: Container(
-                    width: 16,
-                    height: 16,
                     decoration: const BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: AppColors.onPrimary,
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Color(0xB32B1A12),
+                          Color(0x552B1A12),
+                          Color(0xCC2B1A12),
+                        ],
+                        stops: [0.0, 0.45, 1.0],
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.x1),
-            Text(
-              'إعـرف التكلفة',
-              style: AppText.brandDisplay.copyWith(
-                color: AppColors.white,
-                fontSize: 22,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.x1),
-            Text(
-              'إختار اللي تحبه وأرفع صورته. فريقنا يرجعلك بسعر مفصل',
-              style: AppText.body.copyWith(color: AppColors.oak200),
-            ),
-            const SizedBox(height: AppSpacing.x3),
-            FilledButton(
-              onPressed: onStart,
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.accentGold,
-                foregroundColor: AppColors.onPrimary,
-                minimumSize: const Size.fromHeight(44),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppRadius.button),
+                Positioned(
+                  top: cardWidth * 0.035,
+                  left: cardWidth * 0.035,
+                  child: HeroLogoBadge(cardWidth: cardWidth),
                 ),
-              ),
-              child: const Text('ابدأ طلب جديد'),
+                Padding(
+                  padding: const EdgeInsets.all(AppSpacing.x3),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SizedBox(height: AppSpacing.x1),
+                      Text(
+                        'إعـرف التكلفة',
+                        style: AppText.brandDisplay.copyWith(
+                          color: AppColors.white,
+                          fontSize: 22,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.x1),
+                      Text(
+                        'إختار اللي تحبه وأرفع صورته. فريقنا يرجعلك بسعر مفصل',
+                        style: AppText.body.copyWith(color: AppColors.oak200),
+                      ),
+                      const SizedBox(height: AppSpacing.x3),
+                      // The button sizes itself: loose width constraints with
+                      // the card width as the bound, so the circle can form.
+                      Center(
+                        child: OpenOrderButton(
+                          height: 44,
+                          color: AppColors.accentGold,
+                          label: 'ابدأ طلب جديد',
+                          labelStyle: Theme.of(context)
+                              .textTheme
+                              .labelLarge!
+                              .copyWith(color: AppColors.onPrimary),
+                          radius: buttonRadius,
+                          onTap: onStart,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }
@@ -511,152 +425,6 @@ class _StepProgress extends StatelessWidget {
           ),
         ],
       ],
-    );
-  }
-}
-
-/// Rectangular category tile for the home grid: image fills the card,
-/// name sits on a bottom scrim. Falls back to a wood gradient.
-class _CategoryTile extends StatelessWidget {
-  const _CategoryTile({
-    required this.category,
-    required this.assetPath,
-    required this.imageUrl,
-    required this.onTap,
-  });
-
-  final Category category;
-  final String? assetPath;
-  final String? imageUrl;
-  final VoidCallback onTap;
-
-  Widget _gradientFallback() {
-    return const DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topRight,
-          end: Alignment.bottomLeft,
-          colors: [AppColors.oakMid, AppColors.oak],
-        ),
-      ),
-      child: Center(
-        child: Icon(
-          Icons.weekend_outlined,
-          color: AppColors.oakHighlight,
-          size: 34,
-        ),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final hint = _categoryHints[category.nameAr];
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
-        child: Container(
-          // Theme card face: warm-grey gradient + 1pt walnut border.
-          padding: const EdgeInsets.all(6),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            gradient: const LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [AppColors.cardTop, AppColors.cardBottom],
-            ),
-            border: Border.all(color: AppColors.cardBorder),
-            boxShadow: const [
-              BoxShadow(
-                color: AppColors.shadow,
-                blurRadius: 10,
-                offset: Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Spec v9 §2: white frame, fixed 158 height, radius 12,
-              // hairline warm border.
-              Container(
-                height: 58,
-                decoration: BoxDecoration(
-                  color: AppColors.white,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppColors.hairline),
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(9),
-                  child: Stack(
-                    children: [
-                      // Spec v9 §4.1: art box padding 10/26/26/4,
-                      // contained — never cropped, never stretched.
-                      Positioned.fill(
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(
-                              8, 4, 8, 2),
-                          child: assetPath != null
-                              ? Image.asset(
-                                  assetPath!,
-                                  fit: BoxFit.contain,
-                                  cacheWidth: 400,
-                                  alignment: Alignment.topCenter,
-                                  errorBuilder: (_, __, ___) =>
-                                      _gradientFallback(),
-                                )
-                              : imageUrl != null &&
-                                      imageUrl!.isNotEmpty
-                                  ? AppImage(
-                                      url: imageUrl!,
-                                      fit: BoxFit.contain,
-                                      memCacheWidth: 400,
-                                    )
-                                  : _gradientFallback(),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 5),
-              // Title + hint, compact.
-              Text(
-                category.nameAr,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.right,
-                style: const TextStyle(
-                  fontFamily: AppText.sans,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w800,
-                  height: 1.35,
-                  color: AppColors.heading,
-                ),
-              ),
-              if (hint != null) ...[
-                const SizedBox(height: 1),
-                Text(
-                  hint,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.right,
-                  style: const TextStyle(
-                    fontFamily: AppText.sans,
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.w400,
-                    height: 1.4,
-                    color: AppColors.muted,
-                  ),
-                ),
-              ],
-              const Spacer(),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

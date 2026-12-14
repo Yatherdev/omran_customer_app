@@ -1,0 +1,140 @@
+import 'package:flutter/widgets.dart';
+
+import '../widgets/app_field.dart';
+
+/// Section questions shared by the single-section flow and the per-room
+/// full-furnishing loop. Labels match the kit's screens word for word.
+
+const Map<String, List<String>> needsBySection = {
+  'المطبخ': ['جزيرة وسطية', 'بار', 'تخزين إضافي', 'أجهزة مدمجة', 'إضاءة تحت الدولاب'],
+  'دريسنج': ['تخزين إضافي', 'مرايا'],
+  'أوضة نوم': ['تسريحة', 'إضاءة'],
+  'غرفة أطفال': ['سرير بدورين', 'مكتب دراسة', 'تخزين تحت السرير', 'رفوف مثبتة'],
+  'ركنة أو أنتريه': ['ركنة', 'أنتريه', 'طاولة صغيرة', 'تخزين تحت الكنب'],
+  'سفرة': ['عدد الكراسي', 'تخزين أطباق', 'تمديد'],
+};
+
+const List<String> priorities = [
+  'أعلى جودة',
+  'أفضل استغلال للمساحة',
+  'أنيق وعصري',
+  'أقل تكلفة',
+  'سهل التنظيف',
+];
+
+const List<({String id, String label})> budgets = [
+  (id: 'lowest', label: 'أقل تكلفة ممكنة'),
+  (id: 'medium', label: 'متوسطة'),
+  (id: 'higher', label: 'مستعد أدفع مقابل جودة أعلى'),
+  (id: 'undecided', label: 'لسه مش محدد'),
+];
+
+const List<({String id, String label, String caption})> doorSwingOptions = [
+  (id: 'hinged', label: 'باب بيفتح على الحائط', caption: 'مفصلي، بيفتح للبرة فمحتاج مساحة فتح قدامه.'),
+  (id: 'sliding', label: 'سحّاب', caption: 'بيوفر المساحة اللي قدام الدولاب. محتاج عرض الحائط كامل.'),
+  (id: 'open', label: 'مفتوح من غير أبواب', caption: 'رفوف مفتوحة، أسهل في الوصول وأصعب في التنضيف.'),
+  (id: 'unsure', label: 'مش متأكد · انصحوني', caption: 'الخبير بيشوف المكان ويقول الأنسب.'),
+];
+
+/// Sections that get the door-swing screen: dressing and the TV unit only.
+const Set<String> sectionsWithDoors = {'دريسنج', 'وحدة تليفزيون'};
+
+/// True when the needs screen runs for this section. The kit skips it for
+/// وحدة تليفزيون and has no list for فرش أثاث كامل or أخرى.
+bool sectionHasNeeds(String sectionTitle) => needsBySection.containsKey(sectionTitle);
+
+/// Section id → categories.name_ar. The theme lists English ids; the database
+/// stores Arabic names. This map is the only place they meet.
+const Map<String, String> sectionCategoryName = {
+  'full_furnishing': 'فرش أثاث كامل',
+  'kitchen': 'المطبخ',
+  'dressing': 'دريسنج',
+  'bedroom': 'أوضة نوم',
+  'kids': 'غرفة أطفال',
+  'sofa': 'ركنة أو أنتريه',
+  'dining': 'سفرة',
+  'tv': 'وحدة تليفزيون',
+  'other': 'أخرى',
+};
+
+/// One measurement field, already filled with a typical value.
+class DimensionField {
+  const DimensionField({
+    required this.label,
+    this.key,
+    this.initial = '',
+    this.source = FieldSource.estimated,
+    this.optional = false,
+  });
+
+  final String label;
+
+  /// Stable key for request_field_values; falls back to the label.
+  final String? key;
+
+  /// Empty unless the section is prefilled. The kit has no defaults of its own.
+  final String initial;
+  final FieldSource source;
+  final bool optional;
+}
+
+List<DimensionField> dimensionsFor(String sectionId) {
+  switch (sectionId) {
+    case 'bedroom':
+      return const [
+        DimensionField(label: 'مقاس المرتبة'),
+        DimensionField(label: 'ارتفاع السقف', optional: true),
+      ];
+    case 'dressing':
+      return const [
+        DimensionField(label: 'عرض الحائط'),
+        DimensionField(label: 'طول الدولاب'),
+        DimensionField(label: 'عمق الدولاب'),
+      ];
+    case 'kids':
+      return const [
+        DimensionField(label: 'عرض الحائط'),
+        DimensionField(label: 'عمق التخزين'),
+        DimensionField(label: 'مقاس السرير'),
+        DimensionField(label: 'ارتفاع السقف', optional: true),
+      ];
+    case 'sofa':
+      return const [
+        DimensionField(label: 'مساحة الحوائط'),
+        DimensionField(label: 'المساحة اللازمة'),
+      ];
+    case 'dining':
+      return const [
+        DimensionField(label: 'طول الطربيزة'),
+        DimensionField(label: 'عرض الطربيزة'),
+        DimensionField(label: 'مساحة الحركة', optional: true),
+      ];
+    case 'tv':
+      return const [
+        DimensionField(label: 'عرض المكتبة'),
+        DimensionField(label: 'العمق'),
+        DimensionField(label: 'الارتفاع'),
+      ];
+    case 'full_furnishing':
+      // Generic room measurements for any picked room that has no field set
+      // of its own (the kit's own words: walls, ceiling, depth).
+      return const [
+        DimensionField(label: 'الحوائط'),
+        DimensionField(label: 'ارتفاع السقف'),
+        DimensionField(label: 'العمق'),
+      ];
+    case 'kitchen':
+      return const [
+        DimensionField(label: 'الحوائط'),
+        DimensionField(label: 'ارتفاع السقف'),
+        DimensionField(label: 'العمق'),
+        DimensionField(label: 'الرخام', optional: true),
+      ];
+    default:
+      return const [
+        DimensionField(label: 'عرض الحائط'),
+        DimensionField(label: 'طول الدولاب'),
+        DimensionField(label: 'عمق الدولاب'),
+      ];
+  }
+}

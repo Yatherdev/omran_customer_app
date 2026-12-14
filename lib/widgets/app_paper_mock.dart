@@ -1,0 +1,58 @@
+import 'package:flutter/material.dart';
+import '../theme/app_tokens.dart';
+import 'app_card.dart';
+import 'app_skeleton.dart';
+
+/// Non-interactive preview of the shareable paper (A4 request summary).
+/// Purely visual: it must never load data or allow taps.
+class AppPaperMock extends StatelessWidget {
+  const AppPaperMock({
+    super.key,
+    required this.orderNumber,
+    required this.sectionName,
+    required this.fieldsSummary,
+    required this.levelLabel,
+    required this.notesCount,
+  });
+
+  final String orderNumber;
+  final String sectionName;
+  final String fieldsSummary;
+  final String levelLabel;
+  final int notesCount;
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        decoration: BoxDecoration(
+          color: AppColors.paper,
+          borderRadius: BorderRadius.circular(AppRadius.banner),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Text('عمران · طلب تصميم', style: AppType.label.copyWith(color: AppColors.accent)),
+                const Spacer(),
+                Text(orderNumber, style: AppType.tiny.copyWith(color: AppColors.ink3)),
+              ],
+            ),
+            const AppDivider(verticalPadding: AppSpace.x2),
+            AppKeyValueRow(label: 'القسم', value: sectionName),
+            AppKeyValueRow(label: 'المقاسات', value: fieldsSummary),
+            const AppSkeleton(height: 5, radius: 3),
+            const SizedBox(height: 6),
+            const AppSkeleton(height: 5, width: 200, radius: 3),
+            const SizedBox(height: AppSpace.x2),
+            AppKeyValueRow(label: 'الخامات', value: levelLabel),
+            AppKeyValueRow(label: 'ملاحظاتك', value: '$notesCount صور'),
+          ],
+        ),
+      ),
+    );
+  }
+}

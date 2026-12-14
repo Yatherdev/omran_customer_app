@@ -114,4 +114,26 @@ abstract final class AppColors {
   static const Color inputBorder = Color(0xFFDDD5CA);
   static const Color dash = Color(0xFFCFC2B2);
   static const Color socialFacebook = Color(0xFF1877F2);
+
+  // ---- Journey v2 design tokens (spec names, used by lib/theme) ----
+
+  static const Color dividerSoft = Color(0xFFEFE9E0);
+  static const Color accentSoft = Color(0xFFF7F2EB);
+  static const Color brass = Color(0xFFB08D57);
+  static const Color danger = Color(0xFF8C3A2B);
+  static const Color dangerBg = Color(0xFFFCF1EE);
+  static const Color dangerBorder = Color(0xFFE7C9C1);
+  static const Color warm = Color(0xFF8A5207);
+  static const Color warmBg = Color(0xFFFFF7E8);
+  static const Color warmBorder = Color(0xFFE9D6B8);
+  static const Color successBg = Color(0xFFF2F7F3);
+  static const Color successBorder = Color(0xFFCFE0D3);
+  static const Color skeleton = Color(0xFFE8E2D9);
+  static const Color stepTrack = Color(0xFFE3DCD3);
+  static const Color stepDone = Color(0xFFB08A62);
+  static const Color dashedBorder = Color(0xFFC9BEB2);
+  static const Color thumbFill1 = Color(0xFFE3D8C9);
+  static const Color thumbFill2 = Color(0xFFDCCFBD);
+  static const Color badge = Color(0xD12A1D14);
+  static const Color iconSquareBorder = Color(0xFFE7DFD4);
 }

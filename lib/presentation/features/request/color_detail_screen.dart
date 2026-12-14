@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../data/catalog_repository.dart';
 import '../../../data/models.dart';
 import '../../../data/request_repository.dart';
+import '../../../theme/app_icons.dart';
 import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
@@ -67,13 +68,13 @@ class _ColorDetailScreenState extends ConsumerState<ColorDetailScreen> {
           shrinkWrap: true,
           children: [
             ListTile(
-              leading: const Icon(Icons.all_inclusive),
+              leading: AppIcon(OmranIcons.list, size: 20),
               title: const Text('على الطلب كله'),
               onTap: () => Navigator.pop(ctx, null),
             ),
             for (final p in photos)
               ListTile(
-                leading: const Icon(Icons.image_outlined),
+                leading: AppIcon(OmranIcons.image, size: 20),
                 title: Text(p.slotKey ?? 'صورة'),
                 onTap: () => Navigator.pop(ctx, p),
               ),
@@ -130,8 +131,7 @@ class _ColorDetailScreenState extends ConsumerState<ColorDetailScreen> {
                   ? AppImage(url: c.swatchPath!)
                   : Container(
                       color: _hex(c.hex) ?? AppColors.oak300,
-                      child: const Icon(Icons.palette_outlined,
-                          color: AppColors.oak500, size: 48),
+                      child: AppIcon(OmranIcons.palette, size: 48, color: AppColors.oak500),
                     ),
             ),
           ),
