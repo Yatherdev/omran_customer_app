@@ -43,7 +43,7 @@ class VisitConfirmedScreen extends ConsumerWidget {
           children: [
             Text(label,
                 style: const TextStyle(
-                    fontFamily: Q.plex, fontSize: 8.4, color: Q.label)),
+                    fontFamily: Q.plex, fontSize: 12, color: Q.label)),
             const Spacer(),
             Directionality(
               textDirection:
@@ -51,7 +51,7 @@ class VisitConfirmedScreen extends ConsumerWidget {
               child: Text(value,
                   style: const TextStyle(
                       fontFamily: Q.amiri,
-                      fontSize: 11,
+                      fontSize: 14,
                       fontWeight: FontWeight.w700,
                       color: Q.ink)),
             ),
@@ -103,7 +103,7 @@ class VisitConfirmedScreen extends ConsumerWidget {
                 const Text(
                   'طلبك وصل للورشة وهيأكّد معاك الموعد. هتلاقي التأكيد هنا.',
                   style: TextStyle(
-                      fontFamily: Q.plex, fontSize: 10, color: Q.label),
+                      fontFamily: Q.plex, fontSize: 12, color: Q.label),
                 ),
               ],
             ),
@@ -153,7 +153,7 @@ class VisitConfirmedScreen extends ConsumerWidget {
           Text.rich(
             TextSpan(
               style: const TextStyle(
-                  fontFamily: Q.plex, fontSize: 8.8, color: Q.quiet),
+                  fontFamily: Q.plex, fontSize: 12, color: Q.quiet),
               children: [
                 const TextSpan(text: 'لو محتاج تغيّر الميعاد، كلّمنا على '),
                 TextSpan(

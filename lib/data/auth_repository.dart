@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../core/env.dart';
+import '../core/error_log.dart';
 
 /// Single place that talks to Supabase Auth and the profiles table.
 /// Repositories stay thin; screens never call Supabase directly.
@@ -105,7 +106,8 @@ class AuthRepository {
       );
       if (type == OtpType.recovery) recoverySessionActive = true;
       return true;
-    } catch (_) {
+    } catch (e) {
+      logError('auth_repository.verifyEmailLink', e);
       return false;
     }
   }
@@ -158,10 +160,12 @@ class AuthRepository {
     return row;
   }
 
-  /// بياناتي page: name, email, birth date. Phone changes go through the
-  /// OTP flow, never a plain update.
+  /// بياناتي page: name, phone, area, email, birth date. Phone is a plain
+  /// field saved with the rest — the old OTP flow never reached profiles.
   Future<void> saveAccountDetails({
     required String fullName,
+    required String phone,
+    required String area,
     String? email,
     String? birthDateIso,
   }) async {
@@ -169,6 +173,8 @@ class AuthRepository {
     if (userId == null) return;
     await _client.from('profiles').update({
       'full_name': fullName,
+      'phone': phone,
+      'area': area,
       'email': email,
       'birth_date': birthDateIso,
     }).eq('id', userId);
@@ -187,14 +193,20 @@ class AuthRepository {
     }).eq('id', userId);
   }
 
-  /// Saves the short post-signup profile (name + area, C2).
-  Future<void> saveProfile({required String fullName, String? area}) async {
+  /// Saves the short post-signup profile (name + phone + area). All three are
+  /// required: the workshop cannot call or reach a customer without them.
+  Future<void> saveProfile({
+    required String fullName,
+    required String phone,
+    required String area,
+  }) async {
     final userId = currentUserId;
     if (userId == null) return;
-    await _client
-        .from('profiles')
-        .update({'full_name': fullName, 'area': area})
-        .eq('id', userId);
+    await _client.from('profiles').update({
+      'full_name': fullName,
+      'phone': phone,
+      'area': area,
+    }).eq('id', userId);
   }
 }
 
@@ -252,7 +264,8 @@ final authFlagsProvider = FutureProvider<AuthFlags>((ref) async {
         .watch(supabaseClientProvider)
         .rpc<dynamic>('get_auth_flags');
     return AuthFlags.fromJson(Map<String, dynamic>.from(res as Map));
-  } catch (_) {
+  } catch (e) {
+    logError('auth_repository.authFlagsProvider', e);
     return AuthFlags.fallback;
   }
 });

@@ -19,6 +19,7 @@ import 'quote_action_bar.dart';
 import 'quote_confirm_sheet.dart';
 import 'quote_doc.dart';
 import 'quote_download_sheet.dart';
+import '../../../core/error_log.dart';
 
 /// S1: عرض السعر — the quote as a paper document.
 class QuoteDocumentScreen extends ConsumerStatefulWidget {
@@ -247,7 +248,8 @@ class _QuoteDocumentScreenState extends ConsumerState<QuoteDocumentScreen> {
       await SharePlus.instance.share(
         ShareParams(files: [XFile(file.path)], subject: 'عرض السعر'),
       );
-    } catch (_) {
+    } catch (e) {
+      logError('quote_document_screen._exportPng', e);
       if (mounted) {
         showAppToast(context, 'تعذر إنشاء الصورة، حاول تاني');
       }
@@ -317,7 +319,8 @@ class _QuoteDocumentScreenState extends ConsumerState<QuoteDocumentScreen> {
           subject: 'عرض السعر',
         ),
       );
-    } catch (_) {
+    } catch (e) {
+      logError('quote_document_screen._exportPdf', e);
       if (mounted) showAppToast(context, 'تعذر إنشاء الـ PDF، حاول تاني');
     }
   }

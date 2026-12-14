@@ -7,6 +7,7 @@ import 'auth_ui.dart';
 import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
+import '../../../core/error_log.dart';
 
 /// The account exists and the address is confirmed. The approved screen puts
 /// the lockup first, then the walnut check circle, then the headline: the check
@@ -28,7 +29,8 @@ class SuccessScreen extends StatelessWidget {
     if (email != null && email!.isNotEmpty) return email;
     try {
       return Supabase.instance.client.auth.currentUser?.email;
-    } catch (_) {
+    } catch (e) {
+      logError('success_screen._address', e);
       return null;
     }
   }
@@ -40,7 +42,8 @@ class SuccessScreen extends StatelessWidget {
     try {
       return Supabase.instance.client.auth.currentUser?.emailConfirmedAt !=
           null;
-    } catch (_) {
+    } catch (e) {
+      logError('success_screen._confirmed', e);
       return false;
     }
   }

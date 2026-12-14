@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'payment_data.dart';
+import '../../../core/error_log.dart';
 
 // ---------------------------------------------------------------------------
 // S7 — cash at workshop: request a visit date + time (staff confirms)
@@ -22,46 +23,77 @@ class WorkshopVisitScreen extends ConsumerStatefulWidget {
 
 class _WorkshopVisitScreenState extends ConsumerState<WorkshopVisitScreen> {
   DateTime _day = DateTime.now();
-  TimeOfDay? _time;
+  DateTime? _slot;
+  List<FreeSlot>? _slots;
+  bool _loadingSlots = false;
   bool _busy = false;
   String? _error;
 
-  Future<void> _pickTime() async {
-    final t = await showTimePicker(
-      context: context,
-      initialTime: _time ?? const TimeOfDay(hour: 11, minute: 0),
-    );
-    if (t != null) setState(() => _time = t);
+  @override
+  void initState() {
+    super.initState();
+    _loadSlots();
+  }
+
+  Future<void> _loadSlots() async {
+    setState(() => _loadingSlots = true);
+    try {
+      final slots = await ref
+          .read(paymentRepositoryProvider)
+          .fetchFreeSlots(_day, kind: 'visit');
+      if (!mounted) return;
+      setState(() {
+        _slots = slots;
+        _loadingSlots = false;
+      });
+    } catch (e) {
+      logError('visit_screen._loadSlots', e);
+      if (!mounted) return;
+      setState(() {
+        _slots = null;
+        _loadingSlots = false;
+      });
+    }
+  }
+
+  void _pickDay(DateTime d) {
+    setState(() {
+      _day = d;
+      _slot = null;
+    });
+    _loadSlots();
   }
 
   Future<void> _book() async {
-    final time = _time;
-    if (time == null || _busy) return;
+    final slot = _slot;
+    if (slot == null || _busy) return;
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
-      final id = await ref.read(paymentRepositoryProvider).requestBooking(
+      final id = await ref.read(paymentRepositoryProvider).bookSlot(
             requestId: widget.requestId,
             kind: 'visit',
-            date: _day,
-            time: time,
+            startsAt: slot,
           );
       if (mounted) {
         context.pushReplacement(
           '/visit/${widget.requestId}/done?id=$id'
           '&date=${_dayKey(_day)}'
-          '&time=${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}',
+          '&time=${DateFormat('HH:mm').format(slot)}',
         );
       }
     } catch (e) {
       if (mounted) {
+        final text = e.toString();
         setState(() {
           _busy = false;
-          _error = e.toString().contains('booking_exists')
-              ? 'عندك موعد زيارة مطلوب قبل كده، استنى تأكيده'
-              : 'حصلت مشكلة، حاول تاني';
+          _error = text.contains('slot_full')
+              ? 'السلوت ده اتملى. اختار ميعاد تاني.'
+              : text.contains('slot_not_free')
+                  ? 'الميعاد ده مش متاح. اختار ميعاد تاني.'
+                  : 'الحجز مانفعش، جرّب تاني.';
         });
       }
     }
@@ -95,7 +127,7 @@ class _WorkshopVisitScreenState extends ConsumerState<WorkshopVisitScreen> {
                   'المناسبين وهنأكّد معاك الموعد.',
                   style: TextStyle(
                       fontFamily: Q.plex,
-                      fontSize: 11,
+                      fontSize: 12,
                       height: 1.7,
                       color: Q.ink),
                 ),
@@ -110,13 +142,13 @@ class _WorkshopVisitScreenState extends ConsumerState<WorkshopVisitScreen> {
                 const Text('العنوان',
                     style: TextStyle(
                         fontFamily: Q.plex,
-                        fontSize: 8.4,
+                        fontSize: 12,
                         color: Q.label)),
                 const SizedBox(height: 4),
                 Text(address.isEmpty ? '—' : address,
                     style: const TextStyle(
                         fontFamily: Q.plex,
-                        fontSize: 11,
+                        fontSize: 14,
                         color: Q.ink)),
                 if (address.isNotEmpty) ...[
                   const SizedBox(height: 10),
@@ -135,7 +167,7 @@ class _WorkshopVisitScreenState extends ConsumerState<WorkshopVisitScreen> {
                     ),
                     child: const Text('افتح في الخرائط',
                         style: TextStyle(
-                            fontFamily: Q.plex, fontSize: 11)),
+                            fontFamily: Q.plex, fontSize: 12)),
                   ),
                 ],
                 if (hours.isNotEmpty) ...[
@@ -143,13 +175,13 @@ class _WorkshopVisitScreenState extends ConsumerState<WorkshopVisitScreen> {
                   const Text('مواعيد الورشة',
                       style: TextStyle(
                           fontFamily: Q.plex,
-                          fontSize: 8.4,
+                          fontSize: 12,
                           color: Q.label)),
                   const SizedBox(height: 4),
                   Text(hours,
                       style: const TextStyle(
                           fontFamily: Q.plex,
-                          fontSize: 9,
+                          fontSize: 12,
                           color: Q.label)),
                 ],
               ],
@@ -163,7 +195,7 @@ class _WorkshopVisitScreenState extends ConsumerState<WorkshopVisitScreen> {
                 const Text('اختار ميعاد الزيارة',
                     style: TextStyle(
                         fontFamily: Q.plex,
-                        fontSize: 11,
+                        fontSize: 12,
                         fontWeight: FontWeight.w700,
                         color: Q.ink)),
                 const SizedBox(height: 12),
@@ -178,7 +210,7 @@ class _WorkshopVisitScreenState extends ConsumerState<WorkshopVisitScreen> {
                       final d = DateTime.now().add(Duration(days: i));
                       final sel = _sameDay(d, _day);
                       return GestureDetector(
-                        onTap: () => setState(() => _day = d),
+                        onTap: () => _pickDay(d),
                         child: Container(
                           width: 64,
                           height: 56,
@@ -193,7 +225,7 @@ class _WorkshopVisitScreenState extends ConsumerState<WorkshopVisitScreen> {
                                 DateFormat('EEEE', 'ar').format(d),
                                 style: TextStyle(
                                   fontFamily: Q.plex,
-                                  fontSize: 8.4,
+                                  fontSize: 12,
                                   color: sel ? Q.btnText : Q.ink,
                                 ),
                               ),
@@ -202,7 +234,7 @@ class _WorkshopVisitScreenState extends ConsumerState<WorkshopVisitScreen> {
                                 '${d.day}/${d.month}',
                                 style: TextStyle(
                                   fontFamily: Q.amiri,
-                                  fontSize: 11,
+                                  fontSize: 12,
                                   fontWeight: FontWeight.w700,
                                   color: sel ? Q.btnText : Q.ink,
                                 ),
@@ -215,23 +247,41 @@ class _WorkshopVisitScreenState extends ConsumerState<WorkshopVisitScreen> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                OutlinedButton.icon(
-                  onPressed: _pickTime,
-                  icon: const Icon(Icons.schedule, size: 18),
-                  label: Text(
-                    _time == null
-                        ? 'اختار الساعة'
-                        : 'الساعة: ${_time!.format(context)}',
-                    style: const TextStyle(fontFamily: Q.plex, fontSize: 12),
+                if (_loadingSlots)
+                  const Center(child: CircularProgressIndicator())
+                else if (_slots == null || _slots!.isEmpty)
+                  Text(
+                    'مفيش مواعيد متاحة في اليوم ده. اختار يوم تاني.',
+                    style: TextStyle(fontFamily: Q.plex, fontSize: 12, color: Q.label),
+                  )
+                else
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final s in _slots!)
+                        OutlinedButton(
+                          onPressed: s.isFull
+                              ? null
+                              : () => setState(() => _slot = s.startsAt),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: Q.primary,
+                            backgroundColor: _slot == s.startsAt ? Q.tile : null,
+                            side: BorderSide(
+                              color: _slot == s.startsAt ? Q.primary : Q.btnLine,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(11),
+                            ),
+                          ),
+                          child: Text(
+                            '${DateFormat('h:mm a', 'ar').format(s.startsAt)}'
+                            '${s.isFull ? ' · ممتلئ' : ''}',
+                            style: const TextStyle(fontFamily: Q.plex, fontSize: 12),
+                          ),
+                        ),
+                    ],
                   ),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: Q.primary,
-                    side: const BorderSide(color: Q.btnLine),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(11),
-                    ),
-                  ),
-                ),
               ],
             ),
           ),
@@ -240,7 +290,7 @@ class _WorkshopVisitScreenState extends ConsumerState<WorkshopVisitScreen> {
             Text(_error!,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                    fontFamily: Q.plex, fontSize: 9.5, color: Q.fail)),
+                    fontFamily: Q.plex, fontSize: 12, color: Q.fail)),
           ],
           const SizedBox(height: 24),
         ],
@@ -256,7 +306,7 @@ class _WorkshopVisitScreenState extends ConsumerState<WorkshopVisitScreen> {
             width: double.infinity,
             height: 50,
             child: FilledButton(
-              onPressed: _time == null || _busy ? null : _book,
+              onPressed: _slot == null || _busy ? null : _book,
               style: FilledButton.styleFrom(
                 backgroundColor: Q.primary,
                 disabledBackgroundColor: Q.sheetBorder,

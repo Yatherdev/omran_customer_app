@@ -18,6 +18,7 @@ import 'order_steps.dart';
 import '../../../widgets/app_hero.dart';
 import '../../../widgets/app_note_card.dart';
 import '../../../widgets/app_skeleton.dart';
+import '../../../core/error_log.dart';
 
 class PhotoNotesScreen extends ConsumerStatefulWidget {
   const PhotoNotesScreen({super.key, required this.requestId});
@@ -66,7 +67,8 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
           ..addAll(urls);
         _loading = false;
       });
-    } catch (_) {
+    } catch (e) {
+      logError('photo_notes_screen._load', e);
       if (mounted) {
         setState(() {
           _loading = false;
@@ -86,7 +88,8 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
           await repo.updatePhotoNote(p.id, text.isEmpty ? null : text);
         }
       }
-    } catch (_) {
+    } catch (e) {
+      logError('photo_notes_screen._saveAll', e);
       if (mounted) setState(() => _error = 'الملاحظات ماحفظتش، جرّب تاني');
     } finally {
       if (mounted) setState(() => _saving = false);

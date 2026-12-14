@@ -19,6 +19,7 @@ import '../../../widgets/app_hero.dart';
 import '../../../widgets/app_skeleton.dart';
 import '../../../widgets/app_thumb_strip.dart';
 import 'full_furnishing_journey.dart';
+import '../../../core/error_log.dart';
 
 class RoomPlaceScreen extends ConsumerStatefulWidget {
   const RoomPlaceScreen({
@@ -73,7 +74,8 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
         photos = await ref
             .read(requestRepositoryProvider)
             .fetchPhotos(id);
-      } catch (_) {
+      } catch (e) {
+        logError('room_place_screen._read', e);
         photos = <RequestPhoto>[];
       }
       final mine = <RequestPhoto>[
@@ -159,7 +161,8 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
         _hasPhoto = true;
         _busy = false;
       });
-    } catch (_) {
+    } catch (e) {
+      logError('room_place_screen._pick', e);
       if (mounted) {
         setState(() {
           _busy = false;

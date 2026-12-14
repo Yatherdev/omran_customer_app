@@ -52,7 +52,7 @@ class TransferInstructionsScreen extends ConsumerWidget {
                 const Text('المطلوب تحويله',
                     style: TextStyle(
                         fontFamily: Q.plex,
-                        fontSize: 8.4,
+                        fontSize: 12,
                         color: Q.label)),
                 const SizedBox(height: 4),
                 Row(
@@ -72,7 +72,7 @@ class TransferInstructionsScreen extends ConsumerWidget {
                     const Text('ج.م',
                         style: TextStyle(
                             fontFamily: Q.amiri,
-                            fontSize: 9.6,
+                            fontSize: 12,
                             color: Q.label)),
                   ],
                 ),
@@ -80,7 +80,7 @@ class TransferInstructionsScreen extends ConsumerWidget {
                 Text('المقدم ${configValue(config, 'deposit_percent').isEmpty ? 40 : configValue(config, 'deposit_percent')}%',
                     style: const TextStyle(
                         fontFamily: Q.plex,
-                        fontSize: 8.4,
+                        fontSize: 12,
                         color: Q.quiet)),
               ],
             ),
@@ -107,7 +107,7 @@ class TransferInstructionsScreen extends ConsumerWidget {
                               '${i + 1}',
                               style: const TextStyle(
                                 fontFamily: Q.amiri,
-                                fontSize: 11,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w700,
                                 color: Q.primary,
                               ),
@@ -128,7 +128,7 @@ class TransferInstructionsScreen extends ConsumerWidget {
                               },
                               style: const TextStyle(
                                 fontFamily: Q.plex,
-                                fontSize: 9,
+                                fontSize: 12,
                                 height: 1.6,
                                 color: Q.ink,
                               ),
@@ -160,7 +160,7 @@ class TransferInstructionsScreen extends ConsumerWidget {
                     _isVodafone ? 'رقم المحفظة' : 'عنوان إنستاباي',
                     style: const TextStyle(
                         fontFamily: Q.plex,
-                        fontSize: 8.4,
+                        fontSize: 12,
                         color: Q.label),
                   ),
                   const SizedBox(height: 6),
@@ -191,7 +191,7 @@ class TransferInstructionsScreen extends ConsumerWidget {
                         child: const Text('نسخ',
                             style: TextStyle(
                                 fontFamily: Q.plex,
-                                fontSize: 8.8,
+                                fontSize: 12,
                                 color: Q.primary)),
                       ),
                     ],
@@ -201,7 +201,7 @@ class TransferInstructionsScreen extends ConsumerWidget {
                     const Text('اكتب رقم الطلب في خانة الملاحظات',
                         style: TextStyle(
                             fontFamily: Q.plex,
-                            fontSize: 8.4,
+                            fontSize: 12,
                             color: Q.label)),
                   ],
                 ],
@@ -253,7 +253,7 @@ class TransferInstructionsScreen extends ConsumerWidget {
                   child: const Text('مش عارف تحوّل؟',
                       style: TextStyle(
                           fontFamily: Q.plex,
-                          fontSize: 11,
+                          fontSize: 12,
                           color: Q.primary)),
                 ),
             ],

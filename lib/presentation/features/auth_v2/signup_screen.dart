@@ -8,6 +8,7 @@ import '../../../data/auth_error_map.dart';
 import '../../../data/auth_repository.dart';
 import 'auth_ui.dart';
 import '../../theme/spacing.dart';
+import '../../../core/error_log.dart';
 
 /// A2 إنشاء حساب (spec 6a3, PDF C2). Mandatory: no customer reaches the app
 /// without an account. Three fields, one walnut button, social row, terms.
@@ -123,7 +124,8 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
             context.go('/auth/success', extra: _email.text.trim());
             return;
           }
-        } catch (_) {
+        } catch (e) {
+          logError('signup_screen._signup', e);
           // fall through to OTP confirm screen
         }
         if (!mounted) return;

@@ -18,6 +18,7 @@ import '../../../../widgets/app_flow_scaffold.dart';
 import '../../../../widgets/app_skeleton.dart';
 import '../../request/order_steps.dart';
 import 'request_overview.dart';
+import '../../../../core/error_log.dart';
 
 class RequestDetailScreen extends ConsumerStatefulWidget {
   const RequestDetailScreen({super.key, required this.requestId});
@@ -60,7 +61,8 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
               .read(catalogRepositoryProvider)
               .signedUrl('request-media', p.storagePath);
         }
-      } catch (_) {
+      } catch (e) {
+        logError('request_detail_screen._load', e);
         photos = const <RequestPhoto>[];
         fieldRows = const <Map<String, dynamic>>[];
         urls.clear();
@@ -68,7 +70,8 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
       Map<String, dynamic>? journey;
       try {
         journey = await ref.read(journeyRepositoryProvider).journey(widget.requestId);
-      } catch (_) {
+      } catch (e) {
+        logError('request_detail_screen._load', e);
         journey = null; // the journey view is optional for this screen
       }
       if (!mounted) return;
@@ -83,7 +86,8 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
         _loading = false;
         _offline = false;
       });
-    } catch (_) {
+    } catch (e) {
+      logError('request_detail_screen._load', e);
       if (mounted) {
         setState(() {
           _loading = false;
@@ -160,6 +164,12 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
                       photos: _photos,
                       urls: _urls,
                       fieldRows: _fieldRows,
+                      onStatusTap:
+                          _request?['status'] == 'awaiting_customer'
+                              ? () => context.push(
+                                    '/order/${widget.requestId}/review',
+                                  )
+                              : null,
                     ),
                     if (question != null) ...[
                       const SizedBox(height: AppSpace.x4),

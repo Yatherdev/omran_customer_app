@@ -23,6 +23,7 @@ import '../../../widgets/app_hero.dart';
 import '../../../widgets/app_paper_mock.dart';
 import '../../../widgets/app_section_label.dart';
 import '../../../widgets/app_skeleton.dart';
+import '../../../core/error_log.dart';
 
 class ShareScreen extends ConsumerStatefulWidget {
   const ShareScreen({super.key, required this.requestId});
@@ -53,7 +54,8 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
         _request = request;
         _loading = false;
       });
-    } catch (_) {
+    } catch (e) {
+      logError('share_screen._load', e);
       if (mounted) {
         setState(() {
           _loading = false;
@@ -142,7 +144,8 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
     try {
       final file = await _buildPdf();
       await Share.shareXFiles([XFile(file.path)], text: 'طلب رقم $_orderNumber');
-    } catch (_) {
+    } catch (e) {
+      logError('share_screen._download', e);
       if (mounted) setState(() => _error = 'مش قادرين نجهّز الورقة، جرّب تاني');
     } finally {
       if (mounted) setState(() => _generating = false);
@@ -153,7 +156,7 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
   Widget build(BuildContext context) {
     return AppFlowScaffold(
       title: 'شارك طلبك',
-      steps: OrderSteps.single, step: 4,
+      steps: OrderSteps.single, step: 4, showProgress: false,
       onBack: () => context.pop(),
       busy: _generating,
       banner: _error == null
@@ -203,18 +206,6 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
                     ],
                   ),
                 ),
-                const SizedBox(height: AppSpace.blockGap),
-                AppCard(
-                  onTap: _generating ? null : _download,
-                  child: const Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('إرسال على واتساب', style: AppType.bodyStrong),
-                      SizedBox(height: AppSpace.x1),
-                      Text('بيفتح المحادثة والورقة جاهزة', style: AppType.caption),
-                    ],
-                  ),
-                ),
                 const SizedBox(height: AppSpace.x4),
                 const AppSectionLabel('شكل الورقة'),
                 const SizedBox(height: AppSpace.x2),
@@ -235,16 +226,7 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
                 ),
               ],
             ),
-      primary: AppButton(
-        label: 'إرسال الطلب إلى عمران',
-        onPressed: _loading || _generating
-            ? null
-            : () async {
-                await ref.read(requestRepositoryProvider).submit(widget.requestId);
-                if (context.mounted) context.push('/request/${widget.requestId}/sent');
-              },
-      ),
-      secondary: AppButtonSecondary(label: 'رجوع للمراجعة', onPressed: () => context.pop()),
+      secondary: AppButtonSecondary(label: 'رجوع', onPressed: () => context.pop()),
     );
   }
 }

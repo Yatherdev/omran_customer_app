@@ -25,6 +25,7 @@ import '../../../widgets/app_section_label.dart';
 import '../../../widgets/app_skeleton.dart';
 import '../../../widgets/app_summary_row.dart';
 import '../../../widgets/app_thumb_strip.dart';
+import '../../../core/error_log.dart';
 
 class SummaryScreen extends ConsumerStatefulWidget {
   const SummaryScreen({super.key, required this.requestId});
@@ -86,7 +87,8 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
         _loading = false;
         _offline = false;
       });
-    } catch (_) {
+    } catch (e) {
+      logError('summary_screen._load', e);
       if (mounted) {
         setState(() {
           _loading = false;
@@ -165,13 +167,22 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
   }
 
   Future<void> _submit() async {
-    setState(() => _submitting = true);
+    setState(() {
+      _submitting = true;
+      _error = null;
+    });
     try {
       await ref.read(requestRepositoryProvider).submit(widget.requestId);
       if (!mounted) return;
       context.push('/request/${widget.requestId}/sent');
-    } catch (_) {
-      if (mounted) setState(() => _error = 'الإرسال مافيش، جرّب تاني');
+    } catch (e) {
+      final failure = SubmitRequestException.from(e);
+      if (!mounted) return;
+      if (failure.alreadySent) {
+        context.push('/request/${widget.requestId}/sent');
+        return;
+      }
+      setState(() => _error = failure.messageAr);
     } finally {
       if (mounted) setState(() => _submitting = false);
     }

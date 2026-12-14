@@ -9,7 +9,9 @@ import 'package:intl/intl.dart';
 import '../../../data/request_repository.dart';
 import '../../../theme/app_icons.dart';
 import '../../../theme/app_tokens.dart';
+import '../../../widgets/app_button.dart';
 import '../../../widgets/app_skeleton.dart';
+import '../../../core/error_log.dart';
 
 class SentScreen extends ConsumerStatefulWidget {
   const SentScreen({super.key, required this.requestId});
@@ -41,7 +43,8 @@ class _SentScreenState extends ConsumerState<SentScreen> {
         _request = request;
         _loading = false;
       });
-    } catch (_) {
+    } catch (e) {
+      logError('sent_screen._load', e);
       if (mounted) {
         setState(() {
           _loading = false;
@@ -236,8 +239,16 @@ class _SentScreenState extends ConsumerState<SentScreen> {
                 ),
                 // الزرار.
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+                  padding: const EdgeInsets.fromLTRB(24, 28, 24, 10),
                   child: _sentButton(),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+                  child: AppButtonSecondary(
+                    label: 'شارك طلبك PDF',
+                    onPressed: () =>
+                        context.push('/request/${widget.requestId}/share'),
+                  ),
                 ),
               ],
             ),

@@ -12,6 +12,7 @@ import '../../widgets/feedback.dart';
 import '../../widgets/live_refresh.dart';
 import 'journey_shared.dart';
 import '../../../data/realtime_db_tick.dart';
+import '../../../core/error_log.dart';
 
 final _receiptProvider =
     FutureProvider.family<Map<String, dynamic>, String>(
@@ -26,7 +27,9 @@ final _receiptPhotoUrlsProvider =
   for (final p in args.$2) {
     try {
       out.add(await catalog.signedUrl('request-media', p['path'] as String));
-    } catch (_) {}
+    } catch (e) {
+      logError('order_receipt_screen._receiptPhotoUrlsProvider', e);
+}
   }
   return out;
 });

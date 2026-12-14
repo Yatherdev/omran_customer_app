@@ -36,27 +36,6 @@ class CustomerAddress {
       );
 }
 
-class FavoriteItem {
-  const FavoriteItem({
-    required this.id,
-    required this.itemKey,
-    this.title,
-    this.imagePath,
-  });
-
-  final String id;
-  final String itemKey;
-  final String? title;
-  final String? imagePath;
-
-  factory FavoriteItem.fromJson(Map<String, dynamic> j) => FavoriteItem(
-        id: j['id'] as String,
-        itemKey: j['item_key'] as String,
-        title: j['title'] as String?,
-        imagePath: j['image_path'] as String?,
-      );
-}
-
 class Warranty {
   const Warranty({
     required this.id,
@@ -151,20 +130,6 @@ class AccountRepository {
     }
   }
 
-  // -- favorites -----------------------------------------------------------
-
-  Future<List<FavoriteItem>> fetchFavorites() async {
-    final rows = await _client
-        .from('favorites')
-        .select('id, item_key, title, image_path')
-        .eq('customer_id', _uid)
-        .order('created_at', ascending: false);
-    return [for (final r in rows) FavoriteItem.fromJson(r)];
-  }
-
-  Future<void> removeFavorite(String id) =>
-      _client.from('favorites').delete().eq('id', id);
-
   // -- warranties ----------------------------------------------------------
 
   Future<List<Warranty>> fetchWarranties() async {
@@ -241,6 +206,17 @@ class AccountRepository {
     final v = row?['value'];
     if (v is String) return v.isEmpty ? null : v;
     return null;
+  }
+
+  /// الرقم التاني للورشة من app_config.workshop_phone_2 (اتصل بينا — الرقم التاني).
+  Future<String> fetchWorkshopPhone2() async {
+    final row = await _client
+        .from('app_config')
+        .select('value')
+        .eq('key', 'workshop_phone_2')
+        .maybeSingle();
+    final v = row?['value'];
+    return v is String ? v : '';
   }
 
   /// Deletes the auth user; throws AuthException('open_orders') when the

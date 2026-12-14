@@ -22,6 +22,7 @@ import '../../../theme/app_icons.dart';
 import '../../../widgets/app_skeleton.dart';
 import '../../../widgets/app_thumb_strip.dart';
 import 'full_furnishing_journey.dart';
+import '../../../core/error_log.dart';
 
 class RoomCameraScreen extends ConsumerStatefulWidget {
   const RoomCameraScreen({
@@ -96,7 +97,8 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
         for (final p in all)
           if (p.roomIndex == widget.index) p,
       ];
-    } catch (_) {
+    } catch (e) {
+      logError('room_camera_screen._read', e);
       photos = <RequestPhoto>[];
     }
     if (!mounted) return;
@@ -122,7 +124,10 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
   Future<void> _pick() async {
     final left = _maxPhotos - _photos.length - _local.length;
     if (left <= 0) return;
-    final files = await _picker.pickMultiImage(imageQuality: 85);
+    final files = await _picker.pickMultiImage(
+      maxWidth: 1920,
+      imageQuality: 85,
+    );
     if (files.isEmpty) return;
     setState(() => _local.addAll(files.take(left)));
   }
@@ -221,7 +226,8 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
       await _goNext(single
           ? '/request/$id/photo-notes'
           : '/request/$id/room/${widget.index}/place');
-    } catch (_) {
+    } catch (e) {
+      logError('room_camera_screen._next', e);
       if (mounted) setState(() => _error = 'الصورة ماحفظتش، جرّب تاني');
     } finally {
       if (mounted) setState(() => _busy = false);

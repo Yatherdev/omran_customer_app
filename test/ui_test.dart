@@ -19,12 +19,12 @@ void main() {
   group('Wordmark', () {
     testWidgets('renders wordmark text', (tester) async {
       await tester.pumpWidget(_wrap(const Wordmark()));
-      expect(find.text('من وود للأثاث والتصنيع'), findsOneWidget);
+      expect(find.text('من عمران للأثاث والتصنيع'), findsOneWidget);
     });
 
     testWidgets('hides endorsement when asked', (tester) async {
       await tester.pumpWidget(_wrap(const Wordmark(showEndorsement: false)));
-      expect(find.text('من وود للأثاث والتصنيع'), findsNothing);
+      expect(find.text('من عمران للأثاث والتصنيع'), findsNothing);
     });
   });
 

@@ -18,6 +18,7 @@ import '../../../widgets/app_hero.dart';
 import '../../../widgets/app_section_label.dart';
 import 'full_furnishing_journey.dart';
 import 'order_steps.dart';
+import '../../../core/error_log.dart';
 
 class NotesScreen extends ConsumerStatefulWidget {
   const NotesScreen({super.key, required this.requestId});
@@ -35,9 +36,11 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
   bool _loading = true;
   String? _error;
 
-  /// اليوم والساعة المختارين، وموعد الزيارة المحفوظ على الطلب لو موجود.
+  /// اليوم المختار والسلوت المختار، وموعد الزيارة المحفوظ على الطلب لو موجود.
   DateTime? _day;
-  TimeOfDay? _time;
+  DateTime? _slot;
+  List<FreeSlot>? _slots;
+  bool _loadingSlots = false;
   Map<String, dynamic>? _booking;
 
   @override
@@ -75,27 +78,54 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
         _booking = booking;
         if (booking != null) {
           _day = DateTime.tryParse('${booking['scheduled_date']}');
-          _time = _parseTime('${booking['scheduled_time']}');
+          _slot = _parseSlot(
+              '${booking['scheduled_date']}', '${booking['scheduled_time']}');
           _nearestSlot = false;
         } else {
-          // «أقرب ميعاد متاح» معناها النهارده — والساعة لسه على العميل.
+          // «أقرب ميعاد متاح» معناها النهارده — والسلوت لسه على العميل.
           final now = DateTime.now();
           _day = DateTime(now.year, now.month, now.day);
         }
         _loading = false;
       });
-    } catch (_) {
+      _loadSlots();
+    } catch (e) {
+      logError('notes_screen._load', e);
       if (mounted) setState(() => _loading = false);
     }
   }
 
-  TimeOfDay? _parseTime(String raw) {
-    final parts = raw.split(':');
-    if (parts.length < 2) return null;
+  DateTime? _parseSlot(String date, String time) {
+    final day = DateTime.tryParse(date);
+    final parts = time.split(':');
+    if (day == null || parts.length < 2) return null;
     final h = int.tryParse(parts[0]);
     final m = int.tryParse(parts[1]);
     if (h == null || m == null) return null;
-    return TimeOfDay(hour: h, minute: m);
+    return DateTime(day.year, day.month, day.day, h, m);
+  }
+
+  Future<void> _loadSlots() async {
+    final day = _day;
+    if (day == null) return;
+    setState(() => _loadingSlots = true);
+    try {
+      final slots = await ref
+          .read(paymentRepositoryProvider)
+          .fetchFreeSlots(day, kind: 'measurement');
+      if (!mounted) return;
+      setState(() {
+        _slots = slots;
+        _loadingSlots = false;
+      });
+    } catch (e) {
+      logError('notes_screen._loadSlots', e);
+      if (!mounted) return;
+      setState(() {
+        _slots = null;
+        _loadingSlots = false;
+      });
+    }
   }
 
   Future<void> _pickDay() async {
@@ -111,24 +141,19 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
       setState(() {
         _nearestSlot = false;
         _day = picked;
+        _slot = null;
       });
+      _loadSlots();
     }
-  }
-
-  Future<void> _pickTime() async {
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: _time ?? const TimeOfDay(hour: 11, minute: 0),
-    );
-    if (picked != null && mounted) setState(() => _time = picked);
   }
 
   String get _dayLabel => _day == null
       ? '—'
       : DateFormat('EEEE d MMMM y', 'ar').format(_day!);
 
-  String get _timeLabel =>
-      _time == null ? '—' : _time!.format(context);
+  String get _slotLabel => _slot == null
+      ? '—'
+      : DateFormat('h:mm a', 'ar').format(_slot!);
 
   Future<void> _continue() async {
     setState(() => _saving = true);
@@ -137,28 +162,24 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
       await ref.read(requestRepositoryProvider).updateFields(widget.requestId, {
         'notes': text.isEmpty ? null : text,
       });
-      // الموعد اختياري: بيتحجز بس لو فيه يوم ووقت ومفيش حجز measurement.
+      // الموعد اختياري: بيتحجز بس لو فيه سلوت مختار ومفيش حجز measurement.
       // فشل الحجز مش بيضيّع الملاحظات ومش بيوقف العميل —
-      // booking_exists يعني إن فيه حجز خلاص فبنكمّل عادي.
-      final day = _day;
-      final time = _time;
-      if (_booking == null && day != null && time != null) {
+      // slot_not_free/slot_full معناها إن الميعاد اتاخد فبنكمّل عادي.
+      final slot = _slot;
+      if (_booking == null && slot != null) {
         try {
-          await ref.read(paymentRepositoryProvider).requestBooking(
+          await ref.read(paymentRepositoryProvider).bookSlot(
                 requestId: widget.requestId,
                 kind: 'measurement',
-                date: day,
-                time: time,
+                startsAt: slot,
               );
         } catch (e) {
           final msg = e.toString();
-          if (msg.contains('booking_exists')) {
-            await _load();
+          if (msg.contains('slot_full') || msg.contains('slot_not_free')) {
+            _loadSlots();
           } else if (mounted) {
             setState(() {
-              _error = msg.contains('bad_date')
-                  ? 'اختار يوم جاي'
-                  : 'حصلت مشكلة، حاول تاني';
+              _error = 'حصلت مشكلة، حاول تاني';
             });
             return;
           }
@@ -166,7 +187,8 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
       }
       if (!mounted) return;
       context.push('/request/${widget.requestId}/budget');
-    } catch (_) {
+    } catch (e) {
+      logError('notes_screen._continue', e);
       if (mounted) setState(() => _error = 'مش قادرين نحفظ، جرّب تاني');
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -220,14 +242,34 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
                 const AppDivider(),
                 AppKeyValueRow(label: 'اليوم', value: _dayLabel),
                 const AppDivider(),
-                InkWell(
-                  onTap: _booking == null && !_saving ? _pickTime : null,
-                  child: AppKeyValueRow(
-                    label: 'الساعة',
-                    value: _timeLabel,
-                  ),
-                ),
+                AppKeyValueRow(label: 'الساعة', value: _slotLabel),
                 const SizedBox(height: AppSpace.x2),
+                if (_booking == null && _day != null) ...[
+                  if (_loadingSlots)
+                    const Center(child: CircularProgressIndicator())
+                  else if (_slots == null || _slots!.isEmpty)
+                    Text(
+                      'مفيش مواعيد متاحة في اليوم ده. اختار يوم تاني.',
+                      style: AppType.caption.copyWith(color: AppColors.ink2),
+                    )
+                  else
+                    Wrap(
+                      spacing: AppSpace.x2,
+                      runSpacing: AppSpace.x2,
+                      children: [
+                        for (final s in _slots!)
+                          AppChip(
+                            label:
+                                '${DateFormat('h:mm a', 'ar').format(s.startsAt)}${s.isFull ? ' · ممتلئ' : ''}',
+                            selected: _slot == s.startsAt,
+                            onTap: s.isFull || _saving
+                                ? null
+                                : () => setState(() => _slot = s.startsAt),
+                          ),
+                      ],
+                    ),
+                  const SizedBox(height: AppSpace.x2),
+                ],
                 Row(
                   children: [
                     AppChip(
@@ -240,7 +282,9 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
                                 _nearestSlot = true;
                                 _day = DateTime(
                                     now.year, now.month, now.day);
+                                _slot = null;
                               });
+                              _loadSlots();
                             }
                           : null,
                     ),

@@ -27,33 +27,39 @@ const _realtimeTables = [
 
 /// Emits a monotonically increasing counter on every postgres change in
 /// [_realtimeTables]. Watching this inside a provider re-runs it on change.
+///
+/// One channel for all tables (same pattern as the staff app) instead of one
+/// channel per table, and a short debounce so a single write that touches
+/// several tables (a chat message writes messages + notifications +
+/// conversations) refreshes the open screens once instead of three times.
 final realtimeDbTickProvider = StreamProvider<int>((ref) {
   final client = Supabase.instance.client;
   final controller = StreamController<int>.broadcast();
-  final channels = <RealtimeChannel>[];
   var tick = 0;
+  Timer? debounce;
 
-  for (final table in _realtimeTables) {
-    final channel = client.channel('rt-tick-$table');
-    channel
-        .onPostgresChanges(
-          event: PostgresChangeEvent.all,
-          schema: 'public',
-          table: table,
-          callback: (_) {
-            tick++;
-            controller.add(tick);
-          },
-        );
-    channel.subscribe();
-    channels.add(channel);
+  void bump(PostgresChangePayload _) {
+    debounce?.cancel();
+    debounce = Timer(const Duration(milliseconds: 400), () {
+      if (!controller.isClosed) controller.add(++tick);
+    });
   }
 
+  var channel = client.channel('omran-db-tick');
+  for (final table in _realtimeTables) {
+    channel = channel.onPostgresChanges(
+      event: PostgresChangeEvent.all,
+      schema: 'public',
+      table: table,
+      callback: bump,
+    );
+  }
+  channel.subscribe();
+
   ref.onDispose(() {
-    for (final ch in channels) {
-      ch.unsubscribe();
-    }
+    debounce?.cancel();
     controller.close();
+    client.removeChannel(channel);
   });
 
   return controller.stream;

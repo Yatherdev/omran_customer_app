@@ -14,6 +14,7 @@ import '../../widgets/live_refresh.dart';
 import '../../widgets/overlays.dart';
 import 'journey_shared.dart';
 import '../../../data/realtime_db_tick.dart';
+import '../../../core/error_log.dart';
 
 final _reviewProvider =
     FutureProvider.family<Map<String, dynamic>, String>(
@@ -36,17 +37,57 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
   bool _busy = false;
 
   Future<void> _respond(String changeId, bool accept) async {
+    String? note;
+    if (!accept) {
+      note = await _askNote();
+      if (note == null) return; // العميل قفل الدايلوج
+    }
     setState(() => _busy = true);
     try {
       await ref
           .read(journeyRepositoryProvider)
-          .respondToChange(changeId, accept);
+          .respondToChange(changeId, accept, note: note);
       ref.invalidate(_reviewProvider(widget.requestId));
-    } catch (_) {
+    } catch (e) {
+      logError('order_review_screen._respond', e);
       if (mounted) showAppToast(context, 'حصلت مشكلة، حاول تاني');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  Future<String?> _askNote() async {
+    final c = TextEditingController();
+    final note = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('ليه مش موافق؟'),
+        content: TextField(
+          controller: c,
+          maxLines: 3,
+          decoration: const InputDecoration(
+            hintText: 'اكتب للموظف إيه اللي مش مناسب',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('إلغاء'),
+          ),
+          ValueListenableBuilder<TextEditingValue>(
+            valueListenable: c,
+            builder: (_, v, __) => FilledButton(
+              onPressed: v.text.trim().length < 3
+                  ? null
+                  : () => Navigator.pop(ctx, v.text.trim()),
+              child: const Text('ابعت'),
+            ),
+          ),
+        ],
+      ),
+    );
+    c.dispose();
+    return note;
   }
 
   @override

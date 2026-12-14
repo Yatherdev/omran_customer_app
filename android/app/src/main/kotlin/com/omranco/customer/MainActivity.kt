@@ -1,4 +1,4 @@
-package com.woodco.omran
+package com.omranco.customer
 
 import io.flutter.embedding.android.FlutterActivity
 

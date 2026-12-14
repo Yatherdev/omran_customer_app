@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'auth_repository.dart';
+import 'realtime_db_tick.dart';
 
 /// RPC access for the order journey screens (spec omran-order-journey).
 /// Every screen makes exactly one call; the server composes the snapshot.
@@ -29,10 +30,16 @@ class JourneyRepository {
   Future<Map<String, dynamic>> journey(String requestId) =>
       _call('get_order_journey', requestId);
 
-  Future<String> respondToChange(String changeId, bool accept) async {
+  /// قرار العميل على طلب التعديل. الرفض بياخد ملاحظة مكتوبة بتوصل للموظفين.
+  Future<String> respondToChange(
+    String changeId,
+    bool accept, {
+    String? note,
+  }) async {
     final res = await _client.rpc<dynamic>('respond_to_change', params: {
       'p_change_id': changeId,
       'p_accept': accept,
+      'p_note': note,
     });
     return (res as Map)['state'] as String? ?? '';
   }
@@ -58,6 +65,13 @@ class JourneyRepository {
 final journeyRepositoryProvider = Provider<JourneyRepository>(
   (ref) => JourneyRepository(ref.watch(supabaseClientProvider)),
 );
+
+/// مراجعة الفريق لطلب: الملاحظات وطلب التعديل الحالي.
+final orderReviewProvider =
+    FutureProvider.family<Map<String, dynamic>, String>((ref, requestId) {
+  ref.watch(realtimeDbTickProvider);
+  return ref.watch(journeyRepositoryProvider).review(requestId);
+});
 
 final workshopNameProvider = FutureProvider<String>(
   (ref) => ref

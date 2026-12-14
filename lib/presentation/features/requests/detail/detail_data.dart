@@ -7,6 +7,7 @@ import '../../../../data/models.dart';
 import '../../../../data/quote_repository.dart';
 import '../../../../data/request_repository.dart';
 import '../../../../data/realtime_db_tick.dart';
+import '../../../../core/error_log.dart';
 
 /// Providers for the request detail screen. Kept in one file so the screen
 /// and its widgets share the same fetch/invalidation surface.
@@ -33,7 +34,8 @@ final requestPhotosProvider = FutureProvider.family<
       try {
         final url = await catalog.signedUrl('request-media', p.storagePath);
         out.add((photo: p, url: url));
-      } catch (_) {
+      } catch (e) {
+        logError('detail_data.requestPhotosProvider', e);
         // Skip photos whose URL cannot be signed.
       }
     }
@@ -61,15 +63,21 @@ final requestExtrasProvider =
     String? convId;
     try {
       quote = await repo.fetchQuoteForRequest(requestId);
-    } catch (_) {}
+    } catch (e) {
+      logError('detail_data.requestExtrasProvider', e);
+}
     try {
       final data =
           await ref.watch(journeyRepositoryProvider).contract(requestId);
       hasContract = data['contract'] != null;
-    } catch (_) {}
+    } catch (e) {
+      logError('detail_data.requestExtrasProvider', e);
+}
     try {
       convId = await chat.openRequestChat(requestId);
-    } catch (_) {}
+    } catch (e) {
+      logError('detail_data.requestExtrasProvider', e);
+}
     return (
       hasQuote: quote != null && quote.version.status != 'draft',
       quoteVersionId: quote?.version.id,

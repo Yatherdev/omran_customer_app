@@ -20,6 +20,7 @@ import '../../../widgets/app_skeleton.dart';
 import 'full_furnishing_journey.dart';
 import 'order_steps.dart';
 import 'section_content.dart';
+import '../../../core/error_log.dart';
 
 final _categoriesProvider = FutureProvider<List<Category>>(
   (ref) => ref.watch(catalogRepositoryProvider).fetchCategories(),
@@ -77,7 +78,8 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
           ]);
         _restoring = false;
       });
-    } catch (_) {
+    } catch (e) {
+      logError('room_picker_screen._restore', e);
       if (!mounted) return;
       setState(() {
         _previous = <Map<String, dynamic>>[];
@@ -196,7 +198,8 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
       List<Map<String, dynamic>> current = _previous;
       try {
         current = roomsOf(await repo.fetchRequest(id));
-      } catch (_) {
+      } catch (e) {
+        logError('room_picker_screen._next', e);
         current = _previous;
       }
 
@@ -212,7 +215,8 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
             for (final p in photos)
               if (p.roomIndex == 0) p.id,
           ];
-        } catch (_) {
+        } catch (e) {
+          logError('room_picker_screen._next', e);
           // الصور اختيارية هنا — الأوضة تتحفظ من غيرها لو القراءة فشلت.
         }
       }
@@ -241,7 +245,8 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
       context.push(single
           ? '/request/$id/room/0/questions'
           : '/request/$id/room/0/camera');
-    } catch (_) {
+    } catch (e) {
+      logError('room_picker_screen._next', e);
       if (mounted) {
         setState(() {
           _error = 'الاختيار ماحفظش، جرّب تاني';

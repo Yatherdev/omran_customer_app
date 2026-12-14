@@ -26,6 +26,7 @@ import '../../../widgets/app_section_label.dart';
 import '../../../widgets/app_skeleton.dart';
 import '../../../widgets/app_thumb_strip.dart';
 import '../../../widgets/app_toast.dart';
+import '../../../core/error_log.dart';
 
 class PhotoSlotsScreen extends ConsumerStatefulWidget {
   const PhotoSlotsScreen({super.key, this.requestId});
@@ -80,7 +81,8 @@ class _PhotoSlotsScreenState extends ConsumerState<PhotoSlotsScreen> {
           ..addAll(urls);
         _loading = false;
       });
-    } catch (_) {
+    } catch (e) {
+      logError('photo_slots_screen._load', e);
       if (mounted) {
         setState(() {
           _loading = false;
@@ -94,7 +96,8 @@ class _PhotoSlotsScreenState extends ConsumerState<PhotoSlotsScreen> {
     List<XFile> picked;
     try {
       picked = await _picker.pickMultiImage(maxWidth: 1920, imageQuality: 85);
-    } catch (_) {
+    } catch (e) {
+      logError('photo_slots_screen._pick', e);
       showAppToast(context, 'مش قادرين نفتح الصور');
       return;
     }
@@ -114,7 +117,8 @@ class _PhotoSlotsScreenState extends ConsumerState<PhotoSlotsScreen> {
         if (mounted) setState(() => _local.remove(file));
       }
       setState(() => _offline = false);
-    } catch (_) {
+    } catch (e) {
+      logError('photo_slots_screen._upload', e);
       if (mounted) setState(() => _error = 'مش قادرين نرفع الصورة، جرّب تاني');
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -152,7 +156,8 @@ class _PhotoSlotsScreenState extends ConsumerState<PhotoSlotsScreen> {
     try {
       await ref.read(requestRepositoryProvider).deletePhoto(photo);
       await _load();
-    } catch (_) {
+    } catch (e) {
+      logError('photo_slots_screen._remove', e);
       if (mounted) setState(() => _error = 'مش قادرين نحذف الصورة، جرّب تاني');
     }
   }

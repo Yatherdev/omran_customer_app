@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'dart:ui' as ui;
 
 import 'payment_data.dart';
+import '../../../core/error_log.dart';
 
 // ---------------------------------------------------------------------------
 // S4 — upload transfer proof  +  S5 — under review
@@ -62,7 +63,8 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
       if (mounted) {
         context.pushReplacement('/pay/${widget.requestId}/review');
       }
-    } catch (_) {
+    } catch (e) {
+      logError('proof_screens._send', e);
       if (mounted) {
         setState(() {
           _busy = false;
@@ -107,13 +109,13 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
                         Text('اضغط وارفع صورة التحويل',
                             style: TextStyle(
                                 fontFamily: Q.plex,
-                                fontSize: 11,
+                                fontSize: 12,
                                 color: Q.ink)),
                         SizedBox(height: 4),
                         Text('تقدر ترفع صورة واحدة',
                             style: TextStyle(
                                 fontFamily: Q.plex,
-                                fontSize: 8.4,
+                                fontSize: 12,
                                 color: Q.label)),
                       ],
                     ),
@@ -157,7 +159,7 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
           const SizedBox(height: 16),
           const Text('رقم عملية التحويل (اختياري)',
               style: TextStyle(
-                  fontFamily: Q.plex, fontSize: 8.4, color: Q.label)),
+                  fontFamily: Q.plex, fontSize: 12, color: Q.label)),
           const SizedBox(height: 6),
           TextField(
             controller: _refController,
@@ -182,7 +184,7 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
             const SizedBox(height: 8),
             Text(_error!,
                 style: const TextStyle(
-                    fontFamily: Q.plex, fontSize: 9.5, color: Q.fail)),
+                    fontFamily: Q.plex, fontSize: 12, color: Q.fail)),
           ],
           const SizedBox(height: 24),
         ],
@@ -275,7 +277,7 @@ class ProofReviewScreen extends ConsumerWidget {
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                     fontFamily: Q.plex,
-                    fontSize: 11,
+                    fontSize: 12,
                     height: 1.7,
                     color: Q.label),
               ),
@@ -329,7 +331,7 @@ class ProofReviewScreen extends ConsumerWidget {
                   child: const Text('كلّم الورشة',
                       style: TextStyle(
                           fontFamily: Q.plex,
-                          fontSize: 9,
+                          fontSize: 12,
                           color: Q.primary)),
                 ),
               ],
@@ -355,14 +357,14 @@ class _SummaryRow extends StatelessWidget {
         children: [
           Text(label,
               style: const TextStyle(
-                  fontFamily: Q.plex, fontSize: 8.4, color: Q.label)),
+                  fontFamily: Q.plex, fontSize: 12, color: Q.label)),
           const Spacer(),
           Directionality(
             textDirection: ui.TextDirection.ltr,
             child: Text(value,
                 style: const TextStyle(
                     fontFamily: Q.amiri,
-                    fontSize: 11,
+                    fontSize: 14,
                     fontWeight: FontWeight.w700,
                     color: Q.ink)),
           ),

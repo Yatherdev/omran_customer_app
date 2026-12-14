@@ -13,6 +13,7 @@ import '../../widgets/common.dart';
 import '../../widgets/feedback.dart';
 import '../../widgets/inputs.dart';
 import '../../../data/realtime_db_tick.dart';
+import '../../../core/error_log.dart';
 
 final _deliveryProvider = FutureProvider.family<Delivery?, String>(
   (ref, requestId) {
@@ -65,7 +66,8 @@ class _DeliveryScreenState extends ConsumerState<DeliveryScreen> {
           const SnackBar(content: Text('شكراً - قيّمنا تجربتك')),
         );
       }
-    } catch (_) {
+    } catch (e) {
+      logError('delivery_screen._submit', e);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('حصلت مشكلة، حاول تاني')),

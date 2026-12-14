@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.woodco.omran"
+    namespace = "com.omranco.customer"
     compileSdk = 36
     ndkVersion = flutter.ndkVersion
 
@@ -20,7 +20,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.woodco.omran"
+        applicationId = "com.omranco.customer"
         minSdk = 26
         targetSdk = 36
         versionCode = flutter.versionCode

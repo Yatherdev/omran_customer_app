@@ -18,6 +18,7 @@ import '../../../widgets/app_section_label.dart';
 import 'full_furnishing_journey.dart';
 import 'order_steps.dart';
 import 'section_content.dart';
+import '../../../core/error_log.dart';
 
 class OrderBudgetScreen extends ConsumerStatefulWidget {
   const OrderBudgetScreen({super.key, required this.requestId});
@@ -65,7 +66,8 @@ class _OrderBudgetScreenState extends ConsumerState<OrderBudgetScreen> {
       );
       if (!mounted) return;
       context.push('/request/${widget.requestId}/review');
-    } catch (_) {
+    } catch (e) {
+      logError('order_budget_screen._next', e);
       if (mounted) setState(() => _error = 'مش قادرين نحفظ، جرّب تاني');
     } finally {
       if (mounted) setState(() => _saving = false);
