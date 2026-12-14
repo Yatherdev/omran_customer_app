@@ -15,6 +15,7 @@ import '../../../widgets/app_flow_scaffold.dart';
 import '../../../widgets/app_hero.dart';
 import '../../../widgets/app_level_card.dart';
 import '../../../widgets/app_section_label.dart';
+import 'full_furnishing_journey.dart';
 import 'order_steps.dart';
 import 'section_content.dart';
 
@@ -73,11 +74,15 @@ class _OrderBudgetScreenState extends ConsumerState<OrderBudgetScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // الشريط بيقف على آخر خطوة في الوضعين — التمانية في الأوضة الواحدة
+    // والخمس في الفرش الكامل.
+    final single = ref.watch(fullFurnishingProvider).mode ==
+        OrderJourneyMode.single;
+    final steps = single ? OrderSteps.singleRoom : OrderSteps.room;
     return AppFlowScaffold(
       title: 'ميزانية المشروع',
-      steps: OrderSteps.single,
-      step: 3,
-      showProgress: false,
+      steps: steps,
+      step: steps.total,
       onBack: () => context.pop(),
       busy: _saving,
       banner: _error == null

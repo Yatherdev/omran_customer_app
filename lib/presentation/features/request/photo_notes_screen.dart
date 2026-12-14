@@ -96,14 +96,15 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
   Future<void> _next({required bool skip}) async {
     if (!skip) await _saveAll();
     if (!mounted) return;
-    context.push('/request/${widget.requestId}/section');
+    // الخطوة التانية في وضع الأوضة الواحدة: بعدها صورة المكان على طول.
+    context.push('/request/${widget.requestId}/room/0/place');
   }
 
   @override
   Widget build(BuildContext context) {
     return AppFlowScaffold(
       title: 'ملاحظاتك',
-      steps: OrderSteps.single, step: 1,
+      steps: OrderSteps.singleRoom, step: 2,
       onBack: () => context.pop(),
       busy: _saving,
       banner: _error == null

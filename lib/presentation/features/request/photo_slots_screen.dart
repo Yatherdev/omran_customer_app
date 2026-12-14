@@ -1,3 +1,4 @@
+// مش مستخدمة في الرحلة بعد التوحيد.
 // SCREEN 1 — صورك
 // Replaces the slot-based screen of the same name: the design has no slots,
 // only one strip of up to eight numbered reference photos.

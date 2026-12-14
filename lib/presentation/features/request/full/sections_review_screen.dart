@@ -1,3 +1,4 @@
+// مش مستخدمة في الرحلة بعد التوحيد.
 // Sections review — one row per asked item (section or room) with its own
 // state; «تعديل» reopens that item's questions and returns here.
 import 'package:flutter/material.dart';

@@ -1,3 +1,4 @@
+// مش مستخدمة في الرحلة بعد التوحيد.
 // SCREEN 7 — الاحتياجات والميزانية
 // Everything here is optional. Skipped entirely for وحدة تليفزيون.
 import 'package:flutter/material.dart';

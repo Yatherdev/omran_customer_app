@@ -128,9 +128,8 @@ class _RoomNotesScreenState extends ConsumerState<RoomNotesScreen> {
           '/request/${widget.requestId}/room/${widget.index + 1}/camera',
         );
       } else {
-        // فلو الفرش الكامل بيقف عند الميزانية على طول — مكان التنفيذ
-        // وأولوياتك مش بيستخدموا في الرحلة دي.
-        context.push('/request/${widget.requestId}/budget');
+        // بعد آخر أوضة بتيجي «ملاحظاتك وموعدك» — وبعدين الميزانية والمراجعة.
+        context.push('/request/${widget.requestId}/notes');
       }
     } catch (_) {
       if (mounted) setState(() => _error = 'الملاحظات ماحفظتش، جرّب تاني');

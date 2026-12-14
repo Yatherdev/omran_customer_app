@@ -16,6 +16,13 @@ const _realtimeTables = [
   'conversations',
   'messages',
   'notifications',
+  // الحاجات اللي الموظف بيكتبها والعميل لازم يشوفها فورًا
+  'order_contracts',
+  'order_stages',
+  'order_reviews',
+  'order_change_requests',
+  'complaints',
+  'bookings',
 ];
 
 /// Emits a monotonically increasing counter on every postgres change in

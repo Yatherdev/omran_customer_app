@@ -1,3 +1,4 @@
+// مش مستخدمة في الرحلة بعد التوحيد.
 // Door swing — agreed addition, asked only for sections that have doors
 // (دريسنج and وحدة تليفزيون). Saves requests.door_swing.
 import 'package:flutter/material.dart';

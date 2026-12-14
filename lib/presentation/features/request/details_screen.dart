@@ -1,3 +1,4 @@
+// مش مستخدمة في الرحلة بعد التوحيد.
 // المقاسات — prefilled as estimated. Field set comes from the chosen section;
 // every row can be cleared and its source changed.
 import 'package:flutter/material.dart';

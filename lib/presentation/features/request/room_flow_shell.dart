@@ -25,13 +25,22 @@ class _RoomFlowShellState extends ConsumerState<RoomFlowShell> {
   List<String> _rooms = const <String>[];
   String _requestId = '';
 
-  /// رقم الخطوة من آخر قطعة في المسار. camera=1 … notes=5.
-  static const _stepOf = <String, int>{
+  /// رقم الخطوة من آخر قطعة في المسار. في وضع الفرش: camera=1 … notes=5،
+  /// وفي وضع الأوضة الواحدة: الصور ١ والمكان ٣ والأسئلة ٥ والمقاسات ٦
+  /// والملاحظات ٧ — لأن ملاحظات الصور والأوضة خطوتين قبلها.
+  static const _fullStepOf = <String, int>{
     'camera': 1,
     'place': 2,
     'questions': 3,
     'size': 4,
     'notes': 5,
+  };
+  static const _singleStepOf = <String, int>{
+    'camera': 1,
+    'place': 3,
+    'questions': 5,
+    'size': 6,
+    'notes': 7,
   };
 
   @override
@@ -72,7 +81,9 @@ class _RoomFlowShellState extends ConsumerState<RoomFlowShell> {
   int get _step {
     final segments = widget.state.uri.pathSegments;
     final leaf = segments.isEmpty ? '' : segments.last;
-    return _stepOf[leaf] ?? 1;
+    final single =
+        ref.read(fullFurnishingProvider).mode == OrderJourneyMode.single;
+    return (single ? _singleStepOf : _fullStepOf)[leaf] ?? 1;
   }
 
   @override
@@ -81,7 +92,9 @@ class _RoomFlowShellState extends ConsumerState<RoomFlowShell> {
     final index = _roomIndex.clamp(1, total);
     final name = index - 1 < _rooms.length ? _rooms[index - 1] : '';
     final rooms = RoomProgress(index: index, total: total, name: name);
-    final steps = OrderSteps.room;
+    final single =
+        ref.watch(fullFurnishingProvider).mode == OrderJourneyMode.single;
+    final steps = single ? OrderSteps.singleRoom : OrderSteps.room;
 
     return Scaffold(
       backgroundColor: AppColors.ground,
@@ -91,7 +104,9 @@ class _RoomFlowShellState extends ConsumerState<RoomFlowShell> {
             AppHeader(
               title: steps.nameAt(_step),
               subtitle: steps.subtitle(_step),
-              roomLabel: rooms.line,
+              // قبل ما تتختار الأوضة مفيش سطر غرفة — «الغرفة الأولى من واحد ·»
+              // من غير اسم كانت بتبان معلّقة.
+              roomLabel: name.isEmpty ? null : rooms.line,
               onBack: () => goBack(context),
             ),
             AppRoomsBar(current: rooms.index, total: rooms.total),

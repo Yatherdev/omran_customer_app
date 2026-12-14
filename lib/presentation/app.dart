@@ -5,8 +5,6 @@ import 'package:go_router/go_router.dart';
 
 import '../data/app_bootstrap.dart';
 import '../data/auth_repository.dart';
-import '../data/request_repository.dart';
-import '../state/full_furnishing_controller.dart';
 import 'features/account/account_hub_screen.dart';
 import 'features/account/about_legal_screens.dart';
 import 'features/account/complaint_screen.dart';
@@ -23,19 +21,10 @@ import 'features/auth_v2/reset_screen.dart';
 import 'features/auth_v2/success_screen.dart';
 import 'features/auth_v2/signup_screen.dart';
 import 'features/home/home_shell.dart';
-import 'features/request/category_screen.dart';
-import 'features/request/details_screen.dart';
-import 'features/request/door_swing_screen.dart';
-import 'features/request/full/rooms_screen.dart' as full_rooms;
-import 'features/request/full/room_questions_screen.dart'
-    as full_room_questions;
-import 'features/request/full/sections_review_screen.dart';
-import 'features/request/materials_screen.dart';
+import 'features/notifications/notifications_screen.dart';
 import 'features/request/notes_screen.dart';
 import 'features/request/order_budget_screen.dart';
-import 'features/request/order_priorities_screen.dart';
 import 'features/request/photo_slots_screen.dart';
-import 'features/request/place_photos_screen.dart';
 import 'features/request/review_edit_screen.dart';
 import 'features/request/room_camera_screen.dart';
 import 'features/request/room_flow_shell.dart';
@@ -60,7 +49,6 @@ import 'features/journey/order_receipt_screen.dart';
 import 'features/journey/order_review_screen.dart';
 import 'features/journey/who_sees_screen.dart';
 import 'features/quote_doc/quote_document_screen.dart';
-import 'features/request/needs_screen.dart';
 import 'features/request/photo_notes_screen.dart';
 import 'features/request/rooms_screen.dart';
 import 'features/request/sent_screen.dart';
@@ -151,11 +139,16 @@ final routerProvider = Provider<GoRouter>((ref) {
             SuccessScreen(email: state.extra as String?),
       ),
       GoRoute(path: '/profile', builder: (_, __) => const ProfileScreen()),
-      // Journey v2 design-system flow: photos-first request flow.
+      GoRoute(
+        path: '/notifications',
+        builder: (_, __) => const NotificationsScreen(),
+      ),
+      // Journey v2: unified room journey. «ابدأ طلب جديد» بيفتح الكاميرا
+      // على طول بـ id = new، و«اختار الأوضة» في نص الرحلة على /new/rooms.
       // Static 'new' segment must win over ':id' — declared first.
       GoRoute(
-        path: '/request/new/photos',
-        builder: (_, __) => const PhotoSlotsScreen(),
+        path: '/request/new/rooms',
+        builder: (_, __) => const RoomPickerScreen(),
       ),
       GoRoute(
         path: '/request/:id/photo-notes',
@@ -168,122 +161,9 @@ final routerProvider = Provider<GoRouter>((ref) {
             NotesScreen(requestId: state.pathParameters['id']!),
       ),
       GoRoute(
-        path: '/request/:id/section',
-        builder: (_, state) =>
-            CategoryScreen(requestId: state.pathParameters['id']!),
-      ),
-      GoRoute(
         path: '/request/:id/rooms',
         builder: (_, state) =>
             RoomsScreen(requestId: state.pathParameters['id']!),
-      ),
-      GoRoute(
-        path: '/request/:id/place',
-        builder: (_, state) =>
-            PlacePhotosScreen(requestId: state.pathParameters['id']!),
-      ),
-      GoRoute(
-        path: '/request/:id/fields',
-        builder: (_, state) =>
-            DetailsScreen(requestId: state.pathParameters['id']!),
-      ),
-      GoRoute(
-        path: '/request/:id/details',
-        builder: (_, state) =>
-            DetailsScreen(requestId: state.pathParameters['id']!),
-      ),
-      GoRoute(
-        path: '/request/:id/materials',
-        builder: (_, state) =>
-            MaterialsScreen(requestId: state.pathParameters['id']!),
-      ),
-      GoRoute(
-        path: '/request/:id/door-swing',
-        builder: (_, state) =>
-            DoorSwingScreen(requestId: state.pathParameters['id']!),
-      ),
-      GoRoute(
-        path: '/request/:id/full/rooms',
-        builder: (context, state) => full_rooms.FullRoomsScreen(
-          onDone: () => context.push('/request/${state.pathParameters['id']}/full/room'),
-          onBack: () => context.pop(),
-        ),
-      ),
-      GoRoute(
-        path: '/request/:id/full/room',
-        builder: (context, state) {
-          final editing = state.uri.queryParameters['room'];
-          final roomId = editing ??
-              ProviderScope.containerOf(context, listen: false)
-                  .read(fullFurnishingProvider.notifier)
-                  .nextUnfinishedRoom!
-                  .id;
-          return full_room_questions.RoomQuestionsScreen(
-            roomId: roomId,
-            onDone: () {
-              if (editing != null) {
-                context.pop();
-                return;
-              }
-              final next = ProviderScope.containerOf(context, listen: false)
-                  .read(fullFurnishingProvider.notifier)
-                  .nextUnfinishedRoom;
-              if (next == null) {
-                context.push('/request/${state.pathParameters['id']}/full/review');
-              } else {
-                context.push('/request/${state.pathParameters['id']}/full/room');
-              }
-            },
-          );
-        },
-      ),
-      GoRoute(
-        path: '/request/:id/full/review',
-        builder: (context, state) => SectionsReviewScreen(
-          requestId: state.pathParameters['id']!,
-          onEdit: (roomId) => context.push(
-            '/request/${state.pathParameters['id']}/full/room?room=$roomId',
-          ),
-          onContinue: () async {
-            final draft = ProviderScope.containerOf(context, listen: false)
-                .read(fullFurnishingProvider);
-            await ProviderScope.containerOf(context, listen: false)
-                .read(requestRepositoryProvider)
-                .saveFullFurnishing(state.pathParameters['id']!, draft);
-            if (context.mounted) {
-              context.push('/request/${state.pathParameters['id']}/needs');
-            }
-          },
-          onBack: () => context.pop(),
-        ),
-      ),
-      GoRoute(
-        path: '/request/:id/sections',
-        builder: (context, state) => SectionsReviewScreen(
-          requestId: state.pathParameters['id']!,
-          onEdit: (roomId) => context.push(
-            '/request/${state.pathParameters['id']}/full/room?room=$roomId',
-          ),
-          onContinue: () async {
-            final container = ProviderScope.containerOf(context, listen: false);
-            final draft = container.read(fullFurnishingProvider);
-            if (draft.rooms.isNotEmpty) {
-              await container.read(requestRepositoryProvider).saveFullFurnishing(
-                    state.pathParameters['id']!,
-                    draft,
-                  );
-            }
-            if (context.mounted) {
-              context.push('/request/${state.pathParameters['id']}/notes');
-            }
-          },
-          onBack: () => context.pop(),
-        ),
-      ),
-      GoRoute(
-        path: '/request/:id/needs',
-        builder: (_, state) =>
-            NeedsScreen(requestId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/full-furnishing',
@@ -295,23 +175,30 @@ final routerProvider = Provider<GoRouter>((ref) {
         routes: [
           GoRoute(
             path: '/request/:id/room/:index/camera',
-            pageBuilder: (_, state) => NoTransitionPage<void>(
-              key: state.pageKey,
-              child: RoomCameraScreen(
-                requestId: state.pathParameters['id']!,
-                index: int.parse(state.pathParameters['index']!),
-              ),
-            ),
+            pageBuilder: (_, state) {
+              // «new» = لسه مفيش مسودة — أول رفع بيعملها.
+              final id = state.pathParameters['id'];
+              return NoTransitionPage<void>(
+                key: state.pageKey,
+                child: RoomCameraScreen(
+                  requestId: id == 'new' ? null : id,
+                  index: int.parse(state.pathParameters['index']!),
+                ),
+              );
+            },
           ),
           GoRoute(
             path: '/request/:id/room/:index/place',
-            pageBuilder: (_, state) => NoTransitionPage<void>(
-              key: state.pageKey,
-              child: RoomPlaceScreen(
-                requestId: state.pathParameters['id']!,
-                index: int.parse(state.pathParameters['index']!),
-              ),
-            ),
+            pageBuilder: (_, state) {
+              final id = state.pathParameters['id'];
+              return NoTransitionPage<void>(
+                key: state.pageKey,
+                child: RoomPlaceScreen(
+                  requestId: id == 'new' ? null : id,
+                  index: int.parse(state.pathParameters['index']!),
+                ),
+              );
+            },
           ),
           GoRoute(
             path: '/request/:id/room/:index/questions',
@@ -344,12 +231,6 @@ final routerProvider = Provider<GoRouter>((ref) {
             ),
           ),
         ],
-      ),
-      GoRoute(
-        path: '/request/:id/priorities',
-        builder: (_, state) => OrderPrioritiesScreen(
-          requestId: state.pathParameters['id']!,
-        ),
       ),
       GoRoute(
         path: '/request/:id/budget',

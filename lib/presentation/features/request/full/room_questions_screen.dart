@@ -1,3 +1,4 @@
+// مش مستخدمة في الرحلة بعد التوحيد.
 // One room's questions in a single scroll: measurements (prefilled estimated),
 // style chips, level cards, priorities chips, and door swing where the section
 // has doors. Answers are written through the controller as they are picked.

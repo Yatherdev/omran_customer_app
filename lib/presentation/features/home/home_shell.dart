@@ -14,6 +14,8 @@ import '../../widgets/hero_logo_badge.dart';
 import '../../widgets/open_order_button.dart';
 import '../../../widgets/app_full_furnishing_card.dart';
 import '../../../widgets/app_send_photo_card.dart';
+import '../notifications/notifications_screen.dart';
+import '../request/full_furnishing_journey.dart';
 import '../requests/requests_screen.dart'
     show myRequestsProvider, requestStatusLabel;
 
@@ -55,6 +57,14 @@ String _greeting() {
   if (h < 12) return 'صباح الخير';
   if (h < 18) return 'مساء الخير';
   return 'مساء النور';
+}
+
+/// «ابدأ طلب جديد»: نفس رحلة الفرش الكامل، بس لوضع الأوضة الواحدة —
+/// الصور الأول وبعدين اختيار الأوضة.
+void _startSingle(BuildContext context, WidgetRef ref) {
+  ref.read(fullFurnishingProvider.notifier).state =
+      const FullFurnishingState(mode: OrderJourneyMode.single);
+  context.push('/request/new/room/0/camera');
 }
 
 /// C3 Home [p15]: greeting, «اعرف التكلفة» brand card, live request card
@@ -114,12 +124,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ],
                 ),
               ),
+              const _NotificationBell(),
             ],
           ),
           const SizedBox(height: AppSpacing.x4),
 
           // Big brand card first: know the cost.
-          _PriceCard(onStart: () => context.push('/request/new/photos')),
+          _PriceCard(onStart: () => _startSingle(context, ref)),
           const SizedBox(height: AppSpacing.x4),
 
           // The status card: the order journey when there is an order, the
@@ -128,7 +139,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             _CurrentRequestCard(request: current)
           else
             AppSendPhotoCard(
-              onTap: () => context.push('/request/new/photos'),
+              onTap: () => _startSingle(context, ref),
             ),
           const SizedBox(height: AppSpacing.x4),
 
@@ -136,7 +147,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           AppFullFurnishingCard(
             title: fullFurnishing.title,
             caption: fullFurnishing.caption,
-            onTap: () => context.push('/full-furnishing'),
+            onTap: () {
+              ref.read(fullFurnishingProvider.notifier).state =
+                  const FullFurnishingState(mode: OrderJourneyMode.full);
+              context.push('/full-furnishing');
+            },
           ),
           const SizedBox(height: AppSpacing.x4),
 
@@ -425,6 +440,24 @@ class _StepProgress extends StatelessWidget {
           ),
         ],
       ],
+    );
+  }
+}
+/// جرس الإشعارات مع عدّاد غير المقروء.
+class _NotificationBell extends ConsumerWidget {
+  const _NotificationBell();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final unread = ref.watch(unreadNotificationsProvider).valueOrNull ?? 0;
+    return IconButton(
+      tooltip: 'الإشعارات',
+      onPressed: () => context.push('/notifications'),
+      icon: Badge(
+        isLabelVisible: unread > 0,
+        label: Text('$unread'),
+        child: const Icon(Icons.notifications_none),
+      ),
     );
   }
 }
