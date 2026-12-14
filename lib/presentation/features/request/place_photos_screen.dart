@@ -1,3 +1,4 @@
+// مش مستخدمة في الرحلة بعد التوحيد.
 // SCREEN 4 — المكان
 // Replaces the old optional place-photos explainer. Readiness is required,
 // the three shots are not.

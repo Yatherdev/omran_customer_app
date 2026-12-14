@@ -388,6 +388,13 @@ class _MyComplaintsState extends ConsumerState<_MyComplaints> {
                 const SizedBox(height: 4),
                 Text(c['description'] as String? ?? '',
                     style: AppText.caption, maxLines: 2),
+                if ((c['staff_note'] as String?)?.isNotEmpty ?? false) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    'رد الفريق: ${c['staff_note']}',
+                    style: AppText.caption.copyWith(color: AppColors.accent),
+                  ),
+                ],
                 if (c['status'] == 'resolved') ...[
                   const SizedBox(height: AppSpacing.x2),
                   Row(

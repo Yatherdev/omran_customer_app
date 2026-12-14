@@ -1,3 +1,4 @@
+// مش مستخدمة في الرحلة بعد التوحيد.
 // القسم — nine cards driven by omranSections only. Order, titles, captions
 // and icons all come from that list; this file never composes them.
 import 'package:flutter/material.dart';

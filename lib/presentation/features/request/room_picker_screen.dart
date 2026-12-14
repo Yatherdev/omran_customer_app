@@ -89,11 +89,26 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
   int _orderOf(String nameAr) =>
       _picked.indexWhere((e) => e.nameAr.trim() == nameAr.trim()) + 1;
 
+  /// وضع الأوضة الواحدة: أوضة واحدة على الأكثر — الاختيار بينقل،
+  /// والضغط على المختارة بيشيلها. وضع الفرش زي ما هو: متعدد بترتيب.
+  bool get _single =>
+      ref.read(fullFurnishingProvider).mode == OrderJourneyMode.single;
+
   void _toggle(String nameAr) {
     setState(() {
       final i = _picked.indexWhere((e) => e.nameAr.trim() == nameAr.trim());
       if (i >= 0) {
         _picked.removeAt(i);
+      } else if (_single) {
+        _picked
+          ..clear()
+          ..add(
+            PickedRoom(
+              roomKey: roomKeyFor(nameAr),
+              categoryId: '',
+              nameAr: nameAr,
+            ),
+          );
       } else {
         _picked.add(
           PickedRoom(
@@ -149,25 +164,31 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
         orElse: () => omranSections.first,
       );
       final containerId = byName[container.title.trim()]?.id;
+      final single = _single;
+      final mode = ref.read(fullFurnishingProvider).mode;
 
-      // كل أوضة بتاخد مفتاحها الثابت. القسم في الداتابيز بيتاخد بالاسم لو موجود،
-      // وإلا قسم «فرش أثاث كامل» — أوضة النوم والدريسنج ممكن يكون ليهم قسم واحد
-      // هناك، والمفتاح هو اللي بيفرّق بينهم.
+      // كل أوضة بتاخد مفتاحها الثابت. في وضع الفرش القسم في الداتابيز بيتاخد
+      // بالاسم ولو مش موجود قسم «فرش أثاث كامل» — أوضة النوم والدريسنج ممكن
+      // يكون ليهم قسم واحد هناك، والمفتاح هو اللي بيفرّق بينهم. في وضع
+      // الأوضة الواحدة القسم هو بتاع الأوضة نفسها، وده اللي بيتحط على الطلب.
       final resolved = <PickedRoom>[
         for (final room in _picked)
           PickedRoom(
             roomKey: room.roomKey,
-            categoryId: byName[room.nameAr.trim()]?.id ?? containerId ?? '',
+            categoryId: single
+                ? (byName[room.nameAr.trim()]?.id ?? '')
+                : (byName[room.nameAr.trim()]?.id ?? containerId ?? ''),
             nameAr: room.nameAr.trim(),
           ),
       ];
 
       final existing = ref.read(fullFurnishingProvider).requestId;
       final id = existing ??
-          await repo.createDraft(categoryId: containerId);
+          await repo.createDraft(categoryId: single ? null : containerId);
       ref.read(fullFurnishingProvider.notifier).state = FullFurnishingState(
         requestId: id,
         picked: resolved,
+        mode: mode,
       );
 
       // بنقرا الأوض المحفوظة دلوقتي — مش اللي على الشاشة — عشان إجابات
@@ -181,7 +202,27 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
 
       // الأوض بتتحفظ بترتيب العميل، وكل أوضة بتاخد إجاباتها القديمة لو ليها.
       final rooms = roomsFor(resolved, current);
-      await repo.updateFields(id, <String, dynamic>{'rooms': rooms});
+
+      // في وضع الأوضة الواحدة الصور اترفعت قبل ما الأوضة تتختار —
+      // فبنلقطها من على الطلب (room_index = 0) ونحطها في photo_ids.
+      if (single && rooms.isNotEmpty) {
+        try {
+          final photos = await repo.fetchPhotos(id);
+          rooms[0]['photo_ids'] = <String>[
+            for (final p in photos)
+              if (p.roomIndex == 0) p.id,
+          ];
+        } catch (_) {
+          // الصور اختيارية هنا — الأوضة تتحفظ من غيرها لو القراءة فشلت.
+        }
+      }
+
+      final fields = <String, dynamic>{'rooms': rooms};
+      if (single) {
+        final categoryId = resolved.isEmpty ? '' : resolved.first.categoryId;
+        if (categoryId.isNotEmpty) fields['category_id'] = categoryId;
+      }
+      await repo.updateFields(id, fields);
 
       // بنقرا الطلب تاني ونتأكد إن الأوض وصلت فعلًا.
       // لو ما وصلتش، بنقف هنا — مش بنمشي لشاشة فاضية.
@@ -195,7 +236,11 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
       }
 
       if (!mounted) return;
-      context.push('/request/$id/room/0/camera');
+      // في وضع الأوضة الواحدة الصور والمكان خلاص اتعملوا — بنفتح أسئلة
+      // الأوضة على طول. في وضع الفرش أول أوضة بتبدأ من الكاميرا.
+      context.push(single
+          ? '/request/$id/room/0/questions'
+          : '/request/$id/room/0/camera');
     } catch (_) {
       if (mounted) {
         setState(() {
@@ -247,19 +292,27 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
   Widget build(BuildContext context) {
     final async = ref.watch(_categoriesProvider);
     return async.when(
-      loading: () => const _PickerShell(body: AppSkeletonList(rows: 4)),
+      loading: () => _PickerShell(
+        body: const AppSkeletonList(rows: 4),
+        single: ref.watch(fullFurnishingProvider).mode ==
+            OrderJourneyMode.single,
+      ),
       error: (_, __) => _PickerShell(
         body: AppErrorState(
           title: 'مش قادرين نحمّل الأوض',
           onRetry: () => ref.invalidate(_categoriesProvider),
         ),
+        single: ref.watch(fullFurnishingProvider).mode ==
+            OrderJourneyMode.single,
       ),
       data: (rows) {
         final cards = _cards();
+        final single = ref.watch(fullFurnishingProvider).mode ==
+            OrderJourneyMode.single;
         return AppFlowScaffold(
           title: 'الأوض',
-          steps: OrderSteps.single,
-          step: 1,
+          steps: single ? OrderSteps.singleRoom : OrderSteps.single,
+          step: single ? 4 : 1,
           onBack: () => goBack(context),
           busy: _saving || _restoring,
           banner: _error == null
@@ -300,16 +353,17 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
 }
 
 class _PickerShell extends StatelessWidget {
-  const _PickerShell({required this.body});
+  const _PickerShell({required this.body, required this.single});
 
   final Widget body;
+  final bool single;
 
   @override
   Widget build(BuildContext context) {
     return AppFlowScaffold(
       title: 'الأوض',
-      steps: OrderSteps.single,
-      step: 1,
+      steps: single ? OrderSteps.singleRoom : OrderSteps.single,
+      step: single ? 4 : 1,
       onBack: () => goBack(context),
       body: body,
     );

@@ -107,35 +107,17 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
     return Scaffold(
       backgroundColor: AppColors.ground,
       body: SafeArea(
-        child: requests.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (_, __) => AppErrorState(
-            title: 'مش قادرين نحمّل طلباتك',
-            onRetry: () => ref.invalidate(myRequestsProvider),
-          ),
-          data: (items) {
-            final filtered = items
-                .where((r) => _inTab(
-                      _tab,
-                      r['status'] as String? ?? 'draft',
-                      r['draft'] as bool? ?? true,
-                    ))
-                .toList();
-            if (filtered.isEmpty) {
-              return const AppEmptyState(
-                title: 'لسه ما عندكش طلبات',
-                message: 'ابدأ أول طلب وهيظهر هنا',
-              );
-            }
-            return RefreshIndicator(
-              onRefresh: () async => ref.invalidate(myRequestsProvider),
-              child: ListView(
-                padding: EdgeInsets.only(
-                  top: _titleTopPad * k,
-                  left: _sidePad * k,
-                  right: _sidePad * k,
-                  bottom: _sheetBottomPad * k,
-                ),
+        child: Column(
+          children: [
+            // العنوان والتابات ثابتين — المحتوى تحتهم بس هو اللي بيتغير.
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                _sidePad * k,
+                _titleTopPad * k,
+                _sidePad * k,
+                0,
+              ),
+              child: Column(
                 children: [
                   Text(
                     'طلباتي',
@@ -149,14 +131,53 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
                   ),
                   SizedBox(height: _tabsGap * k),
                   _tabBar(k),
-                  SizedBox(height: _sheetGap * k),
-                  _sheet(filtered, k),
                 ],
               ),
-            );
-          },
+            ),
+            Expanded(child: _content(k, requests)),
+          ],
         ),
       ),
+    );
+  }
+
+  Widget _content(
+    double k,
+    AsyncValue<List<Map<String, dynamic>>> requests,
+  ) {
+    return requests.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (_, __) => AppErrorState(
+        title: 'مش قادرين نحمّل طلباتك',
+        onRetry: () => ref.invalidate(myRequestsProvider),
+      ),
+      data: (items) {
+        final filtered = items
+            .where((r) => _inTab(
+                  _tab,
+                  r['status'] as String? ?? 'draft',
+                  r['draft'] as bool? ?? true,
+                ))
+            .toList();
+        if (filtered.isEmpty) {
+          return const AppEmptyState(
+            title: 'لسه ما عندكش طلبات',
+            message: 'ابدأ أول طلب وهيظهر هنا',
+          );
+        }
+        return RefreshIndicator(
+          onRefresh: () async => ref.invalidate(myRequestsProvider),
+          child: ListView(
+            padding: EdgeInsets.fromLTRB(
+              _sidePad * k,
+              _sheetGap * k,
+              _sidePad * k,
+              _sheetBottomPad * k,
+            ),
+            children: [_sheet(filtered, k)],
+          ),
+        );
+      },
     );
   }
 
@@ -300,34 +321,39 @@ class _OrderRow extends StatelessWidget {
               ),
             ),
             SizedBox(width: _RequestsScreenState._blockToStatus * k),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: _RequestsScreenState._statusDot * k,
-                  height: _RequestsScreenState._statusDot * k,
-                  decoration: const BoxDecoration(
-                    color: AppColors.ordersStatus,
-                    shape: BoxShape.circle,
+            Flexible(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: _RequestsScreenState._statusDot * k,
+                    height: _RequestsScreenState._statusDot * k,
+                    decoration: const BoxDecoration(
+                      color: AppColors.ordersStatus,
+                      shape: BoxShape.circle,
+                    ),
                   ),
-                ),
-                SizedBox(width: _RequestsScreenState._dotToText * k),
-                Text(
-                  requestStatusLabel(status),
-                  maxLines: 1,
-                  style: TextStyle(
-                    fontSize: _fs(k, _RequestsScreenState._metaSize),
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.ordersStatus,
+                  SizedBox(width: _RequestsScreenState._dotToText * k),
+                  Flexible(
+                    child: Text(
+                      requestStatusLabel(status),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: _fs(k, _RequestsScreenState._metaSize),
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.ordersStatus,
+                      ),
+                    ),
                   ),
-                ),
-                SizedBox(width: _RequestsScreenState._textToChevron * k),
-                Icon(
-                  Icons.chevron_left,
-                  size: _RequestsScreenState._chevronSize * k,
-                  color: AppColors.ordersChevron,
-                ),
-              ],
+                  SizedBox(width: _RequestsScreenState._textToChevron * k),
+                  Icon(
+                    Icons.chevron_left,
+                    size: _RequestsScreenState._chevronSize * k,
+                    color: AppColors.ordersChevron,
+                  ),
+                ],
+              ),
             ),
           ],
         ),

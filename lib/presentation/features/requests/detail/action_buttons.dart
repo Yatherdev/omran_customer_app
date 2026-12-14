@@ -2,9 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../data/quote_repository.dart';
 import '../../../theme/spacing.dart';
 import '../../../widgets/buttons.dart';
 import 'detail_data.dart';
+
+/// عدد الصور اللي عليها تعليقات من الفريق — الزرار يظهر بس لو فيه تعليقات.
+final _annotatedPhotoCountProvider =
+    FutureProvider.family<int, String>((ref, requestId) async {
+  final rows =
+      await ref.watch(quoteRepositoryProvider).fetchAnnotatedPhotos(requestId);
+  return rows.length;
+});
 
 /// Context actions on the request detail: quote doc, contract, expert
 /// notes, chat, delivery - shown only when the matching object exists.
@@ -32,9 +41,21 @@ class RequestActionButtons extends ConsumerWidget {
           onPressed: () =>
               context.push('/chat/${extras.conversationId}'),
         ),
-      if (status == 'awaiting_customer')
+      if (const [
+        'awaiting_customer',
+        'quoted',
+        'negotiating',
+        'verification_requested',
+      ].contains(status))
+        AppButton(
+          label: 'مراجعة الفريق',
+          onPressed: () => context.push('/order/$requestId/review'),
+        ),
+      if ((ref.watch(_annotatedPhotoCountProvider(requestId)).valueOrNull ?? 0) >
+          0)
         AppButton(
           label: 'ملاحظات الخبير',
+          style: AppButtonStyle.outline,
           onPressed: () => context.push('/request/$requestId/notes'),
         ),
       if (extras.hasQuote && extras.quoteVersionId != null)

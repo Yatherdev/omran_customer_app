@@ -1,0 +1,159 @@
+// إشعارات العميل: أحدثها فوق، والضغطة بتعلّم المقروء وتفتح الطلب أو المحادثة.
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../../data/realtime_db_tick.dart';
+import '../../../theme/app_tokens.dart';
+import '../../../widgets/app_card.dart';
+import '../../../widgets/app_empty_state.dart';
+
+/// إشعارات المستخدم الحالي (RLS: صفوفه بس).
+final myNotificationsProvider =
+    FutureProvider<List<Map<String, dynamic>>>((ref) async {
+  ref.watch(realtimeDbTickProvider);
+  final uid = Supabase.instance.client.auth.currentUser?.id;
+  if (uid == null) return const [];
+  final rows = await Supabase.instance.client
+      .from('notifications')
+      .select('id, type, payload, read_at, created_at')
+      .eq('user_id', uid)
+      .order('created_at', ascending: false)
+      .limit(100);
+  return [
+    for (final r in rows as List) Map<String, dynamic>.from(r as Map),
+  ];
+});
+
+/// عدد الإشعارات اللي لسه مقروءتش — للجرس.
+final unreadNotificationsProvider = FutureProvider<int>((ref) async {
+  final rows = await ref.watch(myNotificationsProvider.future);
+  return rows.where((n) => n['read_at'] == null).length;
+});
+
+/// id الإشعار bigint — بيرجع رقم أو نص حسب الحجم، فبنطبّعه على int.
+int? _notifId(Map<String, dynamic> n) {
+  final raw = n['id'];
+  if (raw is int) return raw;
+  return int.tryParse('$raw');
+}
+
+class NotificationsScreen extends ConsumerWidget {
+  const NotificationsScreen({super.key});
+
+  Future<void> _markRead(WidgetRef ref, List<int> ids) async {
+    if (ids.isEmpty) return;
+    try {
+      await Supabase.instance.client
+          .rpc<int>('mark_notifications_read', params: {'p_ids': ids})
+          .timeout(const Duration(seconds: 20));
+      ref.invalidate(myNotificationsProvider);
+    } catch (_) {
+      // الشاشة تفضل شغالة حتى لو تعليم المقروء فشل
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final async = ref.watch(myNotificationsProvider);
+    final all = async.valueOrNull ?? const <Map<String, dynamic>>[];
+    final unread = all
+        .where((n) => n['read_at'] == null)
+        .map(_notifId)
+        .whereType<int>()
+        .toList();
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('الإشعارات'),
+        actions: [
+          if (unread.isNotEmpty)
+            TextButton(
+              onPressed: () => _markRead(ref, unread),
+              child: const Text('تحديد الكل كمقروء'),
+            ),
+        ],
+      ),
+      body: async.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (_, __) => AppErrorState(
+          title: 'مش قادرين نحمّل الإشعارات',
+          onRetry: () => ref.invalidate(myNotificationsProvider),
+        ),
+        data: (rows) {
+          if (rows.isEmpty) {
+            return const AppEmptyState(
+              title: 'مفيش إشعارات',
+              message: 'أول ما يحصل جديد على طلبك هتلاقيه هنا',
+            );
+          }
+          return ListView.separated(
+            padding: const EdgeInsets.all(AppSpace.screenPadding),
+            itemCount: rows.length,
+            separatorBuilder: (_, __) =>
+                const SizedBox(height: AppSpace.x2),
+            itemBuilder: (_, i) {
+              final n = rows[i];
+              final payload = (n['payload'] as Map?) ?? const {};
+              final isNew = n['read_at'] == null;
+              final requestId = payload['request_id'] as String?;
+              final convId = payload['conversation_id'] as String?;
+              final id = _notifId(n);
+              return InkWell(
+                onTap: () async {
+                  if (id != null) await _markRead(ref, [id]);
+                  if (!context.mounted) return;
+                  if (requestId != null) {
+                    context.push('/request/$requestId');
+                  } else if (convId != null) {
+                    context.push('/chat/$convId');
+                  }
+                },
+                child: AppCard(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        margin: const EdgeInsets.only(top: 6, left: 8),
+                        width: 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: isNew
+                              ? AppColors.accent
+                              : Colors.transparent,
+                        ),
+                      ),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              payload['title_ar'] as String? ??
+                                  'تحديث على طلبك',
+                              style: AppType.bodyStrong,
+                            ),
+                            if ((payload['body_ar'] as String?)
+                                    ?.isNotEmpty ??
+                                false) ...[
+                              const SizedBox(height: 4),
+                              Text(
+                                payload['body_ar'] as String,
+                                style: AppType.caption
+                                    .copyWith(color: AppColors.ink2),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}

@@ -24,15 +24,20 @@ class PickedRoom {
   final String nameAr;
 }
 
+/// وضع الرحلة: طلب أوضة واحدة، أو فرش أثاث كامل بأكتر من أوضة.
+enum OrderJourneyMode { single, full }
+
 /// الطلب اللي الرحلة شغالة عليه، والأوض المختارة دلوقتي.
 class FullFurnishingState {
   const FullFurnishingState({
     this.requestId,
     this.picked = const <PickedRoom>[],
+    this.mode = OrderJourneyMode.full,
   });
 
   final String? requestId;
   final List<PickedRoom> picked;
+  final OrderJourneyMode mode;
 }
 
 /// رقم الطلب والاختيار، في مكان واحد يقراه كل شاشة في الرحلة.

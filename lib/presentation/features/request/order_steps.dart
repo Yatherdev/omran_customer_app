@@ -17,6 +17,11 @@ abstract final class StepName {
   static const roomQuestions = 'الأسئلة';
   static const roomSize = 'المقاسات';
   static const roomNotes = 'الملاحظات';
+
+  // طلب الأوضة الواحدة: التمانية خطوات.
+  static const photoNotes = 'ملاحظاتك';
+  static const room = 'الأوضة';
+  static const notesAndVisit = 'ملاحظاتك وموعدك';
 }
 
 /// الشريط اللي تحت: خطوات الطلب الواحد، أو خطوات الأوضة الواحدة.
@@ -55,6 +60,20 @@ class OrderSteps {
     StepName.roomQuestions,
     StepName.roomSize,
     StepName.roomNotes,
+  ]);
+
+  /// طلب الأوضة الواحدة: تمانية خطوات. التصميم وملاحظاته الأول، وبعدهم المكان
+  /// واختيار الأوضة، وبعدها أسئلة الأوضة ومقاساتها وملاحظاتها، وفي الآخر
+  /// ملاحظات الطلب وموعده.
+  static const singleRoom = OrderSteps(<String>[
+    StepName.design,         // التصميم
+    StepName.photoNotes,     // ملاحظاتك
+    StepName.place,          // المكان
+    StepName.room,           // الأوضة
+    StepName.roomQuestions,  // الأسئلة
+    StepName.roomSize,       // المقاسات
+    StepName.roomNotes,      // الملاحظات
+    StepName.notesAndVisit,  // ملاحظاتك وموعدك
   ]);
 }
 

@@ -30,7 +30,8 @@ class RoomCameraScreen extends ConsumerStatefulWidget {
     required this.index,
   });
 
-  final String requestId;
+  /// null يعني مفيش طلب لسه — أول رفع بيعمل المسودة (وضع الأوضة الواحدة).
+  final String? requestId;
 
   /// مكان الأوضة في ترتيب العميل، من الصفر.
   final int index;
@@ -52,18 +53,29 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
   bool _busy = false;
   String? _error;
 
+  /// رقم الطلب: بيبدأ null في أول شاشة من وضع الأوضة الواحدة،
+  /// وأول رفع بيخلقه ويكتبه هنا.
+  String? _requestId;
+
   String get _roomName => _load?.name ?? '';
 
   @override
   void initState() {
     super.initState();
+    _requestId = widget.requestId;
     _read();
   }
 
   Future<void> _read() async {
+    final id = _requestId;
+    // مفيش طلب لسه: مفيش أوضة تتقري — الصور بس هي اللي على الشاشة.
+    if (id == null) {
+      setState(() => _loading = false);
+      return;
+    }
     final load = roomLoadFromRequest(
-      await ref.read(roomRequestProvider(widget.requestId).future),
-      widget.requestId,
+      await ref.read(roomRequestProvider(id).future),
+      id,
       widget.index,
     );
     if (!mounted) return;
@@ -79,7 +91,7 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
     try {
       final all = await ref
           .read(requestRepositoryProvider)
-          .fetchPhotos(widget.requestId);
+          .fetchPhotos(id);
       photos = <RequestPhoto>[
         for (final p in all)
           if (p.roomIndex == widget.index) p,
@@ -115,13 +127,28 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
     setState(() => _local.addAll(files.take(left)));
   }
 
+  /// المسودة بتتعمل مع أول رفع — نفس طريقة PhotoSlotsScreen.
+  /// ورقمها بيتسجل في حالة الرحلة عشان شاشة اختيار الأوضة ترجعله.
+  Future<String> _ensureDraft() async {
+    final existing = _requestId;
+    if (existing != null) return existing;
+    final id = await ref.read(requestRepositoryProvider).createDraft();
+    _requestId = id;
+    ref.read(fullFurnishingProvider.notifier).state = FullFurnishingState(
+      requestId: id,
+      mode: ref.read(fullFurnishingProvider).mode,
+    );
+    return id;
+  }
+
   /// بيرفع الصور اللي لسه على الجهاز، ويرجّع أرقامها في الداتابيز.
   Future<List<String>> _uploadPending() async {
     final repo = ref.read(requestRepositoryProvider);
+    final requestId = await _ensureDraft();
     final ids = <String>[];
     for (final file in List<XFile>.from(_local)) {
       final id = await repo.addPhoto(
-        requestId: widget.requestId,
+        requestId: requestId,
         bytes: await file.readAsBytes(),
         roomIndex: widget.index,
       );
@@ -134,17 +161,23 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
   /// الدفع بيستنى الطلب يبقى مقروء — وهوا أصلاً متجهز من الشِل،
   /// فمفيش صفحة بتتفتح فاضية أو بسكيلتون.
   Future<void> _goNext(String path) async {
+    final id = _requestId;
+    if (id == null) return;
     setState(() => _busy = true);
-    await ref.read(roomRequestProvider(widget.requestId).future);
+    await ref.read(roomRequestProvider(id).future);
     if (!mounted) return;
     setState(() => _busy = false);
     context.push(path);
   }
 
   /// بيكتب أرقام الصور الجديدة جوه الأوضة، عشان الأوضة تعرف صورها.
+  /// في أول شاشة من وضع الأوضة الواحدة مفيش أوضة لسه — بتتخطى بهدوء.
   Future<void> _savePhotoIds(List<String> newIds) async {
     final load = _load;
-    if (load == null || !load.ok || newIds.isEmpty) return;
+    final requestId = _requestId;
+    if (load == null || !load.ok || requestId == null || newIds.isEmpty) {
+      return;
+    }
     final room = Map<String, dynamic>.from(load.room);
     final ids = <String>[
       for (final v in (room['photo_ids'] as List?) ?? const <dynamic>[])
@@ -153,11 +186,11 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
     room['photo_ids'] = <String>[...ids, ...newIds];
     await saveRoom(
       ref.read(requestRepositoryProvider),
-      widget.requestId,
+      requestId,
       widget.index,
       room,
     );
-    ref.invalidate(roomRequestProvider(widget.requestId));
+    ref.invalidate(roomRequestProvider(requestId));
     if (!mounted) return;
     setState(() => _load = RoomLoad(
           requestId: load.requestId,
@@ -179,10 +212,15 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
     try {
       final ids = await _uploadPending();
       await _savePhotoIds(ids);
-      if (!mounted) return;
-      await _goNext(
-        '/request/${widget.requestId}/room/${widget.index}/place',
-      );
+      final id = _requestId;
+      if (!mounted || id == null) return;
+      // وضع الأوضة الواحدة: بعد التصميم بتيجي ملاحظات الصور،
+      // ووضع الفرش بيكمّل عادي على مكان الأوضة.
+      final single = ref.read(fullFurnishingProvider).mode ==
+          OrderJourneyMode.single;
+      await _goNext(single
+          ? '/request/$id/photo-notes'
+          : '/request/$id/room/${widget.index}/place');
     } catch (_) {
       if (mounted) setState(() => _error = 'الصورة ماحفظتش، جرّب تاني');
     } finally {
@@ -200,7 +238,8 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
     if (ok != true) return;
     await ref.read(requestRepositoryProvider).deletePhoto(photo);
     final load = _load;
-    if (load != null && load.ok) {
+    final requestId = _requestId;
+    if (load != null && load.ok && requestId != null) {
       final room = Map<String, dynamic>.from(load.room);
       room['photo_ids'] = <String>[
         for (final v in (room['photo_ids'] as List?) ?? const <dynamic>[])
@@ -208,11 +247,11 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
       ];
       await saveRoom(
         ref.read(requestRepositoryProvider),
-        widget.requestId,
+        requestId,
         widget.index,
         room,
       );
-      ref.invalidate(roomRequestProvider(widget.requestId));
+      ref.invalidate(roomRequestProvider(requestId));
     }
     if (!mounted) return;
     setState(() => _photos = <RequestPhoto>[
@@ -224,7 +263,11 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
   @override
   Widget build(BuildContext context) {
     final load = _load;
-    final broken = !_loading && (load == null || !load.ok);
+    // مفيش طلب لسه (أول شاشة في وضع الأوضة الواحدة) مش حالة خطأ —
+    // الشاشة بتعرض الرفع بس، من غير أوضة ومن غير اسم.
+    final broken = !_loading &&
+        _requestId != null &&
+        (load == null || !load.ok);
     return AppFlowBody(
       busy: _busy,
       banner: _error == null || broken
@@ -245,7 +288,9 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
                     AppHero(
-                      title: 'صورة $_roomName',
+                      title: _roomName.isEmpty
+                          ? 'صور التصميم'
+                          : 'صورة $_roomName',
                       message:
                           'صورة واحدة كفاية نبدأ بيها. ولو عاجبك التفصيل في صورة والمقاس في صورة تانية، ارفعهم كلهم.',
                     ),
@@ -287,7 +332,9 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
       primary: broken
           ? null
           : AppButton(
-              label: 'كمّل لمكان $_roomName',
+              label: _roomName.isEmpty
+                  ? 'كمّل'
+                  : 'كمّل لمكان $_roomName',
               onPressed: _loading || _busy ? null : _next,
             ),
       secondary: AppButtonSecondary(

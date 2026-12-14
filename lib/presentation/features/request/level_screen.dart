@@ -1,3 +1,4 @@
+// مش مستخدمة في الرحلة بعد التوحيد.
 // SCREEN 6 — مستوى الخامات
 // One level, no factories, no colors, no prices.
 import 'package:flutter/material.dart';

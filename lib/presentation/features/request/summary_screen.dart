@@ -4,9 +4,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../../data/catalog_repository.dart';
 import '../../../data/models.dart';
+import '../../../data/payment_repository.dart';
 import '../../../data/request_repository.dart';
 import '../../../theme/app_icons.dart';
 import '../../../theme/app_tokens.dart';
@@ -16,6 +18,7 @@ import '../../../widgets/app_card.dart';
 import '../../../widgets/app_chip.dart';
 import '../../../widgets/app_empty_state.dart';
 import '../../../widgets/app_flow_scaffold.dart';
+import 'full_furnishing_journey.dart';
 import 'order_steps.dart';
 import 'section_content.dart';
 import '../../../widgets/app_section_label.dart';
@@ -36,6 +39,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
   Map<String, dynamic>? _request;
   List<RequestPhoto> _photos = [];
   List<Map<String, dynamic>> _fieldRows = [];
+  Map<String, dynamic>? _booking;
   final Map<String, String> _urls = {};
   bool _loading = true;
   bool _submitting = false;
@@ -54,6 +58,18 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
       final request = await repo.fetchRequest(widget.requestId);
       final photos = await repo.fetchPhotos(widget.requestId);
       final fieldRows = await repo.fetchFieldValues(widget.requestId);
+      final bookings = await ref
+          .read(paymentRepositoryProvider)
+          .fetchBookings(widget.requestId);
+      Map<String, dynamic>? booking;
+      for (final b in bookings) {
+        final status = b['status'] as String?;
+        if (b['kind'] == 'measurement' &&
+            (status == 'requested' || status == 'confirmed')) {
+          booking = b;
+          break;
+        }
+      }
       final urls = <String, String>{};
       for (final p in photos) {
         urls[p.id] = await ref.read(catalogRepositoryProvider).signedUrl('request-media', p.storagePath);
@@ -63,6 +79,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
         _request = request;
         _photos = photos;
         _fieldRows = fieldRows;
+        _booking = booking;
         _urls
           ..clear()
           ..addAll(urls);
@@ -121,6 +138,19 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
     return parts.join(' · ');
   }
 
+  /// سطر «الموعد»: يوم ووقت زيارة القياس المحفوظين، أو «مش متحدد».
+  String get _bookingSummary {
+    final booking = _booking;
+    if (booking == null) return 'مش متحدد';
+    final day = DateTime.tryParse('${booking['scheduled_date']}');
+    final time = '${booking['scheduled_time']}';
+    final parts = <String>[
+      if (day != null) DateFormat('EEEE d MMMM y', 'ar').format(day),
+      if (time.isNotEmpty && time != 'null') time,
+    ];
+    return parts.isEmpty ? 'مش متحدد' : parts.join(' · ');
+  }
+
   /// {n} of {m}: photos, notes, place, each required field, level, needs.
   ({int done, int total}) get _readiness {
     final fields = _fields;
@@ -152,9 +182,13 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
   @override
   Widget build(BuildContext context) {
     final ready = _readiness;
+    final single = ref.watch(fullFurnishingProvider).mode ==
+        OrderJourneyMode.single;
+    final steps = single ? OrderSteps.singleRoom : OrderSteps.room;
     return AppFlowScaffold(
       title: 'راجع طلبك',
-      steps: OrderSteps.single, step: 4,
+      steps: steps,
+      step: steps.total,
       onBack: () => context.pop(),
       busy: _submitting,
       banner: _offline
@@ -182,7 +216,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                   title: 'مفيش طلب لسه',
                   message: 'ابدأ بصورة، وبعدها الملخص بيتكوّن لوحده.',
                   actionLabel: 'ابدأ من الصور',
-                  onAction: () => context.go('/request/new/photos'),
+                  onAction: () => context.go('/request/new/room/0/camera'),
                 )
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -230,59 +264,23 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                       children: [
                         for (var i = 0; i < _photos.length; i++)
                           AppThumb(number: i + 1, imageUrl: _urls[_photos[i].id]),
-                        AppAddThumb(onTap: () => _edit('photos')),
+                        AppAddThumb(onTap: () => _edit('room/0/camera')),
                       ],
                     ),
                     const SizedBox(height: AppSpace.x4),
-                    if (_rooms.isEmpty) ...[
-                      AppSummaryRow(
-                        title: 'التصميم',
-                        detail: '${arDigits(_photos.length)} صور · ${arDigits(_notes)} ملاحظات',
-                        onEdit: () => _edit('photo-notes'),
-                      ),
-                      AppDivider(),
-                      AppSummaryRow(
-                        title: 'المكان',
-                        detail: switch (_request?['place_ready']) {
-                          'ready' => 'جاهز للتصنيع',
-                          'finishing' => 'لسه تحت التشطيب',
-                          _ => 'مش متحدد',
-                        },
-                        onEdit: () => _edit('place'),
-                      ),
-                      AppDivider(),
-                      AppSummaryRow(
-                        title: 'المقاسات',
-                        detail: _fieldsSummary(),
-                        onEdit: () => _edit('fields'),
-                      ),
-                      AppDivider(),
-                      AppSummaryRow(
-                        title: 'الخامات',
-                        detail: switch (_request?['level']) {
-                          'economy' => 'اقتصادي',
-                          'balanced' => 'متوازن',
-                          'premium' => 'فاخر',
-                          'recommend' => 'رشّح لي الأنسب',
-                          _ => 'مش متحدد',
-                        },
-                        onEdit: () => _edit('level'),
-                      ),
-                      AppDivider(),
-                      AppSummaryRow(
-                        title: 'الاحتياجات',
-                        detail: ((_request?['needs'] as List?) ?? const []).join(' · ').isEmpty
-                            ? 'مش متحدد'
-                            : ((_request?['needs'] as List).join(' · ')),
-                        onEdit: () => _edit('needs'),
-                      ),
-                    ] else ...[
-                      AppSummaryRow(
-                        title: 'الميزانية',
-                        detail: _budgetSummary(),
-                        onEdit: () => _edit('budget'),
-                      ),
-                    ],
+                    // كل طلب ليه أوضة واحدة على الأقل — صفوف الفلو القديم
+                    // («التصميم/المكان/المقاسات/الخامات/الاحتياجات») اتشالت.
+                    AppSummaryRow(
+                      title: 'الميزانية',
+                      detail: _budgetSummary(),
+                      onEdit: () => _edit('budget'),
+                    ),
+                    const AppDivider(),
+                    AppSummaryRow(
+                      title: 'الموعد',
+                      detail: _bookingSummary,
+                      onEdit: () => _edit('notes'),
+                    ),
                     const SizedBox(height: AppSpace.x4),
                     const AppBanner(
                       message: 'مفيش سعر هنا. العرض بيطلع بعد المراجعة الفنية، ببنود واضحة وإجمالي واحد.',
@@ -300,19 +298,6 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
         onPressed: () => context.pop(),
       ),
     );
-  }
-
-  String _fieldsSummary() {
-    final fields = _fields;
-    if (fields.isEmpty) return 'مش متحدد';
-    final parts = <String>[];
-    fields.forEach((key, value) {
-      final map = value as Map<String, dynamic>;
-      final label = (map['label'] as String?) ?? key;
-      final v = map['value_cm'];
-      parts.add('$label ${v == null ? '—' : arDigits(v as Object)}');
-    });
-    return parts.take(3).join(' · ');
   }
 
   /// سطر الميزانية لطلبات الفرش الكامل: الشريحة أو المبلغ اللي العميل كتبه.

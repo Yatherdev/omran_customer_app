@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../data/catalog_repository.dart';
+import '../../../data/models.dart';
 import '../../../data/request_repository.dart';
 import '../../../theme/app_icons.dart';
 import '../../../theme/app_tokens.dart';
@@ -26,7 +27,8 @@ class RoomPlaceScreen extends ConsumerStatefulWidget {
     required this.index,
   });
 
-  final String requestId;
+  /// null يعني مفيش طلب لسه — الصور مرفوضة لحد ما المسودة تتعمل.
+  final String? requestId;
 
   /// مكان الأوضة في ترتيب العميل، من الصفر.
   final int index;
@@ -45,18 +47,56 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
   bool _busy = false;
   String? _error;
 
+  /// رقم الطلب — null قبل إنشاء المسودة.
+  String? _requestId;
+
   @override
   void initState() {
     super.initState();
+    _requestId = widget.requestId;
     _read();
   }
 
   Future<void> _read() async {
-    final load = roomLoadFromRequest(
-      await ref.read(roomRequestProvider(widget.requestId).future),
-      widget.requestId,
-      widget.index,
-    );
+    final id = _requestId;
+    if (id == null) {
+      setState(() => _loading = false);
+      return;
+    }
+    // في وضع الأوضة الواحدة الصورة دي بتيجي قبل اختيار الأوضة —
+    // فمفيش requests.rooms لسه، وده مش خطأ: بنقرا الصور على طول.
+    final request = await ref.read(roomRequestProvider(id).future);
+    if (!mounted) return;
+    if (roomsOf(request).isEmpty) {
+      List<RequestPhoto> photos = <RequestPhoto>[];
+      try {
+        photos = await ref
+            .read(requestRepositoryProvider)
+            .fetchPhotos(id);
+      } catch (_) {
+        photos = <RequestPhoto>[];
+      }
+      final mine = <RequestPhoto>[
+        for (final p in photos)
+          if (p.roomIndex == widget.index && p.kind == 'place') p,
+      ];
+      if (!mounted) return;
+      setState(() {
+        _load = null;
+        _hasPhoto = mine.isNotEmpty;
+        _loading = false;
+        _error = null;
+      });
+      final catalog = ref.read(catalogRepositoryProvider);
+      for (final photo in mine) {
+        if (_urls.containsKey(photo.id)) continue;
+        final url = await catalog.signedUrl('request-media', photo.storagePath);
+        if (!mounted) return;
+        setState(() => _urls[photo.id] = url);
+      }
+      return;
+    }
+    final load = roomLoadFromRequest(request, id, widget.index);
     if (!mounted) return;
     if (!load.ok) {
       setState(() {
@@ -75,7 +115,7 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
     });
     final photos = await ref
         .read(requestRepositoryProvider)
-        .fetchPhotos(widget.requestId);
+        .fetchPhotos(id);
     final mine = photos
         .where((p) => p.id == photoId || p.roomIndex == widget.index && p.kind == 'place')
         .toList();
@@ -97,10 +137,12 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
         imageQuality: 85,
       );
       if (file == null) return;
+      final requestId = _requestId;
+      if (requestId == null) return;
       setState(() => _busy = true);
       final repo = ref.read(requestRepositoryProvider);
       final id = await repo.addPhoto(
-        requestId: widget.requestId,
+        requestId: requestId,
         bytes: await file.readAsBytes(),
         kind: 'place',
         roomIndex: widget.index,
@@ -109,8 +151,8 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
       if (load != null && load.ok) {
         final room = Map<String, dynamic>.from(load.room);
         room['place_photo_id'] = id;
-        await saveRoom(repo, widget.requestId, widget.index, room);
-        ref.invalidate(roomRequestProvider(widget.requestId));
+        await saveRoom(repo, requestId, widget.index, room);
+        ref.invalidate(roomRequestProvider(requestId));
       }
       if (!mounted) return;
       setState(() {
@@ -127,14 +169,24 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
     }
   }
 
-  /// الدفع بيستنى الطلب يبقى مقروء — وهوا أصلاً متجهز من الشِل.
+  /// وضع الأوضة الواحدة: الخطوتين بيفتحوا اختيار الأوضة —
+  /// لأن الأوضة لسه متختارتش. وضع الفرش بيكمّل على أسئلة الأوضة.
   Future<void> _goNext() async {
+    final single = ref.read(fullFurnishingProvider).mode ==
+        OrderJourneyMode.single;
+    if (single) {
+      if (!mounted) return;
+      context.push('/request/new/rooms');
+      return;
+    }
+    final id = _requestId;
+    if (id == null) return;
     setState(() => _busy = true);
-    await ref.read(roomRequestProvider(widget.requestId).future);
+    await ref.read(roomRequestProvider(id).future);
     if (!mounted) return;
     setState(() => _busy = false);
     context.push(
-      '/request/${widget.requestId}/room/${widget.index}/questions',
+      '/request/$id/room/${widget.index}/questions',
     );
   }
 
@@ -143,7 +195,11 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
   @override
   Widget build(BuildContext context) {
     final load = _load;
-    final broken = !_loading && (load == null || !load.ok);
+    // _load فاضي مش خطأ: أول شاشة في وضع الأوضة الواحدة مفيهاش أوضة لسه.
+    final broken = !_loading &&
+        _requestId != null &&
+        load != null &&
+        !load.ok;
     return AppFlowBody(
       busy: _busy,
       banner: _error == null || broken
@@ -157,7 +213,7 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
           ? const AppSkeletonList(rows: 3)
           : broken
               ? AppErrorState(
-                  title: load?.error ?? 'الأوضة مش موجودة في الطلب',
+                  title: load.error ?? 'الأوضة مش موجودة في الطلب',
                   onRetry: _read,
                 )
               : Column(

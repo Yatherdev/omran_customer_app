@@ -1,3 +1,4 @@
+// مش مستخدمة في الرحلة بعد التوحيد.
 // Full-furnishing room picker: pick rooms, add a second room of the same
 // type, name them per section, then answer each room on its own.
 import 'package:flutter/material.dart';
