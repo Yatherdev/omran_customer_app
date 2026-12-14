@@ -14,6 +14,7 @@ import '../../../widgets/app_flow_scaffold.dart';
 import '../request/order_steps.dart';
 import '../../../widgets/app_skeleton.dart';
 import '../../../widgets/app_timeline.dart';
+import '../../../core/error_log.dart';
 
 class WhoSeesScreen extends ConsumerStatefulWidget {
   const WhoSeesScreen({super.key, required this.requestId});
@@ -43,7 +44,8 @@ class _WhoSeesScreenState extends ConsumerState<WhoSeesScreen> {
         _assignedName = staffName;
         _loading = false;
       });
-    } catch (_) {
+    } catch (e) {
+      logError('who_sees_screen._load', e);
       if (mounted) {
         setState(() {
           _loading = false;

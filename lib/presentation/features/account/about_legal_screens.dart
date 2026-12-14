@@ -32,7 +32,7 @@ class AboutScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.x2),
                 Text(
-                  'من وود للأثاث والتصنيع',
+                  'من عمران للأثاث والتصنيع',
                   style: AppText.caption,
                 ),
               ],

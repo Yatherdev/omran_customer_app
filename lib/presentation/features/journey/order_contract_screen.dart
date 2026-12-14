@@ -14,6 +14,7 @@ import '../../widgets/live_refresh.dart';
 import '../../widgets/overlays.dart';
 import 'journey_shared.dart';
 import '../../../data/realtime_db_tick.dart';
+import '../../../core/error_log.dart';
 
 final _contractProvider =
     FutureProvider.family<Map<String, dynamic>, String>(
@@ -50,7 +51,8 @@ class _OrderContractScreenState extends ConsumerState<OrderContractScreen> {
           widget.requestId, name, 'android-app');
       ref.invalidate(_contractProvider(widget.requestId));
       if (mounted) showAppToast(context, 'تم توقيع العقد');
-    } catch (_) {
+    } catch (e) {
+      logError('order_contract_screen._sign', e);
       if (mounted) showAppToast(context, 'حصلت مشكلة، حاول تاني');
     } finally {
       if (mounted) setState(() => _busy = false);

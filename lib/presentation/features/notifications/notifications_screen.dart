@@ -8,6 +8,7 @@ import '../../../data/realtime_db_tick.dart';
 import '../../../theme/app_tokens.dart';
 import '../../../widgets/app_card.dart';
 import '../../../widgets/app_empty_state.dart';
+import '../../../core/error_log.dart';
 
 /// إشعارات المستخدم الحالي (RLS: صفوفه بس).
 final myNotificationsProvider =
@@ -49,7 +50,8 @@ class NotificationsScreen extends ConsumerWidget {
           .rpc<int>('mark_notifications_read', params: {'p_ids': ids})
           .timeout(const Duration(seconds: 20));
       ref.invalidate(myNotificationsProvider);
-    } catch (_) {
+    } catch (e) {
+      logError('notifications_screen._markRead', e);
       // الشاشة تفضل شغالة حتى لو تعليم المقروء فشل
     }
   }

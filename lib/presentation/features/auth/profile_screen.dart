@@ -7,6 +7,7 @@ import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 import '../../widgets/buttons.dart';
 import '../../widgets/inputs.dart';
+import '../../../core/error_log.dart';
 
 /// C2 final step [p14]: name + area only. Area list is pending (Q15),
 /// so it is free text for now.
@@ -19,6 +20,7 @@ class ProfileScreen extends ConsumerStatefulWidget {
 
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   final _nameController = TextEditingController();
+  final _phoneController = TextEditingController();
   final _areaController = TextEditingController();
   bool _loading = false;
   bool _checked = false;
@@ -35,9 +37,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     if (!mounted) return;
     if (profile != null) {
       _nameController.text = profile['full_name'] as String? ?? '';
+      _phoneController.text = profile['phone'] as String? ?? '';
       _areaController.text = profile['area'] as String? ?? '';
       // Already completed signup before (e.g. reinstall): skip to home.
-      if ((profile['full_name'] as String? ?? '').isNotEmpty) {
+      final name = (profile['full_name'] as String? ?? '').trim();
+      final phone = (profile['phone'] as String? ?? '').trim();
+      final area = (profile['area'] as String? ?? '').trim();
+      if (name.isNotEmpty && phone.isNotEmpty && area.isNotEmpty) {
         context.go('/home');
         return;
       }
@@ -48,14 +54,25 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   @override
   void dispose() {
     _nameController.dispose();
+    _phoneController.dispose();
     _areaController.dispose();
     super.dispose();
   }
 
   Future<void> _save() async {
     final name = _nameController.text.trim();
-    if (name.isEmpty) {
-      setState(() => _error = 'اكتب اسمك الأول');
+    final phone = _phoneController.text.trim();
+    final area = _areaController.text.trim();
+    if (name.length < 3) {
+      setState(() => _error = 'اكتب اسمك كامل');
+      return;
+    }
+    if (!RegExp(r'^01[0-9]{9}$').hasMatch(phone)) {
+      setState(() => _error = 'اكتب رقم موبايل مصري صحيح (١١ رقم يبدأ بـ ٠١)');
+      return;
+    }
+    if (area.length < 3) {
+      setState(() => _error = 'اكتب عنوانك (المنطقة والشارع)');
       return;
     }
     setState(() {
@@ -67,13 +84,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           .read(authRepositoryProvider)
           .saveProfile(
             fullName: name,
-            area: _areaController.text.trim().isEmpty
-                ? null
-                : _areaController.text.trim(),
+            phone: phone,
+            area: area,
           );
       ref.invalidate(profileProvider);
       if (mounted) context.go('/home');
-    } catch (_) {
+    } catch (e) {
+      logError('profile_screen._save', e);
       setState(() => _error = 'حصلت مشكلة، حاول تاني');
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -98,9 +115,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ),
             const SizedBox(height: AppSpacing.x4),
             AppTextField(
+              controller: _phoneController,
+              label: 'رقم الموبايل',
+              hint: '01xxxxxxxxx',
+              keyboardType: TextInputType.phone,
+            ),
+            const SizedBox(height: AppSpacing.x4),
+            AppTextField(
               controller: _areaController,
-              label: 'المنطقة',
-              hint: 'مثال: مدينة نصر',
+              label: 'العنوان',
+              hint: 'مثال: مدينة نصر، شارع عباس العقاد',
             ),
             if (_error != null) ...[
               const SizedBox(height: AppSpacing.x2),

@@ -8,7 +8,6 @@ import '../data/auth_repository.dart';
 import 'features/account/account_hub_screen.dart';
 import 'features/account/about_legal_screens.dart';
 import 'features/account/complaint_screen.dart';
-import 'features/account/favorites_screen.dart';
 import 'features/account/warranties_screen.dart';
 import 'features/account/account_details_screen.dart';
 import 'features/account/addresses_screen.dart';
@@ -295,9 +294,9 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) =>
             SentScreen(requestId: state.pathParameters['id']!),
       ),
-      // C7 quote / C8 availability / C12 contract / C18 expert notes.
+      // C18 expert notes: numbered pins on the customer's photos + replies.
       GoRoute(
-        path: '/request/:id/notes',
+        path: '/request/:id/expert-notes',
         builder: (_, state) =>
             ExpertNotesScreen(requestId: state.pathParameters['id']!),
       ),
@@ -392,10 +391,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/account/language',
         builder: (_, __) => const LanguageScreen(),
-      ),
-      GoRoute(
-        path: '/account/favorites',
-        builder: (_, __) => const FavoritesScreen(),
       ),
       GoRoute(
         path: '/account/warranties',

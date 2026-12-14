@@ -8,6 +8,7 @@ import '../../../data/auth_error_map.dart';
 import '../../../data/auth_repository.dart';
 import 'auth_ui.dart';
 import '../../theme/typography.dart';
+import '../../../core/error_log.dart';
 
 /// A1 تسجيل الدخول — email only (v7 pack: tabs and the alternate mode and
 /// Facebook removed; Google stays behind authFlagsProvider).
@@ -85,7 +86,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       if (e.message.toLowerCase().contains('email_not_confirmed')) {
         try {
           await repo.resendSignupOtp(_email.text.trim());
-        } catch (_) {}
+        } catch (e) {
+          logError('login_screen._login', e);
+}
         if (mounted) {
           context.push('/auth/confirm', extra: {'email': _email.text.trim()});
         }

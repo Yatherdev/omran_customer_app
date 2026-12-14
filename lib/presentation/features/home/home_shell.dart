@@ -156,7 +156,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           const SizedBox(height: AppSpacing.x4),
 
           Text(
-            'من وود للأثاث والتصنيع',
+            'من عمران للأثاث والتصنيع',
             style: AppText.caption,
             textAlign: TextAlign.center,
           ),

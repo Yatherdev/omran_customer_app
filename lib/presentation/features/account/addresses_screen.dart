@@ -9,8 +9,9 @@ import '../../widgets/buttons.dart';
 import '../../widgets/feedback.dart';
 import '../../widgets/inputs.dart';
 import 'account_scaffold.dart';
+import '../../../core/error_log.dart';
 
-/// بياناتي [spec 12c]: name, phone (OTP-gated change), email, birth date.
+/// عناوين العميل [spec 12]: قائمة، إضافة، تعديل، وحذف عنوان محفوظ.
 
 class AddressesScreen extends ConsumerStatefulWidget {
   const AddressesScreen({super.key});
@@ -283,7 +284,8 @@ class _AddressSheetState extends ConsumerState<_AddressSheet> {
             isDefault: _isDefault,
           );
       if (mounted) Navigator.pop(context, true);
-    } catch (_) {
+    } catch (e) {
+      logError('addresses_screen._save', e);
       setState(() {
         _saving = false;
         _error = 'حصلت مشكلة، حاول تاني';

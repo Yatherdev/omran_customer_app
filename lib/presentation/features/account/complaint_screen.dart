@@ -11,6 +11,7 @@ import '../../widgets/buttons.dart';
 import '../../widgets/inputs.dart';
 import '../../widgets/feedback.dart';
 import 'account_scaffold.dart';
+import '../../../core/error_log.dart';
 
 /// المفضلة [spec 12f]: saved products grid + approved empty state.
 
@@ -82,7 +83,8 @@ class _ComplaintScreenState extends ConsumerState<ComplaintScreen> {
         _photoPaths.add(path);
         _photoPreviews.add(f.path);
       });
-    } catch (_) {
+    } catch (e) {
+      logError('complaint_screen._addPhoto', e);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('حصلت مشكلة في رفع الصورة')),
@@ -124,7 +126,8 @@ class _ComplaintScreenState extends ConsumerState<ComplaintScreen> {
         ),
       );
       if (ok == true && mounted) context.pop();
-    } catch (_) {
+    } catch (e) {
+      logError('complaint_screen._submit', e);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('حصلت مشكلة، حاول تاني')),
@@ -317,7 +320,8 @@ class _MyComplaintsState extends ConsumerState<_MyComplaints> {
     try {
       final rows = await ref.read(accountRepositoryProvider).fetchMyComplaints();
       if (mounted) setState(() { _rows = rows; _error = null; });
-    } catch (_) {
+    } catch (e) {
+      logError('complaint_screen._load', e);
       if (mounted) setState(() => _error = 'حصلت مشكلة');
     }
   }
@@ -327,7 +331,8 @@ class _MyComplaintsState extends ConsumerState<_MyComplaints> {
     try {
       await ref.read(accountRepositoryProvider).respondToComplaint(id, confirm);
       await _load();
-    } catch (_) {
+    } catch (e) {
+      logError('complaint_screen._respond', e);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('حصلت مشكلة، حاول تاني')),

@@ -30,7 +30,7 @@ class QuoteDownloadSheet extends StatelessWidget {
                       title,
                       style: const TextStyle(
                         fontFamily: Q.plex,
-                        fontSize: 11,
+                        fontSize: 12,
                         fontWeight: FontWeight.w700,
                         color: Q.ink,
                       ),
@@ -39,7 +39,7 @@ class QuoteDownloadSheet extends StatelessWidget {
                       sub,
                       style: const TextStyle(
                         fontFamily: Q.plex,
-                        fontSize: 8.4,
+                        fontSize: 12,
                         color: Q.label,
                       ),
                     ),

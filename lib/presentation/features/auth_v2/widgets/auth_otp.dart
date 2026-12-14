@@ -99,6 +99,9 @@ class _AuthOtpRowState extends State<AuthOtpRow>
                 ],
                 showCursor: false,
                 enableInteractiveSelection: true,
+                // حقل مخفي (opacity 0) بيمسك إدخال الأرقام ويربطه بالكيبورد،
+                // والأرقام بتتعرض في الخانات اللي فوق. fontSize: 1 مقصود:
+                // مش عايزين أي نص يبان من الحقل نفسه.
                 style: const TextStyle(fontSize: 1),
                 cursorColor: Colors.transparent,
                 decoration: const InputDecoration(

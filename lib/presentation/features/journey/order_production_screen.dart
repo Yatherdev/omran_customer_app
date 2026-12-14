@@ -14,6 +14,7 @@ import '../../widgets/feedback.dart';
 import '../../widgets/live_refresh.dart';
 import 'journey_shared.dart';
 import '../../../data/realtime_db_tick.dart';
+import '../../../core/error_log.dart';
 
 final _stagesProvider =
     FutureProvider.family<Map<String, dynamic>, String>(
@@ -31,7 +32,9 @@ final _stagePhotoUrlsProvider = FutureProvider
   for (final p in args.$2) {
     try {
       out.add(await catalog.signedUrl('order-stage-photos', p['path'] as String));
-    } catch (_) {}
+    } catch (e) {
+      logError('order_production_screen._stagePhotoUrlsProvider', e);
+    }
   }
   return out;
 });

@@ -370,6 +370,57 @@ class RequestRepository {
   }
 }
 
+/// خطأ إرسال الطلب مع سبب مفهوم للعميل.
+///
+/// الخادم بيرمي أكواد إنجليزي زي required_photos_missing، والعميل لازم
+/// يشوف سبب يقدر يتصرف بناء عليه، مش «حصلت مشكلة».
+class SubmitRequestException implements Exception {
+  const SubmitRequestException(this.code, this.messageAr);
+
+  /// الكود الخام من الخادم (فاضي لو الخطأ شبكة).
+  final String code;
+
+  /// الرسالة اللي بتتعرض للعميل.
+  final String messageAr;
+
+  /// الترجمة من كود الخادم لرسالة عربية. أي كود مش معروف بيرجع رسالة عامة.
+  static SubmitRequestException from(Object error) {
+    final text = error.toString();
+    if (text.contains('request_already_submitted')) {
+      return const SubmitRequestException(
+        'request_already_submitted',
+        'الطلب ده اتبعت خلاص.',
+      );
+    }
+    if (text.contains('category_required')) {
+      return const SubmitRequestException(
+        'category_required',
+        'اختار القسم الأول، وبعدها ابعت الطلب.',
+      );
+    }
+    if (text.contains('required_photos_missing')) {
+      return const SubmitRequestException(
+        'required_photos_missing',
+        'فيه صور مطلوبة ناقصة. ارجع للصور وكمّلها.',
+      );
+    }
+    if (text.contains('not_request_owner') ||
+        text.contains('request_not_found')) {
+      return const SubmitRequestException(
+        'not_owner',
+        'الطلب ده مش موجود في حسابك. ارجع لطلباتي وحاول تاني.',
+      );
+    }
+    return const SubmitRequestException(
+      'unknown',
+      'الإرسال مانفعش. اتأكد من النت وجرّب تاني.',
+    );
+  }
+
+  /// true لما الطلب يكون اتبعت فعلاً (مش فشل حقيقي).
+  bool get alreadySent => code == 'request_already_submitted';
+}
+
 final requestRepositoryProvider = Provider<RequestRepository>(
   (ref) => RequestRepository(ref.watch(supabaseClientProvider)),
 );

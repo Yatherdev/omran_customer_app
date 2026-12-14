@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../data/catalog_repository.dart';
 import '../../../data/models.dart';
 import '../../../data/request_repository.dart';
+import '../../../core/error_log.dart';
 
 /// Bundle section → the room categories the customer can pick from.
 const bundleRooms = {
@@ -78,7 +79,8 @@ class _RoomsScreenState extends ConsumerState<RoomsScreen> {
           ..addAll(saved);
         _loading = false;
       });
-    } catch (_) {
+    } catch (e) {
+      logError('rooms_screen._load', e);
       if (mounted) {
         setState(() {
           _loading = false;
@@ -101,7 +103,8 @@ class _RoomsScreenState extends ConsumerState<RoomsScreen> {
           .saveRooms(widget.requestId, ordered);
       if (!mounted) return;
       context.push('/request/${widget.requestId}/place');
-    } catch (_) {
+    } catch (e) {
+      logError('rooms_screen._continue', e);
       if (mounted) {
         setState(() => _saving = false);
         ScaffoldMessenger.of(context).showSnackBar(

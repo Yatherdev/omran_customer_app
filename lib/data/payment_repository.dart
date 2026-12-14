@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 
 import 'auth_repository.dart';
+import '../core/error_log.dart';
 
 /// Quotation & payment flow repository — thin wrappers over the
 /// security-definer RPCs. The app never computes money or writes a status.
@@ -47,6 +48,7 @@ class PaymentRepository {
       depositEgp: (j['deposit_egp'] as num?)?.toDouble(),
       balanceEgp: (j['balance_egp'] as num?)?.toDouble(),
       termsAr: j['terms_ar'] as String?,
+      issuerName: j['issuer_name'] as String? ?? '',
       status: j['status'] as String? ?? '',
       versionStatus: j['version_status'] as String? ?? '',
     );
@@ -56,7 +58,18 @@ class PaymentRepository {
 
   Future<QuoteSnapshot> getQuote(String versionId) async {
     final res = await _client.rpc<dynamic>('get_quote', params: {'p_version_id': versionId});
-    return snapshotFromJson(Map<String, dynamic>.from(res as Map));
+    final j = Map<String, dynamic>.from(res as Map);
+    // اسم الموظف اللي عمل العرض — العميل مش بيقرا بروفايل حد تاني.
+    try {
+      final issuer = await _client.rpc<dynamic>('get_quote_issuer', params: {
+        'p_version_id': versionId,
+      });
+      j['issuer_name'] = issuer;
+    } catch (e) {
+      logError('payment_repository.getQuote', e);
+      j['issuer_name'] = '';
+    }
+    return snapshotFromJson(j);
   }
 
   /// Public config allowlist (wallet number, address, percents...).
@@ -68,7 +81,8 @@ class PaymentRepository {
       final v = map[k];
       if (v == null) return null;
       final s = v is String ? v : v.toString();
-      return s.startsWith('TODO-OWNER') ? s : s;
+      // Placeholders never reach the customer: treat them as "not set".
+      return s.startsWith('TODO-OWNER') ? null : s;
     }
 
     return {
@@ -180,6 +194,42 @@ class PaymentRepository {
     return OrderPayment.fromJson(rows);
   }
 
+  /// السلوتس المتاحة في يوم لزيارة أو قياس، من إعدادات الورشة.
+  Future<List<FreeSlot>> fetchFreeSlots(
+    DateTime day, {
+    String kind = 'visit',
+  }) async {
+    final rows = await _client.rpc<dynamic>(
+      'get_free_booking_slots',
+      params: {'p_date': _dayKey(day), 'p_kind': kind},
+    );
+    return [
+      for (final r in rows as List)
+        FreeSlot(
+          startsAt: DateTime.parse((r as Map)['starts_at'] as String).toLocal(),
+          booked: (r['booked'] as num?)?.toInt() ?? 0,
+          capacity: (r['capacity'] as num?)?.toInt() ?? 0,
+        ),
+    ];
+  }
+
+  /// حجز سلوت زيارة أو قياس. الخادم بيتحقق إن السلوت مولّد وفاضي ومش ممتلئ.
+  Future<String> bookSlot({
+    required String requestId,
+    required String kind,
+    required DateTime startsAt,
+  }) async {
+    final res = await _client.rpc<dynamic>('book_slot', params: {
+      'p_request_id': requestId,
+      'p_kind': kind,
+      'p_starts_at': startsAt.toUtc().toIso8601String(),
+    });
+    return res as String;
+  }
+
+  static String _dayKey(DateTime d) =>
+      '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
 }
 
 final paymentRepositoryProvider = Provider<PaymentRepository>(
@@ -225,6 +275,7 @@ class QuoteSnapshot {
     required this.depositEgp,
     required this.balanceEgp,
     required this.termsAr,
+    this.issuerName = '',
     required this.status,
     required this.versionStatus,
   });
@@ -248,6 +299,7 @@ class QuoteSnapshot {
   final double? depositEgp;
   final double? balanceEgp;
   final String? termsAr;
+  final String issuerName;
   final String status;
   final String versionStatus;
 
@@ -271,6 +323,22 @@ class SubmitOrderResult {
   final double? balance;
   final String method;
   final bool idempotent;
+}
+
+/// سلوت واحد في يوم: بدايته، وكم واحد حاجز فيه، وسعته.
+class FreeSlot {
+  const FreeSlot({
+    required this.startsAt,
+    required this.booked,
+    required this.capacity,
+  });
+
+  final DateTime startsAt;
+  final int booked;
+  final int capacity;
+
+  bool get isFull => booked >= capacity;
+  int get remaining => capacity - booked;
 }
 
 class OrderPayment {

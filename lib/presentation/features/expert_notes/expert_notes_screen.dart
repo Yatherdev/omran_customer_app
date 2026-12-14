@@ -11,6 +11,7 @@ import '../../widgets/common.dart';
 import '../../widgets/feedback.dart';
 import '../../widgets/app_image.dart';
 import '../../../data/realtime_db_tick.dart';
+import '../../../core/error_log.dart';
 
 final _notesProvider = FutureProvider.family<
     List<({RequestPhoto photo, List<PhotoAnnotation> notes})>, String>(
@@ -107,7 +108,8 @@ class _AnnotatedPhoto extends ConsumerWidget {
           .read(quoteRepositoryProvider)
           .replyToAnnotation(photo.id, note.id, reply);
       ref.invalidate(_notesProvider(requestId));
-    } catch (_) {
+    } catch (e) {
+      logError('expert_notes_screen._reply', e);
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('حصلت مشكلة، حاول تاني')),

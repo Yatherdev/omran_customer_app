@@ -16,6 +16,7 @@ import 'order_steps.dart';
 import '../../../widgets/app_hero.dart';
 import '../../../widgets/app_section_label.dart';
 import '../../../widgets/app_toast.dart';
+import '../../../core/error_log.dart';
 
 class ReviewEditScreen extends ConsumerStatefulWidget {
   const ReviewEditScreen({
@@ -69,7 +70,8 @@ class _ReviewEditScreenState extends ConsumerState<ReviewEditScreen> {
       if (!mounted) return;
       showAppToast(context, 'اتحفظ');
       context.pop();
-    } catch (_) {
+    } catch (e) {
+      logError('review_edit_screen._save', e);
       if (mounted) setState(() => _error = 'مش قادرين نحفظ، جرّب تاني');
     } finally {
       if (mounted) setState(() => _saving = false);

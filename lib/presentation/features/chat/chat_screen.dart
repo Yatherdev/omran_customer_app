@@ -17,6 +17,7 @@ import '../../theme/typography.dart';
 import '../../widgets/feedback.dart';
 import '../../widgets/overlays.dart';
 import '../../../data/realtime_db_tick.dart';
+import '../../../core/error_log.dart';
 
 final _messagesProvider = FutureProvider.family<List<ChatMessage>, String>(
   (ref, conversationId) {
@@ -174,7 +175,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       _typingChannel?.track({'typing': false});
       ref.invalidate(_messagesProvider(widget.conversationId));
       _scrollToEnd();
-    } catch (_) {
+    } catch (e) {
+      logError('chat_screen._send', e);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('الرسالة مترسلتش، حاول تاني')),
@@ -224,7 +226,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       _pendingFileMsgId = null;
       ref.invalidate(_messagesProvider(widget.conversationId));
       _scrollToEnd();
-    } catch (_) {
+    } catch (e) {
+      logError('chat_screen._sendFile', e);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('الملف مترفعش، حاول تاني')),
@@ -242,7 +245,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           .rateConversation(widget.conversationId, stars);
       ref.invalidate(_conversationProvider(widget.conversationId));
       if (mounted) showAppToast(context, 'شكراً لتقييمك');
-    } catch (_) {
+    } catch (e) {
+      logError('chat_screen._rate', e);
       if (mounted) showAppToast(context, 'التقييم اتسجل قبل كده');
     }
   }

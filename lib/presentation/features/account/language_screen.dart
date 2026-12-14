@@ -7,6 +7,7 @@ import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 import 'account_scaffold.dart';
+import '../../../core/error_log.dart';
 
 /// بياناتي [spec 12c]: name, phone (OTP-gated change), email, birth date.
 
@@ -65,7 +66,9 @@ class LanguageScreen extends ConsumerWidget {
     try {
       await ref.read(authRepositoryProvider).savePreferences(language: lang);
       ref.invalidate(profileProvider);
-    } catch (_) {}
+    } catch (e) {
+      logError('language_screen._pick', e);
+}
   }
 }
 

@@ -5,16 +5,21 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/enums.dart';
 import '../../../../data/catalog_repository.dart';
+import '../../../../data/journey_repository.dart';
 import '../../../../data/models.dart';
 import '../../../../data/request_repository.dart';
 import '../../../../theme/app_icons.dart';
 import '../../../../theme/app_sections.dart';
 import '../../../../theme/app_tokens.dart';
+import '../../../../widgets/app_banner.dart';
+import '../../../../widgets/app_button.dart';
 import '../../request/section_content.dart';
+import '../../../../core/error_log.dart';
 
 // ألوان من ثيم التطبيق بس — مفيش hex في الملف ده.
 const Color _cInk = AppColors.ink;
@@ -69,6 +74,7 @@ class RequestOverview extends ConsumerStatefulWidget {
     this.photos = const <RequestPhoto>[],
     this.urls = const <String, String>{},
     this.fieldRows = const <Map<String, dynamic>>[],
+    this.onStatusTap,
   });
 
   final Map<String, dynamic> request;
@@ -77,6 +83,7 @@ class RequestOverview extends ConsumerStatefulWidget {
   final List<RequestPhoto> photos;
   final Map<String, String> urls;
   final List<Map<String, dynamic>> fieldRows;
+  final VoidCallback? onStatusTap;
 
   @override
   ConsumerState<RequestOverview> createState() => _RequestOverviewState();
@@ -118,7 +125,8 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
       if (_urls.containsKey(p.id)) continue;
       try {
         _urls[p.id] = await repo.signedUrl('request-media', p.storagePath);
-      } catch (_) {
+      } catch (e) {
+        logError('request_overview._ensureUrls', e);
         _urls[p.id] = '';
       }
     }
@@ -215,6 +223,51 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
     }
   }
 
+  /// سطر فرعي لصف «مراجعة فنية»: أول ملاحظة من الفريق، أو طلب
+  /// التعديل المعلّق لو موجود — وبنصها زي ما هي من غير إعادة صياغة.
+  String? _reviewSubtitle(Map<String, dynamic>? data) {
+    if (data == null) return null;
+    final changes = data['changes'] as List? ?? const [];
+    for (final c in changes) {
+      if (c is Map && c['state'] == 'pending') {
+        return 'تعديل مطلوب: من ${c['from']} لـ ${c['to']}';
+      }
+    }
+    final review = data['review'];
+    if (review is Map) {
+      final notes = review['notes'] as List? ?? const [];
+      if (notes.isNotEmpty && notes.first is Map) {
+        final body = (notes.first as Map)['body'];
+        if (body is String && body.trim().isNotEmpty) return body;
+      }
+    }
+    return null;
+  }
+
+  /// ثلاث مراحل ليها مدخل. «استلام الطلب» صف للعرض بس.
+  void _openStage(int index) {
+    final id = _requestId;
+    if (id == null) return;
+    switch (index) {
+      case 1:
+        context.push('/order/$id/review');
+      case 2:
+        context.push('/request/$id/quote-doc');
+      case 3:
+        final status = widget.request['status'];
+        final signed = status == 'contracted' ||
+            status == 'in_production' ||
+            status == 'ready_for_delivery' ||
+            status == 'delivered' ||
+            status == 'closed';
+        context.push(signed
+            ? '/order/$id/production'
+            : '/order/$id/contract');
+      default:
+        break;
+    }
+  }
+
   // ---------------------------------------------------------------------------
   // الواجهة
   // ---------------------------------------------------------------------------
@@ -228,11 +281,40 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
     // خانة «الأوض» بتظهر دايماً: بالعدد في الفرش الكامل وباسم
     // الأوضة في المفرد — فالكارت نفسه بيظهر دايماً.
     final hasCells = true;
+    final requestId = _requestId;
+    final reviewData = requestId == null
+        ? null
+        : ref.watch(orderReviewProvider(requestId)).valueOrNull;
 
+    final reason = (widget.request['rejection_reason'] as String?)?.trim();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (widget.request['status'] == 'rejected') ...[
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: AppSpace.rowPadH),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AppBanner(
+                  message: reason == null || reason.isEmpty
+                      ? 'الورشة رجّعت الطلب للتعديل. عدّل اللي مطلوب وابعته تاني.'
+                      : 'الورشة رجّعت الطلب للتعديل: $reason',
+                  tone: AppBannerTone.warning,
+                  iconPaths: OmranIcons.alert,
+                ),
+                const SizedBox(height: AppSpace.x3),
+                AppButton(
+                  label: 'عدّل وابعت تاني',
+                  onPressed: () =>
+                      context.push('/request/${widget.request['id']}/review'),
+                ),
+                const SizedBox(height: AppSpace.x4),
+              ],
+            ),
+          ),
+        ],
         // السطر العلوي: رقم الطلب يمين + شيب الحالة شمال.
         Padding(
           padding: EdgeInsets.symmetric(horizontal: AppSpace.rowPadH),
@@ -252,7 +334,7 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
                 ),
               ),
               SizedBox(width: _s(context, 2, 6, 10)),
-              _StatusChip(label: widget.statusLabel),
+              _StatusChip(label: widget.statusLabel, onTap: widget.onStatusTap),
             ],
           ),
         ),
@@ -260,7 +342,12 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
         // كارت الرحلة.
         Padding(
           padding: EdgeInsets.symmetric(horizontal: AppSpace.rowPadH),
-          child: _JourneyCard(step: _currentStep),
+          child: _JourneyCard(
+            step: _currentStep,
+            onStageTap: _openStage,
+            interactiveStages: const {1, 2, 3},
+            subtitleFor: (i) => i == 1 ? _reviewSubtitle(reviewData) : null,
+          ),
         ),
         if (hasBudget || hasCells) ...[
           SizedBox(height: _s(context, 3.2, 9, 15)),
@@ -335,13 +422,14 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
 // -----------------------------------------------------------------------------
 
 class _StatusChip extends StatelessWidget {
-  const _StatusChip({required this.label});
+  const _StatusChip({required this.label, this.onTap});
 
   final String label;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final chip = Container(
       padding: EdgeInsets.symmetric(
         horizontal: _s(context, 2.6, 8, 11),
         vertical: _s(context, 0.7, 2, 4),
@@ -362,6 +450,15 @@ class _StatusChip extends StatelessWidget {
         ),
       ),
     );
+    if (onTap == null) return chip;
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(999),
+        child: chip,
+      ),
+    );
   }
 }
 
@@ -370,10 +467,24 @@ class _StatusChip extends StatelessWidget {
 // -----------------------------------------------------------------------------
 
 class _JourneyCard extends StatelessWidget {
-  const _JourneyCard({required this.step});
+  const _JourneyCard({
+    required this.step,
+    this.onStageTap,
+    this.interactiveStages = const <int>{},
+    this.subtitleFor,
+  });
 
   /// الخطوة الحالية من ١ لـ٤.
   final int step;
+
+  /// فتح مرحلة من الخطوات — null للخطوات اللي مش مدخل.
+  final void Function(int index)? onStageTap;
+
+  /// أرقام الخطوات القابلة للضغط (١ لـ٣ — «استلام الطلب» عرض بس).
+  final Set<int> interactiveStages;
+
+  /// سطر فرعي اختياري تحت اسم الخطوة (زي ملاحظة المراجعة).
+  final String? Function(int index)? subtitleFor;
 
   static const List<String> _labels = <String>[
     'استلام الطلب',
@@ -405,6 +516,12 @@ class _JourneyCard extends StatelessWidget {
               step: step,
               first: i == 0,
               last: i == _labels.length - 1,
+              subtitle: subtitleFor?.call(i),
+              onTap: onStageTap != null &&
+                      interactiveStages.contains(i) &&
+                      i <= step - 1
+                  ? () => onStageTap!(i)
+                  : null,
             ),
           ],
         ],
@@ -420,6 +537,8 @@ class _JourneyRow extends StatelessWidget {
     required this.step,
     required this.first,
     required this.last,
+    this.subtitle,
+    this.onTap,
   });
 
   final String label;
@@ -427,12 +546,16 @@ class _JourneyRow extends StatelessWidget {
   final int step;
   final bool first;
   final bool last;
+  final String? subtitle;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final done = index < step;
+    final done = index < step - 1;
     final current = index == step - 1;
-    final rowH = _s(context, 7.6, 30, 38);
+    final baseH = _s(context, 7.6, 30, 38);
+    // السطر الفرعي (ملاحظة المراجعة) بيزوّد ارتفاع الصف بس لما يكون موجود.
+    final rowH = subtitle == null ? baseH : baseH + _s(context, 5.5, 20, 26);
     final dotColW = _s(context, 4, 13, 16);
     final dotSize = current ? _s(context, 3.4, 11, 14) : _s(context, 2.2, 7, 9);
     final centerY = rowH / 2;
@@ -442,7 +565,7 @@ class _JourneyRow extends StatelessWidget {
     final topDone = index - 1 < step - 1 && index > 0;
     final bottomDone = index < step - 1 && !last;
 
-    return SizedBox(
+    final row = SizedBox(
       height: rowH,
       child: Row(
         children: [
@@ -483,20 +606,41 @@ class _JourneyRow extends StatelessWidget {
             child: Row(
               children: [
                 Expanded(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: _s(context, 2.8, 9, 11.5),
-                      height: 1.45,
-                      fontWeight: current ? FontWeight.w700 : FontWeight.w500,
-                      color: done
-                          ? _cNameDone
-                          : current
-                              ? _cInk
-                              : _cNameTodo,
-                    ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: _s(context, 2.8, 9, 11.5),
+                          height: 1.45,
+                          fontWeight:
+                              current ? FontWeight.w700 : FontWeight.w500,
+                          color: done
+                              ? _cNameDone
+                              : current
+                                  ? _cInk
+                                  : _cNameTodo,
+                        ),
+                      ),
+                      if (subtitle != null) ...[
+                        SizedBox(height: _s(context, 0.8, 2, 4)),
+                        Text(
+                          subtitle!,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: _s(context, 2.4, 8, 10),
+                            height: 1.35,
+                            fontWeight: FontWeight.w500,
+                            color: _cSub,
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
                 SizedBox(width: _s(context, 2, 6, 10)),
@@ -522,6 +666,11 @@ class _JourneyRow extends StatelessWidget {
           ),
         ],
       ),
+    );
+    if (onTap == null) return row;
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(onTap: onTap, child: row),
     );
   }
 
@@ -1133,6 +1282,20 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
                     : '${arDigits(totalAll)} صور في ${arDigits(roomCount)} أوض',
                 onClose: () => Navigator.of(context).pop(),
               ),
+              if (widget.requestId != null)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton.icon(
+                    onPressed: () => context.push(
+                      '/request/${widget.requestId}/expert-notes',
+                    ),
+                    icon: const Icon(Icons.sticky_note_2_outlined, size: 18),
+                    label: const Text('ملاحظات الخبير على صورك'),
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppColors.accent,
+                    ),
+                  ),
+                ),
               if (_multi) ...[
                 Padding(
                   padding: const EdgeInsetsDirectional.only(
@@ -1438,7 +1601,8 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
         _page = _page.clamp(0, updated.isEmpty ? 0 : updated.length - 1);
       });
       await _ensureLocalUrls(updated);
-    } catch (_) {
+    } catch (e) {
+      logError('request_overview._refresh', e);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('حصلت مشكلة — جرّب تاني')),
@@ -1454,7 +1618,8 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
       if (_urls.containsKey(p.id)) continue;
       try {
         _urls[p.id] = await repo.signedUrl('request-media', p.storagePath);
-      } catch (_) {
+      } catch (e) {
+        logError('request_overview._ensureLocalUrls', e);
         _urls[p.id] = '';
       }
       changed = true;
@@ -1517,7 +1682,8 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
         );
       }
       await _refresh();
-    } catch (_) {
+    } catch (e) {
+      logError('request_overview._addPhotos', e);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('مش قادرين نرفع الصور — جرّب تاني')),
@@ -1555,7 +1721,8 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
     try {
       await ref.read(requestRepositoryProvider).deletePhoto(target);
       await _refresh();
-    } catch (_) {
+    } catch (e) {
+      logError('request_overview._deleteCurrent', e);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('مش قادرين نمسح الصورة — جرّب تاني')),

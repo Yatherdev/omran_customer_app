@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+/// المصدر الوحيد للألوان في التطبيق. أي لون جديد يتضاف هنا بس.
+///
 /// Omran color tokens — warm grey page + walnut brand theme
 /// (omran-theme-ramadi-jawz). Widgets read roles/tokens, never raw hex.
 abstract final class AppColors {

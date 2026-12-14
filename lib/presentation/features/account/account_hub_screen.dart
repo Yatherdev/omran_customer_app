@@ -10,6 +10,7 @@ import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 import 'account_scaffold.dart';
+import '../../../core/error_log.dart';
 
 /// حسابي hub [spec 12b]: profile header + five groups + logout/delete.
 class AccountHubScreen extends ConsumerWidget {
@@ -75,11 +76,6 @@ class AccountHubScreen extends ConsumerWidget {
                 const AccountSectionLabel('محتواي', icon: Icons.auto_awesome_outlined),
                 AccountGroup(rows: [
                   AccountRow(
-                    icon: Icons.favorite_border,
-                    label: 'المفضلة',
-                    onTap: () => context.push('/account/favorites'),
-                  ),
-                  AccountRow(
                     icon: Icons.verified_outlined,
                     label: 'ضماناتي',
                     onTap: () => context.push('/account/warranties'),
@@ -99,6 +95,7 @@ class AccountHubScreen extends ConsumerWidget {
                     label: 'اتصل بينا',
                     onTap: () => _contact(context, ref, whatsapp: false),
                   ),
+                  const _Phone2Row(),
                   AccountRow(
                     icon: Icons.report_gmailerrorred_outlined,
                     label: 'شكوى',
@@ -168,7 +165,8 @@ class AccountHubScreen extends ConsumerWidget {
     String? phone;
     try {
       phone = await ref.read(accountRepositoryProvider).fetchWorkshopPhone();
-    } catch (_) {
+    } catch (e) {
+      logError('account_hub_screen._contact', e);
       phone = null;
     }
     if (phone == null || phone.isEmpty) {
@@ -179,16 +177,8 @@ class AccountHubScreen extends ConsumerWidget {
       }
       return;
     }
-    final digits = phone.replaceAll(RegExp('[^0-9]'), '');
-    final Uri uri;
-    if (whatsapp) {
-      final msg = Uri.encodeComponent('عايز أستفسر عن طلب');
-      uri = Uri.parse('https://wa.me/$digits?text=$msg');
-    } else {
-      uri = Uri.parse('tel:$digits');
-    }
     if (!context.mounted) return;
-    await launchUrl(uri, mode: LaunchMode.externalApplication);
+    await _launchPhone(context, phone, whatsapp: whatsapp);
   }
 
   Future<void> _confirmLogout(BuildContext context, WidgetRef ref) async {
@@ -272,7 +262,8 @@ class AccountHubScreen extends ConsumerWidget {
                   if (ctx.mounted) Navigator.pop(ctx, true);
                 } on PostgrestException catch (e) {
                   setDlg(() => serverReason = e.message);
-                } catch (_) {
+                } catch (e) {
+                  logError('account_hub_screen._confirmDelete', e);
                   setDlg(() => serverReason = 'حصلت مشكلة، حاول تاني');
                 }
               },
@@ -288,8 +279,50 @@ class AccountHubScreen extends ConsumerWidget {
   }
 }
 
+/// الرقم التاني للورشة — الصف بيختفي لو القيمة فاضية.
+final _workshopPhone2Provider = FutureProvider<String>((ref) async {
+  try {
+    return await ref.watch(accountRepositoryProvider).fetchWorkshopPhone2();
+  } catch (e) {
+    logError('account_hub_screen._workshopPhone2Provider', e);
+    return '';
+  }
+});
+
+class _Phone2Row extends ConsumerWidget {
+  const _Phone2Row();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final phone = ref.watch(_workshopPhone2Provider).valueOrNull ?? '';
+    if (phone.isEmpty) return const SizedBox.shrink();
+    return AccountRow(
+      icon: Icons.call_outlined,
+      label: 'اتصل بينا — الرقم التاني',
+      onTap: () => _launchPhone(context, phone, whatsapp: false),
+    );
+  }
+}
+
+Future<void> _launchPhone(
+  BuildContext context,
+  String phone, {
+  required bool whatsapp,
+}) async {
+  final digits = phone.replaceAll(RegExp('[^0-9]'), '');
+  final Uri uri;
+  if (whatsapp) {
+    final msg = Uri.encodeComponent('عايز أستفسر عن طلب');
+    uri = Uri.parse('https://wa.me/$digits?text=$msg');
+  } else {
+    uri = Uri.parse('tel:$digits');
+  }
+  if (!context.mounted) return;
+  await launchUrl(uri, mode: LaunchMode.externalApplication);
+}
+
   /// Membership card: warm wood gradient, faint growth rings, avatar with a
-/// gold ring, name + contact lines, «من وود» endorsement. Taps through to
+/// gold ring, name + contact lines, «من عمران» endorsement. Taps through to
 /// بياناتي.
 class _ProfileCard extends StatelessWidget {
   const _ProfileCard({
@@ -414,7 +447,7 @@ class _ProfileCard extends StatelessWidget {
                         ),
                         const Spacer(),
                         Text(
-                          'من وود للأثاث والتصنيع',
+                          'من عمران للأثاث والتصنيع',
                           style: AppText.tiny.copyWith(
                             color: AppColors.oak200,
                           ),

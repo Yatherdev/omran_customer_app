@@ -6,28 +6,29 @@ import 'package:intl/intl.dart';
 
 import '../../../core/formatters.dart';
 import '../../../data/payment_repository.dart';
+import '../../theme/colors.dart' as palette;
 
-/// Quotation-flow palette — the approved document spec, kept local so the
-/// app theme stays untouched.
+/// Quotation-flow palette — bound to the single app palette wherever the hex
+/// matches exactly; unmatched values stay local with a note.
 abstract final class Q {
-  static const page = Color(0xFFF0EDE9);
-  static const sheet = Color(0xFFFCFBF9);
-  static const sheetBorder = Color(0xFFDDD5CA);
-  static const rowLine = Color(0xFFEFE9E0);
-  static const dash = Color(0xFFCFC2B2);
-  static const barLine = Color(0xFFE0D8CF);
-  static const btnLine = Color(0xFFD8CFC3);
-  static const tile = Color(0xFFF7F4F0);
-  static const btnText = Color(0xFFF6EEE0);
-  static const ink = Color(0xFF2A1D14);
-  static const primary = Color(0xFF4E3423);
-  static const money = Color(0xFF4E4034);
-  static const label = Color(0xFF7A6B5E);
-  static const gold = Color(0xFF7A5A2E);
-  static const copper = Color(0xFF7C5530);
-  static const quiet = Color(0xFF8A7C6F);
-  static const fail = Color(0xFF8C3A2B);
-  static const ok = Color(0xFF3F6B4E);
+  static const page = palette.AppColors.page;
+  static const sheet = palette.AppColors.surface;
+  static const sheetBorder = Color(0xFFDDD5CA); // not in palette yet
+  static const rowLine = Color(0xFFEFE9E0); // not in palette yet
+  static const dash = Color(0xFFCFC2B2); // not in palette yet
+  static const barLine = palette.AppColors.hairline;
+  static const btnLine = Color(0xFFD8CFC3); // not in palette yet
+  static const tile = palette.AppColors.cardTop;
+  static const btnText = Color(0xFFF6EEE0); // not in palette yet
+  static const ink = palette.AppColors.heading;
+  static const primary = palette.AppColors.primary;
+  static const money = palette.AppColors.body;
+  static const label = Color(0xFF7A6B5E); // not in palette yet
+  static const gold = palette.AppColors.labelSection;
+  static const copper = palette.AppColors.accent;
+  static const quiet = Color(0xFF8A7C6F); // not in palette yet
+  static const fail = Color(0xFF8C3A2B); // not in palette yet
+  static const ok = Color(0xFF3F6B4E); // not in palette yet
 
   static const amiri = 'Amiri';
   static const plex = 'IBMPlexSansArabic';
@@ -55,7 +56,7 @@ class QuoteDocument extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _Letterhead(),
+          _Letterhead(issuerName: s.issuerName),
           const SizedBox(height: 13),
           Container(height: 1, color: Q.primary),
           const SizedBox(height: 15),
@@ -83,6 +84,10 @@ class QuoteDocument extends StatelessWidget {
 }
 
 class _Letterhead extends StatelessWidget {
+  const _Letterhead({this.issuerName = ''});
+
+  final String issuerName;
+
   @override
   Widget build(BuildContext context) {
     return Row(
@@ -92,27 +97,20 @@ class _Letterhead extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'وود',
-                style: TextStyle(
-                  fontFamily: Q.amiri,
-                  fontSize: 33,
-                  height: 0.86,
-                  letterSpacing: -0.4,
-                  color: Q.ink,
-                  fontWeight: FontWeight.w700,
-                ),
+              Image.asset(
+                'assets/brand/omran-lockup-dark@2x.png',
+                height: 34,
+                fit: BoxFit.contain,
               ),
-              const SizedBox(height: 6),
-              const Text(
-                'للأثاث والتصنيع',
-                style: TextStyle(
-                  fontFamily: Q.plex,
-                  fontSize: 6.4,
-                  letterSpacing: 2.1,
-                  color: Q.gold,
+              if (issuerName.isNotEmpty)
+                Text(
+                  issuerName,
+                  style: const TextStyle(
+                    fontFamily: Q.plex,
+                    fontSize: 9,
+                    color: Q.label,
+                  ),
                 ),
-              ),
             ],
           ),
         ),

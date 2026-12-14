@@ -18,7 +18,7 @@ class Wordmark extends StatelessWidget {
     this.centerColor = AppColors.accentGold,
     this.backgroundColor = AppColors.background,
     this.showEndorsement = true,
-    this.endorsement = 'من وود للأثاث والتصنيع',
+    this.endorsement = 'من عمران للأثاث والتصنيع',
   });
 
   final double fontSize;

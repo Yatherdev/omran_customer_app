@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../../../data/request_repository.dart';
 import '../../../theme/app_tokens.dart';
 import 'order_steps.dart';
+import '../../../core/error_log.dart';
 
 /// أوضة اختارها العميل. ترتيبها في اللستة هو ترتيب مشيها في الرحلة.
 class PickedRoom {
@@ -134,7 +135,8 @@ final roomRequestProvider =
     FutureProvider.family<Map<String, dynamic>?, String>((ref, requestId) async {
   try {
     return await ref.read(requestRepositoryProvider).fetchRequest(requestId);
-  } catch (_) {
+  } catch (e) {
+    logError('full_furnishing_journey.roomRequestProvider', e);
     return null;
   }
 });
@@ -175,7 +177,8 @@ Future<RoomLoad> loadRoom(
   Map<String, dynamic>? request;
   try {
     request = await repo.fetchRequest(requestId);
-  } catch (_) {
+  } catch (e) {
+    logError('full_furnishing_journey.loadRoom', e);
     return RoomLoad(
       requestId: requestId,
       rooms: const <Map<String, dynamic>>[],

@@ -15,6 +15,7 @@ import '../../../widgets/app_flow_body.dart';
 import '../../../widgets/app_skeleton.dart';
 import 'full_furnishing_journey.dart';
 import 'section_content.dart';
+import '../../../core/error_log.dart';
 
 /// ارتفاع الورقة المتاح للصفوف: ٥٦٣ ناقص ٧ هامش أمان.
 const _sheetRoom = 556.0;
@@ -240,7 +241,8 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
       await ref.read(roomRequestProvider(widget.requestId).future);
       if (!mounted) return;
       context.push('/request/${widget.requestId}/room/${widget.index}/size');
-    } catch (_) {
+    } catch (e) {
+      logError('room_questions_screen._next', e);
       if (mounted) setState(() => _error = 'الأسئلة ماحفظتش، جرّب تاني');
     } finally {
       if (mounted) setState(() => _saving = false);

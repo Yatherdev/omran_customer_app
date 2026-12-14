@@ -19,6 +19,7 @@ import '../../../theme/app_icons.dart';
 import '../../../widgets/app_skeleton.dart';
 import '../../../widgets/app_thumb_strip.dart';
 import 'full_furnishing_journey.dart';
+import '../../../core/error_log.dart';
 
 class RoomNotesScreen extends ConsumerStatefulWidget {
   const RoomNotesScreen({
@@ -82,7 +83,8 @@ class _RoomNotesScreenState extends ConsumerState<RoomNotesScreen> {
         for (final p in all)
           if (p.roomIndex == widget.index) p,
       ];
-    } catch (_) {
+    } catch (e) {
+      logError('room_notes_screen._read', e);
       photos = <RequestPhoto>[];
     }
     if (!mounted) return;
@@ -131,7 +133,8 @@ class _RoomNotesScreenState extends ConsumerState<RoomNotesScreen> {
         // بعد آخر أوضة بتيجي «ملاحظاتك وموعدك» — وبعدين الميزانية والمراجعة.
         context.push('/request/${widget.requestId}/notes');
       }
-    } catch (_) {
+    } catch (e) {
+      logError('room_notes_screen._next', e);
       if (mounted) setState(() => _error = 'الملاحظات ماحفظتش، جرّب تاني');
     } finally {
       if (mounted) setState(() => _saving = false);

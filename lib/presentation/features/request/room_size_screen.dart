@@ -18,6 +18,7 @@ import '../../../widgets/app_segmented.dart';
 import '../../../widgets/app_skeleton.dart';
 import 'full_furnishing_journey.dart';
 import 'section_content.dart';
+import '../../../core/error_log.dart';
 
 class RoomSizeScreen extends ConsumerStatefulWidget {
   const RoomSizeScreen({
@@ -161,7 +162,8 @@ class _RoomSizeScreenState extends ConsumerState<RoomSizeScreen> {
       await ref.read(roomRequestProvider(widget.requestId).future);
       if (!mounted) return;
       context.push('/request/${widget.requestId}/room/${widget.index}/notes');
-    } catch (_) {
+    } catch (e) {
+      logError('room_size_screen._next', e);
       if (mounted) setState(() => _error = 'المقاسات ماحفظتش، جرّب تاني');
     } finally {
       if (mounted) setState(() => _saving = false);
