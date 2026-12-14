@@ -34,6 +34,63 @@ class PhotoSlotDef {
   final int sort;
 }
 
+/// Journey v2: one measurement field defined per section (category_field_defs).
+class FieldDef {
+  const FieldDef({
+    required this.id,
+    required this.categoryId,
+    required this.fieldKey,
+    required this.labelAr,
+    this.hintAr,
+    required this.required,
+    required this.sort,
+  });
+
+  final String id;
+  final String categoryId;
+  final String fieldKey;
+  final String labelAr;
+  final String? hintAr;
+  final bool required;
+  final int sort;
+
+  factory FieldDef.fromJson(Map<String, dynamic> j) => FieldDef(
+        id: j['id'] as String,
+        categoryId: j['category_id'] as String,
+        fieldKey: j['field_key'] as String,
+        labelAr: j['label_ar'] as String,
+        hintAr: j['hint_ar'] as String?,
+        required: j['required'] as bool? ?? false,
+        sort: j['sort'] as int? ?? 0,
+      );
+}
+
+/// Journey v2: one answered field value (request_field_values).
+/// valueCm is null when the source is «unknown» / «not measured».
+class FieldValue {
+  const FieldValue({
+    required this.fieldKey,
+    required this.labelAr,
+    this.valueCm,
+    required this.source,
+    this.sort = 0,
+  });
+
+  final String fieldKey;
+  final String labelAr;
+  final double? valueCm;
+  final String source; // measured | estimated | unknown
+  final int sort;
+
+  factory FieldValue.fromJson(Map<String, dynamic> j) => FieldValue(
+        fieldKey: j['field_key'] as String,
+        labelAr: j['label_ar'] as String,
+        valueCm: (j['value_cm'] as num?)?.toDouble(),
+        source: j['source'] as String? ?? 'unknown',
+        sort: j['sort'] as int? ?? 0,
+      );
+}
+
 class Manufacturer {
   const Manufacturer({
     required this.id,
@@ -129,6 +186,7 @@ class RequestPhoto {
     this.thumbPath,
     this.note,
     this.sort = 0,
+    this.roomIndex = 0,
   });
 
   final String id;
@@ -140,6 +198,9 @@ class RequestPhoto {
   final String? note;
   final int sort;
 
+  /// 0-based room this photo belongs to inside a full-furnishing order.
+  final int roomIndex;
+
   factory RequestPhoto.fromJson(Map<String, dynamic> j) => RequestPhoto(
     id: j['id'] as String,
     requestId: j['request_id'] as String,
@@ -149,6 +210,7 @@ class RequestPhoto {
     thumbPath: j['thumb_path'] as String?,
     note: j['note'] as String?,
     sort: j['sort'] as int? ?? 0,
+    roomIndex: (j['room_index'] as int?) ?? 0,
   );
 }
 

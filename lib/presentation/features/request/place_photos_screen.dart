@@ -1,95 +1,147 @@
+// SCREEN 4 — المكان
+// Replaces the old optional place-photos explainer. Readiness is required,
+// the three shots are not.
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 
-import '../../theme/colors.dart';
-import '../../theme/spacing.dart';
-import '../../theme/typography.dart';
-import '../../widgets/buttons.dart';
-import '../../widgets/common.dart';
+import '../../../data/request_repository.dart';
+import '../../../theme/app_icons.dart';
+import '../../../theme/app_tokens.dart';
+import '../../../widgets/app_banner.dart';
+import '../../../widgets/app_button.dart';
+import '../../../widgets/app_drop_zone.dart';
+import '../../../widgets/app_flow_scaffold.dart';
+import 'order_steps.dart';
+import '../../../widgets/app_hero.dart';
+import '../../../widgets/app_level_card.dart';
+import '../../../widgets/app_section_label.dart';
+import '../../../widgets/app_toast.dart';
 
-/// C29 Place photos (optional) [p23]: explains the step is optional,
-/// lists the three guided shots, opens C16 or goes back.
-class PlacePhotosScreen extends StatelessWidget {
+class PlacePhotosScreen extends ConsumerStatefulWidget {
   const PlacePhotosScreen({super.key, required this.requestId});
 
   final String requestId;
 
-  static const _shots = [
-    ('الحيطة كاملة', 'أرضية وسقف ظاهرين'),
-    ('الزاوية', 'زاوية المكان اللي هيتحط فيه'),
-    ('شريط القياس', 'مقاس تقريبي للشكل'),
-  ];
+  @override
+  ConsumerState<PlacePhotosScreen> createState() => _PlacePhotosScreenState();
+}
+
+class _PlacePhotosScreenState extends ConsumerState<PlacePhotosScreen> {
+  final _picker = ImagePicker();
+  String? _ready;
+  final Set<String> _shots = {};
+  bool _saving = false;
+  String? _error;
+
+  Future<void> _pickShot(String key) async {
+    try {
+      final file = await _picker.pickImage(source: ImageSource.gallery, maxWidth: 1920, imageQuality: 85);
+      if (file == null) return;
+      await ref.read(requestRepositoryProvider).addPhoto(
+            requestId: widget.requestId,
+            slotKey: key,
+            bytes: await file.readAsBytes(),
+            kind: 'place',
+            sort: _shots.length,
+          );
+      setState(() => _shots.add(key));
+    } catch (_) {
+      showAppToast(context, 'مش قادرين نرفع الصورة');
+    }
+  }
+
+  Future<void> _next() async {
+    setState(() => _saving = true);
+    try {
+      if (_ready != null) {
+        await ref.read(requestRepositoryProvider).savePlaceReady(widget.requestId, _ready!);
+      }
+      // طلب الفرش الكامل مقاساته جوه أوضه، فبنروح على المراجعة.
+      final request =
+          await ref.read(requestRepositoryProvider).fetchRequest(widget.requestId);
+      final hasRooms =
+          ((request?['rooms'] as List?) ?? const []).isNotEmpty;
+      if (!mounted) return;
+      context.push('/request/${widget.requestId}/${hasRooms ? 'priorities' : 'fields'}');
+    } catch (_) {
+      if (mounted) setState(() => _error = 'مش قادرين نحفظ، جرّب تاني');
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('صور المكان')),
-      body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.screenPadding),
+    return AppFlowScaffold(
+      title: 'المكان',
+      steps: OrderSteps.single, step: 2,
+      onBack: () => context.pop(),
+      busy: _saving,
+      banner: _error == null
+          ? null
+          : AppBanner(message: _error!, tone: AppBannerTone.danger, iconPaths: OmranIcons.alert),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AppCard(
-            color: AppColors.oak100,
-            child: Column(
-              children: [
-                Text('الخطوة دي اختيارية', style: AppText.section),
-                const SizedBox(height: AppSpacing.x2),
-                Text(
-                  'الخبير ممكن يبدأ بالشكل والخامات. لو احتاج مقاسات هيطلب منك صور المكان في وقتها',
-                  style: AppText.body.copyWith(color: AppColors.textBrown),
-                  textAlign: TextAlign.center,
-                ),
-              ],
-            ),
+          const AppHero(
+            title: 'وين المكان اللي هيتنفذ فيه',
+            message: 'صورة التصميم = النتيجة، وصورة المكان = المساحة. الصور اختيارية، بس بتوفر على الخبير مكالمة.',
           ),
-          const SizedBox(height: AppSpacing.x4),
-          Text('لو حابب تضيفها دلوقتي', style: AppText.section),
-          const SizedBox(height: AppSpacing.x2),
-          for (var i = 0; i < _shots.length; i++)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.x2),
-              child: AppCard(
-                padding: const EdgeInsets.all(AppSpacing.x3),
-                child: Row(
-                  children: [
-                    CircleAvatar(
-                      radius: 14,
-                      backgroundColor: AppColors.oak200,
-                      child: Text('${i + 1}', style: AppText.caption),
-                    ),
-                    const SizedBox(width: AppSpacing.x3),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(_shots[i].$1, style: AppText.bodyMedium),
-                          Text(_shots[i].$2, style: AppText.tiny),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          const SizedBox(height: AppSpacing.x4),
-          AppButton(
-            label: 'افتح الكاميرا المرشدة',
-            onPressed: () =>
-                context.push('/request/$requestId/guided-camera'),
+          const SizedBox(height: AppSpace.x4),
+          const AppSectionLabel('المكان جاهز للتصنيع؟'),
+          const SizedBox(height: AppSpace.x2),
+          AppLevelCard(
+            title: 'جاهز، موجود وجاهز',
+            caption: 'نقدر نيجي نقيس في أي وقت',
+            selected: _ready == 'ready',
+            onTap: () => setState(() => _ready = 'ready'),
           ),
-          const SizedBox(height: AppSpacing.x2),
-          AppButton(
-            label: 'أضفها لاحقاً',
-            style: AppButtonStyle.outline,
-            onPressed: () => context.pop(),
+          const SizedBox(height: AppSpace.blockGap),
+          AppLevelCard(
+            title: 'لسه تحت التشطيب',
+            caption: 'بناخد المقاسات ونستنى التشطيب',
+            selected: _ready == 'finishing',
+            onTap: () => setState(() => _ready = 'finishing'),
           ),
-          const SizedBox(height: AppSpacing.x3),
-          Text(
-            'صور بيتك ما يراها غير الخبير والنجار المسؤولين عن طلبك',
-            style: AppText.caption,
-            textAlign: TextAlign.center,
+          const SizedBox(height: AppSpace.x4),
+          const AppSectionLabel('صور المكان (اختياري)'),
+          const SizedBox(height: AppSpace.x2),
+          Row(
+            children: [
+              Expanded(child: _shot('front', 'من الأمام', OmranIcons.camera)),
+              const SizedBox(width: AppSpace.x2),
+              Expanded(child: _shot('side', 'من الجانب', OmranIcons.camera)),
+              const SizedBox(width: AppSpace.x2),
+              Expanded(child: _shot('video', 'فيديو قصير', OmranIcons.video)),
+            ],
+          ),
+          const SizedBox(height: AppSpace.x4),
+          const AppBanner(
+            message: 'مش هتقدر تصوّر دلوقتي؟ عادي، كمّل — الصور بتساعد الخبير بس مش شرط.',
+            tone: AppBannerTone.info,
+            iconPaths: OmranIcons.info,
           ),
         ],
       ),
+      primary: AppButton(
+        label: 'تخطّي، كمّل للمقاسات',
+        onPressed: _saving ? null : _next,
+      ),
+      secondary: AppButtonSecondary(
+        label: 'كمّل بالصور',
+        onPressed: _saving ? null : _next,
+      ),
+    );
+  }
+
+  Widget _shot(String key, String label, String icon) {
+    return AppDropZone(
+      label: label,
+      hint: _shots.contains(key) ? 'تم' : '',
+      iconPaths: icon,
+      onTap: () => _pickShot(key),
     );
   }
 }

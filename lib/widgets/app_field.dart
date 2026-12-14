@@ -1,0 +1,183 @@
+import 'package:flutter/material.dart';
+import '../theme/app_tokens.dart';
+import 'app_chip.dart';
+
+/// Read-only field: small label above a bold value.
+class AppFieldDisplay extends StatelessWidget {
+  const AppFieldDisplay({super.key, required this.label, required this.value, this.hint});
+
+  final String label;
+  final String value;
+  final String? hint;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      constraints: const BoxConstraints(minHeight: AppSize.fieldMinHeight),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+      decoration: BoxDecoration(
+        color: AppColors.paper,
+        borderRadius: BorderRadius.circular(AppRadius.field),
+        border: Border.all(color: AppColors.border, width: 1.5),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(label, style: AppType.label.copyWith(color: AppColors.ink2)),
+          const SizedBox(height: 2),
+          Text(value, style: AppType.fieldValue),
+          if (hint != null) ...[
+            const SizedBox(height: 2),
+            Text(hint!, style: AppType.tiny.copyWith(color: AppColors.ink3)),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Text input with the same shell as the design field.
+class AppTextField extends StatelessWidget {
+  const AppTextField({
+    super.key,
+    required this.controller,
+    this.label,
+    this.hint,
+    this.maxLines = 1,
+    this.maxLength,
+    this.keyboardType,
+    this.onChanged,
+    this.errorText,
+  });
+
+  final TextEditingController controller;
+  final String? label;
+  final String? hint;
+  final int maxLines;
+  final int? maxLength;
+  final TextInputType? keyboardType;
+  final ValueChanged<String>? onChanged;
+  final String? errorText;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (label != null) ...[
+          Text(label!, style: AppType.label.copyWith(color: AppColors.ink2)),
+          const SizedBox(height: AppSpace.x1),
+        ],
+        TextField(
+          controller: controller,
+          maxLines: maxLines,
+          maxLength: maxLength,
+          keyboardType: keyboardType,
+          onChanged: onChanged,
+          style: AppType.fieldValue,
+          decoration: InputDecoration(
+            hintText: hint,
+            errorText: errorText,
+            counterText: '',
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Measurement row: label + hint on one side, value and a source pill on the other.
+enum FieldSource { measured, estimated, unknown }
+
+class AppMeasurementRow extends StatelessWidget {
+  const AppMeasurementRow({
+    super.key,
+    required this.label,
+    required this.hint,
+    required this.controller,
+    required this.source,
+    required this.onSourceChanged,
+    this.optional = false,
+  });
+
+  final String label;
+  final String hint;
+  final TextEditingController controller;
+  final FieldSource source;
+  final ValueChanged<FieldSource> onSourceChanged;
+  final bool optional;
+
+  AppPill get _pill {
+    switch (source) {
+      case FieldSource.measured:
+        return const AppPill(label: 'مقيس', tone: AppPillTone.good);
+      case FieldSource.estimated:
+        return const AppPill(label: 'تقديري', tone: AppPillTone.warn);
+      case FieldSource.unknown:
+        return const AppPill(label: 'مش معروف', tone: AppPillTone.danger);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final unknown = source == FieldSource.unknown;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: AppColors.paper,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        border: Border.all(color: AppColors.border, width: 1.5),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Text(label, style: AppType.bodyStrong),
+                    if (optional) ...[
+                      const SizedBox(width: AppSpace.x2),
+                      const AppPill(label: 'اختياري'),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 2),
+                Text(hint, style: AppType.tiny.copyWith(color: AppColors.ink2)),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpace.x2),
+          SizedBox(
+            width: 92,
+            child: TextField(
+              controller: controller,
+              enabled: !unknown,
+              textAlign: TextAlign.end,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              style: AppType.fieldValue.copyWith(color: unknown ? AppColors.ink3 : AppColors.ink),
+              decoration: const InputDecoration(
+                isDense: true,
+                contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                hintText: '—',
+              ),
+            ),
+          ),
+          const SizedBox(width: AppSpace.x2),
+          PopupMenuButton<FieldSource>(
+            onSelected: onSourceChanged,
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: FieldSource.measured, child: Text('مقيس')),
+              PopupMenuItem(value: FieldSource.estimated, child: Text('تقديري')),
+              PopupMenuItem(value: FieldSource.unknown, child: Text('مش معروف')),
+            ],
+            child: _pill,
+          ),
+        ],
+      ),
+    );
+  }
+}

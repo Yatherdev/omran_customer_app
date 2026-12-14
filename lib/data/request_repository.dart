@@ -6,6 +6,8 @@ import 'package:uuid/uuid.dart';
 
 import 'auth_repository.dart';
 import 'models.dart';
+import 'models/full_furnishing.dart';
+import 'section_questions.dart';
 
 /// Customer request drafts and their photos. Status changes go through
 /// submit_request() only - direct status writes are blocked by RLS.
@@ -18,14 +20,16 @@ class RequestRepository {
   /// Escape hatch for one-off reads (e.g. expert profile name).
   SupabaseClient get client => _client;
 
-  Future<String> createDraft({required String categoryId}) async {
+  /// Journey v2: the draft is created on the first photo upload, before any
+  /// section is picked — category_id stays null until the section screen.
+  Future<String> createDraft({String? categoryId}) async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) throw StateError('not signed in');
     final row = await _client
         .from('requests')
         .insert({
           'customer_id': userId,
-          'category_id': categoryId,
+          if (categoryId != null) 'category_id': categoryId,
           'draft': true,
           'status': 'draft',
           'created_by': userId,
@@ -110,18 +114,21 @@ class RequestRepository {
 
   /// Uploads bytes to request-media and records the row. Returns the new id.
   /// [kind]: reference | place | expert_request. [slotKey]: category slot key
-  /// or place-shot key (wall/corner/tape) for kind=place.
+  /// for the legacy slot flow, or null for free journey-v2 photos.
   Future<String> addPhoto({
     required String requestId,
-    required String slotKey,
+    String? slotKey,
     required List<int> bytes,
     String kind = 'reference',
     String contentType = 'image/jpeg',
     String? note,
+    int sort = 0,
+    int roomIndex = 0,
+    String ext = 'jpg',
   }) async {
     final userId = _client.auth.currentUser?.id;
     final photoId = _uuid.v4();
-    final path = '$requestId/$photoId.jpg';
+    final path = '$requestId/$photoId.$ext';
     await _client.storage.from('request-media').uploadBinary(
       path,
       Uint8List.fromList(bytes),
@@ -135,7 +142,8 @@ class RequestRepository {
           'kind': kind,
           'storage_path': path,
           'note': note,
-          'sort': 0,
+          'sort': sort,
+          'room_index': roomIndex,
           'uploaded_by': userId,
         })
         .select('id')
@@ -224,6 +232,141 @@ class RequestRepository {
       params: {'p_request_id': requestId},
     );
     return res;
+  }
+
+  // ---- journey v2 (photos-first flow) -----------------------------------
+
+  /// Section screen: pick the category for this draft.
+  Future<void> saveSection(String requestId, String categoryId) =>
+      _client
+          .from('requests')
+          .update({'category_id': categoryId})
+          .eq('id', requestId);
+
+  /// Place screen: readiness is required, photos optional.
+  Future<void> savePlaceReady(String requestId, String ready) =>
+      _client
+          .from('requests')
+          .update({'place_ready': ready})
+          .eq('id', requestId);
+
+  /// Level screen: economy | balanced | premium | recommend.
+  Future<void> saveLevel(String requestId, String level) =>
+      _client
+          .from('requests')
+          .update({'level': level})
+          .eq('id', requestId);
+
+  /// Needs screen: multi-select needs + priorities + budget band.
+  Future<void> saveNeeds(
+    String requestId, {
+    List<String>? needs,
+    List<String>? priorities,
+    String? budgetBand,
+  }) =>
+      _client.from('requests').update({
+        if (needs != null) 'needs': needs,
+        if (priorities != null) 'priorities': priorities,
+        if (budgetBand != null) 'budget_band': budgetBand,
+      }).eq('id', requestId);
+
+  /// Bundle sections: replace the room list for this request.
+  Future<void> saveRooms(String requestId, List<String> categoryIds) async {
+    await _client
+        .from('request_rooms')
+        .delete()
+        .eq('request_id', requestId);
+    if (categoryIds.isEmpty) return;
+    await _client.from('request_rooms').insert([
+      for (var i = 0; i < categoryIds.length; i++)
+        {
+          'request_id': requestId,
+          'category_id': categoryIds[i],
+          'sort': i,
+        },
+    ]);
+  }
+
+  Future<List<String>> fetchRoomIds(String requestId) async {
+    final rows = await _client
+        .from('request_rooms')
+        .select('category_id')
+        .eq('request_id', requestId)
+        .order('sort');
+    return [for (final r in rows) r['category_id'] as String];
+  }
+
+  /// Fields screen: upsert the answered field values for this request.
+  Future<void> saveFieldValues(
+    String requestId,
+    List<FieldValue> values,
+  ) async {
+    for (final v in values) {
+      await _client.from('request_field_values').upsert({
+        'request_id': requestId,
+        'field_key': v.fieldKey,
+        'label_ar': v.labelAr,
+        'value_cm': v.valueCm,
+        'source': v.source,
+        'sort': v.sort,
+      }, onConflict: 'request_id,field_key');
+    }
+  }
+
+  /// Full-furnishing submit: stores the whole per-room draft as one jsonb
+  /// payload and mirrors one request_rooms row per room for staff filtering.
+  Future<void> saveFullFurnishing(
+    String requestId,
+    FullFurnishingDraft draft,
+  ) async {
+    final cats = await _client.from('categories').select('id,name_ar');
+    final nameToId = <String, String>{
+      for (final c in cats) c['name_ar'] as String: c['id'] as String,
+    };
+    await _client.from('requests').update({
+      'full_furnishing': draft.toRequestJson(),
+    }).eq('id', requestId);
+    await _client.from('request_rooms').delete().eq('request_id', requestId);
+    final rows = <Map<String, dynamic>>[];
+    for (var i = 0; i < draft.rooms.length; i++) {
+      final cid = nameToId[sectionCategoryName[draft.rooms[i].sectionId]];
+      if (cid != null) {
+        rows.add({
+          'request_id': requestId,
+          'category_id': cid,
+          'sort': i,
+        });
+      }
+    }
+    if (rows.isNotEmpty) {
+      await _client.from('request_rooms').insert(rows);
+    }
+  }
+
+  /// Display name of the expert assigned to this request, if any.
+  Future<String?> fetchAssignedStaffName(String requestId) async {
+    final row = await _client
+        .from('requests')
+        .select('assigned_expert_id')
+        .eq('id', requestId)
+        .maybeSingle();
+    final id = row?['assigned_expert_id'] as String?;
+    if (id == null) return null;
+    final p = await _client
+        .from('profiles')
+        .select('full_name')
+        .eq('id', id)
+        .maybeSingle();
+    return p?['full_name'] as String?;
+  }
+
+  Future<List<Map<String, dynamic>>> fetchFieldValues(String requestId) async {
+    final rows = await _client
+        .from('request_field_values')
+        .select()
+        .eq('request_id', requestId)
+        .order('sort');
+    return [for (final r in rows) Map<String, dynamic>.from(r)];
   }
 }
 

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/formatters.dart';
 import '../../../data/catalog_repository.dart';
 import '../../../data/models.dart';
+import '../../../theme/app_icons.dart';
 import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
@@ -103,7 +104,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                 child: TextField(
                   decoration: const InputDecoration(
                     hintText: 'دوّر بالاسم أو الكود',
-                    prefixIcon: Icon(Icons.search),
+                    prefixIcon: AppIcon(OmranIcons.search, size: 20),
                   ),
                   onChanged: (v) => setState(() => _search = v.trim()),
                 ),

@@ -1,0 +1,184 @@
+// One place for the content every screen asks for.
+// The strings already live in data/section_questions.dart (the approved kit);
+// this file gives the room flow the same shape the pack expects.
+
+import '../../../data/section_questions.dart';
+
+export '../../../widgets/app_field.dart' show FieldSource;
+
+/// One measurement of one room.
+class FieldDef {
+  const FieldDef(this.key, this.label, this.hint,
+      {this.required = true, this.defaultCm});
+
+  final String key;
+  final String label;
+  final String hint;
+  final bool required;
+
+  /// الرقم التقديري اللي بيظهر جاهز في الشاشة. العميل بيعدّله.
+  final int? defaultCm;
+}
+
+/// One budget band. The key is what goes to the database.
+class BudgetBand {
+  const BudgetBand(this.key, this.label);
+
+  final String key;
+  final String label;
+}
+
+/// Measurements per room, keyed by the section name the customer picked.
+/// Built from dimensionsFor() so the room flow and the single-section flow
+/// can never drift apart.
+final Map<String, List<FieldDef>> kFieldsBySection = {
+  // «فرش أثاث كامل» stays in the map: its fields are the generic room
+  // measurements any picked room falls back to (see fieldsForRoom).
+  for (final entry in sectionCategoryName.entries)
+    if (entry.key != 'other')
+      entry.value: [
+        for (final f in dimensionsFor(entry.key))
+          FieldDef(f.key ?? f.label, f.label, 'سم', required: !f.optional),
+      ],
+};
+
+/// سؤال الخبير: لكل أوضة سطر بيقول الفريق هيسأل عن إيه بعد الطلب.
+/// بتتحدث مع كل سؤال حقيقي اتضاف في الشاشة، فمفيش تكرار.
+const Map<String, String> kAsksBySection = {
+  'المطبخ': 'أسئلة الفريق: الحوض والشفاط، وقطع البوتاجاز والتفاصيل اللي مش باينة في الصور',
+  'دريسنج': 'أسئلة الفريق: قطع الدريسنج والكراسي، وموضع المرايا',
+  'أوضة نوم': 'أسئلة الفريق: سرير بدورين؟ مساحة التسريحة؟ وموضع النوافذ',
+  'غرفة أطفال': 'أسئلة الفريق: سرير بدورين؟ مكتب دراسة؟ وتخزين تحت السرير؟',
+  'ركنة أو أنتريه': 'أسئلة الفريق: ركنة ولا أنتريه؟ وعدد الكراسي والافطار',
+  'سفرة': 'أسئلة الفريق: تفاصيل الطاولة وموضع الكراسي',
+  'وحدة تليفزيون': 'أسئلة الفريق: ارتفاع التليفزيون ومكان الكابلات',
+};
+
+/// سطر عام لأي أوضة مش في الخريطة: مفيش أوضة بتسيب من غير توضيح.
+const String kGenericAsk =
+    'أسئلة الفريق: تفاصيل الأوضة والقطع اللي مش باينة في الصور';
+
+/// Needs per room. Sections not listed here have no needs list: they show
+/// measurements only.
+const Map<String, List<String>> kNeedsBySection = needsBySection;
+
+/// Priorities, asked once for the whole order.
+const List<String> kPriorities = priorities;
+
+/// Approximate budget, asked once for the whole order.
+final List<BudgetBand> kBudgets = [
+  for (final b in budgets) BudgetBand(b.id, b.label),
+];
+
+/// مفتاح ثابت لكل أوضة. بيستخدم في الترتيب والحفظ، عشان أوضتين يفضلوا منفصلين
+/// حتى لو ليهم نفس رقم القسم في الداتابيز.
+const Map<String, String> kRoomKeys = <String, String>{
+  'المطبخ': 'kitchen',
+  'أوضة نوم': 'bedroom',
+  'دريسنج': 'dressing',
+  'غرفة أطفال': 'kids',
+  'ركنة أو أنتريه': 'sofa',
+  'سفرة': 'dining',
+  'وحدة تليفزيون': 'tv',
+};
+
+/// محتوى الأوضتين الجديدتين بس. أي أوضة تانية بتقرا من خرايط الكِت اللي فوق.
+const Map<String, List<FieldDef>> kRoomFields = <String, List<FieldDef>>{
+  'أوضة نوم': <FieldDef>[
+    FieldDef('room_length', 'طول الغرفة', 'من الحيطة للحيطة', defaultCm: 400),
+    FieldDef('room_width', 'عرض الغرفة', 'العرض اللي السرير هيتحط فيه',
+        defaultCm: 350),
+  ],
+  'دريسنج': <FieldDef>[
+    FieldDef('wall_length', 'طول الحائط', 'أطول حائط في الأوضة', defaultCm: 300),
+    FieldDef('depth', 'العمق المتاح', 'من الحائط لأول حاجة قدامه',
+        defaultCm: 65),
+    FieldDef('ceiling', 'ارتفاع السقف', 'بعد التشطيب', defaultCm: 270),
+  ],
+};
+
+const Map<String, List<String>> kRoomNeeds = <String, List<String>>{
+  'أوضة نوم': <String>[
+    'تخزين تحت السرير',
+    'مساحة للمرآة والتسريحة',
+    'إضاءة وتشطيب'
+  ],
+  'دريسنج': <String>[
+    'تخزين',
+    'شكل الأبواب',
+    'سهولة التنظيف',
+    'دريسنج مفتوح'
+  ],
+};
+
+/// أسئلة المطبخ الإضافية: التخزين (اختيار متعدد) والأجهزة الكهربائية.
+const List<String> kKitchenStorageOptions = <String>['أدراج', 'ضلف'];
+
+const List<String> kKitchenApplianceOptions = <String>[
+  'بوتاجاز',
+  'فرن',
+  'شفاط',
+  'تلاجة',
+  'غسالة أطباق',
+];
+
+const String kKitchenRoom = 'المطبخ';
+
+/// عدد الكراسي في السفرة بقوا عداد (+ و−)، مش اختيار من اللستة.
+const String kChairsRoom = 'سفرة';
+const String kChairsNeed = 'عدد الكراسي';
+
+/// سؤال الخبير: محتوى كل أوضة بيتقرا من الخريطة، وأي أوضة مش فيها
+/// بتاخد السطر العام — يعني كل أوضة ليها سطر «أسئلة الفريق».
+const Map<String, String> kRoomAsks = <String, String>{};
+
+/// الطراز والمستوى بيتسألوا في كل الأوض.
+
+const List<String> kStyles = <String>['مودرن', 'كلاسيك', 'مش متأكد'];
+
+const List<String> kLevels = <String>['اقتصادي', 'متوازن', 'فاخر', 'رشّح لي'];
+
+/// فتح الأبواب: الدريسنج بس، والسؤال بيغيّر المقاس عشان كده جاي قبل المراجعة.
+const String kDoorsRoom = 'دريسنج';
+
+const List<String> kDoorOptions = <String>[
+  'سحاب جرار',
+  'مفصلي',
+  'مش متأكد · انصحوني',
+];
+
+/// مفتاح الأوضة. الأوض المعروفة ليها مفتاح إنجليزي، وأي أوضة تانية بتاخد اسمها
+/// نفسه، فمفيش أوضتين بيتكتبوا على بعض.
+String roomKeyFor(String nameAr) => kRoomKeys[nameAr] ?? nameAr;
+
+/// مقاسات عامة لأي أوضة الكِت مالوش حقول ليها. دي حقول قسم «فرش أثاث كامل»
+/// نفسه من الكِت: حوائط، سقف، عمق. مفيش أي حقل مخترع عن شغل الأوضة.
+List<FieldDef> _genericRoomFields() =>
+    kFieldsBySection['فرش أثاث كامل'] ?? const <FieldDef>[];
+
+/// قراءة واحدة لكل شاشة: الأوضتين الجديدتين، وبعدين حقول الكِت، وبعدين
+/// المقاسات العامة. يعني مفيش أوضة بترجع فاضية.
+List<FieldDef> fieldsForRoom(String nameAr) {
+  final own = kRoomFields[nameAr];
+  if (own != null && own.isNotEmpty) return own;
+  final kit = kFieldsBySection[nameAr];
+  if (kit != null && kit.isNotEmpty) return kit;
+  return _genericRoomFields();
+}
+
+List<String> needsForRoom(String nameAr) {
+  final base = kRoomNeeds[nameAr] ?? kNeedsBySection[nameAr] ?? const <String>[];
+  // «عدد الكراسي» في السفرة مش اختيار من اللستة — ده عداد لوحده في الشاشة.
+  if (nameAr == kChairsRoom) {
+    return <String>[for (final n in base) if (n != kChairsNeed) n];
+  }
+  return base;
+}
+
+String? askForRoom(String nameAr) =>
+    kRoomAsks[nameAr] ?? kAsksBySection[nameAr] ?? kGenericAsk;
+
+bool roomHasDoors(String nameAr) => nameAr == kDoorsRoom;
+
+/// كل الأوض ليها أسئلة: الطراز ومستوى الخامات على الأقل.
+bool roomHasQuestions(String nameAr) => true;

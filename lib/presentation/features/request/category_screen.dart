@@ -1,95 +1,125 @@
+// القسم — nine cards driven by omranSections only. Order, titles, captions
+// and icons all come from that list; this file never composes them.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../data/catalog_repository.dart';
+import '../../../data/models.dart';
 import '../../../data/request_repository.dart';
-import '../../theme/colors.dart';
-import '../../theme/spacing.dart';
-import '../../theme/typography.dart';
-import '../../widgets/catalog_cards.dart';
-import '../../widgets/feedback.dart';
+import '../../../data/section_questions.dart';
+import '../../../state/full_furnishing_controller.dart';
+import '../../../theme/app_sections.dart';
+import '../../../theme/app_icons.dart';
+import '../../../theme/app_tokens.dart';
+import '../../../widgets/app_banner.dart';
+import '../../../widgets/app_button.dart';
+import '../../../widgets/app_flow_scaffold.dart';
+import '../../../widgets/app_hero.dart';
+import '../../../widgets/app_section_card.dart';
+import 'order_steps.dart';
 
-final _categoriesProvider = FutureProvider(
-  (ref) async {
-    final repo = ref.watch(catalogRepositoryProvider);
-    final items = await repo.fetchCategories();
-    // Sign catalog-media paths once; http(s) values pass through.
-    final urls = <String, String?>{};
-    for (final c in items) {
-      final path = c.imagePath;
-      if (path == null || path.isEmpty) continue;
-      urls[c.id] = path.startsWith('http')
-          ? path
-          : await repo.signedUrl('catalog-media', path);
-    }
-    return (items: items, urls: urls);
-  },
+final _categoriesProvider = FutureProvider<List<Category>>(
+  (ref) => ref.watch(catalogRepositoryProvider).fetchCategories(),
 );
 
-/// C4 Category [p16]: step 1 of 5. Picking a category creates a server
-/// draft and opens the photo slots screen (C24). Rectangular row cards.
-class CategoryScreen extends ConsumerWidget {
-  const CategoryScreen({super.key});
+class CategoryScreen extends ConsumerStatefulWidget {
+  const CategoryScreen({super.key, required this.requestId});
 
-  Future<void> _pick(BuildContext context, WidgetRef ref, String categoryId) async {
+  final String requestId;
+
+  @override
+  ConsumerState<CategoryScreen> createState() => _CategoryScreenState();
+}
+
+class _CategoryScreenState extends ConsumerState<CategoryScreen> {
+  String? _selectedId;
+  bool _saving = false;
+  String? _error;
+
+  OmranSection? get _selected {
+    for (final s in omranSections) {
+      if (s.id == _selectedId) return s;
+    }
+    return null;
+  }
+
+  Future<void> _next() async {
+    final section = _selected;
+    if (section == null) return;
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
     try {
-      final requestId = await ref
-          .read(requestRepositoryProvider)
-          .createDraft(categoryId: categoryId);
-      if (context.mounted) context.push('/request/$requestId/photos');
-    } catch (_) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('مش قادرين نبدأ الطلب دلوقتي، حاول تاني')),
-        );
+      final categories = await ref.read(_categoriesProvider.future);
+      final nameAr = sectionCategoryName[section.id]!;
+      final category = categories.where((c) => c.nameAr == nameAr).firstOrNull;
+      if (category == null) throw StateError('unknown section $nameAr');
+      final repo = ref.read(requestRepositoryProvider);
+      await repo.saveSection(widget.requestId, category.id);
+      final controller = ref.read(fullFurnishingProvider.notifier);
+      if (section.id != 'full_furnishing' && section.id != 'other') {
+        controller.addSection(section.id);
       }
+      if (!mounted) return;
+      switch (section.id) {
+        case 'full_furnishing':
+          context.push('/request/${widget.requestId}/full/rooms');
+        case 'other':
+          context.push('/request/${widget.requestId}/notes');
+        default:
+          context.push('/request/${widget.requestId}/place');
+      }
+    } catch (_) {
+      if (mounted) setState(() => _error = 'مش قادرين نحفظ القسم، جرّب تاني');
+    } finally {
+      if (mounted) setState(() => _saving = false);
     }
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final data = ref.watch(_categoriesProvider);
-
-    return Scaffold(
-      appBar: AppBar(title: const Text('اعملها بكام؟')),
-      body: SafeArea(
-        child: data.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (_, __) => AppErrorState(
-            title: 'مش قادرين نحمّل الأقسام',
-            onRetry: () => ref.invalidate(_categoriesProvider),
+  Widget build(BuildContext context) {
+    return AppFlowScaffold(
+      title: 'القسم',
+      steps: OrderSteps.single, step: 1,
+      onBack: () => context.pop(),
+      busy: _saving,
+      banner: _error == null
+          ? null
+          : AppBanner(
+              message: _error!,
+              tone: AppBannerTone.danger,
+              iconPaths: OmranIcons.alert,
+            ),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const AppHero(
+            title: 'اختار القسم',
+            message: 'القسم هو اللي بيحدد الأسئلة والمقاسات اللي هتظهر بعد كده — عشان مايتسألش عن حاجة مالهاش لازمة في النوع ده.',
           ),
-          data: (d) => ListView(
-            padding: const EdgeInsets.all(AppSpacing.screenPadding),
+          const SizedBox(height: AppSpace.blockGap),
+          AppSectionGrid(
             children: [
-              Text('إيه اللي عايز تعمله؟', style: AppText.section),
-              const SizedBox(height: AppSpacing.x1),
-              Text('الخطوة 1 من 5', style: AppText.caption),
-              const SizedBox(height: AppSpacing.x2),
-              // 5-step progress bar per spec.
-              ClipRRect(
-                borderRadius: BorderRadius.circular(4),
-                child: const LinearProgressIndicator(
-                  value: 0.2,
-                  minHeight: 5,
-                  backgroundColor: AppColors.oak200,
-                  valueColor: AlwaysStoppedAnimation(AppColors.buttonBrown),
+              for (final section in omranSections.where((s) => s.showInGrid))
+                AppSectionCard(
+                  title: section.title,
+                  caption: section.cardCaption,
+                  icon: section.icon,
+                  selected: section.id == _selectedId,
+                  onTap: () => setState(() => _selectedId = section.id),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.x4),
-              for (final c in d.items) ...[
-                CategoryRowCard(
-                  name: c.nameAr,
-                  imageUrl: d.urls[c.id],
-                  onTap: () => _pick(context, ref, c.id),
-                ),
-                const SizedBox(height: AppSpacing.x3),
-              ],
             ],
           ),
-        ),
+          const SizedBox(height: AppSpace.blockGap),
+        ],
       ),
+      primary: AppButton(
+        label: 'كمّل للمكان',
+        onPressed: _selected == null || _saving ? null : _next,
+      ),
+      secondary: AppButtonSecondary(label: 'رجوع للصور والملاحظات', onPressed: () => context.pop()),
     );
   }
 }

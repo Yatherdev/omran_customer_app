@@ -4,12 +4,9 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../data/request_repository.dart';
-import '../../theme/colors.dart';
-import '../../theme/spacing.dart';
-import '../../theme/typography.dart';
-import '../../widgets/common.dart';
-import '../../widgets/feedback.dart';
 import '../../../data/realtime_db_tick.dart';
+import '../../../theme/app_tokens.dart';
+import '../../widgets/feedback.dart';
 
 /// Arabic label for a request status, shared by C19 and the detail screen.
 String requestStatusLabel(String dbValue) => switch (dbValue) {
@@ -52,8 +49,8 @@ bool _inTab(_RequestsTab tab, String status, bool draft) {
   }
 }
 
-/// C19 My requests [p35]: tabs current / drafts / completed.
-/// Empty state: «لسه ما عندكش طلبات».
+/// C19 My requests: tabs current / drafts / completed — قائمة مضغوطة
+/// في شيت واحد بفواصل رفيعة. Empty state: «لسه ما عندكش طلبات».
 class RequestsScreen extends ConsumerStatefulWidget {
   const RequestsScreen({super.key});
 
@@ -64,27 +61,53 @@ class RequestsScreen extends ConsumerStatefulWidget {
 class _RequestsScreenState extends ConsumerState<RequestsScreen> {
   _RequestsTab _tab = _RequestsTab.current;
 
+  // كل المقاسات بتتضرب في k (عرض الشاشة ÷ ٤١٢، محصورة ٠٫٧٨–١٫١٥).
+  static const double _kBase = 412;
+  static const double _kMin = 0.78;
+  static const double _kMax = 1.15;
+
+  static const double _titleSize = 22;
+  static const double _titleTopPad = 14;
+  static const double _sidePad = 22;
+  static const double _titleLineHeight = 1.5;
+
+  static const double _tabsGap = 14;
+  static const double _tabsHeight = 42;
+  static const double _tabsRadius = 21;
+  static const double _tabsInnerPad = 3;
+  static const double _tabRadius = 18;
+  static const double _tabFontSize = 12.5;
+
+  static const double _sheetGap = 18;
+  static const double _sheetRadius = 16;
+  static const double _sheetBottomPad = 22;
+  static const double _rowPad = 16;
+
+  static const double _nameSize = 15.5;
+  static const double _metaSize = 11;
+  static const double _nameToDateGap = 3;
+  static const double _statusDot = 5;
+  static const double _dotToText = 6;
+  static const double _textToChevron = 9;
+  static const double _chevronSize = 13;
+  static const double _blockToStatus = 8;
+
+  String _tabLabel(_RequestsTab t) => switch (t) {
+        _RequestsTab.current => 'الحالية',
+        _RequestsTab.drafts => 'المسودات',
+        _RequestsTab.completed => 'المنتهية',
+      };
+
   @override
   Widget build(BuildContext context) {
     final requests = ref.watch(myRequestsProvider);
+    final k = (MediaQuery.sizeOf(context).width / _kBase)
+        .clamp(_kMin, _kMax);
 
-    return DefaultTabController(
-      length: 3,
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('طلباتي'),
-          bottom: TabBar(
-            onTap: (i) => setState(
-              () => _tab = _RequestsTab.values[i],
-            ),
-            tabs: const [
-              Tab(text: 'الحالية'),
-              Tab(text: 'المسودات'),
-              Tab(text: 'المنتهية'),
-            ],
-          ),
-        ),
-        body: requests.when(
+    return Scaffold(
+      backgroundColor: AppColors.ground,
+      body: SafeArea(
+        child: requests.when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (_, __) => AppErrorState(
             title: 'مش قادرين نحمّل طلباتك',
@@ -106,12 +129,29 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
             }
             return RefreshIndicator(
               onRefresh: () async => ref.invalidate(myRequestsProvider),
-              child: ListView.separated(
-                padding: const EdgeInsets.all(AppSpacing.screenPadding),
-                itemCount: filtered.length,
-                separatorBuilder: (_, __) =>
-                    const SizedBox(height: AppSpacing.x3),
-                itemBuilder: (_, i) => _RequestCard(request: filtered[i]),
+              child: ListView(
+                padding: EdgeInsets.only(
+                  top: _titleTopPad * k,
+                  left: _sidePad * k,
+                  right: _sidePad * k,
+                  bottom: _sheetBottomPad * k,
+                ),
+                children: [
+                  Text(
+                    'طلباتي',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: _fs(k, _titleSize),
+                      fontWeight: FontWeight.w700,
+                      height: _titleLineHeight,
+                      color: AppColors.ordersInk,
+                    ),
+                  ),
+                  SizedBox(height: _tabsGap * k),
+                  _tabBar(k),
+                  SizedBox(height: _sheetGap * k),
+                  _sheet(filtered, k),
+                ],
               ),
             );
           },
@@ -119,74 +159,178 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
       ),
     );
   }
+
+  Widget _tabBar(double k) {
+    return Material(
+      color: AppColors.ordersTrack,
+      borderRadius: BorderRadius.circular(_tabsRadius * k),
+      clipBehavior: Clip.antiAlias,
+      child: SizedBox(
+        height: _tabsHeight * k,
+        child: Padding(
+          padding: EdgeInsets.all(_tabsInnerPad * k),
+          child: Row(
+            children: [
+              for (final t in _RequestsTab.values)
+                Expanded(child: _tabItem(t, k)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _tabItem(_RequestsTab t, double k) {
+    final selected = t == _tab;
+    return InkWell(
+      onTap: () => setState(() => _tab = t),
+      borderRadius: BorderRadius.circular(_tabRadius * k),
+      child: Container(
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: selected ? AppColors.paperAlt : Colors.transparent,
+          borderRadius: BorderRadius.circular(_tabRadius * k),
+        ),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            _tabLabel(t),
+            maxLines: 1,
+            style: TextStyle(
+              fontSize: _fs(k, _tabFontSize),
+              fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+              color: selected ? AppColors.ordersInk : AppColors.ordersInkSoft,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _sheet(List<Map<String, dynamic>> items, double k) {
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: AppColors.paperAlt,
+        border: Border.all(
+          color: AppColors.iconSquareBorder,
+          width: k,
+        ),
+        borderRadius: BorderRadius.circular(_sheetRadius * k),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < items.length; i++) ...[
+            if (i > 0)
+              Divider(
+                height: k,
+                thickness: k,
+                color: AppColors.iconSquareBorder,
+              ),
+            _OrderRow(request: items[i], k: k),
+          ],
+        ],
+      ),
+    );
+  }
 }
 
-class _RequestCard extends StatelessWidget {
-  const _RequestCard({required this.request});
+/// عامل المقاس المشترك: مقاس × k مع حد أدنى للخط ١٠.
+double _fs(double k, double base) => (base * k).clamp(10, 999);
+
+class _OrderRow extends StatelessWidget {
+  const _OrderRow({required this.request, required this.k});
 
   final Map<String, dynamic> request;
+  final double k;
 
   @override
   Widget build(BuildContext context) {
     final category =
         (request['categories'] as Map?)?['name_ar'] as String? ?? 'طلب';
     final status = request['status'] as String? ?? 'draft';
-    final rejected = status == 'rejected';
     final createdAt = DateTime.tryParse(
       request['created_at'] as String? ?? '',
     );
 
-    return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.x3),
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: () => context.push('/request/${request['id']}'),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(category, style: AppText.section),
-                const SizedBox(height: AppSpacing.x1),
-                Text(
-                  createdAt == null
-                      ? ''
-                      : DateFormat('d MMM yyyy', 'ar').format(createdAt),
-                  style: AppText.caption,
-                ),
-                if (rejected &&
-                    (request['rejection_reason'] as String?)?.isNotEmpty ==
-                        true) ...[
-                  const SizedBox(height: AppSpacing.x1),
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: _RequestsScreenState._rowPad * k,
+          vertical: _RequestsScreenState._rowPad * k,
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
                   Text(
-                    request['rejection_reason'] as String,
-                    style: AppText.caption.copyWith(color: AppColors.clay700),
-                    maxLines: 2,
+                    category,
+                    maxLines: 1,
                     overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: _fs(k, _RequestsScreenState._nameSize),
+                      fontWeight: FontWeight.w600,
+                      height: _RequestsScreenState._titleLineHeight,
+                      color: AppColors.ordersInk,
+                    ),
+                  ),
+                  SizedBox(
+                    height: _RequestsScreenState._nameToDateGap * k,
+                  ),
+                  Text(
+                    createdAt == null
+                        ? ''
+                        : DateFormat('d MMM yyyy', 'ar').format(createdAt),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: _fs(k, _RequestsScreenState._metaSize),
+                      fontWeight: FontWeight.w400,
+                      height: _RequestsScreenState._titleLineHeight,
+                      color: AppColors.ordersDate,
+                    ),
                   ),
                 ],
-              ],
-            ),
-          ),
-          const SizedBox(width: AppSpacing.x2),
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.x2,
-              vertical: AppSpacing.x1,
-            ),
-            decoration: BoxDecoration(
-              color: rejected
-                  ? AppColors.clay100
-                  : AppColors.sage100,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Text(
-              requestStatusLabel(status),
-              style: AppText.tiny.copyWith(
-                color: rejected ? AppColors.clay700 : AppColors.sage700,
               ),
             ),
-          ),
-        ],
+            SizedBox(width: _RequestsScreenState._blockToStatus * k),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: _RequestsScreenState._statusDot * k,
+                  height: _RequestsScreenState._statusDot * k,
+                  decoration: const BoxDecoration(
+                    color: AppColors.ordersStatus,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                SizedBox(width: _RequestsScreenState._dotToText * k),
+                Text(
+                  requestStatusLabel(status),
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: _fs(k, _RequestsScreenState._metaSize),
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.ordersStatus,
+                  ),
+                ),
+                SizedBox(width: _RequestsScreenState._textToChevron * k),
+                Icon(
+                  Icons.chevron_left,
+                  size: _RequestsScreenState._chevronSize * k,
+                  color: AppColors.ordersChevron,
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
