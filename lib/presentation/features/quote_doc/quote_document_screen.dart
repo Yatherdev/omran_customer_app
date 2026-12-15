@@ -11,6 +11,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:share_plus/share_plus.dart';
 
+import '../../../data/journey_repository.dart';
 import '../../../data/payment_repository.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/live_refresh.dart';
@@ -38,6 +39,8 @@ class _QuoteDocumentScreenState extends ConsumerState<QuoteDocumentScreen> {
   QuoteSnapshot? _snapshot;
   Object? _error;
   bool _downloading = false;
+  bool _verifying = false;
+  bool _verificationSent = false;
   double? _docScaledHeight;
   bool _measured = false;
 
@@ -127,6 +130,8 @@ class _QuoteDocumentScreenState extends ConsumerState<QuoteDocumentScreen> {
                   busy: _downloading,
                   onConfirm: () => _openConfirm(snap),
                   onDownload: _download,
+                  onRequestVerification: () => _requestVerification(snap),
+                  verificationPending: _verificationSent,
                 ),
               ],
             ),
@@ -156,6 +161,37 @@ class _QuoteDocumentScreenState extends ConsumerState<QuoteDocumentScreen> {
       _ => '/visit/${result.orderId}',
     };
     context.pushReplacement(route);
+  }
+
+  Future<void> _requestVerification(QuoteSnapshot snap) async {
+    if (_verifying) return;
+    setState(() => _verifying = true);
+    try {
+      await ref
+          .read(journeyRepositoryProvider)
+          .requestVerification(snap.offerId);
+      if (!mounted) return;
+      setState(() => _verificationSent = true);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('اتبعت للورشة. هيراجعوا العرض ويردوا عليك.'),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      final text = e.toString();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(text.contains('verification_already_pending')
+              ? 'الطلب اتبعت خلاص ومستني المراجعة.'
+              : text.contains('version_not_open')
+                  ? 'العرض ده مش مفتوح للتحقق دلوقتي.'
+                  : 'الطلب مانفعش، جرّب تاني.'),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _verifying = false);
+    }
   }
 
   // ---- export -----------------------------------------------------------

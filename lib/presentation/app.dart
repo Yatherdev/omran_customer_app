@@ -58,8 +58,6 @@ import 'features/requests/detail/request_detail_screen.dart';
 import 'features/requests/requests_screen.dart';
 import 'theme/app_theme.dart';
 
-final _rootNavigatorKey = GlobalKey<NavigatorState>();
-
 /// App locale, seeded from the profile and persisted via savePreferences.
 /// 'ar' is RTL, 'en' mirrors to LTR.
 final localeProvider = StateProvider<Locale>((ref) {
@@ -84,8 +82,12 @@ final routerProvider = Provider<GoRouter>((ref) {
     notifier.dispose();
   });
 
+  // مفتاح الـ Navigator جوه الـ provider: لو الراوتر اتبنى تاني ومفتاح واحد
+  // مشترك فضل عالق في الشجرة القديمة، الاتنين بيستخدموا نفس الـ GlobalKey
+  // وبيحصل assertion في navigator.dart. كل نسخة راوتر ليها مفتاحها.
+  final rootNavigatorKey = GlobalKey<NavigatorState>();
   return GoRouter(
-    navigatorKey: _rootNavigatorKey,
+    navigatorKey: rootNavigatorKey,
     initialLocation: '/splash',
     refreshListenable: notifier,
     redirect: (context, state) {

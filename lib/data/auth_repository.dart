@@ -202,11 +202,12 @@ class AuthRepository {
   }) async {
     final userId = currentUserId;
     if (userId == null) return;
-    await _client.from('profiles').update({
+    await _client.from('profiles').upsert({
+      'id': userId,
       'full_name': fullName,
       'phone': phone,
       'area': area,
-    }).eq('id', userId);
+    });
   }
 }
 

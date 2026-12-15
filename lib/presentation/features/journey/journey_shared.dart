@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/formatters.dart';
 import '../../theme/colors.dart';
 import '../../theme/typography.dart';
-import '../../widgets/common.dart';
 
 /// Shared pieces for the order journey screens (spec 3e). Each exists once.
 
 /// Pushed-screen app bar: back chevron, centred title, trailing reference.
 class JourneyAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const JourneyAppBar({super.key, required this.title, this.reference});
+  const JourneyAppBar(
+      {super.key, required this.title, this.reference, this.subtitle});
 
   final String title;
   final String? reference;
+  final String? subtitle;
 
   @override
   Size get preferredSize => const Size.fromHeight(48);
@@ -39,16 +39,35 @@ class JourneyAppBar extends StatelessWidget implements PreferredSizeWidget {
           ),
         ),
       ),
-      title: Text(title,
-          style: AppText.bodyMedium.copyWith(
-              fontWeight: FontWeight.w700, color: AppColors.heading)),
+      title: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(title,
+              maxLines: 1,
+              softWrap: false,
+              style: AppText.bodyMedium.copyWith(
+                  fontWeight: FontWeight.w700, color: AppColors.heading)),
+          if (subtitle != null)
+            Text(subtitle!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppText.tiny
+                    .copyWith(color: AppColors.disabledText)),
+        ],
+      ),
       actions: [
         if (reference != null && reference!.isNotEmpty)
           Padding(
             padding: const EdgeInsetsDirectional.only(end: 16),
             child: Center(
-              child: Text(reference!,
-                  style: AppText.tiny.copyWith(color: AppColors.disabledText)),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 120),
+                child: Text(reference!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.tiny
+                        .copyWith(color: AppColors.disabledText)),
+              ),
             ),
           ),
       ],

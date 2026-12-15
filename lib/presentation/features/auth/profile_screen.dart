@@ -2,15 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/auth_strings.dart';
 import '../../../data/auth_repository.dart';
 import '../../theme/spacing.dart';
-import '../../theme/typography.dart';
-import '../../widgets/buttons.dart';
-import '../../widgets/inputs.dart';
+import '../auth_v2/auth_ui.dart';
 import '../../../core/error_log.dart';
 
-/// C2 final step [p14]: name + area only. Area list is pending (Q15),
-/// so it is free text for now.
+/// C2 final step: name + phone + area, drawn with the same auth frame as
+/// sign-up. Area list is pending (Q15), so it is free text for now.
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
 
@@ -24,7 +23,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   final _areaController = TextEditingController();
   bool _loading = false;
   bool _checked = false;
-  String? _error;
+  String? _nameError;
+  String? _phoneError;
+  String? _areaError;
 
   @override
   void initState() {
@@ -63,22 +64,18 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final name = _nameController.text.trim();
     final phone = _phoneController.text.trim();
     final area = _areaController.text.trim();
-    if (name.length < 3) {
-      setState(() => _error = 'اكتب اسمك كامل');
-      return;
-    }
-    if (!RegExp(r'^01[0-9]{9}$').hasMatch(phone)) {
-      setState(() => _error = 'اكتب رقم موبايل مصري صحيح (١١ رقم يبدأ بـ ٠١)');
-      return;
-    }
-    if (area.length < 3) {
-      setState(() => _error = 'اكتب عنوانك (المنطقة والشارع)');
-      return;
-    }
     setState(() {
-      _loading = true;
-      _error = null;
+      _nameError = name.length < 3 ? 'اكتب اسمك كامل' : null;
+      _phoneError = !RegExp(r'^01[0-9]{9}$').hasMatch(phone)
+          ? 'اكتب رقم موبايل مصري صحيح (١١ رقم يبدأ بـ ٠١)'
+          : null;
+      _areaError =
+          area.length < 3 ? 'اكتب عنوانك (المنطقة والشارع)' : null;
     });
+    if (_nameError != null || _phoneError != null || _areaError != null) {
+      return;
+    }
+    setState(() => _loading = true);
     try {
       await ref
           .read(authRepositoryProvider)
@@ -91,7 +88,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       if (mounted) context.go('/home');
     } catch (e) {
       logError('profile_screen._save', e);
-      setState(() => _error = 'حصلت مشكلة، حاول تاني');
+      if (mounted) {
+        showAuthToast(context, 'حصلت مشكلة، حاول تاني');
+      }
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -102,47 +101,79 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     if (!_checked) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
-    return Scaffold(
-      appBar: AppBar(title: const Text('كمّل حسابك')),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.screenPadding),
-          children: [
-            AppTextField(
-              controller: _nameController,
-              label: 'الاسم',
-              hint: 'اسمك',
-            ),
-            const SizedBox(height: AppSpacing.x4),
-            AppTextField(
-              controller: _phoneController,
-              label: 'رقم الموبايل',
-              hint: '01xxxxxxxxx',
-              keyboardType: TextInputType.phone,
-            ),
-            const SizedBox(height: AppSpacing.x4),
-            AppTextField(
-              controller: _areaController,
-              label: 'العنوان',
-              hint: 'مثال: مدينة نصر، شارع عباس العقاد',
-            ),
-            if (_error != null) ...[
-              const SizedBox(height: AppSpacing.x2),
-              Text(
-                _error!,
-                style: AppText.caption.copyWith(
-                  color: Theme.of(context).colorScheme.error,
-                ),
-              ),
-            ],
-            const SizedBox(height: AppSpacing.x6),
-            AppButton(
-              label: 'متابعة',
-              isLoading: _loading,
-              onPressed: _save,
-            ),
-          ],
-        ),
+    return AuthScaffold(
+      head: const AuthHeadline(
+        firstLine: 'كمّل حسابك',
+        secondLine: 'عشان نبدأ',
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SizedBox(height: AuthDims.markGapSignup),
+          const AuthLockup(),
+          const SizedBox(height: AuthDims.formGapSignup),
+          const AuthTagline(
+            line1: 'خلّينا نعرف نوصل ليك',
+            line2: 'اسمك ورقمك وعنوانك، وبس كده',
+          ),
+          const SizedBox(height: AuthDims.taglineGapSignup),
+          AuthField(
+            controller: _nameController,
+            label: AuthStrings.nameLabel,
+            error: _nameError,
+            enabled: !_loading,
+            showLabel: false,
+            prefixIcon: Icons.person_outline_rounded,
+            hint: AuthStrings.fieldNameHint,
+            textInputAction: TextInputAction.next,
+            onFocusChange: (f) {
+              if (!f && _nameError != null) {
+                setState(() => _nameError = null);
+              }
+            },
+          ),
+          const SizedBox(height: AuthDims.fieldGap),
+          AuthField(
+            controller: _phoneController,
+            label: 'الموبايل',
+            error: _phoneError,
+            enabled: !_loading,
+            showLabel: false,
+            prefixIcon: Icons.phone_iphone_rounded,
+            hint: '٠١ ٢٣٤ ٥٦ ٧٨ ٩٠',
+            keyboardType: TextInputType.phone,
+            textInputAction: TextInputAction.next,
+            onFocusChange: (f) {
+              if (!f && _phoneError != null) {
+                setState(() => _phoneError = null);
+              }
+            },
+          ),
+          const SizedBox(height: AuthDims.fieldGap),
+          AuthField(
+            controller: _areaController,
+            label: 'العنوان',
+            error: _areaError,
+            enabled: !_loading,
+            showLabel: false,
+            prefixIcon: Icons.location_on_outlined,
+            hint: 'المنطقة والشارع',
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => _save(),
+            onFocusChange: (f) {
+              if (!f && _areaError != null) {
+                setState(() => _areaError = null);
+              }
+            },
+          ),
+          const SizedBox(height: AppSpacing.x4),
+          AuthPrimaryButton(
+            label: 'حفظ ومتابعة',
+            loading: _loading,
+            enabled: !_loading,
+            onPressed: _save,
+          ),
+        ],
       ),
     );
   }
