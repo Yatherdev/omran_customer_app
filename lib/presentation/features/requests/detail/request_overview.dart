@@ -177,7 +177,8 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
   }
 
   String? get _singleRoomName {
-    final raw = widget.request['room_name_ar'] ??
+    final raw =
+        widget.request['room_name_ar'] ??
         widget.request['section_name_ar'] ??
         widget.request['room_label'];
     if (raw is! String) return null;
@@ -223,14 +224,14 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
     }
   }
 
-  /// سطر فرعي لصف «مراجعة فنية»: أول ملاحظة من الفريق، أو طلب
-  /// التعديل المعلّق لو موجود — وبنصها زي ما هي من غير إعادة صياغة.
+  /// سطر فرعي لصف «مراجعة فنية»: أول ملاحظة من الفريق. لو فيه طلب
+  /// تعديل معلّق بيرجّع null — مفيش سطر خالص تحت اسم الخطوة.
   String? _reviewSubtitle(Map<String, dynamic>? data) {
     if (data == null) return null;
     final changes = data['changes'] as List? ?? const [];
     for (final c in changes) {
       if (c is Map && c['state'] == 'pending') {
-        return 'تعديل مطلوب: من ${c['from']} لـ ${c['to']}';
+        return null;
       }
     }
     final review = data['review'];
@@ -255,14 +256,13 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
         context.push('/request/$id/quote-doc');
       case 3:
         final status = widget.request['status'];
-        final signed = status == 'contracted' ||
+        final signed =
+            status == 'contracted' ||
             status == 'in_production' ||
             status == 'ready_for_delivery' ||
             status == 'delivered' ||
             status == 'closed';
-        context.push(signed
-            ? '/order/$id/production'
-            : '/order/$id/contract');
+        context.push(signed ? '/order/$id/production' : '/order/$id/contract');
       default:
         break;
     }
@@ -517,7 +517,8 @@ class _JourneyCard extends StatelessWidget {
               first: i == 0,
               last: i == _labels.length - 1,
               subtitle: subtitleFor?.call(i),
-              onTap: onStageTap != null &&
+              onTap:
+                  onStageTap != null &&
                       interactiveStages.contains(i) &&
                       i <= step - 1
                   ? () => onStageTap!(i)
@@ -617,13 +618,14 @@ class _JourneyRow extends StatelessWidget {
                         style: TextStyle(
                           fontSize: _s(context, 2.8, 9, 11.5),
                           height: 1.45,
-                          fontWeight:
-                              current ? FontWeight.w700 : FontWeight.w500,
+                          fontWeight: current
+                              ? FontWeight.w700
+                              : FontWeight.w500,
                           color: done
                               ? _cNameDone
                               : current
-                                  ? _cInk
-                                  : _cNameTodo,
+                              ? _cInk
+                              : _cNameTodo,
                         ),
                       ),
                       if (subtitle != null) ...[
@@ -644,12 +646,14 @@ class _JourneyRow extends StatelessWidget {
                   ),
                 ),
                 SizedBox(width: _s(context, 2, 6, 10)),
-                Expanded(
-                  child: Container(height: 1, color: _cSoftLine),
-                ),
+                Expanded(child: Container(height: 1, color: _cSoftLine)),
                 SizedBox(width: _s(context, 2, 6, 10)),
                 Text(
-                  done ? 'تم' : current ? 'الآن' : 'لم يبدأ',
+                  done
+                      ? 'تم'
+                      : current
+                      ? (onTap != null ? 'اضغط هنا' : 'الآن')
+                      : 'لم يبدأ',
                   style: TextStyle(
                     fontSize: _s(context, 2.4, 8, 10),
                     height: 1.2,
@@ -657,8 +661,8 @@ class _JourneyRow extends StatelessWidget {
                     color: done
                         ? _cSub
                         : current
-                            ? _cOrange
-                            : _cTodoLabel,
+                        ? _cOrange
+                        : _cTodoLabel,
                   ),
                 ),
               ],
@@ -695,9 +699,7 @@ class _JourneyRow extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: done ? _cBrown : _cCream,
-        border: done
-            ? null
-            : Border.all(color: _cDotEmpty, width: 1.7),
+        border: done ? null : Border.all(color: _cDotEmpty, width: 1.7),
       ),
     );
   }
@@ -720,11 +722,11 @@ class _BudgetStrip extends StatelessWidget {
     if (level == null) return const SizedBox.shrink();
 
     Widget sep() => Container(
-          width: 1,
-          height: _s(context, 3.2, 11, 14),
-          color: AppColors.border2,
-          margin: EdgeInsets.symmetric(horizontal: _s(context, 1.8, 5, 8)),
-        );
+      width: 1,
+      height: _s(context, 3.2, 11, 14),
+      color: AppColors.border2,
+      margin: EdgeInsets.symmetric(horizontal: _s(context, 1.8, 5, 8)),
+    );
 
     return Container(
       margin: EdgeInsets.symmetric(horizontal: AppSpace.rowPadH),
@@ -847,11 +849,7 @@ class _CellsCard extends StatelessWidget {
 }
 
 class _Cell extends StatelessWidget {
-  const _Cell({
-    required this.label,
-    required this.value,
-    required this.onTap,
-  });
+  const _Cell({required this.label, required this.value, required this.onTap});
 
   final String label;
   final String value;
@@ -977,14 +975,14 @@ class _RoomsSheetState extends State<_RoomsSheet> {
     final activeName = isSingle
         ? (widget.singleRoomName ?? '')
         : ((widget.rooms[_tab.clamp(0, widget.rooms.length - 1)]['name_ar']
-                as String?) ??
-            'أوضة ${arDigits(_tab + 1)}');
+                  as String?) ??
+              'أوضة ${arDigits(_tab + 1)}');
     final activeNotes = isSingle
         ? ((widget.request['notes'] as String?) ?? '').trim()
         : (((widget.rooms[_tab.clamp(0, widget.rooms.length - 1)]['notes']
-                    as String?) ??
-                '')
-            .trim());
+                      as String?) ??
+                  '')
+              .trim());
 
     return DraggableScrollableSheet(
       initialChildSize: 0.82,
@@ -994,9 +992,7 @@ class _RoomsSheetState extends State<_RoomsSheet> {
         return Container(
           decoration: const BoxDecoration(
             color: _cSheet,
-            borderRadius: BorderRadius.vertical(
-              top: Radius.circular(26),
-            ),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
           ),
           child: ListView(
             controller: scroll,
@@ -1012,9 +1008,7 @@ class _RoomsSheetState extends State<_RoomsSheet> {
               ),
               if (_multi) ...[
                 Padding(
-                  padding: const EdgeInsetsDirectional.only(
-                    top: _roomsSubGap,
-                  ),
+                  padding: const EdgeInsetsDirectional.only(top: _roomsSubGap),
                   child: _RoomsStrip(
                     rooms: <String>[
                       for (var i = 0; i < widget.rooms.length; i++)
@@ -1231,9 +1225,9 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
   List<RequestPhoto> get _activePhotos => _photosOf(_activeIndex);
 
   List<RequestPhoto> _photosOf(int roomIndex) => <RequestPhoto>[
-        for (final p in _photos)
-          if (p.roomIndex == roomIndex) p,
-      ];
+    for (final p in _photos)
+      if (p.roomIndex == roomIndex) p,
+  ];
 
   String _roomLabel(int index) {
     if (widget.rooms.isEmpty) return widget.singleRoomName ?? '';
@@ -1298,13 +1292,9 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
                 ),
               if (_multi) ...[
                 Padding(
-                  padding: const EdgeInsetsDirectional.only(
-                    top: _roomsSubGap,
-                  ),
+                  padding: const EdgeInsetsDirectional.only(top: _roomsSubGap),
                   child: _RoomsStrip(
-                    rooms: <String>[
-                      for (final i in _tabIndexes) _roomLabel(i),
-                    ],
+                    rooms: <String>[for (final i in _tabIndexes) _roomLabel(i)],
                     selected: _tab,
                     onSelected: (i) => setState(() {
                       _tab = i;
@@ -1375,8 +1365,12 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
                                           vertical: 5,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: AppColors.ink.withValues(alpha: 0.55),
-                                          borderRadius: BorderRadius.circular(999),
+                                          color: AppColors.ink.withValues(
+                                            alpha: 0.55,
+                                          ),
+                                          borderRadius: BorderRadius.circular(
+                                            999,
+                                          ),
                                         ),
                                         child: Text(
                                           '${arDigits(_page + 1)} من ${arDigits(photos.length)}',
@@ -1604,9 +1598,9 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
     } catch (e) {
       logError('request_overview._refresh', e);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('حصلت مشكلة — جرّب تاني')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('حصلت مشكلة — جرّب تاني')));
       }
     }
   }
@@ -1734,11 +1728,11 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
   }
 
   static String _mimeOf(String ext) => switch (ext.toLowerCase()) {
-        'png' => 'image/png',
-        'webp' => 'image/webp',
-        'heic' || 'heif' => 'image/heic',
-        _ => 'image/jpeg',
-      };
+    'png' => 'image/png',
+    'webp' => 'image/webp',
+    'heic' || 'heif' => 'image/heic',
+    _ => 'image/jpeg',
+  };
 }
 
 // -----------------------------------------------------------------------------
@@ -1879,8 +1873,7 @@ class _RoomsStripState extends State<_RoomsStrip> {
           ? ShaderMask(
               blendMode: BlendMode.dstIn,
               shaderCallback: (rect) => LinearGradient(
-                begin: AlignmentDirectional.centerStart
-                    .resolve(textDirection),
+                begin: AlignmentDirectional.centerStart.resolve(textDirection),
                 end: AlignmentDirectional.centerEnd.resolve(textDirection),
                 colors: const [Colors.white, Colors.white, Colors.transparent],
                 stops: const [0.0, 0.86, 1.0],
@@ -2151,7 +2144,11 @@ class _SheetAction extends StatelessWidget {
 }
 
 class _Thumb extends StatelessWidget {
-  const _Thumb({required this.url, required this.selected, required this.onTap});
+  const _Thumb({
+    required this.url,
+    required this.selected,
+    required this.onTap,
+  });
 
   final String url;
   final bool selected;

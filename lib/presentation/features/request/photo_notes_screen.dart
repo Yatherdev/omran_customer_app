@@ -35,6 +35,7 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
   List<RequestPhoto> _photos = [];
   bool _loading = true;
   bool _saving = false;
+  bool _navigating = false;
   String? _error;
 
   @override
@@ -52,30 +53,50 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
   }
 
   Future<void> _load() async {
+    // fetchPhotos لوحده: لو فشل هو بس هو اللي يعرض البانر.
+    List<RequestPhoto> photos;
     try {
-      final photos = await ref.read(requestRepositoryProvider).fetchPhotos(widget.requestId);
-      final urls = <String, String>{};
-      for (final p in photos) {
-        urls[p.id] = await ref.read(catalogRepositoryProvider).signedUrl('request-media', p.storagePath);
-        _controllers.putIfAbsent(p.id, () => TextEditingController(text: p.note ?? ''));
-      }
-      if (!mounted) return;
-      setState(() {
-        _photos = photos;
-        _urls
-          ..clear()
-          ..addAll(urls);
-        _loading = false;
-      });
+      photos = await ref
+          .read(requestRepositoryProvider)
+          .fetchPhotos(widget.requestId);
     } catch (e) {
-      logError('photo_notes_screen._load', e);
+      logError('photo_notes_screen._load.fetchPhotos', e);
       if (mounted) {
         setState(() {
           _loading = false;
           _error = 'مش قادرين نحمّل ملاحظاتك، جرّب تاني';
         });
       }
+      return;
     }
+    // كل signedUrl لوحده: صورة فاشلة بتظهر placeholder من غير ما
+    // توقف باقي الصور. البانر بيظهر بس لو كل التوقيعات فشلت.
+    final urls = <String, String>{};
+    var signedOk = 0;
+    for (final p in photos) {
+      _controllers.putIfAbsent(p.id, () => TextEditingController(text: p.note ?? ''));
+      try {
+        urls[p.id] = await ref
+            .read(catalogRepositoryProvider)
+            .signedUrl('request-media', p.storagePath);
+        signedOk++;
+      } catch (e) {
+        logError('photo_notes_screen._load.signedUrl', e);
+      }
+    }
+    if (!mounted) return;
+    setState(() {
+      _photos = photos;
+      _urls
+        ..clear()
+        ..addAll(urls);
+      _loading = false;
+      // أول تحميل ناجح بيمسح أي إيرور قديم.
+      _error = null;
+      if (photos.isNotEmpty && signedOk == 0) {
+        _error = 'مش قادرين نحمّل ملاحظاتك، جرّب تاني';
+      }
+    });
   }
 
   Future<void> _saveAll() async {
@@ -97,10 +118,14 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
   }
 
   Future<void> _next({required bool skip}) async {
+    // ضغطة مزدوجة على «كمّل» أو «تخطّى» كانت بتفتح الخطوة مرتين.
+    if (_navigating) return;
+    _navigating = true;
     if (!skip) await _saveAll();
     if (!mounted) return;
     // الخطوة التانية في وضع الأوضة الواحدة: بعدها صورة المكان على طول.
-    context.push('/request/${widget.requestId}/room/0/place');
+    // replace مش push: الخطوة الجديدة بتحل مكان الحالية ومفيش تراكم.
+    context.replace('/request/${widget.requestId}/room/0/place');
   }
 
   @override
@@ -160,11 +185,11 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
                 ),
       primary: AppButton(
         label: 'كمّل للقسم',
-        onPressed: _loading ? null : () => _next(skip: false),
+        onPressed: _loading || _navigating ? null : () => _next(skip: false),
       ),
       secondary: AppButtonSecondary(
         label: 'تخطّى الملاحظات',
-        onPressed: _loading ? null : () => _next(skip: true),
+        onPressed: _loading || _navigating ? null : () => _next(skip: true),
       ),
     );
   }

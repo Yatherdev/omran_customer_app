@@ -165,14 +165,23 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
 
   /// الدفع بيستنى الطلب يبقى مقروء — وهوا أصلاً متجهز من الشِل،
   /// فمفيش صفحة بتتفتح فاضية أو بسكيلتون.
+  /// الـ provider بيرجّع null لو القراءة فشلت — ساعتها بنوقف بخطأ
+  /// بدل ما نفتح الخطوة الجاية على طلب مش متأكدين منه.
   Future<void> _goNext(String path) async {
     final id = _requestId;
     if (id == null) return;
     setState(() => _busy = true);
-    await ref.read(roomRequestProvider(id).future);
+    final request = await ref.read(roomRequestProvider(id).future);
     if (!mounted) return;
+    if (request == null) {
+      setState(() {
+        _busy = false;
+        _error = 'مش قادرين نفتح الخطوة الجاية، جرّب تاني';
+      });
+      return;
+    }
     setState(() => _busy = false);
-    context.push(path);
+    context.replace(path);
   }
 
   /// بيكتب أرقام الصور الجديدة جوه الأوضة، عشان الأوضة تعرف صورها.
@@ -216,9 +225,16 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
     setState(() => _busy = true);
     try {
       final ids = await _uploadPending();
-      await _savePhotoIds(ids);
       final id = _requestId;
       if (!mounted || id == null) return;
+      // وضع الأوضة الواحدة: أول شاشة مافيهاش طلب لسه، فـ _load فاضي.
+      // بنقرا الطلب دلوقتي عشان photo_ids تتكتب على الأوضة الأولى.
+      _load ??= roomLoadFromRequest(
+        await ref.read(roomRequestProvider(id).future),
+        id,
+        widget.index,
+      );
+      await _savePhotoIds(ids);
       // وضع الأوضة الواحدة: بعد التصميم بتيجي ملاحظات الصور،
       // ووضع الفرش بيكمّل عادي على مكان الأوضة.
       final single = ref.read(fullFurnishingProvider).mode ==

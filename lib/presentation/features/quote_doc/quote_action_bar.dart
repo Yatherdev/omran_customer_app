@@ -15,12 +15,16 @@ class QuoteActionBar extends StatelessWidget {
     required this.busy,
     required this.onConfirm,
     required this.onDownload,
+    required this.onRequestVerification,
+    required this.verificationPending,
   });
 
   final QuoteSnapshot snapshot;
   final bool busy;
   final VoidCallback onConfirm;
   final VoidCallback onDownload;
+  final VoidCallback onRequestVerification;
+  final bool verificationPending;
 
   @override
   Widget build(BuildContext context) {
@@ -68,6 +72,15 @@ class QuoteActionBar extends StatelessWidget {
               icon: Icons.download,
               iconColor: Q.primary,
               onTap: onDownload,
+            ),
+            const SizedBox(width: 8),
+            _BarButton(
+              label: verificationPending ? 'مستني المراجعة' : 'طلب تحقق نهائي',
+              filled: false,
+              icon: Icons.fact_check_outlined,
+              iconColor: Q.primary,
+              enabled: canConfirm && !busy && !verificationPending,
+              onTap: onRequestVerification,
             ),
             const SizedBox(width: 8),
             _BarButton(

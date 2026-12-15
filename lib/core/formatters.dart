@@ -35,6 +35,13 @@ String formatTimeAr(String? iso) {
 
 String formatCountAr(num? n) => n == null ? '' : _arDigits('$n');
 
+/// First 6 chars of the request id, uppercased — the human order ref shown
+/// in headers (same as request_detail_screen used to compute inline).
+String orderRef(String requestId) {
+  final raw = requestId.replaceAll('-', '');
+  return (raw.length >= 6 ? raw.substring(0, 6) : raw).toUpperCase();
+}
+
 /// Western digits + thousands separator + ج.م
 String formatEgp(num? amount) {
   if (amount == null) return '';

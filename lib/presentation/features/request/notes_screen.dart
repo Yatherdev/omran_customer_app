@@ -186,7 +186,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
         }
       }
       if (!mounted) return;
-      context.push('/request/${widget.requestId}/budget');
+      context.replace('/request/${widget.requestId}/budget');
     } catch (e) {
       logError('notes_screen._continue', e);
       if (mounted) setState(() => _error = 'مش قادرين نحفظ، جرّب تاني');
@@ -323,7 +323,11 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
         label: 'تخطّى الملاحظات',
         onPressed: _saving || _loading
             ? null
-            : () => context.push('/request/${widget.requestId}/budget'),
+            : () {
+                // نفس حارس «كمّل»: ضغطة مزدوجة متفتحش الميزانية مرتين.
+                setState(() => _saving = true);
+                context.replace('/request/${widget.requestId}/budget');
+              },
       ),
     );
   }

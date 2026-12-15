@@ -126,12 +126,12 @@ class _RoomNotesScreenState extends ConsumerState<RoomNotesScreen> {
       await ref.read(roomRequestProvider(widget.requestId).future);
       if (!mounted) return;
       if (load.hasNext) {
-        context.push(
+        context.replace(
           '/request/${widget.requestId}/room/${widget.index + 1}/camera',
         );
       } else {
         // بعد آخر أوضة بتيجي «ملاحظاتك وموعدك» — وبعدين الميزانية والمراجعة.
-        context.push('/request/${widget.requestId}/notes');
+        context.replace('/request/${widget.requestId}/notes');
       }
     } catch (e) {
       logError('room_notes_screen._next', e);

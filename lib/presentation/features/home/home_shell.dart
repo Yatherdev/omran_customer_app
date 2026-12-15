@@ -81,14 +81,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget build(BuildContext context) {
     final profileAsync = ref.watch(profileProvider);
     final profile = profileAsync.valueOrNull;
-    final name = (profile?['full_name'] as String?) ?? '';
+    final name = (profile?['full_name'] as String?)?.trim() ?? '';
+    final phone = (profile?['phone'] as String?)?.trim() ?? '';
+    final area = (profile?['area'] as String?)?.trim() ?? '';
     final requests = ref.watch(myRequestsProvider).valueOrNull ?? const [];
     final fullFurnishing =
         omranSections.firstWhere((s) => s.id == 'full_furnishing');
 
-    // Incomplete profile (e.g. landed here via email-confirm deep link)
-    // goes through the same name+area step as OTP sign-up.
-    if (profileAsync.hasValue && name.isEmpty) {
+    // Incomplete profile (name + phone + area) goes through the completion
+    // step before the customer can use the app.
+    if (profileAsync.hasValue &&
+        (name.isEmpty || phone.isEmpty || area.isEmpty)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (context.mounted) context.go('/profile');
       });

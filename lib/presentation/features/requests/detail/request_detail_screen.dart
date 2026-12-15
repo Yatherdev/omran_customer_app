@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/formatters.dart';
 import '../../../../data/catalog_repository.dart';
 import '../../../../data/journey_repository.dart';
 import '../../../../data/models.dart';
@@ -97,10 +98,7 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
     }
   }
 
-  String get _orderNumber {
-    final raw = widget.requestId.replaceAll('-', '');
-    return raw.length >= 6 ? raw.substring(0, 6).toUpperCase() : raw.toUpperCase();
-  }
+  String get _orderNumber => orderRef(widget.requestId);
 
   String get _statusLabel => switch (_request?['status']) {
         'draft' => 'مسودة',
