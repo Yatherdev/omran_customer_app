@@ -47,7 +47,7 @@ import 'features/journey/order_production_screen.dart';
 import 'features/journey/order_receipt_screen.dart';
 import 'features/journey/order_review_screen.dart';
 import 'features/journey/who_sees_screen.dart';
-import 'features/quote_doc/quote_document_screen.dart';
+import 'features/quote_doc/quote_view_screen.dart';
 import 'features/request/photo_notes_screen.dart';
 import 'features/request/rooms_screen.dart';
 import 'features/request/sent_screen.dart';
@@ -312,7 +312,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/quote/:versionId',
         builder: (_, state) =>
-            QuoteDocumentScreen(versionId: state.pathParameters['versionId']!),
+            QuoteViewScreen(versionId: state.pathParameters['versionId']!),
       ),
       // Order journey screens (spec omran-order-journey).
       GoRoute(
