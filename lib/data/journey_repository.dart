@@ -104,6 +104,14 @@ final orderReviewProvider =
   return ref.watch(journeyRepositoryProvider).review(requestId);
 });
 
+/// رحلة الطلب: المراحل، التكلفة، وهل فيه عرض ولا لسه (`has_quote`).
+/// زرار «عرض السعر» بيقفل من هنا، مش من صف الطلب.
+final orderJourneyProvider =
+    FutureProvider.family<Map<String, dynamic>, String>((ref, requestId) {
+  ref.watch(realtimeDbTickProvider);
+  return ref.watch(journeyRepositoryProvider).journey(requestId);
+});
+
 final workshopNameProvider = FutureProvider<String>(
   (ref) => ref
       .watch(journeyRepositoryProvider)

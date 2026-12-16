@@ -20,6 +20,9 @@ import '../../../../widgets/app_banner.dart';
 import '../../../../widgets/app_button.dart';
 import '../../request/section_content.dart';
 import '../../../../core/error_log.dart';
+import '../../../../core/formatters.dart';
+import '../../../features/payment/payment_data.dart';
+import '../../../../widgets/app_toast.dart';
 
 // ألوان من ثيم التطبيق بس — مفيش hex في الملف ده.
 const Color _cInk = AppColors.ink;
@@ -253,6 +256,13 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
       case 1:
         context.push('/order/$id/review');
       case 2:
+        // مفيش عرض = مفيش صفحة عرض. الزرار بيقفل بدل ما يودي على صفحة فاضية.
+        // المصدر: get_order_journey (has_quote)، مش صف الطلب.
+        final hasQuote = ref.read(orderJourneyProvider(id)).valueOrNull?['has_quote'];
+        if (hasQuote == false) {
+          showAppToast(context, 'لسه مفيش عرض على الطلب ده');
+          return;
+        }
         context.push('/request/$id/quote-doc');
       case 3:
         final status = widget.request['status'];
@@ -285,12 +295,65 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
     final reviewData = requestId == null
         ? null
         : ref.watch(orderReviewProvider(requestId)).valueOrNull;
+    // البانر وزرار العرض بيقروا من هنا: نفس مصدر الرحلة.
+    if (requestId != null) ref.watch(orderJourneyProvider(requestId));
 
     final reason = (widget.request['rejection_reason'] as String?)?.trim();
+    final due = requestId == null
+        ? null
+        : ref.watch(myDuePaymentsProvider).valueOrNull?[requestId];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (due != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+            child: InkWell(
+              onTap: () => context.push('/request/$requestId/payments'),
+              borderRadius: BorderRadius.circular(12),
+              child: Container(
+                padding: const EdgeInsets.all(13),
+                decoration: BoxDecoration(
+                  color: AppColors.warmBg,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppColors.warmBorder),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.payments_outlined,
+                        size: 18, color: AppColors.warm),
+                    const SizedBox(width: 9),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'عليك دفعة مستحقة',
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.warm,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${formatEgp(due.totalEgp)} · اضغط عشان تدفع',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: AppColors.warm,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.chevron_left,
+                        size: 18, color: AppColors.warm),
+                  ],
+                ),
+              ),
+            ),
+          ),
         if (widget.request['status'] == 'rejected') ...[
           Padding(
             padding: EdgeInsets.symmetric(horizontal: AppSpace.rowPadH),
@@ -1626,10 +1689,20 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
     if (id == null || _busy) return;
     setState(() => _busy = true);
     try {
-      final picked = await _picker.pickMultiImage(
+      // نفس حد الكاميرا: ٨ صور للطلب.
+      const maxPhotos = 8;
+      final remaining = maxPhotos - _photos.length;
+      if (remaining <= 0) {
+        showAppToast(context, 'الحد ٨ صور للطلب');
+        setState(() => _busy = false);
+        return;
+      }
+      final picked = (await _picker.pickMultiImage(
         imageQuality: 85,
         maxWidth: 2000,
-      );
+      ))
+          .take(remaining)
+          .toList();
       if (picked.isEmpty || !mounted) return;
       final roomName = _roomLabel(_activeIndex);
       final body = roomName.isEmpty

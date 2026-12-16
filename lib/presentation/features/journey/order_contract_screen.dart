@@ -24,6 +24,64 @@ final _contractProvider =
   },
 );
 
+/// The contract's payment rows, straight from `get_order_contract.payments`.
+/// Amount, percent, state and due_now are the database's; nothing here is
+/// calculated.
+List<Map<String, dynamic>> _contractPayments(Map c) {
+  final raw = c['payments'];
+  if (raw is List && raw.isNotEmpty) {
+    return raw
+        .whereType<Map>()
+        .map((e) => Map<String, dynamic>.from(e))
+        .toList();
+  }
+  // Contracts issued before the three-stage migration only froze a deposit and
+  // a balance. Show those two rather than an empty sheet.
+  final total = (c['total_egp'] as num?) ?? 0;
+  final deposit = (c['deposit_egp'] as num?) ?? 0;
+  return [
+    {
+      'kind': 'deposit',
+      'amount_egp': deposit,
+      'state': 'paid',
+      'due_now': false,
+    },
+    {
+      'kind': 'delivery',
+      'amount_egp': total - deposit,
+      'state': 'due',
+      'due_now': false,
+    },
+  ];
+}
+
+String _paymentTitle(Map<String, dynamic> p) {
+  switch (p['kind'] as String?) {
+    case 'deposit':
+      return 'الدفعة الأولى · عند الاعتماد';
+    case 'making':
+      return 'وقت التصنيع';
+    case 'delivery':
+    case 'balance':
+      return 'عند التسليم';
+    default:
+      return 'دفعة';
+  }
+}
+
+String _paymentState(Map<String, dynamic> p) {
+  switch (p['state'] as String?) {
+    case 'paid':
+      return 'مدفوعة';
+    case 'under_review':
+      return 'بانتظار التأكيد';
+    case 'rejected':
+      return 'محتاج ترفع تاني';
+    default:
+      return p['due_now'] == true ? 'مستحقة' : 'لسه مش مستحقة';
+  }
+}
+
 /// /order/:id/contract — deal facts + signature.
 class OrderContractScreen extends ConsumerStatefulWidget {
   const OrderContractScreen({super.key, required this.requestId});
@@ -190,16 +248,15 @@ class _ContractBody extends StatelessWidget {
                       value: formatEgp(c['total_egp'] as num?),
                       amount: true,
                       valueColor: AppColors.primary),
-                  FactRow(
-                      label: 'المقدم',
-                      value: formatEgp(c['deposit_egp'] as num?),
-                      amount: true,
-                      valueColor: AppColors.primary),
-                  FactRow(
-                      label: 'الباقي عند التسليم',
-                      value: formatEgp(c['balance_egp'] as num?),
-                      amount: true,
-                      valueColor: AppColors.muted),
+                  for (final p in _contractPayments(c))
+                    FactRow(
+                        label: _paymentTitle(p),
+                        value:
+                            '${formatEgp(p['amount_egp'] as num?)} · ${_paymentState(p)}',
+                        amount: true,
+                        valueColor: _paymentState(p) == 'مدفوعة'
+                            ? AppColors.primary
+                            : AppColors.heading),
                   FactRow(
                       label: 'مدة التنفيذ',
                       value: '${formatCountAr(lead)} يوم عمل'),
@@ -223,7 +280,7 @@ class _ContractBody extends StatelessWidget {
                     horizontal: 13, vertical: 11),
                 decoration: BoxDecoration(
                   color: AppColors.cardTop,
-                  border: Border.all(color: const Color(0xFFEFE9E0)),
+                  border: Border.all(color: AppColors.rowLine),
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Column(
@@ -232,7 +289,7 @@ class _ContractBody extends StatelessWidget {
                     Text('٣ بنود بتهمك', style: AppText.section),
                     const SizedBox(height: AppSpacing.x2),
                     _term('السعر شامل الخامات والتشطيب والتركيب'),
-                    _term('الإنتاج بيبدأ بعد استلام المقدم'),
+                    _term('الإنتاج بيبدأ بعد استلام الدفعة الأولى'),
                     _term('لو فيه عيب في التصنيع بنستبدل أو نصلح مجانًا'),
                   ],
                 ),
@@ -254,7 +311,7 @@ class _ContractBody extends StatelessWidget {
                   children: [
                     Text('بعد التوقيع', style: AppText.section),
                     const SizedBox(height: AppSpacing.x2),
-                    _step('١', 'إيصال المقدم هيوصلك على واتساب'),
+                    _step('١', 'إيصال الدفعة الأولى هيوصلك على واتساب'),
                     _step('٢', 'طلبك هيدخل جدول الورشة'),
                     _step('٣', 'هتتابع كل مرحلة بالصور والتواريخ'),
                   ],
@@ -379,7 +436,7 @@ class _PartyRow extends StatelessWidget {
       decoration: BoxDecoration(
         border: last
             ? null
-            : const Border(bottom: BorderSide(color: Color(0xFFEFE9E0))),
+            : const Border(bottom: BorderSide(color: AppColors.rowLine)),
       ),
       child: Row(
         children: [

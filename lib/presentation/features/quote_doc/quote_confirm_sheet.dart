@@ -280,7 +280,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                             ),
                           )
                         : const Text(
-                            'ادفع المقدم وابدأ التنفيذ',
+                            'ادفع الدفعة الأولى وابدأ التنفيذ',
                             style: TextStyle(
                               fontFamily: Q.plex,
                               fontSize: 17,

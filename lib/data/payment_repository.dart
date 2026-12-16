@@ -78,6 +78,34 @@ class PaymentRepository {
     return snapshotFromJson(j);
   }
 
+  /// دفعات الطلب كلها — المبلغ والنسبة والحالة وسبب الرفض.
+  /// الاستحقاق (`due_now`) جاي من الداتابيز، الواجهة مابتحسبهوش.
+  Future<List<OrderPaymentRow>> fetchOrderPayments(String requestId) async {
+    final res = await _client
+        .rpc<dynamic>('get_order_payments', params: {'p_request_id': requestId});
+    return [
+      for (final row in (res as List? ?? const []))
+        OrderPaymentRow.fromJson(Map<String, dynamic>.from(row as Map)),
+    ];
+  }
+
+  /// الطلبات اللي عليها دفعة مستحقة دلوقتي — لعلامة قايمة «طلباتي».
+  Future<Map<String, DuePayment>> fetchMyDuePayments() async {
+    final res = await _client.rpc<dynamic>('my_due_payments');
+    final out = <String, DuePayment>{};
+    for (final row in (res as List? ?? const [])) {
+      final m = Map<String, dynamic>.from(row as Map);
+      final id = m['request_id'] as String? ?? '';
+      if (id.isEmpty) continue;
+      out[id] = DuePayment(
+        requestId: id,
+        count: (m['count'] as num?)?.toInt() ?? 1,
+        totalEgp: (m['total_egp'] as num?)?.toDouble() ?? 0,
+      );
+    }
+    return out;
+  }
+
   /// Public config allowlist (wallet number, address, percents...).
   /// Values may be TODO-OWNER placeholders; screens hide empty rows.
   Future<Map<String, dynamic>> getPublicConfig() async {
@@ -400,3 +428,76 @@ class OrderPayment {
       );
 }
 
+/// دفعة واحدة من دفعات الطلب: المبلغ، النسبة، والحالة اللي الداتابيز بتحسبها.
+class OrderPaymentRow {
+  const OrderPaymentRow({
+    required this.id,
+    required this.kind,
+    required this.amountEgp,
+    required this.percent,
+    required this.state,
+    required this.rejectReason,
+    required this.dueNow,
+    required this.dueAt,
+    required this.paidAt,
+  });
+
+  final String id;
+  final String kind;
+  final double amountEgp;
+  final int? percent;
+  final String state;
+  final String? rejectReason;
+  final bool dueNow;
+  final String? dueAt;
+  final String? paidAt;
+
+  factory OrderPaymentRow.fromJson(Map<String, dynamic> j) => OrderPaymentRow(
+        id: j['id'] as String? ?? '',
+        kind: j['kind'] as String? ?? '',
+        amountEgp: (j['amount_egp'] as num?)?.toDouble() ?? 0,
+        percent: (j['percent'] as num?)?.toInt(),
+        state: j['state'] as String? ?? 'due',
+        rejectReason: (j['reject_reason'] as String?)?.trim(),
+        dueNow: j['due_now'] == true,
+        dueAt: j['due_at']?.toString(),
+        paidAt: j['paid_at']?.toString(),
+      );
+
+  /// اسم الدفعة اللي العميل بيشوفه.
+  String get titleAr => switch (kind) {
+        'deposit' => 'الدفعة الأولى',
+        'making' => 'دفعة التصنيع',
+        'delivery' => 'دفعة التسليم',
+        _ => 'دفعة',
+      };
+
+  String get subtitleAr => switch (kind) {
+        'deposit' => 'عند الاعتماد',
+        'making' => 'وقت التصنيع',
+        'delivery' => 'عند التسليم',
+        _ => '',
+      };
+
+  String get stateAr => switch (state) {
+        'due' => 'مستحقة',
+        'under_review' => 'بانتظار تأكيد الورشة',
+        'paid' => 'مدفوعة',
+        'rejected' => 'محتاج ترفع تاني',
+        'cancelled' => 'ملغية',
+        _ => '',
+      };
+}
+
+/// إجمالي المستحق على طلب واحد — لعلامة قايمة «طلباتي».
+class DuePayment {
+  const DuePayment({
+    required this.requestId,
+    required this.count,
+    required this.totalEgp,
+  });
+
+  final String requestId;
+  final int count;
+  final double totalEgp;
+}
