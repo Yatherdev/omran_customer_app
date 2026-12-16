@@ -67,8 +67,9 @@ import 'features/splash/splash_screen.dart';
 import 'features/requests/detail/quote_doc_resolver.dart';
 import 'features/requests/detail/request_detail_screen.dart';
 import 'features/requests/requests_screen.dart';
+import '../core/theme/app_theme.dart' as token_theme;
+import '../core/theme/responsive.dart';
 import 'navigation/app_nav.dart';
-import 'theme/app_theme.dart';
 import 'widgets/app_broken_view.dart';
 
 /// لغة التطبيق: عربي دايماً.
@@ -558,15 +559,18 @@ class _OmranCustomerAppState extends ConsumerState<OmranCustomerApp> {
     // While the config loads (or fails), let the app run normally — the gate
     // only blocks once we positively know maintenance/update is required.
     final gate = boot.valueOrNull;
+    final sizes = Sizes.fromView(context);
     if (gate != null && gate.maintenanceMode) {
       return MaterialApp(
         debugShowCheckedModeBanner: false,
+        theme: token_theme.buildAppTheme(sizes),
         home: MaintenanceScreen(message: gate.maintenanceMessage),
       );
     }
     if (gate != null && gate.updateRequired) {
       return MaterialApp(
         debugShowCheckedModeBanner: false,
+        theme: token_theme.buildAppTheme(sizes),
         home: UpdateRequiredScreen(
           onRetry: () => ref.invalidate(bootstrapConfigProvider),
         ),
@@ -575,7 +579,7 @@ class _OmranCustomerAppState extends ConsumerState<OmranCustomerApp> {
     return MaterialApp.router(
       title: 'عمران',
       debugShowCheckedModeBanner: false,
-      theme: buildAppTheme(),
+      theme: token_theme.buildAppTheme(sizes),
       routerConfig: router,
       locale: ref.watch(localeProvider),
       // عربي بس: مفيش نصوص إنجليزية في التطبيق، فدعم en كان بيسمح بواجهة
