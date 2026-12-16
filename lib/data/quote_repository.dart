@@ -16,15 +16,31 @@ class QuoteRepository {
   Future<({QuoteVersion version, String status})?> fetchQuoteForRequest(
     String requestId,
   ) async {
-    final quote = await _client
+    // A request can carry several quotes — one per room (a full-furnishing
+    // order gets one per room). Never assume a single row here.
+    final quotes = await _client
         .from('quotes')
-        .select('id, current_version_id')
+        .select('id, current_version_id, created_at')
         .eq('request_id', requestId)
-        .maybeSingle();
-    if (quote == null) return null;
+        .order('created_at');
+    if (quotes.isEmpty) return null;
 
-    final versionId = quote['current_version_id'] as String?;
-    if (versionId == null) return null;
+    final versionIds = <String>[
+      for (final q in quotes)
+        if (q['current_version_id'] != null) q['current_version_id'] as String,
+    ];
+    if (versionIds.isEmpty) return null;
+
+    // Prefer the accepted offer; otherwise the newest current version.
+    final statuses = await _client
+        .from('quote_versions')
+        .select('id, status')
+        .inFilter('id', versionIds);
+    String? acceptedId;
+    for (final s in statuses) {
+      if (s['status'] == 'accepted') acceptedId = s['id'] as String;
+    }
+    final versionId = acceptedId ?? versionIds.last;
 
     final v = await _client
         .from('quote_versions')
