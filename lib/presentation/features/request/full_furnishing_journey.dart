@@ -56,6 +56,39 @@ List<Map<String, dynamic>> roomsOf(Map<String, dynamic>? request) {
   ];
 }
 
+/// الوضع الفعلي: من العمود المحفوظ على الطلب.
+/// NULL أو قيمة غير معروفة = طلب قديم → بنرجع للوضع اللي في الذاكرة
+/// (نفس سلوك النهارده) من غير أي تخمين ومن غير ما نكتب حاجة.
+OrderJourneyMode modeOf(
+  Map<String, dynamic>? request,
+  OrderJourneyMode fallback,
+) {
+  final raw = request?['journey_mode'];
+  if (raw == 'single') return OrderJourneyMode.single;
+  if (raw == 'full') return OrderJourneyMode.full;
+  return fallback;
+}
+
+/// وضع الرحلة مقروء من الطلب المحفوظ — مش من الذاكرة. الذاكرة بتفضل
+/// هي الاحتياطي لحد ما الطلب يتقرا (وللطلبات القديمة اللي وضعها NULL).
+final journeyModeProvider = FutureProvider.family<OrderJourneyMode, String>(
+  (ref, requestId) async {
+    final request = await ref.watch(roomRequestProvider(requestId).future);
+    return modeOf(request, ref.read(fullFurnishingProvider).mode);
+  },
+);
+
+/// الوضع للعرض في شاشة: من الطلب المحفوظ لو اتقرا، وإلا من الذاكرة.
+/// بيتحط في build عشان rebuild يتبع تغيّر الطلب أو الذاكرة.
+OrderJourneyMode journeyModeOf(WidgetRef ref, String? requestId) {
+  if (requestId != null && requestId.isNotEmpty) {
+    final mode =
+        ref.watch(journeyModeProvider(requestId)).valueOrNull;
+    if (mode != null) return mode;
+  }
+  return ref.watch(fullFurnishingProvider).mode;
+}
+
 /// أوضة جديدة بحقولها الفاضية. الشاشات بتملاها بعدين.
 Map<String, dynamic> emptyRoom(PickedRoom room) => <String, dynamic>{
       'room_key': room.roomKey,

@@ -78,7 +78,7 @@ class _OrderBudgetScreenState extends ConsumerState<OrderBudgetScreen> {
   Widget build(BuildContext context) {
     // الشريط بيقف على آخر خطوة في الوضعين — التمانية في الأوضة الواحدة
     // والخمس في الفرش الكامل.
-    final single = ref.watch(fullFurnishingProvider).mode ==
+    final single = journeyModeOf(ref, widget.requestId) ==
         OrderJourneyMode.single;
     final steps = single ? OrderSteps.singleRoom : OrderSteps.room;
     return AppFlowScaffold(

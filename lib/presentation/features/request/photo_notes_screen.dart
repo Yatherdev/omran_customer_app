@@ -69,21 +69,26 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
       }
       return;
     }
-    // كل signedUrl لوحده: صورة فاشلة بتظهر placeholder من غير ما
-    // توقف باقي الصور. البانر بيظهر بس لو كل التوقيعات فشلت.
-    final urls = <String, String>{};
-    var signedOk = 0;
-    for (final p in photos) {
-      _controllers.putIfAbsent(p.id, () => TextEditingController(text: p.note ?? ''));
+    // كل signedUrl بالتوازي ومعزول: صورة فاشلة بتظهر placeholder
+    // من غير ما توقف أو تبطّئ باقي الصور. البانر بيظهر بس لو كل
+    // التوقيعات فشلت.
+    final catalog = ref.read(catalogRepositoryProvider);
+    final results = await Future.wait(photos.map((p) async {
+      _controllers.putIfAbsent(
+          p.id, () => TextEditingController(text: p.note ?? ''));
       try {
-        urls[p.id] = await ref
-            .read(catalogRepositoryProvider)
-            .signedUrl('request-media', p.storagePath);
-        signedOk++;
+        final url = await catalog.signedUrl('request-media', p.storagePath);
+        return MapEntry(p.id, url);
       } catch (e) {
         logError('photo_notes_screen._load.signedUrl', e);
+        return null;
       }
-    }
+    }));
+    final urls = <String, String>{
+      for (final r in results)
+        if (r != null) r.key: r.value,
+    };
+    final signedOk = urls.length;
     if (!mounted) return;
     setState(() {
       _photos = photos;
@@ -121,7 +126,15 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
     // ضغطة مزدوجة على «كمّل» أو «تخطّى» كانت بتفتح الخطوة مرتين.
     if (_navigating) return;
     _navigating = true;
-    if (!skip) await _saveAll();
+    if (!skip) {
+      await _saveAll();
+      if (!mounted) return;
+      // ماحفظتش — مايعديش ويسيب المستخدم يصلّح. الـ banner بيعرض الخطأ.
+      if (_error != null) {
+        _navigating = false;
+        return;
+      }
+    }
     if (!mounted) return;
     // الخطوة التانية في وضع الأوضة الواحدة: بعدها صورة المكان على طول.
     // replace مش push: الخطوة الجديدة بتحل مكان الحالية ومفيش تراكم.

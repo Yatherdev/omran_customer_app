@@ -9,7 +9,6 @@ import '../../../theme/app_icons.dart';
 import '../../../theme/app_tokens.dart';
 import '../../../widgets/app_banner.dart';
 import '../../../widgets/app_button.dart';
-import '../../../widgets/app_empty_state.dart';
 import '../../../widgets/app_field.dart';
 import '../../../widgets/app_flow_body.dart';
 import '../../../widgets/app_hero.dart';
@@ -84,22 +83,25 @@ class _RoomSizeScreenState extends ConsumerState<RoomSizeScreen> {
       return;
     }
     // بنملا اللي العميل كتبه قبل كده، ولو مفيش، بنحط التقدير المعتمد من الكِت.
-    final saved = (load.room['fields'] as Map?) ?? const <String, dynamic>{};
-    for (final f in _defs) {
-      final row = saved[f.key];
-      if (row is Map) {
-        final value = row['value_cm'];
-        if (value is num) _controller(f.key).text = value.toString();
-        final source = row['source'];
-        if (source is String) {
-          _sources[f.key] = FieldSource.values.firstWhere(
-            (s) => s.name == source,
-            orElse: () => FieldSource.estimated,
-          );
+    // «حاول تاني» بعد ما المستخدم كتب: منعيدش التعبئة — كتابته بتفضل.
+    if (_values.isEmpty) {
+      final saved = (load.room['fields'] as Map?) ?? const <String, dynamic>{};
+      for (final f in _defs) {
+        final row = saved[f.key];
+        if (row is Map) {
+          final value = row['value_cm'];
+          if (value is num) _controller(f.key).text = value.toString();
+          final source = row['source'];
+          if (source is String) {
+            _sources[f.key] = FieldSource.values.firstWhere(
+              (s) => s.name == source,
+              orElse: () => FieldSource.estimated,
+            );
+          }
+        } else if (f.defaultCm != null) {
+          _controller(f.key).text = f.defaultCm.toString();
+          _sources[f.key] = FieldSource.estimated;
         }
-      } else if (f.defaultCm != null) {
-        _controller(f.key).text = f.defaultCm.toString();
-        _sources[f.key] = FieldSource.estimated;
       }
     }
     setState(() {
@@ -173,22 +175,41 @@ class _RoomSizeScreenState extends ConsumerState<RoomSizeScreen> {
   @override
   Widget build(BuildContext context) {
     final load = _load;
-    final broken = !_loading && (load == null || !load.ok);
+    // الخطأ بيظهر في البانر جوه الشاشة — مفيش صفحة خطأ بتستبدل
+    // الخطوة. لو مفيش أوضة اتقرّت أصلاً، مكان الحقول سطر خطأ
+    // مختصر + «حاول تاني» جوه نفس الإطار.
+    final ready = load != null && load.ok;
     return AppFlowBody(
       busy: _saving,
-      banner: _error == null || broken
+      banner: _error == null
           ? null
           : AppBanner(
               message: _error!,
               tone: AppBannerTone.danger,
               iconPaths: OmranIcons.alert,
+              actionLabel: 'حاول تاني',
+              onAction: () {
+                setState(() => _error = null);
+                _read();
+              },
             ),
       body: _loading
           ? const AppSkeletonList(rows: 4)
-          : broken
-              ? AppErrorState(
-                  title: load?.error ?? 'الأوضة مش موجودة في الطلب',
-                  onRetry: _read,
+          : !ready
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      load?.error ?? 'مش قادرين نقرأ الأوضة',
+                      style: AppType.caption
+                          .copyWith(color: AppColors.danger),
+                    ),
+                    const SizedBox(height: AppSpace.x2),
+                    AppButtonSecondary(
+                      label: 'حاول تاني',
+                      onPressed: _read,
+                    ),
+                  ],
                 )
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -236,21 +257,13 @@ class _RoomSizeScreenState extends ConsumerState<RoomSizeScreen> {
                     const AppSectionLabel('الوحدة: سم'),
                   ],
                 ),
-      primary: broken
-          ? null
-          : AppButton(
-              label: 'كمل لملاحظات $_roomName',
-              onPressed: _loading || _saving ? null : _next,
-            ),
+      primary: AppButton(
+        label: 'كمل لملاحظات $_roomName',
+        onPressed: _loading || _saving ? null : _next,
+      ),
       secondary: AppButtonSecondary(
-        label: broken ? 'رجوع للاختيار' : 'رجوع',
-        onPressed: () {
-          if (broken) {
-            context.go('/full-furnishing');
-          } else {
-            goBack(context);
-          }
-        },
+        label: 'رجوع',
+        onPressed: () => goBack(context),
       ),
     );
   }

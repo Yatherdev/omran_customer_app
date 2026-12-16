@@ -8,6 +8,7 @@ import 'auth_repository.dart';
 import 'models.dart';
 import 'models/full_furnishing.dart';
 import 'section_questions.dart';
+import '../presentation/features/request/full_furnishing_journey.dart';
 
 /// Customer request drafts and their photos. Status changes go through
 /// submit_request() only - direct status writes are blocked by RLS.
@@ -22,7 +23,10 @@ class RequestRepository {
 
   /// Journey v2: the draft is created on the first photo upload, before any
   /// section is picked — category_id stays null until the section screen.
-  Future<String> createDraft({String? categoryId}) async {
+  Future<String> createDraft({
+    String? categoryId,
+    OrderJourneyMode mode = OrderJourneyMode.full,
+  }) async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) throw StateError('not signed in');
     final row = await _client
@@ -33,6 +37,7 @@ class RequestRepository {
           'draft': true,
           'status': 'draft',
           'created_by': userId,
+          'journey_mode': mode.name,
         })
         .select('id')
         .single();
@@ -105,7 +110,10 @@ class RequestRepository {
   Future<List<RequestPhoto>> fetchPhotos(String requestId) async {
     final rows = await _client
         .from('request_photos')
-        .select()
+        // select صريح: عمود annotations مبقاش متاح للقراءة بعد
+        // ميجريشن إخفاء الدبابيس — وselect(*) كان بيكسر كل الشاشات.
+        // room_index لازم يكون موجود: ربط الصور بالأوض بيعتمد عليه.
+        .select('id, request_id, slot_key, kind, storage_path, thumb_path, note, sort, created_at, room_index, room_id')
         .eq('request_id', requestId)
         .order('sort')
         .order('created_at');
@@ -195,7 +203,7 @@ class RequestRepository {
   Future<List<RequestPhoto>> fetchPlacePhotos(String requestId) async {
     final rows = await _client
         .from('request_photos')
-        .select()
+        .select('id, request_id, slot_key, kind, storage_path, thumb_path, note, sort, created_at, room_index, room_id')
         .eq('request_id', requestId)
         .eq('kind', 'place')
         .order('created_at');

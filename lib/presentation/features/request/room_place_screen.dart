@@ -13,7 +13,6 @@ import '../../../theme/app_tokens.dart';
 import '../../../widgets/app_banner.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_drop_zone.dart';
-import '../../../widgets/app_empty_state.dart';
 import '../../../widgets/app_flow_body.dart';
 import '../../../widgets/app_hero.dart';
 import '../../../widgets/app_skeleton.dart';
@@ -64,10 +63,21 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
       setState(() => _loading = false);
       return;
     }
-    // في وضع الأوضة الواحدة الصورة دي بتيجي قبل اختيار الأوضة —
-    // فمفيش requests.rooms لسه، وده مش خطأ: بنقرا الصور على طول.
     final request = await ref.read(roomRequestProvider(id).future);
     if (!mounted) return;
+    // مزامنة الذاكرة مع الطلب: الوضع ورقم الطلب بيتحفظوا عشان
+    // room_picker ميعملش مسودة جديدة بعد إعادة تشغيل التطبيق.
+    final mode = modeOf(request, ref.read(fullFurnishingProvider).mode);
+    if (request != null) {
+      ref.read(fullFurnishingProvider.notifier).state =
+          FullFurnishingState(
+        requestId: id,
+        picked: ref.read(fullFurnishingProvider).picked,
+        mode: mode,
+      );
+    }
+    // في وضع الأوضة الواحدة الصورة دي بتيجي قبل اختيار الأوضة —
+    // فمفيش requests.rooms لسه، وده مش خطأ: بنقرا الصور على طول.
     if (roomsOf(request).isEmpty) {
       List<RequestPhoto> photos = <RequestPhoto>[];
       try {
@@ -175,14 +185,16 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
   /// وضع الأوضة الواحدة: الخطوتين بيفتحوا اختيار الأوضة —
   /// لأن الأوضة لسه متختارتش. وضع الفرش بيكمّل على أسئلة الأوضة.
   Future<void> _goNext() async {
-    final single = ref.read(fullFurnishingProvider).mode ==
-        OrderJourneyMode.single;
-    if (single) {
-      if (!mounted) return;
+    final id = _requestId;
+    // الوضع من الطلب المحفوظ — الذاكرة احتياطي لو مفيش طلب لسه.
+    final mode = id == null
+        ? ref.read(fullFurnishingProvider).mode
+        : await ref.read(journeyModeProvider(id).future);
+    if (!mounted) return;
+    if (mode == OrderJourneyMode.single) {
       context.push('/request/new/rooms');
       return;
     }
-    final id = _requestId;
     if (id == null) return;
     setState(() => _busy = true);
     await ref.read(roomRequestProvider(id).future);
@@ -197,29 +209,25 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final load = _load;
-    // _load فاضي مش خطأ: أول شاشة في وضع الأوضة الواحدة مفيهاش أوضة لسه.
-    final broken = !_loading &&
-        _requestId != null &&
-        load != null &&
-        !load.ok;
+    // أي فشل قراءة بيظهر في البانر فوق المحتوى — مفيش صفحة خطأ
+    // بتستبدل الخطوة، ومحتوى الاختيار بيفضل معروض.
     return AppFlowBody(
       busy: _busy,
-      banner: _error == null || broken
+      banner: _error == null
           ? null
           : AppBanner(
               message: _error!,
               tone: AppBannerTone.danger,
               iconPaths: OmranIcons.alert,
+              actionLabel: 'حاول تاني',
+              onAction: () {
+                setState(() => _error = null);
+                _read();
+              },
             ),
       body: _loading
           ? const AppSkeletonList(rows: 3)
-          : broken
-              ? AppErrorState(
-                  title: load.error ?? 'الأوضة مش موجودة في الطلب',
-                  onRetry: _read,
-                )
-              : Column(
+          : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
                     const AppHero(
@@ -258,12 +266,10 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
                     ),
                   ],
                 ),
-      primary: broken
-          ? null
-          : AppButton(
-              label: 'كمل',
-              onPressed: _loading || _busy ? null : _next,
-            ),
+      primary: AppButton(
+        label: 'كمل',
+        onPressed: _loading || _busy ? null : _next,
+      ),
       secondary: AppButtonSecondary(
         label: 'تخطي مؤقتاً',
         onPressed: _loading || _busy ? null : _goNext,

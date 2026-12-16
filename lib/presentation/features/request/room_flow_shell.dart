@@ -24,6 +24,7 @@ class RoomFlowShell extends ConsumerStatefulWidget {
 class _RoomFlowShellState extends ConsumerState<RoomFlowShell> {
   List<String> _rooms = const <String>[];
   String _requestId = '';
+  bool _single = false;
 
   /// رقم الخطوة من آخر قطعة في المسار. في وضع الفرش: camera=1 … notes=5،
   /// وفي وضع الأوضة الواحدة: الصور ١ والمكان ٣ والأسئلة ٥ والمقاسات ٦
@@ -69,6 +70,12 @@ class _RoomFlowShellState extends ConsumerState<RoomFlowShell> {
         for (final row in (request?['rooms'] as List?) ?? const <dynamic>[])
           if (row is Map) (row['name_ar'] as String?) ?? '',
       ];
+      // الوضع من journey_mode المحفوظ — NULL يرجع للذاكرة زي النهارده.
+      _single = modeOf(
+            request,
+            ref.read(fullFurnishingProvider).mode,
+          ) ==
+          OrderJourneyMode.single;
     });
   }
 
@@ -81,9 +88,7 @@ class _RoomFlowShellState extends ConsumerState<RoomFlowShell> {
   int get _step {
     final segments = widget.state.uri.pathSegments;
     final leaf = segments.isEmpty ? '' : segments.last;
-    final single =
-        ref.read(fullFurnishingProvider).mode == OrderJourneyMode.single;
-    return (single ? _singleStepOf : _fullStepOf)[leaf] ?? 1;
+    return (_single ? _singleStepOf : _fullStepOf)[leaf] ?? 1;
   }
 
   @override
@@ -92,9 +97,7 @@ class _RoomFlowShellState extends ConsumerState<RoomFlowShell> {
     final index = _roomIndex.clamp(1, total);
     final name = index - 1 < _rooms.length ? _rooms[index - 1] : '';
     final rooms = RoomProgress(index: index, total: total, name: name);
-    final single =
-        ref.watch(fullFurnishingProvider).mode == OrderJourneyMode.single;
-    final steps = single ? OrderSteps.singleRoom : OrderSteps.room;
+    final steps = _single ? OrderSteps.singleRoom : OrderSteps.room;
 
     return Scaffold(
       backgroundColor: AppColors.ground,

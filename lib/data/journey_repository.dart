@@ -21,8 +21,10 @@ class JourneyRepository {
 
   Future<Map<String, dynamic>> receipt(String requestId) =>
       _call('get_order_receipt', requestId);
+  // get_order_review_v2: نفس شكل get_order_review بالظبط، بس
+  // annotations على الصور فيها الدبابيس المُرسلة للعميل بس.
   Future<Map<String, dynamic>> review(String requestId) =>
-      _call('get_order_review', requestId);
+      _call('get_order_review_v2', requestId);
   Future<Map<String, dynamic>> contract(String requestId) =>
       _call('get_order_contract', requestId);
   Future<Map<String, dynamic>> stages(String requestId) =>

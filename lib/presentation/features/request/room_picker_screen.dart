@@ -186,7 +186,10 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
 
       final existing = ref.read(fullFurnishingProvider).requestId;
       final id = existing ??
-          await repo.createDraft(categoryId: single ? null : containerId);
+          await repo.createDraft(
+            categoryId: single ? null : containerId,
+            mode: mode,
+          );
       ref.read(fullFurnishingProvider.notifier).state = FullFurnishingState(
         requestId: id,
         picked: resolved,
@@ -221,7 +224,12 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
         }
       }
 
-      final fields = <String, dynamic>{'rooms': rooms};
+      // الوضع بيتكتب صريح مع الأوض: أي مسودة قديمة (من غير العمود)
+      // بتاخد وضع مؤكد أول ما العميل يعدي على الاختيار.
+      final fields = <String, dynamic>{
+        'rooms': rooms,
+        'journey_mode': single ? 'single' : 'full',
+      };
       if (single) {
         final categoryId = resolved.isEmpty ? '' : resolved.first.categoryId;
         if (categoryId.isNotEmpty) fields['category_id'] = categoryId;
