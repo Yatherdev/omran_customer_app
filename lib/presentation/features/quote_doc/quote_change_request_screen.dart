@@ -128,13 +128,10 @@ class _QuoteChangeRequestScreenState
   Future<void> _sendReasonToChat(String requestId, String reason) async {
     try {
       final chat = ref.read(chatRepositoryProvider);
-      final conversations = await chat.fetchConversations();
-      final forRequest = conversations
-          .where((Conversation c) => c.requestId == requestId)
-          .toList();
-      if (forRequest.isEmpty) return;
+      // محادثة الطلب نفسه — نفس المحادثة اللي العميل بيكلّم فيها الخبير.
+      final conversationId = await chat.openRequestChat(requestId);
       await chat.sendMessage(
-        forRequest.first.id,
+        conversationId,
         'طلب تعديل على عرض السعر:\n$reason',
       );
     } catch (_) {

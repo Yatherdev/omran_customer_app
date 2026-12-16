@@ -125,6 +125,7 @@ class AccountSectionLabel extends StatelessWidget {
 }
 
 /// One row inside an AccountCard group: icon tile + label + chevron.
+/// [value] is the quiet answer on the left (٢ عنوان، عربي، سارية).
 class AccountRow extends StatelessWidget {
   const AccountRow({
     super.key,
@@ -132,6 +133,7 @@ class AccountRow extends StatelessWidget {
     required this.label,
     this.onTap,
     this.trailing,
+    this.value,
     this.destructive = false,
   });
 
@@ -139,6 +141,7 @@ class AccountRow extends StatelessWidget {
   final String label;
   final VoidCallback? onTap;
   final Widget? trailing;
+  final String? value;
   final bool destructive;
 
   @override
@@ -149,7 +152,7 @@ class AccountRow extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.x4,
-          vertical: AppSpacing.x3 + 2,
+          vertical: AppSpacing.x2 + 2,
         ),
         child: Row(
           children: [
@@ -171,6 +174,13 @@ class AccountRow extends StatelessWidget {
                 style: AppText.bodyMedium.copyWith(color: color),
               ),
             ),
+            if (value != null) ...[
+              Text(
+                value!,
+                style: AppText.caption.copyWith(color: AppColors.muted),
+              ),
+              const SizedBox(width: AppSpacing.x2),
+            ],
             if (trailing != null) trailing!,
             if (trailing == null)
               const Icon(Icons.chevron_left, color: AppColors.oak400),

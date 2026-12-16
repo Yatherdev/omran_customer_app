@@ -89,7 +89,13 @@ class NotificationsScreen extends ConsumerWidget {
               message: 'أول ما يحصل جديد على طلبك هتلاقيه هنا',
             );
           }
-          return ListView.separated(
+          return RefreshIndicator(
+            onRefresh: () async {
+              ref.invalidate(myNotificationsProvider);
+              await ref.read(myNotificationsProvider.future);
+            },
+            child: ListView.separated(
+            physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(AppSpace.screenPadding),
             itemCount: rows.length,
             separatorBuilder: (_, __) =>
@@ -166,6 +172,7 @@ class NotificationsScreen extends ConsumerWidget {
                 ),
               );
             },
+            ),
           );
         },
       ),

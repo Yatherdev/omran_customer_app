@@ -1,135 +1,293 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
+import '../../../core/formatters.dart';
 import '../../../data/chat_repository.dart';
-import '../../../data/models.dart';
-import '../../../data/request_repository.dart';
+import '../../../data/realtime_db_tick.dart';
+import '../../../theme/app_icons.dart';
+import '../../../theme/app_sections.dart';
+import '../../navigation/app_nav.dart';
 import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
-import '../../widgets/common.dart';
+import '../../widgets/app_bell_button.dart';
 import '../../widgets/feedback.dart';
 import '../../widgets/live_refresh.dart';
-import '../../../data/realtime_db_tick.dart';
+import '../requests/requests_screen.dart' show requestStatusLabel;
 
-final _conversationsProvider = FutureProvider((ref) async {
-      ref.watch(realtimeDbTickProvider); // realtime refresh
-  return ref.watch(chatRepositoryProvider).fetchConversations();
+/// محادثة واحدة لكل طلب — مش لكل شخص.
+final orderThreadsProvider = FutureProvider<List<OrderThread>>((ref) {
+  ref.watch(realtimeDbTickProvider);
+  return ref.watch(chatRepositoryProvider).fetchOrderThreads();
 });
 
-/// Conversations list for the chat tab. Each row opens C10.
+/// تاب المحادثات: مش قايمة شات، سؤال «استفسارك بخصوص إيه؟» وبعده طلبات
+/// العميل. اختيار طلب بيفتح محادثته هو، والخبير المسؤول عنه هو اللي بيرد.
 class ConversationsScreen extends ConsumerWidget {
   const ConversationsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final convs = ref.watch(_conversationsProvider);
+    final threads = ref.watch(orderThreadsProvider);
 
-    return LiveRefresh(
-      specs: const [
-        ('conversations', null, null),
-        ('messages', null, null),
-      ],
-      onEvent: () => ref.invalidate(_conversationsProvider),
-      child: Scaffold(
-      appBar: AppBar(title: const Text('المحادثات')),
-      body: convs.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, __) => AppErrorState(
-          title: 'مش قادرين نحمّل المحادثات',
-          onRetry: () => ref.invalidate(_conversationsProvider),
-        ),
-        data: (items) {
-          if (items.isEmpty) {
-            return const AppEmptyState(
-              title: 'مفيش محادثات لسه',
-              message: 'لما تبعت طلب أو يرد عليك الخبير هتظهر هنا',
-            );
-          }
-          return RefreshIndicator(
-            onRefresh: () async => ref.invalidate(_conversationsProvider),
-            child: ListView.separated(
-              padding: const EdgeInsets.all(AppSpacing.screenPadding),
-              itemCount: items.length,
-              separatorBuilder: (_, __) =>
-                  const SizedBox(height: AppSpacing.x2),
-              itemBuilder: (_, i) => _ConversationTile(
-                conversation: items[i],
-                requestId: items[i].requestId,
+    return Scaffold(
+      backgroundColor: AppColors.page,
+      body: SafeArea(
+        child: LiveRefresh(
+          specs: const [
+            ('requests', null, null),
+            ('conversations', null, null),
+            ('messages', null, null),
+          ],
+          onEvent: () => ref.invalidate(orderThreadsProvider),
+          child: threads.when(
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (_, __) => Center(
+              child: AppErrorState(
+                title: 'مش قادرين نحمّل طلباتك',
+                onRetry: () => ref.invalidate(orderThreadsProvider),
               ),
             ),
-          );
-        },
-      ),
+            data: (items) => ConversationsBody(threads: items),
+          ),
+        ),
       ),
     );
   }
 }
 
-class _ConversationTile extends ConsumerWidget {
-  const _ConversationTile({required this.conversation, this.requestId});
+class ConversationsBody extends ConsumerWidget {
+  const ConversationsBody({super.key, required this.threads});
 
-  final Conversation conversation;
-  final String? requestId;
+  final List<OrderThread> threads;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final categoryName = requestId == null
-        ? null
-        : ref
-            .watch(_categoryProvider(requestId!))
-            .valueOrNull;
-
-    return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.x3),
-      onTap: () => context.push('/chat/${conversation.id}'),
-      child: Row(
-        children: [
-          CircleAvatar(
-            backgroundColor: AppColors.oak200,
-            child: const Icon(Icons.chat_bubble_outline,
-                color: AppColors.textBrown),
-          ),
-          const SizedBox(width: AppSpacing.x3),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  categoryName ?? 'محادثة',
-                  style: AppText.bodyMedium,
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  conversation.lastMessage ?? 'ابدأ المحادثة',
-                  style: AppText.caption,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
-          if (conversation.status == 'waiting_customer')
-            Container(
-              width: 8,
-              height: 8,
-              decoration: const BoxDecoration(
-                color: AppColors.clay700,
-                shape: BoxShape.circle,
+    return RefreshIndicator(
+      color: AppColors.primary,
+      backgroundColor: AppColors.surface,
+      onRefresh: () async {
+        ref.invalidate(orderThreadsProvider);
+        await ref.read(orderThreadsProvider.future);
+      },
+      child: ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.screenPadding,
+        AppSpacing.x2,
+        AppSpacing.screenPadding,
+        AppSpacing.x6,
+      ),
+      children: [
+        // الهيدر: الجرس على الشمال، والعنوان على اليمين.
+        Row(
+          children: [
+            const AppBellButton(),
+            const SizedBox(width: AppSpacing.x3),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text('المحادثات', style: AppText.title),
+                  const SizedBox(height: 2),
+                  Text(
+                    'كل طلب له محادثة لوحده',
+                    style: AppText.caption.copyWith(color: AppColors.muted),
+                  ),
+                ],
               ),
             ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.x6),
+
+        Text(
+          'استفسارك بخصوص إيه؟',
+          textAlign: TextAlign.center,
+          style: AppText.display.copyWith(fontSize: 23, height: 1.35),
+        ),
+        const SizedBox(height: AppSpacing.x2),
+        Text(
+          'اختار الطلب اللي عايز تتكلم عنه، وهتفتح محادثة مع الخبير المسؤول عنه.',
+          textAlign: TextAlign.center,
+          style: AppText.body.copyWith(color: AppColors.muted, height: 1.6),
+        ),
+        const SizedBox(height: AppSpacing.x5),
+
+        if (threads.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.x6),
+            child: Text(
+              'لسه مفيش طلبات. أول ما تبعت طلب، هتفتح محادثة مع الخبير المسؤول عنه.',
+              textAlign: TextAlign.center,
+              style: AppText.body.copyWith(color: AppColors.muted),
+            ),
+          )
+        else ...[
+          const ThreadSectionLabel('طلباتك'),
+          const SizedBox(height: AppSpacing.x2),
+          for (final t in threads) ...[
+            OrderThreadRow(thread: t),
+            const SizedBox(height: AppSpacing.x2 + 2),
+          ],
+          const SizedBox(height: AppSpacing.x2),
+          Text(
+            'مفيش محادثة من غير طلب — كل الكلام مع الفريق بيفضل جوه الطلب.',
+            textAlign: TextAlign.center,
+            style: AppText.caption.copyWith(color: AppColors.muted),
+          ),
         ],
+      ],
       ),
     );
   }
 }
 
-final _categoryProvider = FutureProvider.family<String?, String>(
-  (ref, requestId) async {
-    final r = await ref
-        .watch(requestRepositoryProvider)
-        .fetchRequest(requestId);
-    return (r?['categories'] as Map?)?['name_ar'] as String?;
-  },
-);
+/// وسم القسم: كلمة على اليمين وجنبها شرطة برتقالية قصيرة.
+class ThreadSectionLabel extends StatelessWidget {
+  const ThreadSectionLabel(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.end,
+      children: [
+        Container(
+          width: 3,
+          height: 14,
+          decoration: BoxDecoration(
+            color: AppColors.brandOrange,
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+        const SizedBox(width: AppSpacing.x1 + 2),
+        Text(
+          text,
+          style: AppText.bodyMedium.copyWith(
+            color: AppColors.labelSection,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// صف طلب: أيقونة القسم، اسم الطلب، «طلب WD-1042 · الحالة»، وسهم.
+class OrderThreadRow extends ConsumerWidget {
+  const OrderThreadRow({super.key, required this.thread});
+
+  final OrderThread thread;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final status = _threadStatusLabel(thread.requestStatus);
+    final statusColor = _statusColor(thread.requestStatus);
+    final icon = _sectionIcon(thread.title);
+
+    return Material(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(20),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => openRequestChat(
+          context,
+          ref,
+          thread.requestId,
+          screen: 'conversations_screen',
+        ),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: AppColors.hairline),
+          ),
+          padding: const EdgeInsets.all(AppSpacing.x3),
+          child: Row(
+            children: [
+              Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  color: AppColors.inputFill,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: AppColors.iconSquareBorder),
+                ),
+                child: Center(
+                  child: AppIcon(icon, size: 22, color: AppColors.textBrown),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.x3),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      thread.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.section,
+                    ),
+                    const SizedBox(height: 2),
+                    Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(
+                            text: thread.orderNumber.isEmpty
+                                ? 'طلب'
+                                : 'طلب ${ltrIsolate(thread.orderNumber)} · ',
+                            style: AppText.caption.copyWith(
+                              color: AppColors.muted,
+                            ),
+                          ),
+                          TextSpan(
+                            text: status,
+                            style: AppText.caption.copyWith(
+                              color: statusColor,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpacing.x2),
+              const Icon(
+                Icons.chevron_left,
+                size: 20,
+                color: AppColors.oak400,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// «قيد التنفيذ» في المحادثات، وباقي الحالات بنفس كلام «طلباتي».
+String _threadStatusLabel(String status) => switch (status) {
+      'in_production' => 'قيد التنفيذ',
+      _ => requestStatusLabel(status),
+    };
+
+Color _statusColor(String status) => switch (status) {
+      'awaiting_customer' => AppColors.brandOrange,
+      'delivered' || 'closed' => AppColors.success,
+      'cancelled' => AppColors.error,
+      'quoted' || 'negotiating' || 'contracted' => AppColors.accent,
+      _ => AppColors.muted,
+    };
+
+/// أيقونة القسم اللي الطلب تابع له، ومن غير مطابقة أيقونة البيت.
+String _sectionIcon(String title) {
+  for (final s in omranSections) {
+    if (s.title == title) return s.icon;
+  }
+  return OmranIcons.house;
+}

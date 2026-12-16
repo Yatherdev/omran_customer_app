@@ -19,6 +19,9 @@ Future<void> main() async {
   runZonedGuarded<void>(
     () async {
       WidgetsFlutterBinding.ensureInitialized();
+      // بناء إصدار من غير إعدادات Supabase بيفشل بصوت عالي، مش بيقع على
+      // مشروع التطوير بالغلط.
+      Env.assertReleaseConfigured();
       _installErrorHandlers();
       await _start();
     },

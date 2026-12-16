@@ -1672,6 +1672,7 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
       final repo = ref.read(requestRepositoryProvider);
       final updated = await repo.fetchPhotos(id);
       widget.onChanged(updated);
+      if (!mounted) return;
       // حدّث القايمة المحلية وعناوين الصور الجديدة.
       setState(() {
         _photos = updated;

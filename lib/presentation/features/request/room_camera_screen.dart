@@ -194,6 +194,7 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
       imageQuality: 85,
     );
     if (files.isEmpty) return;
+    if (!mounted) return;
     setState(() => _local.addAll(files.take(left)));
   }
 

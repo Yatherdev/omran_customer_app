@@ -6,10 +6,14 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../data/account_repository.dart';
 import '../../../data/auth_repository.dart';
+import '../../../data/realtime_db_tick.dart';
+import '../../../core/formatters.dart';
 import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
+import '../../widgets/app_bell_button.dart';
 import 'account_scaffold.dart';
+import 'membership_card.dart';
 import '../../../core/error_log.dart';
 import '../../../core/workshop_info.dart';
 
@@ -38,18 +42,44 @@ class AccountHubScreen extends ConsumerWidget {
             }
             final name = (p['full_name'] as String?)?.trim() ?? '';
             final phone = (p['phone'] as String?) ?? '';
-            final email = (p['email'] as String?) ?? '';
-            final initial = name.isEmpty ? '؟' : name.characters.first;
+            final language = (p['language'] as String?) == 'en' ? 'English' : 'عربي';
 
             return ListView(
-              padding: const EdgeInsets.all(AppSpacing.screenPadding),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.screenPadding,
+                AppSpacing.x2,
+                AppSpacing.screenPadding,
+                AppSpacing.x6,
+              ),
               children: [
-                // Membership-style profile card.
-                _ProfileCard(
+                // الهيدر: الجرس على الشمال، والعنوان على اليمين.
+                Row(
+                  children: [
+                    const AppBellButton(),
+                    const SizedBox(width: AppSpacing.x3),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text('حسابي', style: AppText.title),
+                          const SizedBox(height: 2),
+                          Text(
+                            'عضوية عمران',
+                            style: AppText.caption.copyWith(
+                              color: AppColors.muted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.x4),
+
+                // كارت العضوية الفخم: كارت بنك كريمي، واللوجو بطل الكارت.
+                MembershipCard(
                   name: name.isEmpty ? 'حسابي' : name,
                   phone: phone,
-                  email: email,
-                  initial: initial,
                   onTap: () => context.push('/account/details'),
                 ),
                 const SizedBox(height: AppSpacing.x5),
@@ -61,14 +91,11 @@ class AccountHubScreen extends ConsumerWidget {
                     label: 'بياناتي',
                     onTap: () => context.push('/account/details'),
                   ),
-                  AccountRow(
-                    icon: Icons.location_on_outlined,
-                    label: 'العناوين',
-                    onTap: () => context.push('/account/addresses'),
-                  ),
+                  const _AddressCountRow(),
                   AccountRow(
                     icon: Icons.language_outlined,
                     label: 'اللغة',
+                    value: language,
                     onTap: () => context.push('/account/language'),
                   ),
                 ]),
@@ -76,16 +103,7 @@ class AccountHubScreen extends ConsumerWidget {
 
                 const AccountSectionLabel('محتواي', icon: Icons.auto_awesome_outlined),
                 AccountGroup(rows: [
-                  AccountRow(
-                    icon: Icons.notifications_none,
-                    label: 'الإشعارات',
-                    onTap: () => context.push('/notifications'),
-                  ),
-                  AccountRow(
-                    icon: Icons.verified_outlined,
-                    label: 'ضماناتي',
-                    onTap: () => context.push('/account/warranties'),
-                  ),
+                  const _WarrantyRow(),
                 ]),
                 const SizedBox(height: AppSpacing.x4),
 
@@ -262,10 +280,12 @@ class AccountHubScreen extends ConsumerWidget {
                   await ref.read(accountRepositoryProvider).deleteAccount();
                   if (ctx.mounted) Navigator.pop(ctx, true);
                 } on PostgrestException catch (e) {
-                  setDlg(() => serverReason = e.message);
+                  if (ctx.mounted) setDlg(() => serverReason = e.message);
                 } catch (e) {
                   logError('account_hub_screen._confirmDelete', e);
-                  setDlg(() => serverReason = 'حصلت مشكلة، جرّب تاني');
+                  if (ctx.mounted) {
+                    setDlg(() => serverReason = 'حصلت مشكلة، جرّب تاني');
+                  }
                 }
               },
               child: const Text('حذف الحساب'),
@@ -322,182 +342,63 @@ Future<void> _launchPhone(
   await launchUrl(uri, mode: LaunchMode.externalApplication);
 }
 
-  /// Membership card: warm wood gradient, faint growth rings, avatar with a
-/// gold ring, name + contact lines, «من عمران» endorsement. Taps through to
-/// بياناتي.
-class _ProfileCard extends StatelessWidget {
-  const _ProfileCard({
-    required this.name,
-    required this.phone,
-    required this.email,
-    required this.initial,
-    required this.onTap,
-  });
 
-  final String name;
-  final String phone;
-  final String email;
-  final String initial;
-  final VoidCallback onTap;
+/// «العناوين» بعدد العناوين الحقيقي — الرقم بيتحدّث مع أي إضافة أو حذف.
+final _addressCountProvider = FutureProvider<int>((ref) async {
+  ref.watch(realtimeDbTickProvider);
+  try {
+    final list = await ref.watch(accountRepositoryProvider).fetchAddresses();
+    return list.length;
+  } catch (e) {
+    logError('account_hub_screen._addressCountProvider', e);
+    return 0;
+  }
+});
+
+/// هل عند العميل ضمان ساري؟ اللي بيحدد كلمة «سارية» جنب ضماناتي.
+final _hasActiveWarrantyProvider = FutureProvider<bool>((ref) async {
+  ref.watch(realtimeDbTickProvider);
+  try {
+    final list = await ref.watch(accountRepositoryProvider).fetchWarranties();
+    return list.any((w) => w.isActive);
+  } catch (e) {
+    logError('account_hub_screen._hasActiveWarrantyProvider', e);
+    return false;
+  }
+});
+
+class _AddressCountRow extends ConsumerWidget {
+  const _AddressCountRow();
 
   @override
-  Widget build(BuildContext context) {
-    return Material(
-      borderRadius: BorderRadius.circular(24),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Ink(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topRight,
-              end: Alignment.bottomLeft,
-              colors: [AppColors.heroGradientStart, AppColors.heroGradientEnd],
-            ),
-          ),
-          child: Stack(
-            children: [
-              // Faint growth-ring motif, echoing the wordmark dot.
-              const PositionedDirectional(
-                top: -60,
-                end: -40,
-                child: _Rings(),
-              ),
-              const PositionedDirectional(
-                bottom: -70,
-                start: -50,
-                child: _Rings(),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(AppSpacing.x5),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          width: 60,
-                          height: 60,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: AppColors.white.withValues(alpha: 0.14),
-                            border: Border.all(
-                              color: AppColors.accentGold,
-                              width: 1.5,
-                            ),
-                          ),
-                          child: Center(
-                            child: Text(
-                              initial,
-                              style: AppText.title.copyWith(
-                                color: AppColors.white,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const Spacer(),
-                        const Icon(
-                          Icons.edit_outlined,
-                          color: AppColors.oak200,
-                          size: 20,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.x4),
-                    Text(
-                      name,
-                      style: AppText.title.copyWith(color: AppColors.white),
-                    ),
-                    const SizedBox(height: AppSpacing.x1),
-                    if (phone.isNotEmpty)
-                      Directionality(
-                        textDirection: TextDirection.ltr,
-                        child: Text(
-                          phone,
-                          textAlign: TextAlign.right,
-                          style: AppText.bodyMedium.copyWith(
-                            color: AppColors.oak200,
-                          ),
-                        ),
-                      ),
-                    if (email.isNotEmpty)
-                      Directionality(
-                        textDirection: TextDirection.ltr,
-                        child: Text(
-                          email,
-                          textAlign: TextAlign.right,
-                          style: AppText.caption.copyWith(
-                            color: AppColors.oak200,
-                          ),
-                        ),
-                      ),
-                    const SizedBox(height: AppSpacing.x4),
-                    Container(
-                      height: 1,
-                      color: AppColors.white.withValues(alpha: 0.25),
-                    ),
-                    const SizedBox(height: AppSpacing.x2),
-                    Row(
-                      children: [
-                        Text(
-                          'OMRAN',
-                          style: AppText.tiny.copyWith(
-                            color: AppColors.accentGold,
-                            letterSpacing: 2,
-                          ),
-                        ),
-                        const Spacer(),
-                        Text(
-                          'من عمران للأثاث والتصنيع',
-                          style: AppText.tiny.copyWith(
-                            color: AppColors.oak200,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final count = ref.watch(_addressCountProvider).valueOrNull ?? 0;
+    return AccountRow(
+      icon: Icons.location_on_outlined,
+      label: 'العناوين',
+      value: count == 0 ? null : _addressPhrase(count),
+      onTap: () => context.push('/account/addresses'),
     );
   }
 }
 
-/// Concentric circles for the card backdrop (very low opacity).
-class _Rings extends StatelessWidget {
-  const _Rings();
-
-  @override
-  Widget build(BuildContext context) {
-    return CustomPaint(
-      size: const Size(220, 220),
-      painter: _RingsPainter(),
-    );
-  }
+String _addressPhrase(int n) {
+  if (n == 1) return 'عنوان واحد';
+  if (n == 2) return 'عنوانين';
+  return '${formatCountAr(n)} عناوين';
 }
 
-class _RingsPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2
-      ..color = AppColors.white.withValues(alpha: 0.10);
-    final center = Offset(size.width / 2, size.height / 2);
-    for (var r = 30.0; r < size.width / 2; r += 26) {
-      canvas.drawCircle(center, r, paint);
-    }
-    // Gold dot at the centre, echoing the wordmark.
-    canvas.drawCircle(
-      center,
-      5,
-      Paint()..color = AppColors.accentGold.withValues(alpha: 0.5),
-    );
-  }
+class _WarrantyRow extends ConsumerWidget {
+  const _WarrantyRow();
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final active = ref.watch(_hasActiveWarrantyProvider).valueOrNull ?? false;
+    return AccountRow(
+      icon: Icons.verified_outlined,
+      label: 'ضماناتي',
+      value: active ? 'سارية' : null,
+      onTap: () => context.push('/account/warranties'),
+    );
+  }
 }

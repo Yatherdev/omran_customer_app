@@ -8,9 +8,44 @@ import 'package:uuid/uuid.dart';
 import 'auth_repository.dart';
 import 'models.dart';
 
+/// محادثة واحدة لكل طلب.
+///
+/// الشات مش قايمة أشخاص: العميل بيفتح محادثة الطلب نفسه، والخبير المسؤول عن
+/// الطلب هو اللي بيرد جواها. الصف ده بيجمع اللي شاشة المحادثات بتحتاجه في
+/// قراءتين بس (طلبات + محادثات)، عشان الصفحة ما تعملش رحلة لكل صف لوحده.
+class OrderThread {
+  const OrderThread({
+    required this.requestId,
+    required this.orderNumber,
+    required this.title,
+    required this.requestStatus,
+    this.conversationId,
+    this.conversationStatus,
+    this.expertName,
+  });
+
+  final String requestId;
+  final String orderNumber;
+  final String title;
+
+  /// حالة الطلب نفسه (requests.status) — بتظهر في سطر الطلب.
+  final String requestStatus;
+
+  final String? conversationId;
+  final String? conversationStatus;
+  final String? expertName;
+
+  bool get hasConversation => conversationId != null;
+
+  /// المحادثة مستنية رد العميل.
+  bool get waitingCustomer => conversationStatus == 'waiting_customer';
+
+  bool get closed => conversationStatus == 'closed';
+}
+
 /// Amazon-style support chat (Stage 3).
 /// - conversation tied to a request, summary header fetched separately
-/// - topic quick-replies, receipts (sent/delivered/read), typing via presence
+/// - receipts (sent/delivered/read), typing via presence
 /// - image/file attachments in the chat-media bucket
 /// - system messages render distinctly; internal notes never reach customer
 /// - idempotent sends via client_msg_id
@@ -20,39 +55,88 @@ class ChatRepository {
   final SupabaseClient _client;
   static const _uuid = Uuid();
 
-  String get _uid => _client.auth.currentUser!.id;
+  /// الجلسة ممكن تنتهي في نص الاستخدام — بنرجع فاضي بدل ما الكود يقع.
+  String get _uid => _client.auth.currentUser?.id ?? '';
 
   // -- reads -----------------------------------------------------------------
 
-  Future<List<Conversation>> fetchConversations() async {
-    final convs = await _client
-        .from('conversations')
-        .select('id, type, request_id, status, topic, rating, closed_at, created_at')
-        .eq('customer_id', _uid)
+  /// كل طلبات العميل مع محادثتها (لو موجودة) واسم الخبير المسؤول.
+  Future<List<OrderThread>> fetchOrderThreads() async {
+    final uid = _uid;
+    final reqRows = await _client
+        .from('requests')
+        .select('id, order_number, status, assigned_expert_id, created_at, '
+            'categories(name_ar)')
+        .eq('customer_id', uid)
+        .eq('draft', false)
         .order('created_at', ascending: false);
 
-    final result = <Conversation>[];
-    for (final c in convs) {
-      final last = await _client
-          .from('messages')
-          .select('body, kind, created_at')
-          .eq('conversation_id', c['id'] as String)
-          .order('created_at', ascending: false)
-          .limit(1)
-          .maybeSingle();
-      result.add(Conversation(
-        id: c['id'] as String,
-        type: c['type'] as String? ?? 'request',
-        requestId: c['request_id'] as String?,
-        status: c['status'] as String? ?? 'open',
-        topic: c['topic'] as String?,
-        rating: (c['rating'] as num?)?.toInt(),
-        lastMessage: last?['body'] as String?,
-        lastMessageAt: last?['created_at'] as String?,
-        closedAt: c['closed_at'] as String?,
-      ));
+    final requests = [
+      for (final r in reqRows as List) r as Map<String, dynamic>,
+    ];
+    if (requests.isEmpty) return const [];
+
+    final ids = [for (final r in requests) r['id'] as String];
+    final convRows = await _client
+        .from('conversations')
+        .select('id, request_id, status')
+        .eq('customer_id', uid)
+        .eq('type', 'request')
+        .inFilter('request_id', ids);
+    final convByRequest = <String, Map<String, dynamic>>{};
+    for (final c in convRows as List) {
+      final row = c as Map<String, dynamic>;
+      convByRequest[row['request_id'] as String] = row;
     }
-    return result;
+
+    final expertIds = <String>{
+      for (final r in requests)
+        if (r['assigned_expert_id'] != null)
+          r['assigned_expert_id'] as String,
+    };
+    final expertNames = <String, String>{};
+    if (expertIds.isNotEmpty) {
+      final profileRows = await _client
+          .from('profiles')
+          .select('id, full_name')
+          .inFilter('id', expertIds.toList());
+      for (final p in profileRows as List) {
+        final row = p as Map;
+        final name = (row['full_name'] as String?)?.trim() ?? '';
+        if (name.isNotEmpty) expertNames[row['id'] as String] = name;
+      }
+    }
+
+    return [
+      for (final r in requests)
+        OrderThread(
+          requestId: r['id'] as String,
+          orderNumber: (r['order_number'] as String?)?.trim() ?? '',
+          title: (r['categories'] as Map?)?['name_ar'] as String? ?? 'طلب',
+          requestStatus: r['status'] as String? ?? '',
+          conversationId: convByRequest[r['id']]?['id'] as String?,
+          conversationStatus: convByRequest[r['id']]?['status'] as String?,
+          expertName: expertNames[r['assigned_expert_id'] as String?],
+        ),
+    ];
+  }
+
+  /// اسم الخبير المسؤول عن الطلب، أو null لو لسه محدش اتعيّن.
+  Future<String?> fetchExpertName(String requestId) async {
+    final row = await _client
+        .from('requests')
+        .select('assigned_expert_id')
+        .eq('id', requestId)
+        .maybeSingle();
+    final id = row?['assigned_expert_id'] as String?;
+    if (id == null) return null;
+    final profile = await _client
+        .from('profiles')
+        .select('full_name')
+        .eq('id', id)
+        .maybeSingle();
+    final name = (profile?['full_name'] as String?)?.trim() ?? '';
+    return name.isEmpty ? null : name;
   }
 
   Future<Conversation?> fetchConversation(String id) async {
@@ -73,13 +157,17 @@ class ChatRepository {
     );
   }
 
-  Future<List<ChatMessage>> fetchMessages(String conversationId) async {
+  /// آخر [limit] رسالة بس (الأحدث أول في القراءة، وبعدين بنقلبها)، عشان
+  /// فتح محادثة قديمة ما ينزّلش التاريخ كله كل مرة.
+  Future<List<ChatMessage>> fetchMessages(String conversationId,
+      {int limit = 200}) async {
     final rows = await _client
         .from('messages')
         .select('id, conversation_id, sender_id, kind, body, media_path, '
             'internal, created_at, delivered_at, read_at')
         .eq('conversation_id', conversationId)
-        .order('created_at');
+        .order('created_at', ascending: false)
+        .limit(limit);
     return [
       for (final r in rows)
         ChatMessage(
@@ -95,7 +183,7 @@ class ChatRepository {
           readAt: r['read_at'] as String?,
           mine: r['sender_id'] == _uid,
         ),
-    ];
+    ].reversed.toList();
   }
 
   /// Signed URL for an attachment (chat-media bucket).
@@ -107,10 +195,7 @@ class ChatRepository {
   /// Send text. [clientMsgId] must be generated once per composed message and
   /// reused on retry so a double tap never creates a duplicate.
   Future<String> sendMessage(String conversationId, String body,
-      {String? topic, String? clientMsgId}) async {
-    if (topic != null) {
-      await setTopic(conversationId, topic);
-    }
+      {String? clientMsgId}) async {
     final res = await _client.rpc<String>('send_chat_message', params: {
       'p_conversation_id': conversationId,
       'p_body': body,
@@ -142,12 +227,6 @@ class ChatRepository {
     });
     return res;
   }
-
-  Future<void> setTopic(String conversationId, String topic) =>
-      _client.rpc<void>('set_conversation_topic', params: {
-        'p_conversation_id': conversationId,
-        'p_topic': topic,
-      });
 
   /// Called when the chat screen opens: incoming messages -> delivered.
   Future<void> markDelivered(String conversationId) => _client
@@ -200,3 +279,10 @@ class ChatRepository {
 final chatRepositoryProvider = Provider<ChatRepository>(
   (ref) => ChatRepository(ref.watch(supabaseClientProvider)),
 );
+
+/// رابط الملف الموقّع: بيتقرا مرة لكل مسار ويفضل ثابت، عشان الفقاعة
+/// ما ترجعش سبينر مع كل تحديث للشاشة.
+final chatAttachmentUrlProvider =
+    FutureProvider.autoDispose.family<String, String>((ref, path) {
+  return ref.watch(chatRepositoryProvider).attachmentUrl(path);
+});
