@@ -22,6 +22,7 @@ import 'features/auth_v2/success_screen.dart';
 import 'features/auth_v2/signup_screen.dart';
 import 'features/home/home_shell.dart';
 import 'features/notifications/notifications_screen.dart';
+import 'features/request/full_furnishing_journey.dart';
 import 'features/request/notes_screen.dart';
 import 'features/request/order_budget_screen.dart';
 import 'features/request/room_camera_screen.dart';
@@ -31,6 +32,7 @@ import 'features/request/room_picker_screen.dart';
 import 'features/request/room_place_screen.dart';
 import 'features/request/room_questions_screen.dart';
 import 'features/request/room_size_screen.dart';
+import 'features/request/single_sections_screen.dart';
 import 'features/request/summary_screen.dart';
 import 'features/system/system_screens.dart';
 import 'features/chat/chat_screen.dart';
@@ -148,24 +150,27 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/notifications',
         builder: (_, __) => const NotificationsScreen(),
       ),
-      // Journey v2: unified room journey. «ابدأ طلب جديد» بيفتح الكاميرا
-      // على طول بـ id = new، و«اختار الأوضة» في نص الرحلة على /new/rooms.
+      // Journey v2: unified room journey. «ابدأ طلب جديد» بيفتح اختيار
+      // الأوضة الأول (/new/rooms)، والكاميرا بعدها على /request/:id/room/:index/camera.
       // Static 'new' segment must win over ':id' — declared first.
       GoRoute(
         path: '/request/new/rooms',
-        builder: (_, __) => const RoomPickerScreen(),
+        builder: (_, __) =>
+            const RoomPickerScreen(mode: OrderJourneyMode.single),
       ),
+      // المسار القديم لملاحظات الصور: بقى خطوة لكل أوضة، فالقديم
+      // بيتحوّل على أوضة ٠ عشان أي لينك قديم أو deep link ما يقعش.
       GoRoute(
         path: '/request/:id/photo-notes',
-        builder: (_, state) =>
-            PhotoNotesScreen(requestId: state.pathParameters['id']!),
+        redirect: (_, state) =>
+            '/request/${state.pathParameters['id']}/room/0/photo-notes',
       ),
       GoRoute(
         path: '/request/:id/notes',
         builder: (_, state) =>
             NotesScreen(requestId: state.pathParameters['id']!),
       ),
-      // نفس شاشة اختيار الأوض، بس بمعرّف الطلب من المسار — عشان ترجّع
+      // نفس شاشة اختيار الأوض، بس بمعرّف الطلب من المسار، عشان ترجّع
       // الاختيار المحفوظ من الطلب نفسه، مش من ذاكرة التطبيق.
       GoRoute(
         path: '/request/:id/rooms',
@@ -174,7 +179,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/full-furnishing',
-        builder: (_, __) => const RoomPickerScreen(),
+        builder: (_, __) =>
+            const RoomPickerScreen(mode: OrderJourneyMode.full),
+      ),
+      // أقسام الطلب المفرد: كل كارت بيبدأ طلب single بالقسم المختار.
+      GoRoute(
+        path: '/sections',
+        builder: (_, __) => const SingleSectionsScreen(),
       ),
       ShellRoute(
         builder: (context, state, child) =>
@@ -193,6 +204,16 @@ final routerProvider = Provider<GoRouter>((ref) {
                 ),
               );
             },
+          ),
+          GoRoute(
+            path: '/request/:id/room/:index/photo-notes',
+            pageBuilder: (_, state) => NoTransitionPage<void>(
+              key: state.pageKey,
+              child: PhotoNotesScreen(
+                requestId: state.pathParameters['id']!,
+                index: int.parse(state.pathParameters['index']!),
+              ),
+            ),
           ),
           GoRoute(
             path: '/request/:id/room/:index/place',
@@ -289,7 +310,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) =>
             DeliveryScreen(requestId: state.pathParameters['id']!),
       ),
-      // دفعات الطلب — صفحة لكل طلب، مش صفحة عامة مجمّعة.
+      // دفعات الطلب، صفحة لكل طلب، مش صفحة عامة مجمّعة.
       GoRoute(
         path: '/request/:id/payments',
         builder: (_, state) =>

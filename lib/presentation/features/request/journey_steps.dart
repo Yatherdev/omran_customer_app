@@ -1,9 +1,10 @@
 // مصدر واحد لكل خطوات الرحلة.
 //
-// قبل الملف ده كان فيه تلات تعريفات لخطوات نفس الطلب (٥ و٥ و٨) وكل شاشة
-// بتختار تعريفها، وشريط الخطوات بيغلط من أول شاشة بره الشِل. دلوقتي:
-// كل الخطوات بتتبني من [JourneyPlan] هنا، وكل شاشة بتسأل نفس السؤال:
-// «أنا فين في الطلب ده؟» — ومحدش بيحسب الشريط بنفسه.
+// كل شاشة بتسأل نفس السؤال: «أنا فين في الطلب ده؟»، ومحدش بيحسب الشريط
+// أو ترتيب الخطوات بنفسه. الترتيب والأسماء والعدد كله هنا وبس.
+//
+// الطلب المفرد = نفس سلسلة الفرش الكامل لأوضة واحدة بالحرف: اختيار الأوضة،
+// وبعدها ٦ خطوات الأوضة، وبعدهم التلات خطوات الأخيرة. العدد ١٠ في الحالتين.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'full_furnishing_journey.dart';
@@ -23,8 +24,8 @@ class JourneyStop {
   });
 
   /// مفتاح ثابت للخطوة. مش نفس اسم الراوت: شاشة ملاحظات الأوضة
-  /// (room-notes) وشاشة ملاحظاتك وموعدك (visit) ليهم نفس آخر قطعة في
-  /// المسار، فالمفتاح هو اللي بيفرّق.
+  /// (room-notes) وشاشة «ملاحظاتك» (notes) ليهم نفس آخر قطعة في المسار،
+  /// فالمفتاح هو اللي بيفرّق.
   final String key;
 
   /// الاسم اللي بيتكتب في الهيدر وعلى الشريط.
@@ -35,20 +36,13 @@ class JourneyStop {
   /// رقم الأوضة من الصفر — null في خطوات الطلب.
   final int? roomIndex;
 
-  /// رقم الخطوة جوه الأوضة من ١ لـ٥ — null في خطوات الطلب.
+  /// رقم الخطوة جوه الأوضة من ١ لـ٦، null في خطوات الطلب.
   final int? roomStep;
 
   bool get isRoom => phase == JourneyPhase.room;
 }
 
 /// كل خطوات الطلب بالترتيب، لأي وضع ولأي عدد أوض.
-///
-/// - طلب أوضة واحدة: ١٠ خطوات — التصميم، ملاحظاتك، المكان، الأوضة،
-///   الأسئلة، المقاسات، الملاحظات، الأولويات والميزانية، ملاحظاتك وموعدك،
-///   المراجعة.
-/// - فرش أثاث كامل: الأوض، وبعدها ٥ خطوات لكل أوضة بالترتيب اللي العميل
-///   اختاره، وبعدهم نفس التلات خطوات الأخيرة. شريط واحد على الطلب كله
-///   وبيمشي للأمام ومش بيرجع لأول أوضة.
 class JourneyPlan {
   const JourneyPlan({required this.mode, required this.roomCount});
 
@@ -61,7 +55,7 @@ class JourneyPlan {
 
   int get rooms => roomCount < 1 ? 1 : roomCount;
 
-  // مفاتيح الخطوات — الشاشات بتسأل بيها، مش بأسماء الراوت.
+  // مفاتيح الخطوات، الشاشات بتسأل بيها، مش بأسماء الراوت.
   static const String designKey = 'design';
   static const String photoNotesKey = 'photo-notes';
   static const String placeKey = 'place';
@@ -70,137 +64,92 @@ class JourneyPlan {
   static const String sizeKey = 'size';
   static const String roomNotesKey = 'room-notes';
   static const String budgetKey = 'budget';
-  static const String visitKey = 'visit';
+  static const String notesKey = 'notes';
   static const String reviewKey = 'review';
 
-  /// أسماء خطوات الأوضة الخمسة، بالترتيب.
+  /// أسماء خطوات الأوضة الستة، بالترتيب.
   static const List<String> roomStepLabels = <String>[
     'الصور',
+    'ملاحظات الصور',
     'المكان',
     'الأسئلة',
     'المقاسات',
     'الملاحظات',
   ];
 
-  /// مفاتيح خطوات الأوضة الخمسة، بنفس الترتيب.
+  /// مفاتيح خطوات الأوضة الستة، بنفس الترتيب.
   static const List<String> roomStepKeys = <String>[
     designKey,
+    photoNotesKey,
     placeKey,
     questionsKey,
     sizeKey,
     roomNotesKey,
   ];
 
-  /// أول رقم في مسار الأوضة. مكان الأوضة في المسار = رقم الأوضة من الصفر.
-  static int? roomIndexOfRoute(String raw) => int.tryParse(raw);
+  /// كل مفاتيح الخطوات المعروفة. أي مفتاح براها غلط وبيبان في وضع
+  /// الـdebug بدل ما يعدّي بصمت.
+  static const List<String> allKeys = <String>[
+    roomsKey,
+    designKey,
+    photoNotesKey,
+    placeKey,
+    questionsKey,
+    sizeKey,
+    roomNotesKey,
+    budgetKey,
+    notesKey,
+    reviewKey,
+  ];
 
-  /// قايمة الخطوات كاملة. مفيش أي حساب خطوات برا الدالة دي.
-  List<JourneyStop> get stops {
-    if (isSingle) {
-      return const <JourneyStop>[
-        JourneyStop(
-          key: designKey,
-          label: 'التصميم',
-          phase: JourneyPhase.room,
-          roomIndex: 0,
-          roomStep: 1,
-        ),
-        JourneyStop(
-          key: photoNotesKey,
-          label: 'ملاحظاتك',
-          phase: JourneyPhase.project,
-        ),
-        JourneyStop(
-          key: placeKey,
-          label: 'المكان',
-          phase: JourneyPhase.room,
-          roomIndex: 0,
-          roomStep: 2,
-        ),
-        JourneyStop(
-          key: roomsKey,
-          label: 'الأوضة',
-          phase: JourneyPhase.roomPick,
-        ),
-        JourneyStop(
-          key: questionsKey,
-          label: 'الأسئلة',
-          phase: JourneyPhase.room,
-          roomIndex: 0,
-          roomStep: 3,
-        ),
-        JourneyStop(
-          key: sizeKey,
-          label: 'المقاسات',
-          phase: JourneyPhase.room,
-          roomIndex: 0,
-          roomStep: 4,
-        ),
-        JourneyStop(
-          key: roomNotesKey,
-          label: 'الملاحظات',
-          phase: JourneyPhase.room,
-          roomIndex: 0,
-          roomStep: 5,
-        ),
-        JourneyStop(
-          key: budgetKey,
-          label: 'الأولويات والميزانية',
-          phase: JourneyPhase.project,
-        ),
-        JourneyStop(
-          key: visitKey,
-          label: 'ملاحظاتك وموعدك',
-          phase: JourneyPhase.project,
-        ),
-        JourneyStop(
-          key: reviewKey,
-          label: 'المراجعة',
-          phase: JourneyPhase.project,
-        ),
-      ];
-    }
-    final out = <JourneyStop>[
-      const JourneyStop(
-        key: roomsKey,
-        label: 'الأوض',
-        phase: JourneyPhase.roomPick,
-      ),
-    ];
-    for (var r = 0; r < rooms; r++) {
-      for (var s = 0; s < roomStepLabels.length; s++) {
-        out.add(
+  /// خطوات أوضة واحدة: الصور، ملاحظات الصور، المكان، الأسئلة، المقاسات،
+  /// الملاحظات. نفس الستة في الوضعين، الفرق في عدد الأوض بس.
+  static List<JourneyStop> roomStops(int room) => <JourneyStop>[
+        for (var s = 0; s < roomStepKeys.length; s++)
           JourneyStop(
             key: roomStepKeys[s],
             label: roomStepLabels[s],
             phase: JourneyPhase.room,
-            roomIndex: r,
+            roomIndex: room,
             roomStep: s + 1,
           ),
-        );
-      }
-    }
-    out.addAll(
-      const <JourneyStop>[
+      ];
+
+  /// الخطوات اللي على الطلب كله، بتتسأل مرة واحدة بعد آخر أوضة.
+  static const List<JourneyStop> projectStops = <JourneyStop>[
+    JourneyStop(
+      key: budgetKey,
+      label: 'الأولويات والميزانية',
+      phase: JourneyPhase.project,
+    ),
+    JourneyStop(
+      key: notesKey,
+      label: 'ملاحظاتك',
+      phase: JourneyPhase.project,
+    ),
+    JourneyStop(
+      key: reviewKey,
+      label: 'المراجعة',
+      phase: JourneyPhase.project,
+    ),
+  ];
+
+  /// قايمة الخطوات كاملة. مفيش أي حساب خطوات برا الدالة دي.
+  ///
+  /// الترتيب واحد في الوضعين: اختيار الأوض، وبعدها ٦ خطوات لكل أوضة
+  /// بالترتيب اللي العميل اختاره، وبعدهم التلات خطوات الأخيرة.
+  /// - فرش أثاث كامل: ١ + ٦×عدد الأوض + ٣.
+  /// - طلب مفرد: نفس السلسلة لأوضة واحدة = ١٠ خطوات، والاختيار أول خطوة
+  ///   (الطلب المفرد بيفتح على شاشة اختيار الأوضة، والكاميرا بعدها على طول).
+  List<JourneyStop> get stops => <JourneyStop>[
         JourneyStop(
-          key: budgetKey,
-          label: 'الأولويات والميزانية',
-          phase: JourneyPhase.project,
+          key: roomsKey,
+          label: isSingle ? 'اختيار الأوضة' : 'اختيار الأوض',
+          phase: JourneyPhase.roomPick,
         ),
-        JourneyStop(
-          key: visitKey,
-          label: 'ملاحظاتك وموعدك',
-          phase: JourneyPhase.project,
-        ),
-        JourneyStop(
-          key: reviewKey,
-          label: 'المراجعة',
-          phase: JourneyPhase.project,
-        ),
-      ],
-    );
-    return out;
-  }
+        for (var r = 0; r < rooms; r++) ...roomStops(r),
+        ...projectStops,
+      ];
 
   /// الشريط اللي بيتعرض تحت الهيدر: اسم لكل خطوة في الطلب كله.
   OrderSteps get bar => OrderSteps(<String>[
@@ -210,6 +159,7 @@ class JourneyPlan {
   /// رقم الخطوة (يبدأ من ١) لمفتاح وشاشة أوضة معينة.
   /// مش لاقي الخطوة؟ بنرجع آخر خطوة بدل رقم غلط على الشاشة.
   int stepOf(String key, {int room = 0}) {
+    assert(allKeys.contains(key), 'journey step key غير معروف: $key');
     final list = stops;
     for (var i = 0; i < list.length; i++) {
       final stop = list[i];
@@ -268,12 +218,32 @@ const JourneyPlan emptyJourneyPlan =
 /// أو فتح المسودة من «طلباتي». دالة صافية على الطلب المحفوظ، فبتتختبر.
 String resumeLeafFor(Map<String, dynamic> request) {
   final rooms = roomsOf(request);
-  if (rooms.isEmpty) return 'room/0/camera';
+  // مفيش أوض لسه: الرجوع لاختيار الأوض، وهو أول خطوة في الوضعين.
+  if (rooms.isEmpty) return 'rooms';
   for (var i = 0; i < rooms.length; i++) {
-    final fields = rooms[i]['fields'];
-    final hasFields = fields is Map && fields.isNotEmpty;
-    final notes = (rooms[i]['notes'] as String?)?.trim() ?? '';
-    if (!hasFields || notes.isEmpty) return 'room/$i/questions';
+    final room = rooms[i];
+    // الصور أول خطوة في الأوضة: أوضة من غير صور ترجع للكاميرا.
+    final photos = (room['photo_ids'] as List?) ?? const <dynamic>[];
+    if (photos.isEmpty) return 'room/$i/camera';
+    // بعد الصور: ملاحظات الصور (مالهاش أثر على الأوضة نفسها)، وبعدها المكان.
+    final place = (room['place_photo_id'] as String?)?.trim() ?? '';
+    // شاشة الأسئلة هي اللي بتكتب style و level و needs.
+    final needs = (room['needs'] as List?) ?? const <dynamic>[];
+    final answered = needs.isNotEmpty ||
+        room['style'] != null ||
+        room['level'] != null ||
+        room['doors'] != null ||
+        room['kitchen'] != null ||
+        room['chairs'] != null;
+    if (!answered && place.isEmpty) return 'room/$i/place';
+    if (!answered) return 'room/$i/questions';
+    // شاشة المقاسات هي اللي بتكتب fields.
+    final fields = room['fields'];
+    final sized = fields is Map && fields.isNotEmpty;
+    if (!sized) return 'room/$i/size';
+    // آخر خطوة في الأوضة: ملاحظات الأوضة.
+    final notes = (room['notes'] as String?)?.trim() ?? '';
+    if (notes.isEmpty) return 'room/$i/notes';
   }
   final priorities = request['priorities'];
   final hasPriorities = priorities is List && priorities.isNotEmpty;

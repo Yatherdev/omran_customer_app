@@ -206,8 +206,10 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
     }
   }
 
-  /// وضع الأوضة الواحدة: الخطوتين بيفتحوا اختيار الأوضة —
-  /// لأن الأوضة لسه متختارتش. وضع الفرش بيكمّل على أسئلة الأوضة.
+  /// وضع الأوضة الواحدة: الأوضة بتتختار قبل الكاميرا، فلو الطلب فيه أوضة
+  /// خلاص بنكمّل على أسئلتها. اختيار الأوضة بيفضل للطلبات القديمة اللي
+  /// اتبدت من الكاميرا (مسودة من غير أوض).
+  /// وضع الفرش بيكمّل على أسئلة الأوضة.
   Future<void> _goNext() async {
     final id = _requestId;
     // الوضع من الطلب المحفوظ — الذاكرة احتياطي لو مفيش طلب لسه.
@@ -216,6 +218,13 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
         : await ref.read(journeyModeProvider(id).future);
     if (!mounted) return;
     if (mode == OrderJourneyMode.single) {
+      final request =
+          id == null ? null : await ref.read(roomRequestProvider(id).future);
+      if (!mounted) return;
+      if (roomsOf(request).isNotEmpty) {
+        context.push('/request/$id/room/${widget.index}/questions');
+        return;
+      }
       // معرّف الطلب الحقيقي، مش 'new' — الاختيار بيترجع من الطلب نفسه.
       context.push('/request/${id ?? 'new'}/rooms');
       return;

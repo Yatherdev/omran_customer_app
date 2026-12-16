@@ -59,12 +59,12 @@ String _greeting() {
   return 'مساء النور';
 }
 
-/// «ابدأ طلب جديد»: نفس رحلة الفرش الكامل، بس لوضع الأوضة الواحدة —
-/// الصور الأول وبعدين اختيار الأوضة.
+/// «ابدأ طلب جديد»: نفس رحلة الفرش الكامل، بس لوضع الأوضة الواحدة.
+/// الاختيار الأول وبعدين الكاميرا على طول.
 void _startSingle(BuildContext context, WidgetRef ref) {
   ref.read(fullFurnishingProvider.notifier).state =
       const FullFurnishingState(mode: OrderJourneyMode.single);
-  context.push('/request/new/room/0/camera');
+  context.push('/request/new/rooms');
 }
 
 /// C3 Home [p15]: greeting, «اعرف التكلفة» brand card, live request card
@@ -155,6 +155,35 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   const FullFurnishingState(mode: OrderJourneyMode.full);
               context.push('/full-furnishing');
             },
+          ),
+          const SizedBox(height: AppSpacing.x3),
+
+          // الأقسام المفردة: كلمة على اليمين قابلة للضغط، لينك نصي من غير
+          // برواز ولا خلفية، بنفس لون وسمك نص التطبيق، وسهم صغير جنبها.
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(AppRadius.chip),
+              onTap: () => context.push('/sections'),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  vertical: AppSpacing.x2,
+                  horizontal: AppSpacing.x1,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text('المزيد', style: AppText.body),
+                    const SizedBox(width: AppSpacing.x1),
+                    const Icon(
+                      Icons.chevron_left,
+                      size: 16,
+                      color: AppColors.body,
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
           const SizedBox(height: AppSpacing.x4),
 

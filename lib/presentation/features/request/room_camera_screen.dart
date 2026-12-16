@@ -322,14 +322,10 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
           await _savePhotoIds(ids);
         }
       }
-      // وضع الأوضة الواحدة: بعد التصميم بتيجي ملاحظات الصور،
-      // ووضع الفرش بيكمّل عادي على مكان الأوضة.
-      // الوضع من الطلب المحفوظ (journey_mode) — الذاكرة احتياطي بس.
-      final mode = await ref.read(journeyModeProvider(id).future);
-      if (!mounted) return;
-      await _goNext(mode == OrderJourneyMode.single
-          ? '/request/$id/photo-notes'
-          : '/request/$id/room/${widget.index}/place');
+      // بعد الصور بتيجي «ملاحظات الصور»، خطوة لكل أوضة في الوضعين
+      // (أوضة واحدة أو فرش كامل). المسار بالـindex، مش مسار مفرد
+      // بيفتح أوضة ٠ ويسيب باقي الأوض من غير ملاحظات صور.
+      await _goNext('/request/$id/room/${widget.index}/photo-notes');
     } catch (e) {
       logError('room_camera_screen._next', e);
       if (mounted) setState(() => _error = 'الصورة ماحفظتش، جرّب تاني');
