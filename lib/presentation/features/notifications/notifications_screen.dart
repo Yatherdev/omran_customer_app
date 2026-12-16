@@ -40,8 +40,35 @@ int? _notifId(Map<String, dynamic> n) {
   return int.tryParse('$raw');
 }
 
-class NotificationsScreen extends ConsumerWidget {
+class NotificationsScreen extends ConsumerStatefulWidget {
   const NotificationsScreen({super.key});
+
+  @override
+  ConsumerState<NotificationsScreen> createState() =>
+      _NotificationsScreenState();
+}
+
+class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
+    with WidgetsBindingObserver {
+  /// رجوع من الخلفية: الإشعارات محلية، فبنقرا الجدول من جديد.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      ref.invalidate(myNotificationsProvider);
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
 
   Future<void> _markRead(WidgetRef ref, List<int> ids) async {
     if (ids.isEmpty) return;
@@ -57,7 +84,7 @@ class NotificationsScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final async = ref.watch(myNotificationsProvider);
     final all = async.valueOrNull ?? const <Map<String, dynamic>>[];
     final unread = all
