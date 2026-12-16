@@ -3,10 +3,7 @@ library;
 
 export 'brand/app_icon.dart';
 export 'brand/wordmark.dart';
-export 'theme/app_theme.dart';
-export 'theme/colors.dart';
-export 'theme/spacing.dart';
-export 'theme/typography.dart';
+export '../core/theme/theme.dart';
 export 'widgets/bottom_nav.dart';
 export 'widgets/buttons.dart';
 export 'widgets/catalog_cards.dart';

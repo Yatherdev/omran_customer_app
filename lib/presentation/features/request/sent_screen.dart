@@ -9,11 +9,11 @@ import 'package:intl/intl.dart';
 import '../../../core/config_numbers.dart';
 import '../../../data/ops_config.dart';
 import '../../../data/request_repository.dart';
-import '../../../theme/app_icons.dart';
-import '../../../theme/app_tokens.dart';
+import '../../../core/kit/app_icons.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_skeleton.dart';
 import '../../../core/error_log.dart';
+import '../../../core/theme/theme.dart';
 
 class SentScreen extends ConsumerStatefulWidget {
   const SentScreen({super.key, required this.requestId});

@@ -9,9 +9,9 @@
 import 'package:flutter/material.dart';
 
 import '../../core/app_failure.dart';
-import '../../theme/app_icons.dart';
-import '../../theme/app_tokens.dart';
+import '../../core/kit/app_icons.dart';
 import '../../widgets/app_button.dart';
+import '../../core/theme/theme.dart';
 
 /// الحالة اللي شاشة بتعرضها دلوقتي.
 enum AppViewState { loading, empty, error, offline }
@@ -93,7 +93,7 @@ class AppLoadingView extends StatelessWidget {
               height: 26,
               child: CircularProgressIndicator(
                 strokeWidth: 2.2,
-                valueColor: AlwaysStoppedAnimation<Color>(AppColors.accent),
+                valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
               ),
             ),
             if (label != null) ...[
@@ -101,7 +101,7 @@ class AppLoadingView extends StatelessWidget {
               Text(
                 label!,
                 textAlign: TextAlign.center,
-                style: AppType.caption.copyWith(
+                style: AppType.of(context).caption.copyWith(
                   color: AppColors.ink2,
                   fontFamily: fontFamily,
                 ),
@@ -160,14 +160,14 @@ class AppEmptyView extends StatelessWidget {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: AppType.bodyStrong.copyWith(fontFamily: fontFamily),
+              style: AppType.of(context).bodyStrong.copyWith(fontFamily: fontFamily),
             ),
             if (message != null) ...[
               const SizedBox(height: AppSpace.x1),
               Text(
                 message!,
                 textAlign: TextAlign.center,
-                style: AppType.caption.copyWith(
+                style: AppType.of(context).caption.copyWith(
                   color: AppColors.ink2,
                   fontFamily: fontFamily,
                 ),
@@ -243,13 +243,13 @@ class AppErrorView extends StatelessWidget {
             Text(
               head,
               textAlign: TextAlign.center,
-              style: AppType.bodyStrong.copyWith(fontFamily: fontFamily),
+              style: AppType.of(context).bodyStrong.copyWith(fontFamily: fontFamily),
             ),
             const SizedBox(height: AppSpace.x1),
             Text(
               body,
               textAlign: TextAlign.center,
-              style: AppType.caption.copyWith(
+              style: AppType.of(context).caption.copyWith(
                 color: AppColors.ink2,
                 fontFamily: fontFamily,
               ),
@@ -259,7 +259,7 @@ class AppErrorView extends StatelessWidget {
               Text(
                 'كود: $code',
                 textAlign: TextAlign.center,
-                style: AppType.tiny.copyWith(
+                style: AppType.of(context).tiny.copyWith(
                   color: AppColors.ink3,
                   fontFamily: fontFamily,
                 ),
@@ -342,7 +342,7 @@ class AppInlineError extends StatelessWidget {
               children: [
                 Text(
                   failure.message,
-                  style: AppType.caption.copyWith(
+                  style: AppType.of(context).caption.copyWith(
                     color: AppColors.danger,
                     fontFamily: fontFamily,
                   ),
@@ -352,7 +352,7 @@ class AppInlineError extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 2),
                     child: Text(
                       'كود: ${failure.code}',
-                      style: AppType.tiny.copyWith(
+                      style: AppType.of(context).tiny.copyWith(
                         color: AppColors.danger,
                         fontFamily: fontFamily,
                       ),
@@ -371,7 +371,7 @@ class AppInlineError extends StatelessWidget {
               ),
               child: Text(
                 'جرّب تاني',
-                style: AppType.label.copyWith(
+                style: AppType.of(context).label.copyWith(
                   color: AppColors.danger,
                   fontFamily: fontFamily,
                 ),

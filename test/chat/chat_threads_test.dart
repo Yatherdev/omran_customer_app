@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omran/data/chat_repository.dart';
 import 'package:omran/presentation/features/chat/chat_widgets.dart';
-import 'package:omran/presentation/theme/colors.dart';
+import 'package:omran/core/theme/theme.dart';
 
 void main() {
   group('OrderThread', () {

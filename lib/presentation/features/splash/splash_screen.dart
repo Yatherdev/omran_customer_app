@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../data/auth_repository.dart';
 import '../auth_v2/widgets/auth_widgets.dart';
-import '../../theme/colors.dart';
+import '../../../core/theme/theme.dart';
 
 /// Cold-start splash: the lockup reveal plays while the session check
 /// resolves. The splash ends when both are done, whichever is later — never

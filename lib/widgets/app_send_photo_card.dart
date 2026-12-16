@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import '../core/theme/theme.dart';
 
-import '../theme/app_tokens.dart';
 
 /// The home status card when the customer has no order yet.
 ///
@@ -24,7 +24,7 @@ class AppSendPhotoCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppRadius.card),
-            border: Border.all(color: AppColors.border, width: 1.5),
+            border: Border.all(color: AppColors.inputBorder, width: 1.5),
           ),
           child: Row(
             children: [
@@ -53,7 +53,7 @@ class AppSendPhotoCard extends StatelessWidget {
                   children: [
                     Text(
                       'اختار أوضتك',
-                      style: AppType.bodyStrong.copyWith(
+                      style: AppType.of(context).bodyStrong.copyWith(
                         fontSize: 13,
                         color: AppColors.ink,
                       ),
@@ -61,7 +61,7 @@ class AppSendPhotoCard extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       'وتابع طلبك مع الفريق',
-                      style: AppType.caption.copyWith(
+                      style: AppType.of(context).caption.copyWith(
                         fontSize: 10.5,
                         color: AppColors.ink2,
                       ),
@@ -76,10 +76,10 @@ class AppSendPhotoCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: AppColors.chip,
                   shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.border),
+                  border: Border.all(color: AppColors.inputBorder),
                 ),
                 child: const Center(
-                  child: Icon(Icons.chevron_left, size: 18, color: AppColors.accent),
+                  child: Icon(Icons.chevron_left, size: 18, color: AppColors.primary),
                 ),
               ),
             ],

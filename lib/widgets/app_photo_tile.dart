@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
-import '../theme/app_tokens.dart';
+import '../core/theme/theme.dart';
 
 /// Square photo thumbnail with a number badge, used in the photos strip
 /// and in the review strip. 58x58, radius 11.
@@ -34,7 +34,7 @@ class AppPhotoTile extends StatelessWidget {
         height: 58,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(11),
-          border: Border.all(color: failed ? AppColors.dangerBorder : AppColors.border),
+          border: Border.all(color: failed ? AppColors.dangerBorder : AppColors.inputBorder),
           color: AppColors.chip,
         ),
         clipBehavior: Clip.antiAlias,
@@ -54,9 +54,9 @@ class AppPhotoTile extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                 decoration: BoxDecoration(
                   color: AppColors.ink.withValues(alpha: 0.82),
-                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                  borderRadius: BorderRadius.circular(AppRadius.chip),
                 ),
-                child: Text('$number', style: AppType.pill.copyWith(color: AppColors.onAccent)),
+                child: Text('$number', style: AppType.of(context).pill.copyWith(color: AppColors.onAccent)),
               ),
             ),
             if (uploading)
@@ -102,9 +102,9 @@ class AppAddTile extends StatelessWidget {
           border: Border.all(color: AppColors.border2),
         ),
         child: label == null
-            ? const Icon(Icons.add, size: 20, color: AppColors.accent)
+            ? const Icon(Icons.add, size: 20, color: AppColors.primary)
             : Center(
-                child: Text(label!, style: AppType.tiny.copyWith(color: AppColors.ink2)),
+                child: Text(label!, style: AppType.of(context).tiny.copyWith(color: AppColors.ink2)),
               ),
       ),
     );

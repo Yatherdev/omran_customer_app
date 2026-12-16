@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../theme/app_tokens.dart';
+import '../core/theme/theme.dart';
 
 /// Grey placeholder block used while a screen loads.
 class AppSkeleton extends StatelessWidget {

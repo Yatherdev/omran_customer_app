@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../theme/app_tokens.dart';
+import '../core/theme/theme.dart';
 
 /// Two-action confirmation used for destructive steps (delete a photo, cancel).
 /// Returns true when confirmed. Never use a raw AlertDialog in a screen.
@@ -16,18 +16,18 @@ Future<bool> showAppConfirmDialog(
     builder: (ctx) => AlertDialog(
       backgroundColor: AppColors.paper,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.card)),
-      title: Text(title, style: AppType.bodyStrong),
-      content: message == null ? null : Text(message, style: AppType.caption.copyWith(color: AppColors.ink2)),
+      title: Text(title, style: AppType.of(context).bodyStrong),
+      content: message == null ? null : Text(message, style: AppType.of(context).caption.copyWith(color: AppColors.ink2)),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(ctx, false),
-          child: Text(cancelLabel, style: AppType.label.copyWith(color: AppColors.ink2)),
+          child: Text(cancelLabel, style: AppType.of(context).label.copyWith(color: AppColors.ink2)),
         ),
         TextButton(
           onPressed: () => Navigator.pop(ctx, true),
           child: Text(
             confirmLabel,
-            style: AppType.label.copyWith(color: destructive ? AppColors.danger : AppColors.accent),
+            style: AppType.of(context).label.copyWith(color: destructive ? AppColors.danger : AppColors.primary),
           ),
         ),
       ],

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../theme/app_icons.dart';
-import '../theme/app_tokens.dart';
+import '../core/kit/app_icons.dart';
+import '../core/theme/theme.dart';
 
 /// هيدر الشاشة: دايرة رجوع، العنوان، سطر الخطوة، وسطر الأوضة لما يكون فيه أوض.
 /// الارتفاع ٤٨، و٦٦ لما يبقى فيه سطر أوضة. ممنوع AppBar خام في أي شاشة.
@@ -49,13 +49,13 @@ class AppHeader extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: AppType.title, overflow: TextOverflow.ellipsis),
+                  Text(title, style: AppType.of(context).title, overflow: TextOverflow.ellipsis),
                   if (subtitle != null)
                     Text(subtitle!,
-                        style: AppType.headerSub, overflow: TextOverflow.ellipsis),
+                        style: AppType.of(context).headerSub, overflow: TextOverflow.ellipsis),
                   if (roomLabel != null)
                     Text(roomLabel!,
-                        style: AppType.tiny.copyWith(color: AppColors.ink3),
+                        style: AppType.of(context).tiny.copyWith(color: AppColors.ink3),
                         overflow: TextOverflow.ellipsis),
                 ],
               ),
@@ -65,8 +65,8 @@ class AppHeader extends StatelessWidget {
                 onPressed: onAction,
                 child: Text(
                   actionLabel!,
-                  style: AppType.caption
-                      .copyWith(color: AppColors.accent, fontWeight: FontWeight.w600),
+                  style: AppType.of(context).caption
+                      .copyWith(color: AppColors.primary, fontWeight: FontWeight.w600),
                 ),
               ),
           ],
@@ -93,7 +93,7 @@ class AppIconButton extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.paper,
           shape: BoxShape.circle,
-          border: Border.all(color: AppColors.border),
+          border: Border.all(color: AppColors.inputBorder),
         ),
         child: Center(child: AppIcon(paths, size: 16)),
       ),

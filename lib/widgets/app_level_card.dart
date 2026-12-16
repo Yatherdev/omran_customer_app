@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../theme/app_tokens.dart';
 import 'app_chip.dart';
+import '../core/theme/theme.dart';
 
 /// One row of the materials level list: 18px radio at the start, name 13/700,
 /// explanation 10.5/#7A6B5E. Chosen: walnut border, #F7F2EB fill, filled radio.
@@ -32,7 +32,7 @@ class AppLevelCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppRadius.noteCard),
-            border: Border.all(color: selected ? AppColors.accent : AppColors.border, width: 1.5),
+            border: Border.all(color: selected ? AppColors.primary : AppColors.inputBorder, width: 1.5),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -44,9 +44,9 @@ class AppLevelCard extends StatelessWidget {
                   height: 18,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: selected ? AppColors.accent : Colors.transparent,
+                    color: selected ? AppColors.primary : Colors.transparent,
                     border: Border.all(
-                      color: selected ? AppColors.accent : AppColors.border,
+                      color: selected ? AppColors.primary : AppColors.inputBorder,
                       width: 1.8,
                     ),
                   ),
@@ -73,12 +73,12 @@ class AppLevelCard extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Expanded(child: Text(title, style: AppType.title)),
+                        Expanded(child: Text(title, style: AppType.of(context).title)),
                         if (badge != null) AppPill(label: badge!),
                       ],
                     ),
                     const SizedBox(height: 2),
-                    Text(caption, style: AppType.caption.copyWith(color: AppColors.ink2)),
+                    Text(caption, style: AppType.of(context).caption.copyWith(color: AppColors.ink2)),
                   ],
                 ),
               ),

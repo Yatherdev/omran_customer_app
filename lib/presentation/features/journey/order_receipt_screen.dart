@@ -6,15 +6,13 @@ import '../../../core/formatters.dart';
 import '../../../data/catalog_repository.dart';
 import '../../../data/ops_config.dart';
 import '../../../data/journey_repository.dart';
-import '../../theme/colors.dart';
-import '../../theme/spacing.dart';
-import '../../theme/typography.dart';
 import '../../widgets/common.dart';
 import '../../widgets/feedback.dart';
 import '../../widgets/live_refresh.dart';
 import 'journey_shared.dart';
 import '../../../data/realtime_db_tick.dart';
 import '../../../core/error_log.dart';
+import '../../../core/theme/theme.dart';
 
 final _receiptProvider =
     FutureProvider.family<Map<String, dynamic>, String>(
@@ -104,7 +102,7 @@ class _ReceiptBody extends ConsumerWidget {
     final title = items.isNotEmpty ? items.first['title'] as String? ?? '' : '';
 
     return ListView(
-      padding: const EdgeInsets.all(AppSpacing.screenPadding),
+      padding: const EdgeInsets.all(AppSpace.screenPadding),
       children: [
         // 1. status row
         Row(
@@ -112,10 +110,10 @@ class _ReceiptBody extends ConsumerWidget {
             const JourneyChip(label: 'تم الاستلام'),
             const Spacer(),
             Text('$date · $time',
-                style: AppText.tiny.copyWith(color: AppColors.disabledText)),
+                style: AppText.of(context).tiny.copyWith(color: AppColors.disabledText)),
           ],
         ),
-        const SizedBox(height: AppSpacing.x3),
+        const SizedBox(height: AppSpace.x3),
         // 2. hero card
         AppCard(
           padding: EdgeInsets.zero,
@@ -142,7 +140,7 @@ class _ReceiptBody extends ConsumerWidget {
                   children: [
                     if (title.isNotEmpty)
                       Text(title,
-                          style: AppText.caption.copyWith(
+                          style: AppText.of(context).caption.copyWith(
                               fontWeight: FontWeight.w700,
                               color: AppColors.heading)),
                     const SizedBox(height: 2),
@@ -152,7 +150,7 @@ class _ReceiptBody extends ConsumerWidget {
                           '${formatCountAr(items.fold<int>(0, (a, e) => a + ((e['qty'] as num?)?.round() ?? 1)))} قطع',
                         'تصميم مخصص',
                       ].join(' · '),
-                      style: AppText.tiny.copyWith(color: AppColors.muted),
+                      style: AppText.of(context).tiny.copyWith(color: AppColors.muted),
                     ),
                   ],
                 ),
@@ -160,11 +158,11 @@ class _ReceiptBody extends ConsumerWidget {
             ],
           ),
         ),
-        const SizedBox(height: AppSpacing.x3),
+        const SizedBox(height: AppSpace.x3),
         // 3. customer's words
         if (note.isNotEmpty) ...[
           const JourneySectionHeader(title: 'اللي طلبه', note: 'كلامك وقت الطلب'),
-          const SizedBox(height: AppSpacing.x2),
+          const SizedBox(height: AppSpace.x2),
           Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
@@ -174,17 +172,17 @@ class _ReceiptBody extends ConsumerWidget {
               borderRadius: BorderRadius.circular(12),
             ),
             child: Text('«$note»',
-                style: AppText.caption
+                style: AppText.of(context).caption
                     .copyWith(color: AppColors.muted, height: 1.7)),
           ),
-          const SizedBox(height: AppSpacing.x3),
+          const SizedBox(height: AppSpace.x3),
         ],
         // 4. pieces
         if (items.isNotEmpty) ...[
           JourneySectionHeader(
               title: 'القطع والمقاسات',
               note: '${formatCountAr(items.length)} قطع'),
-          const SizedBox(height: AppSpacing.x2),
+          const SizedBox(height: AppSpace.x2),
           AppCard(
             padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 2),
             child: Column(children: [
@@ -192,14 +190,14 @@ class _ReceiptBody extends ConsumerWidget {
                 _PieceRow(item: items[i], last: i == items.length - 1),
             ]),
           ),
-          const SizedBox(height: AppSpacing.x3),
+          const SizedBox(height: AppSpace.x3),
         ],
         // 5. photos
         if (photoUrls.isNotEmpty) ...[
           JourneySectionHeader(
               title: 'صورك اللي بعتها',
               note: '${formatCountAr(photoUrls.length)} صور'),
-          const SizedBox(height: AppSpacing.x2),
+          const SizedBox(height: AppSpace.x2),
           Row(children: [
             for (var i = 0; i < photoUrls.length && i < 3; i++) ...[
               if (i > 0) const SizedBox(width: 7),
@@ -229,18 +227,18 @@ class _ReceiptBody extends ConsumerWidget {
                   border: Border.all(color: AppColors.hairline),
                 ),
                 child: Text('+${formatCountAr(photoUrls.length - 3)}',
-                    style: AppText.caption.copyWith(
+                    style: AppText.of(context).caption.copyWith(
                         fontWeight: FontWeight.w700, color: AppColors.muted)),
               ),
             ],
           ]),
-          const SizedBox(height: AppSpacing.x3),
+          const SizedBox(height: AppSpace.x3),
         ],
         // 6. finishes
         if (finishes.isNotEmpty) ...[
           const JourneySectionHeader(
               title: 'الخامات والتشطيب', note: 'اللي اتفقنا عليه'),
-          const SizedBox(height: AppSpacing.x2),
+          const SizedBox(height: AppSpace.x2),
           Wrap(spacing: 6, runSpacing: 6, children: [
             for (final f in finishes)
               Container(
@@ -252,17 +250,17 @@ class _ReceiptBody extends ConsumerWidget {
                   border: Border.all(color: AppColors.hairline),
                 ),
                 child: Text(f,
-                    style: AppText.tiny.copyWith(color: AppColors.body)),
+                    style: AppText.of(context).tiny.copyWith(color: AppColors.body)),
               ),
           ]),
           const SizedBox(height: 5),
           Text('التشطيب هو الطبقة الأخيرة اللي بتدي الخشب شكله ولمعانه',
-              style: AppText.tiny.copyWith(color: AppColors.disabledText)),
-          const SizedBox(height: AppSpacing.x3),
+              style: AppText.of(context).tiny.copyWith(color: AppColors.disabledText)),
+          const SizedBox(height: AppSpace.x3),
         ],
         // 7. what's next
         const JourneySectionHeader(title: 'إيه اللي جاي'),
-        const SizedBox(height: AppSpacing.x2),
+        const SizedBox(height: AppSpace.x2),
         _NextStep(n: '١',
             text: 'الورشة هتراجع طلبك وتبعتلك عرض سعر تفصيلي.'),
         _NextStep(n: '٢', text: _productionStartLine(ref)),
@@ -302,14 +300,14 @@ class _PieceRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(item['title'] as String? ?? '',
-                    style: AppText.caption.copyWith(
+                    style: AppText.of(context).caption.copyWith(
                         fontWeight: FontWeight.w700,
                         color: AppColors.heading)),
                 if (dimText.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
                     child: Text(ltrIsolate(dimText),
-                        style: AppText.tiny
+                        style: AppText.of(context).tiny
                             .copyWith(color: AppColors.muted)),
                   ),
               ],
@@ -322,7 +320,7 @@ class _PieceRow extends StatelessWidget {
               borderRadius: BorderRadius.circular(5),
             ),
             child: Text('×${formatCountAr((item['qty'] as num?) ?? 1)}',
-                style: AppText.tiny.copyWith(color: AppColors.muted)),
+                style: AppText.of(context).tiny.copyWith(color: AppColors.muted)),
           ),
         ],
       ),
@@ -351,13 +349,13 @@ class _NextStep extends StatelessWidget {
               border: Border.all(color: const Color(0xFFDED4C8)),
             ),
             child: Text(n,
-                style: AppText.tiny.copyWith(
+                style: AppText.of(context).tiny.copyWith(
                     fontWeight: FontWeight.w700, color: AppColors.accent)),
           ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(text,
-                style: AppText.caption
+                style: AppText.of(context).caption
                     .copyWith(color: AppColors.muted, height: 1.6)),
           ),
         ],

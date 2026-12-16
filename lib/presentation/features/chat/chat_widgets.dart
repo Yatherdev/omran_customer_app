@@ -6,9 +6,7 @@ import '../../../core/config_numbers.dart';
 import '../../../core/formatters.dart';
 import '../../../data/chat_repository.dart';
 import '../../../data/models.dart';
-import '../../theme/colors.dart';
-import '../../theme/spacing.dart';
-import '../../theme/typography.dart';
+import '../../../core/theme/theme.dart';
 
 /// وسم حالة المحادثة: النص واللون في مكان واحد.
 (String, Color) chatStatusLabel(String? status) => switch (status) {
@@ -29,16 +27,16 @@ class ChatDatePill extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Container(
-        margin: const EdgeInsets.symmetric(vertical: AppSpacing.x3),
+        margin: const EdgeInsets.symmetric(vertical: AppSpace.x3),
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.x3,
-          vertical: AppSpacing.x1,
+          horizontal: AppSpace.x3,
+          vertical: AppSpace.x1,
         ),
         decoration: BoxDecoration(
           color: AppColors.inputFill,
-          borderRadius: BorderRadius.circular(AppRadius.chip),
+          borderRadius: BorderRadius.circular(AppRadius.pill),
         ),
-        child: Text(label, style: AppText.tiny.copyWith(color: AppColors.muted)),
+        child: Text(label, style: AppText.of(context).tiny.copyWith(color: AppColors.muted)),
       ),
     );
   }
@@ -53,12 +51,12 @@ class ChatSystemLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.x2),
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.x2),
       child: Center(
         child: Text(
           text,
           textAlign: TextAlign.center,
-          style: AppText.tiny.copyWith(color: AppColors.muted),
+          style: AppText.of(context).tiny.copyWith(color: AppColors.muted),
         ),
       ),
     );
@@ -113,12 +111,12 @@ class _TextBubble extends StatelessWidget {
           ? AlignmentDirectional.centerEnd
           : AlignmentDirectional.centerStart,
       child: Container(
-        margin: const EdgeInsets.symmetric(vertical: AppSpacing.x1),
+        margin: const EdgeInsets.symmetric(vertical: AppSpace.x1),
         padding: const EdgeInsets.fromLTRB(
-          AppSpacing.x3,
-          AppSpacing.x2 + 2,
-          AppSpacing.x3,
-          AppSpacing.x1 + 2,
+          AppSpace.x3,
+          AppSpace.x2 + 2,
+          AppSpace.x3,
+          AppSpace.x1 + 2,
         ),
         constraints: BoxConstraints(maxWidth: maxWidth),
         decoration: BoxDecoration(
@@ -132,7 +130,7 @@ class _TextBubble extends StatelessWidget {
           children: [
             Text(
               message.body ?? '',
-              style: AppText.bodyMedium.copyWith(
+              style: AppText.of(context).bodyMedium.copyWith(
                 color: mine ? AppColors.white : AppColors.heading,
                 height: 1.55,
               ),
@@ -164,8 +162,8 @@ class _AttachmentBubble extends ConsumerWidget {
           ? AlignmentDirectional.centerEnd
           : AlignmentDirectional.centerStart,
       child: Container(
-        margin: const EdgeInsets.symmetric(vertical: AppSpacing.x1),
-        padding: EdgeInsets.all(isImage ? AppSpacing.x1 + 2 : AppSpacing.x2 + 2),
+        margin: const EdgeInsets.symmetric(vertical: AppSpace.x1),
+        padding: EdgeInsets.all(isImage ? AppSpace.x1 + 2 : AppSpace.x2 + 2),
         constraints: BoxConstraints(maxWidth: maxWidth),
         decoration: BoxDecoration(
           color: mine ? AppColors.primary : AppColors.cardTop,
@@ -181,7 +179,7 @@ class _AttachmentBubble extends ConsumerWidget {
               future: ref.watch(chatAttachmentUrlProvider(message.mediaPath!).future),
               builder: (_, snap) {
                 if (snap.hasError) {
-                  return _attachmentError(mine);
+                  return _attachmentError(context, mine);
                 }
                 final url = snap.data;
                 if (url == null) {
@@ -203,14 +201,14 @@ class _AttachmentBubble extends ConsumerWidget {
             ),
             ),
             if ((message.body ?? '').trim().isNotEmpty) ...[
-              const SizedBox(height: AppSpacing.x2),
+              const SizedBox(height: AppSpace.x2),
               Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.x1,
+                  horizontal: AppSpace.x1,
                 ),
                 child: Text(
                   message.body!,
-                  style: AppText.bodyMedium.copyWith(
+                  style: AppText.of(context).bodyMedium.copyWith(
                     color: mine ? AppColors.white : AppColors.heading,
                     height: 1.55,
                   ),
@@ -219,7 +217,7 @@ class _AttachmentBubble extends ConsumerWidget {
             ],
             const SizedBox(height: 2),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x1),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.x1),
               child: _BubbleTime(message: message, mine: mine),
             ),
           ],
@@ -228,11 +226,11 @@ class _AttachmentBubble extends ConsumerWidget {
     );
   }
 
-  Widget _attachmentError(bool mine) => Padding(
-        padding: const EdgeInsets.all(AppSpacing.x3),
+  Widget _attachmentError(BuildContext context, bool mine) => Padding(
+        padding: const EdgeInsets.all(AppSpace.x3),
         child: Text(
           'الملف مش متاح دلوقتي',
-          style: AppText.caption.copyWith(
+          style: AppText.of(context).caption.copyWith(
             color: mine ? AppColors.onAccent : AppColors.muted,
           ),
         ),
@@ -289,7 +287,7 @@ class _AttachmentBubble extends ConsumerWidget {
             color: mine ? AppColors.onAccent : AppColors.textBrown,
           ),
         ),
-        const SizedBox(width: AppSpacing.x2 + 2),
+        const SizedBox(width: AppSpace.x2 + 2),
         Flexible(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -299,14 +297,14 @@ class _AttachmentBubble extends ConsumerWidget {
                 name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppText.bodyMedium.copyWith(
+                style: AppText.of(context).bodyMedium.copyWith(
                   color: mine ? AppColors.white : AppColors.heading,
                   fontWeight: FontWeight.w700,
                 ),
               ),
               Text(
                 ext.isEmpty ? 'ملف' : ext,
-                style: AppText.tiny.copyWith(
+                style: AppText.of(context).tiny.copyWith(
                   color: mine ? AppColors.onAccent : AppColors.muted,
                 ),
               ),
@@ -336,7 +334,7 @@ class _BubbleTime extends StatelessWidget {
       children: [
         Text(
           formatTimeAr(message.createdAt),
-          style: AppText.tiny.copyWith(color: color),
+          style: AppText.of(context).tiny.copyWith(color: color),
         ),
         if (mine) ...[
           const SizedBox(width: 4),
@@ -360,10 +358,10 @@ class ChatTypingBubble extends StatelessWidget {
     return Align(
       alignment: AlignmentDirectional.centerStart,
       child: Container(
-        margin: const EdgeInsets.symmetric(vertical: AppSpacing.x1),
+        margin: const EdgeInsets.symmetric(vertical: AppSpace.x1),
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.x3,
-          vertical: AppSpacing.x2,
+          horizontal: AppSpace.x3,
+          vertical: AppSpace.x2,
         ),
         decoration: BoxDecoration(
           color: AppColors.cardTop,
@@ -385,8 +383,8 @@ class ChatTypingBubble extends StatelessWidget {
                   ),
                 ),
               ),
-            const SizedBox(width: AppSpacing.x2),
-            Text('بيكتب…', style: AppText.tiny.copyWith(color: AppColors.muted)),
+            const SizedBox(width: AppSpace.x2),
+            Text('بيكتب…', style: AppText.of(context).tiny.copyWith(color: AppColors.muted)),
           ],
         ),
       ),
@@ -419,10 +417,10 @@ class ChatComposer extends StatelessWidget {
       top: false,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
-          AppSpacing.x3,
-          AppSpacing.x2,
-          AppSpacing.x3,
-          AppSpacing.x2,
+          AppSpace.x3,
+          AppSpace.x2,
+          AppSpace.x3,
+          AppSpace.x2,
         ),
         child: Row(
           children: [
@@ -430,19 +428,19 @@ class ChatComposer extends StatelessWidget {
               icon: Icons.attach_file,
               onTap: sending ? null : onFile,
             ),
-            const SizedBox(width: AppSpacing.x2),
+            const SizedBox(width: AppSpace.x2),
             _RoundButton(
               icon: Icons.camera_alt_outlined,
               onTap: sending ? null : onImage,
             ),
-            const SizedBox(width: AppSpacing.x2),
+            const SizedBox(width: AppSpace.x2),
             Expanded(
               child: Container(
                 height: 48,
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x4),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpace.x4),
                 decoration: BoxDecoration(
                   color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(AppRadius.chip),
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
                   border: Border.all(color: AppColors.hairline),
                 ),
                 child: Center(
@@ -451,14 +449,14 @@ class ChatComposer extends StatelessWidget {
                     textInputAction: TextInputAction.send,
                     onChanged: onChanged,
                     onSubmitted: (_) => onSend(),
-                    style: AppText.bodyMedium.copyWith(
+                    style: AppText.of(context).bodyMedium.copyWith(
                       color: AppColors.heading,
                     ),
                     decoration: InputDecoration(
                       isDense: true,
                       border: InputBorder.none,
                       hintText: 'اكتب رسالتك...',
-                      hintStyle: AppText.body.copyWith(
+                      hintStyle: AppText.of(context).body.copyWith(
                         color: AppColors.disabledText,
                       ),
                     ),
@@ -466,7 +464,7 @@ class ChatComposer extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: AppSpacing.x2),
+            const SizedBox(width: AppSpace.x2),
             _SendButton(sending: sending, onTap: sending ? null : onSend),
           ],
         ),
@@ -552,7 +550,7 @@ class ChatStatusLine extends StatelessWidget {
         : 'الرد عادةً في خلال ${hours == 1 ? 'ساعة' : hoursPhrase(hours)}';
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.x2),
+      padding: const EdgeInsets.only(bottom: AppSpace.x2),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -561,22 +559,22 @@ class ChatStatusLine extends StatelessWidget {
             height: 7,
             decoration: BoxDecoration(color: color, shape: BoxShape.circle),
           ),
-          const SizedBox(width: AppSpacing.x1 + 2),
+          const SizedBox(width: AppSpace.x1 + 2),
           Text(
             label,
-            style: AppText.caption.copyWith(
+            style: AppText.of(context).caption.copyWith(
               color: color,
               fontWeight: FontWeight.w700,
             ),
           ),
           if (response != null) ...[
-            Text(' · ', style: AppText.caption.copyWith(color: AppColors.muted)),
+            Text(' · ', style: AppText.of(context).caption.copyWith(color: AppColors.muted)),
             Flexible(
               child: Text(
                 response,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppText.caption.copyWith(color: AppColors.muted),
+                style: AppText.of(context).caption.copyWith(color: AppColors.muted),
               ),
             ),
           ],

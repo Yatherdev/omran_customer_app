@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import '../theme/app_tokens.dart';
+import '../core/theme/theme.dart';
+import '../core/formatters.dart';
 
 /// Toggle chip used for needs, priorities and filters.
 /// Selected = walnut fill; unselected = white with border.
@@ -13,7 +14,7 @@ class AppChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? AppColors.accent : AppColors.paper,
+      color: selected ? AppColors.primary : AppColors.paper,
       borderRadius: BorderRadius.circular(AppRadius.chipSquare),
       child: InkWell(
         borderRadius: BorderRadius.circular(AppRadius.chipSquare),
@@ -22,11 +23,11 @@ class AppChip extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppRadius.chipSquare),
-            border: Border.all(color: selected ? AppColors.accent : AppColors.border, width: 1.5),
+            border: Border.all(color: selected ? AppColors.primary : AppColors.inputBorder, width: 1.5),
           ),
           child: Text(
             label,
-            style: AppType.chipLabel.copyWith(
+            style: AppType.of(context).chipLabel.copyWith(
               color: selected ? AppColors.onAccent : AppColors.ink,
             ),
           ),
@@ -66,16 +67,16 @@ class AppPill extends StatelessWidget {
       case AppPillTone.neutral:
         bg = AppColors.chip;
         fg = AppColors.ink2;
-        border = AppColors.border;
+        border = AppColors.inputBorder;
     }
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(AppRadius.pill),
+        borderRadius: BorderRadius.circular(AppRadius.chip),
         border: Border.all(color: border),
       ),
-      child: Text(label, style: AppType.pill.copyWith(color: fg)),
+      child: Text(label, style: AppType.of(context).pill.copyWith(color: fg)),
     );
   }
 }

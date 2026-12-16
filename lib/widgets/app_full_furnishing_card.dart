@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import '../core/theme/theme.dart';
 
-import '../theme/app_tokens.dart';
 
 /// The one entry into the full-furnishing journey.
 ///
@@ -42,7 +42,7 @@ class AppFullFurnishingCard extends StatelessWidget {
                 width: 38,
                 height: 38,
                 decoration: BoxDecoration(
-                  color: AppColors.accent,
+                  color: AppColors.primary,
                   borderRadius: BorderRadius.circular(AppRadius.tile),
                 ),
                 child: const Center(
@@ -57,7 +57,7 @@ class AppFullFurnishingCard extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: AppType.bodyStrong.copyWith(
+                      style: AppType.of(context).bodyStrong.copyWith(
                         fontSize: 13.5,
                         color: AppColors.ink,
                       ),
@@ -65,7 +65,7 @@ class AppFullFurnishingCard extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       caption,
-                      style: AppType.caption.copyWith(
+                      style: AppType.of(context).caption.copyWith(
                         fontSize: 10.5,
                         color: AppColors.ink2,
                       ),
@@ -82,10 +82,10 @@ class AppFullFurnishingCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: AppColors.paper,
                   shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.border),
+                  border: Border.all(color: AppColors.inputBorder),
                 ),
                 child: const Center(
-                  child: Icon(Icons.chevron_left, size: 18, color: AppColors.accent),
+                  child: Icon(Icons.chevron_left, size: 18, color: AppColors.primary),
                 ),
               ),
             ],

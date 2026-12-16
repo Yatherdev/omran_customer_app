@@ -6,9 +6,7 @@ import '../../../core/auth_strings.dart';
 import '../../../data/auth_error_map.dart';
 import '../../../data/auth_repository.dart';
 import 'auth_ui.dart';
-import '../../theme/colors.dart';
-import '../../theme/spacing.dart';
-import '../../theme/typography.dart';
+import '../../../core/theme/theme.dart';
 
 /// A5 إعادة تعيين الباسورد (spec 6a6). Only works with a live recovery
 /// session; without one it shows AUTH-18 and the button becomes
@@ -190,12 +188,12 @@ class _ResetScreenState extends ConsumerState<ResetScreen> {
               });
             },
           ),
-          const SizedBox(height: AppSpacing.x4),
+          const SizedBox(height: AppSpace.x4),
           Container(
             padding: const EdgeInsets.all(AuthDims.cardPad),
             decoration: BoxDecoration(
               color: AppColors.cardTop,
-              borderRadius: BorderRadius.circular(AppRadius.button),
+              borderRadius: BorderRadius.circular(AppRadius.control),
             ),
             child: Row(
               children: <Widget>[
@@ -206,25 +204,25 @@ class _ResetScreenState extends ConsumerState<ResetScreen> {
                   size: AuthDims.iconMd,
                   color: _ruleOk ? AppColors.success : AppColors.success,
                 ),
-                const SizedBox(width: AppSpacing.x2),
+                const SizedBox(width: AppSpace.x2),
                 Expanded(
                   child: Text(
                     AuthStrings.passwordRule,
                     textAlign: TextAlign.start,
-style: AppText.authRule,
+style: AppText.of(context).authRule,
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.x5),
+          const SizedBox(height: AppSpace.x5),
           AuthPrimaryButton(
             label: AuthStrings.savePasswordButton,
             loading: _loading,
             enabled: !_loading,
             onPressed: _save,
           ),
-          const SizedBox(height: AppSpacing.x5),
+          const SizedBox(height: AppSpace.x5),
           const AuthNote(AuthStrings.resetAfterSaveNote),
         ],
       ),

@@ -13,8 +13,7 @@ import 'package:go_router/go_router.dart';
 import '../../../data/catalog_repository.dart';
 import '../../../data/models.dart';
 import '../../../data/request_repository.dart';
-import '../../../theme/app_icons.dart';
-import '../../../theme/app_tokens.dart';
+import '../../../core/kit/app_icons.dart';
 import '../../../widgets/app_banner.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_empty_state.dart';
@@ -25,6 +24,7 @@ import '../../../widgets/app_skeleton.dart';
 import '../../../core/error_log.dart';
 import 'journey_steps.dart';
 import 'order_steps.dart';
+import '../../../core/theme/theme.dart';
 
 class PhotoNotesScreen extends ConsumerStatefulWidget {
   const PhotoNotesScreen({
@@ -269,7 +269,7 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
                     )
                   : Text(
                       'مش قادرين نعرض صورك دلوقتي، جرّب تاني من فوق.',
-                      style: AppType.caption.copyWith(color: AppColors.ink2),
+                      style: AppType.of(context).caption.copyWith(color: AppColors.ink2),
                     ))
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,

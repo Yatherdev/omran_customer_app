@@ -4,12 +4,10 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../data/account_repository.dart';
-import '../../theme/colors.dart';
-import '../../theme/spacing.dart';
-import '../../theme/typography.dart';
 import '../../widgets/feedback.dart';
 import 'account_scaffold.dart';
 import '../../../data/realtime_db_tick.dart';
+import '../../../core/theme/theme.dart';
 
 /// ضماناتي: الضمانات السارية والمنتهية لكل طلب.
 
@@ -40,7 +38,7 @@ class WarrantiesScreen extends ConsumerWidget {
             );
           }
           return ListView(
-            padding: const EdgeInsets.all(AppSpacing.screenPadding),
+            padding: const EdgeInsets.all(AppSpace.screenPadding),
             children: [
               for (final w in items) ...[
                 AccountCard(
@@ -61,17 +59,17 @@ class WarrantiesScreen extends ConsumerWidget {
                               color: AppColors.sage700,
                             ),
                           ),
-                          const SizedBox(width: AppSpacing.x3),
+                          const SizedBox(width: AppSpace.x3),
                           Expanded(
                             child: Text(
                               w.productName,
-                              style: AppText.section,
+                              style: AppText.of(context).section,
                             ),
                           ),
                           _StatusChip(active: w.isActive),
                         ],
                       ),
-                      const SizedBox(height: AppSpacing.x3),
+                      const SizedBox(height: AppSpace.x3),
                       Row(
                         children: [
                           Expanded(
@@ -80,7 +78,7 @@ class WarrantiesScreen extends ConsumerWidget {
                               value: _fmt(w.purchasedAt),
                             ),
                           ),
-                          const SizedBox(width: AppSpacing.x2),
+                          const SizedBox(width: AppSpace.x2),
                           Expanded(
                             child: _InfoBox(
                               label: 'تاريخ الانتهاء',
@@ -89,7 +87,7 @@ class WarrantiesScreen extends ConsumerWidget {
                           ),
                         ],
                       ),
-                      const SizedBox(height: AppSpacing.x3),
+                      const SizedBox(height: AppSpace.x3),
                       SizedBox(
                         width: double.infinity,
                         child: OutlinedButton(
@@ -101,11 +99,11 @@ class WarrantiesScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
-                const SizedBox(height: AppSpacing.x3),
+                const SizedBox(height: AppSpace.x3),
               ],
               Text(
                 'الضمان بيمشي من تاريخ الشراء. لو خلص، تقدر تطلب صيانة مدفوعة من نفس الزرار.',
-                style: AppText.caption,
+                style: AppText.of(context).caption,
                 textAlign: TextAlign.center,
               ),
             ],
@@ -143,7 +141,7 @@ class _StatusChip extends StatelessWidget {
       ),
       child: Text(
         active ? 'سارية' : 'منتهية',
-        style: AppText.caption.copyWith(
+        style: AppText.of(context).caption.copyWith(
           color: active ? AppColors.sage700 : AppColors.clay700,
         ),
       ),
@@ -160,7 +158,7 @@ class _InfoBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.x3),
+      padding: const EdgeInsets.all(AppSpace.x3),
       decoration: BoxDecoration(
         color: AppColors.oak100,
         borderRadius: BorderRadius.circular(12),
@@ -168,9 +166,9 @@ class _InfoBox extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: AppText.caption),
+          Text(label, style: AppText.of(context).caption),
           const SizedBox(height: 2),
-          Text(value, style: AppText.bodyMedium),
+          Text(value, style: AppText.of(context).bodyMedium),
         ],
       ),
     );

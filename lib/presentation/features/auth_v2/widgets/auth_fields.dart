@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/auth_strings.dart';
-import '../../../theme/colors.dart';
-import '../../../theme/spacing.dart';
-import '../../../theme/typography.dart';
 
 import '../auth_ui.dart';
+import '../../../../core/theme/theme.dart';
 
 
 /// A labelled auth field with the seven shared states (spec 3f).
@@ -91,7 +89,7 @@ class _AuthFieldState extends State<AuthField> {
             child: Row(
               children: [
                 Text(widget.label,
-                    style: AppText.authLabel),
+                    style: AppText.of(context).authLabel),
                 if (widget.trailing != null) ...[
                   const Spacer(),
                   widget.trailing!,
@@ -113,8 +111,8 @@ class _AuthFieldState extends State<AuthField> {
           padding: EdgeInsetsDirectional.only(
             // لما فيه أيقونة بادئة: بادينج البداية أصغر عشان الأيقونة
             // تبقى أقرب لحرفية الفيلد
-            start: widget.prefixIcon != null ? 10 : AppSpacing.x5,
-            end: AppSpacing.x5,
+            start: widget.prefixIcon != null ? 10 : AppSpace.x5,
+            end: AppSpace.x5,
           ),
           child: Row(
             children: [
@@ -146,7 +144,7 @@ class _AuthFieldState extends State<AuthField> {
                   autofillHints: widget.autofillHints,
                   onChanged: widget.onChanged,
                   onSubmitted: widget.onSubmitted,
-                  style: AppText.authField,
+                  style: AppText.of(context).authField,
                   cursorColor: AppColors.heading,
                   textDirection: widget.ltr ? TextDirection.ltr : null,
                   textAlign: widget.ltr ? TextAlign.left : TextAlign.right,
@@ -178,7 +176,7 @@ class _AuthFieldState extends State<AuthField> {
                     child: Center(
                       child: Text(
                         _obscured ? AuthStrings.actionShow : AuthStrings.actionHide,
-                        style: AppText.authLabel,
+                        style: AppText.of(context).authLabel,
                       ),
                     ),
                   ),
@@ -193,7 +191,7 @@ class _AuthFieldState extends State<AuthField> {
               alignment: AlignmentDirectional.centerStart,
               child: Text(
                 widget.error!,
-                style: AppText.authError,
+                style: AppText.of(context).authError,
               ),
             ),
           ),
@@ -265,8 +263,8 @@ class AuthNote extends StatelessWidget {
           text,
           textAlign: TextAlign.center,
           style: (color == null
-              ? AppText.authNote
-              : AppText.authNote.copyWith(color: color)),
+              ? AppText.of(context).authNote
+              : AppText.of(context).authNote.copyWith(color: color)),
         ),
       );
 }
@@ -282,7 +280,7 @@ class AuthLineError extends StatelessWidget {
         child: Text(
           text,
           textAlign: TextAlign.center,
-          style: AppText.authError,
+          style: AppText.of(context).authError,
         ),
       );
 }

@@ -73,3 +73,9 @@ String formatPhoneAr(String raw) {
   }
   return toArabicDigits(grouped);
 }
+
+/// Arabic-Indic digits. Every number the customer reads goes through this.
+String arDigits(Object n) {
+  const digits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+  return n.toString().split('').map((d) => digits[int.tryParse(d) ?? 0]).join();
+}

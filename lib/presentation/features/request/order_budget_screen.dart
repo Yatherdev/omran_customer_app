@@ -5,8 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../data/request_repository.dart';
-import '../../../theme/app_icons.dart';
-import '../../../theme/app_tokens.dart';
+import '../../../core/kit/app_icons.dart';
 import '../../../widgets/app_banner.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_field.dart';
@@ -17,6 +16,7 @@ import '../../../widgets/app_section_label.dart';
 import 'journey_steps.dart';
 import 'section_content.dart';
 import '../../../core/error_log.dart';
+import '../../../core/theme/theme.dart';
 
 class OrderBudgetScreen extends ConsumerStatefulWidget {
   const OrderBudgetScreen({super.key, required this.requestId});
@@ -187,7 +187,7 @@ class _OrderBudgetScreenState extends ConsumerState<OrderBudgetScreen> {
           const SizedBox(height: AppSpace.x2),
           Text(
             'اتركهم فاضيين لو مش عارف — مش شرط.',
-            style: AppType.tiny.copyWith(color: AppColors.ink3),
+            style: AppType.of(context).tiny.copyWith(color: AppColors.ink3),
           ),
         ],
       ),

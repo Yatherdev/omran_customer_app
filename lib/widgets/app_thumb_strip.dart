@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
-import '../theme/app_tokens.dart';
+import '../core/theme/theme.dart';
+import '../core/formatters.dart';
 
 /// 58x58 numbered photo thumbnail used on the upload screen.
 /// The number badge sits at the top-start corner, 9px bold, on a 82% ink pill.
@@ -50,7 +51,7 @@ class AppThumb extends StatelessWidget {
         height: AppSize.thumb,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(AppRadius.thumb),
-          border: Border.all(color: failed ? AppColors.dangerBorder : AppColors.border),
+          border: Border.all(color: failed ? AppColors.dangerBorder : AppColors.inputBorder),
         ),
         clipBehavior: Clip.antiAlias,
         child: Stack(
@@ -64,11 +65,11 @@ class AppThumb extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                 decoration: BoxDecoration(
                   color: AppColors.badge,
-                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                  borderRadius: BorderRadius.circular(AppRadius.chip),
                 ),
                 child: Text(
                   arDigits(number),
-                  style: AppType.pill.copyWith(fontSize: 9, color: AppColors.onAccent),
+                  style: AppType.of(context).pill.copyWith(fontSize: 9, color: AppColors.onAccent),
                 ),
               ),
             ),
@@ -79,7 +80,7 @@ class AppThumb extends StatelessWidget {
                   child: SizedBox(
                     width: 16,
                     height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2, valueColor: AlwaysStoppedAnimation(AppColors.accent)),
+                    child: CircularProgressIndicator(strokeWidth: 2, valueColor: AlwaysStoppedAnimation(AppColors.primary)),
                   ),
                 ),
               ),
@@ -109,7 +110,7 @@ class AppAddThumb extends StatelessWidget {
             color: AppColors.chip,
             borderRadius: BorderRadius.circular(AppRadius.thumb),
           ),
-          child: const Icon(Icons.add, size: 16, color: AppColors.accent),
+          child: const Icon(Icons.add, size: 16, color: AppColors.primary),
         ),
       ),
     );

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/theme.dart';
 
-import '../theme/colors.dart';
-import '../theme/typography.dart';
 
 /// Customer bottom navigation. Item count and icons come from the app;
 /// labels are Arabic strings supplied by the caller.
@@ -25,7 +24,7 @@ class AppBottomNav extends StatelessWidget {
       backgroundColor: AppColors.surface,
       indicatorColor: AppColors.inputFill,
       labelTextStyle: WidgetStateProperty.resolveWith(
-        (states) => AppText.tiny.copyWith(
+        (states) => AppText.of(context).tiny.copyWith(
           color: states.contains(WidgetState.selected)
               ? AppColors.navActive
               : AppColors.navIdle,

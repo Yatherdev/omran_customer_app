@@ -6,8 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../data/request_repository.dart';
-import '../../../theme/app_icons.dart';
-import '../../../theme/app_tokens.dart';
+import '../../../core/kit/app_icons.dart';
 import '../../../widgets/app_banner.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_flow_body.dart';
@@ -15,6 +14,8 @@ import '../../../widgets/app_skeleton.dart';
 import 'full_furnishing_journey.dart';
 import 'section_content.dart';
 import '../../../core/error_log.dart';
+import '../../../core/theme/theme.dart';
+import '../../../core/formatters.dart';
 
 /// ارتفاع الورقة المتاح للصفوف: ٥٦٣ ناقص ٧ هامش أمان.
 const _sheetRoom = 556.0;
@@ -335,7 +336,7 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
                   children: [
                     Text(
                       load?.error ?? 'مش قادرين نقرأ الأوضة',
-                      style: AppType.caption
+                      style: AppType.of(context).caption
                           .copyWith(color: AppColors.danger),
                     ),
                     const SizedBox(height: AppSpace.x2),
@@ -350,13 +351,13 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
                   children: <Widget>[
                     Text(
                       'أسئلة ${_roomName.isEmpty ? 'الأوضة' : _roomName}',
-                      style: AppType.hero17.copyWith(color: AppColors.ink),
+                      style: AppType.of(context).hero17.copyWith(color: AppColors.ink),
                     ),
                     const SizedBox(height: AppSpace.x1),
                     Text(
                       'اختيارات سريعة. كل إجابة بتساعد الخبير يفهم الأوضة من غير مكالمة.',
                       style:
-                          AppType.caption.copyWith(color: AppColors.ink2),
+                          AppType.of(context).caption.copyWith(color: AppColors.ink2),
                     ),
                     const SizedBox(height: AppSpace.heroGap),
                     _Sheet(
@@ -441,8 +442,8 @@ class _QuestionHead extends StatelessWidget {
             child: Center(
               child: Text(
                 arDigits(number),
-                style: AppType.numCircleText
-                    .copyWith(color: AppColors.accent),
+                style: AppType.of(context).numCircleText
+                    .copyWith(color: AppColors.primary),
               ),
             ),
           ),
@@ -451,7 +452,7 @@ class _QuestionHead extends StatelessWidget {
             child: Text(
               title,
               style:
-                  AppType.sectionHead.copyWith(color: AppColors.ink),
+                  AppType.of(context).sectionHead.copyWith(color: AppColors.ink),
               overflow: TextOverflow.ellipsis,
             ),
           ),
@@ -493,7 +494,7 @@ class _AnswerRow extends StatelessWidget {
           color: picked ? AppColors.rowFillPicked : AppColors.rowFill,
           borderRadius: BorderRadius.circular(AppRadius.row),
           border: Border.all(
-            color: picked ? AppColors.accent : AppColors.rowBorder,
+            color: picked ? AppColors.primary : AppColors.rowBorder,
           ),
         ),
         child: Row(
@@ -502,7 +503,7 @@ class _AnswerRow extends StatelessWidget {
               child: Text(
                 label,
                 style:
-                    (picked ? AppType.rowLabelPicked : AppType.rowLabel)
+                    (picked ? AppType.of(context).rowLabelPicked : AppType.of(context).rowLabel)
                         .copyWith(color: AppColors.ink),
                 overflow: TextOverflow.ellipsis,
               ),
@@ -547,7 +548,7 @@ class _CounterRow extends StatelessWidget {
           Expanded(
             child: Text(
               label,
-              style: AppType.rowLabel.copyWith(color: AppColors.ink),
+              style: AppType.of(context).rowLabel.copyWith(color: AppColors.ink),
               overflow: TextOverflow.ellipsis,
             ),
           ),
@@ -561,7 +562,7 @@ class _CounterRow extends StatelessWidget {
             child: Center(
               child: Text(
                 arDigits(value),
-                style: AppType.rowLabelPicked.copyWith(color: AppColors.ink),
+                style: AppType.of(context).rowLabelPicked.copyWith(color: AppColors.ink),
               ),
             ),
           ),
@@ -616,11 +617,11 @@ class _Mark extends StatelessWidget {
       width: AppSize.radio,
       height: AppSize.radio,
       decoration: BoxDecoration(
-        color: picked ? AppColors.accent : AppColors.paper,
+        color: picked ? AppColors.primary : AppColors.paper,
         shape: multi ? BoxShape.rectangle : BoxShape.circle,
         borderRadius: radius,
         border: Border.all(
-          color: picked ? AppColors.accent : AppColors.radioBorder,
+          color: picked ? AppColors.primary : AppColors.radioBorder,
           width: 1.6,
         ),
       ),
@@ -660,7 +661,7 @@ class _Sheet extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.paper,
         borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: AppColors.border, width: 1.5),
+        border: Border.all(color: AppColors.inputBorder, width: 1.5),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(AppRadius.card),

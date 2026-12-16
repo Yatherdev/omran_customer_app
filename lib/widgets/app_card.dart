@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../theme/app_tokens.dart';
+import '../core/theme/theme.dart';
 
 /// White card with a 1px border and 16 radius. No shadow.
 /// `flat` uses the paper-alt fill; `onTap` makes the whole card tappable.
@@ -29,7 +29,7 @@ class AppCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: fillColor ?? (flat ? AppColors.paperAlt : AppColors.paper),
         borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: borderColor ?? AppColors.border),
+        border: Border.all(color: borderColor ?? AppColors.inputBorder),
       ),
       child: child,
     );
@@ -59,12 +59,12 @@ class AppKeyValueRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.baseline,
         textBaseline: TextBaseline.alphabetic,
         children: [
-          Text(label, style: AppType.caption.copyWith(color: AppColors.ink2)),
+          Text(label, style: AppType.of(context).caption.copyWith(color: AppColors.ink2)),
           Flexible(
             child: Text(
               value,
               textAlign: TextAlign.end,
-              style: valueStyle ?? AppType.bodyStrong,
+              style: valueStyle ?? AppType.of(context).bodyStrong,
             ),
           ),
         ],

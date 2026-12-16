@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../theme/app_tokens.dart';
+import '../core/theme/theme.dart';
 
 /// Segmented control (2 or 3 options), used for the measurement source default.
 class AppSegmented extends StatelessWidget {
@@ -40,7 +40,7 @@ class AppSegmented extends StatelessWidget {
                 child: Text(
                   labels[i],
                   textAlign: TextAlign.center,
-                  style: AppType.label.copyWith(color: on ? AppColors.ink : AppColors.ink2),
+                  style: AppType.of(context).label.copyWith(color: on ? AppColors.ink : AppColors.ink2),
                 ),
               ),
             ),

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../theme/app_tokens.dart';
+import '../core/theme/theme.dart';
 
 /// The big line at the top of a screen body plus its grey explanation.
 /// 19/700 with -0.3 letter spacing; the explanation is 11.5/1.55 #7A6B5E.
@@ -15,10 +15,10 @@ class AppHero extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: AppType.hero),
+        Text(title, style: AppType.of(context).hero),
         if (message != null) ...[
           const SizedBox(height: AppSpace.x1),
-          Text(message!, style: AppType.heroSmall),
+          Text(message!, style: AppType.of(context).heroSmall),
         ],
       ],
     );

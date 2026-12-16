@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/theme.dart';
 
-import '../theme/colors.dart';
-import '../theme/spacing.dart';
-import '../theme/typography.dart';
 
 enum AppButtonStyle { primary, bright, outline, text }
 
@@ -39,7 +37,7 @@ class AppButton extends StatelessWidget {
             children: [
               if (icon != null) ...[
                 Icon(icon, size: 20),
-                const SizedBox(width: AppSpacing.x2),
+                const SizedBox(width: AppSpace.x2),
               ],
               Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
             ],
@@ -65,7 +63,7 @@ class AppButton extends StatelessWidget {
           side: const BorderSide(color: AppColors.buttonBrown),
           minimumSize: const Size(0, 48),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.button),
+            borderRadius: BorderRadius.circular(AppRadius.control),
           ),
         ),
         child: child,
@@ -105,9 +103,9 @@ class _Filled extends StatelessWidget {
         backgroundColor: color,
         foregroundColor: foreground,
         minimumSize: const Size(0, 48),
-        textStyle: AppText.bodyMedium,
+        textStyle: AppText.of(context).bodyMedium,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.button),
+          borderRadius: BorderRadius.circular(AppRadius.control),
         ),
       ),
       child: child,

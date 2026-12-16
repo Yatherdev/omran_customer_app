@@ -3,10 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/formatters.dart';
+import '../../core/theme/theme.dart';
 import '../features/notifications/notifications_screen.dart'
     show unreadNotificationsProvider;
-import '../theme/colors.dart';
-import '../theme/typography.dart';
 
 /// جرس الإشعارات في هيدر الشاشات: دايرة كريمي بحد رفيع، وعدّاد برتقالي صغير
 /// فوق يمين. الإشعارات محلية (مفيش push) — العدد بييجي من جدول notifications
@@ -56,7 +55,7 @@ class AppBellButton extends ConsumerWidget {
                 child: Text(
                   formatCountAr(unread),
                   textAlign: TextAlign.center,
-                  style: AppText.tiny.copyWith(
+                  style: AppText.of(context).tiny.copyWith(
                     color: AppColors.white,
                     fontWeight: FontWeight.w700,
                     height: 1.5,

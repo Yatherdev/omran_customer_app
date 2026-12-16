@@ -4,9 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/formatters.dart';
 import '../../../data/journey_repository.dart';
-import '../../theme/colors.dart';
-import '../../theme/spacing.dart';
-import '../../theme/typography.dart';
 import '../../widgets/buttons.dart';
 import '../../widgets/common.dart';
 import '../../widgets/feedback.dart';
@@ -15,6 +12,7 @@ import '../../widgets/overlays.dart';
 import 'journey_shared.dart';
 import '../../../data/realtime_db_tick.dart';
 import '../../../core/error_log.dart';
+import '../../../core/theme/theme.dart';
 
 final _contractProvider =
     FutureProvider.family<Map<String, dynamic>, String>(
@@ -179,17 +177,17 @@ class _ContractBody extends StatelessWidget {
 
     if (c == null) {
       return ListView(
-        padding: const EdgeInsets.all(AppSpacing.screenPadding),
+        padding: const EdgeInsets.all(AppSpace.screenPadding),
         children: [
           AppCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('العقد لسه بيتجهّز', style: AppText.section),
-                const SizedBox(height: AppSpacing.x2),
+                Text('العقد لسه بيتجهّز', style: AppText.of(context).section),
+                const SizedBox(height: AppSpace.x2),
                 Text(
                   'أول ما الورشة تجهّز العقد هيظهر هنا وتقدر توقّعه من التطبيق.',
-                  style: AppText.bodyMedium
+                  style: AppText.of(context).bodyMedium
                       .copyWith(color: AppColors.muted, height: 1.7),
                 ),
               ],
@@ -210,7 +208,7 @@ class _ContractBody extends StatelessWidget {
       children: [
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.all(AppSpacing.screenPadding),
+            padding: const EdgeInsets.all(AppSpace.screenPadding),
             children: [
               Row(
                 children: [
@@ -225,11 +223,11 @@ class _ContractBody extends StatelessWidget {
                   ),
                   const Spacer(),
                   Text('عقد رقم ${c['number'] ?? ''} · $issued',
-                      style: AppText.tiny
+                      style: AppText.of(context).tiny
                           .copyWith(color: AppColors.disabledText)),
                 ],
               ),
-              const SizedBox(height: AppSpacing.x3),
+              const SizedBox(height: AppSpace.x3),
               // parties
               AppCard(
                 padding: const EdgeInsets.symmetric(
@@ -248,7 +246,7 @@ class _ContractBody extends StatelessWidget {
                   ),
                 ]),
               ),
-              const SizedBox(height: AppSpacing.x3),
+              const SizedBox(height: AppSpace.x3),
               // facts
               AppCard(
                 padding: const EdgeInsets.symmetric(
@@ -286,7 +284,7 @@ class _ContractBody extends StatelessWidget {
                       last: true),
                 ]),
               ),
-              const SizedBox(height: AppSpacing.x3),
+              const SizedBox(height: AppSpace.x3),
               // terms
               Container(
                 width: double.infinity,
@@ -300,15 +298,15 @@ class _ContractBody extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('٣ بنود بتهمك', style: AppText.section),
-                    const SizedBox(height: AppSpacing.x2),
-                    _term('السعر شامل الخامات والتشطيب والتركيب'),
-                    _term('الإنتاج بيبدأ بعد استلام الدفعة الأولى'),
-                    _term('لو فيه عيب في التصنيع بنستبدل أو نصلح مجانًا'),
+                    Text('٣ بنود بتهمك', style: AppText.of(context).section),
+                    const SizedBox(height: AppSpace.x2),
+                    _term(context, 'السعر شامل الخامات والتشطيب والتركيب'),
+                    _term(context, 'الإنتاج بيبدأ بعد استلام الدفعة الأولى'),
+                    _term(context, 'لو فيه عيب في التصنيع بنستبدل أو نصلح مجانًا'),
                   ],
                 ),
               ),
-              const SizedBox(height: AppSpacing.x3),
+              const SizedBox(height: AppSpace.x3),
               SignatureTarget(
                 signedName: signed ? c['signature_name'] as String? : null,
                 signedLine: signed
@@ -316,18 +314,18 @@ class _ContractBody extends StatelessWidget {
                     : null,
                 onTap: onSign,
               ),
-              const SizedBox(height: AppSpacing.x3),
+              const SizedBox(height: AppSpace.x3),
               AppCard(
                 padding: const EdgeInsets.symmetric(
                     horizontal: 13, vertical: 11),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('بعد التوقيع', style: AppText.section),
-                    const SizedBox(height: AppSpacing.x2),
-                    _step('١', 'إيصال الدفعة الأولى هيوصلك على واتساب'),
-                    _step('٢', 'طلبك هيدخل جدول الورشة'),
-                    _step('٣', 'هتتابع كل مرحلة بالصور والتواريخ'),
+                    Text('بعد التوقيع', style: AppText.of(context).section),
+                    const SizedBox(height: AppSpace.x2),
+                    _step(context, '١', 'إيصال الدفعة الأولى هيوصلك على واتساب'),
+                    _step(context, '٢', 'طلبك هيدخل جدول الورشة'),
+                    _step(context, '٣', 'هتتابع كل مرحلة بالصور والتواريخ'),
                   ],
                 ),
               ),
@@ -367,26 +365,26 @@ class _ContractBody extends StatelessWidget {
     );
   }
 
-  Widget _term(String t) => Padding(
+  Widget _term(BuildContext context, String t) => Padding(
         padding: const EdgeInsets.only(bottom: 4),
         child: Text('· $t',
-            style: AppText.caption
+            style: AppText.of(context).caption
                 .copyWith(color: AppColors.muted, height: 1.85)),
       );
 
-  Widget _step(String n, String t) => Padding(
+  Widget _step(BuildContext context, String n, String t) => Padding(
         padding: const EdgeInsets.only(bottom: 5),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(n,
-                style: AppText.tiny.copyWith(
+                style: AppText.of(context).tiny.copyWith(
                     fontWeight: FontWeight.w700,
                     color: AppColors.accent)),
             const SizedBox(width: 8),
             Expanded(
               child: Text(t,
-                  style: AppText.caption
+                  style: AppText.of(context).caption
                       .copyWith(color: AppColors.muted, height: 1.6)),
             ),
           ],
@@ -411,7 +409,7 @@ class _ContractBody extends StatelessWidget {
             ),
             Padding(
               padding: const EdgeInsets.all(16),
-              child: Text('بنود العقد', style: AppText.section),
+              child: Text('بنود العقد', style: AppText.of(context).section),
             ),
             Expanded(
               child: ListView(
@@ -419,7 +417,7 @@ class _ContractBody extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 children: [
                   Text(terms as String? ?? '—',
-                      style: AppText.bodyMedium
+                      style: AppText.of(context).bodyMedium
                           .copyWith(color: AppColors.body, height: 1.8)),
                   const SizedBox(height: 24),
                 ],
@@ -459,11 +457,11 @@ class _PartyRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(name,
-                    style: AppText.caption.copyWith(
+                    style: AppText.of(context).caption.copyWith(
                         fontWeight: FontWeight.w700,
                         color: AppColors.heading)),
                 Text(sub,
-                    style: AppText.tiny
+                    style: AppText.of(context).tiny
                         .copyWith(color: AppColors.disabledText)),
               ],
             ),
@@ -477,7 +475,7 @@ class _PartyRow extends StatelessWidget {
               border: Border.all(color: AppColors.hairline),
             ),
             child: Text(pill,
-                style: AppText.tiny.copyWith(color: AppColors.muted)),
+                style: AppText.of(context).tiny.copyWith(color: AppColors.muted)),
           ),
         ],
       ),
@@ -528,7 +526,7 @@ class _SignSheetState extends State<_SignSheet> {
               const SizedBox(height: 12),
               Text('تأكيد التوقيع',
                   textAlign: TextAlign.center,
-                  style: AppText.section),
+                  style: AppText.of(context).section),
               const SizedBox(height: 8),
               TextField(
                 controller: _ctrl,
@@ -541,11 +539,11 @@ class _SignSheetState extends State<_SignSheet> {
               if (_error != null) ...[
                 const SizedBox(height: 6),
                 Text(_error!,
-                    style: AppText.caption.copyWith(color: AppColors.danger)),
+                    style: AppText.of(context).caption.copyWith(color: AppColors.danger)),
               ],
               const SizedBox(height: 8),
               Text('بالتوقيع إنت موافق على بنود العقد',
-                  style: AppText.caption
+                  style: AppText.of(context).caption
                       .copyWith(color: AppColors.muted)),
               const SizedBox(height: 12),
               AppButton(

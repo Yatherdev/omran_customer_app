@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../core/theme/theme.dart';
 
-import '../theme/colors.dart';
-import '../theme/spacing.dart';
-import '../theme/typography.dart';
 
 /// Six-box OTP input used by C2 (phone verification).
 class OtpInput extends StatefulWidget {
@@ -82,7 +80,7 @@ class _OtpInputState extends State<OtpInput> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           for (var i = 0; i < widget.length; i++) ...[
-            if (i > 0) const SizedBox(width: AppSpacing.x2),
+            if (i > 0) const SizedBox(width: AppSpace.x2),
             SizedBox(
               width: 44,
               height: 56,
@@ -94,22 +92,22 @@ class _OtpInputState extends State<OtpInput> {
                 textAlign: TextAlign.center,
                 maxLength: 1,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                style: AppText.title,
+                style: AppText.of(context).title,
                 decoration: InputDecoration(
                   counterText: '',
                   filled: true,
                   fillColor: AppColors.white,
                   contentPadding: EdgeInsets.zero,
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(AppRadius.button),
-                    borderSide: const BorderSide(color: AppColors.border),
+                    borderRadius: BorderRadius.circular(AppRadius.control),
+                    borderSide: const BorderSide(color: AppColors.hairline),
                   ),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(AppRadius.button),
-                    borderSide: const BorderSide(color: AppColors.border),
+                    borderRadius: BorderRadius.circular(AppRadius.control),
+                    borderSide: const BorderSide(color: AppColors.hairline),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(AppRadius.button),
+                    borderRadius: BorderRadius.circular(AppRadius.control),
                     borderSide: const BorderSide(
                       color: AppColors.buttonBrown,
                       width: 1.5,
@@ -167,8 +165,8 @@ class AppTextField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (label != null) ...[
-          Text(label!, style: AppText.bodyMedium),
-          const SizedBox(height: AppSpacing.x1),
+          Text(label!, style: AppText.of(context).bodyMedium),
+          const SizedBox(height: AppSpace.x1),
         ],
         TextField(
           controller: controller,

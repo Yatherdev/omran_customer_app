@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../theme/app_tokens.dart';
+import '../core/theme/theme.dart';
 
 /// Primary action. Height 48, radius 16, walnut fill.
 /// Use exactly one per screen footer.
@@ -25,7 +25,7 @@ class AppButton extends StatelessWidget {
       height: AppSize.button,
       width: double.infinity,
       child: Material(
-        color: _enabled ? AppColors.accent : AppColors.chip,
+        color: _enabled ? AppColors.primary : AppColors.chip,
         borderRadius: BorderRadius.circular(AppRadius.button),
         child: InkWell(
           borderRadius: BorderRadius.circular(AppRadius.button),
@@ -52,7 +52,7 @@ class AppButton extends StatelessWidget {
                           fit: BoxFit.scaleDown,
                           child: Text(
                             label,
-                            style: AppType.button.copyWith(
+                            style: AppType.of(context).button.copyWith(
                               color:
                                   _enabled ? AppColors.onAccent : AppColors.ink3,
                             ),
@@ -90,7 +90,7 @@ class AppButtonSecondary extends StatelessWidget {
           child: Container(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppRadius.button),
-              border: Border.all(color: AppColors.border, width: 1.5),
+              border: Border.all(color: AppColors.inputBorder, width: 1.5),
             ),
             child: Center(
               child: Row(
@@ -105,7 +105,7 @@ class AppButtonSecondary extends StatelessWidget {
                       fit: BoxFit.scaleDown,
                       child: Text(
                         label,
-                        style: AppType.buttonSecondary.copyWith(
+                        style: AppType.of(context).buttonSecondary.copyWith(
                           color: AppColors.ink,
                         ),
                       ),

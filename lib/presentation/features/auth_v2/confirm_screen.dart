@@ -9,8 +9,7 @@ import '../../../core/formatters.dart';
 import '../../../data/auth_error_map.dart';
 import '../../../data/auth_repository.dart';
 import 'auth_ui.dart';
-import '../../theme/spacing.dart';
-import '../../theme/typography.dart';
+import '../../../core/theme/theme.dart';
 
 /// A4 تأكيد الإيميل (spec 6a5). Six-digit code, auto-submit on the sixth
 /// digit after 120 ms, 60 s resend countdown stored as a deadline (not
@@ -173,45 +172,45 @@ class _ConfirmScreenState extends ConsumerState<ConfirmScreen> {
               child: Text(
                 _otpErrorText!,
                 textAlign: TextAlign.center,
-style: AppText.authError,
+style: AppText.of(context).authError,
               ),
             ),
-          const SizedBox(height: AppSpacing.x5),
+          const SizedBox(height: AppSpace.x5),
           Center(
             child: remaining > 0
                 ? Text(
                     '${AuthStrings.resendWaiting} $countdown',
                     textDirection: TextDirection.rtl,
-                    style: AppText.authCaption,
+                    style: AppText.of(context).authCaption,
                   )
                 : TextButton(
                     onPressed: _resend,
-                    child: const Text(
+                    child: Text(
                       AuthStrings.resendNow,
-style: AppText.authAction,
+style: AppText.of(context).authAction,
                     ),
                   ),
           ),
-          const SizedBox(height: AppSpacing.x5),
+          const SizedBox(height: AppSpace.x5),
           AuthPrimaryButton(
             label: AuthStrings.confirmButton,
             loading: _loading,
             enabled: _code.text.length == 6 && !_loading,
             onPressed: _submit,
           ),
-          const SizedBox(height: AppSpacing.x5),
+          const SizedBox(height: AppSpace.x5),
           AuthFooterLine(
             question: AuthStrings.rememberedItLine,
             action: AuthStrings.loginLink,
             onAction: () => context.push('/auth/login'),
           ),
-          const SizedBox(height: AppSpacing.x2),
+          const SizedBox(height: AppSpace.x2),
           Center(
             child: TextButton(
               onPressed: _changeEmail,
-              child: const Text(
+              child: Text(
                 AuthStrings.changeEmail,
-style: AppText.authLinkMuted,
+style: AppText.of(context).authLinkMuted,
               ),
             ),
           ),

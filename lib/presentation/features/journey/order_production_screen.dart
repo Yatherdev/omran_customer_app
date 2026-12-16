@@ -6,9 +6,6 @@ import '../../../core/formatters.dart';
 import '../../../data/catalog_repository.dart';
 import '../../../data/chat_repository.dart';
 import '../../../data/journey_repository.dart';
-import '../../theme/colors.dart';
-import '../../theme/spacing.dart';
-import '../../theme/typography.dart';
 import '../../widgets/buttons.dart';
 import '../../widgets/common.dart';
 import '../../widgets/feedback.dart';
@@ -16,6 +13,7 @@ import '../../widgets/live_refresh.dart';
 import 'journey_shared.dart';
 import '../../../data/realtime_db_tick.dart';
 import '../../../core/error_log.dart';
+import '../../../core/theme/theme.dart';
 
 final _stagesProvider =
     FutureProvider.family<Map<String, dynamic>, String>(
@@ -139,7 +137,7 @@ class _ProductionBody extends ConsumerWidget {
     final delivery = formatDateAr(data['delivery_date'] as String?);
 
     return ListView(
-      padding: const EdgeInsets.all(AppSpacing.screenPadding),
+      padding: const EdgeInsets.all(AppSpace.screenPadding),
       children: [
         // current stage card
         AppCard(
@@ -156,7 +154,7 @@ class _ProductionBody extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text('المرحلة الحالية',
-                            style: AppText.tiny.copyWith(
+                            style: AppText.of(context).tiny.copyWith(
                                 letterSpacing: 0.9,
                                 color: AppColors.labelSection)),
                         const SizedBox(height: 2),
@@ -164,7 +162,7 @@ class _ProductionBody extends ConsumerWidget {
                           currentKey == null
                               ? 'لسه مابتديتش'
                               : _stageTitle(currentKey),
-                          style: AppText.caption.copyWith(
+                          style: AppText.of(context).caption.copyWith(
                               fontWeight: FontWeight.w700,
                               color: AppColors.heading),
                         ),
@@ -172,11 +170,11 @@ class _ProductionBody extends ConsumerWidget {
                     ),
                   ),
                   Text('المرحلة',
-                      style: AppText.tiny
+                      style: AppText.of(context).tiny
                           .copyWith(color: AppColors.disabledText)),
                   const SizedBox(width: 6),
                   Text('${formatCountAr(curIdx)} من ${formatCountAr(count)}',
-                      style: AppText.caption.copyWith(
+                      style: AppText.of(context).caption.copyWith(
                           fontWeight: FontWeight.w700,
                           color: AppColors.heading)),
                 ],
@@ -196,30 +194,30 @@ class _ProductionBody extends ConsumerWidget {
               Row(
                 children: [
                   Text('${formatCountAr(elapsed)} يوم من ${formatCountAr(lead)}',
-                      style: AppText.tiny
+                      style: AppText.of(context).tiny
                           .copyWith(color: AppColors.disabledText)),
                   const Spacer(),
                   if (delivery.isNotEmpty)
                     Text('التسليم المتوقع $delivery',
-                        style: AppText.tiny
+                        style: AppText.of(context).tiny
                             .copyWith(color: AppColors.disabledText)),
                 ],
               ),
             ],
           ),
         ),
-        const SizedBox(height: AppSpacing.x3),
+        const SizedBox(height: AppSpace.x3),
         // feed: newest first = defs reversed
         if (records.isEmpty)
           AppCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('الإنتاج لسه ماشتغلش', style: AppText.section),
-                const SizedBox(height: AppSpacing.x2),
+                Text('الإنتاج لسه ماشتغلش', style: AppText.of(context).section),
+                const SizedBox(height: AppSpace.x2),
                 Text(
                   'أول ما الورشة تبدأ شغل هتنزّل صور وتواريخ كل مرحلة هنا.',
-                  style: AppText.bodyMedium
+                  style: AppText.of(context).bodyMedium
                       .copyWith(color: AppColors.muted, height: 1.7),
                 ),
               ],
@@ -233,15 +231,15 @@ class _ProductionBody extends ConsumerWidget {
               isCurrent: d['key'] == currentKey,
               isLatest: d['key'] == currentKey,
             ),
-            const SizedBox(height: AppSpacing.x2),
+            const SizedBox(height: AppSpace.x2),
           ],
           Center(
             child: Text('كل مرحلة بتتصوّر من الورشة قبل ما اللي بعدها تبدأ',
-                style: AppText.tiny
+                style: AppText.of(context).tiny
                     .copyWith(color: AppColors.disabledText)),
           ),
         ],
-        const SizedBox(height: AppSpacing.x3),
+        const SizedBox(height: AppSpace.x3),
         // next stage card
         AppCard(
           padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
@@ -253,7 +251,7 @@ class _ProductionBody extends ConsumerWidget {
               return Row(children: [
                 Expanded(
                   child: Text('المرحلة الجاية: ${_stageTitle(defs.isNotEmpty ? defs.first['key'] as String : '')}',
-                      style: AppText.caption.copyWith(
+                      style: AppText.of(context).caption.copyWith(
                           fontWeight: FontWeight.w700,
                           color: AppColors.heading)),
                 ),
@@ -263,7 +261,7 @@ class _ProductionBody extends ConsumerWidget {
               return Row(children: [
                 Expanded(
                   child: Text('قطعتك في الطريق ليك',
-                      style: AppText.caption.copyWith(
+                      style: AppText.of(context).caption.copyWith(
                           fontWeight: FontWeight.w700,
                           color: AppColors.heading)),
                 ),
@@ -275,10 +273,10 @@ class _ProductionBody extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('المرحلة الجاية',
-                        style: AppText.tiny
+                        style: AppText.of(context).tiny
                             .copyWith(color: AppColors.disabledText)),
                     Text(_stageTitle(nextDef['key'] as String),
-                        style: AppText.caption.copyWith(
+                        style: AppText.of(context).caption.copyWith(
                             fontWeight: FontWeight.w700,
                             color: AppColors.heading)),
                   ],
@@ -368,7 +366,7 @@ class _StageRow extends ConsumerWidget {
                     children: [
                       Expanded(
                         child: Text(_stageTitle(def['key'] as String),
-                            style: AppText.caption.copyWith(
+                            style: AppText.of(context).caption.copyWith(
                                 fontWeight: FontWeight.w700,
                                 color: record == null
                                     ? AppColors.disabledText
@@ -376,27 +374,27 @@ class _StageRow extends ConsumerWidget {
                       ),
                       if (record != null)
                         Text(formatDateAr(record!['happened_on'] as String?),
-                            style: AppText.tiny.copyWith(
+                            style: AppText.of(context).tiny.copyWith(
                                 color: AppColors.disabledText)),
                     ],
                   ),
                   if (record?['note'] != null) ...[
                     const SizedBox(height: 2),
                     Text(record!['note'] as String,
-                        style: AppText.caption.copyWith(
+                        style: AppText.of(context).caption.copyWith(
                             color: AppColors.muted, height: 1.65)),
                   ],
                   if (record?['expected_on'] != null &&
                       record!['happened_on'] == null) ...[
                     const SizedBox(height: 2),
                     Text('متوقع: ${formatDateAr(record!['expected_on'] as String?)}',
-                        style: AppText.tiny.copyWith(
+                        style: AppText.of(context).tiny.copyWith(
                             color: AppColors.labelSection)),
                   ],
                   if (record?['delay_reason'] != null) ...[
                     const SizedBox(height: 2),
                     Text('سبب التأخير: ${record!['delay_reason']}',
-                        style: AppText.tiny
+                        style: AppText.of(context).tiny
                             .copyWith(color: AppColors.warning)),
                   ],
                   if (urls.isNotEmpty) ...[

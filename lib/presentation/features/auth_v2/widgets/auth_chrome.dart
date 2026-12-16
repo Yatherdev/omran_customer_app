@@ -2,10 +2,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../../theme/colors.dart';
-import '../../../theme/spacing.dart';
 
 import '../auth_ui.dart';
+import '../../../../core/theme/theme.dart';
 
 
 /// cubic-bezier solver for the three approved easings (spec 5b).
@@ -200,7 +199,7 @@ class AuthScaffold extends StatelessWidget {
             if (bottom != null)
               Padding(
                 padding: const EdgeInsetsDirectional.only(
-                    start: AppSpacing.x6, end: AppSpacing.x6, bottom: AuthDims.edgeInset),
+                    start: AppSpace.x6, end: AppSpace.x6, bottom: AuthDims.edgeInset),
                 child: bottom,
               ),
           ],

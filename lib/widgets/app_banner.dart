@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../theme/app_icons.dart';
-import '../theme/app_tokens.dart';
+import '../core/kit/app_icons.dart';
+import '../core/theme/theme.dart';
 
 /// Inline message block: info, warning or error.
 enum AppBannerTone { info, warning, danger }
@@ -42,7 +42,7 @@ class AppBanner extends StatelessWidget {
       case AppBannerTone.info:
         bg = AppColors.chip;
         fg = AppColors.ink2;
-        border = AppColors.border;
+        border = AppColors.inputBorder;
     }
     return Container(
       width: double.infinity,
@@ -61,7 +61,7 @@ class AppBanner extends StatelessWidget {
               Icon(icon, size: 15, color: fg),
             const SizedBox(width: 7),
           ],
-          Expanded(child: Text(message, style: AppType.caption.copyWith(color: fg))),
+          Expanded(child: Text(message, style: AppType.of(context).caption.copyWith(color: fg))),
           if (actionLabel != null)
             TextButton(
               onPressed: onAction,
@@ -70,7 +70,7 @@ class AppBanner extends StatelessWidget {
                 minimumSize: Size.zero,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
-              child: Text(actionLabel!, style: AppType.label.copyWith(color: fg)),
+              child: Text(actionLabel!, style: AppType.of(context).label.copyWith(color: fg)),
             ),
         ],
       ),

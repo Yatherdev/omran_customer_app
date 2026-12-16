@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../core/formatters.dart';
-import '../../theme/colors.dart';
-import '../../theme/typography.dart';
+import '../../../core/theme/theme.dart';
 
 /// كارت عضوية عمران: كارت بنك فخم بنسبة كارت حقيقي.
 ///
@@ -102,7 +101,7 @@ class MembershipCard extends StatelessWidget {
                                     name,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: AppText.section.copyWith(
+                                    style: AppText.of(context).section.copyWith(
                                       fontSize: 17,
                                       color: AppColors.heading,
                                     ),
@@ -111,7 +110,7 @@ class MembershipCard extends StatelessWidget {
                                     const SizedBox(height: 2),
                                     Text(
                                       formatPhoneAr(phone),
-                                      style: AppText.caption.copyWith(
+                                      style: AppText.of(context).caption.copyWith(
                                         color: AppColors.muted,
                                         letterSpacing: 1,
                                       ),
@@ -124,7 +123,7 @@ class MembershipCard extends StatelessWidget {
                                 padding: const EdgeInsets.only(bottom: 2),
                                 child: Text(
                                   footer,
-                                  style: AppText.tiny.copyWith(
+                                  style: AppText.of(context).tiny.copyWith(
                                     color: AppColors.accent,
                                     letterSpacing: 2,
                                     fontWeight: FontWeight.w700,

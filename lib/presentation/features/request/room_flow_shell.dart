@@ -8,7 +8,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../theme/app_tokens.dart';
 import '../../../core/app_error_reporter.dart';
 import '../../../widgets/app_header.dart';
 import '../../../widgets/app_step_bar.dart';
@@ -16,6 +15,7 @@ import 'full_furnishing_journey.dart';
 import 'journey_steps.dart';
 import 'order_steps.dart';
 import '../../navigation/app_nav.dart';
+import '../../../core/theme/theme.dart';
 
 class RoomFlowShell extends ConsumerStatefulWidget {
   const RoomFlowShell({super.key, required this.state, required this.child});

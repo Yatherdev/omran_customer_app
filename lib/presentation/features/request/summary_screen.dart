@@ -8,8 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../../../data/catalog_repository.dart';
 import '../../../data/models.dart';
 import '../../../data/request_repository.dart';
-import '../../../theme/app_icons.dart';
-import '../../../theme/app_tokens.dart';
+import '../../../core/kit/app_icons.dart';
 import '../../../widgets/app_banner.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_card.dart';
@@ -24,6 +23,8 @@ import '../../../widgets/app_skeleton.dart';
 import '../../../widgets/app_summary_row.dart';
 import '../../../widgets/app_thumb_strip.dart';
 import '../../../core/error_log.dart';
+import '../../../core/theme/theme.dart';
+import '../../../core/formatters.dart';
 
 class SummaryScreen extends ConsumerStatefulWidget {
   const SummaryScreen({super.key, required this.requestId});
@@ -264,7 +265,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                               Expanded(
                                 child: Text(
                                   '${arDigits(ready.done)} من ${arDigits(ready.total)} جاهزة',
-                                  style: AppType.hero,
+                                  style: AppType.of(context).hero,
                                 ),
                               ),
                               AppPill(label: _section),
@@ -273,7 +274,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                           const SizedBox(height: AppSpace.x1),
                           Text(
                             ready.done == ready.total ? 'كل حاجة جاهزة' : 'تقدر ترسل برضه',
-                            style: AppType.tiny.copyWith(color: AppColors.ink2),
+                            style: AppType.of(context).tiny.copyWith(color: AppColors.ink2),
                           ),
                         ],
                       ),

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import '../theme/app_icons.dart';
-import '../theme/app_tokens.dart';
+import '../core/kit/app_icons.dart';
 import 'app_button.dart';
+import '../core/theme/theme.dart';
 
 /// Empty and error states. Same layout, different tone.
 /// `AppErrorState` is the retryable one; `AppEmptyState` has no retry by default.
@@ -42,11 +42,11 @@ class AppEmptyState extends StatelessWidget {
                   : Icon(icon, size: 24, color: AppColors.ink2),
             ),
             const SizedBox(height: AppSpace.x3),
-            Text(title, style: AppType.bodyStrong, textAlign: TextAlign.center),
+            Text(title, style: AppType.of(context).bodyStrong, textAlign: TextAlign.center),
             const SizedBox(height: AppSpace.x1),
             Text(
               message,
-              style: AppType.caption.copyWith(color: AppColors.ink2),
+              style: AppType.of(context).caption.copyWith(color: AppColors.ink2),
               textAlign: TextAlign.center,
             ),
             if (actionLabel != null) ...[

@@ -5,10 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../data/auth_repository.dart';
 import '../../../core/app_error_reporter.dart';
 import '../../../core/app_failure.dart';
-import '../../../theme/app_sections.dart';
-import '../../theme/colors.dart';
-import '../../theme/spacing.dart';
-import '../../theme/typography.dart';
+import '../../../core/kit/app_sections.dart';
 import '../../widgets/bottom_nav.dart';
 import '../../widgets/common.dart';
 import '../../widgets/hero_carousel.dart';
@@ -20,6 +17,7 @@ import '../../../widgets/app_send_photo_card.dart';
 import '../../../widgets/app_skeleton.dart';
 import '../notifications/notifications_screen.dart';
 import '../request/full_furnishing_journey.dart';
+import '../../../core/theme/theme.dart';
 import '../requests/requests_screen.dart'
     show myRequestsProvider, requestStatusLabel;
 
@@ -128,7 +126,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     return SafeArea(
       child: ListView(
-        padding: const EdgeInsets.all(AppSpacing.screenPadding),
+        padding: const EdgeInsets.all(AppSpace.screenPadding),
         children: [
           Row(
             children: [
@@ -136,10 +134,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(_greeting(), style: AppText.caption),
+                    Text(_greeting(), style: AppText.of(context).caption),
                     Text(
                       name.isEmpty ? 'أهلاً بيك' : name,
-                      style: AppText.title,
+                      style: AppText.of(context).title,
                     ),
                   ],
                 ),
@@ -147,11 +145,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               const _NotificationBell(),
             ],
           ),
-          const SizedBox(height: AppSpacing.x4),
+          const SizedBox(height: AppSpace.x4),
 
           // Big brand card first: know the cost.
           _PriceCard(onStart: () => _startSingle(context, ref)),
-          const SizedBox(height: AppSpacing.x4),
+          const SizedBox(height: AppSpace.x4),
 
           // The status card: the order journey when there is an order, the
           // «ابعت صورة أوضتك» invite when there is not. Never empty.
@@ -175,7 +173,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             AppSendPhotoCard(
               onTap: () => _startSingle(context, ref),
             ),
-          const SizedBox(height: AppSpacing.x4),
+          const SizedBox(height: AppSpace.x4),
 
           // The one entry into the full-furnishing journey.
           AppFullFurnishingCard(
@@ -187,25 +185,25 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               context.push('/full-furnishing');
             },
           ),
-          const SizedBox(height: AppSpacing.x3),
+          const SizedBox(height: AppSpace.x3),
 
           // الأقسام المفردة: كلمة على اليمين قابلة للضغط، لينك نصي من غير
           // برواز ولا خلفية، بنفس لون وسمك نص التطبيق، وسهم صغير جنبها.
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: InkWell(
-              borderRadius: BorderRadius.circular(AppRadius.chip),
+              borderRadius: BorderRadius.circular(AppRadius.pill),
               onTap: () => context.push('/sections'),
               child: Padding(
                 padding: const EdgeInsets.symmetric(
-                  vertical: AppSpacing.x2,
-                  horizontal: AppSpacing.x1,
+                  vertical: AppSpace.x2,
+                  horizontal: AppSpace.x1,
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('المزيد', style: AppText.body),
-                    const SizedBox(width: AppSpacing.x1),
+                    Text('المزيد', style: AppText.of(context).body),
+                    const SizedBox(width: AppSpace.x1),
                     const Icon(
                       Icons.chevron_left,
                       size: 16,
@@ -216,14 +214,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
             ),
           ),
-          const SizedBox(height: AppSpacing.x4),
+          const SizedBox(height: AppSpace.x4),
 
           Text(
             'من عمران للأثاث والتصنيع',
-            style: AppText.caption,
+            style: AppText.of(context).caption,
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: AppSpacing.x2),
+          const SizedBox(height: AppSpace.x2),
         ],
       ),
     );
@@ -240,7 +238,7 @@ class _PriceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final BorderRadius buttonRadius =
-        BorderRadius.circular(AppRadius.button);
+        BorderRadius.circular(AppRadius.control);
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         final double cardWidth = constraints.maxWidth;
@@ -284,24 +282,24 @@ class _PriceCard extends StatelessWidget {
                   child: HeroLogoBadge(cardWidth: cardWidth),
                 ),
                 Padding(
-                  padding: const EdgeInsets.all(AppSpacing.x3),
+                  padding: const EdgeInsets.all(AppSpace.x3),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const SizedBox(height: AppSpacing.x1),
+                      const SizedBox(height: AppSpace.x1),
                       Text(
                         'إعـرف التكلفة',
-                        style: AppText.brandDisplay.copyWith(
+                        style: AppText.of(context).brandDisplay.copyWith(
                           color: AppColors.white,
                           fontSize: 22,
                         ),
                       ),
-                      const SizedBox(height: AppSpacing.x1),
+                      const SizedBox(height: AppSpace.x1),
                       Text(
                         'إختار اللي تحبه وأرفع صورته. فريقنا يرجعلك بسعر مفصل',
-                        style: AppText.body.copyWith(color: AppColors.oak200),
+                        style: AppText.of(context).body.copyWith(color: AppColors.oak200),
                       ),
-                      const SizedBox(height: AppSpacing.x3),
+                      const SizedBox(height: AppSpace.x3),
                       // The button sizes itself: loose width constraints with
                       // the card width as the bound, so the circle can form.
                       Center(
@@ -366,7 +364,7 @@ class _CurrentRequestCard extends StatelessWidget {
 
     return AppCard(
       onTap: () => context.push('/request/${request['id']}'),
-      padding: const EdgeInsets.all(AppSpacing.x3),
+      padding: const EdgeInsets.all(AppSpace.x3),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -384,19 +382,19 @@ class _CurrentRequestCard extends StatelessWidget {
                   color: AppColors.textBrown,
                 ),
               ),
-              const SizedBox(width: AppSpacing.x3),
+              const SizedBox(width: AppSpace.x3),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('طلبك الحالي', style: AppText.caption),
-                    Text(category, style: AppText.section),
+                    Text('طلبك الحالي', style: AppText.of(context).caption),
+                    Text(category, style: AppText.of(context).section),
                   ],
                 ),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.x2,
+                  horizontal: AppSpace.x2,
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
@@ -405,7 +403,7 @@ class _CurrentRequestCard extends StatelessWidget {
                 ),
                 child: Text(
                   requestStatusLabel(status),
-                  style: AppText.caption.copyWith(
+                  style: AppText.of(context).caption.copyWith(
                     color: AppColors.sage700,
                     fontWeight: FontWeight.w700,
                   ),
@@ -413,7 +411,7 @@ class _CurrentRequestCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.x3),
+          const SizedBox(height: AppSpace.x3),
           _StepProgress(steps: _steps, currentStage: stage),
         ],
       ),
@@ -442,7 +440,7 @@ class _StepProgress extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: i <= currentStage
                       ? AppColors.sage600
-                      : AppColors.border,
+                      : AppColors.hairline,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -462,7 +460,7 @@ class _StepProgress extends StatelessWidget {
                   border: Border.all(
                     color: i <= currentStage
                         ? AppColors.sage600
-                        : AppColors.border,
+                        : AppColors.hairline,
                     width: 2,
                   ),
                 ),
@@ -472,7 +470,7 @@ class _StepProgress extends StatelessWidget {
                           size: 15, color: AppColors.white)
                       : Text(
                           '${i + 1}',
-                          style: AppText.caption.copyWith(
+                          style: AppText.of(context).caption.copyWith(
                             color: i == currentStage
                                 ? AppColors.onPrimary
                                 : AppColors.muted,
@@ -489,7 +487,7 @@ class _StepProgress extends StatelessWidget {
                   textAlign: TextAlign.center,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: AppText.caption.copyWith(
+                  style: AppText.of(context).caption.copyWith(
                     color: i <= currentStage
                         ? AppColors.textBrown
                         : AppColors.oak500,
@@ -533,12 +531,12 @@ class _CurrentRequestSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.x3),
+      padding: const EdgeInsets.all(AppSpace.x3),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: const [
           AppSkeleton(height: 34, width: 210, radius: 12),
-          SizedBox(height: AppSpacing.x3),
+          SizedBox(height: AppSpace.x3),
           AppSkeleton(height: 26, radius: 12),
         ],
       ),

@@ -7,8 +7,8 @@ import '../../../core/auth_strings.dart';
 import '../../../data/auth_error_map.dart';
 import '../../../data/auth_repository.dart';
 import 'auth_ui.dart';
-import '../../theme/typography.dart';
 import '../../../core/error_log.dart';
+import '../../../core/theme/theme.dart';
 
 /// A1 تسجيل الدخول — email only (v7 pack: tabs and the alternate mode and
 /// Facebook removed; Google stays behind authFlagsProvider).
@@ -194,9 +194,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 padding: EdgeInsets.zero,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
-              child: const Text(
+              child: Text(
                 AuthStrings.forgotPasswordLink,
-                style: AppText.authLink,
+                style: AppText.of(context).authLink,
               ),
             ),
           ),

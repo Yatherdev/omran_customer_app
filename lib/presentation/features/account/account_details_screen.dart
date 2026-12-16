@@ -3,13 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../data/auth_repository.dart';
-import '../../theme/colors.dart';
-import '../../theme/spacing.dart';
-import '../../theme/typography.dart';
 import '../../widgets/buttons.dart';
 import '../../widgets/inputs.dart';
 import 'account_scaffold.dart';
 import '../../../core/error_log.dart';
+import '../../../core/theme/theme.dart';
 
 /// بياناتي [spec 12c]: name, phone, area, email, birth date.
 
@@ -165,7 +163,7 @@ class _AccountDetailsScreenState extends ConsumerState<AccountDetailsScreen> {
       title: 'بياناتي',
       bottom: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.screenPadding),
+          padding: const EdgeInsets.all(AppSpace.screenPadding),
           child: AppButton(
             label: 'احفظ التعديلات',
             isLoading: _saving,
@@ -176,7 +174,7 @@ class _AccountDetailsScreenState extends ConsumerState<AccountDetailsScreen> {
       child: _loading
           ? const Center(child: CircularProgressIndicator())
           : ListView(
-              padding: const EdgeInsets.all(AppSpacing.screenPadding),
+              padding: const EdgeInsets.all(AppSpace.screenPadding),
               children: [
                 AccountCard(
                   child: Column(
@@ -187,7 +185,7 @@ class _AccountDetailsScreenState extends ConsumerState<AccountDetailsScreen> {
                         hint: 'اسمك',
                         onChanged: (_) => _markDirty(),
                       ),
-                      const SizedBox(height: AppSpacing.x4),
+                      const SizedBox(height: AppSpace.x4),
                       AppTextField(
                         controller: _phone,
                         label: 'رقم الموبايل',
@@ -195,14 +193,14 @@ class _AccountDetailsScreenState extends ConsumerState<AccountDetailsScreen> {
                         keyboardType: TextInputType.phone,
                         onChanged: (_) => _markDirty(),
                       ),
-                      const SizedBox(height: AppSpacing.x4),
+                      const SizedBox(height: AppSpace.x4),
                       AppTextField(
                         controller: _area,
                         label: 'العنوان',
                         hint: 'مثال: مدينة نصر، شارع عباس العقاد',
                         onChanged: (_) => _markDirty(),
                       ),
-                      const SizedBox(height: AppSpacing.x4),
+                      const SizedBox(height: AppSpace.x4),
                       AppTextField(
                         controller: _email,
                         label: 'الإيميل',
@@ -210,28 +208,28 @@ class _AccountDetailsScreenState extends ConsumerState<AccountDetailsScreen> {
                         keyboardType: TextInputType.emailAddress,
                         onChanged: (_) => _markDirty(),
                       ),
-                      const SizedBox(height: AppSpacing.x4),
+                      const SizedBox(height: AppSpace.x4),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('تاريخ الميلاد', style: AppText.bodyMedium),
-                          const SizedBox(height: AppSpacing.x1),
+                          Text('تاريخ الميلاد', style: AppText.of(context).bodyMedium),
+                          const SizedBox(height: AppSpace.x1),
                           InkWell(
                             onTap: _pickBirthDate,
                             child: Container(
                               width: double.infinity,
                               padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.x3,
-                                vertical: AppSpacing.x3,
+                                horizontal: AppSpace.x3,
+                                vertical: AppSpace.x3,
                               ),
                               decoration: BoxDecoration(
-                                border: Border.all(color: AppColors.border),
+                                border: Border.all(color: AppColors.hairline),
                                 borderRadius:
-                                    BorderRadius.circular(AppRadius.button),
+                                    BorderRadius.circular(AppRadius.control),
                               ),
                               child: Text(
                                 birthLabel,
-                                style: AppText.body.copyWith(
+                                style: AppText.of(context).body.copyWith(
                                   color: _birthDate == null
                                       ? AppColors.oak500
                                       : AppColors.deepText,
@@ -242,10 +240,10 @@ class _AccountDetailsScreenState extends ConsumerState<AccountDetailsScreen> {
                         ],
                       ),
                       if (_error != null) ...[
-                        const SizedBox(height: AppSpacing.x2),
+                        const SizedBox(height: AppSpace.x2),
                         Text(
                           _error!,
-                          style: AppText.caption
+                          style: AppText.of(context).caption
                               .copyWith(color: AppColors.clay700),
                         ),
                       ],

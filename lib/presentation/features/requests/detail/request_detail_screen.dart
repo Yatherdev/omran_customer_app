@@ -13,7 +13,6 @@ import '../../../../data/catalog_repository.dart';
 import '../../../../data/journey_repository.dart';
 import '../../../../data/models.dart';
 import '../../../../data/request_repository.dart';
-import '../../../../theme/app_tokens.dart';
 import '../../../../widgets/app_banner.dart';
 import '../../../../widgets/app_button.dart';
 import '../../../../widgets/app_card.dart';
@@ -25,6 +24,7 @@ import '../../request/journey_steps.dart';
 import 'request_overview.dart';
 import '../../../../core/error_log.dart';
 import '../../../navigation/app_nav.dart';
+import '../../../../core/theme/theme.dart';
 
 class RequestDetailScreen extends ConsumerStatefulWidget {
   const RequestDetailScreen({super.key, required this.requestId});
@@ -317,10 +317,10 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
                           children: [
                             Text(
                               'سؤال من الفريق',
-                              style: AppType.bodyStrong.copyWith(color: AppColors.warm),
+                              style: AppType.of(context).bodyStrong.copyWith(color: AppColors.warm),
                             ),
                             const SizedBox(height: AppSpace.x1),
-                            Text(question, style: AppType.caption.copyWith(color: AppColors.warm)),
+                            Text(question, style: AppType.of(context).caption.copyWith(color: AppColors.warm)),
                             const SizedBox(height: AppSpace.x2),
                             AppButtonSecondary(
                               label: 'افتح المحادثة',

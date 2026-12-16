@@ -5,14 +5,12 @@ import '../../../core/pin_math.dart';
 import '../../../data/catalog_repository.dart';
 import '../../../data/models.dart';
 import '../../../data/quote_repository.dart';
-import '../../theme/colors.dart';
-import '../../theme/spacing.dart';
-import '../../theme/typography.dart';
 import '../../widgets/common.dart';
 import '../../widgets/feedback.dart';
 import '../../widgets/app_image.dart';
 import '../../../data/realtime_db_tick.dart';
 import '../../../core/error_log.dart';
+import '../../../core/theme/theme.dart';
 
 final _notesProvider = FutureProvider.family<
     List<({RequestPhoto photo, List<PhotoAnnotation> notes})>, String>(
@@ -49,10 +47,10 @@ class ExpertNotesScreen extends ConsumerWidget {
             );
           }
           return ListView.separated(
-            padding: const EdgeInsets.all(AppSpacing.screenPadding),
+            padding: const EdgeInsets.all(AppSpace.screenPadding),
             itemCount: items.length,
             separatorBuilder: (_, __) =>
-                const SizedBox(height: AppSpacing.x4),
+                const SizedBox(height: AppSpace.x4),
             itemBuilder: (_, i) => _AnnotatedPhoto(
               photo: items[i].photo,
               notes: items[i].notes,
@@ -122,7 +120,7 @@ class _AnnotatedPhoto extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.x3),
+      padding: const EdgeInsets.all(AppSpace.x3),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -157,7 +155,7 @@ class _AnnotatedPhoto extends ConsumerWidget {
               ),
             ),
           ),
-          const SizedBox(height: AppSpacing.x3),
+          const SizedBox(height: AppSpace.x3),
           for (var i = 0; i < notes.length; i++) ...[
             _NoteTile(
               number: i + 1,
@@ -165,7 +163,7 @@ class _AnnotatedPhoto extends ConsumerWidget {
               onReply: () => _reply(context, ref, notes[i]),
             ),
             if (i < notes.length - 1)
-              const SizedBox(height: AppSpacing.x2),
+              const SizedBox(height: AppSpace.x2),
           ],
         ],
       ),
@@ -212,7 +210,7 @@ class _Pin extends StatelessWidget {
         shape: BoxShape.circle,
       ),
       child: Text('$number',
-          style: AppText.tiny.copyWith(color: AppColors.white)),
+          style: AppText.of(context).tiny.copyWith(color: AppColors.white)),
     );
   }
 }
@@ -231,7 +229,7 @@ class _NoteTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.x2),
+      padding: const EdgeInsets.all(AppSpace.x2),
       decoration: BoxDecoration(
         color: AppColors.oak100,
         borderRadius: BorderRadius.circular(AppRadius.tile),
@@ -242,13 +240,13 @@ class _NoteTile extends StatelessWidget {
           Row(
             children: [
               _Pin(number: number),
-              const SizedBox(width: AppSpacing.x2),
-              Expanded(child: Text(note.text, style: AppText.bodyMedium)),
+              const SizedBox(width: AppSpace.x2),
+              Expanded(child: Text(note.text, style: AppText.of(context).bodyMedium)),
             ],
           ),
           if (note.reply != null) ...[
-            const SizedBox(height: AppSpacing.x1),
-            Text('ردك: ${note.reply}', style: AppText.caption),
+            const SizedBox(height: AppSpace.x1),
+            Text('ردك: ${note.reply}', style: AppText.of(context).caption),
           ],
           Align(
             alignment: AlignmentDirectional.centerEnd,
