@@ -70,10 +70,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
   final _scroll = ScrollController();
   bool _sending = false;
 
-  /// Stable idempotency key: generated once per composed message and reused
-  /// on retry, cleared on success so the next message gets a fresh id.
-  String? _pendingMsgId;
-  String? _pendingFileMsgId;
+  /// مفتاح الرسالة الواحدة: بيتولد مرة، بيتعاد استخدامه لو الإرسال فشل،
+  /// وبيتصفّر بعد النجاح.
+  late final _sendKey = PendingSendKey(() => _uuid.v4());
+  late final _fileKey = PendingSendKey(() => _uuid.v4());
   static const _uuid = Uuid();
 
   String get _uid => Supabase.instance.client.auth.currentUser?.id ?? '';
@@ -199,14 +199,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     final text = _input.text.trim();
     if (text.isEmpty || _sending) return;
     setState(() => _sending = true);
-    final clientMsgId = _pendingMsgId ??= _uuid.v4();
+    final clientMsgId = _sendKey.value;
     try {
       await ref.read(chatRepositoryProvider).sendMessage(
             widget.conversationId,
             text,
             clientMsgId: clientMsgId,
           );
-      _pendingMsgId = null;
+      _sendKey.clear();
       _input.clear();
       _typingChannel?.track({'typing': false, 'uid': _uid});
       ref.invalidate(_messagesProvider(widget.conversationId));
@@ -269,7 +269,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
 
   Future<void> _sendFile(File file, {required String kind}) async {
     setState(() => _sending = true);
-    final clientMsgId = _pendingFileMsgId ??= _uuid.v4();
+    final clientMsgId = _fileKey.value;
     try {
       await ref.read(chatRepositoryProvider).sendAttachment(
             widget.conversationId,
@@ -277,7 +277,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
             kind: kind,
             clientMsgId: clientMsgId,
           );
-      _pendingFileMsgId = null;
+      _fileKey.clear();
       ref.invalidate(_messagesProvider(widget.conversationId));
       _scrollToEnd();
     } catch (e) {

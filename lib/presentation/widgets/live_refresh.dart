@@ -30,11 +30,8 @@ class _LiveRefreshState extends ConsumerState<LiveRefresh> {
   @override
   void initState() {
     super.initState();
-    for (final (table, col, val) in widget.specs) {
-      _unsubs.add(subscribeTable(table,
-          (_) => widget.onEvent(),
-          filterColumn: col, filterValue: val));
-    }
+    // قناة واحدة لكل الجداول اللي الشاشة بتسمعها.
+    _unsubs.add(subscribeTables(widget.specs, (_) => widget.onEvent()));
   }
 
   @override

@@ -49,7 +49,47 @@ class OrderThread {
 /// - image/file attachments in the chat-media bucket
 /// - system messages render distinctly; internal notes never reach customer
 /// - idempotent sends via client_msg_id
-class ChatRepository {
+/// مفتاح الرسالة الواحدة.
+///
+/// بيتولد مرة واحدة، وبيتعاد استخدامه لو الإرسال فشل، وبيتصفّر بعد النجاح —
+/// فالضغط مرتين أو إعادة المحاولة ما بيعملوش رسالتين.
+class PendingSendKey {
+  PendingSendKey(this._newId);
+
+  final String Function() _newId;
+  String? _current;
+
+  String get value => _current ??= _newId();
+
+  void clear() => _current = null;
+}
+
+/// عقد الشات اللي الشاشات بتتعامل معاه.
+///
+/// الهدف: الشاشة تقدر تتجرّب بـfake من غير Supabase حقيقي، والكود
+/// الإنتاجي يفضل زي ما هو — نفس النداءات ونفس الترتيب.
+abstract interface class ChatApi {
+  Future<List<OrderThread>> fetchOrderThreads();
+  Future<String?> fetchExpertName(String requestId);
+  Future<Conversation?> fetchConversation(String id);
+  Future<List<ChatMessage>> fetchMessages(String conversationId, {int limit});
+  Future<String> attachmentUrl(String path);
+  Future<String> sendMessage(String conversationId, String body,
+      {String? clientMsgId});
+  Future<String> sendAttachment(
+    String conversationId,
+    File file, {
+    required String kind,
+    String? caption,
+    String? clientMsgId,
+  });
+  Future<void> markDelivered(String conversationId);
+  Future<void> markRead(String conversationId);
+  Future<void> rateConversation(String conversationId, int rating);
+  Future<String> openRequestChat(String requestId);
+}
+
+class ChatRepository implements ChatApi {
   ChatRepository(this._client);
 
   final SupabaseClient _client;
@@ -276,7 +316,8 @@ class ChatRepository {
       _client.channel('typing-$conversationId');
 }
 
-final chatRepositoryProvider = Provider<ChatRepository>(
+/// الشاشات بتقرا النوع المجرّد، فتقدر تستبدله بـfake في الاختبار.
+final chatRepositoryProvider = Provider<ChatApi>(
   (ref) => ChatRepository(ref.watch(supabaseClientProvider)),
 );
 
