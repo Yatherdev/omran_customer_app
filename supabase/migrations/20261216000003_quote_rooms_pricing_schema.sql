@@ -26,8 +26,7 @@ begin;
 --
 -- `request_id` was UNIQUE, which is what forced a whole order into a single
 -- quote. Dropping it is the one breaking change in this migration: any code
--- that reads `quotes` by request_id with `.maybeSingle()` must now read a list
--- (see DEVIN_PROMPT.md, step 6).
+-- that reads `quotes` by request_id with `.maybeSingle()` must now read a list.
 -- ---------------------------------------------------------------------------
 alter table public.quotes drop constraint if exists quotes_request_id_key;
 
