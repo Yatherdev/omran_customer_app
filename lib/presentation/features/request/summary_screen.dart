@@ -4,11 +4,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
 import '../../../data/catalog_repository.dart';
 import '../../../data/models.dart';
-import '../../../data/payment_repository.dart';
 import '../../../data/request_repository.dart';
 import '../../../theme/app_icons.dart';
 import '../../../theme/app_tokens.dart';
@@ -18,6 +16,7 @@ import '../../../widgets/app_card.dart';
 import '../../../widgets/app_chip.dart';
 import '../../../widgets/app_empty_state.dart';
 import '../../../widgets/app_flow_scaffold.dart';
+import 'full_furnishing_journey.dart';
 import 'journey_steps.dart';
 import 'section_content.dart';
 import '../../../widgets/app_section_label.dart';
@@ -39,7 +38,6 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
   Map<String, dynamic>? _request;
   List<RequestPhoto> _photos = [];
   List<Map<String, dynamic>> _fieldRows = [];
-  Map<String, dynamic>? _booking;
   final Map<String, String> _urls = {};
   bool _loading = true;
   bool _submitting = false;
@@ -58,18 +56,6 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
       final request = await repo.fetchRequest(widget.requestId);
       final photos = await repo.fetchPhotos(widget.requestId);
       final fieldRows = await repo.fetchFieldValues(widget.requestId);
-      final bookings = await ref
-          .read(paymentRepositoryProvider)
-          .fetchBookings(widget.requestId);
-      Map<String, dynamic>? booking;
-      for (final b in bookings) {
-        final status = b['status'] as String?;
-        if (b['kind'] == 'measurement' &&
-            (status == 'requested' || status == 'confirmed')) {
-          booking = b;
-          break;
-        }
-      }
       final urls = <String, String>{};
       for (final p in photos) {
         urls[p.id] = await ref.read(catalogRepositoryProvider).signedUrl('request-media', p.storagePath);
@@ -79,7 +65,6 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
         _request = request;
         _photos = photos;
         _fieldRows = fieldRows;
-        _booking = booking;
         _urls
           ..clear()
           ..addAll(urls);
@@ -139,17 +124,19 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
     return parts.join(' · ');
   }
 
-  /// سطر «الموعد»: يوم ووقت زيارة القياس المحفوظين، أو «مش متحدد».
-  String get _bookingSummary {
-    final booking = _booking;
-    if (booking == null) return 'مش متحدد';
-    final day = DateTime.tryParse('${booking['scheduled_date']}');
-    final time = '${booking['scheduled_time']}';
-    final parts = <String>[
-      if (day != null) DateFormat('EEEE d MMMM y', 'ar').format(day),
-      if (time.isNotEmpty && time != 'null') time,
-    ];
-    return parts.isEmpty ? 'مش متحدد' : parts.join(' · ');
+  /// سطر «ملاحظاتك»: نص الملاحظات اللي العميل كتبه، أو «مفيش ملاحظات».
+  String get _notesSummary {
+    final notes = (_request?['notes'] as String?)?.trim() ?? '';
+    if (notes.isEmpty) return 'مفيش ملاحظات';
+    return notes.length <= 80 ? notes : '${notes.substring(0, 80)}…';
+  }
+
+  /// الأوضة اللي «+» في شريط الصور بيفتح كاميرتها: الأوضة اللي آخر صورة
+  /// لها، ولو مفيش صور أو مفيش أوض، أوضة ٠. الشريط نفسه واحد زي التصميم.
+  int get _photoRoom {
+    if (_photos.isEmpty || _rooms.isEmpty) return 0;
+    final last = _photos.last.roomIndex;
+    return last < 0 || last >= _rooms.length ? 0 : last;
   }
 
   /// {n} of {m}: photos, notes, place, each required field, level, needs.
@@ -213,6 +200,14 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
 
   void _edit(String route) => context.push('/request/${widget.requestId}/$route');
 
+  /// مفيش طلب لسه: نفس مدخل «ابدأ طلب جديد»، اختيار الأوضة الأول وبعدها
+  /// الصور، عشان الشريط يمشي من أول خطوة وميرجعش لورا.
+  void _startSingle() {
+    ref.read(fullFurnishingProvider.notifier).state =
+        const FullFurnishingState(mode: OrderJourneyMode.single);
+    context.go('/request/new/rooms');
+  }
+
   @override
   Widget build(BuildContext context) {
     final ready = _readiness;
@@ -248,7 +243,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                   title: 'مفيش طلب لسه',
                   message: 'ابدأ بصورة، وبعدها الملخص بيتكوّن لوحده.',
                   actionLabel: 'ابدأ من الصور',
-                  onAction: () => context.go('/request/new/room/0/camera'),
+                  onAction: _startSingle,
                 )
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -296,7 +291,9 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                       children: [
                         for (var i = 0; i < _photos.length; i++)
                           AppThumb(number: i + 1, imageUrl: _urls[_photos[i].id]),
-                        AppAddThumb(onTap: () => _edit('room/0/camera')),
+                        AppAddThumb(
+                          onTap: () => _edit('room/$_photoRoom/camera'),
+                        ),
                       ],
                     ),
                     const SizedBox(height: AppSpace.x4),
@@ -309,8 +306,8 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                     ),
                     const AppDivider(),
                     AppSummaryRow(
-                      title: 'الموعد',
-                      detail: _bookingSummary,
+                      title: 'ملاحظاتك',
+                      detail: _notesSummary,
                       onEdit: () => _edit('notes'),
                     ),
                     const SizedBox(height: AppSpace.x4),

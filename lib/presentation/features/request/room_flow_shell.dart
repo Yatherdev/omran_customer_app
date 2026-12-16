@@ -32,6 +32,7 @@ class _RoomFlowShellState extends ConsumerState<RoomFlowShell> {
   /// آخر قطعة في المسار → مفتاح الخطوة في الخطة. مفيش رقم مكتوب بإيد هنا.
   static const _keyOfLeaf = <String, String>{
     'camera': JourneyPlan.designKey,
+    'photo-notes': JourneyPlan.photoNotesKey,
     'place': JourneyPlan.placeKey,
     'questions': JourneyPlan.questionsKey,
     'size': JourneyPlan.sizeKey,
@@ -77,13 +78,19 @@ class _RoomFlowShellState extends ConsumerState<RoomFlowShell> {
     final plan = journeyPlanOf(ref, _requestId.isEmpty ? null : _requestId);
     final segments = widget.state.uri.pathSegments;
     final leaf = segments.isEmpty ? '' : segments.last;
-    final key = _keyOfLeaf[leaf] ?? JourneyPlan.designKey;
-    final step = plan.stepOf(key, room: _roomZero);
+    final key = _keyOfLeaf[leaf];
+    // أي مسار جوه الشِل مش معروف في الخريطة لازم يبان في وضع الـdebug.
+    assert(key != null, 'مسار رحلة غير معروف: $leaf');
+    final step = plan.stepOf(key ?? JourneyPlan.designKey, room: _roomZero);
 
+    // شريط الأوض للفرش الكامل بس. في الطلب المفرد بيتبعت null، فمفيش
+    // شريط أوض ومفيش سطر «الغرفة الأولى من واحد» في الهيدر.
     final total = plan.rooms;
     final index = (_roomZero + 1).clamp(1, total);
     final name = index - 1 < _rooms.length ? _rooms[index - 1] : '';
-    final rooms = RoomProgress(index: index, total: total, name: name);
+    final rooms = plan.isSingle
+        ? null
+        : RoomProgress(index: index, total: total, name: name);
 
     return Scaffold(
       backgroundColor: AppColors.ground,
@@ -95,10 +102,11 @@ class _RoomFlowShellState extends ConsumerState<RoomFlowShell> {
               subtitle: plan.bar.subtitle(step),
               // قبل ما تتختار الأوضة مفيش سطر غرفة — «الغرفة الأولى من واحد ·»
               // من غير اسم كانت بتبان معلّقة.
-              roomLabel: name.isEmpty ? null : rooms.line,
+              roomLabel: rooms == null || name.isEmpty ? null : rooms.line,
               onBack: () => goBack(context),
             ),
-            AppRoomsBar(current: rooms.index, total: rooms.total),
+            if (rooms != null)
+              AppRoomsBar(current: rooms.index, total: rooms.total),
             AppProgressSteps(steps: plan.bar, current: step),
             Expanded(child: widget.child),
           ],

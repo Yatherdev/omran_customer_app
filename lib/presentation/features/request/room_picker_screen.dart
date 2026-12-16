@@ -29,10 +29,14 @@ final _categoriesProvider = FutureProvider<List<Category>>(
 );
 
 class RoomPickerScreen extends ConsumerStatefulWidget {
-  const RoomPickerScreen({super.key, this.requestId});
+  const RoomPickerScreen({super.key, this.requestId, this.mode});
 
   /// معرّف الطلب من المسار. null أو 'new' معناها لسه مفيش مسودة.
   final String? requestId;
+
+  /// الوضع المفروض للمسار ده. المسارات اللي بتفتح الشاشة من برة الرحلة
+  /// بتبعت وضعها صريح، فمافيش وضع بيتقرا من ذاكرة قديمة.
+  final OrderJourneyMode? mode;
 
   @override
   ConsumerState<RoomPickerScreen> createState() => _RoomPickerScreenState();
@@ -68,7 +72,13 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
     _requestId = (id == null || id.isEmpty || id == 'new') ? null : id;
     final requestId = _requestId;
     if (requestId == null) {
-      setState(() => _restoring = false);
+      setState(() {
+        // أول شاشة في الرحلة ومفيش طلب لسه: الوضع من المسار لو بعته،
+        // وإلا من الذاكرة اللي «ابدأ طلب جديد» كتبها.
+        final mode = widget.mode ?? ref.read(fullFurnishingProvider).mode;
+        _single = mode == OrderJourneyMode.single;
+        _restoring = false;
+      });
       return;
     }
     try {
@@ -272,15 +282,8 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
       }
 
       if (!mounted) return;
-      // الخطوة اللي بعد الاختيار بتيجي من الخطة نفسها.
-      final plan = JourneyPlan(mode: mode, roomCount: resolved.length);
-      final next = plan.nextOf(JourneyPlan.roomsKey);
-      final leaf = next == null ? 'camera' : next.key;
-      context.push(
-        leaf == JourneyPlan.questionsKey
-            ? '/request/$id/room/0/questions'
-            : '/request/$id/room/0/camera',
-      );
+      // بعد الاختيار دايمًا: كاميرا أول أوضة، أول خطوة جوه الأوضة.
+      context.push('/request/$id/room/0/camera');
     } catch (e) {
       logError('room_picker_screen._next', e);
       if (mounted) {
