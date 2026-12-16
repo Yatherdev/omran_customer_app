@@ -49,6 +49,22 @@ abstract final class AppColors {
   static const Color oakMid = Color(0xFF8A5B38);
   static const Color oakHighlight = Color(0xFFC9A27A);
 
+  // Quote sheet + journey cards. These were raw hex inside the quote palette
+  // and the journey cards. Values that already had a token here are aliases,
+  // not a second colour with the same number.
+  static const Color rowLine = dividerSoft;
+  static const Color sheetBorder = inputBorder;
+  static const Color dashedLine = dash;
+  static const Color quietLine = Color(0xFFD8CFC3);
+  static const Color onDarkSoft = onAccent;
+  static const Color quietText = fieldLabel;
+  static const Color quieterText = faint;
+  static const Color deepError = danger;
+  static const Color deepSuccess = Color(0xFF3F6B4E);
+  static const Color approvedTint = Color(0xFFFBF1E7);
+  static const Color approvedBorder = Color(0xFFEFDCC8);
+  static const Color warningBorder = warmBorder;
+
   // ---- Legacy ramps kept for existing widgets; values re-skinned ----
 
   // Warm neutral ramp (was oak). 100-900 light->dark.

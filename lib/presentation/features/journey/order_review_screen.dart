@@ -417,7 +417,7 @@ class _GeneralNotesCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.x2),
           for (var i = 0; i < notes.length; i++) ...[
             if (i > 0)
-              const Divider(height: 1, color: Color(0xFFEFE9E0)),
+              const Divider(height: 1, color: AppColors.rowLine),
             _NoteLine(text: notes[i]['body'] as String? ?? ''),
           ],
         ],
@@ -539,7 +539,7 @@ class _RoomBlock extends StatelessWidget {
           else
             for (var i = 0; i < notes.length; i++) ...[
               if (i > 0)
-                const Divider(height: 1, color: Color(0xFFEFE9E0)),
+                const Divider(height: 1, color: AppColors.rowLine),
               _RoomNote(note: notes[i], requestId: requestId),
             ],
           if (photos.isNotEmpty) ...[
@@ -1188,7 +1188,7 @@ class _ChangeCard extends StatelessWidget {
                 .copyWith(color: AppColors.muted, height: 1.7),
           ),
           const SizedBox(height: 6),
-          const Divider(height: 1, color: Color(0xFFEFE9E0)),
+          const Divider(height: 1, color: AppColors.rowLine),
           const SizedBox(height: 6),
           Text('لو مش موافق مش هيتعمل أي تغيير والطلب يفضل زي ما هو.',
               style: AppText.tiny.copyWith(color: AppColors.disabledText)),

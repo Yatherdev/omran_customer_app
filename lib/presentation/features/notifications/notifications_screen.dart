@@ -107,6 +107,10 @@ class NotificationsScreen extends ConsumerWidget {
                   if (id != null) await _markRead(ref, [id]);
                   if (!context.mounted) return;
                   // إشعار العرض بيفتح شاشة العرض نفسها، مش الطلب.
+                  if (requestId != null && type.startsWith('payment')) {
+                    context.push('/request/$requestId/payments');
+                    return;
+                  }
                   if (requestId != null && type.startsWith('quote')) {
                     context.push('/request/$requestId/quote-ready');
                   } else if (requestId != null) {

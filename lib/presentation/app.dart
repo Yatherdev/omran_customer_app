@@ -37,6 +37,7 @@ import 'features/chat/chat_screen.dart';
 import 'features/chat/conversations_screen.dart';
 import 'features/execution/delivery_screen.dart';
 import 'features/expert_notes/expert_notes_screen.dart';
+import 'features/payment/payment_due_screen.dart';
 import 'features/payment/proof_screens.dart';
 import 'features/payment/transfer_screen.dart';
 import 'features/payment/visit_confirmed_screen.dart';
@@ -287,6 +288,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/request/:id/delivery',
         builder: (_, state) =>
             DeliveryScreen(requestId: state.pathParameters['id']!),
+      ),
+      // دفعات الطلب — صفحة لكل طلب، مش صفحة عامة مجمّعة.
+      GoRoute(
+        path: '/request/:id/payments',
+        builder: (_, state) =>
+            PaymentDueScreen(requestId: state.pathParameters['id']!),
       ),
       // Quotation document + payment flow (spec omran-quotation-flow).
       GoRoute(

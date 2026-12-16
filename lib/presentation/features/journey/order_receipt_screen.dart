@@ -121,7 +121,7 @@ class _ReceiptBody extends ConsumerWidget {
                   ),
                 ),
               if (photoUrls.isNotEmpty)
-                const Divider(height: 1, color: Color(0xFFEFE9E0)),
+                const Divider(height: 1, color: AppColors.rowLine),
               Padding(
                 padding: const EdgeInsets.fromLTRB(13, 10, 13, 11),
                 child: Column(
@@ -157,7 +157,7 @@ class _ReceiptBody extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
             decoration: BoxDecoration(
               color: AppColors.cardTop,
-              border: Border.all(color: const Color(0xFFEFE9E0)),
+              border: Border.all(color: AppColors.rowLine),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Text('«$note»',
@@ -283,7 +283,7 @@ class _PieceRow extends StatelessWidget {
       decoration: BoxDecoration(
         border: last
             ? null
-            : const Border(bottom: BorderSide(color: Color(0xFFEFE9E0))),
+            : const Border(bottom: BorderSide(color: AppColors.rowLine)),
       ),
       child: Row(
         children: [

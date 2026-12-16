@@ -42,7 +42,8 @@ String orderRef(String requestId) {
   return (raw.length >= 6 ? raw.substring(0, 6) : raw).toUpperCase();
 }
 
-/// Western digits + thousands separator + ج.م
+/// Arabic-Indic digits + thousands separator + ج.م.
+/// Money on every customer screen is Arabic — same as dates and counts.
 String formatEgp(num? amount) {
   if (amount == null) return '';
   final s = amount.round().toString();
@@ -51,7 +52,7 @@ String formatEgp(num? amount) {
     if (i > 0 && (s.length - i) % 3 == 0) buf.write(',');
     buf.write(s[i]);
   }
-  return '${buf.toString()} ج.م';
+  return '${toArabicDigits(buf.toString())} ج.م';
 }
 
 /// LTR isolate marks so dimension strings like 300x260x60 never reverse.

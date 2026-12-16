@@ -1,4 +1,4 @@
-// تم اعتماد عرضك — الشاشة اللي بتظهر بعد ما العميل يوافق ويدفع المقدم.
+// تم اعتماد عرضك — الشاشة اللي بتظهر بعد ما العميل يوافق ويدفع الدفعة الأولى.
 // قبل كده الموافقة كانت بتوديه على طول لشاشة طريقة الدفع، ومفيش أي شاشة
 // بتطمنه إن العرض اتقفل ولا بتقول له إيه اللي جاي.
 import 'package:flutter/material.dart';
@@ -104,7 +104,7 @@ class QuoteApprovedScreen extends ConsumerWidget {
                       children: [
                         Expanded(
                           child: QuoteAmountBlock(
-                            label: 'المقدم المطلوب',
+                            label: 'الدفعة الأولى المطلوبة',
                             amount: deposit,
                           ),
                         ),
@@ -149,7 +149,7 @@ class QuoteApprovedScreen extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: const [
                     Text(
-                      'بعد ما توصل المقدم',
+                      'بعد ما توصل الدفعة الأولى',
                       style: TextStyle(
                         fontFamily: Q.plex,
                         fontSize: 10.5,
@@ -192,7 +192,7 @@ class QuoteApprovedScreen extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 QuotePrimaryButton(
-                  label: result == null ? 'افتح الطلب' : 'ادفع المقدم',
+                  label: result == null ? 'افتح الطلب' : 'ادفع الدفعة الأولى',
                   onTap: () {
                     if (result == null) {
                       context.pushReplacement('/request/$requestId');

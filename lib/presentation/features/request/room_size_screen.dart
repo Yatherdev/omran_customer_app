@@ -46,7 +46,7 @@ class _RoomSizeScreenState extends ConsumerState<RoomSizeScreen> {
 
   String get _roomName => _load?.name ?? '';
 
-  List<FieldDef> get _defs => fieldsForRoom(_roomName.trim());
+  List<RoomFieldDef> get _defs => fieldsForRoom(_roomName.trim());
 
   @override
   void initState() {

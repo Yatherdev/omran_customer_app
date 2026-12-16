@@ -191,21 +191,21 @@ class QuoteChip extends StatelessWidget {
     late final Color border;
     switch (tone) {
       case QuoteChipTone.ok:
-        bg = const Color(0xFFE8EFE8);
+        bg = Q.okBg;
         fg = Q.ok;
-        border = const Color(0xFFCFE0D3);
+        border = Q.okBorder;
       case QuoteChipTone.approved:
-        bg = const Color(0xFFFBF1E7);
+        bg = Q.approvedBg;
         fg = Q.orange;
-        border = const Color(0xFFEFDCC8);
+        border = Q.approvedBorder;
       case QuoteChipTone.muted:
         bg = Q.tile;
         fg = Q.quiet;
         border = Q.barLine;
       case QuoteChipTone.warn:
-        bg = const Color(0xFFF7EDDA);
-        fg = const Color(0xFF8A5A12);
-        border = const Color(0xFFE9D6B8);
+        bg = Q.warnBg;
+        fg = Q.warnFg;
+        border = Q.warnBorder;
       case QuoteChipTone.outline:
         bg = Colors.transparent;
         fg = Q.label;
@@ -375,7 +375,7 @@ class QuoteNoteBar extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFFF7EDDA),
+        color: Q.warnBg,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
@@ -383,7 +383,7 @@ class QuoteNoteBar extends StatelessWidget {
           Icon(
             icon ?? Icons.schedule,
             size: 15,
-            color: const Color(0xFF8A5A12),
+            color: Q.warnFg,
           ),
           const SizedBox(width: 8),
           Expanded(
@@ -393,7 +393,7 @@ class QuoteNoteBar extends StatelessWidget {
                 fontFamily: Q.plex,
                 fontSize: 10.5,
                 height: 1.6,
-                color: Color(0xFF8A5A12),
+                color: Q.warnFg,
               ),
             ),
           ),

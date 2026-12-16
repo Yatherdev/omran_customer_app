@@ -123,7 +123,7 @@ class _WorkshopVisitScreenState extends ConsumerState<WorkshopVisitScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'بتدفع المقدم كاش لما تيجي الورشة. اختار اليوم والساعة '
+                  'بتدفع الدفعة الأولى كاش لما تيجي الورشة. اختار اليوم والساعة '
                   'المناسبين وهنأكّد معاك الموعد.',
                   style: TextStyle(
                       fontFamily: Q.plex,

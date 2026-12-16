@@ -100,7 +100,7 @@ class FactRow extends StatelessWidget {
         border: last
             ? null
             : const Border(
-                bottom: BorderSide(color: Color(0xFFEFE9E0))),
+                bottom: BorderSide(color: AppColors.rowLine)),
       ),
       child: Row(
         children: [

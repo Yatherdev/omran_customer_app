@@ -162,7 +162,7 @@ class _ProductionBody extends ConsumerWidget {
                 child: LinearProgressIndicator(
                   value: pct / 100,
                   minHeight: 5,
-                  backgroundColor: const Color(0xFFEFE9E0),
+                  backgroundColor: AppColors.rowLine,
                   valueColor:
                       const AlwaysStoppedAnimation(AppColors.accent),
                 ),

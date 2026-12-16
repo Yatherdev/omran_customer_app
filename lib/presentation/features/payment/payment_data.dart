@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
+import '../../../core/formatters.dart';
 
 export '../../../data/payment_repository.dart';
 import '../../../data/payment_repository.dart';
@@ -8,7 +8,22 @@ export '../quote_doc/quote_doc.dart' show Q;
 import '../quote_doc/quote_doc.dart' show Q;
 import '../../../data/realtime_db_tick.dart';
 
-String egpText(num v) => '${NumberFormat('#,##0', 'en').format(v)} ج.م';
+/// مبلغ بأرقام عربية — كل مسار الفلوس بيمشي من هنا.
+String egpText(num v) => formatEgp(v);
+
+/// دفعات الطلب كلها بحالتها (مستحقة / بانتظار التأكيد / مدفوعة / مرفوضة).
+final orderPaymentsProvider =
+    FutureProvider.family<List<OrderPaymentRow>, String>((ref, requestId) {
+  ref.watch(realtimeDbTickProvider);
+  return ref.watch(paymentRepositoryProvider).fetchOrderPayments(requestId);
+});
+
+/// الطلبات اللي عليها دفعة مستحقة دلوقتي — لعلامة قايمة «طلباتي».
+final myDuePaymentsProvider =
+    FutureProvider<Map<String, DuePayment>>((ref) {
+  ref.watch(realtimeDbTickProvider);
+  return ref.watch(paymentRepositoryProvider).fetchMyDuePayments();
+});
 
 final depositPaymentProvider = FutureProvider.family<OrderPayment?, String>(
   (ref, requestId) {

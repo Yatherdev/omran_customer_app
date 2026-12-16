@@ -7,8 +7,12 @@ import '../../../data/section_questions.dart';
 export '../../../widgets/app_field.dart' show FieldSource;
 
 /// One measurement of one room.
-class FieldDef {
-  const FieldDef(this.key, this.label, this.hint,
+///
+/// Named `RoomFieldDef` so it never collides with the catalogue's own
+/// `FieldDef` in `data/models.dart` (that one is a DB row; this one is a
+/// screen field).
+class RoomFieldDef {
+  const RoomFieldDef(this.key, this.label, this.hint,
       {this.required = true, this.defaultCm});
 
   final String key;
@@ -31,14 +35,14 @@ class BudgetBand {
 /// Measurements per room, keyed by the section name the customer picked.
 /// Built from dimensionsFor() so the room flow and the single-section flow
 /// can never drift apart.
-final Map<String, List<FieldDef>> kFieldsBySection = {
+final Map<String, List<RoomFieldDef>> kFieldsBySection = {
   // «فرش أثاث كامل» stays in the map: its fields are the generic room
   // measurements any picked room falls back to (see fieldsForRoom).
   for (final entry in sectionCategoryName.entries)
     if (entry.key != 'other')
       entry.value: [
         for (final f in dimensionsFor(entry.key))
-          FieldDef(
+          RoomFieldDef(
             f.key ?? f.label,
             f.label,
             'سم',
@@ -91,17 +95,17 @@ const Map<String, String> kRoomKeys = <String, String>{
 };
 
 /// محتوى الأوضتين الجديدتين بس. أي أوضة تانية بتقرا من خرايط الكِت اللي فوق.
-const Map<String, List<FieldDef>> kRoomFields = <String, List<FieldDef>>{
-  'أوضة نوم': <FieldDef>[
-    FieldDef('room_length', 'طول الغرفة', 'من الحيطة للحيطة', defaultCm: 400),
-    FieldDef('room_width', 'عرض الغرفة', 'العرض اللي السرير هيتحط فيه',
+const Map<String, List<RoomFieldDef>> kRoomFields = <String, List<RoomFieldDef>>{
+  'أوضة نوم': <RoomFieldDef>[
+    RoomFieldDef('room_length', 'طول الغرفة', 'من الحيطة للحيطة', defaultCm: 400),
+    RoomFieldDef('room_width', 'عرض الغرفة', 'العرض اللي السرير هيتحط فيه',
         defaultCm: 350),
   ],
-  'دريسنج': <FieldDef>[
-    FieldDef('wall_length', 'طول الحائط', 'أطول حائط في الأوضة', defaultCm: 300),
-    FieldDef('depth', 'العمق المتاح', 'من الحائط لأول حاجة قدامه',
+  'دريسنج': <RoomFieldDef>[
+    RoomFieldDef('wall_length', 'طول الحائط', 'أطول حائط في الأوضة', defaultCm: 300),
+    RoomFieldDef('depth', 'العمق المتاح', 'من الحائط لأول حاجة قدامه',
         defaultCm: 65),
-    FieldDef('ceiling', 'ارتفاع السقف', 'بعد التشطيب', defaultCm: 270),
+    RoomFieldDef('ceiling', 'ارتفاع السقف', 'بعد التشطيب', defaultCm: 270),
   ],
 };
 
@@ -161,12 +165,12 @@ String roomKeyFor(String nameAr) => kRoomKeys[nameAr] ?? nameAr;
 
 /// مقاسات عامة لأي أوضة الكِت مالوش حقول ليها. دي حقول قسم «فرش أثاث كامل»
 /// نفسه من الكِت: حوائط، سقف، عمق. مفيش أي حقل مخترع عن شغل الأوضة.
-List<FieldDef> _genericRoomFields() =>
-    kFieldsBySection['فرش أثاث كامل'] ?? const <FieldDef>[];
+List<RoomFieldDef> _genericRoomFields() =>
+    kFieldsBySection['فرش أثاث كامل'] ?? const <RoomFieldDef>[];
 
 /// قراءة واحدة لكل شاشة: الأوضتين الجديدتين، وبعدين حقول الكِت، وبعدين
 /// المقاسات العامة. يعني مفيش أوضة بترجع فاضية.
-List<FieldDef> fieldsForRoom(String nameAr) {
+List<RoomFieldDef> fieldsForRoom(String nameAr) {
   final own = kRoomFields[nameAr];
   if (own != null && own.isNotEmpty) return own;
   final kit = kFieldsBySection[nameAr];
