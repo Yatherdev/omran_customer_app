@@ -1,0 +1,176 @@
+import 'package:flutter/widgets.dart';
+
+/// Every colour in the app. No widget holds a Color value of its own.
+///
+/// One value per name. Two names with the same value are aliases kept for the
+/// screens that already use them, marked at the bottom of the file.
+abstract final class AppColors {
+  // Surfaces.
+  static const Color page = Color(0xFFF0EDE9);
+  static const Color surface = Color(0xFFFCFBF9);
+  static const Color cardTop = Color(0xFFF7F4F0);
+  static const Color cardBottom = Color(0xFFE9E2DA);
+  static const Color cardBorder = Color(0xFF4E3423);
+  static const Color hairline = Color(0xFFE0D8CF);
+  static const Color inputFill = Color(0xFFF2EEE9);
+  static const Color inputBorder = Color(0xFFDDD5CA);
+  static const Color dividerSoft = Color(0xFFEFE9E0);
+  static const Color skeleton = Color(0xFFE8E2D9);
+
+  // Text.
+  static const Color heading = Color(0xFF2A1D14);
+  static const Color body = Color(0xFF4E4034);
+  static const Color muted = Color(0xFF655548);
+  static const Color fieldLabel = Color(0xFF7A6B5E);
+  static const Color faint = Color(0xFF8A7C6F);
+  static const Color disabledText = Color(0xFFA79A8C);
+  static const Color onPrimary = Color(0xFFFFFFFF);
+  static const Color onAccent = Color(0xFFF6EEE0);
+
+  // Brand.
+  static const Color primary = Color(0xFF4E3423);
+  static const Color accent = Color(0xFF7C5530);
+  static const Color accentPressed = Color(0xFF3E2917);
+  static const Color accentSoft = Color(0xFFF7F2EB);
+  static const Color brandOrange = Color(0xFFC8742C);
+  static const Color brass = Color(0xFFB08D57);
+  static const Color labelSection = Color(0xFF7A5A2E);
+  static const Color heroGradientStart = primary;
+  static const Color heroGradientEnd = accent;
+
+  // Semantic.
+  static const Color success = Color(0xFF3F6B4A);
+  static const Color successTint = Color(0xFFE8EFE8);
+  static const Color successBg = Color(0xFFF2F7F3);
+  static const Color successBorder = Color(0xFFCFE0D3);
+  static const Color warning = Color(0xFF8A5A12);
+  static const Color warningTint = Color(0xFFF7EDDA);
+  static const Color warm = Color(0xFF8A5207);
+  static const Color warmBg = Color(0xFFFFF7E8);
+  static const Color warmBorder = Color(0xFFE9D6B8);
+  static const Color error = Color(0xFFA8402A);
+  static const Color errorTint = Color(0xFFF8E8E3);
+  static const Color errorBorder = Color(0xFFEFD9D2);
+  static const Color danger = Color(0xFF8C3A2B);
+  static const Color dangerBg = Color(0xFFFCF1EE);
+  static const Color dangerBorder = Color(0xFFE7C9C1);
+  static const Color approvedTint = Color(0xFFFBF1E7);
+  static const Color approvedBorder = Color(0xFFEFDCC8);
+
+  // Navigation.
+  static const Color navIdle = Color(0xFF6E5F51);
+  static const Color navActive = Color(0xFF4E3423);
+
+  // Overlays and lines.
+  static const Color scrim = Color(0x991A140F);
+  static const Color shadow = Color(0x1A2A1D14);
+  static const Color shadowSegmented = Color(0x142A1D14);
+  static const Color shadowShell = Color(0x292A1D14);
+  static const Color badge = Color(0xD12A1D14);
+  static const Color dash = Color(0xFFCFC2B2);
+  static const Color dashedBorder = Color(0xFFC9BEB2);
+  static const Color quietLine = Color(0xFFD8CFC3);
+  static const Color iconSquareBorder = Color(0xFFE7DFD4);
+  static const Color stepTrack = Color(0xFFE3DCD3);
+  static const Color stepDone = Color(0xFFB08A62);
+  static const Color thumbFill1 = Color(0xFFE3D8C9);
+  static const Color thumbFill2 = Color(0xFFDCCFBD);
+  static const Color cameraSurface = Color(0xFF2A1D14);
+  static const Color socialFacebook = Color(0xFF1877F2);
+
+  // Illustration palette. Product art only, never UI.
+  static const Color oak = Color(0xFF6B4528);
+  static const Color oakMid = Color(0xFF8A5B38);
+  static const Color oakHighlight = Color(0xFFC9A27A);
+
+  // Warm neutral ramp, 100 light to 900 dark.
+  static const Color oak100 = page;
+  static const Color oak200 = inputFill;
+  static const Color oak300 = hairline;
+  static const Color oak400 = Color(0xFFD9D0C4);
+  static const Color oak500 = muted;
+  static const Color oak600 = body;
+  static const Color oak700 = primary;
+  static const Color oak800 = Color(0xFF3A2C22);
+  static const Color oak900 = heading;
+
+  // Calm green ramp, anchored on success.
+  static const Color sage100 = successTint;
+  static const Color sage200 = Color(0xFFDDE7DE);
+  static const Color sage300 = Color(0xFFC9D8CB);
+  static const Color sage400 = Color(0xFFAEC6B4);
+  static const Color sage500 = Color(0xFF8FAF99);
+  static const Color sage600 = Color(0xFF6E9478);
+  static const Color sage700 = success;
+  static const Color sage800 = Color(0xFF35593D);
+  static const Color sage900 = Color(0xFF2A4530);
+
+  // Warm alert ramp, anchored on warning and error.
+  static const Color clay100 = errorTint;
+  static const Color clay200 = errorBorder;
+  static const Color clay300 = Color(0xFFE2BCAE);
+  static const Color clay400 = Color(0xFFD69C8B);
+  static const Color clay500 = Color(0xFFC9806B);
+  static const Color clay600 = Color(0xFFB35F4B);
+  static const Color clay700 = error;
+  static const Color clay800 = Color(0xFF8A341F);
+  static const Color clay900 = Color(0xFF5C2415);
+
+  // Aliases. Same value as the role above them, kept for the screens that
+  // already read them. They are removed when the screens move to the role name.
+  static const Color white = Color(0xFFFFFFFF);
+  static const Color ground = page;
+  static const Color paper = white;
+  static const Color paperAlt = surface;
+  static const Color background = page;
+  static const Color chip = cardTop;
+  static const Color softChip = inputFill;
+  static const Color ink = heading;
+  static const Color ink2 = fieldLabel;
+  static const Color ink3 = faint;
+  static const Color deepText = heading;
+  static const Color textBrown = primary;
+  static const Color buttonBrown = primary;
+  static const Color accentGold = accent;
+  static const Color orange = brandOrange;
+  static const Color border2 = hairline;
+  static const Color divider = dividerSoft;
+  static const Color rowLine = dividerSoft;
+  static const Color rowBorder = dividerSoft;
+  static const Color radioBorder = dash;
+  static const Color rowFill = surface;
+  static const Color rowFillPicked = accentSoft;
+  static const Color sheetBorder = inputBorder;
+  static const Color dashedLine = dashedBorder;
+  static const Color dashed = dashedBorder;
+  static const Color onDarkSoft = onAccent;
+  static const Color quietText = fieldLabel;
+  static const Color quieterText = faint;
+  static const Color deepError = danger;
+  static const Color deepSuccess = Color(0xFF3F6B4E);
+  static const Color warningBorder = warmBorder;
+  static const Color cardShadow = shadow;
+  static const Color infoChipBg = inputFill;
+  static const Color infoChipText = muted;
+  static const Color orangeChipBg = warningTint;
+  static const Color orangeChipText = warning;
+
+  // Orders list, measured from the approved screen.
+  static const Color ordersTrack = Color(0xFFEAE5DD);
+  static const Color ordersInk = Color(0xFF2B2520);
+  static const Color ordersInkSoft = Color(0xFF6F665C);
+  static const Color ordersDate = Color(0xFF7E756B);
+  static const Color ordersStatus = Color(0xFF5F7A6A);
+  static const Color ordersChevron = Color(0xFFA9A199);
+
+  // Receipt screen.
+  static const Color surfaceCanvasDeep = Color(0xFFE7E1D8);
+  static const Color surfaceCard = Color(0xFFFCFBF9);
+  static const Color textPrimary = Color(0xFF241F1B);
+  static const Color textSecondary = Color(0xFF5B5148);
+  static const Color textMuted = Color(0xFF8C8177);
+  static const Color borderDashed = Color(0xFFD8CFC4);
+  static const Color brandWalnut = Color(0xFF6E4A30);
+  static const Color brandWalnutDeep = Color(0xFF49311F);
+  static const Color onBrand = Color(0xFFFBF7F1);
+}
