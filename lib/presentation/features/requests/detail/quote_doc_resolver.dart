@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../data/quote_repository.dart';
 import '../../../widgets/feedback.dart';
+import '../../quote_doc/quote_shared.dart';
 
 /// Resolves the current quote version for a request and forwards to the
 /// quote document. Used as a fallback when the detail extras lookup has
@@ -28,10 +29,19 @@ class _QuoteDocResolverState extends ConsumerState<QuoteDocResolver> {
 
   Future<void> _resolve() async {
     try {
+      // أكتر من عرض = قايمة العروض، عرض واحد = العرض على طول.
+      final rows = offersOf(
+        await ref.read(quoteHistoryProvider(widget.requestId).future),
+      );
+      if (!mounted) return;
+      if (rows.length > 1) {
+        context.pushReplacement('/request/${widget.requestId}/quotes');
+        return;
+      }
       final quote = await ref
           .read(quoteRepositoryProvider)
           .fetchQuoteForRequest(widget.requestId);
-      final id = quote?.version.id;
+      final id = rows.isNotEmpty ? rows.first.versionId : quote?.version.id;
       if (!mounted) return;
       if (id == null) {
         setState(() => _error = StateError('no quote'));

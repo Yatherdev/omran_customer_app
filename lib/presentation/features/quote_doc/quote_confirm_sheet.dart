@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/payment_repository.dart';
 import 'quote_document.dart';
+import 'quote_shared.dart';
 
 // ---------------------------------------------------------------------------
 // S2: تأكيد الطلب — modal sheet over S1
@@ -24,6 +25,7 @@ class QuoteConfirmSheet extends ConsumerStatefulWidget {
 
 class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
   String _method = 'vodafone_cash';
+  bool _terms = false;
   bool _busy = false;
   String? _error;
 
@@ -35,6 +37,23 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
 
   Future<void> _submit() async {
     if (_busy) return;
+    // النسب التلاتة لازم تكون مكتوبة ومجموعها ١٠٠٪ — قبل النداء، مش بعده.
+    final s = widget.snapshot;
+    if (!s.hasSplit) {
+      setState(() => _error = 'العرض لسه مش متقسم دفعات. كلّم الفريق.');
+      return;
+    }
+    if (!_terms) {
+      setState(() => _error = 'لازم توافق على الشروط الأول.');
+      return;
+    }
+    if (!s.splitIsValid) {
+      final missing = 100 - s.splitTotal;
+      setState(() => _error = missing > 0
+          ? 'النسب لازم تجمع ١٠٠٪، الناقص ${quoteNumAr(missing)}٪. كلّم الفريق.'
+          : 'النسب تعدّت ١٠٠٪. كلّم الفريق.');
+      return;
+    }
     setState(() {
       _busy = true;
       _error = null;
@@ -43,6 +62,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
       final result = await widget.repository.submitOrder(
         versionId: widget.snapshot.offerId,
         method: _method,
+        terms: _terms,
       );
       if (mounted) Navigator.of(context).pop(result);
     } catch (e) {
@@ -58,6 +78,12 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
   String _mapError(Object e) {
     final msg = e.toString();
     if (msg.contains('offer_expired')) return 'العرض انتهت صلاحيته';
+    if (msg.contains('pay_split_missing')) {
+      return 'العرض لسه مش متقسم دفعات. كلّم الفريق.';
+    }
+    if (msg.contains('pay_split_not_100')) {
+      return 'نسب الدفعات مش مظبوطة. كلّم الفريق.';
+    }
     if (msg.contains('already')) return 'الطلب اتأكد قبل كده';
     if (msg.contains('terms_required')) return 'لازم توافق على الشروط';
     return 'حصلت مشكلة، حاول تاني';
@@ -122,7 +148,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                   ),
                   const SizedBox(height: 12),
                   const Text(
-                    'هتدفع المقدم دلوقتي عشان نبدأ التنفيذ، والباقي عند التسليم.',
+                    'هتدفع الدفعة الأولى دلوقتي عشان نبدأ التنفيذ.',
                     style: TextStyle(
                       fontFamily: Q.plex,
                       fontSize: 11,
@@ -159,7 +185,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'مقدم ${quotePercentAr(s.depositPercent)} من إجمالي '
+                    'الدفعة الأولى من ${quoteNumAr(3)} دفعات · من إجمالي '
                     '${quoteMoneyAr(total)}',
                     style: const TextStyle(
                       fontFamily: Q.plex,
@@ -167,21 +193,31 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                       color: Q.label,
                     ),
                   ),
-                  if (s.balanceEgp != null) ...[
-                    const SizedBox(height: 2),
-                    Text(
-                      'والباقي ${quoteMoneyAr(s.balanceEgp)} عند التسليم',
-                      style: const TextStyle(
-                        fontFamily: Q.plex,
-                        fontSize: 9,
-                        color: Q.label,
-                      ),
-                    ),
-                  ],
                 ],
               ),
             ),
-            const SizedBox(height: 16),
+            if (s.hasSplit) ...[
+              const SizedBox(height: 14),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: BoxDecoration(
+                  color: Q.tile,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Q.barLine),
+                ),
+                child: QuotePaymentStages(
+                  firstPercent: s.payFirstPercent,
+                  firstAmount: s.payFirstEgp ?? deposit,
+                  makingPercent: s.payMakingPercent,
+                  makingAmount: s.payMakingEgp,
+                  deliveryPercent: s.payDeliveryPercent,
+                  deliveryAmount: s.payDeliveryEgp,
+                  dueNow: 1,
+                ),
+              ),
+              const SizedBox(height: 12),
+            ] else
+              const SizedBox(height: 16),
             for (final (id, title, sub, fastest) in _methods) ...[
               _MethodRow(
                 id: id,
@@ -193,7 +229,37 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
               ),
               const SizedBox(height: 8),
             ],
-            const SizedBox(height: 10),
+            const SizedBox(height: 6),
+            InkWell(
+              onTap: _busy ? null : () => setState(() => _terms = !_terms),
+              borderRadius: BorderRadius.circular(8),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Row(
+                  children: [
+                    Icon(
+                      _terms
+                          ? Icons.check_box
+                          : Icons.check_box_outline_blank,
+                      size: 18,
+                      color: _terms ? Q.primary : Q.quiet,
+                    ),
+                    const SizedBox(width: 8),
+                    const Expanded(
+                      child: Text(
+                        'أوافق على شروط التنفيذ والاستبدال',
+                        style: TextStyle(
+                          fontFamily: Q.plex,
+                          fontSize: 11.5,
+                          color: Q.money,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
             SizedBox(
               width: double.infinity,
               height: 50,

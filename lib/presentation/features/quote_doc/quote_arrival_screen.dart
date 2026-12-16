@@ -36,10 +36,20 @@ class _QuoteArrivalScreenState extends ConsumerState<QuoteArrivalScreen> {
       _failed = false;
     });
     try {
+      // الطلب ممكن يكون فيه عرض لكل أوضة: أكتر من عرض = القايمة،
+      // عرض واحد = العرض نفسه على طول.
+      final rows = offersOf(
+        await ref.read(quoteHistoryProvider(widget.requestId).future),
+      );
+      if (!mounted) return;
+      if (rows.length > 1) {
+        context.pushReplacement('/request/${widget.requestId}/quotes');
+        return;
+      }
       final quote = await ref
           .read(quoteRepositoryProvider)
           .fetchQuoteForRequest(widget.requestId);
-      final id = quote?.version.id;
+      final id = rows.isNotEmpty ? rows.first.versionId : quote?.version.id;
       if (!mounted) return;
       setState(() {
         _versionId = id;
@@ -204,17 +214,22 @@ class _QuoteArrivalScreenState extends ConsumerState<QuoteArrivalScreen> {
                           color: Q.rowLine,
                         ),
                         const SizedBox(height: 4),
-                        QuoteRow(
-                          label:
-                              'المقدم ${quotePercentAr(d.depositPercent)} عند التأكيد',
-                          value: quoteMoneyAr(d.depositEgp),
-                          divider: true,
-                        ),
-                        QuoteRow(
-                          label: 'الباقي عند التسليم',
-                          value: quoteMoneyAr(d.balanceEgp),
-                          divider: true,
-                        ),
+                        if (d.hasSplit)
+                          QuotePaymentStages(
+                            firstPercent: d.payFirstPercent,
+                            firstAmount: d.payFirstEgp,
+                            makingPercent: d.payMakingPercent,
+                            makingAmount: d.payMakingEgp,
+                            deliveryPercent: d.payDeliveryPercent,
+                            deliveryAmount: d.payDeliveryEgp,
+                            dueNow: 1,
+                          )
+                        else
+                          QuoteRow(
+                            label: 'الدفعات',
+                            value: 'لسه متقسمتش',
+                            divider: true,
+                          ),
                       ],
                     ),
                   ),
@@ -242,7 +257,7 @@ class _QuoteArrivalScreenState extends ConsumerState<QuoteArrivalScreen> {
                         ),
                         _ActionHint(
                           icon: Icons.check_circle_outline,
-                          text: 'أكد العرض وادفع المقدم عشان نبدأ',
+                          text: 'أكد العرض وادفع الدفعة الأولى عشان نبدأ',
                           last: true,
                         ),
                       ],

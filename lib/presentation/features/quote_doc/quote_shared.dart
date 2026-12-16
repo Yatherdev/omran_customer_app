@@ -6,6 +6,8 @@
 // quoteDateFromIsoAr / quoteOfferNoAr / QuoteStamp)، والشاشات بتستعملهم
 // زي ما هما. مفيش تنسيق أرقام بيتكتب مرتين.
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'quote_document.dart';
 import 'quote_palette.dart';
@@ -168,7 +170,7 @@ class QuoteAmountBlock extends StatelessWidget {
 // الشرائح
 // ---------------------------------------------------------------------------
 
-enum QuoteChipTone { ok, muted, warn, outline }
+enum QuoteChipTone { ok, approved, muted, warn, outline }
 
 class QuoteChip extends StatelessWidget {
   const QuoteChip({
@@ -192,6 +194,10 @@ class QuoteChip extends StatelessWidget {
         bg = const Color(0xFFE8EFE8);
         fg = Q.ok;
         border = const Color(0xFFCFE0D3);
+      case QuoteChipTone.approved:
+        bg = const Color(0xFFFBF1E7);
+        fg = Q.orange;
+        border = const Color(0xFFEFDCC8);
       case QuoteChipTone.muted:
         bg = Q.tile;
         fg = Q.quiet;
@@ -503,4 +509,236 @@ class QuoteErrorView extends StatelessWidget {
       ),
     );
   }
+}
+
+// ---------------------------------------------------------------------------
+// الدفعات التلاتة
+// ---------------------------------------------------------------------------
+
+/// الدفعات التلاتة: عند الاعتماد، وقت التصنيع، عند التسليم.
+/// النسب بتيجي من العرض زي ما الموظف كتبها، ومفيش نسبة افتراضية هنا.
+class QuotePaymentStages extends StatelessWidget {
+  const QuotePaymentStages({
+    super.key,
+    required this.firstPercent,
+    required this.firstAmount,
+    required this.makingPercent,
+    required this.makingAmount,
+    required this.deliveryPercent,
+    required this.deliveryAmount,
+    this.dueNow = 0,
+  });
+
+  final int? firstPercent;
+  final double? firstAmount;
+  final int? makingPercent;
+  final double? makingAmount;
+  final int? deliveryPercent;
+  final double? deliveryAmount;
+
+  /// رقم الدفعة المطلوبة دلوقتي (١ = الأولى). صفر = مفيش تحديد.
+  final int dueNow;
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = <({int no, String label, int? percent, double? amount})>[
+      (
+        no: 1,
+        label: 'الدفعة الأولى · عند الاعتماد',
+        percent: firstPercent,
+        amount: firstAmount,
+      ),
+      (
+        no: 2,
+        label: 'الدفعة الثانية · وقت التصنيع',
+        percent: makingPercent,
+        amount: makingAmount,
+      ),
+      (
+        no: 3,
+        label: 'الدفعة الثالثة · عند التسليم',
+        percent: deliveryPercent,
+        amount: deliveryAmount,
+      ),
+    ];
+    return Column(
+      children: [
+        for (var i = 0; i < rows.length; i++)
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 9),
+            decoration: BoxDecoration(
+              border: i == rows.length - 1
+                  ? null
+                  : const Border(bottom: BorderSide(color: Q.rowLine)),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        rows[i].label,
+                        style: const TextStyle(
+                          fontFamily: Q.plex,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                          color: Q.ink,
+                        ),
+                      ),
+                      if (rows[i].no == dueNow) ...[
+                        const SizedBox(height: 4),
+                        const QuoteChip(
+                          label: 'المطلوب دلوقتي',
+                          tone: QuoteChipTone.ok,
+                          dot: true,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      quoteMoneyAr(rows[i].amount),
+                      style: const TextStyle(
+                        fontFamily: Q.plex,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: Q.primary,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      quotePercentAr(rows[i].percent),
+                      style: const TextStyle(
+                        fontFamily: Q.plex,
+                        fontSize: 9.5,
+                        color: Q.label,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// سجل العروض — مصدر واحد لقايمة العروض ومقارنة النسخ
+// ---------------------------------------------------------------------------
+
+/// صف واحد من سجل عروض الطلب، زي ما `get_quote_history` بيرجعه.
+class QuoteHistoryRow {
+  const QuoteHistoryRow({
+    required this.quoteId,
+    required this.versionId,
+    required this.offerNumber,
+    required this.roomName,
+    required this.versionNo,
+    required this.status,
+    required this.issuedAt,
+    required this.validUntil,
+    required this.total,
+    required this.isCurrent,
+    required this.cancelledReason,
+  });
+
+  /// العرض اللي النسخة دي بتاعته. الطلب ممكن يكون فيه عرض لكل أوضة،
+  /// وكل عرض ليه نسخ — القايمة بتعدّ العروض مش النسخ.
+  final String quoteId;
+  final String versionId;
+  final String offerNumber;
+  final String roomName;
+  final int versionNo;
+  final String status;
+  final DateTime? issuedAt;
+  final String? validUntil;
+  final double total;
+  final bool isCurrent;
+  final String? cancelledReason;
+
+  factory QuoteHistoryRow.fromJson(Map<String, dynamic> j) => QuoteHistoryRow(
+        quoteId: j['quote_id'] as String? ?? '',
+        versionId: j['version_id'] as String? ?? '',
+        offerNumber: j['offer_number'] as String? ?? '',
+        roomName: (j['room_name'] as String? ?? '').trim(),
+        versionNo: (j['version_no'] as num?)?.toInt() ?? 1,
+        status: j['status'] as String? ?? '',
+        issuedAt: DateTime.tryParse(j['issued_at']?.toString() ?? ''),
+        validUntil: j['valid_until']?.toString(),
+        total: (j['total'] as num?)?.toDouble() ?? 0,
+        isCurrent: j['is_current'] == true,
+        cancelledReason: (j['cancelled_reason'] as String?)?.trim(),
+      );
+
+  bool get isAccepted => status == 'accepted';
+
+  bool get isExpired {
+    if (status == 'expired') return true;
+    final d = DateTime.tryParse(validUntil ?? '');
+    if (d == null) return false;
+    return DateTime.now().isAfter(DateTime(d.year, d.month, d.day, 23, 59));
+  }
+
+  bool get isClosed =>
+      status == 'superseded' ||
+      status == 'rejected' ||
+      status == 'cancelled' ||
+      isExpired;
+
+  /// الحالة اللي العميل بيشوفها. العرض المعتمد بيفضل معتمد حتى لو التاريخ عدّى.
+  String get statusAr {
+    if (isAccepted) return 'معتمد';
+    if (status == 'rejected') return 'مرفوض';
+    if (status == 'superseded' || status == 'cancelled') return 'اتقفل';
+    if (isExpired) return 'انتهى';
+    return 'جديد';
+  }
+
+  QuoteChipTone get statusTone {
+    if (isAccepted) return QuoteChipTone.approved;
+    if (status == 'rejected') return QuoteChipTone.warn;
+    if (isClosed) return QuoteChipTone.muted;
+    return QuoteChipTone.ok;
+  }
+}
+
+/// كل عروض طلب واحد. مقصورة على `request_id` بتاع الطلب، مفيش حاجة بتتقرا
+/// من طلب تاني.
+final quoteHistoryProvider =
+    FutureProvider.family<List<QuoteHistoryRow>, String>((ref, requestId) async {
+  final rows = await Supabase.instance.client
+      .rpc<dynamic>('get_quote_history', params: {'p_request_id': requestId});
+  return [
+    for (final r in (rows as List? ?? const []))
+      QuoteHistoryRow.fromJson(Map<String, dynamic>.from(r as Map)),
+  ];
+});
+
+/// عروض الطلب: صف واحد لكل عرض (`quote_id`) — النسخة الحالية لو موجودة،
+/// وإلا أحدث نسخة. `get_quote_history` بيرجّع كل النسخ، فمن غير الفلتر ده
+/// الطلب اللي اتعمل له تعديل بيبان كأنه عروض كتير.
+List<QuoteHistoryRow> offersOf(List<QuoteHistoryRow> rows) {
+  final byQuote = <String, QuoteHistoryRow>{};
+  for (final row in rows) {
+    final key = row.quoteId.isEmpty ? row.versionId : row.quoteId;
+    final current = byQuote[key];
+    if (current == null) {
+      byQuote[key] = row;
+      continue;
+    }
+    if (row.isCurrent && !current.isCurrent) {
+      byQuote[key] = row;
+    } else if (row.isCurrent == current.isCurrent &&
+        (row.issuedAt?.isAfter(current.issuedAt ?? DateTime(0)) ?? false)) {
+      byQuote[key] = row;
+    }
+  }
+  return byQuote.values.toList();
 }

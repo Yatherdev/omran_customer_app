@@ -184,6 +184,12 @@ class QuoteDocumentData {
     required this.companyPhone1,
     required this.companyPhone2,
     required this.issuerName,
+    this.payFirstPercent,
+    this.payMakingPercent,
+    this.payDeliveryPercent,
+    this.payFirstEgp,
+    this.payMakingEgp,
+    this.payDeliveryEgp,
     this.pageNumber = 1,
     this.pageCount = 1,
   });
@@ -225,8 +231,22 @@ class QuoteDocumentData {
   final String companyPhone2;
   final String issuerName;
 
+  // الدفعات التلاتة. كلها null لو الموظف لسه ماكتبهمش.
+  final int? payFirstPercent;
+  final int? payMakingPercent;
+  final int? payDeliveryPercent;
+  final double? payFirstEgp;
+  final double? payMakingEgp;
+  final double? payDeliveryEgp;
+
   final int pageNumber;
   final int pageCount;
+
+  /// العرض متقسم تلات دفعات؟
+  bool get hasSplit =>
+      payFirstPercent != null &&
+      payMakingPercent != null &&
+      payDeliveryPercent != null;
 
   bool get isApproved => versionStatus == 'accepted';
   bool get isCancelled =>
@@ -291,6 +311,12 @@ class QuoteDocumentData {
             isCurrent: h['is_current'] == true,
           ),
       ],
+      payFirstPercent: (quote['pay_first_percent'] as num?)?.toInt(),
+      payMakingPercent: (quote['pay_making_percent'] as num?)?.toInt(),
+      payDeliveryPercent: (quote['pay_delivery_percent'] as num?)?.toInt(),
+      payFirstEgp: (quote['pay_first_egp'] as num?)?.toDouble(),
+      payMakingEgp: (quote['pay_making_egp'] as num?)?.toDouble(),
+      payDeliveryEgp: (quote['pay_delivery_egp'] as num?)?.toDouble(),
       versionStatus: (quote['version_status'] as String? ?? ''),
       companyName: (company['name'] as String? ?? '').trim(),
       companyAddress: (company['address'] as String? ?? '').trim(),
@@ -858,17 +884,36 @@ class _Totals extends StatelessWidget {
           value: quoteMoneyAr(d.total),
           loud: true,
         ),
-        if (d.depositEgp != null)
+        if (d.hasSplit) ...[
           _line(
-            label: 'المقدم المطلوب (${quotePercentAr(d.depositPercent)})',
-            value: quoteMoneyAr(d.depositEgp),
+            label:
+                'الدفعة الأولى عند الاعتماد (${quotePercentAr(d.payFirstPercent)})',
+            value: quoteMoneyAr(d.payFirstEgp),
           ),
-        if (d.balanceEgp != null)
           _line(
-            label: 'الباقي بعد المقدم',
-            value: quoteMoneyAr(d.balanceEgp),
+            label:
+                'الدفعة الثانية وقت التصنيع (${quotePercentAr(d.payMakingPercent)})',
+            value: quoteMoneyAr(d.payMakingEgp),
+          ),
+          _line(
+            label:
+                'الدفعة الثالثة عند التسليم (${quotePercentAr(d.payDeliveryPercent)})',
+            value: quoteMoneyAr(d.payDeliveryEgp),
             last: true,
           ),
+        ] else ...[
+          if (d.depositEgp != null)
+            _line(
+              label: 'المقدم المطلوب (${quotePercentAr(d.depositPercent)})',
+              value: quoteMoneyAr(d.depositEgp),
+            ),
+          if (d.balanceEgp != null)
+            _line(
+              label: 'الباقي بعد المقدم',
+              value: quoteMoneyAr(d.balanceEgp),
+              last: true,
+            ),
+        ],
       ],
     );
   }

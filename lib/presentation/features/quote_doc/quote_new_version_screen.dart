@@ -4,78 +4,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'quote_document.dart';
 import 'quote_palette.dart';
 import 'quote_shared.dart';
-
-/// صف واحد من سجل العروض — نفس اللي get_quote_history بيرجعه.
-class QuoteHistoryRow {
-  const QuoteHistoryRow({
-    required this.versionId,
-    required this.offerNumber,
-    required this.roomName,
-    required this.versionNo,
-    required this.status,
-    required this.issuedAt,
-    required this.validUntil,
-    required this.total,
-    required this.isCurrent,
-    required this.cancelledReason,
-  });
-
-  final String versionId;
-  final String offerNumber;
-  final String roomName;
-  final int versionNo;
-  final String status;
-  final DateTime? issuedAt;
-  final String? validUntil;
-  final double total;
-  final bool isCurrent;
-  final String? cancelledReason;
-
-  factory QuoteHistoryRow.fromJson(Map<String, dynamic> j) => QuoteHistoryRow(
-        versionId: j['version_id'] as String? ?? '',
-        offerNumber: j['offer_number'] as String? ?? '',
-        roomName: (j['room_name'] as String? ?? '').trim(),
-        versionNo: (j['version_no'] as num?)?.toInt() ?? 1,
-        status: j['status'] as String? ?? '',
-        issuedAt: DateTime.tryParse(j['issued_at']?.toString() ?? ''),
-        validUntil: j['valid_until']?.toString(),
-        total: (j['total'] as num?)?.toDouble() ?? 0,
-        isCurrent: j['is_current'] == true,
-        cancelledReason: (j['cancelled_reason'] as String?)?.trim(),
-      );
-
-  bool get isAccepted => status == 'accepted';
-
-  bool get isClosed =>
-      status == 'superseded' ||
-      status == 'rejected' ||
-      status == 'cancelled' ||
-      status == 'expired';
-
-  String get statusAr => switch (status) {
-        'accepted' => 'معتمد',
-        'superseded' => 'اتقفلت',
-        'rejected' => 'مرفوض',
-        'cancelled' => 'ملغي',
-        'expired' => 'انتهت',
-        _ => 'مفتوح',
-      };
-}
-
-final quoteHistoryProvider =
-    FutureProvider.family<List<QuoteHistoryRow>, String>((ref, requestId) async {
-  final rows = await Supabase.instance.client
-      .rpc<dynamic>('get_quote_history', params: {'p_request_id': requestId});
-  return [
-    for (final r in (rows as List? ?? const []))
-      QuoteHistoryRow.fromJson(Map<String, dynamic>.from(r as Map)),
-  ];
-});
 
 class QuoteNewVersionScreen extends ConsumerWidget {
   const QuoteNewVersionScreen({super.key, required this.requestId});
