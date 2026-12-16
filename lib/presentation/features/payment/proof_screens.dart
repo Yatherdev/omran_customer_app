@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import '../../../core/workshop_info.dart';
 import 'payment_data.dart';
 import '../../../core/formatters.dart';
 import '../../widgets/app_state_views.dart';
@@ -264,7 +265,7 @@ class ProofReviewScreen extends ConsumerWidget {
     final orderNumber = ref.watch(orderNumberProvider(requestId)).valueOrNull;
     final config = ref.watch(publicConfigProvider).valueOrNull;
     final hours = configValue(config, 'proof_hold_hours');
-    final whatsapp = configValue(config, 'whatsapp');
+    final whatsapp = configValueOr(config, 'whatsapp', WorkshopInfo.whatsappDial);
 
     // 1) بيتحمّل: قبل كده كان «المبلغ ٠ ج.م» بيظهر وهو بيتحمّل.
     if (paymentAsync.isLoading && !paymentAsync.hasValue) {

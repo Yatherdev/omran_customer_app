@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'dart:ui' as ui;
 
+import '../../../core/workshop_info.dart';
 import 'payment_data.dart';
 
 // ---------------------------------------------------------------------------
@@ -33,8 +34,9 @@ class VisitConfirmedScreen extends ConsumerWidget {
         ? null
         : '${timeHHmm.substring(0, 2)}:${timeHHmm.substring(3)}';
     final config = ref.watch(publicConfigProvider).valueOrNull;
-    final address = configValue(config, 'workshop_address');
-    final whatsapp = configValue(config, 'whatsapp');
+    final address =
+        configValueOr(config, 'workshop_address', WorkshopInfo.address);
+    final whatsapp = configValueOr(config, 'whatsapp', WorkshopInfo.whatsappDial);
 
     Widget row(String label, String value, {bool ltr = false}) {
       return Padding(

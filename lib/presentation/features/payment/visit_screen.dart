@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/workshop_info.dart';
 import 'payment_data.dart';
 import '../../../core/error_log.dart';
 
@@ -105,8 +106,9 @@ class _WorkshopVisitScreenState extends ConsumerState<WorkshopVisitScreen> {
   @override
   Widget build(BuildContext context) {
     final config = ref.watch(publicConfigProvider).valueOrNull;
-    final address = configValue(config, 'workshop_address');
-    final hours = configValue(config, 'workshop_hours');
+    final address =
+        configValueOr(config, 'workshop_address', WorkshopInfo.address);
+    final hours = configValueOr(config, 'workshop_hours', WorkshopInfo.hours);
 
     return Scaffold(
       backgroundColor: Q.page,

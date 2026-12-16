@@ -5,6 +5,9 @@ import 'package:go_router/go_router.dart';
 
 import '../core/app_error_reporter.dart';
 import '../core/app_recovery.dart';
+import '../core/legal/legal_privacy.dart';
+import '../core/legal/legal_replacement_warranty.dart';
+import '../core/legal/legal_terms.dart';
 import '../data/app_bootstrap.dart';
 import '../data/auth_repository.dart';
 import '../data/payment_repository.dart';
@@ -475,33 +478,21 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/account/legal/replacement',
         builder: (_, __) => const LegalScreen(
           title: 'سياسة الاستبدال',
-          headings: [
-            'مدة الاستبدال',
-            'حالة المنتج',
-            'المنتجات المخصصة',
-            'طريقة الطلب',
-            'مصاريف النقل',
-          ],
+          doc: legalReplacementWarrantyDoc,
         ),
       ),
       GoRoute(
         path: '/account/legal/terms',
         builder: (_, __) => const LegalScreen(
           title: 'الشروط والأحكام',
-          headings: [
-            'استخدام التطبيق',
-            'الأسعار والعروض',
-            'الطلبات المخصصة',
-            'التنفيذ والتوصيل',
-            'المسؤولية',
-          ],
+          doc: legalTermsDoc,
         ),
       ),
       GoRoute(
         path: '/account/legal/privacy',
         builder: (_, __) => const LegalScreen(
           title: 'سياسة الخصوصية',
-          headings: ['جمع البيانات', 'استخدام البيانات', 'مشاركة البيانات'],
+          doc: legalPrivacyDoc,
         ),
       ),
       StatefulShellRoute.indexedStack(

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'dart:ui' as ui;
 
+import '../../../core/workshop_info.dart';
 import '../../widgets/overlays.dart';
 import '../../widgets/app_state_views.dart';
 import '../../../core/app_error_reporter.dart';
@@ -41,9 +42,15 @@ class TransferInstructionsScreen extends ConsumerWidget {
     final config = configAsync.valueOrNull;
     final pay = payment.valueOrNull;
     final amount = pay?.amountEgp ?? 0;
-    final number =
+    final cfgNumber =
         configValue(config, _isVodafone ? 'vodafone_number' : 'instapay_address');
-    final whatsapp = configValue(config, 'whatsapp');
+    final display = cfgNumber.isEmpty
+        ? (_isVodafone ? WorkshopInfo.vodafoneCash : WorkshopInfo.instapay)
+        : cfgNumber;
+    final copy = cfgNumber.isEmpty
+        ? (_isVodafone ? WorkshopInfo.vodafoneCashDial : WorkshopInfo.instapayDial)
+        : cfgNumber;
+    final whatsapp = configValueOr(config, 'whatsapp', WorkshopInfo.whatsappDial);
 
     // إعدادات التحويل لو فشلت بتتسجل، والشاشة بتكمل برسالة «تفاصيل التحويل
     // مش متاحة» اللي موجودة أصلاً تحت.
@@ -206,7 +213,7 @@ class TransferInstructionsScreen extends ConsumerWidget {
               ],
             ),
           ),
-          if (number.isEmpty) ...[
+          if (display.isEmpty) ...[
             const SizedBox(height: 12),
             const PaymentCard(
               child: Text(
@@ -235,7 +242,7 @@ class TransferInstructionsScreen extends ConsumerWidget {
                         child: Directionality(
                           textDirection: ui.TextDirection.ltr,
                           child: Text(
-                            number,
+                            display,
                             style: const TextStyle(
                               fontFamily: Q.amiri,
                               fontSize: 14.2,
@@ -248,7 +255,7 @@ class TransferInstructionsScreen extends ConsumerWidget {
                       TextButton(
                         onPressed: () async {
                           await Clipboard.setData(
-                              ClipboardData(text: number));
+                              ClipboardData(text: copy));
                           if (context.mounted) {
                             showAppToast(context, 'تم النسخ');
                           }
