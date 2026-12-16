@@ -97,7 +97,7 @@ class _AnnotatedPhoto extends ConsumerWidget {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, controller.text.trim()),
-            child: const Text('إرسال'),
+            child: const Text('ابعت الرد'),
           ),
         ],
       ),
@@ -112,7 +112,7 @@ class _AnnotatedPhoto extends ConsumerWidget {
       logError('expert_notes_screen._reply', e);
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('حصلت مشكلة، حاول تاني')),
+          const SnackBar(content: Text('حصلت مشكلة، جرّب تاني')),
         );
       }
     }

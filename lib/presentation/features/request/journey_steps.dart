@@ -44,14 +44,28 @@ class JourneyStop {
 
 /// كل خطوات الطلب بالترتيب، لأي وضع ولأي عدد أوض.
 class JourneyPlan {
-  const JourneyPlan({required this.mode, required this.roomCount});
+  const JourneyPlan({
+    required this.mode,
+    required this.roomCount,
+    this.simple = false,
+  });
 
   final OrderJourneyMode mode;
 
   /// عدد الأوض المختارة. أقل من واحد بيتعامل كواحد.
   final int roomCount;
 
+  /// قسم «أخرى»: الكارت بيوعد بـ«صورة وملاحظات»، فالرحلة بتبقى صور +
+  /// ملاحظات + مراجعة بس — من غير مكان ولا أسئلة ولا مقاسات ولا ميزانية.
+  final bool simple;
+
   bool get isSingle => mode == OrderJourneyMode.single;
+
+  /// اسم القسم اللي ليه المسار القصير.
+  static const String otherSectionName = 'أخرى';
+
+  static bool isSimpleSection(String? name) =>
+      name?.trim() == otherSectionName;
 
   int get rooms => roomCount < 1 ? 1 : roomCount;
 
@@ -141,15 +155,38 @@ class JourneyPlan {
   /// - فرش أثاث كامل: ١ + ٦×عدد الأوض + ٣.
   /// - طلب مفرد: نفس السلسلة لأوضة واحدة = ١٠ خطوات، والاختيار أول خطوة
   ///   (الطلب المفرد بيفتح على شاشة اختيار الأوضة، والكاميرا بعدها على طول).
-  List<JourneyStop> get stops => <JourneyStop>[
-        JourneyStop(
-          key: roomsKey,
-          label: isSingle ? 'اختيار الأوضة' : 'اختيار الأوض',
-          phase: JourneyPhase.roomPick,
-        ),
-        for (var r = 0; r < rooms; r++) ...roomStops(r),
-        ...projectStops,
-      ];
+  List<JourneyStop> get stops => simple
+      // «أخرى»: صور، وبعدها ملاحظاتك، وبعدها المراجعة (زرار الإرسال).
+      ? const <JourneyStop>[
+          JourneyStop(
+            key: designKey,
+            label: 'الصور',
+            phase: JourneyPhase.room,
+            roomIndex: 0,
+            roomStep: 1,
+          ),
+          JourneyStop(
+            key: roomNotesKey,
+            label: 'ملاحظاتك',
+            phase: JourneyPhase.room,
+            roomIndex: 0,
+            roomStep: 2,
+          ),
+          JourneyStop(
+            key: reviewKey,
+            label: 'المراجعة',
+            phase: JourneyPhase.project,
+          ),
+        ]
+      : <JourneyStop>[
+          JourneyStop(
+            key: roomsKey,
+            label: isSingle ? 'اختيار الأوضة' : 'اختيار الأوض',
+            phase: JourneyPhase.roomPick,
+          ),
+          for (var r = 0; r < rooms; r++) ...roomStops(r),
+          ...projectStops,
+        ];
 
   /// الشريط اللي بيتعرض تحت الهيدر: اسم لكل خطوة في الطلب كله.
   OrderSteps get bar => OrderSteps(<String>[
@@ -191,9 +228,22 @@ final journeyPlanProvider = FutureProvider.family<JourneyPlan, String>(
     final request = await ref.watch(roomRequestProvider(requestId).future);
     final mode = modeOf(request, ref.read(fullFurnishingProvider).mode);
     final rooms = roomsOf(request).length;
-    return JourneyPlan(mode: mode, roomCount: rooms < 1 ? 1 : rooms);
+    return JourneyPlan(
+      mode: mode,
+      roomCount: rooms < 1 ? 1 : rooms,
+      simple: isSimpleRequest(request),
+    );
   },
 );
+
+/// «أخرى»: طلب من أوضة واحدة اسمها «أخرى» → المسار القصير.
+/// دالة صافية على الطلب المحفوظ، فبتتختبر.
+bool isSimpleRequest(Map<String, dynamic>? request) {
+  final rooms = roomsOf(request);
+  if (rooms.length != 1) return false;
+  final name = rooms.first['name_ar'];
+  return name is String && JourneyPlan.isSimpleSection(name);
+}
 
 /// خطة الرحلة للعرض في شاشة: من الطلب المحفوظ لو اتقرا، وإلا من الذاكرة.
 /// بتتحط في build عشان rebuild يتبع تغيّر الطلب أو الذاكرة.
@@ -203,9 +253,12 @@ JourneyPlan journeyPlanOf(WidgetRef ref, String? requestId) {
     if (plan != null) return plan;
   }
   final state = ref.watch(fullFurnishingProvider);
+  final picked = state.picked;
   return JourneyPlan(
     mode: state.mode,
-    roomCount: state.picked.isEmpty ? 1 : state.picked.length,
+    roomCount: picked.isEmpty ? 1 : picked.length,
+    simple: picked.length == 1 &&
+        JourneyPlan.isSimpleSection(picked.first.nameAr),
   );
 }
 
@@ -220,6 +273,16 @@ String resumeLeafFor(Map<String, dynamic> request) {
   final rooms = roomsOf(request);
   // مفيش أوض لسه: الرجوع لاختيار الأوض، وهو أول خطوة في الوضعين.
   if (rooms.isEmpty) return 'rooms';
+  // «أخرى»: مفيش مكان ولا أسئلة ولا مقاسات — صور، وبعدها ملاحظات، وبعدها
+  // المراجعة. الرجوع بيمشي على نفس المسار القصير.
+  if (isSimpleRequest(request)) {
+    final room = rooms.first;
+    final photos = (room['photo_ids'] as List?) ?? const <dynamic>[];
+    if (photos.isEmpty) return 'room/0/camera';
+    final notes = (room['notes'] as String?)?.trim() ?? '';
+    if (notes.isEmpty) return 'room/0/notes';
+    return 'review';
+  }
   for (var i = 0; i < rooms.length; i++) {
     final room = rooms[i];
     // الصور أول خطوة في الأوضة: أوضة من غير صور ترجع للكاميرا.

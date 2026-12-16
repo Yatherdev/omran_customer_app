@@ -58,7 +58,7 @@ class QuoteOffersScreen extends ConsumerWidget {
     );
   }
 
-  /// مفيش عروض لسه — مش خطأ، فمفيش زرار «حاول تاني».
+  /// مفيش عروض لسه — مش خطأ، فمفيش زرار «جرّب تاني».
   Widget _empty(BuildContext context) {
     return Center(
       child: Padding(

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -120,7 +122,7 @@ class _ComplaintScreenState extends ConsumerState<ComplaintScreen> {
           actions: [
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('تمام'),
+              child: const Text('ابعت الشكوى'),
             ),
           ],
         ),
@@ -130,7 +132,7 @@ class _ComplaintScreenState extends ConsumerState<ComplaintScreen> {
       logError('complaint_screen._submit', e);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('حصلت مشكلة، حاول تاني')),
+          const SnackBar(content: Text('حصلت مشكلة، جرّب تاني')),
         );
       }
     } finally {
@@ -146,7 +148,7 @@ class _ComplaintScreenState extends ConsumerState<ComplaintScreen> {
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.screenPadding),
           child: AppButton(
-            label: 'إرسال',
+            label: 'ابعت الشكوى',
             isLoading: _sending,
             onPressed: _valid ? _submit : null,
           ),
@@ -226,8 +228,9 @@ class _ComplaintScreenState extends ConsumerState<ComplaintScreen> {
                   children: [
                     ClipRRect(
                       borderRadius: BorderRadius.circular(12),
-                      child: Image.network(
-                        'file://${_photoPreviews[i]}',
+                      // معاينة محلية: الصورة على الجهاز مش على الشبكة.
+                      child: Image.file(
+                        File(_photoPreviews[i]),
                         width: 72,
                         height: 72,
                         fit: BoxFit.cover,
@@ -335,7 +338,7 @@ class _MyComplaintsState extends ConsumerState<_MyComplaints> {
       logError('complaint_screen._respond', e);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('حصلت مشكلة، حاول تاني')),
+          const SnackBar(content: Text('حصلت مشكلة، جرّب تاني')),
         );
       }
     } finally {

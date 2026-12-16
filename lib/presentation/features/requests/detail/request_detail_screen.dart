@@ -116,9 +116,45 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
         _ => 'قيد المتابعة',
       };
 
+  /// مداخل المراحل اللي ليها شاشة جاهزة ومش موصولة بأي زرار:
+  /// «الطلب زي ما استلمته» بعد التعاقد، و«الاستلام والتقييم والضمان» من
+  /// لحظة ما الطلب يبقى جاهز للتسليم. الشكل: نفس أزرار الشاشة الموجودة.
+  List<Widget> _entries(BuildContext context) {
+    final id = widget.requestId;
+    final status = _request?['status'] as String?;
+    final contracted = status == 'contracted' ||
+        status == 'in_production' ||
+        status == 'ready_for_delivery' ||
+        status == 'delivered' ||
+        status == 'closed';
+    final canDeliver = status == 'ready_for_delivery' ||
+        status == 'delivered' ||
+        status == 'closed';
+    final rows = <Widget>[
+      if (contracted)
+        AppButtonSecondary(
+          label: 'الطلب زي ما استلمته',
+          onPressed: () => context.push('/order/$id/receipt'),
+        ),
+      if (canDeliver)
+        AppButton(
+          label: 'الاستلام والتقييم والضمان',
+          onPressed: () => context.push('/request/$id/delivery'),
+        ),
+    ];
+    if (rows.isEmpty) return const <Widget>[];
+    return <Widget>[
+      for (var i = 0; i < rows.length; i++) ...[
+        if (i > 0) const SizedBox(height: AppSpace.x3),
+        rows[i],
+      ],
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final question = _journey?['customer_question'] as String?;
+    final entries = _entries(context);
     return AppFlowScaffold(
       title: 'متابعة الطلب',
       steps: emptyJourneyPlan.bar,
@@ -166,7 +202,9 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
                     RequestOverview(
                       request: _request!,
                       orderNumber: _orderNumber,
-                      statusLabel: _statusLabel,
+                      statusLabel: _request?['status'] == 'awaiting_customer'
+                          ? '$_statusLabel — اضغط للرد'
+                          : _statusLabel,
                       photos: _photos,
                       urls: _urls,
                       fieldRows: _fieldRows,
@@ -177,6 +215,10 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
                                   )
                               : null,
                     ),
+                    if (entries.isNotEmpty) ...[
+                      const SizedBox(height: AppSpace.x4),
+                      ...entries,
+                    ],
                     if (question != null) ...[
                       const SizedBox(height: AppSpace.x4),
                       AppCard(

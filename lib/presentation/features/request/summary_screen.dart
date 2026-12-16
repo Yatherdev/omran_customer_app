@@ -109,9 +109,18 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
     'premium': 'فاخر',
   };
 
+  /// «أخرى»: صور + ملاحظات بس — مفيش مقاسات ولا ميزانية في الطلب ده.
+  bool get _simple => isSimpleRequest(_request);
+
   /// One line per room: how many measurements were filled, which needs were
   /// picked, and the style/level/door answers. Nothing here is a price.
-  String _roomDetail(Map<String, dynamic> room) {
+  String _roomDetail(Map<String, dynamic> room, int index) {
+    // «أخرى» مالوش مقاسات ولا أسئلة، فالسطر بيقول اللي الطلب بيطلبه فعلاً:
+    // عدد صور الأوضة.
+    if (_simple) {
+      final n = _photos.where((p) => p.roomIndex == index).length;
+      return n == 0 ? 'لسه مفيش صور' : '${arDigits(n)} صور';
+    }
     final fields = (room['fields'] as Map?) ?? const {};
     final needs = (room['needs'] as List?) ?? const [];
     final parts = <String>[
@@ -126,6 +135,16 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
 
   /// سطر «ملاحظاتك»: نص الملاحظات اللي العميل كتبه، أو «مفيش ملاحظات».
   String get _notesSummary {
+    if (_simple) {
+      // ملاحظات «أخرى» بتتكتب على الأوضة، مش على الطلب.
+      final rooms = _rooms;
+      final roomNotes =
+          rooms.isEmpty ? '' : ((rooms.first['notes'] as String?) ?? '').trim();
+      if (roomNotes.isEmpty) return 'مفيش ملاحظات';
+      return roomNotes.length <= 80
+          ? roomNotes
+          : '${roomNotes.substring(0, 80)}…';
+    }
     final notes = (_request?['notes'] as String?)?.trim() ?? '';
     if (notes.isEmpty) return 'مفيش ملاحظات';
     return notes.length <= 80 ? notes : '${notes.substring(0, 80)}…';
@@ -145,6 +164,17 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
     // الكامل جوه كل أوضة — العدّاد بيقرا الاتنين.
     final fields = _fields;
     final rooms = _rooms;
+    // «أخرى»: الطلب كله صور + ملاحظات، فالعدّاد على قدّ اللي بيتطلب فعلاً.
+    if (_simple) {
+      var doneSimple = 0;
+      if (_photos.isNotEmpty) doneSimple++;
+      final hasNotes = _notes > 0 ||
+          rooms.any(
+            (room) => ((room['notes'] as String?) ?? '').trim().isNotEmpty,
+          );
+      if (hasNotes) doneSimple++;
+      return (done: doneSimple, total: 2);
+    }
     final total = 2 +
         (rooms.isEmpty ? fields.length : _roomFieldCount(rooms)) +
         2;
@@ -159,7 +189,14 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
         done += rf.values.where((v) => v is Map && v['value_cm'] != null).length;
       }
     }
-    if ((_request?['place_ready'] as String?) != null) done++;
+    // جاهزية المكان بقت على الأوضة (request_rooms / حمولة الأوضة). قيمة
+    // الطلب القديمة لسه بتتحسب للطلبات اللي اتكتبت قبل الميجريشن.
+    final requestReady = _request?['place_ready'] as String?;
+    final anyRoomReady = rooms.any((room) {
+      final v = room['place_ready'];
+      return v is String && v.isNotEmpty;
+    });
+    if (requestReady != null || anyRoomReady) done++;
     // المستوى بيتكتب على الطلب في وضع الأوضة الواحدة، وجوه الأوضة في الفرش.
     if ((_request?['level'] as String?) != null ||
         (rooms.isNotEmpty && rooms.first['level'] != null)) {
@@ -278,8 +315,9 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                       for (var i = 0; i < _rooms.length; i++) ...[
                         AppSummaryRow(
                           title: '${arDigits(i + 1)}. ${_rooms[i]['name_ar'] ?? ''}',
-                          detail: _roomDetail(_rooms[i]),
-                          onEdit: () => _edit('room/$i/questions'),
+                          detail: _roomDetail(_rooms[i], i),
+                          onEdit: () => _edit(
+                              _simple ? 'room/$i/notes' : 'room/$i/questions'),
                         ),
                         const AppDivider(),
                       ],
@@ -299,16 +337,19 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                     const SizedBox(height: AppSpace.x4),
                     // كل طلب ليه أوضة واحدة على الأقل — صفوف الفلو القديم
                     // («التصميم/المكان/المقاسات/الخامات/الاحتياجات») اتشالت.
-                    AppSummaryRow(
-                      title: 'الميزانية',
-                      detail: _budgetSummary(),
-                      onEdit: () => _edit('budget'),
-                    ),
-                    const AppDivider(),
+                    // «أخرى» مالوش ميزانية في مساره، فالصف مش بيتعرض.
+                    if (!_simple) ...[
+                      AppSummaryRow(
+                        title: 'الميزانية',
+                        detail: _budgetSummary(),
+                        onEdit: () => _edit('budget'),
+                      ),
+                      const AppDivider(),
+                    ],
                     AppSummaryRow(
                       title: 'ملاحظاتك',
                       detail: _notesSummary,
-                      onEdit: () => _edit('notes'),
+                      onEdit: () => _edit(_simple ? 'room/0/notes' : 'notes'),
                     ),
                     const SizedBox(height: AppSpace.x4),
                     const AppBanner(

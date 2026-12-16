@@ -106,6 +106,11 @@ class NotificationsScreen extends ConsumerWidget {
                 onTap: () async {
                   if (id != null) await _markRead(ref, [id]);
                   if (!context.mounted) return;
+                  // إشعار التسليم بيفتح شاشة الاستلام والتقييم والضمان.
+                  if (requestId != null && type == 'delivery_recorded') {
+                    context.push('/request/$requestId/delivery');
+                    return;
+                  }
                   // إشعار العرض بيفتح شاشة العرض نفسها، مش الطلب.
                   if (requestId != null && type.startsWith('payment')) {
                     context.push('/request/$requestId/payments');

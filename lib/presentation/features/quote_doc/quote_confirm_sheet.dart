@@ -86,7 +86,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
     }
     if (msg.contains('already')) return 'الطلب اتأكد قبل كده';
     if (msg.contains('terms_required')) return 'لازم توافق على الشروط';
-    return 'حصلت مشكلة، حاول تاني';
+    return 'حصلت مشكلة، جرّب تاني';
   }
 
   @override

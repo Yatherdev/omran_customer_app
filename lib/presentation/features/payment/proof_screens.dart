@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'payment_data.dart';
+import '../../../core/formatters.dart';
 import '../../../core/error_log.dart';
 
 // ---------------------------------------------------------------------------
@@ -60,15 +62,22 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
                 : _refController.text.trim(),
           );
       ref.invalidate(depositPaymentProvider(widget.requestId));
+      if (widget.paymentId.isNotEmpty) {
+        ref.invalidate(orderPaymentProvider(widget.paymentId));
+      }
       if (mounted) {
-        context.pushReplacement('/pay/${widget.requestId}/review');
+        // رقم الدفعة بيمشي معانا: شاشة التأكيد بتعرض الدفعة اللي اترفع
+        // إثباتها، مش المقدم دايماً.
+        context.pushReplacement(
+          '/pay/${widget.requestId}/review?payment=${widget.paymentId}',
+        );
       }
     } catch (e) {
       logError('proof_screens._send', e);
       if (mounted) {
         setState(() {
           _busy = false;
-          _error = 'تعذر رفع الصورة، حاول تاني';
+          _error = 'تعذر رفع الصورة، جرّب تاني';
         });
       }
     }
@@ -123,8 +132,10 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
                 : Stack(
                     children: [
                       ClipRect(
-                        child: Image.network(
-                          img.path,
+                        // معاينة محلية: الملف على الجهاز مش على الشبكة،
+                        // فـImage.network على مسار محلي مايعرضش حاجة.
+                        child: Image.file(
+                          File(img.path),
                           fit: BoxFit.cover,
                           width: double.infinity,
                           height: 220,
@@ -214,7 +225,7 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
                       height: 18,
                       child: CircularProgressIndicator(
                           strokeWidth: 2, color: Q.btnText))
-                  : const Text('إرسال',
+                  : const Text('ابعت الإثبات',
                       style: TextStyle(
                           fontFamily: Q.plex,
                           fontSize: 15,
@@ -229,13 +240,24 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
 }
 
 class ProofReviewScreen extends ConsumerWidget {
-  const ProofReviewScreen({super.key, required this.requestId});
+  const ProofReviewScreen({
+    super.key,
+    required this.requestId,
+    this.paymentId = '',
+  });
 
   final String requestId;
 
+  /// الدفعة اللي العميل رفع إثباتها. فاضية = الشاشة اتفتحت من غير رقم
+  /// دفعة، فبنرجع للمقدم (السلوك القديم) بدل ما نعرض صفر.
+  final String paymentId;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final payment = ref.watch(depositPaymentProvider(requestId)).valueOrNull;
+    final payment = paymentId.isEmpty
+        ? ref.watch(depositPaymentProvider(requestId)).valueOrNull
+        : ref.watch(orderPaymentProvider(paymentId)).valueOrNull;
+    final orderNumber = ref.watch(orderNumberProvider(requestId)).valueOrNull;
     final config = ref.watch(publicConfigProvider).valueOrNull;
     final hours = configValue(config, 'proof_hold_hours');
     final whatsapp = configValue(config, 'whatsapp');
@@ -297,7 +319,11 @@ class ProofReviewScreen extends ConsumerWidget {
                                 ? 'إنستاباي'
                                 : 'كاش في الورشة'),
                     const Divider(height: 1, color: Q.rowLine),
-                    _SummaryRow(label: 'رقم الطلب', value: requestId),
+                    _SummaryRow(
+                        label: 'رقم الطلب',
+                        value: (orderNumber ?? '').isEmpty
+                            ? orderRef(requestId)
+                            : orderNumber!),
                   ],
                 ),
               ),
@@ -328,7 +354,7 @@ class ProofReviewScreen extends ConsumerWidget {
                     Uri.parse('https://wa.me/$whatsapp'),
                     mode: LaunchMode.externalApplication,
                   ),
-                  child: const Text('كلّم الورشة',
+                  child: const Text('كلّمنا على واتساب',
                       style: TextStyle(
                           fontFamily: Q.plex,
                           fontSize: 12,

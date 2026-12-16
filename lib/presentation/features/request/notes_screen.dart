@@ -181,7 +181,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
         ],
       ),
       primary: AppButton(
-        label: 'كمّل',
+        label: 'كمّل للمراجعة',
         onPressed: _saving || _loading || _loadError != null ? null : _continue,
       ),
       secondary: AppButtonSecondary(

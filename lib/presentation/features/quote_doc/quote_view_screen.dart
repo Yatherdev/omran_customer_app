@@ -170,7 +170,7 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
         error: (e, _) => Center(
           child: TextButton(
             onPressed: () => ref.invalidate(quoteViewProvider(widget.versionId)),
-            child: const Text('حصلت مشكلة، حاول تاني'),
+            child: const Text('جرّب تاني'),
           ),
         ),
         data: (data) => Column(
@@ -211,7 +211,7 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
               const SizedBox(width: 7),
               const Expanded(
                 child: Text(
-                  'فيه نسخة أحدث من العرض ده',
+                  'فيه نسخة أحدث — اضغط تشوفها',
                   style: TextStyle(
                     fontFamily: Q.plex,
                     fontSize: 11,
@@ -404,7 +404,7 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
                   Expanded(
                     flex: 3,
                     child: _Button(
-                      label: 'موافق على العرض رقم ${quoteNumAr(data.index)}',
+                      label: 'اعتماد العرض رقم ${quoteNumAr(data.index)}',
                       filled: true,
                       onTap: canApprove ? () => _openConfirm(data) : null,
                     ),
@@ -560,7 +560,7 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
       );
     } catch (e) {
       logError('quote_view_screen._exportPdf', e);
-      if (mounted) showAppToast(context, 'تعذر إنشاء الـ PDF، حاول تاني');
+      if (mounted) showAppToast(context, 'تعذر إنشاء الـ PDF، جرّب تاني');
     } finally {
       if (mounted) setState(() => _busy = false);
     }

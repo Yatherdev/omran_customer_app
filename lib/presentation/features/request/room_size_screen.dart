@@ -83,7 +83,7 @@ class _RoomSizeScreenState extends ConsumerState<RoomSizeScreen> {
       return;
     }
     // بنملا اللي العميل كتبه قبل كده، ولو مفيش، بنحط التقدير المعتمد من الكِت.
-    // «حاول تاني» بعد ما المستخدم كتب: منعيدش التعبئة — كتابته بتفضل.
+    // «جرّب تاني» بعد ما المستخدم كتب: منعيدش التعبئة — كتابته بتفضل.
     if (_values.isEmpty) {
       final saved = (load.room['fields'] as Map?) ?? const <String, dynamic>{};
       for (final f in _defs) {
@@ -177,7 +177,7 @@ class _RoomSizeScreenState extends ConsumerState<RoomSizeScreen> {
     final load = _load;
     // الخطأ بيظهر في البانر جوه الشاشة — مفيش صفحة خطأ بتستبدل
     // الخطوة. لو مفيش أوضة اتقرّت أصلاً، مكان الحقول سطر خطأ
-    // مختصر + «حاول تاني» جوه نفس الإطار.
+    // مختصر + «جرّب تاني» جوه نفس الإطار.
     final ready = load != null && load.ok;
     return AppFlowBody(
       busy: _saving,
@@ -187,7 +187,7 @@ class _RoomSizeScreenState extends ConsumerState<RoomSizeScreen> {
               message: _error!,
               tone: AppBannerTone.danger,
               iconPaths: OmranIcons.alert,
-              actionLabel: 'حاول تاني',
+              actionLabel: 'جرّب تاني',
               onAction: () {
                 setState(() => _error = null);
                 _read();
@@ -206,7 +206,7 @@ class _RoomSizeScreenState extends ConsumerState<RoomSizeScreen> {
                     ),
                     const SizedBox(height: AppSpace.x2),
                     AppButtonSecondary(
-                      label: 'حاول تاني',
+                      label: 'جرّب تاني',
                       onPressed: _read,
                     ),
                   ],
@@ -258,7 +258,7 @@ class _RoomSizeScreenState extends ConsumerState<RoomSizeScreen> {
                   ],
                 ),
       primary: AppButton(
-        label: 'كمل لملاحظات $_roomName',
+        label: 'كمّل لملاحظات $_roomName',
         onPressed: _loading || _saving ? null : _next,
       ),
       secondary: AppButtonSecondary(

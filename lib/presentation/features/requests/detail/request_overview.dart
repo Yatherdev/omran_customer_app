@@ -180,6 +180,13 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
   }
 
   String? get _singleRoomName {
+    // الطلب المفرد بقى ليه صف أوضة، فاسم الأوضة بييجي من name_ar بتاعه —
+    // والحقول القديمة (room_name_ar…) بقت احتياطي للطلبات القديمة بس.
+    final rooms = _rooms;
+    if (rooms.length == 1) {
+      final name = rooms.first['name_ar'];
+      if (name is String && name.trim().isNotEmpty) return name.trim();
+    }
     final raw =
         widget.request['room_name_ar'] ??
         widget.request['section_name_ar'] ??
@@ -873,7 +880,10 @@ class _CellsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isSingle = rooms.isEmpty;
+    // المفرد = أوضة واحدة (صف أوضة واحد). rooms.isEmpty كانت بتتحسب مفرد،
+    // وبعد ما المفرد بقى له صف أوضة بقى بيتعامل كأنه فرش كامل ويعرض «١»
+    // بدل اسم الأوضة.
+    final isSingle = rooms.length <= 1;
     final showPhotos = photoCount > 0;
 
     final gap = SizedBox(width: _s(context, 2.4, 7, 11));
@@ -1207,10 +1217,20 @@ class _RoomsSheetState extends State<_RoomsSheet> {
       return n.join(' · ');
     }
 
+    // الجاهزية بقت على الأوضة (request_rooms.place_ready)؛ قيمة الطلب
+    // القديمة بتتقرا للطلبات اللي اتكتبت قبل الميجريشن بس.
+    final rooms = widget.rooms;
+    final roomReady = rooms.isEmpty ? null : rooms.first['place_ready'];
+    final placeReady = roomReady is String && roomReady.isNotEmpty
+        ? roomReady
+        : widget.request['place_ready'];
+
     return <_Spec>[
-      _Spec('المكان', switch (widget.request['place_ready']) {
+      _Spec('المكان', switch (placeReady) {
         'ready' => 'جاهز للتصنيع',
         'finishing' => 'لسه تحت التشطيب',
+        'under_construction' => 'تحت الإنشاء',
+        'design_only' => 'تصميم بس',
         _ => '',
       }),
       _Spec('المقاسات', fields()),

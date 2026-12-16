@@ -1,5 +1,11 @@
 // SCREEN 9 — شارك طلبك
-// One A4 page, generated on device. No name, no phone, no address, no price.
+// One A4 page that grows with the order, generated on device. No name, no
+// phone, no address, no price, no internal notes.
+//
+// الورقة بتتبني من البيانات الحقيقية: صفوف الأوض (request_rooms)، والمقاسات
+// (request_field_values)، وصور الطلب وملاحظات كل صورة. قبل كده كانت بتقرا
+// requests.fields — عمود مش موجود — فكانت بتطلع «—» و«٠ اختيار» من غير صور
+// ولا ملاحظات. المنطق نفسه في data/share_sheet.dart ومختبَر لوحده.
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -11,7 +17,11 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:share_plus/share_plus.dart';
 
+import '../../../core/formatters.dart';
+import '../../../data/catalog_repository.dart';
+import '../../../data/models.dart';
 import '../../../data/request_repository.dart';
+import '../../../data/share_sheet.dart';
 import '../../../theme/app_icons.dart';
 import '../../../theme/app_tokens.dart';
 import '../../../widgets/app_banner.dart';
@@ -25,6 +35,9 @@ import '../../../widgets/app_section_label.dart';
 import '../../../widgets/app_skeleton.dart';
 import '../../../core/error_log.dart';
 
+/// أقصى عدد صور في الورقة — الورقة بتزيد، بس مش بلا نهاية.
+const int _maxPdfPhotos = 24;
+
 class ShareScreen extends ConsumerStatefulWidget {
   const ShareScreen({super.key, required this.requestId});
 
@@ -36,6 +49,7 @@ class ShareScreen extends ConsumerStatefulWidget {
 
 class _ShareScreenState extends ConsumerState<ShareScreen> {
   Map<String, dynamic>? _request;
+  ShareSheet? _sheet;
   bool _loading = true;
   bool _generating = false;
   String? _error;
@@ -48,10 +62,39 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
 
   Future<void> _load() async {
     try {
-      final request = await ref.read(requestRepositoryProvider).fetchRequest(widget.requestId);
+      final repo = ref.read(requestRepositoryProvider);
+      final request = await repo.fetchRequest(widget.requestId);
+      // كل جزء بيتقرا لوحده: فشل جزء مش بيفرّغ الورقة كلها.
+      List<Map<String, dynamic>> roomRows = const <Map<String, dynamic>>[];
+      List<Map<String, dynamic>> fieldRows = const <Map<String, dynamic>>[];
+      List<RequestPhoto> photos = const <RequestPhoto>[];
+      try {
+        roomRows = await repo.fetchRoomRows(widget.requestId);
+      } catch (e) {
+        logError('share_screen._load.rooms', e);
+      }
+      try {
+        fieldRows = await repo.fetchFieldValues(widget.requestId);
+      } catch (e) {
+        logError('share_screen._load.fields', e);
+      }
+      try {
+        photos = await repo.fetchPhotos(widget.requestId);
+      } catch (e) {
+        logError('share_screen._load.photos', e);
+      }
+      final sheet = buildShareSheet(
+        requestId: widget.requestId,
+        orderNumber: (request?['order_number'] as String?) ?? '',
+        roomRows: roomRows,
+        fieldRows: fieldRows,
+        photos: photos,
+        requestPayload: request,
+      );
       if (!mounted) return;
       setState(() {
         _request = request;
+        _sheet = sheet;
         _loading = false;
       });
     } catch (e) {
@@ -65,13 +108,18 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
     }
   }
 
-  String get _section {
-    final c = _request?['categories'] as Map<String, dynamic>?;
-    return (c?['name_ar'] as String?) ?? '';
-  }
+  ShareSheet get _data =>
+      _sheet ??
+      buildShareSheet(
+        requestId: widget.requestId,
+        orderNumber: '',
+        roomRows: const <Map<String, dynamic>>[],
+        fieldRows: const <Map<String, dynamic>>[],
+        photos: const <RequestPhoto>[],
+        requestPayload: _request,
+      );
 
-  Map<String, dynamic> get _fields =>
-      (_request?['fields'] as Map<String, dynamic>?) ?? const {};
+  String get _orderNumber => _data.orderNumber;
 
   String get _level => switch (_request?['level']) {
         'economy' => 'اقتصادي',
@@ -81,50 +129,127 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
         _ => '—',
       };
 
-  String get _orderNumber {
-    final raw = widget.requestId.replaceAll('-', '');
-    return raw.length >= 6 ? raw.substring(0, 6).toUpperCase() : raw.toUpperCase();
+  /// أسماء الأوض زي ما هي في الورقة — للمعاينة في الشاشة.
+  String get _roomsSummary {
+    final names = <String>[
+      for (final room in _data.rooms)
+        if (room.name.isNotEmpty) room.name,
+    ];
+    return names.isEmpty ? '—' : names.join(' · ');
   }
 
   Future<File> _buildPdf() async {
-    final font = pw.Font.ttf(await rootBundle.load('assets/fonts/NotoSansArabic-Regular.ttf'));
-    final bold = pw.Font.ttf(await rootBundle.load('assets/fonts/NotoSansArabic-Bold.ttf'));
+    final sheet = _data;
+    final font = pw.Font.ttf(
+        await rootBundle.load('assets/fonts/NotoSansArabic-Regular.ttf'));
+    final bold = pw.Font.ttf(
+        await rootBundle.load('assets/fonts/NotoSansArabic-Bold.ttf'));
     final doc = pw.Document();
-    final rows = <List<String>>[
-      ['القسم', _section],
-      for (final e in _fields.entries)
-        [
-          (e.value as Map<String, dynamic>)['label'] as String? ?? e.key,
-          '${(e.value as Map)['value_cm'] ?? '—'} سم · ${_sourceLabel((e.value as Map)['source'] as String?)}',
-        ],
-      ['الخامات', _level],
-      ['ملاحظاتك', '${((_request?['needs'] as List?) ?? const []).length} اختيار'],
+
+    // الصور: بايتاتها من الـstorage. أي صورة تفشل بتتشال من الورقة من
+    // غير ما توقف الورقة كلها.
+    final images = <String, pw.MemoryImage>{};
+    var loaded = 0;
+    final catalog = ref.read(catalogRepositoryProvider);
+    for (final room in sheet.rooms) {
+      for (final photo in room.photos) {
+        if (loaded >= _maxPdfPhotos) break;
+        if (images.containsKey(photo.storagePath)) continue;
+        final bytes = await catalog.downloadBytes(
+          'request-media',
+          photo.storagePath,
+        );
+        if (bytes == null) continue;
+        try {
+          images[photo.storagePath] = pw.MemoryImage(bytes);
+          loaded++;
+        } catch (e) {
+          logError('share_screen._buildPdf.image', e);
+        }
+      }
+    }
+
+    final body = <pw.Widget>[
+      pw.Text('عمران · طلب تصميم',
+          style: pw.TextStyle(font: bold, fontSize: 18)),
+      pw.SizedBox(height: 4),
+      pw.Text('طلب رقم ${sheet.orderNumber}',
+          style: pw.TextStyle(font: font, fontSize: 11)),
+      pw.Divider(),
+      pw.SizedBox(height: 6),
+      if (sheet.section.isNotEmpty)
+        _row(font, bold, 'القسم', sheet.section),
     ];
+
+    for (var i = 0; i < sheet.rooms.length; i++) {
+      final room = sheet.rooms[i];
+      body.add(pw.SizedBox(height: 14));
+      body.add(
+        pw.Text(
+          sheet.rooms.length > 1
+              ? '${_ordinal(i + 1)} · ${room.name}'
+              : room.name,
+          style: pw.TextStyle(font: bold, fontSize: 13),
+        ),
+      );
+      if (room.placeReady.isNotEmpty) {
+        body.add(_row(font, bold, 'المكان', room.placeReady));
+      }
+      for (final field in room.fields) {
+        body.add(_row(font, bold, field.label, field.valueLabel));
+      }
+      if (room.notes.trim().isNotEmpty) {
+        body.add(pw.SizedBox(height: 6));
+        body.add(
+          pw.Text('ملاحظاتك: ${room.notes}',
+              style: pw.TextStyle(font: font, fontSize: 11)),
+        );
+      }
+      final photos = <pw.Widget>[
+        for (final photo in room.photos)
+          if (images[photo.storagePath] != null)
+            pw.Container(
+              width: 82,
+              height: 82,
+              margin: const pw.EdgeInsets.only(bottom: 6, left: 6),
+              child: pw.Image(images[photo.storagePath]!, fit: pw.BoxFit.cover),
+            ),
+      ];
+      if (photos.isNotEmpty) {
+        body.add(pw.SizedBox(height: 8));
+        body.add(pw.Text('صورك',
+            style: pw.TextStyle(font: bold, fontSize: 11)));
+        body.add(pw.SizedBox(height: 4));
+        body.add(pw.Wrap(spacing: 6, runSpacing: 6, children: photos));
+        final notes = <String>[
+          for (final photo in room.photos)
+            if ((photo.note ?? '').isNotEmpty) photo.note!,
+        ];
+        if (notes.isNotEmpty) {
+          body.add(pw.SizedBox(height: 4));
+          body.add(
+            pw.Text(notes.join(' · '),
+                style: pw.TextStyle(font: font, fontSize: 10)),
+          );
+        }
+      }
+    }
+
+    body.add(pw.SizedBox(height: 16));
+    body.add(pw.Divider());
+    body.add(
+      pw.Text(
+        'الورقة دي فيها اللي كتبته واختارته ورفعته. مفيش أسعار هنا — العرض '
+        'بيطلع بعد المراجعة الفنية.',
+        style: pw.TextStyle(font: font, fontSize: 9),
+      ),
+    );
+
     doc.addPage(
-      pw.Page(
+      pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
         textDirection: pw.TextDirection.rtl,
-        build: (ctx) => pw.Column(
-          crossAxisAlignment: pw.CrossAxisAlignment.start,
-          children: [
-            pw.Text('عمران · طلب تصميم', style: pw.TextStyle(font: bold, fontSize: 18)),
-            pw.SizedBox(height: 4),
-            pw.Text('طلب رقم $_orderNumber', style: pw.TextStyle(font: font, fontSize: 11)),
-            pw.Divider(),
-            pw.SizedBox(height: 8),
-            for (final r in rows)
-              pw.Padding(
-                padding: const pw.EdgeInsets.symmetric(vertical: 4),
-                child: pw.Row(
-                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                  children: [
-                    pw.Text(r[0], style: pw.TextStyle(font: font, fontSize: 11)),
-                    pw.Text(r[1], style: pw.TextStyle(font: bold, fontSize: 11)),
-                  ],
-                ),
-              ),
-          ],
-        ),
+        build: (ctx) => body,
       ),
     );
     final dir = await getTemporaryDirectory();
@@ -133,11 +258,33 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
     return file;
   }
 
-  String _sourceLabel(String? source) => switch (source) {
-        'measured' => 'مقيس',
-        'estimated' => 'تقديري',
-        _ => 'مش معروف',
-      };
+  /// سطر واحد في الورقة: الاسم يمين والقيمة شمال — نفس شكل الورقة القديمة.
+  pw.Widget _row(pw.Font font, pw.Font bold, String label, String value) {
+    return pw.Padding(
+      padding: const pw.EdgeInsets.symmetric(vertical: 4),
+      child: pw.Row(
+        mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+        children: [
+          pw.Text(label, style: pw.TextStyle(font: font, fontSize: 11)),
+          pw.Text(value, style: pw.TextStyle(font: bold, fontSize: 11)),
+        ],
+      ),
+    );
+  }
+
+  static String _ordinal(int n) {
+    const words = <int, String>{
+      1: 'الأولى',
+      2: 'التانية',
+      3: 'التالتة',
+      4: 'الرابعة',
+      5: 'الخامسة',
+      6: 'السادسة',
+      7: 'السابعة',
+      8: 'التامنة',
+    };
+    return words[n] ?? arDigits(n);
+  }
 
   Future<void> _download() async {
     setState(() => _generating = true);
@@ -154,6 +301,7 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final sheet = _sheet;
     return AppFlowScaffold(
       title: 'شارك طلبك',
       steps: emptyJourneyPlan.bar, step: 1, showProgress: false,
@@ -188,7 +336,7 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
                       Text('الصفحة دي بتعمل إيه', style: AppType.bodyStrong),
                       SizedBox(height: AppSpace.x1),
                       Text(
-                        'بتاخد اللي كتبته واختارته — القسم، المقاسات، الخامات، والملاحظات — وتحوّله لورقة واحدة تقدر تحتفظ بيها أو تبعتها.',
+                        'بتاخد اللي كتبته واختارته — الأوض، المقاسات، وملاحظاتك على كل صورة — وتحوّله لورقة واحدة تقدر تحتفظ بيها أو تبعتها.',
                         style: AppType.caption,
                       ),
                     ],
@@ -202,7 +350,8 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
                     children: [
                       Text('تنزيل PDF', style: AppType.bodyStrong),
                       SizedBox(height: AppSpace.x1),
-                      Text('ورقة واحدة على جهازك', style: AppType.caption),
+                      Text('ورقة على جهازك، صفحة وبتزيد لو الطلب كبير',
+                          style: AppType.caption),
                     ],
                   ),
                 ),
@@ -211,12 +360,12 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
                 const SizedBox(height: AppSpace.x2),
                 AppPaperMock(
                   orderNumber: 'طلب رقم $_orderNumber',
-                  sectionName: _section,
-                  fieldsSummary: _fields.isEmpty
+                  sectionName: _roomsSummary,
+                  fieldsSummary: sheet == null
                       ? '—'
-                      : '${_fields.length} مقاس مسجل',
+                      : '${arDigits(sheet.fieldCount)} مقاس مسجل',
                   levelLabel: _level,
-                  notesCount: ((_request?['needs'] as List?) ?? const []).length,
+                  notesCount: sheet?.photoCount ?? 0,
                 ),
                 const SizedBox(height: AppSpace.x4),
                 const AppBanner(

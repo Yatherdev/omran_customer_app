@@ -142,7 +142,7 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
         ..addAll(urls);
       _loading = false;
       _error = null;
-      // الصور موجودة والتوقيع كله فشل: البانر بيقول للعميل يحاول تاني.
+      // الصور موجودة والتوقيع كله فشل: البانر بيقول للعميل يجرّب تاني.
       if (mine.isNotEmpty && urls.isEmpty) {
         _error = 'مش قادرين نحمّل صورك، جرّب تاني';
       }
@@ -296,7 +296,7 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
                   ],
                 ),
       primary: AppButton(
-        label: 'كمّل للقسم',
+        label: 'كمّل للمكان',
         onPressed: _loading || _navigating ? null : () => _next(skip: false),
       ),
       secondary: AppButtonSecondary(

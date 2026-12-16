@@ -71,7 +71,7 @@ class AppErrorState extends StatelessWidget {
       title: title,
       message: message,
       icon: Icons.cloud_off_outlined,
-      actionLabel: onRetry == null ? null : 'إعادة المحاولة',
+      actionLabel: onRetry == null ? null : 'جرّب تاني',
       onAction: onRetry,
     );
   }

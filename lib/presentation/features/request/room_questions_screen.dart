@@ -64,7 +64,7 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
   bool _saving = false;
   String? _error;
 
-  /// الأسئلة اللي العميل لمسها — «حاول تاني» بيقرا تاني بس
+  /// الأسئلة اللي العميل لمسها — «جرّب تاني» بيقرا تاني بس
   /// مابيستبدلش اختياراته بالمحفوظ.
   final Set<_AnswerKind> _touched = <_AnswerKind>{};
 
@@ -134,7 +134,7 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
       return;
     }
     // بنرجّع المحفوظ للأسئلة اللي العميل لسه ما لمسهاش —
-    // «حاول تاني» ميضيّعش اختياراته.
+    // «جرّب تاني» ميضيّعش اختياراته.
     if (!_touched.contains(_AnswerKind.needs)) {
       final savedNeeds = (load.room['needs'] as List?) ?? const <dynamic>[];
       _needs
@@ -287,7 +287,7 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
     final load = _load;
     // الخطأ بيظهر في البانر جوه الشاشة — مفيش صفحة خطأ بتستبدل
     // الخطوة. لو مفيش أوضة اتقرّت أصلاً، المحتوى مكانه سطر خطأ
-    // مختصر + «حاول تاني» جوه نفس الإطار.
+    // مختصر + «جرّب تاني» جوه نفس الإطار.
     final ready = load != null && load.ok;
 
     // نفس الأسئلة اللي الشاشة بتقراها، بالترتيب ده.
@@ -312,7 +312,7 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
               message: _error!,
               tone: AppBannerTone.danger,
               iconPaths: OmranIcons.alert,
-              actionLabel: 'حاول تاني',
+              actionLabel: 'جرّب تاني',
               onAction: () {
                 setState(() => _error = null);
                 _read();
@@ -320,7 +320,7 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
             ),
       primary: AppButton(
         label:
-            'كمل لمقاسات ${_roomName.isEmpty ? 'الأوضة' : _roomName}',
+            'كمّل لمقاسات ${_roomName.isEmpty ? 'الأوضة' : _roomName}',
         onPressed: _loading || _saving ? null : _next,
       ),
       secondary: AppButtonSecondary(
@@ -340,7 +340,7 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
                     ),
                     const SizedBox(height: AppSpace.x2),
                     AppButtonSecondary(
-                      label: 'حاول تاني',
+                      label: 'جرّب تاني',
                       onPressed: _read,
                     ),
                   ],
