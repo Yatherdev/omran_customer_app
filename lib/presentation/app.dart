@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../data/app_bootstrap.dart';
 import '../data/auth_repository.dart';
+import '../data/payment_repository.dart';
 import 'features/account/account_hub_screen.dart';
 import 'features/account/about_legal_screens.dart';
 import 'features/account/complaint_screen.dart';
@@ -23,8 +24,6 @@ import 'features/home/home_shell.dart';
 import 'features/notifications/notifications_screen.dart';
 import 'features/request/notes_screen.dart';
 import 'features/request/order_budget_screen.dart';
-import 'features/request/photo_slots_screen.dart';
-import 'features/request/review_edit_screen.dart';
 import 'features/request/room_camera_screen.dart';
 import 'features/request/room_flow_shell.dart';
 import 'features/request/room_notes_screen.dart';
@@ -46,10 +45,13 @@ import 'features/journey/order_contract_screen.dart';
 import 'features/journey/order_production_screen.dart';
 import 'features/journey/order_receipt_screen.dart';
 import 'features/journey/order_review_screen.dart';
-import 'features/journey/who_sees_screen.dart';
+import 'features/quote_doc/quote_approved_screen.dart';
+import 'features/quote_doc/quote_arrival_screen.dart';
+import 'features/quote_doc/quote_change_request_screen.dart';
+import 'features/quote_doc/quote_expired_screen.dart';
+import 'features/quote_doc/quote_new_version_screen.dart';
 import 'features/quote_doc/quote_view_screen.dart';
 import 'features/request/photo_notes_screen.dart';
-import 'features/request/rooms_screen.dart';
 import 'features/request/sent_screen.dart';
 import 'features/request/share_screen.dart';
 import 'features/splash/splash_screen.dart';
@@ -161,10 +163,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) =>
             NotesScreen(requestId: state.pathParameters['id']!),
       ),
+      // نفس شاشة اختيار الأوض، بس بمعرّف الطلب من المسار — عشان ترجّع
+      // الاختيار المحفوظ من الطلب نفسه، مش من ذاكرة التطبيق.
       GoRoute(
         path: '/request/:id/rooms',
         builder: (_, state) =>
-            RoomsScreen(requestId: state.pathParameters['id']!),
+            RoomPickerScreen(requestId: state.pathParameters['id']),
       ),
       GoRoute(
         path: '/full-furnishing',
@@ -245,11 +249,6 @@ final routerProvider = Provider<GoRouter>((ref) {
             ShareScreen(requestId: state.pathParameters['id']!),
       ),
       GoRoute(
-        path: '/request/:id/who-sees',
-        builder: (_, state) =>
-            WhoSeesScreen(requestId: state.pathParameters['id']!),
-      ),
-      GoRoute(
         path: '/request/:id/tracking',
         builder: (_, state) =>
             RequestDetailScreen(requestId: state.pathParameters['id']!),
@@ -265,31 +264,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) =>
             QuoteDocResolver(requestId: state.pathParameters['id']!),
       ),
-      // Adding design photos to an existing draft (review «+»).
-      GoRoute(
-        path: '/request/:id/photos',
-        builder: (_, state) => PhotoSlotsScreen(
-          requestId: state.pathParameters['id'],
-        ),
-      ),
       // Journey v2 screen 8 «راجع طلبك» + per-row edit.
       GoRoute(
         path: '/request/:id/review',
         builder: (_, state) =>
             SummaryScreen(requestId: state.pathParameters['id']!),
-      ),
-      GoRoute(
-        path: '/request/:id/review-edit',
-        builder: (_, state) {
-          final extra = state.extra as Map<String, String>?;
-          final q = state.uri.queryParameters;
-          return ReviewEditScreen(
-            requestId: state.pathParameters['id']!,
-            fieldKey: extra?['fieldKey'] ?? q['fieldKey'] ?? '',
-            label: extra?['label'] ?? q['label'] ?? '',
-            value: extra?['value'] ?? q['value'] ?? '',
-          );
-        },
       ),
       GoRoute(
         path: '/request/:id/sent',
@@ -313,6 +292,38 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/quote/:versionId',
         builder: (_, state) =>
             QuoteViewScreen(versionId: state.pathParameters['versionId']!),
+      ),
+      // شاشات دورة حياة العرض: الاستلام، الانتهاء، طلب التعديل، الاعتماد،
+      // ومقارنة النسخ.
+      GoRoute(
+        path: '/quote/:versionId/expired',
+        builder: (_, state) =>
+            QuoteExpiredScreen(versionId: state.pathParameters['versionId']!),
+      ),
+      GoRoute(
+        path: '/quote/:versionId/change',
+        builder: (_, state) => QuoteChangeRequestScreen(
+          versionId: state.pathParameters['versionId']!,
+        ),
+      ),
+      GoRoute(
+        path: '/quote/:versionId/approved',
+        builder: (_, state) => QuoteApprovedScreen(
+          versionId: state.pathParameters['versionId']!,
+          result: state.extra is SubmitOrderResult
+              ? state.extra as SubmitOrderResult
+              : null,
+        ),
+      ),
+      GoRoute(
+        path: '/request/:id/quote-ready',
+        builder: (_, state) =>
+            QuoteArrivalScreen(requestId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/request/:id/versions',
+        builder: (_, state) =>
+            QuoteNewVersionScreen(requestId: state.pathParameters['id']!),
       ),
       // Order journey screens (spec omran-order-journey).
       GoRoute(

@@ -100,12 +100,16 @@ class NotificationsScreen extends ConsumerWidget {
               final isNew = n['read_at'] == null;
               final requestId = payload['request_id'] as String?;
               final convId = payload['conversation_id'] as String?;
+              final type = n['type'] as String? ?? '';
               final id = _notifId(n);
               return InkWell(
                 onTap: () async {
                   if (id != null) await _markRead(ref, [id]);
                   if (!context.mounted) return;
-                  if (requestId != null) {
+                  // إشعار العرض بيفتح شاشة العرض نفسها، مش الطلب.
+                  if (requestId != null && type.startsWith('quote')) {
+                    context.push('/request/$requestId/quote-ready');
+                  } else if (requestId != null) {
                     context.push('/request/$requestId');
                   } else if (convId != null) {
                     context.push('/chat/$convId');

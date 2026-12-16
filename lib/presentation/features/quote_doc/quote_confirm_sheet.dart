@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/payment_repository.dart';
-import 'quote_doc.dart';
+import 'quote_document.dart';
 
 // ---------------------------------------------------------------------------
 // S2: تأكيد الطلب — modal sheet over S1
@@ -138,7 +137,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                     textBaseline: TextBaseline.alphabetic,
                     children: [
                       Text(
-                        '${NumberFormat('#,##0', 'en').format(deposit)}',
+                        quoteNumAr(deposit),
                         style: const TextStyle(
                           fontFamily: Q.amiri,
                           fontSize: 33,
@@ -160,14 +159,25 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'مقدم ${s.depositPercent ?? 40}% من إجمالي '
-                    '${NumberFormat('#,##0', 'en').format(total)} ج.م',
+                    'مقدم ${quotePercentAr(s.depositPercent)} من إجمالي '
+                    '${quoteMoneyAr(total)}',
                     style: const TextStyle(
                       fontFamily: Q.plex,
                       fontSize: 9,
                       color: Q.label,
                     ),
                   ),
+                  if (s.balanceEgp != null) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      'والباقي ${quoteMoneyAr(s.balanceEgp)} عند التسليم',
+                      style: const TextStyle(
+                        fontFamily: Q.plex,
+                        fontSize: 9,
+                        color: Q.label,
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -365,4 +375,3 @@ class _MethodRow extends StatelessWidget {
     );
   }
 }
-

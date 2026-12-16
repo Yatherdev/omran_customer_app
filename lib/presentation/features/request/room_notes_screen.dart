@@ -128,13 +128,20 @@ class _RoomNotesScreenState extends ConsumerState<RoomNotesScreen> {
       setState(() => _saving = true);
       await ref.read(roomRequestProvider(widget.requestId).future);
       if (!mounted) return;
+      // الملاحظة بتتكتب كمان على صف الوحدة — الستاف بيقرا من هناك.
+      await ref.read(requestRepositoryProvider).saveRoomNote(
+            widget.requestId,
+            widget.index,
+            _notes.text,
+          );
       if (load.hasNext) {
         context.replace(
           '/request/${widget.requestId}/room/${widget.index + 1}/camera',
         );
       } else {
-        // بعد آخر أوضة بتيجي «ملاحظاتك وموعدك» — وبعدين الميزانية والمراجعة.
-        context.replace('/request/${widget.requestId}/notes');
+        // بعد آخر أوضة: الأولويات والميزانية، وبعدها الملاحظات والموعد،
+        // وبعدهم المراجعة.
+        context.replace('/request/${widget.requestId}/budget');
       }
     } catch (e) {
       logError('room_notes_screen._next', e);
@@ -226,7 +233,7 @@ class _RoomNotesScreenState extends ConsumerState<RoomNotesScreen> {
             ? 'كمّل'
             : (load.hasNext
                 ? 'خلصت $_roomName · التالي: ${load.nextName}'
-                : 'خلصت $_roomName · الميزانية'),
+                : 'خلصت $_roomName · الأولويات والميزانية'),
         onPressed: _loading || _saving ? null : _next,
       ),
       secondary: AppButtonSecondary(

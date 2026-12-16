@@ -16,8 +16,7 @@ import '../../../widgets/app_field.dart';
 import '../../../widgets/app_flow_scaffold.dart';
 import '../../../widgets/app_hero.dart';
 import '../../../widgets/app_section_label.dart';
-import 'full_furnishing_journey.dart';
-import 'order_steps.dart';
+import 'journey_steps.dart';
 import '../../../core/error_log.dart';
 
 class NotesScreen extends ConsumerStatefulWidget {
@@ -186,7 +185,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
         }
       }
       if (!mounted) return;
-      context.replace('/request/${widget.requestId}/budget');
+      context.replace('/request/${widget.requestId}/review');
     } catch (e) {
       logError('notes_screen._continue', e);
       if (mounted) setState(() => _error = 'مش قادرين نحفظ، جرّب تاني');
@@ -197,12 +196,11 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final single = journeyModeOf(ref, widget.requestId) ==
-        OrderJourneyMode.single;
+    final plan = journeyPlanOf(ref, widget.requestId);
     return AppFlowScaffold(
       title: 'ملاحظاتك وموعدك',
-      steps: single ? OrderSteps.singleRoom : OrderSteps.room,
-      step: single ? 8 : 5,
+      steps: plan.bar,
+      step: plan.stepOf(JourneyPlan.visitKey),
       onBack: () => context.pop(),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -326,7 +324,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
             : () {
                 // نفس حارس «كمّل»: ضغطة مزدوجة متفتحش الميزانية مرتين.
                 setState(() => _saving = true);
-                context.replace('/request/${widget.requestId}/budget');
+                context.replace('/request/${widget.requestId}/review');
               },
       ),
     );

@@ -1,34 +1,14 @@
-// خطوات الطلب وموقع الأوضة: مصدر واحد للشريطين وللهيدر.
-// مفيش رقم مكتوب بإيد في أي شاشة، ومفيش «من ٥» ثابتة، ومفيش نسبة مئوية.
+// شكل شريط الخطوات اللي بيتعرض تحت الهيدر.
+//
+// الملف ده مالوش أي تعريف للخطوات. قايمة الخطوات نفسها — أسماؤها وترتيبها
+// ورقم كل واحدة — في journey_steps.dart ومالهاش نسخة تانية في أي مكان.
+// كل اللي هنا: شكل الشريط (عدد الأجزاء) وسطر «الخطوة كذا من كذا».
 import '../../../theme/app_tokens.dart';
 
-/// أسماء الخطوات زي ما بتظهر في الهيدر.
-abstract final class StepName {
-  // طلب قسم واحد أو أوضة واحدة.
-  static const design = 'التصميم';
-  static const place = 'المكان';
-  static const details = 'التفاصيل';
-  static const review = 'المراجعة';
-  static const followUp = 'المتابعة';
-
-  // الأوضة الواحدة في طلب الفرش الكامل.
-  static const roomPhotos = 'الصور';
-  static const roomPlace = 'المكان';
-  static const roomQuestions = 'الأسئلة';
-  static const roomSize = 'المقاسات';
-  static const roomNotes = 'الملاحظات';
-
-  // طلب الأوضة الواحدة: التمانية خطوات.
-  static const photoNotes = 'ملاحظاتك';
-  static const room = 'الأوضة';
-  static const notesAndVisit = 'ملاحظاتك وموعدك';
-}
-
-/// الشريط اللي تحت: خطوات الطلب الواحد، أو خطوات الأوضة الواحدة.
+/// خطوات الطلب زي ما الشريط بيرسمها: اسم لكل جزء، والعدد هو طول اللستة.
 class OrderSteps {
   const OrderSteps(this.names);
 
-  /// اسم كل خطوة. طول اللستة هو عدد أجزاء الشريط.
   final List<String> names;
 
   int get total => names.length;
@@ -43,42 +23,10 @@ class OrderSteps {
     final s = clampStep(step);
     return 'الخطوة ${arOrdinal(s)} من ${arCount(total)} · ${names[s - 1]}';
   }
-
-  /// طلب قسم واحد أو أوضة واحدة: خمس خطوات.
-  static const single = OrderSteps(<String>[
-    StepName.design,
-    StepName.place,
-    StepName.details,
-    StepName.review,
-    StepName.followUp,
-  ]);
-
-  /// الأوضة الواحدة في طلب الفرش الكامل: خمس خطوات، وبتتكرر لكل أوضة.
-  static const room = OrderSteps(<String>[
-    StepName.roomPhotos,
-    StepName.roomPlace,
-    StepName.roomQuestions,
-    StepName.roomSize,
-    StepName.roomNotes,
-  ]);
-
-  /// طلب الأوضة الواحدة: تمانية خطوات. التصميم وملاحظاته الأول، وبعدهم المكان
-  /// واختيار الأوضة، وبعدها أسئلة الأوضة ومقاساتها وملاحظاتها، وفي الآخر
-  /// ملاحظات الطلب وموعده.
-  static const singleRoom = OrderSteps(<String>[
-    StepName.design,         // التصميم
-    StepName.photoNotes,     // ملاحظاتك
-    StepName.place,          // المكان
-    StepName.room,           // الأوضة
-    StepName.roomQuestions,  // الأسئلة
-    StepName.roomSize,       // المقاسات
-    StepName.roomNotes,      // الملاحظات
-    StepName.notesAndVisit,  // ملاحظاتك وموعدك
-  ]);
 }
 
-/// موقع العميل في طلب الفرش الكامل: أي أوضة من كام، واسمها.
-/// الشريط اللي فوق بيقرا منها، والهيدر بيكتب منها السطر التاني.
+/// موقع العميل بين الأوض في طلب الفرش الكامل: رقم الأوضة من كام، واسمها.
+/// شريط الأوض بيقرا منها، والهيدر بيكتب منها السطر التاني.
 class RoomProgress {
   const RoomProgress({
     required this.index,
@@ -143,8 +91,8 @@ const _count = <int, String>{
   20: 'عشرين',
 };
 
-/// «التالتة». فوق العشرين بيرجع أرقام، عشان مفيش طلب بيوصلها.
+/// «التالتة». فوق العشرين بيرجع أرقام، لأن أطول رحلة ممكنة بتعدي العشرين.
 String arOrdinal(int n) => _ordinal[n] ?? arDigits(n);
 
-/// «خمس».
+/// «خمس». فوق العشرين بيرجع أرقام.
 String arCount(int n) => _count[n] ?? arDigits(n);

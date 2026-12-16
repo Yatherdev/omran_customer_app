@@ -17,7 +17,7 @@ import '../../../../widgets/app_card.dart';
 import '../../../../widgets/app_empty_state.dart';
 import '../../../../widgets/app_flow_scaffold.dart';
 import '../../../../widgets/app_skeleton.dart';
-import '../../request/order_steps.dart';
+import '../../request/journey_steps.dart';
 import 'request_overview.dart';
 import '../../../../core/error_log.dart';
 
@@ -121,8 +121,8 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
     final question = _journey?['customer_question'] as String?;
     return AppFlowScaffold(
       title: 'متابعة الطلب',
-      steps: OrderSteps.single,
-      step: 5,
+      steps: emptyJourneyPlan.bar,
+      step: 1,
       showProgress: false,
       onBack: () => context.go('/requests'),
       banner: _offline
@@ -155,6 +155,14 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    // مسودة: بابها الوحيد إنها تترجع للخطوة اللي وقفت عندها.
+                    if (_request?['draft'] == true) ...[
+                      AppButton(
+                        label: 'كمّل طلبك من حيث ما وقفت',
+                        onPressed: () => context.push(resumeRouteFor(_request!)),
+                      ),
+                      const SizedBox(height: AppSpace.x4),
+                    ],
                     RequestOverview(
                       request: _request!,
                       orderNumber: _orderNumber,

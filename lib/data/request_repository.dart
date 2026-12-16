@@ -6,8 +6,6 @@ import 'package:uuid/uuid.dart';
 
 import 'auth_repository.dart';
 import 'models.dart';
-import 'models/full_furnishing.dart';
-import 'section_questions.dart';
 import '../presentation/features/request/full_furnishing_journey.dart';
 
 /// Customer request drafts and their photos. Status changes go through
@@ -278,32 +276,6 @@ class RequestRepository {
         if (budgetBand != null) 'budget_band': budgetBand,
       }).eq('id', requestId);
 
-  /// Bundle sections: replace the room list for this request.
-  Future<void> saveRooms(String requestId, List<String> categoryIds) async {
-    await _client
-        .from('request_rooms')
-        .delete()
-        .eq('request_id', requestId);
-    if (categoryIds.isEmpty) return;
-    await _client.from('request_rooms').insert([
-      for (var i = 0; i < categoryIds.length; i++)
-        {
-          'request_id': requestId,
-          'category_id': categoryIds[i],
-          'sort': i,
-        },
-    ]);
-  }
-
-  Future<List<String>> fetchRoomIds(String requestId) async {
-    final rows = await _client
-        .from('request_rooms')
-        .select('category_id')
-        .eq('request_id', requestId)
-        .order('sort');
-    return [for (final r in rows) r['category_id'] as String];
-  }
-
   /// Fields screen: upsert the answered field values for this request.
   Future<void> saveFieldValues(
     String requestId,
@@ -321,35 +293,146 @@ class RequestRepository {
     }
   }
 
-  /// Full-furnishing submit: stores the whole per-room draft as one jsonb
-  /// payload and mirrors one request_rooms row per room for staff filtering.
-  Future<void> saveFullFurnishing(
+  /// ---- الرحلة: المكان الواحد اللي كل حاجة بتتكتب فيه ------------------
+  ///
+  /// الأوض بتتكتب في مكانين في نفس النداء: `requests.rooms` (الحمولة الكاملة
+  /// اللي الشاشات بتقرا منها) و`request_rooms` (الصفوف اللي الستاف بيفلتر
+  /// عليها وبيعلّق على كل وحدة فيها). زمان كانت بتتكتب في الأول بس، والستاف
+  /// كان بيقرا من التاني — فطلب الفرش الكامل كان بيوصل الورشة من غير وحدات.
+  ///
+  /// المقاسات بتتكتب في `request_field_values` للطلب اللي فيه أوضة واحدة بس،
+  /// لأن الجدول ده مالوش عمود أوضة. طلب فيه أكتر من أوضة مقاساته بتفضل في
+  /// حمولة الطلب لحد ما يبقى للجدول عمود أوضة.
+  Future<void> saveJourneyRooms(
     String requestId,
-    FullFurnishingDraft draft,
-  ) async {
-    final cats = await _client.from('categories').select('id,name_ar');
-    final nameToId = <String, String>{
-      for (final c in cats) c['name_ar'] as String: c['id'] as String,
-    };
+    List<Map<String, dynamic>> rooms, {
+    String? journeyMode,
+    String? categoryId,
+  }) async {
     await _client.from('requests').update({
-      'full_furnishing': draft.toRequestJson(),
+      'rooms': rooms,
+      if (journeyMode != null) 'journey_mode': journeyMode,
+      if (categoryId != null && categoryId.isNotEmpty) 'category_id': categoryId,
     }).eq('id', requestId);
-    await _client.from('request_rooms').delete().eq('request_id', requestId);
-    final rows = <Map<String, dynamic>>[];
-    for (var i = 0; i < draft.rooms.length; i++) {
-      final cid = nameToId[sectionCategoryName[draft.rooms[i].sectionId]];
-      if (cid != null) {
-        rows.add({
-          'request_id': requestId,
-          'category_id': cid,
-          'sort': i,
-        });
+
+    // الوحدات: صف لكل أوضة بترتيب العميل. الصفوف الموجودة بتتحدّث في مكانها
+    // (معرّفها ما بيتغيّرش، فصور وبنود العرض اللي مربوطة بيها ما تتوهش).
+    final existing = await _client
+        .from('request_rooms')
+        .select('id, sort')
+        .eq('request_id', requestId)
+        .order('sort');
+    final bySort = <int, String>{
+      for (final row in existing) (row['sort'] as int? ?? 0): row['id'] as String,
+    };
+    final seenCategories = <String>{};
+    for (var i = 0; i < rooms.length; i++) {
+      final raw = rooms[i]['category_id'];
+      final cid = raw is String ? raw.trim() : '';
+      // مفيش قسم = مفيش وحدة تتسجل. نفس القسم مرتين = صف واحد بس
+      // (الجدول فيه unique على request_id و category_id).
+      if (cid.isEmpty || !seenCategories.add(cid)) continue;
+      final notes = (rooms[i]['notes'] as String?)?.trim() ?? '';
+      final row = <String, dynamic>{
+        'request_id': requestId,
+        'category_id': cid,
+        'sort': i,
+        'notes_ar': notes.isEmpty ? null : notes,
+      };
+      final id = bySort[i];
+      if (id == null) {
+        await _client.from('request_rooms').insert(row);
+      } else {
+        await _client.from('request_rooms').update(row).eq('id', id);
       }
     }
-    if (rows.isNotEmpty) {
-      await _client.from('request_rooms').insert(rows);
+    for (final entry in bySort.entries) {
+      if (entry.key >= rooms.length) {
+        await _client.from('request_rooms').delete().eq('id', entry.value);
+      }
+    }
+
+    // مستوى الطلب واحتياجاته: بيتجمعوا من الأوض هنا مرة واحدة،
+    // عشان شاشة المتابعة وعدّاد الجاهزية يقرأوا حاجة حقيقية.
+    final needs = <String>{};
+    for (final room in rooms) {
+      final raw = room['needs'];
+      if (raw is List) {
+        for (final n in raw) {
+          if (n is String && n.trim().isNotEmpty) needs.add(n);
+        }
+      }
+    }
+    String? level;
+    if (rooms.length == 1) {
+      final raw = rooms.first['level'];
+      if (raw is String) level = levelToDb(raw);
+    }
+    await _client.from('requests').update({
+      'needs': needs.toList(),
+      if (level != null) 'level': level,
+    }).eq('id', requestId);
+
+    if (rooms.length == 1) {
+      await _saveSingleRoomFieldValues(requestId, rooms.first);
     }
   }
+
+  /// مقاسات الأوضة الواحدة في `request_field_values` بمفاتيحها الحقيقية.
+  Future<void> _saveSingleRoomFieldValues(
+    String requestId,
+    Map<String, dynamic> room,
+  ) async {
+    final raw = room['fields'];
+    if (raw is! Map) return;
+    final rows = <Map<String, dynamic>>[];
+    var sort = 0;
+    for (final entry in raw.entries) {
+      final value = entry.value;
+      if (value is! Map) continue;
+      final cm = value['value_cm'];
+      final source = value['source'];
+      rows.add(<String, dynamic>{
+        'request_id': requestId,
+        'field_key': entry.key.toString(),
+        'label_ar': (value['label'] as String?) ?? entry.key.toString(),
+        'value_cm': cm is num ? cm : null,
+        'source': source is String && _fieldSources.contains(source)
+            ? source
+            : 'unknown',
+        'sort': sort++,
+      });
+    }
+    if (rows.isEmpty) return;
+    await _client
+        .from('request_field_values')
+        .upsert(rows, onConflict: 'request_id,field_key');
+  }
+
+  /// ملاحظة أوضة واحدة على صفها في request_rooms (الستاف بيقرا من هناك).
+  Future<void> saveRoomNote(String requestId, int index, String note) async {
+    final text = note.trim();
+    await _client
+        .from('request_rooms')
+        .update({'notes_ar': text.isEmpty ? null : text})
+        .eq('request_id', requestId)
+        .eq('sort', index);
+  }
+
+  /// الأولويات والميزانية: بيتسألوا مرة واحدة على الطلب كله.
+  Future<void> savePrioritiesAndBudget(
+    String requestId, {
+    required List<String> priorities,
+    String? budgetBand,
+    int? budgetMin,
+    int? budgetMax,
+  }) =>
+      _client.from('requests').update({
+        'priorities': priorities,
+        'budget_band': budgetBand,
+        'budget_min': budgetMin,
+        'budget_max': budgetMax,
+      }).eq('id', requestId);
 
   /// Display name of the expert assigned to this request, if any.
   Future<String?> fetchAssignedStaffName(String requestId) async {
@@ -432,3 +515,19 @@ class SubmitRequestException implements Exception {
 final requestRepositoryProvider = Provider<RequestRepository>(
   (ref) => RequestRepository(ref.watch(supabaseClientProvider)),
 );
+
+/// أسماء المستويات اللي العميل بيشوفها → قيم العمود في الداتابيز.
+const _levelLabelsToDb = <String, String>{
+  'اقتصادي': 'economy',
+  'متوازن': 'balanced',
+  'فاخر': 'premium',
+  'رشّح لي': 'recommend',
+};
+
+/// مستوى بالعربي (زي ما الشاشة بتكتبه) → قيمة العمود. أي حاجة تانية null.
+String? levelToDb(String? label) {
+  if (label == null) return null;
+  return _levelLabelsToDb[label.trim()];
+}
+
+const _fieldSources = <String>{'measured', 'estimated', 'unknown'};

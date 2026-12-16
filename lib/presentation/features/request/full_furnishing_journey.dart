@@ -78,17 +78,6 @@ final journeyModeProvider = FutureProvider.family<OrderJourneyMode, String>(
   },
 );
 
-/// الوضع للعرض في شاشة: من الطلب المحفوظ لو اتقرا، وإلا من الذاكرة.
-/// بيتحط في build عشان rebuild يتبع تغيّر الطلب أو الذاكرة.
-OrderJourneyMode journeyModeOf(WidgetRef ref, String? requestId) {
-  if (requestId != null && requestId.isNotEmpty) {
-    final mode =
-        ref.watch(journeyModeProvider(requestId)).valueOrNull;
-    if (mode != null) return mode;
-  }
-  return ref.watch(fullFurnishingProvider).mode;
-}
-
 /// أوضة جديدة بحقولها الفاضية. الشاشات بتملاها بعدين.
 Map<String, dynamic> emptyRoom(PickedRoom room) => <String, dynamic>{
       'room_key': room.roomKey,
@@ -235,7 +224,8 @@ Future<void> saveRoom(
     throw StateError('room $index is not in request $requestId');
   }
   rooms[index] = Map<String, dynamic>.from(room);
-  await repo.updateFields(requestId, <String, dynamic>{'rooms': rooms});
+  // كتابة واحدة بتحدّث الحمولة والوحدات مع بعض — مفيش مكان بيتكتب لوحده.
+  await repo.saveJourneyRooms(requestId, rooms);
 }
 
 /// الرجوع من أول شاشة في الرحلة: بيرجع لو فيه حاجة تحته، وإلا للرئيسية.

@@ -1,6 +1,5 @@
-// SCREEN: ميزانية المشروع — خاصة بفلو «فرش أثاث كامل».
-// شرائح الميزانية الجاهزة + اختيار «اكتب مبلغك بالظبط» بحقلين من/إلى.
-// شاشة «أولوياتك» و«مكان التنفيذ» مش بيستخدموا في الرحلة دي.
+// الأولويات والميزانية — خطوة واحدة على مستوى الطلب كله، بتتسأل مرة واحدة.
+// شرائح الميزانية الجاهزة + «اكتب مبلغك بالظبط» + الأولويات (أكتر من واحدة).
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -15,8 +14,7 @@ import '../../../widgets/app_flow_scaffold.dart';
 import '../../../widgets/app_hero.dart';
 import '../../../widgets/app_level_card.dart';
 import '../../../widgets/app_section_label.dart';
-import 'full_furnishing_journey.dart';
-import 'order_steps.dart';
+import 'journey_steps.dart';
 import 'section_content.dart';
 import '../../../core/error_log.dart';
 
@@ -33,9 +31,17 @@ class OrderBudgetScreen extends ConsumerStatefulWidget {
 class _OrderBudgetScreenState extends ConsumerState<OrderBudgetScreen> {
   final TextEditingController _min = TextEditingController();
   final TextEditingController _max = TextEditingController();
+  final Set<String> _priorities = <String>{};
   String _budget = 'undecided';
   bool _saving = false;
+  bool _loading = true;
   String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
 
   @override
   void dispose() {
@@ -50,22 +56,52 @@ class _OrderBudgetScreenState extends ConsumerState<OrderBudgetScreen> {
         (m) => '${'٠١٢٣٤٥٦٧٨٩'.indexOf(m[0]!)}',
       );
 
-  int? _amount(TextEditingController c) =>
-      int.tryParse(_latin(c.text));
+  int? _amount(TextEditingController c) => int.tryParse(_latin(c.text));
+
+  /// الرجوع للشاشة بيعرض اللي اتحفظ — مش شاشة فاضية من أول وجديد.
+  Future<void> _load() async {
+    try {
+      final request =
+          await ref.read(requestRepositoryProvider).fetchRequest(widget.requestId);
+      if (!mounted) return;
+      setState(() {
+        final saved = request?['priorities'];
+        if (saved is List) {
+          _priorities
+            ..clear()
+            ..addAll(saved.whereType<String>());
+        }
+        final band = request?['budget_band'];
+        if (band is String && band.isNotEmpty) _budget = band;
+        final min = request?['budget_min'];
+        if (min is num) _min.text = '${min.toInt()}';
+        final max = request?['budget_max'];
+        if (max is num) _max.text = '${max.toInt()}';
+        _loading = false;
+      });
+    } catch (e) {
+      logError('order_budget_screen._load', e);
+      if (mounted) setState(() => _loading = false);
+    }
+  }
 
   Future<void> _next() async {
-    setState(() => _saving = true);
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
     try {
-      await ref.read(requestRepositoryProvider).updateFields(
-        widget.requestId,
-        {
-          'budget_band': _budget,
-          'budget_min': _amount(_min),
-          'budget_max': _amount(_max),
-        },
-      );
+      await ref.read(requestRepositoryProvider).savePrioritiesAndBudget(
+            widget.requestId,
+            priorities: _priorities.toList(),
+            budgetBand: _budget,
+            budgetMin: _amount(_min),
+            budgetMax: _amount(_max),
+          );
       if (!mounted) return;
-      context.push('/request/${widget.requestId}/review');
+      // الخطوة اللي بعد الميزانية في الخطة دايمًا «ملاحظاتك وموعدك»،
+      // وبعدها المراجعة.
+      context.push('/request/${widget.requestId}/notes');
     } catch (e) {
       logError('order_budget_screen._next', e);
       if (mounted) setState(() => _error = 'مش قادرين نحفظ، جرّب تاني');
@@ -76,17 +112,13 @@ class _OrderBudgetScreenState extends ConsumerState<OrderBudgetScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // الشريط بيقف على آخر خطوة في الوضعين — التمانية في الأوضة الواحدة
-    // والخمس في الفرش الكامل.
-    final single = journeyModeOf(ref, widget.requestId) ==
-        OrderJourneyMode.single;
-    final steps = single ? OrderSteps.singleRoom : OrderSteps.room;
+    final plan = journeyPlanOf(ref, widget.requestId);
     return AppFlowScaffold(
-      title: 'ميزانية المشروع',
-      steps: steps,
-      step: steps.total,
+      title: 'الأولويات والميزانية',
+      steps: plan.bar,
+      step: plan.stepOf(JourneyPlan.budgetKey),
       onBack: () => context.pop(),
-      busy: _saving,
+      busy: _saving || _loading,
       banner: _error == null
           ? null
           : AppBanner(
@@ -98,10 +130,25 @@ class _OrderBudgetScreenState extends ConsumerState<OrderBudgetScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const AppHero(
-            title: 'ميزانية المشروع',
+            title: 'الأولويات والميزانية',
             message:
-                'اختار التقريبية اللي في دماغك، أو اكتب المبلغ اللي ناوي تصرفه بالظبط. الاتنين اختياريين.',
+                'قولنا إيه الأهم بالنسبالك، والمبلغ اللي في دماغك. كله اختياري — اللي مش عارفه سيبه فاضي.',
           ),
+          const SizedBox(height: AppSpace.x4),
+          const AppSectionLabel('إيه الأهم بالنسبالك؟'),
+          const SizedBox(height: AppSpace.x2),
+          for (final p in kPriorities)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpace.blockGap),
+              child: AppLevelCard(
+                title: p,
+                caption: '',
+                selected: _priorities.contains(p),
+                onTap: () => setState(() {
+                  if (!_priorities.remove(p)) _priorities.add(p);
+                }),
+              ),
+            ),
           const SizedBox(height: AppSpace.x4),
           const AppSectionLabel('الميزانية التقريبية'),
           const SizedBox(height: AppSpace.x2),
@@ -145,8 +192,8 @@ class _OrderBudgetScreenState extends ConsumerState<OrderBudgetScreen> {
         ],
       ),
       primary: AppButton(
-        label: 'كمّل للمراجعة',
-        onPressed: _saving ? null : _next,
+        label: 'كمّل',
+        onPressed: _saving || _loading ? null : _next,
       ),
       secondary: AppButtonSecondary(
         label: 'رجوع',

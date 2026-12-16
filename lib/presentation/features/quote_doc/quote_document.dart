@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import '../../../core/formatters.dart';
 import 'quote_palette.dart';
 
+export 'quote_palette.dart';
+
 // ---------------------------------------------------------------------------
 // THE quote document.
 //
