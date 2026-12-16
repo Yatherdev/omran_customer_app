@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/theme.dart';
 
-import '../../../theme/colors.dart';
-import '../../../theme/typography.dart';
 
 /// 5-stage request journey shown inside the detail header card.
 /// Completed stages are tappable — the parent resolves the destination.
@@ -143,7 +142,7 @@ class _TimelineRow extends StatelessWidget {
                       children: [
                         Text(
                           title,
-                          style: AppText.bodyMedium.copyWith(
+                          style: AppText.of(context).bodyMedium.copyWith(
                             color: done || current
                                 ? AppColors.heading
                                 : AppColors.muted,
@@ -155,7 +154,7 @@ class _TimelineRow extends StatelessWidget {
                         if (upcoming)
                           Text(
                             'لسه ماوصلتش',
-                            style: AppText.caption.copyWith(
+                            style: AppText.of(context).caption.copyWith(
                               color: AppColors.muted,
                               fontSize: 10,
                             ),

@@ -4,10 +4,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/auth_strings.dart';
 import 'auth_ui.dart';
-import '../../theme/colors.dart';
-import '../../theme/spacing.dart';
-import '../../theme/typography.dart';
 import '../../../core/error_log.dart';
+import '../../../core/theme/theme.dart';
 
 /// The account exists and the address is confirmed. The approved screen puts
 /// the lockup first, then the walnut check circle, then the headline: the check
@@ -85,10 +83,10 @@ class SuccessScreen extends StatelessWidget {
           if (address != null && address.isNotEmpty)
             Container(
               padding:
-                  const EdgeInsets.symmetric(horizontal: AppSpacing.x4, vertical: 14),
+                  const EdgeInsets.symmetric(horizontal: AppSpace.x4, vertical: 14),
               decoration: BoxDecoration(
                 color: AppColors.cardTop,
-                borderRadius: BorderRadius.circular(AppRadius.button),
+                borderRadius: BorderRadius.circular(AppRadius.control),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -98,14 +96,14 @@ class SuccessScreen extends StatelessWidget {
                     children: <Widget>[
                       Text(
                         AuthStrings.successEmailLabel,
-style: AppText.authMeta,
+style: AppText.of(context).authMeta,
                       ),
                       Flexible(
                         child: Text(
                           address,
                           textDirection: TextDirection.ltr,
                           overflow: TextOverflow.ellipsis,
-style: AppText.authLink,
+style: AppText.of(context).authLink,
                         ),
                       ),
                     ],
@@ -123,11 +121,11 @@ style: AppText.authLink,
                       children: <Widget>[
                         Text(
                           AuthStrings.successStateLabel,
-style: AppText.authMeta,
+style: AppText.of(context).authMeta,
                         ),
                         Text(
                           AuthStrings.successStateValue,
-style: AppText.authLink.copyWith(color: AppColors.success),
+style: AppText.of(context).authLink.copyWith(color: AppColors.success),
                         ),
                       ],
                     ),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../theme/app_tokens.dart';
 import 'app_chip.dart';
+import '../core/theme/theme.dart';
 
 /// Read-only field: small label above a bold value.
 class AppFieldDisplay extends StatelessWidget {
@@ -19,18 +19,18 @@ class AppFieldDisplay extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.paper,
         borderRadius: BorderRadius.circular(AppRadius.field),
-        border: Border.all(color: AppColors.border, width: 1.5),
+        border: Border.all(color: AppColors.inputBorder, width: 1.5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(label, style: AppType.label.copyWith(color: AppColors.ink2)),
+          Text(label, style: AppType.of(context).label.copyWith(color: AppColors.ink2)),
           const SizedBox(height: 2),
-          Text(value, style: AppType.fieldValue),
+          Text(value, style: AppType.of(context).fieldValue),
           if (hint != null) ...[
             const SizedBox(height: 2),
-            Text(hint!, style: AppType.tiny.copyWith(color: AppColors.ink3)),
+            Text(hint!, style: AppType.of(context).tiny.copyWith(color: AppColors.ink3)),
           ],
         ],
       ),
@@ -67,7 +67,7 @@ class AppTextField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (label != null) ...[
-          Text(label!, style: AppType.label.copyWith(color: AppColors.ink2)),
+          Text(label!, style: AppType.of(context).label.copyWith(color: AppColors.ink2)),
           const SizedBox(height: AppSpace.x1),
         ],
         TextField(
@@ -76,7 +76,7 @@ class AppTextField extends StatelessWidget {
           maxLength: maxLength,
           keyboardType: keyboardType,
           onChanged: onChanged,
-          style: AppType.fieldValue,
+          style: AppType.of(context).fieldValue,
           decoration: InputDecoration(
             hintText: hint,
             errorText: errorText,
@@ -128,7 +128,7 @@ class AppMeasurementRow extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.paper,
         borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: AppColors.border, width: 1.5),
+        border: Border.all(color: AppColors.inputBorder, width: 1.5),
       ),
       child: Row(
         children: [
@@ -138,7 +138,7 @@ class AppMeasurementRow extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Text(label, style: AppType.bodyStrong),
+                    Text(label, style: AppType.of(context).bodyStrong),
                     if (optional) ...[
                       const SizedBox(width: AppSpace.x2),
                       const AppPill(label: 'اختياري'),
@@ -146,7 +146,7 @@ class AppMeasurementRow extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 2),
-                Text(hint, style: AppType.tiny.copyWith(color: AppColors.ink2)),
+                Text(hint, style: AppType.of(context).tiny.copyWith(color: AppColors.ink2)),
               ],
             ),
           ),
@@ -158,7 +158,7 @@ class AppMeasurementRow extends StatelessWidget {
               enabled: !unknown,
               textAlign: TextAlign.end,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              style: AppType.fieldValue.copyWith(color: unknown ? AppColors.ink3 : AppColors.ink),
+              style: AppType.of(context).fieldValue.copyWith(color: unknown ? AppColors.ink3 : AppColors.ink),
               decoration: const InputDecoration(
                 isDense: true,
                 contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),

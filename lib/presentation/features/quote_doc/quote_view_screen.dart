@@ -14,12 +14,12 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/error_log.dart';
 import '../../../data/payment_repository.dart';
-import '../../theme/app_theme.dart';
 import '../../widgets/overlays.dart';
 import 'quote_confirm_sheet.dart';
 import 'quote_document.dart';
 import 'quote_palette.dart';
 import 'quote_shared.dart';
+import '../../../core/theme/theme.dart';
 
 // ---------------------------------------------------------------------------
 // S1: عرض السعر — the customer's quote screen.
@@ -468,7 +468,14 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
               padding: EdgeInsets.zero,
             ),
             child: Theme(
-              data: buildAppTheme(),
+              data: buildAppTheme(
+                const Sizes(
+                  width: 390,
+                  height: 844,
+                  scale: 1,
+                  textScale: 1,
+                ),
+              ),
               // Material is load-bearing: without it every Text inherits the
               // red/yellow error style and the PDF prints yellow double
               // underlines under the whole document.

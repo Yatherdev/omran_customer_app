@@ -1,8 +1,9 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
-import '../theme/app_tokens.dart';
 import 'app_field.dart';
 import 'app_thumb_strip.dart';
+import '../core/theme/theme.dart';
+import '../core/formatters.dart';
 
 /// One photo and its note, as on the notes screen.
 /// White card, 1.5 #DDD5CA, radius 14, padding 9/10.
@@ -31,7 +32,7 @@ class AppNoteCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.paper,
         borderRadius: BorderRadius.circular(AppRadius.noteCard),
-        border: Border.all(color: AppColors.border, width: 1.5),
+        border: Border.all(color: AppColors.inputBorder, width: 1.5),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -57,11 +58,11 @@ class AppNoteCard extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                       decoration: BoxDecoration(
                         color: AppColors.badge,
-                        borderRadius: BorderRadius.circular(AppRadius.pill),
+                        borderRadius: BorderRadius.circular(AppRadius.chip),
                       ),
                       child: Text(
                         arDigits(number),
-                        style: AppType.pill.copyWith(fontSize: 9, color: AppColors.onAccent),
+                        style: AppType.of(context).pill.copyWith(fontSize: 9, color: AppColors.onAccent),
                       ),
                     ),
                   ),
@@ -74,7 +75,7 @@ class AppNoteCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('صورة ${arDigits(number)}', style: AppType.title.copyWith(fontSize: 11.5)),
+                Text('صورة ${arDigits(number)}', style: AppType.of(context).title.copyWith(fontSize: 11.5)),
                 const SizedBox(height: 3),
                 AppTextField(
                   controller: controller,

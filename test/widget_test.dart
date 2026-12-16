@@ -5,7 +5,7 @@ import 'package:omran/core/formatters.dart';
 import 'package:omran/data/auth_repository.dart';
 import 'package:omran/presentation/features/auth_v2/auth_ui.dart';
 import 'package:omran/presentation/features/auth_v2/login_screen.dart';
-import 'package:omran/presentation/theme/app_theme.dart';
+import 'package:omran/core/theme/theme.dart';
 
 void main() {
   testWidgets('Login screen renders mark, fields and CTA',
@@ -15,7 +15,7 @@ void main() {
         overrides: [
           authFlagsProvider.overrideWith((ref) async => AuthFlags.fallback),
         ],
-        child: MaterialApp(theme: buildAppTheme(), home: const LoginScreen()),
+        child: MaterialApp(theme: buildAppTheme(const Sizes(width: 412, height: 844, scale: 1, textScale: 1)), home: const LoginScreen()),
       ),
     );
     await tester.pump();

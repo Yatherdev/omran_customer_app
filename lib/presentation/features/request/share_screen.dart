@@ -21,8 +21,7 @@ import '../../../data/catalog_repository.dart';
 import '../../../data/models.dart';
 import '../../../data/request_repository.dart';
 import '../../../data/share_sheet.dart';
-import '../../../theme/app_icons.dart';
-import '../../../theme/app_tokens.dart';
+import '../../../core/kit/app_icons.dart';
 import '../../../widgets/app_banner.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_card.dart';
@@ -33,6 +32,8 @@ import '../../../widgets/app_paper_mock.dart';
 import '../../../widgets/app_section_label.dart';
 import '../../../widgets/app_skeleton.dart';
 import '../../../core/error_log.dart';
+import '../../../core/theme/theme.dart';
+import '../../../core/formatters.dart';
 
 /// أقصى عدد صور في الورقة — الورقة بتزيد، بس مش بلا نهاية.
 const int _maxPdfPhotos = 24;
@@ -328,15 +329,15 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
                   message: 'الصفحة دي بتجمع طلبك في ورقة واحدة. تقدر تنزّلها PDF، أو تبعتها على واتساب.',
                 ),
                 const SizedBox(height: AppSpace.x4),
-                const AppCard(
+                AppCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('الصفحة دي بتعمل إيه', style: AppType.bodyStrong),
+                      Text('الصفحة دي بتعمل إيه', style: AppType.of(context).bodyStrong),
                       SizedBox(height: AppSpace.x1),
                       Text(
                         'بتاخد اللي كتبته واختارته — الأوض، المقاسات، وملاحظاتك على كل صورة — وتحوّله لورقة واحدة تقدر تحتفظ بيها أو تبعتها.',
-                        style: AppType.caption,
+                        style: AppType.of(context).caption,
                       ),
                     ],
                   ),
@@ -344,13 +345,13 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
                 const SizedBox(height: AppSpace.blockGap),
                 AppCard(
                   onTap: _generating ? null : _download,
-                  child: const Column(
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('تنزيل PDF', style: AppType.bodyStrong),
+                      Text('تنزيل PDF', style: AppType.of(context).bodyStrong),
                       SizedBox(height: AppSpace.x1),
                       Text('ورقة على جهازك، صفحة وبتزيد لو الطلب كبير',
-                          style: AppType.caption),
+                          style: AppType.of(context).caption),
                     ],
                   ),
                 ),

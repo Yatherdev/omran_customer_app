@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import '../theme/app_tokens.dart';
 import '../presentation/features/request/order_steps.dart';
 import 'app_header.dart';
 import 'app_step_bar.dart';
+import '../core/theme/theme.dart';
 
 /// الإطار اللي كل شاشة في الرحلة بتستخدمه: هيدر، شريط الأوض، شريط الخطوات،
 /// محتوى بيسكرول، فوتر ثابت. كل شاشة بتوصف المحتوى بس.
@@ -95,7 +95,7 @@ class AppFlowScaffold extends StatelessWidget {
                 padding: EdgeInsets.symmetric(horizontal: AppSpace.screenPadding),
                 child: LinearProgressIndicator(
                   minHeight: 3,
-                  color: AppColors.accent,
+                  color: AppColors.primary,
                   backgroundColor: AppColors.stepTrack,
                 ),
               ),

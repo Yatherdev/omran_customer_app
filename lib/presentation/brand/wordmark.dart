@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/theme.dart';
 
-import '../theme/colors.dart';
-import '../theme/typography.dart';
 
 /// The Omran wordmark: «عمران» in Noto Kufi Arabic Black where the dot of the
 /// final ن is drawn as tree rings (thick outer gold ring, thin inner ring,
@@ -34,7 +33,7 @@ class Wordmark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = AppText.brandDisplay.copyWith(
+    final style = AppText.of(context).brandDisplay.copyWith(
       fontSize: fontSize,
       color: color,
     );
@@ -49,7 +48,7 @@ class Wordmark extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             endorsement,
-            style: AppText.caption.copyWith(fontSize: fontSize * 0.36),
+            style: AppText.of(context).caption.copyWith(fontSize: fontSize * 0.36),
           ),
         ],
       ],

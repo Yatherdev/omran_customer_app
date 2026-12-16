@@ -4,7 +4,7 @@
 // شغّله بـ: flutter test test/request/other_section_test.dart
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omran/presentation/features/request/section_content.dart';
-import 'package:omran/theme/app_sections.dart';
+import 'package:omran/core/kit/app_sections.dart';
 
 void main() {
   final other = omranSections.firstWhere((s) => s.id == 'other');

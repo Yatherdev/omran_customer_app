@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../theme/app_tokens.dart';
+import '../core/theme/theme.dart';
 
 /// Small bold label above a block, e.g. «احتياجات القسم».
 class AppSectionLabel extends StatelessWidget {
@@ -12,7 +12,7 @@ class AppSectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Text(text, style: AppType.section.copyWith(color: AppColors.ink2)),
+        Text(text, style: AppType.of(context).section.copyWith(color: AppColors.ink2)),
         const Spacer(),
         if (trailing != null) trailing!,
       ],

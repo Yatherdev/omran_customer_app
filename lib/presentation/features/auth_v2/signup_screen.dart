@@ -7,8 +7,8 @@ import '../../../core/auth_strings.dart';
 import '../../../data/auth_error_map.dart';
 import '../../../data/auth_repository.dart';
 import 'auth_ui.dart';
-import '../../theme/spacing.dart';
 import '../../../core/error_log.dart';
+import '../../../core/theme/theme.dart';
 
 /// A2 إنشاء حساب (spec 6a3, PDF C2). Mandatory: no customer reaches the app
 /// without an account. Three fields, one walnut button, social row, terms.
@@ -295,19 +295,19 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
               if (!f) blur('confirm');
             },
           ),
-          const SizedBox(height: AppSpacing.x4),
+          const SizedBox(height: AppSpace.x4),
           AuthPrimaryButton(
             label: AuthStrings.signupButton,
             loading: _loading,
             enabled: !_loading,
             onPressed: _signup,
           ),
-          const SizedBox(height: AppSpacing.x4),
+          const SizedBox(height: AppSpace.x4),
           AuthTermsLine(
             onTerms: () => context.push('/account/legal/terms'),
             onPrivacy: () => context.push('/account/legal/privacy'),
           ),
-          const SizedBox(height: AppSpacing.x5),
+          const SizedBox(height: AppSpace.x5),
           AuthFooterLine(
             question: AuthStrings.haveAccountLine,
             action: AuthStrings.loginLink,

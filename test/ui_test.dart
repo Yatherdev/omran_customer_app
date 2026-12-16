@@ -5,7 +5,7 @@ import 'package:omran/presentation/presentation.dart';
 
 Widget _wrap(Widget child) {
   return MaterialApp(
-    theme: buildAppTheme(),
+    theme: buildAppTheme(const Sizes(width: 412, height: 844, scale: 1, textScale: 1)),
     home: Scaffold(
       body: Directionality(
         textDirection: TextDirection.rtl,
@@ -146,7 +146,7 @@ void main() {
   testWidgets('golden: core components', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: buildAppTheme(),
+        theme: buildAppTheme(const Sizes(width: 412, height: 844, scale: 1, textScale: 1)),
         home: Scaffold(
           body: Directionality(
             textDirection: TextDirection.rtl,

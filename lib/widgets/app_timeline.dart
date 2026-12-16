@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../theme/app_tokens.dart';
+import '../core/theme/theme.dart';
 
 enum TimelineState { done, current, upcoming }
 
@@ -23,8 +23,8 @@ class AppTimelineStop extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dotColor = switch (state) {
-      TimelineState.done => AppColors.accent,
-      TimelineState.current => AppColors.accent,
+      TimelineState.done => AppColors.primary,
+      TimelineState.current => AppColors.primary,
       TimelineState.upcoming => AppColors.border2,
     };
     return IntrinsicHeight(
@@ -54,12 +54,12 @@ class AppTimelineStop extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: AppType.bodyStrong.copyWith(
+                    style: AppType.of(context).bodyStrong.copyWith(
                       color: highlight ? AppColors.warm : AppColors.ink,
                     ),
                   ),
                   if (subtitle != null)
-                    Text(subtitle!, style: AppType.tiny.copyWith(color: AppColors.ink2)),
+                    Text(subtitle!, style: AppType.of(context).tiny.copyWith(color: AppColors.ink2)),
                 ],
               ),
             ),

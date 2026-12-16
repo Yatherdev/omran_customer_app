@@ -2,11 +2,9 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
-import '../theme/colors.dart';
-import '../theme/spacing.dart';
-import '../theme/typography.dart';
 import 'common.dart';
 import 'app_image.dart';
+import '../../core/theme/theme.dart';
 
 /// One photo inside a slot: local file or remote thumbnail plus optional note.
 class SlotPhoto {
@@ -40,13 +38,13 @@ class PhotoSlot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.x3),
+      padding: const EdgeInsets.all(AppSpace.x3),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Expanded(child: Text(label, style: AppText.section)),
+              Expanded(child: Text(label, style: AppText.of(context).section)),
               AppChip(
                 label: isRequired ? 'مطلوب' : 'اختياري',
                 backgroundColor: isRequired
@@ -59,16 +57,16 @@ class PhotoSlot extends StatelessWidget {
             ],
           ),
           if (hint != null) ...[
-            const SizedBox(height: AppSpacing.x1),
-            Text(hint!, style: AppText.caption),
+            const SizedBox(height: AppSpace.x1),
+            Text(hint!, style: AppText.of(context).caption),
           ],
-          const SizedBox(height: AppSpacing.x3),
+          const SizedBox(height: AppSpace.x3),
           if (photos.isEmpty)
             _EmptySlot(onTap: onAdd)
           else
             Wrap(
-              spacing: AppSpacing.x2,
-              runSpacing: AppSpacing.x2,
+              spacing: AppSpace.x2,
+              runSpacing: AppSpace.x2,
               children: [
                 for (var i = 0; i < photos.length; i++)
                   _SlotThumb(
@@ -122,8 +120,8 @@ class _EmptySlot extends StatelessWidget {
                 color: AppColors.oak500,
                 size: 26,
               ),
-              const SizedBox(height: AppSpacing.x1),
-              Text('ارفع صورة', style: AppText.caption),
+              const SizedBox(height: AppSpace.x1),
+              Text('ارفع صورة', style: AppText.of(context).caption),
             ],
           ),
         ),
@@ -192,7 +190,7 @@ class _SlotThumb extends StatelessWidget {
             width: 88,
             child: Text(
               photo.note!,
-              style: AppText.tiny,
+              style: AppText.of(context).tiny,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,

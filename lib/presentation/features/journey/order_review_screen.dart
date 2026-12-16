@@ -9,9 +9,6 @@ import '../../../data/ops_config.dart';
 import '../../../data/journey_repository.dart';
 import '../../../data/realtime_db_tick.dart';
 import '../../../core/error_log.dart';
-import '../../theme/colors.dart';
-import '../../theme/spacing.dart';
-import '../../theme/typography.dart';
 import '../../widgets/app_image.dart';
 import '../../widgets/buttons.dart';
 import '../../widgets/common.dart';
@@ -20,6 +17,7 @@ import '../../widgets/inputs.dart';
 import '../../widgets/live_refresh.dart';
 import '../../widgets/overlays.dart';
 import 'journey_shared.dart';
+import '../../../core/theme/theme.dart';
 
 final _reviewProvider =
     FutureProvider.family<Map<String, dynamic>, String>(
@@ -253,7 +251,7 @@ class _ReviewBody extends StatelessWidget {
         .whereType<Map<String, dynamic>>()
         .toList();
     final compact = rooms.length <= 1;
-    final gap = compact ? 8.0 : AppSpacing.x3;
+    final gap = compact ? 8.0 : AppSpace.x3;
 
     // Review exists but has no notes and no photo annotations anywhere.
     var hasContent = generalNotes.isNotEmpty;
@@ -272,17 +270,17 @@ class _ReviewBody extends StatelessWidget {
     // NO REVIEW YET
     if (review == null) {
       return ListView(
-        padding: const EdgeInsets.all(AppSpacing.screenPadding),
+        padding: const EdgeInsets.all(AppSpace.screenPadding),
         children: [
           AppCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('الورشة لسه بتراجع طلبك', style: AppText.section),
-                const SizedBox(height: AppSpacing.x2),
+                Text('الورشة لسه بتراجع طلبك', style: AppText.of(context).section),
+                const SizedBox(height: AppSpace.x2),
                 Text(
                   _waitingLine(),
-                  style: AppText.bodyMedium
+                  style: AppText.of(context).bodyMedium
                       .copyWith(color: AppColors.muted, height: 1.7),
                 ),
               ],
@@ -296,7 +294,7 @@ class _ReviewBody extends StatelessWidget {
       children: [
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.all(AppSpacing.screenPadding),
+            padding: const EdgeInsets.all(AppSpace.screenPadding),
             children: [
               _ReviewerCard(review: review),
               SizedBox(height: gap),
@@ -306,11 +304,11 @@ class _ReviewBody extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('المراجعة خلصت من غير ملاحظات',
-                          style: AppText.section),
-                      const SizedBox(height: AppSpacing.x2),
+                          style: AppText.of(context).section),
+                      const SizedBox(height: AppSpace.x2),
                       Text(
                         'الخبير راجع الطلب ومفيش حاجة محتاجة تعديل.',
-                        style: AppText.caption.copyWith(
+                        style: AppText.of(context).caption.copyWith(
                             color: AppColors.muted, height: 1.7),
                       ),
                     ],
@@ -373,7 +371,7 @@ class _ReviewerCard extends StatelessWidget {
             backgroundColor: AppColors.primary,
             child: Text(
               name.characters.first,
-              style: AppText.caption.copyWith(
+              style: AppText.of(context).caption.copyWith(
                   color: const Color(0xFFF6EEE0),
                   fontWeight: FontWeight.w700),
             ),
@@ -384,11 +382,11 @@ class _ReviewerCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(name,
-                    style: AppText.caption.copyWith(
+                    style: AppText.of(context).caption.copyWith(
                         fontWeight: FontWeight.w700,
                         color: AppColors.heading)),
                 Text('خبير في فريق عمران · راجع طلبك',
-                    style: AppText.tiny
+                    style: AppText.of(context).tiny
                         .copyWith(color: AppColors.disabledText)),
               ],
             ),
@@ -397,10 +395,10 @@ class _ReviewerCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(date,
-                  style: AppText.tiny
+                  style: AppText.of(context).tiny
                       .copyWith(color: AppColors.disabledText)),
               Text(time,
-                  style: AppText.tiny
+                  style: AppText.of(context).tiny
                       .copyWith(color: AppColors.disabledText)),
             ],
           ),
@@ -428,11 +426,11 @@ class _GeneralNotesCard extends StatelessWidget {
             children: [
               Expanded(
                   child: Text('ملاحظات عامة على الطلب',
-                      style: AppText.section)),
+                      style: AppText.of(context).section)),
               const JourneyChip(label: 'على الطلب كله'),
             ],
           ),
-          const SizedBox(height: AppSpacing.x2),
+          const SizedBox(height: AppSpace.x2),
           for (var i = 0; i < notes.length; i++) ...[
             if (i > 0)
               const Divider(height: 1, color: AppColors.rowLine),
@@ -453,7 +451,7 @@ class _NoteLine extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 7),
       child: Text(text,
-          style: AppText.caption
+          style: AppText.of(context).caption
               .copyWith(color: AppColors.muted, height: 1.7)),
     );
   }
@@ -524,7 +522,7 @@ class _RoomBlock extends StatelessWidget {
                     size: 17, color: AppColors.primary),
               ),
               const SizedBox(width: 8),
-              Expanded(child: Text(name, style: AppText.section)),
+              Expanded(child: Text(name, style: AppText.of(context).section)),
               if (notes.isNotEmpty)
                 JourneyChip(label: _notesCountLabel(notes.length)),
             ],
@@ -548,7 +546,7 @@ class _RoomBlock extends StatelessWidget {
                 Expanded(
                   child: Text(
                     'الخبير راجع $lineName ومفيش عليها ملاحظات. مفيش تعديل مطلوب، والطلب زي ما هو.',
-                    style: AppText.caption
+                    style: AppText.of(context).caption
                         .copyWith(color: AppColors.muted, height: 1.7),
                   ),
                 ),
@@ -566,7 +564,7 @@ class _RoomBlock extends StatelessWidget {
           ] else ...[
             SizedBox(height: innerGap),
             Text('مفيش صور مرفوعة للأوضة دي.',
-                style: AppText.tiny
+                style: AppText.of(context).tiny
                     .copyWith(color: AppColors.disabledText)),
           ],
         ],
@@ -640,7 +638,7 @@ class _RoomNoteState extends ConsumerState<_RoomNote> {
             TextSpan(children: [
               TextSpan(
                   text: body,
-                  style: AppText.caption.copyWith(
+                  style: AppText.of(context).caption.copyWith(
                       color: AppColors.muted, height: 1.7)),
               if (!_editing)
                 WidgetSpan(
@@ -657,7 +655,7 @@ class _RoomNoteState extends ConsumerState<_RoomNote> {
                           start: 6),
                       child: Text(
                         _hasReply ? 'تعديل' : 'رد',
-                        style: AppText.tiny.copyWith(
+                        style: AppText.of(context).tiny.copyWith(
                             color: AppColors.muted,
                             fontWeight: FontWeight.w700),
                       ),
@@ -704,11 +702,11 @@ class _RoomNoteState extends ConsumerState<_RoomNote> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('ردك المحفوظ',
-                      style: AppText.tiny.copyWith(
+                      style: AppText.of(context).tiny.copyWith(
                           color: AppColors.labelSection)),
                   const SizedBox(height: 2),
                   Text(_reply!['body'] as String? ?? '',
-                      style: AppText.caption
+                      style: AppText.of(context).caption
                           .copyWith(color: AppColors.body)),
                 ],
               ),
@@ -854,7 +852,7 @@ class _RoomPhotosState extends ConsumerState<_RoomPhotos> {
             children: [
               Text(
                 'صورة ${formatCountAr(_index + 1)} من ${formatCountAr(photos.length)}',
-                style: AppText.tiny
+                style: AppText.of(context).tiny
                     .copyWith(color: AppColors.disabledText),
               ),
               const Spacer(),
@@ -876,7 +874,7 @@ class _RoomPhotosState extends ConsumerState<_RoomPhotos> {
         const SizedBox(height: 8),
         if (totalAnnotations == 0)
           Text('مفيش تعليقات على الصور في الأوضة دي.',
-              style: AppText.tiny
+              style: AppText.of(context).tiny
                   .copyWith(color: AppColors.disabledText))
         else
           _PhotoAnnotations(photo: photos[_index]),
@@ -901,7 +899,7 @@ class _Pin extends StatelessWidget {
       ),
       alignment: Alignment.center,
       child: Text('$number',
-          style: AppText.tiny.copyWith(
+          style: AppText.of(context).tiny.copyWith(
               color: const Color(0xFFF6EEE0),
               fontWeight: FontWeight.w700)),
     );
@@ -954,7 +952,7 @@ class _PhotoAnnotations extends StatelessWidget {
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: Text('تعليقات على الصورة دي',
-              style: AppText.tiny
+              style: AppText.of(context).tiny
                   .copyWith(color: AppColors.disabledText)),
         ),
         const SizedBox(height: 6),
@@ -973,7 +971,7 @@ class _PhotoAnnotations extends StatelessWidget {
                   ),
                   alignment: Alignment.center,
                   child: Text('${i + 1}',
-                      style: AppText.tiny.copyWith(
+                      style: AppText.of(context).tiny.copyWith(
                           color: const Color(0xFFF6EEE0),
                           fontWeight: FontWeight.w700)),
                 ),
@@ -983,7 +981,7 @@ class _PhotoAnnotations extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(annotations[i]['text'] as String? ?? '',
-                          style: AppText.caption
+                          style: AppText.of(context).caption
                               .copyWith(color: AppColors.muted)),
                       Builder(builder: (_) {
                         final reply =
@@ -995,7 +993,7 @@ class _PhotoAnnotations extends StatelessWidget {
                         return Padding(
                           padding: const EdgeInsets.only(top: 2),
                           child: Text('ردك: $reply',
-                              style: AppText.tiny.copyWith(
+                              style: AppText.of(context).tiny.copyWith(
                                   color: AppColors.muted)),
                         );
                       }),
@@ -1075,7 +1073,7 @@ class _ReviewFooterState extends ConsumerState<_ReviewFooter> {
                     ? Text(
                         'الردود اللي بتحفظها على الملاحظات بتتبعت للفني كلها مرة واحدة',
                         textAlign: TextAlign.center,
-                        style: AppText.tiny
+                        style: AppText.of(context).tiny
                             .copyWith(color: AppColors.muted),
                       )
                     : null,
@@ -1134,7 +1132,7 @@ class _DisabledSend extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text('إرسال تعليقي للفني',
-          style: AppText.caption.copyWith(
+          style: AppText.of(context).caption.copyWith(
               color: AppColors.disabledText,
               fontWeight: FontWeight.w700)),
     );
@@ -1179,12 +1177,12 @@ class _ChangeCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text('تغيير مطلوب', style: AppText.section),
+              Text('تغيير مطلوب', style: AppText.of(context).section),
               const Spacer(),
               JourneyChip(label: chip, fg: fg, bg: bg),
             ],
           ),
-          const SizedBox(height: AppSpacing.x2),
+          const SizedBox(height: AppSpace.x2),
           Text.rich(
             TextSpan(children: [
               TextSpan(text: 'هنغيّر المقاس من '),
@@ -1202,14 +1200,14 @@ class _ChangeCard extends StatelessWidget {
                     style: const TextStyle(fontWeight: FontWeight.w700)),
               ],
             ]),
-            style: AppText.caption
+            style: AppText.of(context).caption
                 .copyWith(color: AppColors.muted, height: 1.7),
           ),
           const SizedBox(height: 6),
           const Divider(height: 1, color: AppColors.rowLine),
           const SizedBox(height: 6),
           Text('لو مش موافق مش هيتعمل أي تغيير والطلب يفضل زي ما هو.',
-              style: AppText.tiny.copyWith(color: AppColors.disabledText)),
+              style: AppText.of(context).tiny.copyWith(color: AppColors.disabledText)),
           if (state == 'pending' || state == null) ...[
             const SizedBox(height: 10),
             Row(

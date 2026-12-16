@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/theme.dart';
 
-import '../theme/colors.dart';
 
 /// Omran app icon: warm rounded tile with bold concentric growth rings.
 /// Mirrors docs/design/assets/omran_app_icon.svg (corner radius 230/1000,

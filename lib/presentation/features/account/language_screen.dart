@@ -2,11 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/auth_repository.dart';
-import '../../theme/colors.dart';
-import '../../theme/spacing.dart';
-import '../../theme/typography.dart';
 import 'account_scaffold.dart';
 import '../../../core/error_log.dart';
+import '../../../core/theme/theme.dart';
 
 /// اللغة [spec 12c]: عربي بس.
 ///
@@ -23,7 +21,7 @@ class LanguageScreen extends ConsumerWidget {
     return AccountScaffold(
       title: 'اللغة',
       child: ListView(
-        padding: const EdgeInsets.all(AppSpacing.screenPadding),
+        padding: const EdgeInsets.all(AppSpace.screenPadding),
         children: [
           AccountCard(
             padding: EdgeInsets.zero,
@@ -40,12 +38,12 @@ class LanguageScreen extends ConsumerWidget {
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.x4),
+          const SizedBox(height: AppSpace.x4),
           AccountCard(
             child: Text(
               'التطبيق عربي دلوقتي. لو احتجت نسخة إنجليزية، ده محتاج ترجمة كاملة '
               'لكل الشاشات قبل ما الخيار يظهر تاني.',
-              style: AppText.caption,
+              style: AppText.of(context).caption,
             ),
           ),
         ],
@@ -84,8 +82,8 @@ class _LangRow extends StatelessWidget {
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.x4,
-          vertical: AppSpacing.x3,
+          horizontal: AppSpace.x4,
+          vertical: AppSpace.x3,
         ),
         child: Row(
           children: [
@@ -93,8 +91,8 @@ class _LangRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: AppText.bodyMedium),
-                  Text(sub, style: AppText.caption),
+                  Text(title, style: AppText.of(context).bodyMedium),
+                  Text(sub, style: AppText.of(context).caption),
                 ],
               ),
             ),

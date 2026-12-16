@@ -5,10 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../core/auth_strings.dart';
-import '../../../theme/colors.dart';
-import '../../../theme/typography.dart';
 
 import '../auth_ui.dart';
+import '../../../../core/theme/theme.dart';
 
 
 /// The approved lockup reveal: the orange tile fades in behind the ink
@@ -146,13 +145,13 @@ class AuthHeadline extends StatelessWidget {
         Text(
           firstLine,
           textAlign: centered ? TextAlign.center : TextAlign.start,
-          style: AppText.authHeadline,
+          style: AppText.of(context).authHeadline,
         ),
         const SizedBox(height: AuthDims.headlineLineGap),
         Text(
           secondLine,
           textAlign: centered ? TextAlign.center : TextAlign.start,
-          style: AppText.authHeadline.copyWith(color: AppColors.primary),
+          style: AppText.of(context).authHeadline.copyWith(color: AppColors.primary),
         ),
         const SizedBox(height: AuthDims.gapAfterHeadline),
         Container(
@@ -168,7 +167,7 @@ class AuthHeadline extends StatelessWidget {
           Text(
             subtitle!,
             textAlign: centered ? TextAlign.center : TextAlign.start,
-            style: AppText.authSubtitle,
+            style: AppText.of(context).authSubtitle,
           ),
         ],
       ],
@@ -194,13 +193,13 @@ class AuthTagline extends StatelessWidget {
         Text(
           line1,
           textAlign: TextAlign.center,
-          style: AppText.authTagline,
+          style: AppText.of(context).authTagline,
         ),
         const SizedBox(height: AuthDims.taglineLineGap),
         Text(
           line2,
           textAlign: TextAlign.center,
-          style: AppText.authTaglineSub,
+          style: AppText.of(context).authTaglineSub,
         ),
       ],
     );
@@ -362,7 +361,7 @@ class _AuthToastOverlayState extends State<_AuthToastOverlay>
                             Flexible(
                               child: Text(
                                 widget.message,
-                                style: AppText.authToast.copyWith(
+                                style: AppText.of(context).authToast.copyWith(
                                   color: Colors.white,
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
@@ -391,20 +390,20 @@ class AuthTermsLine extends StatelessWidget {
   final VoidCallback onTerms;
   final VoidCallback onPrivacy;
 
-  static const _style = AppText.authTerms;
+  TextStyle _style(BuildContext context) => AppText.of(context).authTerms;
 
   @override
   Widget build(BuildContext context) {
     return Text.rich(
       TextSpan(
-        style: _style,
+        style: _style(context),
         children: [
           TextSpan(text: '${AuthStrings.termsPrefix} '),
           WidgetSpan(
             child: GestureDetector(
               onTap: onTerms,
               child: Text(AuthStrings.termsTerms,
-                  style: _style.copyWith(
+                  style: _style(context).copyWith(
                       color: AppColors.brandOrange,
                       decoration: TextDecoration.underline,
                       decorationColor: AppColors.brandOrange,
@@ -416,7 +415,7 @@ class AuthTermsLine extends StatelessWidget {
             child: GestureDetector(
               onTap: onPrivacy,
               child: Text(AuthStrings.termsPrivacy,
-                  style: _style.copyWith(
+                  style: _style(context).copyWith(
                       color: AppColors.brandOrange,
                       decoration: TextDecoration.underline,
                       decorationColor: AppColors.brandOrange,

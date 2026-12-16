@@ -2,14 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/account_repository.dart';
-import '../../theme/colors.dart';
-import '../../theme/spacing.dart';
-import '../../theme/typography.dart';
 import '../../widgets/buttons.dart';
 import '../../widgets/feedback.dart';
 import '../../widgets/inputs.dart';
 import 'account_scaffold.dart';
 import '../../../core/error_log.dart';
+import '../../../core/theme/theme.dart';
 
 /// عناوين العميل [spec 12]: قائمة، إضافة، تعديل، وحذف عنوان محفوظ.
 
@@ -80,7 +78,7 @@ class _AddressesScreenState extends ConsumerState<AddressesScreen> {
           }
           final items = snap.data!;
           return ListView(
-            padding: const EdgeInsets.all(AppSpacing.screenPadding),
+            padding: const EdgeInsets.all(AppSpace.screenPadding),
             children: [
               if (items.isEmpty)
                 const AccountEmptyState(
@@ -100,7 +98,7 @@ class _AddressesScreenState extends ConsumerState<AddressesScreen> {
                           children: [
                             _LabelChip(label: a.label),
                             if (a.isDefault) ...[
-                              const SizedBox(width: AppSpacing.x2),
+                              const SizedBox(width: AppSpace.x2),
                               _LabelChip(
                                 label: 'الافتراضي',
                                 filled: true,
@@ -108,28 +106,28 @@ class _AddressesScreenState extends ConsumerState<AddressesScreen> {
                             ],
                           ],
                         ),
-                        const SizedBox(height: AppSpacing.x2),
-                        Text(a.city, style: AppText.section),
-                        const SizedBox(height: AppSpacing.x1),
+                        const SizedBox(height: AppSpace.x2),
+                        Text(a.city, style: AppText.of(context).section),
+                        const SizedBox(height: AppSpace.x1),
                         Text(
                           a.street,
-                          style: AppText.body.copyWith(
+                          style: AppText.of(context).body.copyWith(
                             color: AppColors.textBrown,
                           ),
                         ),
                         if (a.landmark != null &&
                             a.landmark!.isNotEmpty) ...[
-                          const SizedBox(height: AppSpacing.x1),
-                          Text(a.landmark!, style: AppText.caption),
+                          const SizedBox(height: AppSpace.x1),
+                          Text(a.landmark!, style: AppText.of(context).caption),
                         ],
-                        const SizedBox(height: AppSpacing.x3),
+                        const SizedBox(height: AppSpace.x3),
                         Row(
                           children: [
                             OutlinedButton(
                               onPressed: () => _editSheet(a),
                               child: const Text('تعديل'),
                             ),
-                            const SizedBox(width: AppSpacing.x2),
+                            const SizedBox(width: AppSpace.x2),
                             OutlinedButton(
                               onPressed: () => _delete(a),
                               style: OutlinedButton.styleFrom(
@@ -142,21 +140,21 @@ class _AddressesScreenState extends ConsumerState<AddressesScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.x3),
+                  const SizedBox(height: AppSpace.x3),
                 ],
               ],
               if (items.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.symmetric(
-                    vertical: AppSpacing.x2,
+                    vertical: AppSpace.x2,
                   ),
                   child: Text(
                     'تقدر تحفظ لحد ٥ عناوين، وتختار واحد منهم هو الافتراضي.',
-                    style: AppText.caption,
+                    style: AppText.of(context).caption,
                     textAlign: TextAlign.center,
                   ),
                 ),
-              const SizedBox(height: AppSpacing.x2),
+              const SizedBox(height: AppSpace.x2),
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton.icon(
@@ -177,7 +175,7 @@ class _AddressesScreenState extends ConsumerState<AddressesScreen> {
                     foregroundColor: AppColors.textBrown,
                     side: const BorderSide(color: AppColors.oak400),
                     padding: const EdgeInsets.symmetric(
-                      vertical: AppSpacing.x3,
+                      vertical: AppSpace.x3,
                     ),
                   ),
                 ),
@@ -200,7 +198,7 @@ class _LabelChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.x2,
+        horizontal: AppSpace.x2,
         vertical: 4,
       ),
       decoration: BoxDecoration(
@@ -209,7 +207,7 @@ class _LabelChip extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: AppText.caption.copyWith(
+        style: AppText.of(context).caption.copyWith(
           color: filled ? AppColors.white : AppColors.textBrown,
         ),
       ),
@@ -299,20 +297,20 @@ class _AddressSheetState extends ConsumerState<_AddressSheet> {
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.only(
-        left: AppSpacing.screenPadding,
-        right: AppSpacing.screenPadding,
-        top: AppSpacing.x4,
-        bottom: MediaQuery.of(context).viewInsets.bottom + AppSpacing.x4,
+        left: AppSpace.screenPadding,
+        right: AppSpace.screenPadding,
+        top: AppSpace.x4,
+        bottom: MediaQuery.of(context).viewInsets.bottom + AppSpace.x4,
       ),
       child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('إضافة عنوان', style: AppText.section),
-          const SizedBox(height: AppSpacing.x4),
+            Text('إضافة عنوان', style: AppText.of(context).section),
+          const SizedBox(height: AppSpace.x4),
           Wrap(
-            spacing: AppSpacing.x2,
+            spacing: AppSpace.x2,
             children: [
               for (final p in const ['البيت', 'الشغل', 'مخصص'])
                 ChoiceChip(
@@ -323,27 +321,27 @@ class _AddressSheetState extends ConsumerState<_AddressSheet> {
             ],
           ),
           if (_preset == 'مخصص') ...[
-            const SizedBox(height: AppSpacing.x3),
+            const SizedBox(height: AppSpace.x3),
             AppTextField(
               controller: _label,
               label: 'اسم العنوان',
               hint: 'مثال: بيت الوالدة',
             ),
           ],
-          const SizedBox(height: AppSpacing.x3),
+          const SizedBox(height: AppSpace.x3),
           AppTextField(
             controller: _city,
             label: 'المدينة',
             hint: 'مثال: القاهرة',
           ),
-          const SizedBox(height: AppSpacing.x3),
+          const SizedBox(height: AppSpace.x3),
           AppTextField(
             controller: _street,
             label: 'العنوان بالتفصيل',
             hint: 'الشارع، رقم العمارة، الدور',
             maxLines: 2,
           ),
-          const SizedBox(height: AppSpacing.x3),
+          const SizedBox(height: AppSpace.x3),
           AppTextField(
             controller: _landmark,
             label: 'علامة مميزة (اختياري)',
@@ -358,9 +356,9 @@ class _AddressSheetState extends ConsumerState<_AddressSheet> {
           if (_error != null)
             Text(
               _error!,
-              style: AppText.caption.copyWith(color: AppColors.clay700),
+              style: AppText.of(context).caption.copyWith(color: AppColors.clay700),
             ),
-          const SizedBox(height: AppSpacing.x3),
+          const SizedBox(height: AppSpace.x3),
           AppButton(
             label: 'احفظ العنوان',
             isLoading: _saving,

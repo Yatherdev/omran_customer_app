@@ -4,9 +4,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/auth_strings.dart';
 import '../../../data/auth_repository.dart';
-import '../../theme/spacing.dart';
 import '../auth_v2/auth_ui.dart';
 import '../../../core/error_log.dart';
+import '../../../core/theme/theme.dart';
 
 /// C2 final step: name + phone + area, drawn with the same auth frame as
 /// sign-up. Area list is pending (Q15), so it is free text for now.
@@ -166,7 +166,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               }
             },
           ),
-          const SizedBox(height: AppSpacing.x4),
+          const SizedBox(height: AppSpace.x4),
           AuthPrimaryButton(
             label: 'حفظ ومتابعة',
             loading: _loading,

@@ -1,6 +1,6 @@
+import '../../../core/theme/theme.dart';
 export 'widgets/auth_widgets.dart';
 
-import '../../theme/spacing.dart';
 
 /// v7 geometry tokens (pack section 2). Every measured value on the six
 /// approved auth screens lives here.
@@ -59,15 +59,15 @@ abstract final class AuthDims {
 
   // fields and buttons — one height, one stadium radius
   static const double fieldHeight = 58;
-  static const double fieldRadius = AppRadius.chip;
+  static const double fieldRadius = AppRadius.pill;
   static const double fieldGap = 10;
   static const double buttonHeight = 58;
-  static const double buttonRadius = AppRadius.chip;
+  static const double buttonRadius = AppRadius.pill;
 
   // the OTP row
   static const double otpBoxWidth = 41.5;
   static const double otpBoxHeight = 58;
-  static const double otpBoxRadius = AppRadius.button;
+  static const double otpBoxRadius = AppRadius.control;
   static const double otpBoxGap = 9.5;
 
   // success

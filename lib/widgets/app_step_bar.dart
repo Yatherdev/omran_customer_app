@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../theme/app_tokens.dart';
 import '../presentation/features/request/order_steps.dart';
+import '../core/theme/theme.dart';
 
 /// مدة حركة الشريط. قصيرة عشان تتحس فورية مش تقيلة.
 const _kBarMove = Duration(milliseconds: 140);
@@ -146,7 +146,7 @@ class _Segment extends StatelessWidget {
                 alignment: AlignmentDirectional.centerStart,
                 widthFactor: fill,
                 child: ColoredBox(
-                  color: fill >= 1 ? AppColors.stepDone : AppColors.accent,
+                  color: fill >= 1 ? AppColors.stepDone : AppColors.primary,
                 ),
               ),
             ),

@@ -6,14 +6,12 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../data/account_repository.dart';
-import '../../theme/colors.dart';
-import '../../theme/spacing.dart';
-import '../../theme/typography.dart';
 import '../../widgets/buttons.dart';
 import '../../widgets/inputs.dart';
 import '../../widgets/feedback.dart';
 import 'account_scaffold.dart';
 import '../../../core/error_log.dart';
+import '../../../core/theme/theme.dart';
 
 /// الشكاوى: نوع الشكوى + الطلب المرتبط + الوصف + صور، والرد من فريق الخدمة.
 
@@ -147,7 +145,7 @@ class _ComplaintScreenState extends ConsumerState<ComplaintScreen> {
       title: 'شكوى',
       bottom: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.screenPadding),
+          padding: const EdgeInsets.all(AppSpace.screenPadding),
           child: AppButton(
             label: 'ابعت الشكوى',
             isLoading: _sending,
@@ -156,14 +154,14 @@ class _ComplaintScreenState extends ConsumerState<ComplaintScreen> {
         ),
       ),
       child: ListView(
-        padding: const EdgeInsets.all(AppSpacing.screenPadding),
+        padding: const EdgeInsets.all(AppSpace.screenPadding),
         children: [
           AccountCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('نوع المشكلة', style: AppText.bodyMedium),
-                const SizedBox(height: AppSpacing.x2),
+                Text('نوع المشكلة', style: AppText.of(context).bodyMedium),
+                const SizedBox(height: AppSpace.x2),
                 DropdownButtonFormField<String>(
                   initialValue: _kind,
                   decoration: const InputDecoration(
@@ -175,7 +173,7 @@ class _ComplaintScreenState extends ConsumerState<ComplaintScreen> {
                   ],
                   onChanged: (v) => setState(() => _kind = v),
                 ),
-                const SizedBox(height: AppSpacing.x4),
+                const SizedBox(height: AppSpace.x4),
                 if (widget.requestId == null)
                   AppTextField(
                     controller: _order,
@@ -186,17 +184,17 @@ class _ComplaintScreenState extends ConsumerState<ComplaintScreen> {
                 else
                   Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.all(AppSpacing.x3),
+                    padding: const EdgeInsets.all(AppSpace.x3),
                     decoration: BoxDecoration(
                       color: AppColors.oak100,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
                       'البلاغ مرتبط بالطلب بتاعك',
-                      style: AppText.caption,
+                      style: AppText.of(context).caption,
                     ),
                   ),
-                const SizedBox(height: AppSpacing.x4),
+                const SizedBox(height: AppSpace.x4),
                 AppTextField(
                   controller: _desc,
                   label: 'الوصف',
@@ -207,22 +205,22 @@ class _ComplaintScreenState extends ConsumerState<ComplaintScreen> {
                 if (_desc.text.trim().isNotEmpty &&
                     _desc.text.trim().length < 10)
                   Padding(
-                    padding: const EdgeInsets.only(top: AppSpacing.x1),
+                    padding: const EdgeInsets.only(top: AppSpace.x1),
                     child: Text(
                       'اكتب ١٠ حروف على الأقل',
-                      style: AppText.caption
+                      style: AppText.of(context).caption
                           .copyWith(color: AppColors.clay700),
                     ),
                   ),
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.x4),
-          Text('صور (اختياري)', style: AppText.bodyMedium),
-          const SizedBox(height: AppSpacing.x2),
+          const SizedBox(height: AppSpace.x4),
+          Text('صور (اختياري)', style: AppText.of(context).bodyMedium),
+          const SizedBox(height: AppSpace.x2),
           Wrap(
-            spacing: AppSpacing.x2,
-            runSpacing: AppSpacing.x2,
+            spacing: AppSpace.x2,
+            runSpacing: AppSpace.x2,
             children: [
               for (var i = 0; i < _photoPaths.length; i++)
                 Stack(
@@ -279,21 +277,21 @@ class _ComplaintScreenState extends ConsumerState<ComplaintScreen> {
                       ),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Column(
+                    child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(Icons.photo_camera_outlined,
                             color: AppColors.oak600),
-                        Text('أضف صورة', style: AppText.tiny),
+                        Text('أضف صورة', style: AppText.of(context).tiny),
                       ],
                     ),
                   ),
                 ),
             ],
           ),
-          const SizedBox(height: AppSpacing.x2),
-          Text('تقدر ترفع لحد ٣ صور', style: AppText.caption),
-          const SizedBox(height: AppSpacing.x6),
+          const SizedBox(height: AppSpace.x2),
+          Text('تقدر ترفع لحد ٣ صور', style: AppText.of(context).caption),
+          const SizedBox(height: AppSpace.x6),
           const _MyComplaints(),
         ],
       ),
@@ -367,8 +365,8 @@ class _MyComplaintsState extends ConsumerState<_MyComplaints> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('شكاويك', style: AppText.section),
-        const SizedBox(height: AppSpacing.x2),
+        Text('شكاويك', style: AppText.of(context).section),
+        const SizedBox(height: AppSpace.x2),
         for (final c in rows)
           AccountCard(
             child: Column(
@@ -379,14 +377,14 @@ class _MyComplaintsState extends ConsumerState<_MyComplaints> {
                     Expanded(
                       child: Text(
                         '${c['ticket_no'] ?? ''} — ${c['kind'] ?? ''}',
-                        style: AppText.bodyMedium
+                        style: AppText.of(context).bodyMedium
                             .copyWith(fontWeight: FontWeight.w700),
                       ),
                     ),
                     Text(
                       _statusAr[c['status'] as String?] ??
                           (c['status'] as String? ?? ''),
-                      style: AppText.caption.copyWith(
+                      style: AppText.of(context).caption.copyWith(
                         color: c['status'] == 'resolved'
                             ? AppColors.warning
                             : AppColors.muted,
@@ -396,16 +394,16 @@ class _MyComplaintsState extends ConsumerState<_MyComplaints> {
                 ),
                 const SizedBox(height: 4),
                 Text(c['description'] as String? ?? '',
-                    style: AppText.caption, maxLines: 2),
+                    style: AppText.of(context).caption, maxLines: 2),
                 if ((c['staff_note'] as String?)?.isNotEmpty ?? false) ...[
                   const SizedBox(height: 6),
                   Text(
                     'رد الفريق: ${c['staff_note']}',
-                    style: AppText.caption.copyWith(color: AppColors.accent),
+                    style: AppText.of(context).caption.copyWith(color: AppColors.accent),
                   ),
                 ],
                 if (c['status'] == 'resolved') ...[
-                  const SizedBox(height: AppSpacing.x2),
+                  const SizedBox(height: AppSpace.x2),
                   Row(
                     children: [
                       Expanded(
@@ -447,7 +445,7 @@ class _OptionalChip extends StatelessWidget {
         color: AppColors.oak100,
         borderRadius: BorderRadius.circular(12),
       ),
-      child: Text('اختياري', style: AppText.caption),
+      child: Text('اختياري', style: AppText.of(context).caption),
     );
   }
 }

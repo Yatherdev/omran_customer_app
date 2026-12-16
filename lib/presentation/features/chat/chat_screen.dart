@@ -16,12 +16,10 @@ import '../../../data/models.dart';
 import '../../../data/ops_config.dart';
 import '../../../data/realtime_db_tick.dart';
 import '../../../data/request_repository.dart';
-import '../../theme/colors.dart';
-import '../../theme/spacing.dart';
-import '../../theme/typography.dart';
 import '../../widgets/feedback.dart';
 import '../../widgets/overlays.dart';
 import 'chat_widgets.dart';
+import '../../../core/theme/theme.dart';
 
 final _messagesProvider =
     FutureProvider.autoDispose.family<List<ChatMessage>, String>(
@@ -350,11 +348,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                   if (items.isEmpty && !_staffTyping) {
                     return Center(
                       child: Padding(
-                        padding: const EdgeInsets.all(AppSpacing.x6),
+                        padding: const EdgeInsets.all(AppSpace.x6),
                         child: Text(
                           'ابدأ الكلام مع الخبير المسؤول عن طلبك.',
                           textAlign: TextAlign.center,
-                          style: AppText.body.copyWith(color: AppColors.muted),
+                          style: AppText.of(context).body.copyWith(color: AppColors.muted),
                         ),
                       ),
                     );
@@ -372,10 +370,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                     physics: const AlwaysScrollableScrollPhysics(),
                     controller: _scroll,
                     padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.screenPadding,
-                      AppSpacing.x2,
-                      AppSpacing.screenPadding,
-                      AppSpacing.x4,
+                      AppSpace.screenPadding,
+                      AppSpace.x2,
+                      AppSpace.screenPadding,
+                      AppSpace.x4,
                     ),
                     itemCount: rows.length + (_staffTyping ? 1 : 0),
                     itemBuilder: (_, i) {
@@ -463,10 +461,10 @@ class ChatHeader extends ConsumerWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.x3,
-        AppSpacing.x2,
-        AppSpacing.x3,
-        AppSpacing.x2,
+        AppSpace.x3,
+        AppSpace.x2,
+        AppSpace.x3,
+        AppSpace.x2,
       ),
       child: Row(
         children: [
@@ -482,7 +480,7 @@ class ChatHeader extends ConsumerWidget {
                   textAlign: TextAlign.center,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppText.section.copyWith(fontSize: 17),
+                  style: AppText.of(context).section.copyWith(fontSize: 17),
                 ),
                 if (parts.isNotEmpty) ...[
                   const SizedBox(height: 2),
@@ -491,7 +489,7 @@ class ChatHeader extends ConsumerWidget {
                     textAlign: TextAlign.center,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppText.caption.copyWith(color: AppColors.muted),
+                    style: AppText.of(context).caption.copyWith(color: AppColors.muted),
                   ),
                 ],
               ],
@@ -576,14 +574,14 @@ class _RatingBar extends StatelessWidget {
     return Container(
       color: AppColors.cardTop,
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.x4,
-        vertical: AppSpacing.x3,
+        horizontal: AppSpace.x4,
+        vertical: AppSpace.x3,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('المحادثة اتقفلت — قيّم الخدمة', style: AppText.bodyMedium),
-          const SizedBox(height: AppSpacing.x2),
+          Text('المحادثة اتقفلت — قيّم الخدمة', style: AppText.of(context).bodyMedium),
+          const SizedBox(height: AppSpace.x2),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [

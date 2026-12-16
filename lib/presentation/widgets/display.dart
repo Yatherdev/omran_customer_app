@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../core/enums.dart';
-import '../theme/colors.dart';
-import '../theme/spacing.dart';
-import '../theme/typography.dart';
 import 'common.dart';
 import 'feedback.dart';
 import 'status_chips.dart';
 import 'app_image.dart';
+import '../../core/theme/theme.dart';
 
 /// Circular progress ring used on C3/C6/C14.
 class ProgressRing extends StatelessWidget {
@@ -39,7 +37,7 @@ class ProgressRing extends StatelessWidget {
               valueColor: const AlwaysStoppedAnimation(AppColors.buttonBrown),
             ),
           ),
-          if (label != null) Text(label!, style: AppText.tiny),
+          if (label != null) Text(label!, style: AppText.of(context).tiny),
         ],
       ),
     );
@@ -101,26 +99,26 @@ class QuoteItemRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.x3),
+      padding: const EdgeInsets.all(AppSpace.x3),
       onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Expanded(child: Text(title, style: AppText.bodyMedium)),
-              if (priceLabel != null) Text(priceLabel!, style: AppText.section),
+              Expanded(child: Text(title, style: AppText.of(context).bodyMedium)),
+              if (priceLabel != null) Text(priceLabel!, style: AppText.of(context).section),
             ],
           ),
           if (subtitle != null) ...[
-            const SizedBox(height: AppSpacing.x1),
-            Text(subtitle!, style: AppText.caption),
+            const SizedBox(height: AppSpace.x1),
+            Text(subtitle!, style: AppText.of(context).caption),
           ],
           if (availability != null || feasibility != null) ...[
-            const SizedBox(height: AppSpacing.x2),
+            const SizedBox(height: AppSpace.x2),
             Wrap(
-              spacing: AppSpacing.x2,
-              runSpacing: AppSpacing.x1,
+              spacing: AppSpace.x2,
+              runSpacing: AppSpace.x1,
               children: [
                 if (availability != null)
                   AvailabilityChip(status: availability!),
@@ -179,16 +177,16 @@ class StageTimelineItem extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(width: AppSpacing.x3),
+        const SizedBox(width: AppSpace.x3),
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.x4),
+            padding: const EdgeInsets.only(bottom: AppSpace.x4),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   title,
-                  style: AppText.bodyMedium.copyWith(
+                  style: AppText.of(context).bodyMedium.copyWith(
                     color: isDone || isCurrent
                         ? AppColors.deepText
                         : AppColors.oak500,
@@ -200,12 +198,12 @@ class StageTimelineItem extends StatelessWidget {
                       if (dateLabel != null) dateLabel!,
                       if (photoCount != null) '$photoCount صور',
                     ].join(' · '),
-                    style: AppText.caption,
+                    style: AppText.of(context).caption,
                   ),
                 if (delayReason != null)
                   Text(
                     delayReason!,
-                    style: AppText.caption.copyWith(color: AppColors.clay700),
+                    style: AppText.of(context).caption.copyWith(color: AppColors.clay700),
                   ),
               ],
             ),
@@ -242,8 +240,8 @@ class CustomerReferenceSheet extends StatelessWidget {
       physics: const NeverScrollableScrollPhysics(),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 3,
-        crossAxisSpacing: AppSpacing.x2,
-        mainAxisSpacing: AppSpacing.x2,
+        crossAxisSpacing: AppSpace.x2,
+        mainAxisSpacing: AppSpace.x2,
       ),
       itemCount: items.length,
       itemBuilder: (context, i) {

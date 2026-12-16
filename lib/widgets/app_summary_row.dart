@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../theme/app_tokens.dart';
+import '../core/theme/theme.dart';
 
 /// One row of the review screen: a title, the real values, and an edit action.
 /// `missing = true` renders the "add this" row on a tinted background.
@@ -36,11 +36,11 @@ class AppSummaryRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: AppType.bodyStrong),
+                Text(title, style: AppType.of(context).bodyStrong),
                 const SizedBox(height: 2),
                 Text(
                   detail,
-                  style: AppType.tiny.copyWith(color: missing ? AppColors.warm : AppColors.ink2),
+                  style: AppType.of(context).tiny.copyWith(color: missing ? AppColors.warm : AppColors.ink2),
                 ),
               ],
             ),
@@ -54,7 +54,7 @@ class AppSummaryRow extends StatelessWidget {
                 minimumSize: Size.zero,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
-              child: Text('زوّد', style: AppType.label.copyWith(color: AppColors.warm)),
+              child: Text('زوّد', style: AppType.of(context).label.copyWith(color: AppColors.warm)),
             )
           else
             TextButton(
@@ -64,7 +64,7 @@ class AppSummaryRow extends StatelessWidget {
                 minimumSize: Size.zero,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
-              child: Text('تعديل', style: AppType.label.copyWith(color: AppColors.accent)),
+              child: Text('تعديل', style: AppType.of(context).label.copyWith(color: AppColors.primary)),
             ),
         ],
       ),

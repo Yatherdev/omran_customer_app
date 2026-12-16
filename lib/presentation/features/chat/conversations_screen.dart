@@ -4,16 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/formatters.dart';
 import '../../../data/chat_repository.dart';
 import '../../../data/realtime_db_tick.dart';
-import '../../../theme/app_icons.dart';
-import '../../../theme/app_sections.dart';
+import '../../../core/kit/app_icons.dart';
+import '../../../core/kit/app_sections.dart';
 import '../../navigation/app_nav.dart';
-import '../../theme/colors.dart';
-import '../../theme/spacing.dart';
-import '../../theme/typography.dart';
 import '../../widgets/app_bell_button.dart';
 import '../../widgets/feedback.dart';
 import '../../widgets/live_refresh.dart';
 import '../requests/requests_screen.dart' show requestStatusLabel;
+import '../../../core/theme/theme.dart';
 
 /// محادثة واحدة لكل طلب — مش لكل شخص.
 final orderThreadsProvider = FutureProvider<List<OrderThread>>((ref) {
@@ -73,68 +71,68 @@ class ConversationsBody extends ConsumerWidget {
       child: ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.screenPadding,
-        AppSpacing.x2,
-        AppSpacing.screenPadding,
-        AppSpacing.x6,
+        AppSpace.screenPadding,
+        AppSpace.x2,
+        AppSpace.screenPadding,
+        AppSpace.x6,
       ),
       children: [
         // الهيدر: الجرس على الشمال، والعنوان على اليمين.
         Row(
           children: [
             const AppBellButton(),
-            const SizedBox(width: AppSpacing.x3),
+            const SizedBox(width: AppSpace.x3),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text('المحادثات', style: AppText.title),
+                  Text('المحادثات', style: AppText.of(context).title),
                   const SizedBox(height: 2),
                   Text(
                     'كل طلب له محادثة لوحده',
-                    style: AppText.caption.copyWith(color: AppColors.muted),
+                    style: AppText.of(context).caption.copyWith(color: AppColors.muted),
                   ),
                 ],
               ),
             ),
           ],
         ),
-        const SizedBox(height: AppSpacing.x6),
+        const SizedBox(height: AppSpace.x6),
 
         Text(
           'استفسارك بخصوص إيه؟',
           textAlign: TextAlign.center,
-          style: AppText.display.copyWith(fontSize: 23, height: 1.35),
+          style: AppText.of(context).display.copyWith(fontSize: 23, height: 1.35),
         ),
-        const SizedBox(height: AppSpacing.x2),
+        const SizedBox(height: AppSpace.x2),
         Text(
           'اختار الطلب اللي عايز تتكلم عنه، وهتفتح محادثة مع الخبير المسؤول عنه.',
           textAlign: TextAlign.center,
-          style: AppText.body.copyWith(color: AppColors.muted, height: 1.6),
+          style: AppText.of(context).body.copyWith(color: AppColors.muted, height: 1.6),
         ),
-        const SizedBox(height: AppSpacing.x5),
+        const SizedBox(height: AppSpace.x5),
 
         if (threads.isEmpty)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.x6),
+            padding: const EdgeInsets.symmetric(vertical: AppSpace.x6),
             child: Text(
               'لسه مفيش طلبات. أول ما تبعت طلب، هتفتح محادثة مع الخبير المسؤول عنه.',
               textAlign: TextAlign.center,
-              style: AppText.body.copyWith(color: AppColors.muted),
+              style: AppText.of(context).body.copyWith(color: AppColors.muted),
             ),
           )
         else ...[
           const ThreadSectionLabel('طلباتك'),
-          const SizedBox(height: AppSpacing.x2),
+          const SizedBox(height: AppSpace.x2),
           for (final t in threads) ...[
             OrderThreadRow(thread: t),
-            const SizedBox(height: AppSpacing.x2 + 2),
+            const SizedBox(height: AppSpace.x2 + 2),
           ],
-          const SizedBox(height: AppSpacing.x2),
+          const SizedBox(height: AppSpace.x2),
           Text(
             'مفيش محادثة من غير طلب — كل الكلام مع الفريق بيفضل جوه الطلب.',
             textAlign: TextAlign.center,
-            style: AppText.caption.copyWith(color: AppColors.muted),
+            style: AppText.of(context).caption.copyWith(color: AppColors.muted),
           ),
         ],
       ],
@@ -162,10 +160,10 @@ class ThreadSectionLabel extends StatelessWidget {
             borderRadius: BorderRadius.circular(2),
           ),
         ),
-        const SizedBox(width: AppSpacing.x1 + 2),
+        const SizedBox(width: AppSpace.x1 + 2),
         Text(
           text,
-          style: AppText.bodyMedium.copyWith(
+          style: AppText.of(context).bodyMedium.copyWith(
             color: AppColors.labelSection,
             fontWeight: FontWeight.w700,
           ),
@@ -203,7 +201,7 @@ class OrderThreadRow extends ConsumerWidget {
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: AppColors.hairline),
           ),
-          padding: const EdgeInsets.all(AppSpacing.x3),
+          padding: const EdgeInsets.all(AppSpace.x3),
           child: Row(
             children: [
               Container(
@@ -218,7 +216,7 @@ class OrderThreadRow extends ConsumerWidget {
                   child: AppIcon(icon, size: 22, color: AppColors.textBrown),
                 ),
               ),
-              const SizedBox(width: AppSpacing.x3),
+              const SizedBox(width: AppSpace.x3),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -227,7 +225,7 @@ class OrderThreadRow extends ConsumerWidget {
                       thread.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppText.section,
+                      style: AppText.of(context).section,
                     ),
                     const SizedBox(height: 2),
                     Text.rich(
@@ -237,13 +235,13 @@ class OrderThreadRow extends ConsumerWidget {
                             text: thread.orderNumber.isEmpty
                                 ? 'طلب'
                                 : 'طلب ${ltrIsolate(thread.orderNumber)} · ',
-                            style: AppText.caption.copyWith(
+                            style: AppText.of(context).caption.copyWith(
                               color: AppColors.muted,
                             ),
                           ),
                           TextSpan(
                             text: status,
-                            style: AppText.caption.copyWith(
+                            style: AppText.of(context).caption.copyWith(
                               color: statusColor,
                               fontWeight: FontWeight.w700,
                             ),
@@ -256,7 +254,7 @@ class OrderThreadRow extends ConsumerWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: AppSpacing.x2),
+              const SizedBox(width: AppSpace.x2),
               const Icon(
                 Icons.chevron_left,
                 size: 20,

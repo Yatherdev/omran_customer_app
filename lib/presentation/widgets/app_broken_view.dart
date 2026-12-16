@@ -14,8 +14,8 @@ import 'package:flutter/material.dart';
 import '../../core/app_error_reporter.dart';
 import '../../core/app_failure.dart';
 import '../../core/app_recovery.dart';
-import '../../theme/app_tokens.dart';
 import '../../widgets/app_button.dart';
+import '../../core/theme/theme.dart';
 
 /// آخر خطأ بناء اتسجل، عشان الشاشة الحمرا ما تتسجلش ٦٠ مرة في الثانية.
 String _lastBuildTechnical = '';
@@ -102,7 +102,7 @@ class AppBrokenView extends StatelessWidget {
                       Text(
                         'حصلت مشكلة',
                         textAlign: TextAlign.center,
-                        style: AppType.bodyStrong.copyWith(
+                        style: AppType.of(context).bodyStrong.copyWith(
                           fontSize: tight ? 13 : 15,
                         ),
                       ),
@@ -111,14 +111,14 @@ class AppBrokenView extends StatelessWidget {
                         'الشاشة دي وقعت مشكلة مش متوقعة. جرّب تاني، ولو فضلت '
                         'أعد تشغيل الشاشة.',
                         textAlign: TextAlign.center,
-                        style: AppType.caption.copyWith(color: AppColors.ink2),
+                        style: AppType.of(context).caption.copyWith(color: AppColors.ink2),
                       ),
                       if (shownCode.isNotEmpty) ...[
                         SizedBox(height: tight ? 2 : AppSpace.x2),
                         Text(
                           'كود: $shownCode',
                           textAlign: TextAlign.center,
-                          style: AppType.tiny.copyWith(color: AppColors.ink3),
+                          style: AppType.of(context).tiny.copyWith(color: AppColors.ink3),
                         ),
                       ],
                       SizedBox(height: tight ? AppSpace.x2 : AppSpace.x4),
@@ -207,20 +207,20 @@ class AppRouteNotFoundPage extends StatelessWidget {
                   Text(
                     'الصفحة دي مش موجودة',
                     textAlign: TextAlign.center,
-                    style: AppType.bodyStrong,
+                    style: AppType.of(context).bodyStrong,
                   ),
                   const SizedBox(height: AppSpace.x1),
                   Text(
                     'يمكن اللينك قديم أو الصفحة اتشالت. ارجع للرئيسية وكمّل من هناك.',
                     textAlign: TextAlign.center,
-                    style: AppType.caption.copyWith(color: AppColors.ink2),
+                    style: AppType.of(context).caption.copyWith(color: AppColors.ink2),
                   ),
                   if (location != null && location!.isNotEmpty) ...[
                     const SizedBox(height: AppSpace.x2),
                     Text(
                       'كود: 404',
                       textAlign: TextAlign.center,
-                      style: AppType.tiny.copyWith(color: AppColors.ink3),
+                      style: AppType.of(context).tiny.copyWith(color: AppColors.ink3),
                     ),
                   ],
                   const SizedBox(height: AppSpace.x4),

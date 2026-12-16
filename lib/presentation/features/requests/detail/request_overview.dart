@@ -13,9 +13,8 @@ import '../../../../data/catalog_repository.dart';
 import '../../../../data/journey_repository.dart';
 import '../../../../data/models.dart';
 import '../../../../data/request_repository.dart';
-import '../../../../theme/app_icons.dart';
-import '../../../../theme/app_sections.dart';
-import '../../../../theme/app_tokens.dart';
+import '../../../../core/kit/app_icons.dart';
+import '../../../../core/kit/app_sections.dart';
 import '../../../../widgets/app_banner.dart';
 import '../../../../widgets/app_button.dart';
 import '../../request/section_content.dart';
@@ -23,10 +22,11 @@ import '../../../../core/error_log.dart';
 import '../../../../core/formatters.dart';
 import '../../../features/payment/payment_data.dart';
 import '../../../../widgets/app_toast.dart';
+import '../../../../core/theme/theme.dart';
 
 // ألوان من ثيم التطبيق بس — مفيش hex في الملف ده.
 const Color _cInk = AppColors.ink;
-const Color _cBrown = AppColors.accent;
+const Color _cBrown = AppColors.primary;
 const Color _cOrange = AppColors.orange;
 const Color _cCream = AppColors.paperAlt;
 const Color _cStrip = AppColors.accentSoft;
@@ -44,7 +44,7 @@ const Color _cClose = AppColors.paper;
 const Color _cPhotoBg = AppColors.paperAlt;
 const Color _cThumbLine = AppColors.border2;
 const Color _cHint = AppColors.ink3;
-const Color _cJourneyDone = AppColors.accent;
+const Color _cJourneyDone = AppColors.primary;
 const Color _cJourneyTodo = AppColors.border2;
 const Color _cNameDone = AppColors.ink2;
 const Color _cNameTodo = AppColors.ink3;
@@ -1369,7 +1369,7 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
                     icon: const Icon(Icons.sticky_note_2_outlined, size: 18),
                     label: const Text('ملاحظات الخبير على صورك'),
                     style: TextButton.styleFrom(
-                      foregroundColor: AppColors.accent,
+                      foregroundColor: AppColors.primary,
                     ),
                   ),
                 ),

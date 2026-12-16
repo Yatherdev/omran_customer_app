@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../theme/app_icons.dart';
-import '../theme/app_tokens.dart';
+import '../core/kit/app_icons.dart';
+import '../core/theme/theme.dart';
 
 /// Dashed upload area. 1.5px dashed #C9BEB2, radius 16, fill #FCFBF9,
 /// padding 16/12, centred column with a 7px gap.
@@ -41,9 +41,9 @@ class AppDropZone extends StatelessWidget {
               children: [
                 AppIcon(iconPaths, size: 22),
                 const SizedBox(height: 7),
-                Text(label, style: AppType.dropLabel, textAlign: TextAlign.center),
+                Text(label, style: AppType.of(context).dropLabel, textAlign: TextAlign.center),
                 const SizedBox(height: 2),
-                Text(hint, style: AppType.tiny.copyWith(color: AppColors.ink2), textAlign: TextAlign.center),
+                Text(hint, style: AppType.of(context).tiny.copyWith(color: AppColors.ink2), textAlign: TextAlign.center),
               ],
             ),
           ),

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import '../theme/app_tokens.dart';
 import 'app_card.dart';
 import 'app_skeleton.dart';
+import '../core/theme/theme.dart';
 
 /// Non-interactive preview of the shareable paper (A4 request summary).
 /// Purely visual: it must never load data or allow taps.
@@ -29,16 +29,16 @@ class AppPaperMock extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.paper,
           borderRadius: BorderRadius.circular(AppRadius.banner),
-          border: Border.all(color: AppColors.border),
+          border: Border.all(color: AppColors.inputBorder),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               children: [
-                Text('عمران · طلب تصميم', style: AppType.label.copyWith(color: AppColors.accent)),
+                Text('عمران · طلب تصميم', style: AppType.of(context).label.copyWith(color: AppColors.primary)),
                 const Spacer(),
-                Text(orderNumber, style: AppType.tiny.copyWith(color: AppColors.ink3)),
+                Text(orderNumber, style: AppType.of(context).tiny.copyWith(color: AppColors.ink3)),
               ],
             ),
             const AppDivider(verticalPadding: AppSpace.x2),

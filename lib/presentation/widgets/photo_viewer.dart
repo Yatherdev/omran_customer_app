@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../theme/colors.dart';
-import '../theme/spacing.dart';
-import '../theme/typography.dart';
 import 'app_image.dart';
+import '../../core/theme/theme.dart';
 
 /// One numbered pin drawn over a photo (expert notes, C18/S16).
 class PhotoPin {
@@ -188,7 +186,7 @@ class _PinBadge extends StatelessWidget {
               alignment: Alignment.center,
               child: Text(
                 '$id',
-                style: AppText.tiny.copyWith(
+                style: AppText.of(context).tiny.copyWith(
                   color: AppColors.deepText,
                   fontWeight: FontWeight.w700,
                 ),
@@ -198,16 +196,16 @@ class _PinBadge extends StatelessWidget {
               Container(
                 margin: const EdgeInsets.only(top: 2),
                 padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.x1,
+                  horizontal: AppSpace.x1,
                   vertical: 2,
                 ),
                 decoration: BoxDecoration(
                   color: AppColors.white.withValues(alpha: 0.92),
-                  borderRadius: BorderRadius.circular(AppRadius.chip),
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
                 ),
                 child: Text(
                   note!,
-                  style: AppText.tiny,
+                  style: AppText.of(context).tiny,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),

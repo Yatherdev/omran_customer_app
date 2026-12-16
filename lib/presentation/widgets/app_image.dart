@@ -1,7 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import '../../core/theme/theme.dart';
 
-import '../theme/colors.dart';
 
 /// Cached network image with the Omran placeholder/error tiles. Use for
 /// every remote photo - Image.network refetches on every rebuild and is

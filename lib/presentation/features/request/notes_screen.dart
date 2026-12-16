@@ -8,8 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../data/request_repository.dart';
-import '../../../theme/app_icons.dart';
-import '../../../theme/app_tokens.dart';
+import '../../../core/kit/app_icons.dart';
 import '../../../widgets/app_banner.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_card.dart';
@@ -20,6 +19,7 @@ import '../../../widgets/app_flow_scaffold.dart';
 import '../../../widgets/app_hero.dart';
 import 'journey_steps.dart';
 import '../../../core/error_log.dart';
+import '../../../core/theme/theme.dart';
 
 class NotesScreen extends ConsumerStatefulWidget {
   const NotesScreen({super.key, required this.requestId});
@@ -155,8 +155,8 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
               children: [
                 Row(
                   children: [
-                    const Expanded(
-                      child: Text('ملاحظاتك', style: AppType.bodyStrong),
+                    Expanded(
+                      child: Text('ملاحظاتك', style: AppType.of(context).bodyStrong),
                     ),
                     const AppPill(label: 'اختياري'),
                   ],
@@ -175,7 +175,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
             const SizedBox(height: AppSpace.x2),
             Text(
               _saveError!,
-              style: AppType.caption.copyWith(color: AppColors.danger),
+              style: AppType.of(context).caption.copyWith(color: AppColors.danger),
             ),
           ],
         ],

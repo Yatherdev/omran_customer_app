@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/auth_strings.dart';
-import '../../../theme/colors.dart';
-import '../../../theme/spacing.dart';
-import '../../../theme/typography.dart';
 
 import '../auth_ui.dart';
+import '../../../../core/theme/theme.dart';
 
 
 /// The one walnut button. Never disabled-by-validation: screens validate on
@@ -69,7 +67,7 @@ class _AuthPrimaryButtonState extends State<AuthPrimaryButton> {
                 )
               : Text(
                   widget.label,
-                  style: AppText.authButton,
+                  style: AppText.of(context).authButton,
                 ),
         ),
       ),
@@ -89,7 +87,7 @@ class AuthOrDivider extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: AuthDims.orPad),
           child: Text(AuthStrings.dividerOr,
-              style: AppText.authCaption),
+              style: AppText.of(context).authCaption),
         ),
         const Expanded(child: _Hairline()),
       ],
@@ -143,7 +141,7 @@ class AuthSocialButton extends StatelessWidget {
                 )
               : provider == 'google'
                   ? Image.asset('assets/brand/google-g@2x.png',
-                      width: AppSpacing.x6, height: AppSpacing.x6)
+                      width: AppSpace.x6, height: AppSpace.x6)
                   : const Icon(Icons.facebook,
                       size: AuthDims.iconXl, color: AppColors.socialFacebook),
         ),
@@ -175,16 +173,16 @@ class AuthFooterLine extends StatelessWidget {
       onTap: onAction,
       behavior: HitTestBehavior.opaque,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.x3),
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.x3),
         child: Text.rich(
           TextSpan(
             children: [
               TextSpan(
                   text: '$question ',
-                  style: AppText.authMeta),
+                  style: AppText.of(context).authMeta),
               TextSpan(
                   text: action,
-                  style: AppText.authAction),
+                  style: AppText.of(context).authAction),
             ],
           ),
           textAlign: TextAlign.center,

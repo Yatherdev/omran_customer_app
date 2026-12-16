@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../theme/app_tokens.dart';
+import '../core/theme/theme.dart';
 
 /// جسم الشاشة جوه الـshell: المحتوى اللي بيسكرول والفوتر.
 /// الهيدر والشريطين مش هنا — الـshell هو اللي بيرسمهم وبيقعد ثابت.
@@ -51,7 +51,7 @@ class AppFlowBody extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: AppSpace.screenPadding),
             child: LinearProgressIndicator(
               minHeight: 3,
-              color: AppColors.accent,
+              color: AppColors.primary,
               backgroundColor: AppColors.stepTrack,
             ),
           ),

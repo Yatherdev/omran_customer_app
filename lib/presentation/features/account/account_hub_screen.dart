@@ -8,14 +8,12 @@ import '../../../data/account_repository.dart';
 import '../../../data/auth_repository.dart';
 import '../../../data/realtime_db_tick.dart';
 import '../../../core/formatters.dart';
-import '../../theme/colors.dart';
-import '../../theme/spacing.dart';
-import '../../theme/typography.dart';
 import '../../widgets/app_bell_button.dart';
 import 'account_scaffold.dart';
 import 'membership_card.dart';
 import '../../../core/error_log.dart';
 import '../../../core/workshop_info.dart';
+import '../../../core/theme/theme.dart';
 
 /// حسابي hub [spec 12b]: profile header + five groups + logout/delete.
 class AccountHubScreen extends ConsumerWidget {
@@ -46,26 +44,26 @@ class AccountHubScreen extends ConsumerWidget {
 
             return ListView(
               padding: const EdgeInsets.fromLTRB(
-                AppSpacing.screenPadding,
-                AppSpacing.x2,
-                AppSpacing.screenPadding,
-                AppSpacing.x6,
+                AppSpace.screenPadding,
+                AppSpace.x2,
+                AppSpace.screenPadding,
+                AppSpace.x6,
               ),
               children: [
                 // الهيدر: الجرس على الشمال، والعنوان على اليمين.
                 Row(
                   children: [
                     const AppBellButton(),
-                    const SizedBox(width: AppSpacing.x3),
+                    const SizedBox(width: AppSpace.x3),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          Text('حسابي', style: AppText.title),
+                          Text('حسابي', style: AppText.of(context).title),
                           const SizedBox(height: 2),
                           Text(
                             'عضوية عمران',
-                            style: AppText.caption.copyWith(
+                            style: AppText.of(context).caption.copyWith(
                               color: AppColors.muted,
                             ),
                           ),
@@ -74,7 +72,7 @@ class AccountHubScreen extends ConsumerWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: AppSpacing.x4),
+                const SizedBox(height: AppSpace.x4),
 
                 // كارت العضوية الفخم: كارت بنك كريمي، واللوجو بطل الكارت.
                 MembershipCard(
@@ -82,7 +80,7 @@ class AccountHubScreen extends ConsumerWidget {
                   phone: phone,
                   onTap: () => context.push('/account/details'),
                 ),
-                const SizedBox(height: AppSpacing.x5),
+                const SizedBox(height: AppSpace.x5),
 
                 const AccountSectionLabel('بياناتي', icon: Icons.badge_outlined),
                 AccountGroup(rows: [
@@ -99,13 +97,13 @@ class AccountHubScreen extends ConsumerWidget {
                     onTap: () => context.push('/account/language'),
                   ),
                 ]),
-                const SizedBox(height: AppSpacing.x4),
+                const SizedBox(height: AppSpace.x4),
 
                 const AccountSectionLabel('محتواي', icon: Icons.auto_awesome_outlined),
                 AccountGroup(rows: [
                   const _WarrantyRow(),
                 ]),
-                const SizedBox(height: AppSpacing.x4),
+                const SizedBox(height: AppSpace.x4),
 
                 const AccountSectionLabel('الدعم', icon: Icons.support_agent_outlined),
                 AccountGroup(rows: [
@@ -126,7 +124,7 @@ class AccountHubScreen extends ConsumerWidget {
                     onTap: () => context.push('/account/complaint'),
                   ),
                 ]),
-                const SizedBox(height: AppSpacing.x4),
+                const SizedBox(height: AppSpace.x4),
 
                 const AccountSectionLabel('عن التطبيق', icon: Icons.info_outline),
                 AccountGroup(rows: [
@@ -146,7 +144,7 @@ class AccountHubScreen extends ConsumerWidget {
                     onTap: () => context.push('/account/legal/terms'),
                   ),
                 ]),
-                const SizedBox(height: AppSpacing.x5),
+                const SizedBox(height: AppSpace.x5),
 
                 // Red rows: logout + delete.
                 AccountCard(
@@ -169,7 +167,7 @@ class AccountHubScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
-                const SizedBox(height: AppSpacing.x6),
+                const SizedBox(height: AppSpace.x6),
               ],
             );
           },
@@ -238,32 +236,32 @@ class AccountHubScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text('لو أكدت، الحساب هيتقفل ومش هتقدر تسجل دخول تاني بنفس الرقم.'),
-              const SizedBox(height: AppSpacing.x3),
+              const SizedBox(height: AppSpace.x3),
               Container(
-                padding: const EdgeInsets.all(AppSpacing.x3),
+                padding: const EdgeInsets.all(AppSpace.x3),
                 decoration: BoxDecoration(
                   color: AppColors.clay100,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Row(
+                child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Icon(Icons.warning_amber, color: AppColors.clay700),
-                    SizedBox(width: AppSpacing.x2),
+                    SizedBox(width: AppSpace.x2),
                     Expanded(
                       child: Text(
                         'ده هيمسح حسابك وبياناتك نهائي، مفيش رجوع بعد التأكيد.',
-                        style: AppText.caption,
+                        style: AppText.of(context).caption,
                       ),
                     ),
                   ],
                 ),
               ),
               if (serverReason != null) ...[
-                const SizedBox(height: AppSpacing.x3),
+                const SizedBox(height: AppSpace.x3),
                 Text(
                   serverReason!,
-                  style: AppText.caption.copyWith(color: AppColors.clay700),
+                  style: AppText.of(context).caption.copyWith(color: AppColors.clay700),
                 ),
               ],
             ],

@@ -7,18 +7,18 @@ import 'package:go_router/go_router.dart';
 import '../../../data/catalog_repository.dart';
 import '../../../data/models.dart';
 import '../../../data/request_repository.dart';
-import '../../../theme/app_tokens.dart';
 import '../../../widgets/app_banner.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_field.dart';
 import '../../../widgets/app_flow_body.dart';
 import '../../../widgets/app_hero.dart';
 import '../../../widgets/app_section_label.dart';
-import '../../../theme/app_icons.dart';
+import '../../../core/kit/app_icons.dart';
 import '../../../widgets/app_skeleton.dart';
 import '../../../widgets/app_thumb_strip.dart';
 import 'full_furnishing_journey.dart';
 import '../../../core/error_log.dart';
+import '../../../core/theme/theme.dart';
 
 class RoomNotesScreen extends ConsumerStatefulWidget {
   const RoomNotesScreen({
@@ -182,7 +182,7 @@ class _RoomNotesScreenState extends ConsumerState<RoomNotesScreen> {
                   children: [
                     Text(
                       load?.error ?? 'مش قادرين نقرأ الأوضة',
-                      style: AppType.caption
+                      style: AppType.of(context).caption
                           .copyWith(color: AppColors.danger),
                     ),
                     const SizedBox(height: AppSpace.x2),

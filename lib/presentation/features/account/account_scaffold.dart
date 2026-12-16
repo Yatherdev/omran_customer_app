@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/theme.dart';
 
-import '../../theme/colors.dart';
-import '../../theme/spacing.dart';
-import '../../theme/typography.dart';
 
 /// Hairline divider color from the account-pages spec.
 const Color kAccountHairline = AppColors.hairline;
@@ -30,8 +28,8 @@ class AccountScaffold extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.screenPadding,
-                vertical: AppSpacing.x3,
+                horizontal: AppSpace.screenPadding,
+                vertical: AppSpace.x3,
               ),
               child: Row(
                 children: [
@@ -43,7 +41,7 @@ class AccountScaffold extends StatelessWidget {
                       color: AppColors.textBrown,
                     ),
                   ),
-                  Expanded(child: Text(title, style: AppText.title)),
+                  Expanded(child: Text(title, style: AppText.of(context).title)),
                 ],
               ),
             ),
@@ -63,7 +61,7 @@ class AccountCard extends StatelessWidget {
   const AccountCard({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.all(AppSpacing.x4),
+    this.padding = const EdgeInsets.all(AppSpace.x4),
   });
 
   final Widget child;
@@ -77,7 +75,7 @@ class AccountCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: AppColors.hairline),
         boxShadow: const [
           BoxShadow(
             color: AppColors.shadow,
@@ -102,18 +100,18 @@ class AccountSectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsetsDirectional.only(
-        start: AppSpacing.x1,
-        bottom: AppSpacing.x2,
+        start: AppSpace.x1,
+        bottom: AppSpace.x2,
       ),
       child: Row(
         children: [
           if (icon != null) ...[
             Icon(icon, size: 15, color: AppColors.accentGold),
-            const SizedBox(width: AppSpacing.x1),
+            const SizedBox(width: AppSpace.x1),
           ],
           Text(
             text,
-            style: AppText.caption.copyWith(
+            style: AppText.of(context).caption.copyWith(
               color: AppColors.accentGold,
               fontWeight: FontWeight.w700,
             ),
@@ -151,8 +149,8 @@ class AccountRow extends StatelessWidget {
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.x4,
-          vertical: AppSpacing.x2 + 2,
+          horizontal: AppSpace.x4,
+          vertical: AppSpace.x2 + 2,
         ),
         child: Row(
           children: [
@@ -167,19 +165,19 @@ class AccountRow extends StatelessWidget {
               ),
               child: Icon(icon, size: 21, color: color),
             ),
-            const SizedBox(width: AppSpacing.x3),
+            const SizedBox(width: AppSpace.x3),
             Expanded(
               child: Text(
                 label,
-                style: AppText.bodyMedium.copyWith(color: color),
+                style: AppText.of(context).bodyMedium.copyWith(color: color),
               ),
             ),
             if (value != null) ...[
               Text(
                 value!,
-                style: AppText.caption.copyWith(color: AppColors.muted),
+                style: AppText.of(context).caption.copyWith(color: AppColors.muted),
               ),
-              const SizedBox(width: AppSpacing.x2),
+              const SizedBox(width: AppSpace.x2),
             ],
             if (trailing != null) trailing!,
             if (trailing == null)
@@ -236,7 +234,7 @@ class AccountEmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.x6),
+        padding: const EdgeInsets.all(AppSpace.x6),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -249,16 +247,16 @@ class AccountEmptyState extends StatelessWidget {
               ),
               child: Icon(icon, size: 32, color: AppColors.oak600),
             ),
-            const SizedBox(height: AppSpacing.x4),
-            Text(title, style: AppText.section),
-            const SizedBox(height: AppSpacing.x2),
+            const SizedBox(height: AppSpace.x4),
+            Text(title, style: AppText.of(context).section),
+            const SizedBox(height: AppSpace.x2),
             Text(
               message,
-              style: AppText.caption,
+              style: AppText.of(context).caption,
               textAlign: TextAlign.center,
             ),
             if (actionLabel != null) ...[
-              const SizedBox(height: AppSpacing.x4),
+              const SizedBox(height: AppSpace.x4),
               FilledButton(
                 onPressed: onAction,
                 style: FilledButton.styleFrom(
@@ -268,8 +266,8 @@ class AccountEmptyState extends StatelessWidget {
               ),
             ],
             if (footer != null) ...[
-              const SizedBox(height: AppSpacing.x4),
-              Text(footer!, style: AppText.caption, textAlign: TextAlign.center),
+              const SizedBox(height: AppSpace.x4),
+              Text(footer!, style: AppText.of(context).caption, textAlign: TextAlign.center),
             ],
           ],
         ),

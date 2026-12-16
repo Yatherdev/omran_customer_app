@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../theme/colors.dart';
-import '../theme/spacing.dart';
-import '../theme/typography.dart';
 import 'buttons.dart';
+import '../../core/theme/theme.dart';
 
 /// Opens a modal bottom sheet with the Omran rounded-top style.
 Future<T?> showAppSheet<T>(
@@ -42,7 +40,7 @@ Future<bool> showConfirmDialog(
     context: context,
     builder: (context) => AlertDialog(
       title: Text(title),
-      content: Text(message, style: AppText.body),
+      content: Text(message, style: AppText.of(context).body),
       actions: [
         AppButton(
           label: cancelLabel,

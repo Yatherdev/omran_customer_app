@@ -2,10 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/formatters.dart';
-import '../../../theme/colors.dart';
-import '../../../theme/typography.dart';
 
 import '../auth_ui.dart';
+import '../../../../core/theme/theme.dart';
 
 
 /// The six-cell OTP row with a blinking caret on the current cell (3f).
@@ -137,7 +136,7 @@ class _AuthOtpRowState extends State<AuthOtpRow>
           child: filled
               ? Text(
                   toArabicDigits(text[i]),
-                  style: AppText.authOtp.copyWith(color: digitColor),
+                  style: AppText.of(context).authOtp.copyWith(color: digitColor),
                 )
               : isCurrent
                   ? FadeTransition(
@@ -149,7 +148,7 @@ class _AuthOtpRowState extends State<AuthOtpRow>
                       ),
                     )
                   : Text('—',
-                      style: AppText.authOtp.copyWith(color: digitColor)),
+                      style: AppText.of(context).authOtp.copyWith(color: digitColor)),
         ),
       ),
     );

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../theme/app_icons.dart';
-import '../theme/app_tokens.dart';
+import '../core/kit/app_icons.dart';
+import '../core/theme/theme.dart';
 
 /// One card in the section grid: 1.5px border, radius 14, white; the chosen one
 /// takes a walnut border and #F7F2EB fill. Icon square 30 at the top-start,
@@ -41,7 +41,7 @@ class AppSectionCard extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppRadius.noteCard),
             border: Border.all(
-              color: selected ? AppColors.accent : AppColors.border,
+              color: selected ? AppColors.primary : AppColors.inputBorder,
               width: 1.5,
             ),
           ),
@@ -57,11 +57,11 @@ class AppSectionCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 6),
-              Text(title, style: AppType.sectionCardTitle),
+              Text(title, style: AppType.of(context).sectionCardTitle),
               const SizedBox(height: 1),
               Text(
                 caption,
-                style: AppType.sectionCardCaption,
+                style: AppType.of(context).sectionCardCaption,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -134,13 +134,13 @@ class _OrderBadge extends StatelessWidget {
       width: 22,
       height: 22,
       decoration: const BoxDecoration(
-        color: AppColors.accent,
+        color: AppColors.primary,
         shape: BoxShape.circle,
       ),
       child: Center(
         child: Text(
           text,
-          style: AppType.pill.copyWith(color: AppColors.onAccent),
+          style: AppType.of(context).pill.copyWith(color: AppColors.onAccent),
         ),
       ),
     );

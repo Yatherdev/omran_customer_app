@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../theme/colors.dart';
-import '../theme/spacing.dart';
-import '../theme/typography.dart';
 import 'buttons.dart';
+import '../../core/theme/theme.dart';
 
 /// Empty state with icon, title, optional message and action.
 class AppEmptyState extends StatelessWidget {
@@ -26,19 +24,19 @@ class AppEmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.x6),
+        padding: const EdgeInsets.all(AppSpace.x6),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(icon, size: 48, color: AppColors.oak400),
-            const SizedBox(height: AppSpacing.x3),
-            Text(title, style: AppText.section, textAlign: TextAlign.center),
+            const SizedBox(height: AppSpace.x3),
+            Text(title, style: AppText.of(context).section, textAlign: TextAlign.center),
             if (message != null) ...[
-              const SizedBox(height: AppSpacing.x2),
-              Text(message!, style: AppText.body, textAlign: TextAlign.center),
+              const SizedBox(height: AppSpace.x2),
+              Text(message!, style: AppText.of(context).body, textAlign: TextAlign.center),
             ],
             if (actionLabel != null && onAction != null) ...[
-              const SizedBox(height: AppSpacing.x4),
+              const SizedBox(height: AppSpace.x4),
               AppButton(
                 label: actionLabel!,
                 onPressed: onAction,
@@ -113,12 +111,12 @@ class AppOfflineBanner extends StatelessWidget {
       width: double.infinity,
       color: AppColors.orangeChipBg,
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.x4,
-        vertical: AppSpacing.x2,
+        horizontal: AppSpace.x4,
+        vertical: AppSpace.x2,
       ),
       child: Text(
         'مفيش اتصال بالإنترنت. هنعرض آخر بيانات محفوظة.',
-        style: AppText.caption.copyWith(color: AppColors.orangeChipText),
+        style: AppText.of(context).caption.copyWith(color: AppColors.orangeChipText),
         textAlign: TextAlign.center,
       ),
     );

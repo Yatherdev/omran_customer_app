@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../theme/colors.dart';
-import '../../theme/spacing.dart';
-import '../../theme/typography.dart';
 import '../../widgets/buttons.dart';
+import '../../../core/theme/theme.dart';
 
 /// Shown instead of the app while app_config.maintenance_mode is true.
 class MaintenanceScreen extends StatelessWidget {
@@ -17,20 +15,20 @@ class MaintenanceScreen extends StatelessWidget {
       body: SafeArea(
         child: Center(
           child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.screenPadding),
+            padding: const EdgeInsets.all(AppSpace.screenPadding),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const Icon(Icons.build_outlined,
                     size: 64, color: AppColors.muted),
-                const SizedBox(height: AppSpacing.x4),
-                Text('الورشة تحت الصيانة', style: AppText.section),
-                const SizedBox(height: AppSpacing.x2),
+                const SizedBox(height: AppSpace.x4),
+                Text('الورشة تحت الصيانة', style: AppText.of(context).section),
+                const SizedBox(height: AppSpace.x2),
                 Text(
                   message.isEmpty
                       ? 'بنحدّث التطبيق حاليًا. جرّب تاني بعد شوية.'
                       : message,
-                  style: AppText.bodyMedium
+                  style: AppText.of(context).bodyMedium
                       .copyWith(color: AppColors.muted, height: 1.7),
                   textAlign: TextAlign.center,
                 ),
@@ -56,23 +54,23 @@ class UpdateRequiredScreen extends StatelessWidget {
       body: SafeArea(
         child: Center(
           child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.screenPadding),
+            padding: const EdgeInsets.all(AppSpace.screenPadding),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const Icon(Icons.system_update_alt_outlined,
                     size: 64, color: AppColors.primary),
-                const SizedBox(height: AppSpacing.x4),
-                Text('محتاج تحديث', style: AppText.section),
-                const SizedBox(height: AppSpacing.x2),
+                const SizedBox(height: AppSpace.x4),
+                Text('محتاج تحديث', style: AppText.of(context).section),
+                const SizedBox(height: AppSpace.x2),
                 Text(
                   'فيه نسخة أحدث من التطبيق فيها ميزات وتحسينات مهمة. '
                   'حدّث التطبيق وارجع تاني.',
-                  style: AppText.bodyMedium
+                  style: AppText.of(context).bodyMedium
                       .copyWith(color: AppColors.muted, height: 1.7),
                   textAlign: TextAlign.center,
                 ),
-                const SizedBox(height: AppSpacing.x4),
+                const SizedBox(height: AppSpace.x4),
                 AppButton(label: 'حدّثت؟ جرّب تاني', onPressed: onRetry),
               ],
             ),

@@ -8,7 +8,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'app_tokens.dart';
+import '../theme/theme.dart';
 
 abstract final class OmranIcons {
   static const back = "<path d='M9 5l7 7-7 7'/>";

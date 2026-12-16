@@ -1,10 +1,8 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
-import '../theme/colors.dart';
-import '../theme/spacing.dart';
-import '../theme/typography.dart';
 import 'common.dart';
+import '../../core/theme/theme.dart';
 
 /// Category card: photo first, name, reference-design count (PDF p6).
 class CategoryCard extends StatelessWidget {
@@ -48,13 +46,13 @@ class CategoryCard extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(AppSpacing.x3),
+            padding: const EdgeInsets.all(AppSpace.x3),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(name, style: AppText.section),
+                Text(name, style: AppText.of(context).section),
                 if (referenceCount != null)
-                  Text('تصميم مرجعي $referenceCount', style: AppText.caption),
+                  Text('تصميم مرجعي $referenceCount', style: AppText.of(context).caption),
               ],
             ),
           ),
@@ -84,7 +82,7 @@ class CategoryRowCard extends StatelessWidget {
       padding: EdgeInsets.zero,
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.x3),
+        padding: const EdgeInsets.all(AppSpace.x3),
         child: Row(
           children: [
             ClipRRect(
@@ -118,11 +116,11 @@ class CategoryRowCard extends StatelessWidget {
                       ),
               ),
             ),
-            const SizedBox(width: AppSpacing.x3),
+            const SizedBox(width: AppSpace.x3),
             Expanded(
               child: Text(
                 name,
-                style: AppText.section,
+                style: AppText.of(context).section,
               ),
             ),
             const Icon(Icons.chevron_left, color: AppColors.oak500),
@@ -163,7 +161,7 @@ class FactoryCard extends StatelessWidget {
       child: Row(
         children: [
           _LogoCircle(logoUrl: logoUrl, name: name),
-          const SizedBox(width: AppSpacing.x3),
+          const SizedBox(width: AppSpace.x3),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -173,14 +171,14 @@ class FactoryCard extends StatelessWidget {
                     Flexible(
                       child: Text(
                         name,
-                        style: AppText.section,
+                        style: AppText.of(context).section,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    const SizedBox(width: AppSpacing.x2),
+                    const SizedBox(width: AppSpace.x2),
                     Text(
                       _tierLabel,
-                      style: AppText.title.copyWith(
+                      style: AppText.of(context).title.copyWith(
                         color: AppColors.accentGold,
                       ),
                     ),
@@ -191,10 +189,10 @@ class FactoryCard extends StatelessWidget {
                     if (catalogYear != null) 'كتالوج $catalogYear',
                     '$colorCount لون',
                   ].join(' · '),
-                  style: AppText.caption,
+                  style: AppText.of(context).caption,
                 ),
                 if (sampleColors.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.x2),
+                  const SizedBox(height: AppSpace.x2),
                   _SampleDots(colors: sampleColors),
                 ],
               ],
@@ -227,7 +225,7 @@ class _LogoCircle extends StatelessWidget {
           ? Center(
               child: Text(
                 name.isEmpty ? '' : name.characters.first,
-                style: AppText.section.copyWith(color: AppColors.oak700),
+                style: AppText.of(context).section.copyWith(color: AppColors.oak700),
               ),
             )
           : CachedNetworkImage(imageUrl: logoUrl!, fit: BoxFit.cover),
@@ -252,7 +250,7 @@ class _SampleDots extends StatelessWidget {
             decoration: BoxDecoration(
               color: shown[i],
               shape: BoxShape.circle,
-              border: Border.all(color: AppColors.border),
+              border: Border.all(color: AppColors.hairline),
             ),
           ),
           if (i < shown.length - 1) const SizedBox(width: 4),
@@ -320,7 +318,7 @@ class ColorSwatchTile extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(AppSpacing.x2),
+            padding: const EdgeInsets.all(AppSpace.x2),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -329,24 +327,24 @@ class ColorSwatchTile extends StatelessWidget {
                     Expanded(
                       child: Text(
                         name,
-                        style: AppText.bodyMedium,
+                        style: AppText.of(context).bodyMedium,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     if (priceTier != null)
                       Text(
                         '\$' * priceTier!,
-                        style: AppText.caption.copyWith(
+                        style: AppText.of(context).caption.copyWith(
                           color: AppColors.accentGold,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
                   ],
                 ),
-                Text(code, style: AppText.tiny),
+                Text(code, style: AppText.of(context).tiny),
                 if (fromPrice != null)
                   Text(fromPrice!,
-                      style: AppText.tiny
+                      style: AppText.of(context).tiny
                           .copyWith(color: AppColors.primary)),
               ],
             ),

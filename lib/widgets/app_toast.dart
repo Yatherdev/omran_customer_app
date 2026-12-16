@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../theme/app_tokens.dart';
+import '../core/theme/theme.dart';
 
 /// Short bottom message. One call per action, no stacking.
 void showAppToast(BuildContext context, String message) {
@@ -7,7 +7,7 @@ void showAppToast(BuildContext context, String message) {
     ..hideCurrentSnackBar()
     ..showSnackBar(
       SnackBar(
-        content: Text(message, style: AppType.caption.copyWith(color: AppColors.onAccent)),
+        content: Text(message, style: AppType.of(context).caption.copyWith(color: AppColors.onAccent)),
         backgroundColor: AppColors.ink,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.banner)),

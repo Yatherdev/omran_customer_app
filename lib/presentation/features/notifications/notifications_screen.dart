@@ -5,10 +5,10 @@ import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../data/realtime_db_tick.dart';
-import '../../../theme/app_tokens.dart';
 import '../../../widgets/app_card.dart';
 import '../../../widgets/app_empty_state.dart';
 import '../../../core/error_log.dart';
+import '../../../core/theme/theme.dart';
 
 /// إشعارات المستخدم الحالي (RLS: صفوفه بس).
 final myNotificationsProvider =
@@ -168,7 +168,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: isNew
-                              ? AppColors.accent
+                              ? AppColors.primary
                               : Colors.transparent,
                         ),
                       ),
@@ -179,7 +179,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
                             Text(
                               payload['title_ar'] as String? ??
                                   'تحديث على طلبك',
-                              style: AppType.bodyStrong,
+                              style: AppType.of(context).bodyStrong,
                             ),
                             if ((payload['body_ar'] as String?)
                                     ?.isNotEmpty ??
@@ -187,7 +187,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
                               const SizedBox(height: 4),
                               Text(
                                 payload['body_ar'] as String,
-                                style: AppType.caption
+                                style: AppType.of(context).caption
                                     .copyWith(color: AppColors.ink2),
                               ),
                             ],

@@ -4,8 +4,9 @@
 // section screen. Retired database rows stay hidden via
 // customer_visible = false — never delete them, never list them here.
 
-import 'app_icons.dart';
-import 'app_tokens.dart';
+import '../formatters.dart';
+import '../theme/theme.dart';
+import './app_icons.dart';
 
 class OmranSection {
   const OmranSection({

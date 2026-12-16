@@ -5,15 +5,13 @@ import 'package:intl/intl.dart';
 
 import '../../../data/delivery_repository.dart';
 import '../../../data/models.dart';
-import '../../theme/colors.dart';
-import '../../theme/spacing.dart';
-import '../../theme/typography.dart';
 import '../../widgets/buttons.dart';
 import '../../widgets/common.dart';
 import '../../widgets/feedback.dart';
 import '../../widgets/inputs.dart';
 import '../../../data/realtime_db_tick.dart';
 import '../../../core/error_log.dart';
+import '../../../core/theme/theme.dart';
 
 final _deliveryProvider = FutureProvider.family<Delivery?, String>(
   (ref, requestId) {
@@ -93,13 +91,13 @@ class _DeliveryScreenState extends ConsumerState<DeliveryScreen> {
         data: (d) {
           _prefill(d);
           if (d == null) {
-            return const Center(
+            return Center(
               child: Padding(
-                padding: EdgeInsets.all(AppSpacing.screenPadding),
+                padding: EdgeInsets.all(AppSpace.screenPadding),
                 child: Text(
                   'التسليم لسه ما اتسجلش عندنا. أول ما فريق الورشة '
                   'يسلّم الطلب هتقدر تقيّم هنا.',
-                  style: AppText.bodyMedium,
+                  style: AppText.of(context).bodyMedium,
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -110,7 +108,7 @@ class _DeliveryScreenState extends ConsumerState<DeliveryScreen> {
               DateTime.tryParse(warrantyEnd)?.isAfter(DateTime.now()) == true;
 
           return ListView(
-            padding: const EdgeInsets.all(AppSpacing.screenPadding),
+            padding: const EdgeInsets.all(AppSpace.screenPadding),
             children: [
               // Receipt confirmation.
               AppCard(
@@ -121,30 +119,30 @@ class _DeliveryScreenState extends ConsumerState<DeliveryScreen> {
                       children: [
                         const Icon(Icons.local_shipping_outlined,
                             color: AppColors.sage700),
-                        const SizedBox(width: AppSpacing.x2),
-                        Text('الاستلام', style: AppText.section),
+                        const SizedBox(width: AppSpace.x2),
+                        Text('الاستلام', style: AppText.of(context).section),
                       ],
                     ),
-                    const SizedBox(height: AppSpacing.x2),
+                    const SizedBox(height: AppSpace.x2),
                     Text(
                       d.deliveredAt.isNotEmpty
                           ? 'تم الاستلام ${DateFormat('d MMMM y', 'ar').format(DateTime.parse(d.deliveredAt).toLocal())}'
                           : 'الورشة هي اللي بتسجّل التسليم. أول ما يتسجّل هتشوف '
                               'تفاصيله هنا وتقدر تقيّم التجربة.',
-                      style: AppText.body,
+                      style: AppText.of(context).body,
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: AppSpacing.x4),
+              const SizedBox(height: AppSpace.x4),
 
               // Rating + review.
               AppCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('قيّم تجربتك', style: AppText.section),
-                    const SizedBox(height: AppSpacing.x3),
+                    Text('قيّم تجربتك', style: AppText.of(context).section),
+                    const SizedBox(height: AppSpace.x3),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -162,14 +160,14 @@ class _DeliveryScreenState extends ConsumerState<DeliveryScreen> {
                           ),
                       ],
                     ),
-                    const SizedBox(height: AppSpacing.x2),
+                    const SizedBox(height: AppSpace.x2),
                     AppTextField(
                       controller: _review,
                       label: 'اكتب تعليقك (اختياري)',
                       hint: 'إيه اللي عجبك وإيه اللي ممكن يتحسن',
                       maxLines: 3,
                     ),
-                    const SizedBox(height: AppSpacing.x4),
+                    const SizedBox(height: AppSpace.x4),
                     AppButton(
                       label: 'إرسال التقييم',
                       isLoading: _saving,
@@ -178,7 +176,7 @@ class _DeliveryScreenState extends ConsumerState<DeliveryScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: AppSpacing.x4),
+              const SizedBox(height: AppSpace.x4),
 
               // Warranty card.
               AppCard(
@@ -190,47 +188,47 @@ class _DeliveryScreenState extends ConsumerState<DeliveryScreen> {
                       children: [
                         const Icon(Icons.verified_outlined,
                             color: AppColors.sage700),
-                        const SizedBox(width: AppSpacing.x2),
-                        Text('بطاقة الضمان', style: AppText.section),
+                        const SizedBox(width: AppSpace.x2),
+                        Text('بطاقة الضمان', style: AppText.of(context).section),
                       ],
                     ),
-                    const SizedBox(height: AppSpacing.x2),
+                    const SizedBox(height: AppSpace.x2),
                     Text(
                       warrantyEnd == null
                           ? 'الضمان بيبدأ من تاريخ الاستلام الموقع.'
                           : warrantyActive
                               ? 'سارية لحد ${DateFormat('d MMMM y', 'ar').format(DateTime.parse(warrantyEnd))}'
                               : 'انتهت في ${DateFormat('d MMMM y', 'ar').format(DateTime.parse(warrantyEnd))}',
-                      style: AppText.body.copyWith(
+                      style: AppText.of(context).body.copyWith(
                         color: warrantyActive
                             ? AppColors.sage800
                             : AppColors.textBrown,
                       ),
                     ),
                     if (d.warrantyMonths != null) ...[
-                      const SizedBox(height: AppSpacing.x1),
+                      const SizedBox(height: AppSpace.x1),
                       Text(
                         'مدة الضمان: ${d.warrantyMonths} شهور',
-                        style: AppText.caption,
+                        style: AppText.of(context).caption,
                       ),
                     ],
                   ],
                 ),
               ),
-              const SizedBox(height: AppSpacing.x4),
+              const SizedBox(height: AppSpace.x4),
 
               // Maintenance / complaint entry.
               AppCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('مشكلة بعد التسليم؟', style: AppText.section),
-                    const SizedBox(height: AppSpacing.x2),
+                    Text('مشكلة بعد التسليم؟', style: AppText.of(context).section),
+                    const SizedBox(height: AppSpace.x2),
                     Text(
                       'ارفع صورة للمشكلة من صفحة الشكاوى وهنرب عليك في خلال ساعات العمل.',
-                      style: AppText.caption,
+                      style: AppText.of(context).caption,
                     ),
-                    const SizedBox(height: AppSpacing.x3),
+                    const SizedBox(height: AppSpace.x3),
                     OutlinedButton.icon(
                       onPressed: () => context.push(
                         '/account/complaint?kind=صيانة',
@@ -241,14 +239,14 @@ class _DeliveryScreenState extends ConsumerState<DeliveryScreen> {
                         foregroundColor: AppColors.textBrown,
                         side: const BorderSide(color: AppColors.oak400),
                         padding: const EdgeInsets.symmetric(
-                          vertical: AppSpacing.x3,
+                          vertical: AppSpace.x3,
                         ),
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: AppSpacing.x6),
+              const SizedBox(height: AppSpace.x6),
             ],
           );
         },

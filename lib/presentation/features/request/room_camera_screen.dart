@@ -10,18 +10,19 @@ import 'package:image_picker/image_picker.dart';
 import '../../../data/catalog_repository.dart';
 import '../../../data/models.dart';
 import '../../../data/request_repository.dart';
-import '../../../theme/app_tokens.dart';
 import '../../../widgets/app_banner.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_confirm_dialog.dart';
 import '../../../widgets/app_drop_zone.dart';
 import '../../../widgets/app_flow_body.dart';
 import '../../../widgets/app_hero.dart';
-import '../../../theme/app_icons.dart';
+import '../../../core/kit/app_icons.dart';
 import '../../../widgets/app_skeleton.dart';
 import '../../../widgets/app_thumb_strip.dart';
 import 'full_furnishing_journey.dart';
 import '../../../core/error_log.dart';
+import '../../../core/theme/theme.dart';
+import '../../../core/formatters.dart';
 
 class RoomCameraScreen extends ConsumerStatefulWidget {
   const RoomCameraScreen({
@@ -430,7 +431,7 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
                         padding: const EdgeInsets.only(top: AppSpace.x2),
                         child: Text(
                           'بنرفع ${arDigits(_uploaded)} من ${arDigits(_uploadTotal)}',
-                          style: AppType.caption
+                          style: AppType.of(context).caption
                               .copyWith(color: AppColors.ink2),
                         ),
                       ),
