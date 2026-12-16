@@ -163,6 +163,9 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
         data: (data) => Column(
           children: [
             _validityStrip(data),
+            if (data.doc.history.any((h) => !h.isCurrent) &&
+                !data.doc.isApproved)
+              _newerVersionBanner(data),
             Expanded(
               child: LayoutBuilder(
                 builder: (ctx, c) => SingleChildScrollView(
@@ -174,6 +177,39 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
             ),
             _actionPanel(data),
           ],
+        ),
+      ),
+    );
+  }
+
+  /// سطر بيقول للعميل إن فيه نسخة أحدث، ويفتحه على مقارنة النسخ.
+  Widget _newerVersionBanner(QuoteViewData data) {
+    return Material(
+      color: Q.tile,
+      child: InkWell(
+        onTap: () => context.push(
+          '/request/${data.snapshot.requestId}/versions',
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+          child: Row(
+            children: [
+              const Icon(Icons.info_outline, size: 14, color: Q.copper),
+              const SizedBox(width: 7),
+              const Expanded(
+                child: Text(
+                  'فيه نسخة أحدث من العرض ده',
+                  style: TextStyle(
+                    fontFamily: Q.plex,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: Q.ink,
+                  ),
+                ),
+              ),
+              const Icon(Icons.chevron_left, size: 16, color: Q.copper),
+            ],
+          ),
         ),
       ),
     );
@@ -320,7 +356,36 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
                   ),
                 ),
               ],
-              const SizedBox(height: 12),
+              if (!d.isApproved && !d.isCancelled) ...[
+                const SizedBox(height: 2),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton(
+                    onPressed: () => context.push(
+                      d.isExpired
+                          ? '/quote/${widget.versionId}/expired'
+                          : '/quote/${widget.versionId}/change',
+                    ),
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      minimumSize: const Size(0, 34),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    child: Text(
+                      d.isExpired
+                          ? 'العرض انتهى — اطلب عرض محدّث'
+                          : 'مش مناسب؟ اطلب تعديل',
+                      style: const TextStyle(
+                        fontFamily: Q.plex,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                        color: Q.copper,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+              const SizedBox(height: 8),
               Row(
                 children: [
                   Expanded(
@@ -365,12 +430,12 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
     );
     if (result == null || !mounted) return;
     ref.invalidate(quoteViewProvider(widget.versionId));
-    final route = switch (result.method) {
-      'vodafone_cash' => '/pay/${result.orderId}/vodafone',
-      'instapay' => '/pay/${result.orderId}/instapay',
-      _ => '/visit/${result.orderId}',
-    };
-    context.pushReplacement(route);
+    // الموافقة بتعدّي على شاشة «تم اعتماد عرضك» الأول، وهي اللي بتكمّل
+    // على شاشة طريقة الدفع.
+    context.pushReplacement(
+      '/quote/${widget.versionId}/approved',
+      extra: result,
+    );
   }
 
   // --- export -------------------------------------------------------------

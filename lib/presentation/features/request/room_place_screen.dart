@@ -15,6 +15,8 @@ import '../../../widgets/app_button.dart';
 import '../../../widgets/app_drop_zone.dart';
 import '../../../widgets/app_flow_body.dart';
 import '../../../widgets/app_hero.dart';
+import '../../../widgets/app_level_card.dart';
+import '../../../widgets/app_section_label.dart';
 import '../../../widgets/app_skeleton.dart';
 import '../../../widgets/app_thumb_strip.dart';
 import 'full_furnishing_journey.dart';
@@ -50,6 +52,15 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
   /// رقم الطلب — null قبل إنشاء المسودة.
   String? _requestId;
 
+  /// جاهزية المكان: ready | finishing. بتتكتب على الطلب على طول.
+  String? _ready;
+
+  /// سؤال واحد بس، بنفس صيغة التصميم: جاهز للقياس ولا لسه بيتشطب.
+  static const _readyOptions = <(String, String)>[
+    ('المكان جاهز للقياس', 'ready'),
+    ('لسه بيتشطب', 'finishing'),
+  ];
+
   @override
   void initState() {
     super.initState();
@@ -65,6 +76,8 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
     }
     final request = await ref.read(roomRequestProvider(id).future);
     if (!mounted) return;
+    final savedReady = request?['place_ready'];
+    if (savedReady is String) _ready = savedReady;
     // مزامنة الذاكرة مع الطلب: الوضع ورقم الطلب بيتحفظوا عشان
     // room_picker ميعملش مسودة جديدة بعد إعادة تشغيل التطبيق.
     final mode = modeOf(request, ref.read(fullFurnishingProvider).mode);
@@ -141,6 +154,17 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
     }
   }
 
+  Future<void> _setReady(String value) async {
+    final id = _requestId;
+    setState(() => _ready = value);
+    if (id == null) return;
+    try {
+      await ref.read(requestRepositoryProvider).savePlaceReady(id, value);
+    } catch (e) {
+      logError('room_place_screen._setReady', e);
+    }
+  }
+
   Future<void> _pick(ImageSource source) async {
     try {
       final file = await _picker.pickImage(
@@ -192,7 +216,8 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
         : await ref.read(journeyModeProvider(id).future);
     if (!mounted) return;
     if (mode == OrderJourneyMode.single) {
-      context.push('/request/new/rooms');
+      // معرّف الطلب الحقيقي، مش 'new' — الاختيار بيترجع من الطلب نفسه.
+      context.push('/request/${id ?? 'new'}/rooms');
       return;
     }
     if (id == null) return;
@@ -258,6 +283,20 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
                         ],
                       ),
                     ],
+                    const SizedBox(height: AppSpace.x4),
+                    const AppSectionLabel('المكان جاهز إمتى؟'),
+                    const SizedBox(height: AppSpace.x2),
+                    for (final opt in _readyOptions)
+                      Padding(
+                        padding:
+                            const EdgeInsets.only(bottom: AppSpace.blockGap),
+                        child: AppLevelCard(
+                          title: opt.$1,
+                          caption: '',
+                          selected: _ready == opt.$2,
+                          onTap: () => _setReady(opt.$2),
+                        ),
+                      ),
                     const SizedBox(height: AppSpace.x3),
                     const AppBanner(
                       message: 'مش هتقدر تصوّر دلوقتي؟ كمّل — الصورة اختيارية.',

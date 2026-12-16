@@ -38,7 +38,15 @@ final Map<String, List<FieldDef>> kFieldsBySection = {
     if (entry.key != 'other')
       entry.value: [
         for (final f in dimensionsFor(entry.key))
-          FieldDef(f.key ?? f.label, f.label, 'سم', required: !f.optional),
+          FieldDef(
+            f.key ?? f.label,
+            f.label,
+            'سم',
+            required: !f.optional,
+            // الرقم التقديري المعتمد في الكِت — كل قسم بيفتح مليان،
+            // والعميل بيعدّل اللي مش مضبوط.
+            defaultCm: int.tryParse(f.initial),
+          ),
       ],
 };
 

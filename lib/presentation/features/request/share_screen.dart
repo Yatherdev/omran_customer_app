@@ -18,7 +18,7 @@ import '../../../widgets/app_banner.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_card.dart';
 import '../../../widgets/app_flow_scaffold.dart';
-import 'order_steps.dart';
+import 'journey_steps.dart';
 import '../../../widgets/app_hero.dart';
 import '../../../widgets/app_paper_mock.dart';
 import '../../../widgets/app_section_label.dart';
@@ -156,7 +156,7 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
   Widget build(BuildContext context) {
     return AppFlowScaffold(
       title: 'شارك طلبك',
-      steps: OrderSteps.single, step: 4, showProgress: false,
+      steps: emptyJourneyPlan.bar, step: 1, showProgress: false,
       onBack: () => context.pop(),
       busy: _generating,
       banner: _error == null

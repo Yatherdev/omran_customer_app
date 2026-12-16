@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../core/formatters.dart';
-import '../../../../data/catalog_repository.dart';
-import '../../../../data/journey_repository.dart';
+import '../../../core/formatters.dart';
+import '../../../data/catalog_repository.dart';
+import '../../../data/journey_repository.dart';
 import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';

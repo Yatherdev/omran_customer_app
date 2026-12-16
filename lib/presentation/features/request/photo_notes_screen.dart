@@ -14,7 +14,7 @@ import '../../../widgets/app_banner.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_empty_state.dart';
 import '../../../widgets/app_flow_scaffold.dart';
-import 'order_steps.dart';
+import 'journey_steps.dart';
 import '../../../widgets/app_hero.dart';
 import '../../../widgets/app_note_card.dart';
 import '../../../widgets/app_skeleton.dart';
@@ -143,9 +143,11 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final plan = journeyPlanOf(ref, widget.requestId);
     return AppFlowScaffold(
       title: 'ملاحظاتك',
-      steps: OrderSteps.singleRoom, step: 2,
+      steps: plan.bar,
+      step: plan.stepOf(JourneyPlan.photoNotesKey),
       onBack: () => context.pop(),
       busy: _saving,
       banner: _error == null

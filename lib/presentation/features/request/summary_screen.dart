@@ -18,8 +18,7 @@ import '../../../widgets/app_card.dart';
 import '../../../widgets/app_chip.dart';
 import '../../../widgets/app_empty_state.dart';
 import '../../../widgets/app_flow_scaffold.dart';
-import 'full_furnishing_journey.dart';
-import 'order_steps.dart';
+import 'journey_steps.dart';
 import 'section_content.dart';
 import '../../../widgets/app_section_label.dart';
 import '../../../widgets/app_skeleton.dart';
@@ -155,15 +154,39 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
 
   /// {n} of {m}: photos, notes, place, each required field, level, needs.
   ({int done, int total}) get _readiness {
+    // المقاسات في طلب الأوضة الواحدة في request_field_values، وفي الفرش
+    // الكامل جوه كل أوضة — العدّاد بيقرا الاتنين.
     final fields = _fields;
-    final total = 2 + fields.length + 2;
+    final rooms = _rooms;
+    final total = 2 +
+        (rooms.isEmpty ? fields.length : _roomFieldCount(rooms)) +
+        2;
     var done = 0;
     if (_photos.isNotEmpty) done++;
     if (_notes > 0) done++;
-    done += fields.values.where((v) => (v as Map)['value_cm'] != null).length;
+    if (rooms.isEmpty) {
+      done += fields.values.where((v) => (v as Map)['value_cm'] != null).length;
+    } else {
+      for (final room in rooms) {
+        final rf = (room['fields'] as Map?) ?? const <String, dynamic>{};
+        done += rf.values.where((v) => v is Map && v['value_cm'] != null).length;
+      }
+    }
     if ((_request?['place_ready'] as String?) != null) done++;
-    if ((_request?['level'] as String?) != null) done++;
+    // المستوى بيتكتب على الطلب في وضع الأوضة الواحدة، وجوه الأوضة في الفرش.
+    if ((_request?['level'] as String?) != null ||
+        (rooms.isNotEmpty && rooms.first['level'] != null)) {
+      done++;
+    }
     return (done: done, total: total);
+  }
+
+  int _roomFieldCount(List<Map<String, dynamic>> rooms) {
+    var n = 0;
+    for (final room in rooms) {
+      n += ((room['fields'] as Map?) ?? const <String, dynamic>{}).length;
+    }
+    return n;
   }
 
   Future<void> _submit() async {
@@ -193,13 +216,11 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
   @override
   Widget build(BuildContext context) {
     final ready = _readiness;
-    final single = journeyModeOf(ref, widget.requestId) ==
-        OrderJourneyMode.single;
-    final steps = single ? OrderSteps.singleRoom : OrderSteps.room;
+    final plan = journeyPlanOf(ref, widget.requestId);
     return AppFlowScaffold(
       title: 'راجع طلبك',
-      steps: steps,
-      step: steps.total,
+      steps: plan.bar,
+      step: plan.stepOf(JourneyPlan.reviewKey),
       onBack: () => context.pop(),
       busy: _submitting,
       banner: _offline

@@ -72,7 +72,7 @@ class DimensionField {
   /// Stable key for request_field_values; falls back to the label.
   final String? key;
 
-  /// Empty unless the section is prefilled. The kit has no defaults of its own.
+  /// الرقم التقديري اللي بيظهر جاهز في الخانة. العميل بيعدّله.
   final String initial;
   final FieldSource source;
   final bool optional;
@@ -82,59 +82,59 @@ List<DimensionField> dimensionsFor(String sectionId) {
   switch (sectionId) {
     case 'bedroom':
       return const [
-        DimensionField(label: 'مقاس المرتبة'),
-        DimensionField(label: 'ارتفاع السقف', optional: true),
+        DimensionField(label: 'مقاس المرتبة', initial: '160'),
+        DimensionField(label: 'ارتفاع السقف', initial: '270', optional: true),
       ];
     case 'dressing':
       return const [
-        DimensionField(label: 'عرض الحائط'),
-        DimensionField(label: 'طول الدولاب'),
-        DimensionField(label: 'عمق الدولاب'),
+        DimensionField(label: 'عرض الحائط', initial: '300'),
+        DimensionField(label: 'طول الدولاب', initial: '240'),
+        DimensionField(label: 'عمق الدولاب', initial: '60'),
       ];
     case 'kids':
       return const [
-        DimensionField(label: 'عرض الحائط'),
-        DimensionField(label: 'عمق التخزين'),
-        DimensionField(label: 'مقاس السرير'),
-        DimensionField(label: 'ارتفاع السقف', optional: true),
+        DimensionField(label: 'عرض الحائط', initial: '280'),
+        DimensionField(label: 'عمق التخزين', initial: '60'),
+        DimensionField(label: 'مقاس السرير', initial: '120'),
+        DimensionField(label: 'ارتفاع السقف', initial: '270', optional: true),
       ];
     case 'sofa':
       return const [
-        DimensionField(label: 'مساحة الحوائط'),
-        DimensionField(label: 'المساحة اللازمة'),
+        DimensionField(label: 'مساحة الحوائط', initial: '320'),
+        DimensionField(label: 'المساحة اللازمة', initial: '250'),
       ];
     case 'dining':
       return const [
-        DimensionField(label: 'طول الطربيزة'),
-        DimensionField(label: 'عرض الطربيزة'),
-        DimensionField(label: 'مساحة الحركة', optional: true),
+        DimensionField(label: 'طول الطربيزة', initial: '160'),
+        DimensionField(label: 'عرض الطربيزة', initial: '90'),
+        DimensionField(label: 'مساحة الحركة', initial: '90', optional: true),
       ];
     case 'tv':
       return const [
-        DimensionField(label: 'عرض المكتبة'),
-        DimensionField(label: 'العمق'),
-        DimensionField(label: 'الارتفاع'),
+        DimensionField(label: 'عرض المكتبة', initial: '240'),
+        DimensionField(label: 'العمق', initial: '45'),
+        DimensionField(label: 'الارتفاع', initial: '200'),
       ];
     case 'full_furnishing':
       // Generic room measurements for any picked room that has no field set
       // of its own (the kit's own words: walls, ceiling, depth).
       return const [
-        DimensionField(label: 'الحوائط'),
-        DimensionField(label: 'ارتفاع السقف'),
-        DimensionField(label: 'العمق'),
+        DimensionField(label: 'الحوائط', initial: '300'),
+        DimensionField(label: 'ارتفاع السقف', initial: '270'),
+        DimensionField(label: 'العمق', initial: '60'),
       ];
     case 'kitchen':
       return const [
-        DimensionField(label: 'الحوائط'),
-        DimensionField(label: 'ارتفاع السقف'),
-        DimensionField(label: 'العمق'),
-        DimensionField(label: 'الرخام', optional: true),
+        DimensionField(label: 'الحوائط', initial: '300'),
+        DimensionField(label: 'ارتفاع السقف', initial: '270'),
+        DimensionField(label: 'العمق', initial: '60'),
+        DimensionField(label: 'الرخام', initial: '60', optional: true),
       ];
     default:
       return const [
-        DimensionField(label: 'عرض الحائط'),
-        DimensionField(label: 'طول الدولاب'),
-        DimensionField(label: 'عمق الدولاب'),
+        DimensionField(label: 'عرض الحائط', initial: '300'),
+        DimensionField(label: 'طول الدولاب', initial: '240'),
+        DimensionField(label: 'عمق الدولاب', initial: '60'),
       ];
   }
 }
