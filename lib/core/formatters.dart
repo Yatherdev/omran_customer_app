@@ -57,3 +57,19 @@ String formatEgp(num? amount) {
 
 /// LTR isolate marks so dimension strings like 300x260x60 never reverse.
 String ltrIsolate(String text) => '⁦${text}⁩';
+
+/// موبايل بأرقام عربي ومجموعات مقروءة: ٠١٠ ٢٣٤٥ ٦٧٨٩
+String formatPhoneAr(String raw) {
+  final digits = raw.replaceAll(RegExp('[^0-9]'), '');
+  final String grouped;
+  if (digits.length == 11) {
+    grouped = '${digits.substring(0, 3)} ${digits.substring(3, 7)} '
+        '${digits.substring(7)}';
+  } else if (digits.length == 10) {
+    grouped = '${digits.substring(0, 3)} ${digits.substring(3, 6)} '
+        '${digits.substring(6)}';
+  } else {
+    grouped = digits;
+  }
+  return toArabicDigits(grouped);
+}

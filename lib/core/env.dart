@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 /// Compile-time configuration injected with the dart-define-from-file flag.
 /// Never put secrets here; the anon key is public by design.
 ///
@@ -19,6 +21,20 @@ abstract final class Env {
 
   static bool get isSupabaseConfigured =>
       supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
+
+  /// في بناء الإصدار ممنوع نقع على مشروع التطوير بالغلط: لو الإعدادات
+  /// مجتش من --dart-define، البناء بيفشل بصوت عالي بدل ما يوصل للعميل
+  /// وهو متوصل بداتابيز تجريبية.
+  static void assertReleaseConfigured() {
+    if (!kReleaseMode) return;
+    const fromDefine = bool.fromEnvironment('SUPABASE_FROM_DEFINE');
+    if (!fromDefine) {
+      throw StateError(
+        'بناء الإصدار لازم ياخد SUPABASE_URL و SUPABASE_ANON_KEY من '
+        '--dart-define-from-file، وممنوع يستخدم مشروع التطوير.',
+      );
+    }
+  }
 
   // TEMP dev bypass: the phone provider is not configured on the dev project
   // yet, so a fixed number + code signs in through a pre-made email account.

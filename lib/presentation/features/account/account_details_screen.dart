@@ -87,7 +87,7 @@ class _AccountDetailsScreenState extends ConsumerState<AccountDetailsScreen> {
       firstDate: DateTime(1920),
       lastDate: now,
     );
-    if (picked != null) {
+    if (picked != null && mounted) {
       setState(() {
         _birthDate = picked;
         _dirty = true;

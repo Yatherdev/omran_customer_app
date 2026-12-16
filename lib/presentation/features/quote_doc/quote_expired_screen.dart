@@ -52,17 +52,11 @@ class _QuoteExpiredScreenState extends ConsumerState<QuoteExpiredScreen> {
   Future<void> _openChat(QuoteViewData data) async {
     final requestId = data.snapshot.requestId;
     try {
-      final conversations =
-          await ref.read(chatRepositoryProvider).fetchConversations();
-      final forRequest = conversations
-          .where((Conversation c) => c.requestId == requestId)
-          .toList();
+      // محادثة الطلب نفسه؛ لو لسه مفتحتش بتتفتح دلوقتي.
+      final conversationId =
+          await ref.read(chatRepositoryProvider).openRequestChat(requestId);
       if (!mounted) return;
-      if (forRequest.isNotEmpty) {
-        context.push('/chat/${forRequest.first.id}');
-      } else {
-        context.push('/request/$requestId');
-      }
+      context.push('/chat/$conversationId');
     } catch (_) {
       if (mounted) context.push('/request/$requestId');
     }

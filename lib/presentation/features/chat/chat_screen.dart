@@ -4,22 +4,27 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../core/error_log.dart';
+import '../../../core/formatters.dart';
 import '../../../data/chat_repository.dart';
 import '../../../data/models.dart';
+import '../../../data/ops_config.dart';
+import '../../../data/realtime_db_tick.dart';
 import '../../../data/request_repository.dart';
 import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 import '../../widgets/feedback.dart';
 import '../../widgets/overlays.dart';
-import '../../../data/realtime_db_tick.dart';
-import '../../../core/error_log.dart';
+import 'chat_widgets.dart';
 
-final _messagesProvider = FutureProvider.family<List<ChatMessage>, String>(
+final _messagesProvider =
+    FutureProvider.autoDispose.family<List<ChatMessage>, String>(
   (ref, conversationId) {
     ref.watch(realtimeDbTickProvider);
     return ref.watch(chatRepositoryProvider).fetchMessages(conversationId);
@@ -27,39 +32,29 @@ final _messagesProvider = FutureProvider.family<List<ChatMessage>, String>(
 );
 
 final _conversationProvider =
-    FutureProvider.family<Conversation?, String>(
+    FutureProvider.autoDispose.family<Conversation?, String>(
   (ref, conversationId) {
     ref.watch(realtimeDbTickProvider);
     return ref.watch(chatRepositoryProvider).fetchConversation(conversationId);
   },
 );
 
-/// Order summary for the chat header.
+/// ملخص الطلب اللي المحادثة بتاعته: الاسم، الرقم، الحالة.
 final _orderSummaryProvider =
-    FutureProvider.family<Map<String, dynamic>?, String?>(
+    FutureProvider.autoDispose.family<Map<String, dynamic>?, String?>(
   (ref, requestId) => requestId == null
       ? Future.value()
       : ref.watch(requestRepositoryProvider).fetchRequest(requestId),
 );
 
-const _topics = [
-  ('payment', 'مشكلة في الدفع', Icons.payments_outlined),
-  ('change_request', 'طلب تغيير', Icons.edit_note),
-  ('delivery', 'التسليم والاستلام', Icons.local_shipping_outlined),
-  ('complaint', 'شكوى', Icons.report_problem_outlined),
-  ('other', 'استفسار', Icons.chat_bubble_outline),
-];
+/// الخبير المسؤول عن الطلب (اسمه في هيدر المحادثة).
+final _expertProvider = FutureProvider.autoDispose.family<String?, String>(
+  (ref, requestId) =>
+      ref.watch(chatRepositoryProvider).fetchExpertName(requestId),
+);
 
-/// نص شيب الموضوع — بيتحط في الرسالة بدل ما تتبعت فاضية.
-String? _topicLabel(String? key) {
-  if (key == null) return null;
-  for (final (k, label, _) in _topics) {
-    if (k == key) return label;
-  }
-  return null;
-}
-
-/// C10 Chat — Amazon-style support conversation tied to the order.
+/// محادثة الطلب: نص، صورة، ملف PDF، مؤشر كتابة، وعلامة تسليم.
+/// مفيش كارت عرض سعر ولا دفع جوه الشات — الكلام بس.
 class ChatScreen extends ConsumerStatefulWidget {
   const ChatScreen({super.key, required this.conversationId});
 
@@ -69,7 +64,8 @@ class ChatScreen extends ConsumerStatefulWidget {
   ConsumerState<ChatScreen> createState() => _ChatScreenState();
 }
 
-class _ChatScreenState extends ConsumerState<ChatScreen> {
+class _ChatScreenState extends ConsumerState<ChatScreen>
+    with WidgetsBindingObserver {
   final _input = TextEditingController();
   final _scroll = ScrollController();
   bool _sending = false;
@@ -85,18 +81,40 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   RealtimeChannel? _typingChannel;
   Timer? _typingDebounce;
   bool _staffTyping = false;
+  int _lastCount = -1;
+  bool _markedRead = false;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _subscribe();
-    // receipts: delivered on open, read once messages render
-    final repo = ref.read(chatRepositoryProvider);
-    repo.markDelivered(widget.conversationId);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      repo.markRead(widget.conversationId);
+    // «اتسلّمت» بتتسجل بمجرد ما الشاشة تفتح، و«اتقرت» بعد ما الرسايل توصل
+    // فعلاً (في build تحت) — عشان رسالة ما تتعلّمش مقروءة قبل ما يشوفها.
+    unawaited(_markDelivered());
+  }
+
+  Future<void> _markDelivered() async {
+    try {
+      await ref.read(chatRepositoryProvider).markDelivered(
+            widget.conversationId,
+          );
+    } catch (e) {
+      logError('chat_screen._markDelivered', e);
+    }
+  }
+
+  /// بتتنادي مرة واحدة بعد ما الرسايل تتحمّل: اللي اتشاف بيتعلّم مقروء.
+  Future<void> _markReadOnce() async {
+    if (_markedRead) return;
+    _markedRead = true;
+    try {
+      await ref.read(chatRepositoryProvider).markRead(widget.conversationId);
       ref.invalidate(_messagesProvider(widget.conversationId));
-    });
+    } catch (e) {
+      _markedRead = false;
+      logError('chat_screen._markReadOnce', e);
+    }
   }
 
   void _subscribe() {
@@ -131,7 +149,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         );
     _msgChannel!.subscribe();
 
-    // typing via presence — staff app uses the same channel name
+    // typing via presence — the staff app tracks the same channel name
     _typingChannel = client.channel('typing-${widget.conversationId}');
     _typingChannel!.onPresenceSync((payload) {
       final myUid = client.auth.currentUser?.id ?? '';
@@ -157,8 +175,18 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     });
   }
 
+  /// رجوع من الخلفية: بنقرا الرسايل من جديد، لأن الشات مابيوصلهوش push.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      ref.invalidate(_messagesProvider(widget.conversationId));
+      ref.invalidate(_conversationProvider(widget.conversationId));
+    }
+  }
+
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _typingDebounce?.cancel();
     _msgChannel?.unsubscribe();
     _typingChannel?.unsubscribe();
@@ -167,23 +195,20 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     super.dispose();
   }
 
-  Future<void> _send({String? topic}) async {
+  Future<void> _send() async {
     final text = _input.text.trim();
-    if ((text.isEmpty && topic == null) || _sending) return;
+    if (text.isEmpty || _sending) return;
     setState(() => _sending = true);
-    // شيب الموضوع بيبعت رسالة بنص الموضوع — مفيش رسالة فاضية في الشات.
-    final body = text.isNotEmpty ? text : (_topicLabel(topic) ?? 'محتاج مساعدة');
     final clientMsgId = _pendingMsgId ??= _uuid.v4();
     try {
       await ref.read(chatRepositoryProvider).sendMessage(
             widget.conversationId,
-            body,
-            topic: topic,
+            text,
             clientMsgId: clientMsgId,
           );
       _pendingMsgId = null;
       _input.clear();
-      _typingChannel?.track({'typing': false});
+      _typingChannel?.track({'typing': false, 'uid': _uid});
       ref.invalidate(_messagesProvider(widget.conversationId));
       _scrollToEnd();
     } catch (e) {
@@ -211,17 +236,35 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }
 
   Future<void> _pickImage() async {
-    final x = await ImagePicker()
-        .pickImage(source: ImageSource.gallery, imageQuality: 85);
-    if (x == null) return;
-    await _sendFile(File(x.path), kind: 'image');
+    try {
+      final x = await ImagePicker()
+          .pickImage(source: ImageSource.gallery, imageQuality: 85);
+      if (x == null) return;
+      await _sendFile(File(x.path), kind: 'image');
+    } catch (e) {
+      logError('chat_screen._pickImage', e);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('مقدرناش نفتح الصور، جرّب تاني')),
+        );
+      }
+    }
   }
 
   Future<void> _pickFile() async {
-    final r = await FilePicker.pickFiles(withData: false);
-    final path = r?.files.single.path;
-    if (path == null) return;
-    await _sendFile(File(path), kind: 'file');
+    try {
+      final r = await FilePicker.pickFiles(withData: false);
+      final path = r?.files.single.path;
+      if (path == null) return;
+      await _sendFile(File(path), kind: 'file');
+    } catch (e) {
+      logError('chat_screen._pickFile', e);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('مقدرناش نفتح الملفات، جرّب تاني')),
+        );
+      }
+    }
   }
 
   Future<void> _sendFile(File file, {required String kind}) async {
@@ -268,313 +311,229 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final messages = ref.watch(_messagesProvider(widget.conversationId));
     final convData = conv.valueOrNull;
     final closed = convData?.status == 'closed';
+    final config = ref.watch(opsConfigProvider).valueOrNull ?? OpsConfig.empty;
+
+    // أول ما الرسايل توصل، بنعلّمها مقروءة — مش قبل كده.
+    ref.listen(_messagesProvider(widget.conversationId), (_, next) {
+      if (next.hasValue && next.value!.isNotEmpty) {
+        unawaited(_markReadOnce());
+      }
+    });
 
     return Scaffold(
-      appBar: AppBar(
-        title: _HeaderTitle(conversation: convData),
-        bottom: convData == null
-            ? null
-            : PreferredSize(
-                preferredSize: const Size.fromHeight(28),
-                child: _StatusStrip(status: convData.status),
-              ),
-      ),
-      body: Column(
-        children: [
-          Expanded(
-            child: messages.when(
-              loading: () =>
-                  const Center(child: CircularProgressIndicator()),
-              error: (_, __) => AppErrorState(
-                title: 'مش قادرين نحمّل الرسائل',
-                onRetry: () => ref
-                    .invalidate(_messagesProvider(widget.conversationId)),
-              ),
-              data: (items) {
-                _scrollToEnd();
-                if (items.isEmpty) {
-                  return _TopicPicker(onPick: (t) => _send(topic: t));
-                }
-                return ListView.builder(
-                  controller: _scroll,
-                  padding: const EdgeInsets.all(AppSpacing.screenPadding),
-                  itemCount: items.length + (_staffTyping ? 1 : 0),
-                  itemBuilder: (_, i) {
-                    if (i == items.length) {
-                      return const _TypingBubble();
-                    }
-                    return _MessageBubble(message: items[i]);
-                  },
-                );
-              },
+      backgroundColor: AppColors.page,
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            ChatHeader(conversation: convData),
+            ChatStatusLine(
+              status: convData?.status,
+              responseHours: config.expectedResponseHours,
             ),
-          ),
-          if (closed && convData?.rating == null)
-            _RatingBar(onRate: _rate),
-          if (!closed) _Composer(
-            controller: _input,
-            sending: _sending,
-            onChanged: (_) => _onTyping(),
-            onSend: _send,
-            onImage: _pickImage,
-            onFile: _pickFile,
-          ),
-        ],
+            const Divider(height: 1, color: AppColors.hairline),
+            Expanded(
+              child: messages.when(
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (_, __) => Center(
+                  child: AppErrorState(
+                    title: 'مش قادرين نحمّل الرسائل',
+                    onRetry: () => ref
+                        .invalidate(_messagesProvider(widget.conversationId)),
+                  ),
+                ),
+                data: (items) {
+                  if (items.length != _lastCount) {
+                    _lastCount = items.length;
+                    _scrollToEnd();
+                  }
+                  if (items.isEmpty && !_staffTyping) {
+                    return Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(AppSpacing.x6),
+                        child: Text(
+                          'ابدأ الكلام مع الخبير المسؤول عن طلبك.',
+                          textAlign: TextAlign.center,
+                          style: AppText.body.copyWith(color: AppColors.muted),
+                        ),
+                      ),
+                    );
+                  }
+                  final rows = _withDayPills(items);
+                  return RefreshIndicator(
+                    color: AppColors.primary,
+                    backgroundColor: AppColors.surface,
+                    onRefresh: () async {
+                      ref.invalidate(_messagesProvider(widget.conversationId));
+                      await ref
+                          .read(_messagesProvider(widget.conversationId).future);
+                    },
+                    child: ListView.builder(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    controller: _scroll,
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.screenPadding,
+                      AppSpacing.x2,
+                      AppSpacing.screenPadding,
+                      AppSpacing.x4,
+                    ),
+                    itemCount: rows.length + (_staffTyping ? 1 : 0),
+                    itemBuilder: (_, i) {
+                      if (i >= rows.length) return const ChatTypingBubble();
+                      final row = rows[i];
+                      if (row is String) return ChatDatePill(label: row);
+                      return ChatMessageBubble(message: row as ChatMessage);
+                    },
+                    ),
+                  );
+                },
+              ),
+            ),
+            if (closed && convData?.rating == null) _RatingBar(onRate: _rate),
+            if (!closed)
+              ChatComposer(
+                controller: _input,
+                sending: _sending,
+                onChanged: (_) => _onTyping(),
+                onSend: _send,
+                onImage: _pickImage,
+                onFile: _pickFile,
+              ),
+          ],
+        ),
       ),
     );
   }
+
+  /// الرسايل مع فاصل اليوم: String = عنوان اليوم، ChatMessage = رسالة.
+  List<Object> _withDayPills(List<ChatMessage> items) {
+    final out = <Object>[];
+    String? lastDay;
+    for (final m in items) {
+      final day = _dayKey(m.createdAt);
+      if (day != lastDay) {
+        out.add(_dayLabel(m.createdAt));
+        lastDay = day;
+      }
+      out.add(m);
+    }
+    return out;
+  }
 }
 
-// -- header -------------------------------------------------------------------
+String _dayKey(String iso) {
+  final d = DateTime.tryParse(iso)?.toLocal();
+  if (d == null) return iso;
+  return '${d.year}-${d.month}-${d.day}';
+}
 
-class _HeaderTitle extends ConsumerWidget {
-  const _HeaderTitle({required this.conversation});
+String _dayLabel(String iso) {
+  final d = DateTime.tryParse(iso)?.toLocal();
+  if (d == null) return '';
+  final now = DateTime.now();
+  final today = DateTime(now.year, now.month, now.day);
+  final day = DateTime(d.year, d.month, d.day);
+  final diff = today.difference(day).inDays;
+  if (diff == 0) return 'النهاردة';
+  if (diff == 1) return 'أمس';
+  return formatDateAr(iso);
+}
+
+/// هيدر المحادثة: رجوع على اليمين، اسم الطلب في النص، وقايمة على الشمال.
+class ChatHeader extends ConsumerWidget {
+  const ChatHeader({super.key, required this.conversation});
+
   final Conversation? conversation;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final requestId = conversation?.requestId;
     final req = ref.watch(_orderSummaryProvider(requestId)).valueOrNull;
-    final title = (req?['categories'] as Map?)?['name_ar'] as String? ??
-        'محادثة مع الفريق';
-    final orderNo = req?['order_number'] as String?;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(title, style: AppText.bodyMedium, maxLines: 1),
-        if (orderNo != null)
-          Text('طلب $orderNo', style: AppText.tiny),
-      ],
-    );
-  }
-}
+    final expert = requestId == null
+        ? null
+        : ref.watch(_expertProvider(requestId)).valueOrNull;
+    final title =
+        (req?['categories'] as Map?)?['name_ar'] as String? ?? 'محادثة الطلب';
+    final orderNo = (req?['order_number'] as String?)?.trim() ?? '';
 
-class _StatusStrip extends StatelessWidget {
-  const _StatusStrip({required this.status});
-  final String status;
+    final parts = <String>[
+      if (orderNo.isNotEmpty) 'طلب ${ltrIsolate(orderNo)}',
+      if (expert != null) 'الخبير $expert',
+    ];
 
-  static const _map = {
-    'open': ('مفتوحة', AppColors.success),
-    'waiting_customer': ('مستنيين ردك', AppColors.warning),
-    'waiting_staff': ('مع الفريق', AppColors.accent),
-    'resolved': ('اتحلّت', AppColors.success),
-    'closed': ('مغلقة', AppColors.disabledText),
-  };
-
-  @override
-  Widget build(BuildContext context) {
-    final (label, color) = _map[status] ?? (status, AppColors.muted);
-    return Container(
-      color: AppColors.background,
-      padding: const EdgeInsets.only(bottom: 6),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.x3,
+        AppSpacing.x2,
+        AppSpacing.x3,
+        AppSpacing.x2,
+      ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Container(
-            width: 7,
-            height: 7,
-            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ChatCircleButton(
+            icon: Icons.chevron_right,
+            onTap: () => Navigator.maybePop(context),
           ),
-          const SizedBox(width: 6),
-          Text(label, style: AppText.tiny.copyWith(color: color)),
+          Expanded(
+            child: Column(
+              children: [
+                Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.section.copyWith(fontSize: 17),
+                ),
+                if (parts.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    parts.join(' · '),
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.caption.copyWith(color: AppColors.muted),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          ChatCircleButton(
+            icon: Icons.more_horiz,
+            onTap: () => _showMenu(context, ref),
+          ),
         ],
       ),
     );
   }
-}
 
-// -- topic picker --------------------------------------------------------------
-
-class _TopicPicker extends StatelessWidget {
-  const _TopicPicker({required this.onPick});
-  final ValueChanged<String> onPick;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.all(AppSpacing.screenPadding),
-      children: [
-        Text('إيه اللي محتاج مساعدة فيه؟', style: AppText.section),
-        const SizedBox(height: AppSpacing.x1),
-        Text('اختار الموضوع وهيفتحلك الشات', style: AppText.caption),
-        const SizedBox(height: AppSpacing.x4),
-        Wrap(
-          spacing: AppSpacing.x2,
-          runSpacing: AppSpacing.x2,
-          children: [
-            for (final (key, label, icon) in _topics)
-              ActionChip(
-                avatar: Icon(icon, size: 18, color: AppColors.textBrown),
-                label: Text(label),
-                onPressed: () => onPick(key),
-              ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-// -- bubbles -------------------------------------------------------------------
-
-class _MessageBubble extends ConsumerWidget {
-  const _MessageBubble({required this.message});
-  final ChatMessage message;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    if (message.kind == 'system') {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.x2),
-        child: Center(
-          child: Container(
-            padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.x3, vertical: AppSpacing.x1),
-            decoration: BoxDecoration(
-              color: AppColors.inputFill,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Text(message.body ?? '', style: AppText.tiny),
-          ),
-        ),
-      );
-    }
-
-    final mine = message.mine;
-    return Align(
-      alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
-      child: Container(
-        margin: const EdgeInsets.symmetric(vertical: AppSpacing.x1),
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.x3,
-          vertical: AppSpacing.x2,
-        ),
-        constraints: BoxConstraints(
-          maxWidth: MediaQuery.of(context).size.width * 0.75,
-        ),
-        decoration: BoxDecoration(
-          color: mine ? AppColors.oak600 : AppColors.white,
-          borderRadius: BorderRadius.circular(AppRadius.card),
-        ),
+  void _showMenu(BuildContext context, WidgetRef ref) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            if (message.mediaPath != null) _Attachment(message: message),
-            if (message.body != null && message.body!.trim().isNotEmpty)
-              Text(
-                message.body!,
-                style: AppText.bodyMedium.copyWith(
-                  color: mine ? AppColors.white : AppColors.deepText,
-                ),
-              ),
-            if (mine) _Receipts(message: message),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Attachment extends ConsumerWidget {
-  const _Attachment({required this.message});
-  final ChatMessage message;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final path = message.mediaPath!;
-    final isImage = message.kind == 'image';
-    return FutureBuilder<String>(
-      future: ref.watch(chatRepositoryProvider).attachmentUrl(path),
-      builder: (_, snap) {
-        final url = snap.data;
-        if (url == null) {
-          return const SizedBox(
-              height: 80,
-              child: Center(child: CircularProgressIndicator()));
-        }
-        if (isImage) {
-          return GestureDetector(
-            onTap: () => showDialog(
-              context: context,
-              builder: (_) => Dialog(
-                child: InteractiveViewer(child: Image.network(url)),
-              ),
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: Image.network(url,
-                  width: 200, fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) =>
-                      const Icon(Icons.broken_image)),
-            ),
-          );
-        }
-        return Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.attach_file, size: 18),
-            const SizedBox(width: 6),
-            Flexible(
-              child: Text(path.split('/').last,
-                  style: AppText.caption, maxLines: 1,
-                  overflow: TextOverflow.ellipsis),
+            ListTile(
+              leading: const Icon(Icons.refresh, color: AppColors.textBrown),
+              title: const Text('حدّث المحادثة'),
+              onTap: () {
+                Navigator.pop(ctx);
+                ref.invalidate(_messagesProvider(conversation?.id ?? ''));
+                ref.invalidate(_conversationProvider(conversation?.id ?? ''));
+              },
             ),
-          ],
-        );
-      },
-    );
-  }
-}
-
-class _Receipts extends StatelessWidget {
-  const _Receipts({required this.message});
-  final ChatMessage message;
-
-  @override
-  Widget build(BuildContext context) {
-    final read = message.readAt != null;
-    final delivered = message.deliveredAt != null || read;
-    final icon = read
-        ? Icons.done_all
-        : delivered
-            ? Icons.done_all
-            : Icons.done;
-    final color = read
-        ? AppColors.success
-        : delivered
-            ? AppColors.white
-            : AppColors.white.withValues(alpha: 0.6);
-    return Padding(
-      padding: const EdgeInsets.only(top: 2),
-      child: Icon(icon, size: 14, color: color),
-    );
-  }
-}
-
-class _TypingBubble extends StatelessWidget {
-  const _TypingBubble();
-
-  @override
-  Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Container(
-        margin: const EdgeInsets.symmetric(vertical: AppSpacing.x1),
-        padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.x3, vertical: AppSpacing.x2),
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(AppRadius.card),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text('بيكتب…', style: AppText.caption),
-            const SizedBox(width: 6),
-            const SizedBox(
-              width: 14,
-              height: 14,
-              child: CircularProgressIndicator(strokeWidth: 2),
+            ListTile(
+              leading: const Icon(Icons.report_gmailerrorred_outlined,
+                  color: AppColors.textBrown),
+              title: const Text('إبلاغ عن مشكلة'),
+              onTap: () {
+                Navigator.pop(ctx);
+                context.push('/account/complaint');
+              },
             ),
           ],
         ),
@@ -583,73 +542,33 @@ class _TypingBubble extends StatelessWidget {
   }
 }
 
-// -- composer ------------------------------------------------------------------
+class ChatCircleButton extends StatelessWidget {
+  const ChatCircleButton({super.key, required this.icon, required this.onTap});
 
-class _Composer extends StatelessWidget {
-  const _Composer({
-    required this.controller,
-    required this.sending,
-    required this.onChanged,
-    required this.onSend,
-    required this.onImage,
-    required this.onFile,
-  });
-
-  final TextEditingController controller;
-  final bool sending;
-  final ValueChanged<String> onChanged;
-  final void Function({String? topic}) onSend;
-  final VoidCallback onImage;
-  final VoidCallback onFile;
+  final IconData icon;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.x3, AppSpacing.x2, AppSpacing.x3, AppSpacing.x2),
-        child: Row(
-          children: [
-            IconButton(
-              onPressed: sending ? null : onImage,
-              icon: const Icon(Icons.image_outlined),
-              color: AppColors.textBrown,
-            ),
-            IconButton(
-              onPressed: sending ? null : onFile,
-              icon: const Icon(Icons.attach_file),
-              color: AppColors.textBrown,
-            ),
-            Expanded(
-              child: TextField(
-                controller: controller,
-                textInputAction: TextInputAction.send,
-                onChanged: onChanged,
-                onSubmitted: (_) => onSend(),
-                decoration: const InputDecoration(hintText: 'اكتب رسالتك'),
-              ),
-            ),
-            const SizedBox(width: AppSpacing.x2),
-            IconButton.filled(
-              onPressed: sending ? null : () => onSend(),
-              icon: sending
-                  ? const SizedBox(
-                      width: 18, height: 18,
-                      child: CircularProgressIndicator(
-                          strokeWidth: 2, color: AppColors.white))
-                  : const Icon(Icons.send),
-            ),
-          ],
+    return Material(
+      color: AppColors.surface,
+      shape: const CircleBorder(side: BorderSide(color: AppColors.hairline)),
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: onTap,
+        child: SizedBox(
+          width: 42,
+          height: 42,
+          child: Icon(icon, size: 20, color: AppColors.heading),
         ),
       ),
     );
   }
 }
-
-// -- rating --------------------------------------------------------------------
 
 class _RatingBar extends StatelessWidget {
   const _RatingBar({required this.onRate});
+
   final ValueChanged<int> onRate;
 
   @override
@@ -657,7 +576,9 @@ class _RatingBar extends StatelessWidget {
     return Container(
       color: AppColors.cardTop,
       padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.x4, vertical: AppSpacing.x3),
+        horizontal: AppSpacing.x4,
+        vertical: AppSpacing.x3,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -669,8 +590,10 @@ class _RatingBar extends StatelessWidget {
               for (var i = 1; i <= 5; i++)
                 IconButton(
                   onPressed: () => onRate(i),
-                  icon: const Icon(Icons.star_outline,
-                      color: AppColors.warning),
+                  icon: const Icon(
+                    Icons.star_outline,
+                    color: AppColors.warning,
+                  ),
                 ),
             ],
           ),

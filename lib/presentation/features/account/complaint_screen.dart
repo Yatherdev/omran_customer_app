@@ -81,6 +81,7 @@ class _ComplaintScreenState extends ConsumerState<ComplaintScreen> {
       final path = await ref
           .read(accountRepositoryProvider)
           .uploadComplaintPhoto(bytes);
+      if (!mounted) return;
       setState(() {
         _photoPaths.add(path);
         _photoPreviews.add(f.path);

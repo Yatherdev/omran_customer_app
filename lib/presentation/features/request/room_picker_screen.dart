@@ -267,6 +267,7 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
       // بنقرا الطلب تاني ونتأكد إن الأوض وصلت فعلًا.
       // لو ما وصلتش، بنقف هنا — مش بنمشي لشاشة فاضية.
       final saved = roomsOf(await repo.fetchRequest(id));
+      if (!mounted) return;
       if (saved.length != resolved.length) {
         setState(() {
           _error = 'الاختيار ماحفظش، جرّب تاني';
