@@ -203,7 +203,7 @@ class AccountGroup extends StatelessWidget {
   }
 }
 
-/// Approved empty-state block used on المفضلة / ضماناتي / العناوين.
+/// Approved empty-state block used on ضماناتي / العناوين / الشكاوى.
 class AccountEmptyState extends StatelessWidget {
   const AccountEmptyState({
     super.key,

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/formatters.dart';
 import '../../../data/catalog_repository.dart';
+import '../../../data/chat_repository.dart';
 import '../../../data/journey_repository.dart';
 import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
@@ -39,6 +40,13 @@ final _stagePhotoUrlsProvider = FutureProvider
   return out;
 });
 
+/// محادثة الطلب نفسه — نفس اللي تفاصيل الطلب بتفتحها
+/// (ensure_request_conversation)، مش قايمة المحادثات.
+final _requestConversationProvider = FutureProvider.family<String, String>(
+  (ref, requestId) =>
+      ref.watch(chatRepositoryProvider).openRequestChat(requestId),
+);
+
 const _stageTitles = {
   'in_workshop': 'دخل الورشة',
   'manufacturing': 'التصنيع',
@@ -53,6 +61,23 @@ String _stageTitle(String key) => _stageTitles[key] ?? key;
 class OrderProductionScreen extends ConsumerWidget {
   const OrderProductionScreen({super.key, required this.requestId});
   final String requestId;
+
+  /// بيفتح محادثة الطلب: نفس منطق تفاصيل الطلب — الدالة بتعمل المحادثة لو
+  /// مش موجودة وبترجع id بتاعها، وبعدها شاشة المحادثة.
+  Future<void> _openChat(BuildContext context, WidgetRef ref) async {
+    try {
+      final conversationId =
+          await ref.read(_requestConversationProvider(requestId).future);
+      if (!context.mounted) return;
+      context.push('/chat/$conversationId');
+    } catch (e) {
+      logError('order_production_screen._openChat', e);
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('مش قادرين نفتح المحادثة، جرّب تاني')),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -79,7 +104,7 @@ class OrderProductionScreen extends ConsumerWidget {
           child: AppButton(
             label: 'افتح محادثة الفني',
             style: AppButtonStyle.outline,
-            onPressed: () => context.push('/chat'),
+            onPressed: () => _openChat(context, ref),
           ),
         ),
       ]),

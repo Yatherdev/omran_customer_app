@@ -231,14 +231,14 @@ final profileProvider = FutureProvider<Map<String, dynamic>?>((ref) async {
 });
 
 /// Auth feature flags (phone/email/google/facebook). Read through the
-/// anon-safe get_auth_flags RPC; a missing key falls back to the spec
-/// default so a half-migrated project does not break the front door.
+/// anon-safe get_auth_flags RPC. A missing key means «مقفول»: a half-migrated
+/// project must never show a sign-in button for a provider nobody set up.
 class AuthFlags {
   const AuthFlags({
     this.phone = false,
     this.email = true,
-    this.google = true,
-    this.facebook = true,
+    this.google = false,
+    this.facebook = false,
   });
   final bool phone;
   final bool email;
@@ -249,12 +249,19 @@ class AuthFlags {
 
   factory AuthFlags.fromJson(Map<String, dynamic>? json) {
     if (json == null) return fallback;
-    bool b(String k, bool d) => json[k] is bool ? json[k] as bool : d;
+    // الخادم (get_auth_flags) بيرجّع مفاتيح app_config باسم auth_*.
+    // الاسم القديم بيتقرا كاحتياطي، والمفتاح الغايب معناه «مقفول» —
+    // فزرار جوجل ما يظهرش غير لما المفتاح يبقى true فعلًا.
+    bool flag(String key, String legacyKey, bool fallbackValue) {
+      final value = json[key] ?? json[legacyKey];
+      return value is bool ? value : fallbackValue;
+    }
+
     return AuthFlags(
-      phone: b('phone_auth_enabled', false),
-      email: b('email_auth_enabled', true),
-      google: b('google_auth_enabled', true),
-      facebook: b('facebook_auth_enabled', true),
+      phone: flag('auth_phone_enabled', 'phone_auth_enabled', false),
+      email: flag('auth_email_enabled', 'email_auth_enabled', true),
+      google: flag('auth_google_enabled', 'google_auth_enabled', false),
+      facebook: flag('auth_facebook_enabled', 'facebook_auth_enabled', false),
     );
   }
 }

@@ -6,6 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/formatters.dart';
+import '../../../../core/app_error_reporter.dart';
+import '../../../../core/app_failure.dart';
+import '../../../../core/request_cancel.dart';
 import '../../../../data/catalog_repository.dart';
 import '../../../../data/journey_repository.dart';
 import '../../../../data/models.dart';
@@ -14,12 +17,14 @@ import '../../../../theme/app_tokens.dart';
 import '../../../../widgets/app_banner.dart';
 import '../../../../widgets/app_button.dart';
 import '../../../../widgets/app_card.dart';
+import '../../../../widgets/app_confirm_dialog.dart';
 import '../../../../widgets/app_empty_state.dart';
 import '../../../../widgets/app_flow_scaffold.dart';
 import '../../../../widgets/app_skeleton.dart';
 import '../../request/journey_steps.dart';
 import 'request_overview.dart';
 import '../../../../core/error_log.dart';
+import '../../../navigation/app_nav.dart';
 
 class RequestDetailScreen extends ConsumerStatefulWidget {
   const RequestDetailScreen({super.key, required this.requestId});
@@ -38,7 +43,10 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
   final Map<String, String> _urls = <String, String>{};
   bool _loading = true;
   bool _offline = false;
+  bool _openingChat = false;
+  bool _busy = false;
   String? _error;
+  AppFailure? _failure;
 
   @override
   void initState() {
@@ -88,14 +96,35 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
         _offline = false;
       });
     } catch (e) {
-      logError('request_detail_screen._load', e);
+      // الخطأ بيتسجل بمكانه (الشاشة + العملية + الكود) والعميل بيشوف
+      // رسالة عربية + كود مختصر بس.
+      final failure = AppErrorReporter.instance.report(
+        screen: 'request_detail_screen',
+        operation: 'load_request',
+        error: e,
+      );
       if (mounted) {
         setState(() {
           _loading = false;
+          _failure = failure;
           _error = 'مش قادرين نحمّل طلبك';
         });
       }
     }
+  }
+
+  /// فتح محادثة الطلب بالمعرّف الصح (conversation id) مش بمعرّف الطلب.
+  /// قبل كده كان بيتبعت `/chat/<requestId>` والشاشة كانت بتفتح فاضية.
+  Future<void> _openChat() async {
+    if (_openingChat) return;
+    setState(() => _openingChat = true);
+    await openRequestChat(
+      context,
+      ref,
+      widget.requestId,
+      screen: 'request_detail_screen',
+    );
+    if (mounted) setState(() => _openingChat = false);
   }
 
   String get _orderNumber => orderRef(widget.requestId);
@@ -115,6 +144,13 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
         'cancelled' => 'ملغي',
         _ => 'قيد المتابعة',
       };
+
+  /// الإلغاء بيظهر بس في الحالات اللي cancel_request بيقبلها (مسودة، أو طلب
+  /// لسه ما اتعاقدش). القواعد نفسها اللي الخادم بيفرضها.
+  RequestCancelAction get _cancelAction => cancelActionFor(
+        status: _request?['status'] as String? ?? 'draft',
+        draft: _request?['draft'] == true,
+      );
 
   /// مداخل المراحل اللي ليها شاشة جاهزة ومش موصولة بأي زرار:
   /// «الطلب زي ما استلمته» بعد التعاقد، و«الاستلام والتقييم والضمان» من
@@ -151,6 +187,41 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
     ];
   }
 
+  /// إلغاء الطلب: حوار تأكيد بمكوّنات التطبيق، وبعدها إعادة تحميل.
+  Future<void> _cancel() async {
+    final action = _cancelAction;
+    if (action == RequestCancelAction.none) return;
+    final isDraft = action == RequestCancelAction.discardDraft;
+    final ok = await showAppConfirmDialog(
+      context,
+      title: isDraft ? 'تلغي المسودة؟' : 'تلغي الطلب؟',
+      message: isDraft
+          ? 'المسودة هتتشال من «المسودات» ومش هتكمل. الصور اللي رفعتها هتفضل عندنا.'
+          : 'الطلب هيتلغي ومش هنكمل عليه. تقدر تبدأ طلب جديد في أي وقت.',
+      confirmLabel: isDraft ? 'الغي المسودة' : 'الغي الطلب',
+      destructive: true,
+    );
+    if (!ok || !mounted) return;
+    setState(() => _busy = true);
+    try {
+      await ref
+          .read(requestRepositoryProvider)
+          .cancelRequest(widget.requestId, wasDraft: isDraft);
+      if (!mounted) return;
+      await _load();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(isDraft ? 'المسودة اتلغت' : 'الطلب اتلغى')),
+      );
+    } catch (e) {
+      logError('request_detail_screen._cancel', e);
+      if (!mounted) return;
+      setState(() => _error = cancelErrorMessage(e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final question = _journey?['customer_question'] as String?;
@@ -170,12 +241,17 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
           : _error == null
               ? null
               : AppBanner(
-                  message: _error!,
+                  message: _failure == null
+                      ? _error!
+                      : '${_error!} · كود: ${_failure!.code}',
                   tone: AppBannerTone.danger,
                   icon: Icons.error_outline,
                   actionLabel: 'جرّب تاني',
                   onAction: () {
-                    setState(() => _error = null);
+                    setState(() {
+                      _error = null;
+                      _failure = null;
+                    });
                     _load();
                   },
                 ),
@@ -202,9 +278,10 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
                     RequestOverview(
                       request: _request!,
                       orderNumber: _orderNumber,
-                      statusLabel: _request?['status'] == 'awaiting_customer'
-                          ? '$_statusLabel — اضغط للرد'
-                          : _statusLabel,
+                      statusLabel:
+                          _request?['status'] == 'awaiting_customer'
+                              ? '$_statusLabel — اضغط للرد'
+                              : _statusLabel,
                       photos: _photos,
                       urls: _urls,
                       fieldRows: _fieldRows,
@@ -218,6 +295,17 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
                     if (entries.isNotEmpty) ...[
                       const SizedBox(height: AppSpace.x4),
                       ...entries,
+                    ],
+                    // الإلغاء: مسودة أو طلب لسه ما اتعاقدش — بحوار تأكيد،
+                    // ونفس مكوّنات الشاشة.
+                    if (_cancelAction != RequestCancelAction.none) ...[
+                      const SizedBox(height: AppSpace.x4),
+                      AppButtonSecondary(
+                        label: _cancelAction == RequestCancelAction.discardDraft
+                            ? 'إلغاء المسودة'
+                            : 'إلغاء الطلب',
+                        onPressed: _busy ? null : _cancel,
+                      ),
                     ],
                     if (question != null) ...[
                       const SizedBox(height: AppSpace.x4),
@@ -236,7 +324,7 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
                             const SizedBox(height: AppSpace.x2),
                             AppButtonSecondary(
                               label: 'افتح المحادثة',
-                              onPressed: () => context.push('/chat/${widget.requestId}'),
+                              onPressed: _openingChat ? null : _openChat,
                             ),
                           ],
                         ),

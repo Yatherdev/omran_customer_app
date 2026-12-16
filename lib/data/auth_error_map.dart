@@ -71,6 +71,12 @@ AuthFailure mapAuthError(Object error) {
   if (hay.contains('over_email_send_rate_limit')) {
     return f(AuthStrings.eRateLimit, AuthErrorSlot.none);
   }
+  // الـprovider مش متظبط في Supabase: رسالة مفهومة بدل كود إنجليزي.
+  if (hay.contains('provider is not enabled') ||
+      hay.contains('unsupported provider') ||
+      hay.contains('provider_not_enabled')) {
+    return f(AuthStrings.eProviderOff, AuthErrorSlot.none);
+  }
   if (error is SocketException ||
       hay.contains('socketexception') ||
       hay.contains('clientexception') ||

@@ -18,10 +18,10 @@ import '../../../widgets/app_empty_state.dart';
 import '../../../widgets/app_flow_scaffold.dart';
 import '../../../widgets/app_hero.dart';
 import '../../../widgets/app_section_card.dart';
+import 'section_content.dart';
 import '../../../widgets/app_skeleton.dart';
 import 'full_furnishing_journey.dart';
 import 'journey_steps.dart';
-import 'section_content.dart';
 import '../../../core/error_log.dart';
 
 final _categoriesProvider = FutureProvider<List<Category>>(
@@ -150,7 +150,8 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
     });
   }
 
-
+  // الشرح تحت اسم الأوضة هو وصف القسم بكلام العميل (s.caption)،
+  // مش تعداد حقول.
   /// العدد بالكلام، زي ما التصميم المعتمد بيقرا. الرقم من اللستة، مش مكتوب بإيد.
   String _countLabel(int n) {
     switch (n) {

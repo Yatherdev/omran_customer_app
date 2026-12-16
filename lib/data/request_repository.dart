@@ -163,11 +163,21 @@ class RequestRepository {
   }
 
   /// Customer cancels a pre-contract request via the cancel_request RPC.
-  Future<void> cancelRequest(String requestId) async {
+  ///
+  /// [wasDraft]: الطلب مسودة، فبعد الإلغاء بيتشال من تاب «المسودات»
+  /// (draft = false) ويفضل ظاهر في «المنتهية» بحالة «ملغي». الحالة نفسها
+  /// بتتغير من الدالة بس — التحديث ده مش بيلمس status، فحارس الحالة ما بيشتغلش.
+  Future<void> cancelRequest(String requestId, {bool wasDraft = false}) async {
     await _client.rpc<void>(
       'cancel_request',
       params: {'p_request_id': requestId},
     );
+    if (wasDraft) {
+      await _client
+          .from('requests')
+          .update({'draft': false})
+          .eq('id', requestId);
+    }
   }
 
   Future<void> updatePhotoNote(String photoId, String? note) async {

@@ -18,7 +18,6 @@ import '../../../theme/app_icons.dart';
 import '../../../widgets/app_skeleton.dart';
 import '../../../widgets/app_thumb_strip.dart';
 import 'full_furnishing_journey.dart';
-import 'journey_steps.dart';
 import '../../../core/error_log.dart';
 
 class RoomNotesScreen extends ConsumerStatefulWidget {
@@ -41,8 +40,6 @@ class _RoomNotesScreenState extends ConsumerState<RoomNotesScreen> {
 
   RoomLoad? _load;
   List<RequestPhoto> _photos = <RequestPhoto>[];
-  /// «أخرى»: بعد الملاحظات على المراجعة مباشرةً.
-  bool _simple = false;
   bool _loading = true;
   bool _saving = false;
   String? _error;
@@ -64,14 +61,12 @@ class _RoomNotesScreenState extends ConsumerState<RoomNotesScreen> {
   Future<void> _read() async {
     final request =
         await ref.read(roomRequestProvider(widget.requestId).future);
-    final simple = isSimpleRequest(request);
     final load = roomLoadFromRequest(
       request,
       widget.requestId,
       widget.index,
     );
     if (!mounted) return;
-    setState(() => _simple = simple);
     if (!load.ok) {
       setState(() {
         _load = load;
@@ -145,9 +140,6 @@ class _RoomNotesScreenState extends ConsumerState<RoomNotesScreen> {
         context.replace(
           '/request/${widget.requestId}/room/${widget.index + 1}/camera',
         );
-      } else if (_simple) {
-        // «أخرى»: المسار القصير خلص — المراجعة على طول.
-        context.replace('/request/${widget.requestId}/review');
       } else {
         // بعد آخر أوضة: الأولويات والميزانية، وبعدها الملاحظات والموعد،
         // وبعدهم المراجعة.
@@ -243,9 +235,7 @@ class _RoomNotesScreenState extends ConsumerState<RoomNotesScreen> {
             ? 'كمّل'
             : (load.hasNext
                 ? 'كمّل · التالي: ${load.nextName}'
-                : _simple
-                    ? 'كمّل · المراجعة'
-                    : 'كمّل · الأولويات والميزانية'),
+                : 'كمّل · الأولويات والميزانية'),
         onPressed: _loading || _saving ? null : _next,
       ),
       secondary: AppButtonSecondary(

@@ -129,7 +129,8 @@ class _DeliveryScreenState extends ConsumerState<DeliveryScreen> {
                     Text(
                       d.deliveredAt.isNotEmpty
                           ? 'تم الاستلام ${DateFormat('d MMMM y', 'ar').format(DateTime.parse(d.deliveredAt).toLocal())}'
-                          : 'التسليم بيتم من فريق التركيب. أكّد استلامك بعد ما تراجع كل حاجة.',
+                          : 'الورشة هي اللي بتسجّل التسليم. أول ما يتسجّل هتشوف '
+                              'تفاصيله هنا وتقدر تقيّم التجربة.',
                       style: AppText.body,
                     ),
                   ],

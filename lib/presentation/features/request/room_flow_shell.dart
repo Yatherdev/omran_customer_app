@@ -9,11 +9,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../theme/app_tokens.dart';
+import '../../../core/app_error_reporter.dart';
 import '../../../widgets/app_header.dart';
 import '../../../widgets/app_step_bar.dart';
 import 'full_furnishing_journey.dart';
 import 'journey_steps.dart';
 import 'order_steps.dart';
+import '../../navigation/app_nav.dart';
 
 class RoomFlowShell extends ConsumerStatefulWidget {
   const RoomFlowShell({super.key, required this.state, required this.child});
@@ -57,20 +59,33 @@ class _RoomFlowShellState extends ConsumerState<RoomFlowShell> {
   Future<void> _load() async {
     _requestId = _requestIdOf(widget.state);
     // قراءة واحدة مشتركة: الشِل بيجهّزها، والشاشات بتستنى نفس النتيجة.
-    final request = await ref.read(roomRequestProvider(_requestId).future);
-    if (!mounted) return;
-    setState(() {
-      _rooms = <String>[
-        for (final row in (request?['rooms'] as List?) ?? const <dynamic>[])
-          if (row is Map) (row['name_ar'] as String?) ?? '',
-      ];
-    });
+    // فشل القراءة مش بيكسر الشِل: الشاشة اللي جواه بتعرض حالتها، والخطأ
+    // بيتسجل بمكانه عشان نعرف الطلب اللي وقع.
+    try {
+      final request = await ref.read(roomRequestProvider(_requestId).future);
+      if (!mounted) return;
+      setState(() {
+        _rooms = <String>[
+          for (final row in (request?['rooms'] as List?) ?? const <dynamic>[])
+            if (row is Map) (row['name_ar'] as String?) ?? '',
+        ];
+      });
+    } catch (e) {
+      AppErrorReporter.instance.report(
+        screen: 'room_flow_shell',
+        operation: 'load_room_request',
+        error: e,
+      );
+      if (!mounted) return;
+      setState(() => _rooms = const <String>[]);
+    }
   }
 
   /// مكان الأوضة في المسار، من الصفر.
   int get _roomZero {
     final raw = widget.state.pathParameters['index'] ?? '0';
-    return int.tryParse(raw) ?? 0;
+    // رقم مش رقم في المسار كان بيكسر الشاشة (int.parse).
+    return safeIndexParam(raw);
   }
 
   @override

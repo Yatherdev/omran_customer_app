@@ -6,6 +6,8 @@ import 'package:url_launcher/url_launcher.dart';
 import 'dart:ui' as ui;
 
 import '../../widgets/overlays.dart';
+import '../../widgets/app_state_views.dart';
+import '../../../core/app_error_reporter.dart';
 import '../quote_doc/quote_document.dart';
 import 'payment_data.dart';
 
@@ -25,23 +27,86 @@ class TransferInstructionsScreen extends ConsumerWidget {
 
   bool get _isVodafone => method == 'vodafone_cash';
 
+  /// نفس الشريط العلوي في الحالات الأربعة، عشان الشكل ما يتغيرش.
+  AppBar _bar() => AppBar(
+        backgroundColor: Q.sheet,
+        title: Text(_isVodafone ? 'فودافون كاش' : 'إنستاباي'),
+        iconTheme: const IconThemeData(color: Q.ink),
+      );
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final payment = ref.watch(depositPaymentProvider(requestId));
-    final config = ref.watch(publicConfigProvider).valueOrNull;
+    final configAsync = ref.watch(publicConfigProvider);
+    final config = configAsync.valueOrNull;
     final pay = payment.valueOrNull;
     final amount = pay?.amountEgp ?? 0;
     final number =
         configValue(config, _isVodafone ? 'vodafone_number' : 'instapay_address');
     final whatsapp = configValue(config, 'whatsapp');
 
+    // إعدادات التحويل لو فشلت بتتسجل، والشاشة بتكمل برسالة «تفاصيل التحويل
+    // مش متاحة» اللي موجودة أصلاً تحت.
+    ref.listen(publicConfigProvider, (_, next) {
+      final error = next.error;
+      if (error != null) {
+        AppErrorReporter.instance.report(
+          screen: 'transfer_screen',
+          operation: 'load_public_config',
+          error: error,
+        );
+      }
+    });
+
+    // 1) بيتحمّل: قبل كده كان المبلغ بيظهر صفر والزرار مقفول من غير سبب.
+    if (payment.isLoading && !payment.hasValue) {
+      return Scaffold(
+        backgroundColor: Q.page,
+        appBar: _bar(),
+        body: const AppLoadingView(fontFamily: Q.plex),
+      );
+    }
+
+    // 2) فشل تحميل الدفعة: رسالة عربية + كود مختصر + «جرّب تاني».
+    if (payment.hasError && !payment.hasValue) {
+      return Scaffold(
+        backgroundColor: Q.page,
+        appBar: _bar(),
+        body: AppErrorView(
+          failure: AppErrorReporter.instance.report(
+            screen: 'transfer_screen',
+            operation: 'load_deposit_payment',
+            error: payment.error!,
+            stack: payment.stackTrace,
+          ),
+          onRetry: () => ref.invalidate(depositPaymentProvider(requestId)),
+          fontFamily: Q.plex,
+        ),
+      );
+    }
+
+    // 3) مفيش دفعة مستحقة: بنقولها صريح بدل شاشة تحويل بمبلغ صفر.
+    if (pay == null) {
+      return Scaffold(
+        backgroundColor: Q.page,
+        appBar: _bar(),
+        body: AppEmptyView(
+          title: 'مفيش دفعة مستحقة',
+          message: 'مفيش مبلغ مطلوب على الطلب ده دلوقتي. '
+              'أي دفعة جديدة هتظهر في صفحة دفعات الطلب.',
+          icon: Icons.payments_outlined,
+          fontFamily: Q.plex,
+          actionLabel: 'دفعات الطلب',
+          onAction: () =>
+              context.pushReplacement('/request/$requestId/payments'),
+        ),
+      );
+    }
+
+    // 4) البيانات موجودة: نفس الشاشة بالحرف زي ما هي.
     return Scaffold(
       backgroundColor: Q.page,
-      appBar: AppBar(
-        backgroundColor: Q.sheet,
-        title: Text(_isVodafone ? 'فودافون كاش' : 'إنستاباي'),
-        iconTheme: const IconThemeData(color: Q.ink),
-      ),
+      appBar: _bar(),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -225,11 +290,9 @@ class TransferInstructionsScreen extends ConsumerWidget {
                 width: double.infinity,
                 height: 50,
                 child: FilledButton(
-                  onPressed: pay == null
-                      ? null
-                      : () => context.pushReplacement(
-                            '/pay/$requestId/proof?payment=${pay.id}',
-                          ),
+                  onPressed: () => context.pushReplacement(
+                        '/pay/$requestId/proof?payment=${pay.id}',
+                      ),
                   style: FilledButton.styleFrom(
                     backgroundColor: Q.primary,
                     shape: RoundedRectangleBorder(

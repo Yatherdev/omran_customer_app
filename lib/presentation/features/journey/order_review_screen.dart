@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/config_numbers.dart';
 import '../../../core/formatters.dart';
 import '../../../data/catalog_repository.dart';
+import '../../../data/ops_config.dart';
 import '../../../data/journey_repository.dart';
 import '../../../data/realtime_db_tick.dart';
 import '../../../core/error_log.dart';
@@ -185,6 +187,9 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
             busy: _busy,
             onRespond: _respond,
             onRequestQuote: _requestQuote,
+            // مدة المراجعة من app_config، ومفيش رقم افتراضي في الواجهة.
+            turnaroundHours:
+                ref.watch(opsConfigProvider).valueOrNull?.quoteTurnaroundHours,
           ),
         ),
       ),
@@ -198,10 +203,14 @@ class _ReviewBody extends StatelessWidget {
       required this.requestId,
       required this.busy,
       required this.onRespond,
-      required this.onRequestQuote});
+      required this.onRequestQuote,
+      required this.turnaroundHours});
   final Map<String, dynamic> data;
   final String requestId;
   final bool busy;
+
+  /// مدة المراجعة من app_config (quote_turnaround_hours). null = مش متظبطة.
+  final int? turnaroundHours;
   final Future<void> Function(String, bool) onRespond;
   final Future<void> Function() onRequestQuote;
 
@@ -219,6 +228,16 @@ class _ReviewBody extends StatelessWidget {
       if (chkList(r['notes'] as List?)) return true;
     }
     return false;
+  }
+
+  /// سطر الانتظار: الرقم من app_config، ومن غيره سطر من غير أي رقم مخترع.
+  String _waitingLine() {
+    final hours = parseConfigCount(data['turnaround_hours']) ?? turnaroundHours;
+    if (hours == null) {
+      return 'الورشة بتراجع طلبك دلوقتي. أول ما تخلص هتشوف ملاحظات الفريق هنا.';
+    }
+    return 'المراجعة بتاخد حوالي ${hoursPhrase(hours)}. '
+        'أول ما تخلص هتشوف ملاحظات الفريق هنا.';
   }
 
   @override
@@ -252,7 +271,6 @@ class _ReviewBody extends StatelessWidget {
 
     // NO REVIEW YET
     if (review == null) {
-      final hours = data['turnaround_hours'] as String? ?? '48';
       return ListView(
         padding: const EdgeInsets.all(AppSpacing.screenPadding),
         children: [
@@ -263,7 +281,7 @@ class _ReviewBody extends StatelessWidget {
                 Text('الورشة لسه بتراجع طلبك', style: AppText.section),
                 const SizedBox(height: AppSpacing.x2),
                 Text(
-                  'المراجعة بتاخد حوالي $hours ساعة. أول ما تخلص هتشوف ملاحظات الفريق هنا.',
+                  _waitingLine(),
                   style: AppText.bodyMedium
                       .copyWith(color: AppColors.muted, height: 1.7),
                 ),

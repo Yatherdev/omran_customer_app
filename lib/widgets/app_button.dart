@@ -47,10 +47,16 @@ class AppButton extends StatelessWidget {
                         Icon(icon, size: 18, color: _enabled ? AppColors.onAccent : AppColors.ink3),
                         const SizedBox(width: AppSpace.x2),
                       ],
-                      Text(
-                        label,
-                        style: AppType.button.copyWith(
-                          color: _enabled ? AppColors.onAccent : AppColors.ink3,
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            label,
+                            style: AppType.button.copyWith(
+                              color:
+                                  _enabled ? AppColors.onAccent : AppColors.ink3,
+                            ),
+                          ),
                         ),
                       ),
                     ],
@@ -94,7 +100,17 @@ class AppButtonSecondary extends StatelessWidget {
                     Icon(icon, size: 17, color: AppColors.ink),
                     const SizedBox(width: AppSpace.x2),
                   ],
-                  Text(label, style: AppType.buttonSecondary.copyWith(color: AppColors.ink)),
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        label,
+                        style: AppType.buttonSecondary.copyWith(
+                          color: AppColors.ink,
+                        ),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),

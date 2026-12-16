@@ -91,6 +91,15 @@ const _count = <int, String>{
   20: 'عشرين',
 };
 
+/// «كمّل للمكان» / «كمّل لملاحظات الصور» / «كمّل للأسئلة».
+/// اللام بتدخل على اسم الخطوة صح: «ال» بعد اللام بتبقى «لل». والاسم جاي من
+/// خطة الرحلة نفسها، فالنص عمره ما يختلف عن الخطوة اللي بتتفتح فعلًا.
+String nextStepLabel(String next) {
+  if (next.isEmpty) return 'كمّل';
+  final word = next.startsWith('ال') ? next.substring(1) : next;
+  return 'كمّل ل$word';
+}
+
 /// «التالتة». فوق العشرين بيرجع أرقام، لأن أطول رحلة ممكنة بتعدي العشرين.
 String arOrdinal(int n) => _ordinal[n] ?? arDigits(n);
 
