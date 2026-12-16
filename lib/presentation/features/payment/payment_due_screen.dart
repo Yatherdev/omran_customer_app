@@ -43,7 +43,7 @@ class PaymentDueScreen extends ConsumerWidget {
         error: (_, __) => Center(
           child: TextButton(
             onPressed: () => ref.invalidate(orderPaymentsProvider(requestId)),
-            child: const Text('حصلت مشكلة، حاول تاني'),
+            child: const Text('حصلت مشكلة، جرّب تاني'),
           ),
         ),
         data: (rows) => _body(context, ref, rows),

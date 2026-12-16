@@ -250,6 +250,15 @@ class _SentScreenState extends ConsumerState<SentScreen> {
                         context.push('/request/${widget.requestId}/share'),
                   ),
                 ),
+                const SizedBox(height: AppSpace.x2),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+                  child: AppButtonSecondary(
+                    label: 'الطلب زي ما استلمته',
+                    onPressed: () =>
+                        context.push('/order/${widget.requestId}/receipt'),
+                  ),
+                ),
               ],
             ),
           ),

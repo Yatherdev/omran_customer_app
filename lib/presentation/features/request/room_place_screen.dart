@@ -52,13 +52,17 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
   /// رقم الطلب — null قبل إنشاء المسودة.
   String? _requestId;
 
-  /// جاهزية المكان: ready | finishing. بتتكتب على الطلب على طول.
+  /// جاهزية مكان الأوضة دي: ready | finishing | under_construction |
+  /// design_only. بتتكتب على الأوضة نفسها (request_rooms)، مش على الطلب —
+  /// فأوضة «لسه بيتشطب» مابتلغي «جاهز» بتاعة أوضة تانية في الفرش الكامل.
   String? _ready;
 
-  /// سؤال واحد بس، بنفس صيغة التصميم: جاهز للقياس ولا لسه بيتشطب.
+  /// الاختيارات الأربعة اللي في البريف، بنفس صيغة التصميم (كارت لكل اختيار).
   static const _readyOptions = <(String, String)>[
     ('المكان جاهز للقياس', 'ready'),
     ('لسه بيتشطب', 'finishing'),
+    ('تحت الإنشاء', 'under_construction'),
+    ('تصميم بس', 'design_only'),
   ];
 
   @override
@@ -76,8 +80,15 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
     }
     final request = await ref.read(roomRequestProvider(id).future);
     if (!mounted) return;
-    final savedReady = request?['place_ready'];
-    if (savedReady is String) _ready = savedReady;
+    // الجاهزية على الأوضة. لو الأوضة دي لسه مش متسجلة (مسودة المفرد قبل
+    // اختيار الأوضة) بنقرا قيمة الطلب القديمة كاحتياطي.
+    final savedRooms = roomsOf(request);
+    final savedReady = widget.index < savedRooms.length
+        ? savedRooms[widget.index]['place_ready']
+        : request?['place_ready'];
+    if (savedReady is String && placeReadyValues.contains(savedReady)) {
+      _ready = savedReady;
+    }
     // مزامنة الذاكرة مع الطلب: الوضع ورقم الطلب بيتحفظوا عشان
     // room_picker ميعملش مسودة جديدة بعد إعادة تشغيل التطبيق.
     final mode = modeOf(request, ref.read(fullFurnishingProvider).mode);
@@ -156,12 +167,45 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
 
   Future<void> _setReady(String value) async {
     final id = _requestId;
-    setState(() => _ready = value);
+    final previous = _ready;
+    setState(() {
+      _ready = value;
+      _error = null;
+    });
     if (id == null) return;
+    final repo = ref.read(requestRepositoryProvider);
     try {
-      await ref.read(requestRepositoryProvider).savePlaceReady(id, value);
+      final load = _load;
+      if (load != null && load.ok) {
+        // الكتابة على الأوضة: الحمولة (requests.rooms) وصف الأوضة
+        // (request_rooms) في نفس النداء — مفيش مكان بيتكتب لوحده.
+        final room = Map<String, dynamic>.from(load.room);
+        room['place_ready'] = value;
+        await saveRoom(repo, id, widget.index, room);
+        if (!mounted) return;
+        setState(() => _load = RoomLoad(
+              requestId: load.requestId,
+              rooms: <Map<String, dynamic>>[
+                for (var i = 0; i < load.rooms.length; i++)
+                  i == load.index ? room : load.rooms[i],
+              ],
+              index: load.index,
+            ));
+        ref.invalidate(roomRequestProvider(id));
+      } else {
+        // مفيش أوضة لسه: القيمة بتتكتب على الطلب لحد ما الأوضة تتسجل،
+        // وبعدها بتتنقل مع الحمولة في saveJourneyRooms.
+        await repo.savePlaceReady(id, value);
+      }
     } catch (e) {
       logError('room_place_screen._setReady', e);
+      // الحفظ فشل: الاختيار بيرجع زي ما كان، والعميل بيشوف إنه محتاج
+      // يحاول تاني — مش شريحة مختارة على قيمة مش متسجلة.
+      if (!mounted) return;
+      setState(() {
+        _ready = previous;
+        _error = 'الاختيار ماحفظش، جرّب تاني';
+      });
     }
   }
 
@@ -253,7 +297,7 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
               message: _error!,
               tone: AppBannerTone.danger,
               iconPaths: OmranIcons.alert,
-              actionLabel: 'حاول تاني',
+              actionLabel: 'جرّب تاني',
               onAction: () {
                 setState(() => _error = null);
                 _read();
@@ -315,12 +359,8 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
                   ],
                 ),
       primary: AppButton(
-        label: 'كمل',
+        label: 'كمّل للأسئلة',
         onPressed: _loading || _busy ? null : _next,
-      ),
-      secondary: AppButtonSecondary(
-        label: 'تخطي مؤقتاً',
-        onPressed: _loading || _busy ? null : _goNext,
       ),
     );
   }

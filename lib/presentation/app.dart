@@ -64,13 +64,13 @@ import 'features/requests/detail/request_detail_screen.dart';
 import 'features/requests/requests_screen.dart';
 import 'theme/app_theme.dart';
 
-/// App locale, seeded from the profile and persisted via savePreferences.
-/// 'ar' is RTL, 'en' mirrors to LTR.
-final localeProvider = StateProvider<Locale>((ref) {
-  final profile = ref.watch(profileProvider).valueOrNull;
-  final lang = profile?['language'] as String? ?? 'ar';
-  return Locale(lang == 'en' ? 'en' : 'ar');
-});
+/// لغة التطبيق: عربي دايماً.
+///
+/// التطبيق مفيهوش ترجمة إنجليزية (مفيش ARB ولا نصوص en)، فتحويل الواجهة لـen
+/// كان بيقلب الاتجاه لـLTR ويسيب كل النصوص عربي — واجهة مكسورة. الخيار
+/// الإنجليزي اتشال من شاشة اللغة، واللغة المحفوظة في البروفايل مابقتش بتغيّر
+/// واجهة التطبيق. الترجمة الكاملة قرار في «محتاجة قرار».
+final localeProvider = Provider<Locale>((ref) => const Locale('ar'));
 
 final routerProvider = Provider<GoRouter>((ref) {
   // Rebuild-free auth gating: rebuild the router on every auth emission
@@ -404,8 +404,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/pay/:requestId/review',
-        builder: (_, state) =>
-            ProofReviewScreen(requestId: state.pathParameters['requestId']!),
+        builder: (_, state) => ProofReviewScreen(
+          requestId: state.pathParameters['requestId']!,
+          // رقم الدفعة اللي اترفع إثباتها — الشاشة بتعرض دفعتها هي،
+          // مش المقدم دايماً.
+          paymentId: state.uri.queryParameters['payment'] ?? '',
+        ),
       ),
       GoRoute(
         path: '/visit/:requestId',
@@ -561,7 +565,9 @@ class _OmranCustomerAppState extends ConsumerState<OmranCustomerApp> {
       theme: buildAppTheme(),
       routerConfig: router,
       locale: ref.watch(localeProvider),
-      supportedLocales: const [Locale('ar'), Locale('en')],
+      // عربي بس: مفيش نصوص إنجليزية في التطبيق، فدعم en كان بيسمح بواجهة
+      // LTR من غير ترجمة.
+      supportedLocales: const [Locale('ar')],
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,

@@ -28,7 +28,7 @@ class AccountHubScreen extends ConsumerWidget {
           error: (_, __) => Center(
             child: TextButton(
               onPressed: () => ref.invalidate(profileProvider),
-              child: const Text('حاول تاني'),
+              child: const Text('جرّب تاني'),
             ),
           ),
           data: (p) {
@@ -264,7 +264,7 @@ class AccountHubScreen extends ConsumerWidget {
                   setDlg(() => serverReason = e.message);
                 } catch (e) {
                   logError('account_hub_screen._confirmDelete', e);
-                  setDlg(() => serverReason = 'حصلت مشكلة، حاول تاني');
+                  setDlg(() => serverReason = 'حصلت مشكلة، جرّب تاني');
                 }
               },
               child: const Text('حذف الحساب'),

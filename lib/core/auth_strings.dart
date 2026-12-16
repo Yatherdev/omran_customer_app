@@ -133,17 +133,17 @@ abstract final class AuthStrings {
   static const noAccountLine = 'ليس لديك حساب؟';
   static const signupLink = 'إنشاء حساب';
   static const nameLabel = 'الاسم';
-  static const signupButton = 'تسجيل حساب';
+  static const signupButton = 'إنشاء حساب';
   static const signupTermsNote =
       'بإنشاء الحساب أنت موافق على شروط الاستخدام و سياسة الخصوصية';
   static const haveAccountLine = 'لديك حساب بالفعل؟';
   static const loginLink = 'تسجيل الدخول';
-  static const sendCodeButton = 'ابعت الكود';
+  static const sendCodeButton = 'ابعت رابط الاستعادة';
   static const rememberedItLine = 'هل تذكرتها؟';
   static const resendWaiting = 'مبعتناش الكود؟ ابعت تاني بعد';
   static const resendNow = 'ابعت تاني';
   static const confirmButton = 'تأكيد';
-  static const changeEmail = 'تغيير الرقم';
+  static const changeEmail = 'تغيير الإيميل';
   static const newPasswordLabel = 'كلمة السر الجديدة';
   static const confirmPasswordLabel = 'تأكيد كلمة السر';
   static const passwordRule = 'لازم 8 حروف على الأقل، وفيها رقم أو رمز';

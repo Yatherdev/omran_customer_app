@@ -3,6 +3,7 @@
 // this file gives the room flow the same shape the pack expects.
 
 import '../../../data/section_questions.dart';
+import '../../../theme/app_tokens.dart' show arDigits;
 
 export '../../../widgets/app_field.dart' show FieldSource;
 
@@ -167,6 +168,17 @@ String roomKeyFor(String nameAr) => kRoomKeys[nameAr] ?? nameAr;
 /// نفسه من الكِت: حوائط، سقف، عمق. مفيش أي حقل مخترع عن شغل الأوضة.
 List<RoomFieldDef> _genericRoomFields() =>
     kFieldsBySection['فرش أثاث كامل'] ?? const <RoomFieldDef>[];
+
+/// شرح الكارت تحت اسم القسم — مكان واحد للاتنين (اختيار الأوض والأقسام).
+/// «أخرى» بيوعد بمسار قصير (صور وملاحظات)، فالكارت بيقول كده بدل عدد حقول
+/// القسم العام.
+String sectionCaptionFor(String nameAr) {
+  if (nameAr.trim() == 'أخرى') return 'صورة وملاحظات';
+  final n = fieldsForRoom(nameAr).length;
+  if (n == 1) return 'حقل واحد';
+  if (n == 2) return 'حقلين';
+  return '${arDigits(n)} حقول';
+}
 
 /// قراءة واحدة لكل شاشة: الأوضتين الجديدتين، وبعدين حقول الكِت، وبعدين
 /// المقاسات العامة. يعني مفيش أوضة بترجع فاضية.

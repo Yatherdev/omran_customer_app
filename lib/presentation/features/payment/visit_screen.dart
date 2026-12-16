@@ -320,7 +320,7 @@ class _WorkshopVisitScreenState extends ConsumerState<WorkshopVisitScreen> {
                       height: 18,
                       child: CircularProgressIndicator(
                           strokeWidth: 2, color: Q.btnText))
-                  : const Text('إرسال طلب الموعد',
+                  : const Text('ابعت طلب الموعد',
                       style: TextStyle(
                           fontFamily: Q.plex,
                           fontSize: 15,

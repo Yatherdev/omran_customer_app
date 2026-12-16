@@ -250,11 +250,31 @@ class RequestRepository {
           .eq('id', requestId);
 
   /// Place screen: readiness is required, photos optional.
+  ///
+  /// ده مسار قديم بس: بيتكتب على الطلب كله، وبيستخدم في المسودة اللي لسه
+  /// مالهاش أوضة (الطلب المفرد قبل اختيار الأوضة). أول ما يبقى فيه أوضة،
+  /// القيمة بتتكتب على الأوضة نفسها — [saveRoomPlaceReady] أو مع
+  /// [saveJourneyRooms].
   Future<void> savePlaceReady(String requestId, String ready) =>
       _client
           .from('requests')
           .update({'place_ready': ready})
           .eq('id', requestId);
+
+  /// جاهزية مكان أوضة واحدة على صفها في `request_rooms` — الستاف بيقرا من
+  /// هناك، والأوض التانية مابتتأثرش.
+  Future<void> saveRoomPlaceReady(
+    String requestId,
+    int index,
+    String ready,
+  ) async {
+    if (!placeReadyValues.contains(ready)) return;
+    await _client
+        .from('request_rooms')
+        .update({'place_ready': ready})
+        .eq('request_id', requestId)
+        .eq('sort', index);
+  }
 
   /// Level screen: economy | balanced | premium | recommend.
   Future<void> saveLevel(String requestId, String level) =>
@@ -327,12 +347,21 @@ class RequestRepository {
       final key = rowKey(cid, roomKey);
       kept.add(key);
       final notes = (rooms[i]['notes'] as String?)?.trim() ?? '';
+      // جاهزية المكان بقت على الأوضة: بتنكتب مع صفها في نفس النداء،
+      // فأوضة «لسه بيتشطب» مابتلغي «جاهز» بتاعة اللي جنبها.
+      final readyRaw = rooms[i]['place_ready'];
+      final ready = readyRaw is String && placeReadyValues.contains(readyRaw)
+          ? readyRaw
+          : null;
       final row = <String, dynamic>{
         'request_id': requestId,
         'category_id': cid,
         'room_key': roomKey,
         'sort': i,
         'notes_ar': notes.isEmpty ? null : notes,
+        // القيمة بتتكتب بس لو الأوضة عندها واحدة — عشان حفظ تاني (صور أو
+        // مقاسات) ما يمسحش جاهزية اتسجلت قبل كده في الداتابيز.
+        if (rooms[i].containsKey('place_ready')) 'place_ready': ready,
       };
       final id = byKey[key];
       if (id == null) {
@@ -485,6 +514,19 @@ class RequestRepository {
     return p?['full_name'] as String?;
   }
 
+  /// صفوف أوض الطلب (request_rooms): اسم القسم، ملاحظات كل أوضة، وجاهزية
+  /// مكانها. ورقة «شارك طلبك» بتتبني من هنا — مش من `requests.fields`
+  /// (العمود ده مش موجود أصلاً).
+  Future<List<Map<String, dynamic>>> fetchRoomRows(String requestId) async {
+    final rows = await _client
+        .from('request_rooms')
+        .select('id, request_id, category_id, room_key, sort, notes_ar, '
+            'place_ready, categories(name_ar)')
+        .eq('request_id', requestId)
+        .order('sort');
+    return [for (final r in rows) Map<String, dynamic>.from(r)];
+  }
+
   Future<List<Map<String, dynamic>>> fetchFieldValues(String requestId) async {
     final rows = await _client
         .from('request_field_values')
@@ -533,7 +575,7 @@ class SubmitRequestException implements Exception {
         text.contains('request_not_found')) {
       return const SubmitRequestException(
         'not_owner',
-        'الطلب ده مش موجود في حسابك. ارجع لطلباتي وحاول تاني.',
+        'الطلب ده مش موجود في حسابك. ارجع لطلباتي وجرّب تاني.',
       );
     }
     return const SubmitRequestException(
@@ -565,3 +607,12 @@ String? levelToDb(String? label) {
 }
 
 const _fieldSources = <String>{'measured', 'estimated', 'unknown'};
+
+/// الاختيارات الأربعة لجاهزية المكان، زي البريف. نفس القيم اللي في
+/// request_rooms.place_ready check constraint.
+const placeReadyValues = <String>{
+  'ready',
+  'finishing',
+  'under_construction',
+  'design_only',
+};

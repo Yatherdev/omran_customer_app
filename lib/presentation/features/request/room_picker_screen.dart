@@ -150,13 +150,6 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
     });
   }
 
-  /// الشرح تحت اسم الأوضة بيتحسب من حقولها، مش مكتوب بإيد.
-  String _caption(String nameAr) {
-    final n = fieldsForRoom(nameAr).length;
-    if (n == 1) return 'حقل واحد';
-    if (n == 2) return 'حقلين';
-    return '${arDigits(n)} حقول';
-  }
 
   /// العدد بالكلام، زي ما التصميم المعتمد بيقرا. الرقم من اللستة، مش مكتوب بإيد.
   String _countLabel(int n) {
@@ -306,7 +299,7 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
       cards.add(
         AppSectionCard(
           title: s.title,
-          caption: _caption(name),
+          caption: s.caption,
           icon: s.icon,
           selected: _orderOf(name) > 0,
           badge: _orderOf(name) > 0 ? arDigits(_orderOf(name)) : null,
@@ -370,8 +363,10 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
           ),
           primary: AppButton(
             label: _picked.isEmpty
-                ? 'كمّل'
-                : 'كمّل · ${_countLabel(_picked.length)}',
+                ? (widget.mode == OrderJourneyMode.single
+                      ? 'اختار أوضة'
+                      : 'اختار الأوض')
+                : 'كمّل لتصوير الأوض · ${_countLabel(_picked.length)}',
             onPressed: _picked.isEmpty || _saving || _restoring
                 ? null
                 : () => _next(rows),

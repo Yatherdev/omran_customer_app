@@ -77,7 +77,7 @@ class OrderProductionScreen extends ConsumerWidget {
       bottomNavigationBar: JourneyActionBar(children: [
         Expanded(
           child: AppButton(
-            label: 'كلّم الفني المسؤول',
+            label: 'افتح محادثة الفني',
             style: AppButtonStyle.outline,
             onPressed: () => context.push('/chat'),
           ),

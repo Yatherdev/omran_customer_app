@@ -192,7 +192,7 @@ class _OrderBudgetScreenState extends ConsumerState<OrderBudgetScreen> {
         ],
       ),
       primary: AppButton(
-        label: 'كمّل',
+        label: 'كمّل للملاحظات',
         onPressed: _saving || _loading ? null : _next,
       ),
       secondary: AppButtonSecondary(

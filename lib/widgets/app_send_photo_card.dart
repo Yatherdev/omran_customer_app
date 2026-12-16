@@ -52,7 +52,7 @@ class AppSendPhotoCard extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'ابعت صورة أوضتك',
+                      'اختار أوضتك',
                       style: AppType.bodyStrong.copyWith(
                         fontSize: 13,
                         color: AppColors.ink,

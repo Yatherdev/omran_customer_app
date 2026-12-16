@@ -70,7 +70,7 @@ class _DeliveryScreenState extends ConsumerState<DeliveryScreen> {
       logError('delivery_screen._submit', e);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('حصلت مشكلة، حاول تاني')),
+          const SnackBar(content: Text('حصلت مشكلة، جرّب تاني')),
         );
       }
     } finally {

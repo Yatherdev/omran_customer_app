@@ -216,6 +216,29 @@ class PaymentRepository {
     return [for (final r in rows) Map<String, dynamic>.from(r)];
   }
 
+  /// دفعة واحدة بمعرّفها — شاشة «تم رفع التحويل» بتعرض الدفعة اللي
+  /// العميل رفع إثباتها (مقدم / تصنيع / تسليم)، مش المقدم دايماً.
+  Future<OrderPayment?> fetchPayment(String paymentId) async {
+    if (paymentId.isEmpty) return null;
+    final row = await _client
+        .from('order_payments')
+        .select()
+        .eq('id', paymentId)
+        .maybeSingle();
+    return row == null ? null : OrderPayment.fromJson(row);
+  }
+
+  /// رقم الطلب اللي العميل بيشوفه (requests.order_number) — مش الـUUID.
+  Future<String> fetchOrderNumber(String requestId) async {
+    final row = await _client
+        .from('requests')
+        .select('order_number')
+        .eq('id', requestId)
+        .maybeSingle();
+    final v = row?['order_number'];
+    return v is String ? v : '';
+  }
+
   /// Latest payment row for a request (deposit obligation).
   Future<OrderPayment?> fetchDepositPayment(String requestId) async {
     final rows = await _client

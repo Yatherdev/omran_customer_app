@@ -74,9 +74,9 @@ class AppErrorState extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppEmptyState(
       title: title,
-      message: message ?? 'حاول تاني بعد شوية',
+      message: message ?? 'جرّب تاني بعد شوية',
       icon: Icons.cloud_off_outlined,
-      actionLabel: 'حاول تاني',
+      actionLabel: 'جرّب تاني',
       onAction: onRetry,
     );
   }

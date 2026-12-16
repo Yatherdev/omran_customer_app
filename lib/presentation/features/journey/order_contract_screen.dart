@@ -82,6 +82,14 @@ String _paymentState(Map<String, dynamic> p) {
   }
 }
 
+/// اسم التوقيع اللي بيتسجل على العقد: المسافات الزايدة بتتشال، والفاضي
+/// مش توقيع. العقد بيتبعت بالاسم ده — مش باسم العميل من البروفايل، اللي
+/// ممكن يكون فاضي أصلاً.
+String? validateSignatureName(String? raw) {
+  final name = (raw ?? '').trim();
+  return name.isEmpty ? null : name;
+}
+
 /// /order/:id/contract — deal facts + signature.
 class OrderContractScreen extends ConsumerStatefulWidget {
   const OrderContractScreen({super.key, required this.requestId});
@@ -96,22 +104,28 @@ class _OrderContractScreenState extends ConsumerState<OrderContractScreen> {
   bool _busy = false;
 
   Future<void> _sign(Map data) async {
-    final name = data['customer_name'] as String? ?? '';
-    final confirmed = await showModalBottomSheet<bool>(
+    final name = (data['customer_name'] as String? ?? '').trim();
+    // الشيت بيرجّع الاسم اللي العميل كتبه — مش true بس.
+    final typed = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
       builder: (ctx) => _SignSheet(initialName: name),
     );
-    if (confirmed != true || !mounted) return;
+    if (typed == null || !mounted) return;
+    final signatureName = validateSignatureName(typed);
+    if (signatureName == null) {
+      showAppToast(context, 'اكتب الاسم اللي هيظهر على العقد');
+      return;
+    }
     setState(() => _busy = true);
     try {
       await ref.read(journeyRepositoryProvider).signContract(
-          widget.requestId, name, 'android-app');
+          widget.requestId, signatureName, 'android-app');
       ref.invalidate(_contractProvider(widget.requestId));
       if (mounted) showAppToast(context, 'تم توقيع العقد');
     } catch (e) {
       logError('order_contract_screen._sign', e);
-      if (mounted) showAppToast(context, 'حصلت مشكلة، حاول تاني');
+      if (mounted) showAppToast(context, 'حصلت مشكلة، جرّب تاني');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -482,6 +496,7 @@ class _SignSheet extends StatefulWidget {
 class _SignSheetState extends State<_SignSheet> {
   late final TextEditingController _ctrl =
       TextEditingController(text: widget.initialName);
+  String? _error;
 
   @override
   void dispose() {
@@ -517,9 +532,17 @@ class _SignSheetState extends State<_SignSheet> {
               const SizedBox(height: 8),
               TextField(
                 controller: _ctrl,
+                autofocus: true,
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => _confirm(),
                 decoration: const InputDecoration(
                     labelText: 'الاسم اللي هيظهر على العقد'),
               ),
+              if (_error != null) ...[
+                const SizedBox(height: 6),
+                Text(_error!,
+                    style: AppText.caption.copyWith(color: AppColors.danger)),
+              ],
               const SizedBox(height: 8),
               Text('بالتوقيع إنت موافق على بنود العقد',
                   style: AppText.caption
@@ -527,12 +550,22 @@ class _SignSheetState extends State<_SignSheet> {
               const SizedBox(height: 12),
               AppButton(
                 label: 'وقّع العقد',
-                onPressed: () => Navigator.of(context).pop(true),
+                onPressed: _confirm,
               ),
             ],
           ),
         ),
       ),
     );
+  }
+
+  /// التوقيع بيرجع الاسم المكتوب للشاشة، والفاضي بيوقف هنا بخطأ ظاهر.
+  void _confirm() {
+    final name = validateSignatureName(_ctrl.text);
+    if (name == null) {
+      setState(() => _error = 'اكتب اسمك زي ما تحب يظهر على العقد');
+      return;
+    }
+    Navigator.of(context).pop(name);
   }
 }

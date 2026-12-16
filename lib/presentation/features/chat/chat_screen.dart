@@ -50,6 +50,15 @@ const _topics = [
   ('other', 'استفسار', Icons.chat_bubble_outline),
 ];
 
+/// نص شيب الموضوع — بيتحط في الرسالة بدل ما تتبعت فاضية.
+String? _topicLabel(String? key) {
+  if (key == null) return null;
+  for (final (k, label, _) in _topics) {
+    if (k == key) return label;
+  }
+  return null;
+}
+
 /// C10 Chat — Amazon-style support conversation tied to the order.
 class ChatScreen extends ConsumerStatefulWidget {
   const ChatScreen({super.key, required this.conversationId});
@@ -162,11 +171,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final text = _input.text.trim();
     if ((text.isEmpty && topic == null) || _sending) return;
     setState(() => _sending = true);
+    // شيب الموضوع بيبعت رسالة بنص الموضوع — مفيش رسالة فاضية في الشات.
+    final body = text.isNotEmpty ? text : (_topicLabel(topic) ?? 'محتاج مساعدة');
     final clientMsgId = _pendingMsgId ??= _uuid.v4();
     try {
       await ref.read(chatRepositoryProvider).sendMessage(
             widget.conversationId,
-            text.isEmpty ? ' ' : text,
+            body,
             topic: topic,
             clientMsgId: clientMsgId,
           );
@@ -179,7 +190,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       logError('chat_screen._send', e);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('الرسالة مترسلتش، حاول تاني')),
+          const SnackBar(content: Text('الرسالة مترسلتش، جرّب تاني')),
         );
       }
     } finally {
@@ -230,7 +241,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       logError('chat_screen._sendFile', e);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('الملف مترفعش، حاول تاني')),
+          const SnackBar(content: Text('الملف مترفعش، جرّب تاني')),
         );
       }
     } finally {

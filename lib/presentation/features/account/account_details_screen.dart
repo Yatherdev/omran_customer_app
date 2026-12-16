@@ -150,7 +150,7 @@ class _AccountDetailsScreenState extends ConsumerState<AccountDetailsScreen> {
       logError('account_details_screen._save', e);
       setState(() {
         _saving = false;
-        _error = 'حصلت مشكلة، حاول تاني';
+        _error = 'حصلت مشكلة، جرّب تاني';
       });
     }
   }
@@ -167,7 +167,7 @@ class _AccountDetailsScreenState extends ConsumerState<AccountDetailsScreen> {
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.screenPadding),
           child: AppButton(
-            label: 'حفظ',
+            label: 'احفظ التعديلات',
             isLoading: _saving,
             onPressed: _dirty && !_loading ? _save : null,
           ),

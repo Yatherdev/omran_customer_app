@@ -170,7 +170,9 @@ class _AddressesScreenState extends ConsumerState<AddressesScreen> {
                         }
                       : () => _editSheet(),
                   icon: const Icon(Icons.add),
-                  label: const Text('إضافة عنوان'),
+                  label: Text(items.length >= 5
+                      ? 'وصلت للحد الأقصى ٥ عناوين'
+                      : 'ضيف عنوان'),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.textBrown,
                     side: const BorderSide(color: AppColors.oak400),
@@ -288,7 +290,7 @@ class _AddressSheetState extends ConsumerState<_AddressSheet> {
       logError('addresses_screen._save', e);
       setState(() {
         _saving = false;
-        _error = 'حصلت مشكلة، حاول تاني';
+        _error = 'حصلت مشكلة، جرّب تاني';
       });
     }
   }
@@ -360,7 +362,7 @@ class _AddressSheetState extends ConsumerState<_AddressSheet> {
             ),
           const SizedBox(height: AppSpacing.x3),
           AppButton(
-            label: 'حفظ',
+            label: 'احفظ العنوان',
             isLoading: _saving,
             onPressed: _save,
           ),

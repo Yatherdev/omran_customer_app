@@ -1,6 +1,9 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../core/error_log.dart';
 import 'auth_repository.dart';
 import 'models.dart';
 
@@ -103,6 +106,18 @@ class CatalogRepository {
         .eq('manufacturer_id', manufacturerId)
         .order('name_ar');
     return [for (final r in rows) CatalogColor.fromJson(r)];
+  }
+
+  /// بايتات صورة من bucket خاص — ورقة «شارك طلبك» بتحط الصور جوه الـPDF،
+  /// والـPDF بيتعمل على الجهاز فمحتاج البايتات مش لينك.
+  /// بيرجع null لو التحميل فشل، عشان صورة واحدة ما توقفش الورقة.
+  Future<Uint8List?> downloadBytes(String bucket, String path) async {
+    try {
+      return await _client.storage.from(bucket).download(path);
+    } catch (e) {
+      logError('catalog_repository.downloadBytes', e);
+      return null;
+    }
   }
 
   /// Signed URL (1h) for a private-bucket object. Public http(s) paths

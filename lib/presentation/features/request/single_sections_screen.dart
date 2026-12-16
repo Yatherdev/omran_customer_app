@@ -37,13 +37,6 @@ class _SingleSectionsScreenState extends ConsumerState<SingleSectionsScreen> {
   String? _starting;
   String? _error;
 
-  /// كابشن القسم زي ما هو في شاشة اختيار الأوض: بيتحسب من حقول القسم.
-  String _caption(String nameAr) {
-    final n = fieldsForRoom(nameAr).length;
-    if (n == 1) return 'حقل واحد';
-    if (n == 2) return 'حقلين';
-    return '${arDigits(n)} حقول';
-  }
 
   /// بيبدأ طلب مفرد بالقسم ده: مسودة + أوضة واحدة محفوظة، وبعدها الصور.
   Future<void> _start(OmranSection section) async {
@@ -93,6 +86,12 @@ class _SingleSectionsScreenState extends ConsumerState<SingleSectionsScreen> {
         mode: OrderJourneyMode.single,
       );
       if (!mounted) return;
+      // «أخرى»: المسار القصير اللي الكارت بيوعد بيه (صور وملاحظات)،
+      // فبندخل على الكاميرا على طول — مفيش خطوة اختيار أوضة تانية.
+      if (section.id == 'other') {
+        context.push('/request/$id/room/0/camera');
+        return;
+      }
       // الشاشة دي هي «اختيار الأوضة» بس من برة الرحلة، فبندخل الرحلة من
       // أول خطوة: شاشة الاختيار والقسم مختار جاهز، وبعدها الكاميرا.
       context.push('/request/$id/rooms');
@@ -111,7 +110,7 @@ class _SingleSectionsScreenState extends ConsumerState<SingleSectionsScreen> {
         if (s.id != 'full_furnishing')
           AppSectionCard(
             title: s.title,
-            caption: _caption(s.title.trim()),
+            caption: s.caption,
             icon: s.icon,
             onTap: _starting == null ? () => _start(s) : null,
           ),

@@ -77,7 +77,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
       ref.invalidate(_reviewProvider(widget.requestId));
     } catch (e) {
       logError('order_review_screen._respond', e);
-      if (mounted) showAppToast(context, 'حصلت مشكلة، حاول تاني');
+      if (mounted) showAppToast(context, 'حصلت مشكلة، جرّب تاني');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -132,7 +132,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
               onPressed: v.text.trim().length < 3
                   ? null
                   : () => Navigator.pop(ctx, v.text.trim()),
-              child: const Text('ابعت'),
+              child: const Text('ابعت الرد'),
             ),
           ),
         ],
@@ -604,7 +604,7 @@ class _RoomNoteState extends ConsumerState<_RoomNote> {
       if (mounted) setState(() => _editing = false);
     } catch (e) {
       logError('order_review_screen._RoomNote._save', e);
-      if (mounted) showAppToast(context, 'حصلت مشكلة، حاول تاني');
+      if (mounted) showAppToast(context, 'حصلت مشكلة، جرّب تاني');
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -663,7 +663,7 @@ class _RoomNoteState extends ConsumerState<_RoomNote> {
                 ),
                 const SizedBox(width: 8),
                 AppButton(
-                  label: 'حفظ',
+                  label: 'احفظ الملاحظة',
                   expand: false,
                   isLoading: _saving,
                   onPressed: _controller.text.trim().isEmpty
@@ -1030,7 +1030,7 @@ class _ReviewFooterState extends ConsumerState<_ReviewFooter> {
       ref.invalidate(_reviewProvider(widget.requestId));
     } catch (e) {
       logError('order_review_screen._ReviewFooter._send', e);
-      if (mounted) showAppToast(context, 'حصلت مشكلة، حاول تاني');
+      if (mounted) showAppToast(context, 'حصلت مشكلة، جرّب تاني');
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -1066,7 +1066,7 @@ class _ReviewFooterState extends ConsumerState<_ReviewFooter> {
             Row(
               children: [
                 AppButton(
-                  label: 'تواصل مع الفني',
+                  label: 'افتح المحادثة مع الفني',
                   style: AppButtonStyle.outline,
                   icon: Icons.phone_outlined,
                   expand: false,
@@ -1199,7 +1199,7 @@ class _ChangeCard extends StatelessWidget {
                 Expanded(
                   flex: 3,
                   child: AppButton(
-                    label: 'تمام، عدّلوا',
+                    label: 'موافق على التعديل',
                     isLoading: busy,
                     onPressed: () =>
                         onRespond(change['id'] as String, true),
@@ -1208,7 +1208,7 @@ class _ChangeCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: AppButton(
-                    label: 'لا',
+                    label: 'ارفض التعديل',
                     style: AppButtonStyle.outline,
                     onPressed: busy
                         ? () {}

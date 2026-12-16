@@ -112,27 +112,6 @@ class VisitConfirmedScreen extends ConsumerWidget {
           SizedBox(
             width: double.infinity,
             height: 48,
-            child: FilledButton.icon(
-              onPressed: () {},
-              icon: const Icon(Icons.event, size: 18),
-              label: const Text('أضف للتقويم',
-                  style: TextStyle(
-                      fontFamily: Q.plex,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: Q.btnText)),
-              style: FilledButton.styleFrom(
-                backgroundColor: Q.primary,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            height: 48,
             child: OutlinedButton(
               onPressed: () => context.pop(),
               style: OutlinedButton.styleFrom(

@@ -250,7 +250,7 @@ class TransferInstructionsScreen extends ConsumerWidget {
                     Uri.parse('https://wa.me/$whatsapp'),
                     mode: LaunchMode.externalApplication,
                   ),
-                  child: const Text('مش عارف تحوّل؟',
+                  child: const Text('اسألنا على واتساب',
                       style: TextStyle(
                           fontFamily: Q.plex,
                           fontSize: 12,

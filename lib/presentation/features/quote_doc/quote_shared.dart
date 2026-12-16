@@ -503,7 +503,7 @@ class QuoteErrorView extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 10),
-            TextButton(onPressed: onRetry, child: const Text('حاول تاني')),
+            TextButton(onPressed: onRetry, child: const Text('جرّب تاني')),
           ],
         ),
       ),

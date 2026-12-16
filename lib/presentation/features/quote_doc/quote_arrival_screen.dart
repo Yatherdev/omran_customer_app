@@ -287,7 +287,7 @@ class _QuoteArrivalScreenState extends ConsumerState<QuoteArrivalScreen> {
                     ),
                     const SizedBox(height: 2),
                     QuoteGhostButton(
-                      label: 'بعدين',
+                      label: 'مش دلوقتي',
                       onTap: () => context.pop(),
                     ),
                   ],

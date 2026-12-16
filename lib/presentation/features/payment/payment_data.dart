@@ -32,6 +32,22 @@ final depositPaymentProvider = FutureProvider.family<OrderPayment?, String>(
   },
 );
 
+/// دفعة واحدة بمعرّفها — لشاشة تأكيد رفع الإثبات.
+final orderPaymentProvider = FutureProvider.family<OrderPayment?, String>(
+  (ref, paymentId) {
+    ref.watch(realtimeDbTickProvider);
+    return ref.watch(paymentRepositoryProvider).fetchPayment(paymentId);
+  },
+);
+
+/// رقم الطلب الحقيقي (requests.order_number) — بيتعرض على شاشة الإثبات.
+final orderNumberProvider = FutureProvider.family<String, String>(
+  (ref, requestId) {
+    ref.watch(realtimeDbTickProvider);
+    return ref.watch(paymentRepositoryProvider).fetchOrderNumber(requestId);
+  },
+);
+
 final publicConfigProvider = FutureProvider<Map<String, dynamic>>(
   (ref) {
     ref.watch(realtimeDbTickProvider);

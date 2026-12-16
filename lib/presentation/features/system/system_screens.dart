@@ -28,7 +28,7 @@ class MaintenanceScreen extends StatelessWidget {
                 const SizedBox(height: AppSpacing.x2),
                 Text(
                   message.isEmpty
-                      ? 'بنحدّث التطبيق حاليًا. حاول تاني بعد شوية.'
+                      ? 'بنحدّث التطبيق حاليًا. جرّب تاني بعد شوية.'
                       : message,
                   style: AppText.bodyMedium
                       .copyWith(color: AppColors.muted, height: 1.7),
@@ -73,7 +73,7 @@ class UpdateRequiredScreen extends StatelessWidget {
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: AppSpacing.x4),
-                AppButton(label: 'حاول تاني', onPressed: onRetry),
+                AppButton(label: 'حدّثت؟ جرّب تاني', onPressed: onRetry),
               ],
             ),
           ),
