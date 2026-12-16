@@ -1,5 +1,8 @@
 {
   "FLAVOR": "dev",
   "SUPABASE_URL": "",
-  "SUPABASE_ANON_KEY": ""
+  "SUPABASE_ANON_KEY": "",
+  "DEV_BYPASS_PHONE": "",
+  "DEV_BYPASS_EMAIL": "",
+  "DEV_BYPASS_PASSWORD": ""
 }

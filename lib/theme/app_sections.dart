@@ -127,13 +127,15 @@ const omranSections = <OmranSection>[
     questionCount: 3,
     icon: OmranIcons.tv,
   ),
+  // «أخرى» زي أي قسم بالظبط (قرار أحمد): مقاسات وأسئلة وميزانية، مش مسار
+  // «صورة وملاحظات». الكابشن بيتحسب من نفس الأرقام اللي المسار بيسألها:
+  // ٣ مقاسات (الحوائط/السقف/العمق) وسؤالين (الطراز والمستوى).
   OmranSection(
     id: 'other',
     title: 'أخرى',
     caption: 'أي حاجة مش من الأقسام: كرسي، رف، أي حاجة',
-    captionOverride: 'صورة وملاحظات',
-    fieldCount: 0,
-    questionCount: 0,
+    fieldCount: 3,
+    questionCount: 2,
     icon: OmranIcons.plus,
   ),
 ];

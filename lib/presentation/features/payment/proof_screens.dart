@@ -8,6 +8,8 @@ import 'dart:ui' as ui;
 
 import 'payment_data.dart';
 import '../../../core/formatters.dart';
+import '../../widgets/app_state_views.dart';
+import '../../../core/app_error_reporter.dart';
 import '../../../core/error_log.dart';
 
 // ---------------------------------------------------------------------------
@@ -254,13 +256,72 @@ class ProofReviewScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final payment = paymentId.isEmpty
-        ? ref.watch(depositPaymentProvider(requestId)).valueOrNull
-        : ref.watch(orderPaymentProvider(paymentId)).valueOrNull;
+    // الدفعة اللي بتيجي بالـid (تصنيع/تسليم) بتتقرا بالـid، مش بدفعة المقدم.
+    final paymentAsync = paymentId.isEmpty
+        ? ref.watch(depositPaymentProvider(requestId))
+        : ref.watch(orderPaymentProvider(paymentId));
+    final payment = paymentAsync.valueOrNull;
     final orderNumber = ref.watch(orderNumberProvider(requestId)).valueOrNull;
     final config = ref.watch(publicConfigProvider).valueOrNull;
     final hours = configValue(config, 'proof_hold_hours');
     final whatsapp = configValue(config, 'whatsapp');
+
+    // 1) بيتحمّل: قبل كده كان «المبلغ ٠ ج.م» بيظهر وهو بيتحمّل.
+    if (paymentAsync.isLoading && !paymentAsync.hasValue) {
+      return Scaffold(
+        backgroundColor: Q.page,
+        appBar: AppBar(
+          backgroundColor: Q.sheet,
+          automaticallyImplyLeading: false,
+          title: const Text('إرسال التحويل'),
+        ),
+        body: const AppLoadingView(fontFamily: Q.plex),
+      );
+    }
+
+    // 2) فشل تحميل الدفعة: رسالة عربية + كود + «جرّب تاني».
+    if (paymentAsync.hasError && !paymentAsync.hasValue) {
+      return Scaffold(
+        backgroundColor: Q.page,
+        appBar: AppBar(
+          backgroundColor: Q.sheet,
+          automaticallyImplyLeading: false,
+          title: const Text('إرسال التحويل'),
+        ),
+        body: AppErrorView(
+          failure: AppErrorReporter.instance.report(
+            screen: 'proof_review_screen',
+            operation: 'load_deposit_payment',
+            error: paymentAsync.error!,
+            stack: paymentAsync.stackTrace,
+          ),
+          onRetry: () => ref.invalidate(depositPaymentProvider(requestId)),
+          fontFamily: Q.plex,
+        ),
+      );
+    }
+
+    // 3) مفيش دفعة: الشاشة مش هتعرض صفر ولا طريقة دفع مش معروفة.
+    if (payment == null) {
+      return Scaffold(
+        backgroundColor: Q.page,
+        appBar: AppBar(
+          backgroundColor: Q.sheet,
+          automaticallyImplyLeading: false,
+          title: const Text('إرسال التحويل'),
+        ),
+        body: AppEmptyView(
+          title: 'مفيش تحويل مسجل',
+          message: 'مفيش دفعة مربوطة بالطلب ده دلوقتي. '
+              'افتح صفحة دفعات الطلب وشوف المطلوب منك.',
+          icon: Icons.receipt_long_outlined,
+          fontFamily: Q.plex,
+          actionLabel: 'دفعات الطلب',
+          onAction: () =>
+              context.pushReplacement('/request/$requestId/payments'),
+        ),
+      );
+    }
 
     return Scaffold(
       backgroundColor: Q.page,
@@ -309,13 +370,13 @@ class ProofReviewScreen extends ConsumerWidget {
                   children: [
                     _SummaryRow(
                         label: 'المبلغ',
-                        value: egpText(payment?.amountEgp ?? 0)),
+                        value: egpText(payment.amountEgp)),
                     const Divider(height: 1, color: Q.rowLine),
                     _SummaryRow(
                         label: 'الطريقة',
-                        value: payment?.method == 'vodafone_cash'
+                        value: payment.method == 'vodafone_cash'
                             ? 'فودافون كاش'
-                            : payment?.method == 'instapay'
+                            : payment.method == 'instapay'
                                 ? 'إنستاباي'
                                 : 'كاش في الورشة'),
                     const Divider(height: 1, color: Q.rowLine),

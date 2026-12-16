@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/config_numbers.dart';
 import '../../../core/formatters.dart';
 import '../../../data/catalog_repository.dart';
+import '../../../data/ops_config.dart';
 import '../../../data/journey_repository.dart';
 import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
@@ -67,6 +69,17 @@ class _ReceiptBody extends ConsumerWidget {
   const _ReceiptBody({required this.data, required this.requestId});
   final Map<String, dynamic> data;
   final String requestId;
+
+  /// الإنتاج بيبدأ بعد التعاقد: المدة من app_config، ومن غيرها سطر من غير رقم.
+  String _productionStartLine(WidgetRef ref) {
+    final hours = parseConfigCount(data['turnaround_hours']) ??
+        ref.watch(opsConfigProvider).valueOrNull?.quoteTurnaroundHours;
+    if (hours == null) {
+      return 'لو العرض مناسبلك هتأكده ووقّع العقد، والإنتاج هيبدأ بعد التوقيع.';
+    }
+    return 'لو العرض مناسبلك هتأكده ووقّع العقد، '
+        'والإنتاج هيبدأ خلال ${hoursPhrase(hours)}.';
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -252,10 +265,7 @@ class _ReceiptBody extends ConsumerWidget {
         const SizedBox(height: AppSpacing.x2),
         _NextStep(n: '١',
             text: 'الورشة هتراجع طلبك وتبعتلك عرض سعر تفصيلي.'),
-        _NextStep(
-            n: '٢',
-            text:
-                'لو العرض مناسبلك هتأكده ووقّع العقد، والإنتاج هيبدأ خلال ${formatCountAr(int.tryParse(data['turnaround_hours'] as String? ?? '') ?? 48)} ساعة.'),
+        _NextStep(n: '٢', text: _productionStartLine(ref)),
         _NextStep(
             n: '٣',
             text: 'هتتابع كل مرحلة إنتاج بالصور والتواريخ من صفحة طلبك.'),

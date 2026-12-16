@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../data/auth_repository.dart';
+import '../../../core/app_error_reporter.dart';
+import '../../../core/app_failure.dart';
 import '../../../theme/app_sections.dart';
 import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
@@ -12,8 +14,10 @@ import '../../widgets/common.dart';
 import '../../widgets/hero_carousel.dart';
 import '../../widgets/hero_logo_badge.dart';
 import '../../widgets/open_order_button.dart';
+import '../../widgets/app_state_views.dart';
 import '../../../widgets/app_full_furnishing_card.dart';
 import '../../../widgets/app_send_photo_card.dart';
+import '../../../widgets/app_skeleton.dart';
 import '../notifications/notifications_screen.dart';
 import '../request/full_furnishing_journey.dart';
 import '../requests/requests_screen.dart'
@@ -84,7 +88,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final name = (profile?['full_name'] as String?)?.trim() ?? '';
     final phone = (profile?['phone'] as String?)?.trim() ?? '';
     final area = (profile?['area'] as String?)?.trim() ?? '';
-    final requests = ref.watch(myRequestsProvider).valueOrNull ?? const [];
+    final requestsAsync = ref.watch(myRequestsProvider);
+    final requests = requestsAsync.valueOrNull ?? const [];
+
+    // كل فشل تحميل بيتسجل بمكانه: الشاشة + العملية + الكود.
+    ref.listen(myRequestsProvider, (_, next) {
+      final error = next.error;
+      if (error != null) {
+        AppErrorReporter.instance.report(
+          screen: 'home_shell',
+          operation: 'fetch_my_requests',
+          error: error,
+        );
+      }
+    });
     final fullFurnishing =
         omranSections.firstWhere((s) => s.id == 'full_furnishing');
 
@@ -138,7 +155,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
           // The status card: the order journey when there is an order, the
           // «ابعت صورة أوضتك» invite when there is not. Never empty.
-          if (current != null)
+          //
+          // حالات التحميل والفشل: قبل كده كان فشل تحميل الطلبات بيطلع
+          // «ابعت صورة أوضتك» لعميل عنده طلب شغال، وده اللي كان بيخلي
+          // الشاشة تبان مش في محلها.
+          if (requestsAsync.isLoading && !requestsAsync.hasValue)
+            const _CurrentRequestSkeleton()
+          else if (requestsAsync.hasError)
+            AppInlineError(
+              failure: failureFrom(
+                requestsAsync.error!,
+                operation: 'fetch_my_requests',
+              ),
+              onRetry: () => ref.invalidate(myRequestsProvider),
+            )
+          else if (current != null)
             _CurrentRequestCard(request: current)
           else
             AppSendPhotoCard(
@@ -489,6 +520,27 @@ class _NotificationBell extends ConsumerWidget {
         isLabelVisible: unread > 0,
         label: Text('$unread'),
         child: const Icon(Icons.notifications_none),
+      ),
+    );
+  }
+}
+
+/// شكل كارت الطلب وهو بيتحمّل: نفس الكارت بمساحة فاضية بنفس المقاسات،
+/// عشان الصفحة ما تنطش لما البيانات توصل.
+class _CurrentRequestSkeleton extends StatelessWidget {
+  const _CurrentRequestSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      padding: const EdgeInsets.all(AppSpacing.x3),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: const [
+          AppSkeleton(height: 34, width: 210, radius: 12),
+          SizedBox(height: AppSpacing.x3),
+          AppSkeleton(height: 26, radius: 12),
+        ],
       ),
     );
   }

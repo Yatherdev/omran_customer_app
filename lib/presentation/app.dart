@@ -3,6 +3,8 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/app_error_reporter.dart';
+import '../core/app_recovery.dart';
 import '../data/app_bootstrap.dart';
 import '../data/auth_repository.dart';
 import '../data/payment_repository.dart';
@@ -62,7 +64,9 @@ import 'features/splash/splash_screen.dart';
 import 'features/requests/detail/quote_doc_resolver.dart';
 import 'features/requests/detail/request_detail_screen.dart';
 import 'features/requests/requests_screen.dart';
+import 'navigation/app_nav.dart';
 import 'theme/app_theme.dart';
+import 'widgets/app_broken_view.dart';
 
 /// لغة التطبيق: عربي دايماً.
 ///
@@ -92,10 +96,18 @@ final routerProvider = Provider<GoRouter>((ref) {
   // مشترك فضل عالق في الشجرة القديمة، الاتنين بيستخدموا نفس الـ GlobalKey
   // وبيحصل assertion في navigator.dart. كل نسخة راوتر ليها مفتاحها.
   final rootNavigatorKey = GlobalKey<NavigatorState>();
-  return GoRouter(
+  final router = GoRouter(
     navigatorKey: rootNavigatorKey,
-    initialLocation: '/splash',
+    // لو التطبيق جاي من «إعادة تشغيل الشاشة» بنرجع لنفس المكان على طول،
+    // من غير ما العميل يشوف السبراش تاني. غير كده بنبدأ من السبراش.
+    initialLocation: AppRecovery.takePendingLocation() ?? '/splash',
     refreshListenable: notifier,
+    // مسار مش معروف: صفحة عربية بدل صفحة الخطأ الافتراضية بتاعة الراوتر.
+    errorBuilder: (BuildContext context, GoRouterState state) =>
+        AppRouteNotFoundPage(
+      location: state.uri.toString(),
+      onHome: () => context.go('/home'),
+    ),
     redirect: (context, state) {
       final loc = state.matchedLocation;
       // The splash gates itself and navigates to '/' when done.
@@ -200,7 +212,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                 key: state.pageKey,
                 child: RoomCameraScreen(
                   requestId: id == 'new' ? null : id,
-                  index: int.parse(state.pathParameters['index']!),
+                  index: safeIndexParam(state.pathParameters['index']),
                 ),
               );
             },
@@ -211,7 +223,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               key: state.pageKey,
               child: PhotoNotesScreen(
                 requestId: state.pathParameters['id']!,
-                index: int.parse(state.pathParameters['index']!),
+                index: safeIndexParam(state.pathParameters['index']),
               ),
             ),
           ),
@@ -223,7 +235,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                 key: state.pageKey,
                 child: RoomPlaceScreen(
                   requestId: id == 'new' ? null : id,
-                  index: int.parse(state.pathParameters['index']!),
+                  index: safeIndexParam(state.pathParameters['index']),
                 ),
               );
             },
@@ -234,7 +246,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               key: state.pageKey,
               child: RoomQuestionsScreen(
                 requestId: state.pathParameters['id']!,
-                index: int.parse(state.pathParameters['index']!),
+                index: safeIndexParam(state.pathParameters['index']),
               ),
             ),
           ),
@@ -244,7 +256,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               key: state.pageKey,
               child: RoomSizeScreen(
                 requestId: state.pathParameters['id']!,
-                index: int.parse(state.pathParameters['index']!),
+                index: safeIndexParam(state.pathParameters['index']),
               ),
             ),
           ),
@@ -254,7 +266,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               key: state.pageKey,
               child: RoomNotesScreen(
                 requestId: state.pathParameters['id']!,
-                index: int.parse(state.pathParameters['index']!),
+                index: safeIndexParam(state.pathParameters['index']),
               ),
             ),
           ),
@@ -528,6 +540,16 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
     ],
   );
+
+  // كل تنقّل بيتسجل: آخر مكان في التطبيق (للتعافي) واسم الشاشة في سجل
+  // الأخطاء، عشان أي خطأ يبان بمكانه.
+  router.routerDelegate.addListener(() {
+    final location = router.routerDelegate.currentConfiguration.uri.toString();
+    AppRecovery.noteLocation(location);
+    AppErrorReporter.instance.enterScreen(location);
+  });
+
+  return router;
 });
 
 class OmranCustomerApp extends ConsumerStatefulWidget {

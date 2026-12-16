@@ -76,6 +76,11 @@ class AccountHubScreen extends ConsumerWidget {
                 const AccountSectionLabel('محتواي', icon: Icons.auto_awesome_outlined),
                 AccountGroup(rows: [
                   AccountRow(
+                    icon: Icons.notifications_none,
+                    label: 'الإشعارات',
+                    onTap: () => context.push('/notifications'),
+                  ),
+                  AccountRow(
                     icon: Icons.verified_outlined,
                     label: 'ضماناتي',
                     onTap: () => context.push('/account/warranties'),
@@ -233,7 +238,7 @@ class AccountHubScreen extends ConsumerWidget {
                     SizedBox(width: AppSpacing.x2),
                     Expanded(
                       child: Text(
-                        'ده هيمسح حسابك وبياناتك ومفضلتك نهائي، مفيش رجوع بعد التأكيد.',
+                        'ده هيمسح حسابك وبياناتك نهائي، مفيش رجوع بعد التأكيد.',
                         style: AppText.caption,
                       ),
                     ),

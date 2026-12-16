@@ -15,7 +15,7 @@ import '../../widgets/feedback.dart';
 import 'account_scaffold.dart';
 import '../../../core/error_log.dart';
 
-/// المفضلة [spec 12f]: saved products grid + approved empty state.
+/// الشكاوى: نوع الشكوى + الطلب المرتبط + الوصف + صور، والرد من فريق الخدمة.
 
 class ComplaintScreen extends ConsumerStatefulWidget {
   const ComplaintScreen({super.key, this.initialKind, this.requestId});

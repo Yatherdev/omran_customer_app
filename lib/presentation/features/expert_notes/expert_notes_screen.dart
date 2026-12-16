@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/pin_math.dart';
 import '../../../data/catalog_repository.dart';
 import '../../../data/models.dart';
 import '../../../data/quote_repository.dart';
@@ -126,21 +127,33 @@ class _AnnotatedPhoto extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Photo with numbered pins (positions are 0..1 fractions).
+          // الموضع بيتحسب من مقاس الصورة اللي على الشاشة (constraints)،
+          // نفس طريقة شاشة المراجعة — مش من رقم ثابت.
           AspectRatio(
             aspectRatio: 4 / 3,
             child: ClipRRect(
               borderRadius: BorderRadius.circular(AppRadius.tile),
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  _photoImage(),
-                  for (var i = 0; i < notes.length; i++)
-                    Positioned(
-                      left: notes[i].x * 300,
-                      top: notes[i].y * 225,
-                      child: _Pin(number: i + 1),
-                    ),
-                ],
+              child: LayoutBuilder(
+                builder: (context, constraints) => Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    _photoImage(),
+                    for (var i = 0; i < notes.length; i++)
+                      Positioned(
+                        left: pinLeft(
+                          notes[i].x,
+                          constraints.maxWidth,
+                          _pinSize,
+                        ),
+                        top: pinTop(
+                          notes[i].y,
+                          constraints.maxHeight,
+                          _pinSize,
+                        ),
+                        child: _Pin(number: i + 1),
+                      ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -179,6 +192,9 @@ final _signedUrlProvider = FutureProvider.family<String, String>(
   (ref, path) =>
       ref.watch(catalogRepositoryProvider).signedUrl('request-media', path),
 );
+
+/// نفس مقاس _Pin، والحساب محتاجه عشان يتوسّط النقطة.
+const double _pinSize = 24;
 
 class _Pin extends StatelessWidget {
   const _Pin({required this.number});

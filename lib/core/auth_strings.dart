@@ -98,6 +98,8 @@ abstract final class AuthStrings {
   static const ePasswordRejected = 'الباسورد مرفوض. جرب باسورد تاني';
   static const eSamePassword = 'الباسورد الجديد لازم يختلف عن القديم';
   static const eSessionEnded = 'انتهت الجلسة. سجّل دخول تاني';
+  static const eProviderOff =
+      'تسجيل الدخول بجوجل مش متاح دلوقتي. استخدم بريدك وكلمة السر';
 
   // ===== v7 pack =====
   // headline block

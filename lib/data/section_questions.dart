@@ -1,5 +1,3 @@
-import 'package:flutter/widgets.dart';
-
 import '../widgets/app_field.dart';
 
 /// Section questions shared by the single-section flow and the per-room
@@ -116,8 +114,11 @@ List<DimensionField> dimensionsFor(String sectionId) {
         DimensionField(label: 'الارتفاع', initial: '200'),
       ];
     case 'full_furnishing':
+    case 'other':
       // Generic room measurements for any picked room that has no field set
       // of its own (the kit's own words: walls, ceiling, depth).
+      // «أخرى» بيمشي المسار الكامل زي أي قسم، فبياخد نفس المقاسات العامة —
+      // مفيش حقل مخترع لشغل مش معروف (كرسي، رف، أي حاجة).
       return const [
         DimensionField(label: 'الحوائط', initial: '300'),
         DimensionField(label: 'ارتفاع السقف', initial: '270'),

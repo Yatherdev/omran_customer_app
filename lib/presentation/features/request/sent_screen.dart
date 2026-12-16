@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/config_numbers.dart';
+import '../../../data/ops_config.dart';
 import '../../../data/request_repository.dart';
 import '../../../theme/app_icons.dart';
 import '../../../theme/app_tokens.dart';
@@ -134,6 +136,8 @@ class _SentScreenState extends ConsumerState<SentScreen> {
   }
 
   Widget _ticket() {
+    // المواعيد اللي بتظهر للعميل من app_config. القيمة الفاضية = السطر يتخفي.
+    final ops = ref.watch(opsConfigProvider).valueOrNull ?? OpsConfig.empty;
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 420),
       child: Stack(
@@ -230,10 +234,19 @@ class _SentScreenState extends ConsumerState<SentScreen> {
                       const SizedBox(height: 17),
                       _nextStep(
                         'مراجعة فنية للتصميم والمقاسات',
-                        'خلال ٢٤ ساعة عمل',
+                        ops.expectedResponseHours == null
+                            ? null
+                            : 'خلال '
+                                '${workHoursPhrase(ops.expectedResponseHours!)}',
                       ),
                       const SizedBox(height: 17),
-                      _nextStep('عرض السعر', 'بعد المراجعة، ويبقى ساري ٧ أيام'),
+                      _nextStep(
+                        'عرض السعر',
+                        ops.quoteValidDays == null
+                            ? 'بعد المراجعة'
+                            : 'بعد المراجعة، ويبقى ساري '
+                                '${daysPhrase(ops.quoteValidDays!)}',
+                      ),
                     ],
                   ),
                 ),
@@ -251,6 +264,7 @@ class _SentScreenState extends ConsumerState<SentScreen> {
                   ),
                 ),
                 const SizedBox(height: AppSpace.x2),
+                // الطلب زي ما استلمته: شاشة مستقلة، مدخلها من هنا ومن تفاصيل الطلب.
                 Padding(
                   padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
                   child: AppButtonSecondary(
@@ -322,7 +336,7 @@ class _SentScreenState extends ConsumerState<SentScreen> {
     );
   }
 
-  Widget _nextStep(String title, String detail) {
+  Widget _nextStep(String title, String? detail) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -359,16 +373,19 @@ class _SentScreenState extends ConsumerState<SentScreen> {
                   color: AppColors.textPrimary,
                 ),
               ),
-              const SizedBox(height: 2),
-              Text(
-                detail,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w300,
-                  height: 1.6,
-                  color: AppColors.textMuted,
+              // التفصيل بيتخفي لو المدة مش متظبطة في app_config.
+              if (detail != null) ...[
+                const SizedBox(height: 2),
+                Text(
+                  detail,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w300,
+                    height: 1.6,
+                    color: AppColors.textMuted,
+                  ),
                 ),
-              ),
+              ],
             ],
           ),
         ),

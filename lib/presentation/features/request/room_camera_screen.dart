@@ -21,7 +21,6 @@ import '../../../theme/app_icons.dart';
 import '../../../widgets/app_skeleton.dart';
 import '../../../widgets/app_thumb_strip.dart';
 import 'full_furnishing_journey.dart';
-import 'journey_steps.dart';
 import '../../../core/error_log.dart';
 
 class RoomCameraScreen extends ConsumerStatefulWidget {
@@ -326,12 +325,8 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
       // بعد الصور بتيجي «ملاحظات الصور»، خطوة لكل أوضة في الوضعين
       // (أوضة واحدة أو فرش كامل). المسار بالـindex، مش مسار مفرد
       // بيفتح أوضة ٠ ويسيب باقي الأوض من غير ملاحظات صور.
-      //
-      // «أخرى» استثناء واحد: الكارت بيوعد بـ«صورة وملاحظات»، فبعد الصور
-      // بنروح على الملاحظات على طول.
-      await _goNext(isSimpleRequest(request)
-          ? '/request/$id/room/${widget.index}/notes'
-          : '/request/$id/room/${widget.index}/photo-notes');
+      // «أخرى» زي أي قسم: نفس المسار، مفيش استثناء.
+      await _goNext('/request/$id/room/${widget.index}/photo-notes');
     } catch (e) {
       logError('room_camera_screen._next', e);
       if (mounted) setState(() => _error = 'الصورة ماحفظتش، جرّب تاني');

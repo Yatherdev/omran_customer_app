@@ -19,10 +19,12 @@ import '../../../widgets/app_button.dart';
 import '../../../widgets/app_flow_scaffold.dart';
 import '../../../widgets/app_hero.dart';
 import '../../../widgets/app_section_card.dart';
+import 'section_content.dart';
 import 'full_furnishing_journey.dart';
 import 'order_steps.dart';
-import 'section_content.dart';
 import '../../../core/error_log.dart';
+import '../../../core/app_error_reporter.dart';
+import '../../../core/app_failure.dart';
 
 class SingleSectionsScreen extends ConsumerStatefulWidget {
   const SingleSectionsScreen({super.key});
@@ -37,7 +39,7 @@ class _SingleSectionsScreenState extends ConsumerState<SingleSectionsScreen> {
   String? _starting;
   String? _error;
 
-
+  // كابشن القسم هو وصفه بكلام العميل (s.caption)، زي شاشة اختيار الأوض.
   /// بيبدأ طلب مفرد بالقسم ده: مسودة + أوضة واحدة محفوظة، وبعدها الصور.
   Future<void> _start(OmranSection section) async {
     if (_starting != null) return;
@@ -56,6 +58,17 @@ class _SingleSectionsScreenState extends ConsumerState<SingleSectionsScreen> {
       // وإلا الطلب بيتسجل من غير قسم ورسالة الخطأ تبقى عامة.
       final category = byName[name];
       if (category == null || category.id.isEmpty) {
+        // مش خطأ شبكة: القسم نفسه مش موجود في الكتالوج، وبيتسجل بكوده
+        // عشان نعرف أي قسم اللي ناقص.
+        AppErrorReporter.instance.report(
+          screen: 'single_sections_screen',
+          operation: 'start_single_section',
+          failure: const AppFailure(
+            kind: AppFailureKind.notFound,
+            message: 'القسم مش موجود في الكتالوج.',
+            code: 'CATEGORY-404',
+          ),
+        );
         setState(
           () => _error = 'القسم «$name» مش متاح دلوقتي، جرّب تاني بعد شوية',
         );
@@ -97,7 +110,17 @@ class _SingleSectionsScreenState extends ConsumerState<SingleSectionsScreen> {
       context.push('/request/$id/rooms');
     } catch (e) {
       logError('single_sections_screen._start', e);
-      if (mounted) setState(() => _error = 'مش قادرين نبدأ الطلب، جرّب تاني');
+      // الخطأ بيتسجل بمكانه، والكود بيظهر جوه نص البانر عشان الدعم يلاقيه.
+      final failure = AppErrorReporter.instance.report(
+        screen: 'single_sections_screen',
+        operation: 'start_single_section',
+        error: e,
+      );
+      if (mounted) {
+        setState(
+          () => _error = 'مش قادرين نبدأ الطلب، جرّب تاني · كود: ${failure.code}',
+        );
+      }
     } finally {
       if (mounted) setState(() => _starting = null);
     }

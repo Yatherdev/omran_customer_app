@@ -8,7 +8,7 @@ import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 import 'account_scaffold.dart';
 
-/// المفضلة [spec 12f]: saved products grid + approved empty state.
+/// عن عمران والشاشات القانونية (سياسة الاستبدال / الشروط / الخصوصية).
 
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});

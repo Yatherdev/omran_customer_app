@@ -3,7 +3,6 @@
 // this file gives the room flow the same shape the pack expects.
 
 import '../../../data/section_questions.dart';
-import '../../../theme/app_tokens.dart' show arDigits;
 
 export '../../../widgets/app_field.dart' show FieldSource;
 
@@ -39,9 +38,9 @@ class BudgetBand {
 final Map<String, List<RoomFieldDef>> kFieldsBySection = {
   // «فرش أثاث كامل» stays in the map: its fields are the generic room
   // measurements any picked room falls back to (see fieldsForRoom).
+  // «أخرى» بيمشي نفس المسار الكامل، فبقى ليه حقول زي أي قسم.
   for (final entry in sectionCategoryName.entries)
-    if (entry.key != 'other')
-      entry.value: [
+    entry.value: [
         for (final f in dimensionsFor(entry.key))
           RoomFieldDef(
             f.key ?? f.label,
@@ -172,14 +171,6 @@ List<RoomFieldDef> _genericRoomFields() =>
 /// شرح الكارت تحت اسم القسم — مكان واحد للاتنين (اختيار الأوض والأقسام).
 /// «أخرى» بيوعد بمسار قصير (صور وملاحظات)، فالكارت بيقول كده بدل عدد حقول
 /// القسم العام.
-String sectionCaptionFor(String nameAr) {
-  if (nameAr.trim() == 'أخرى') return 'صورة وملاحظات';
-  final n = fieldsForRoom(nameAr).length;
-  if (n == 1) return 'حقل واحد';
-  if (n == 2) return 'حقلين';
-  return '${arDigits(n)} حقول';
-}
-
 /// قراءة واحدة لكل شاشة: الأوضتين الجديدتين، وبعدين حقول الكِت، وبعدين
 /// المقاسات العامة. يعني مفيش أوضة بترجع فاضية.
 List<RoomFieldDef> fieldsForRoom(String nameAr) {

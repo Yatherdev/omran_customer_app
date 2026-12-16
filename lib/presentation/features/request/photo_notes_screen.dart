@@ -23,6 +23,8 @@ import '../../../widgets/app_hero.dart';
 import '../../../widgets/app_note_card.dart';
 import '../../../widgets/app_skeleton.dart';
 import '../../../core/error_log.dart';
+import 'journey_steps.dart';
+import 'order_steps.dart';
 
 class PhotoNotesScreen extends ConsumerStatefulWidget {
   const PhotoNotesScreen({
@@ -234,6 +236,9 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // الزرار بيقول اللي بعده فعلًا، من نفس خطة الرحلة (مش نص ثابت).
+    final nextLabel = journeyPlanOf(ref, widget.requestId)
+        .nextLabelOf(JourneyPlan.photoNotesKey, room: widget.index);
     return AppFlowBody(
       busy: _saving,
       banner: _error == null
@@ -296,7 +301,7 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
                   ],
                 ),
       primary: AppButton(
-        label: 'كمّل للمكان',
+        label: nextStepLabel(nextLabel),
         onPressed: _loading || _navigating ? null : () => _next(skip: false),
       ),
       secondary: AppButtonSecondary(
