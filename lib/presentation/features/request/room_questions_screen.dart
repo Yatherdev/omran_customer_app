@@ -10,7 +10,6 @@ import '../../../theme/app_icons.dart';
 import '../../../theme/app_tokens.dart';
 import '../../../widgets/app_banner.dart';
 import '../../../widgets/app_button.dart';
-import '../../../widgets/app_empty_state.dart';
 import '../../../widgets/app_flow_body.dart';
 import '../../../widgets/app_skeleton.dart';
 import 'full_furnishing_journey.dart';
@@ -64,6 +63,10 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
   bool _loading = true;
   bool _saving = false;
   String? _error;
+
+  /// الأسئلة اللي العميل لمسها — «حاول تاني» بيقرا تاني بس
+  /// مابيستبدلش اختياراته بالمحفوظ.
+  final Set<_AnswerKind> _touched = <_AnswerKind>{};
 
   String get _roomName => _load?.name ?? '';
 
@@ -130,23 +133,52 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
       );
       return;
     }
-    final savedNeeds = (load.room['needs'] as List?) ?? const <dynamic>[];
-    _needs.addAll(savedNeeds.whereType<String>());
+    // بنرجّع المحفوظ للأسئلة اللي العميل لسه ما لمسهاش —
+    // «حاول تاني» ميضيّعش اختياراته.
+    if (!_touched.contains(_AnswerKind.needs)) {
+      final savedNeeds = (load.room['needs'] as List?) ?? const <dynamic>[];
+      _needs
+        ..clear()
+        ..addAll(savedNeeds.whereType<String>());
+    }
     final style = load.room['style'];
-    if (style is String && style.isNotEmpty) _style = style;
+    if (!_touched.contains(_AnswerKind.style) &&
+        style is String &&
+        style.isNotEmpty) {
+      _style = style;
+    }
     final level = load.room['level'];
-    if (level is String && level.isNotEmpty) _level = level;
+    if (!_touched.contains(_AnswerKind.level) &&
+        level is String &&
+        level.isNotEmpty) {
+      _level = level;
+    }
     final doors = load.room['doors'];
-    if (doors is String && doors.isNotEmpty) _doors = doors;
+    if (!_touched.contains(_AnswerKind.doors) &&
+        doors is String &&
+        doors.isNotEmpty) {
+      _doors = doors;
+    }
     final kitchen = load.room['kitchen'];
     if (kitchen is Map) {
-      _storage.addAll(
-          (kitchen['storage'] as List?)?.whereType<String>() ?? const []);
-      _appliances.addAll(
-          (kitchen['appliances'] as List?)?.whereType<String>() ?? const []);
+      if (!_touched.contains(_AnswerKind.storage)) {
+        _storage
+          ..clear()
+          ..addAll(
+              (kitchen['storage'] as List?)?.whereType<String>() ?? const []);
+      }
+      if (!_touched.contains(_AnswerKind.appliances)) {
+        _appliances
+          ..clear()
+          ..addAll((kitchen['appliances'] as List?)
+                  ?.whereType<String>() ??
+              const []);
+      }
     }
     final chairs = load.room['chairs'];
-    if (chairs is num) _chairs = chairs.toInt();
+    if (!_touched.contains(_AnswerKind.chairs) && chairs is num) {
+      _chairs = chairs.toInt();
+    }
     setState(() {
       _load = load;
       _loading = false;
@@ -177,6 +209,7 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
   void _pick(_QuestionData question, int option) {
     final value = question.options[option];
     setState(() {
+      _touched.add(question.kind);
       switch (question.kind) {
         case _AnswerKind.style:
           _style = value;
@@ -252,7 +285,10 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
   @override
   Widget build(BuildContext context) {
     final load = _load;
-    final broken = !_loading && (load == null || !load.ok);
+    // الخطأ بيظهر في البانر جوه الشاشة — مفيش صفحة خطأ بتستبدل
+    // الخطوة. لو مفيش أوضة اتقرّت أصلاً، المحتوى مكانه سطر خطأ
+    // مختصر + «حاول تاني» جوه نفس الإطار.
+    final ready = load != null && load.ok;
 
     // نفس الأسئلة اللي الشاشة بتقراها، بالترتيب ده.
     final questions = _questions;
@@ -270,36 +306,44 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
 
     return AppFlowBody(
       busy: _saving,
-      banner: _error == null || broken
+      banner: _error == null
           ? null
           : AppBanner(
               message: _error!,
               tone: AppBannerTone.danger,
               iconPaths: OmranIcons.alert,
+              actionLabel: 'حاول تاني',
+              onAction: () {
+                setState(() => _error = null);
+                _read();
+              },
             ),
-      primary: broken
-          ? null
-          : AppButton(
-              label:
-                  'كمل لمقاسات ${_roomName.isEmpty ? 'الأوضة' : _roomName}',
-              onPressed: _loading || _saving ? null : _next,
-            ),
+      primary: AppButton(
+        label:
+            'كمل لمقاسات ${_roomName.isEmpty ? 'الأوضة' : _roomName}',
+        onPressed: _loading || _saving ? null : _next,
+      ),
       secondary: AppButtonSecondary(
-        label: broken ? 'رجوع للاختيار' : 'رجوع',
-        onPressed: () {
-          if (broken) {
-            context.go('/full-furnishing');
-          } else {
-            goBack(context);
-          }
-        },
+        label: 'رجوع',
+        onPressed: () => goBack(context),
       ),
       body: _loading
           ? const AppSkeletonList(rows: 4)
-          : broken
-              ? AppErrorState(
-                  title: load?.error ?? 'الأوضة مش موجودة في الطلب',
-                  onRetry: _read,
+          : !ready
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      load?.error ?? 'مش قادرين نقرأ الأوضة',
+                      style: AppType.caption
+                          .copyWith(color: AppColors.danger),
+                    ),
+                    const SizedBox(height: AppSpace.x2),
+                    AppButtonSecondary(
+                      label: 'حاول تاني',
+                      onPressed: _read,
+                    ),
+                  ],
                 )
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -336,8 +380,10 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
                               label: questions[i].title,
                               value: _chairs,
                               height: height,
-                              onChanged: (v) =>
-                                  setState(() => _chairs = v),
+                              onChanged: (v) => setState(() {
+                                    _chairs = v;
+                                    _touched.add(_AnswerKind.chairs);
+                                  }),
                             )
                           else
                             for (var j = 0;

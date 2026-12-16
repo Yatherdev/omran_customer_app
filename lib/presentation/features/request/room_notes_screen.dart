@@ -10,7 +10,6 @@ import '../../../data/request_repository.dart';
 import '../../../theme/app_tokens.dart';
 import '../../../widgets/app_banner.dart';
 import '../../../widgets/app_button.dart';
-import '../../../widgets/app_empty_state.dart';
 import '../../../widgets/app_field.dart';
 import '../../../widgets/app_flow_body.dart';
 import '../../../widgets/app_hero.dart';
@@ -88,7 +87,11 @@ class _RoomNotesScreenState extends ConsumerState<RoomNotesScreen> {
       photos = <RequestPhoto>[];
     }
     if (!mounted) return;
-    _notes.text = (load.room['notes'] as String?) ?? '';
+    // «حاول تاني» ميكتبش فوق ملاحظات المستخدم — بنملا المحفوظ
+    // بس لو الخانة فاضية.
+    if (_notes.text.isEmpty) {
+      _notes.text = (load.room['notes'] as String?) ?? '';
+    }
     setState(() {
       _load = load;
       _photos = photos;
@@ -144,22 +147,41 @@ class _RoomNotesScreenState extends ConsumerState<RoomNotesScreen> {
   @override
   Widget build(BuildContext context) {
     final load = _load;
-    final broken = !_loading && (load == null || !load.ok);
+    // الخطأ بيظهر في البانر جوه الشاشة — مفيش صفحة خطأ بتستبدل
+    // الخطوة. لو مفيش أوضة اتقرّت أصلاً، مكان المحتوى سطر خطأ
+    // مختصر + «حاول تاني» جوه نفس الإطار.
+    final ready = load != null && load.ok;
     return AppFlowBody(
       busy: _saving,
-      banner: _error == null || broken
+      banner: _error == null
           ? null
           : AppBanner(
               message: _error!,
               tone: AppBannerTone.danger,
               iconPaths: OmranIcons.alert,
+              actionLabel: 'حاول تاني',
+              onAction: () {
+                setState(() => _error = null);
+                _read();
+              },
             ),
       body: _loading
           ? const AppSkeletonList(rows: 4)
-          : broken
-              ? AppErrorState(
-                  title: load?.error ?? 'الأوضة مش موجودة في الطلب',
-                  onRetry: _read,
+          : !ready
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      load?.error ?? 'مش قادرين نقرأ الأوضة',
+                      style: AppType.caption
+                          .copyWith(color: AppColors.danger),
+                    ),
+                    const SizedBox(height: AppSpace.x2),
+                    AppButtonSecondary(
+                      label: 'حاول تاني',
+                      onPressed: _read,
+                    ),
+                  ],
                 )
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -199,25 +221,17 @@ class _RoomNotesScreenState extends ConsumerState<RoomNotesScreen> {
                     ),
                   ],
                 ),
-      primary: broken
-          ? null
-          : AppButton(
-              label: load == null || !load.ok
-                  ? 'كمّل'
-                  : (load.hasNext
-                      ? 'خلصت $_roomName · التالي: ${load.nextName}'
-                      : 'خلصت $_roomName · الميزانية'),
-              onPressed: _loading || _saving ? null : _next,
-            ),
+      primary: AppButton(
+        label: load == null || !load.ok
+            ? 'كمّل'
+            : (load.hasNext
+                ? 'خلصت $_roomName · التالي: ${load.nextName}'
+                : 'خلصت $_roomName · الميزانية'),
+        onPressed: _loading || _saving ? null : _next,
+      ),
       secondary: AppButtonSecondary(
-        label: broken ? 'رجوع للاختيار' : 'رجوع',
-        onPressed: () {
-          if (broken) {
-            context.go('/full-furnishing');
-          } else {
-            goBack(context);
-          }
-        },
+        label: 'رجوع',
+        onPressed: () => goBack(context),
       ),
     );
   }

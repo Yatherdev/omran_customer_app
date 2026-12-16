@@ -193,7 +193,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
   @override
   Widget build(BuildContext context) {
     final ready = _readiness;
-    final single = ref.watch(fullFurnishingProvider).mode ==
+    final single = journeyModeOf(ref, widget.requestId) ==
         OrderJourneyMode.single;
     final steps = single ? OrderSteps.singleRoom : OrderSteps.room;
     return AppFlowScaffold(

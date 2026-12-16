@@ -32,7 +32,13 @@ class AppThumb extends StatelessWidget {
     if (file != null) {
       image = Image.file(file!, fit: BoxFit.cover, width: AppSize.thumb, height: AppSize.thumb);
     } else if (imageUrl != null) {
-      image = Image.network(imageUrl!, fit: BoxFit.cover, width: AppSize.thumb, height: AppSize.thumb);
+      // cacheWidth: الصورة بتتفكّ بمقاس العرض (٧٢px) مش بحجمها الكامل —
+      // من غيرها كل thumbnail بيفكّ ١٩٢٠px عشان يعرض مربع صغير.
+      image = Image.network(imageUrl!,
+          fit: BoxFit.cover,
+          width: AppSize.thumb,
+          height: AppSize.thumb,
+          cacheWidth: 150);
     } else {
       image = const AppHatchFill();
     }

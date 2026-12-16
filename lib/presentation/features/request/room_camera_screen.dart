@@ -15,7 +15,6 @@ import '../../../widgets/app_banner.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_confirm_dialog.dart';
 import '../../../widgets/app_drop_zone.dart';
-import '../../../widgets/app_empty_state.dart';
 import '../../../widgets/app_flow_body.dart';
 import '../../../widgets/app_hero.dart';
 import '../../../theme/app_icons.dart';
@@ -54,6 +53,11 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
   bool _busy = false;
   String? _error;
 
+  /// عدّاد الرفع: «بنرفع ٣ من ٨» — الرفع بيفضل متسلسل (الترتيب
+  /// والأخطاء)، والمؤشر بيوري العميل إن الشغل ماشي.
+  int _uploadTotal = 0;
+  int _uploaded = 0;
+
   /// رقم الطلب: بيبدأ null في أول شاشة من وضع الأوضة الواحدة،
   /// وأول رفع بيخلقه ويكتبه هنا.
   String? _requestId;
@@ -74,11 +78,55 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
       setState(() => _loading = false);
       return;
     }
-    final load = roomLoadFromRequest(
-      await ref.read(roomRequestProvider(id).future),
-      id,
-      widget.index,
-    );
+    final request = await ref.read(roomRequestProvider(id).future);
+    if (!mounted) return;
+    // مزامنة الذاكرة مع الطلب: الوضع ورقم الطلب بيتحفظوا عشان
+    // room_picker ميعملش مسودة جديدة بعد إعادة تشغيل التطبيق.
+    final mode = modeOf(request, ref.read(fullFurnishingProvider).mode);
+    if (request != null) {
+      ref.read(fullFurnishingProvider.notifier).state =
+          FullFurnishingState(
+        requestId: id,
+        picked: ref.read(fullFurnishingProvider).picked,
+        mode: mode,
+      );
+    }
+    // الحالة دي مسموحة في وضع القطعة الواحدة بس، وقبل الاختيار بس.
+    // rooms.isEmpty لوحدها مش دليل: مسودة فرش ممكن تكون لسه من غير أوض.
+    final beforeSelection = mode == OrderJourneyMode.single &&
+        roomsOf(request).isEmpty;
+    if (beforeSelection) {
+      List<RequestPhoto> photos;
+      try {
+        photos = await ref
+            .read(requestRepositoryProvider)
+            .fetchPhotos(id);
+      } catch (e) {
+        logError('room_camera_screen._read.fetchPhotos', e);
+        if (!mounted) return;
+        // فشل حقيقي: الخطأ يظهر جوه الشاشة، والصور اللي على الجهاز
+        // بتفضل مكانها.
+        setState(() {
+          _load = null;
+          _loading = false;
+          _error = 'مش قادرين نحمّل صورك، جرّب تاني';
+        });
+        return;
+      }
+      if (!mounted) return;
+      setState(() {
+        _load = null; // مفيش أوضة ومفيش اسم أوضة — ومفيش خطأ
+        _photos = <RequestPhoto>[
+          for (final p in photos)
+            if (p.roomIndex == widget.index) p,
+        ];
+        _loading = false;
+        _error = null; // بس بعد قراءة ناجحة فعلاً
+      });
+      await _loadUrls();
+      return;
+    }
+    final load = roomLoadFromRequest(request, id, widget.index);
     if (!mounted) return;
     if (!load.ok) {
       setState(() {
@@ -111,14 +159,31 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
     await _loadUrls();
   }
 
+  /// التوقيع بالتوازي ومعزول لكل صورة: صورة واحدة تفشل مابتوقفش
+  /// الباقي، ومفيش setState لكل صورة.
   Future<void> _loadUrls() async {
     final catalog = ref.read(catalogRepositoryProvider);
-    for (final photo in _photos) {
-      if (_urls.containsKey(photo.id)) continue;
-      final url = await catalog.signedUrl('request-media', photo.storagePath);
-      if (!mounted) return;
-      setState(() => _urls[photo.id] = url);
-    }
+    // snapshot من اللي محتاج توقيع، قبل أي await
+    final pending = <RequestPhoto>[
+      for (final p in _photos)
+        if (!_urls.containsKey(p.id)) p,
+    ];
+    if (pending.isEmpty) return;
+    final results = await Future.wait(pending.map((p) async {
+      try {
+        final url = await catalog.signedUrl('request-media', p.storagePath);
+        return MapEntry(p.id, url);
+      } catch (e) {
+        logError('room_camera_screen._loadUrls', e);
+        return null; // صورة واحدة تفشل ما توقفش الباقي
+      }
+    }));
+    if (!mounted) return;
+    setState(() {
+      for (final r in results) {
+        if (r != null) _urls[r.key] = r.value;
+      }
+    });
   }
 
   Future<void> _pick() async {
@@ -137,7 +202,9 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
   Future<String> _ensureDraft() async {
     final existing = _requestId;
     if (existing != null) return existing;
-    final id = await ref.read(requestRepositoryProvider).createDraft();
+    final id = await ref.read(requestRepositoryProvider).createDraft(
+          mode: ref.read(fullFurnishingProvider).mode,
+        );
     _requestId = id;
     ref.read(fullFurnishingProvider.notifier).state = FullFurnishingState(
       requestId: id,
@@ -147,18 +214,33 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
   }
 
   /// بيرفع الصور اللي لسه على الجهاز، ويرجّع أرقامها في الداتابيز.
+  /// متسلسل عن قصد: ترتيب الصور هو ترتيب عرضها، وفشل صورة واحدة
+  /// بيوقف الباقي بخطأ واضح.
   Future<List<String>> _uploadPending() async {
     final repo = ref.read(requestRepositoryProvider);
     final requestId = await _ensureDraft();
+    final pending = List<XFile>.from(_local);
+    if (pending.isEmpty) return const <String>[];
+    if (mounted) {
+      setState(() {
+        _uploadTotal = pending.length;
+        _uploaded = 0;
+      });
+    }
     final ids = <String>[];
-    for (final file in List<XFile>.from(_local)) {
+    for (final file in pending) {
       final id = await repo.addPhoto(
         requestId: requestId,
         bytes: await file.readAsBytes(),
         roomIndex: widget.index,
       );
       ids.add(id);
-      if (mounted) setState(() => _local.remove(file));
+      if (mounted) {
+        setState(() {
+          _uploaded++;
+          _local.remove(file);
+        });
+      }
     }
     return ids;
   }
@@ -227,19 +309,25 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
       final ids = await _uploadPending();
       final id = _requestId;
       if (!mounted || id == null) return;
-      // وضع الأوضة الواحدة: أول شاشة مافيهاش طلب لسه، فـ _load فاضي.
-      // بنقرا الطلب دلوقتي عشان photo_ids تتكتب على الأوضة الأولى.
-      _load ??= roomLoadFromRequest(
-        await ref.read(roomRequestProvider(id).future),
-        id,
-        widget.index,
-      );
-      await _savePhotoIds(ids);
+      // بعد الاختيار: فيه أوضة → بنقرا الطلب ونكتب أرقام الصور عليها.
+      // قبل الاختيار (وضع القطعة الواحدة ولسه مفيش أوض): مفيش أوضة
+      // تتكتب عليها — الصور في request_photos بـ room_index = 0
+      // بتتربط بالقطعة عند الاختيار.
+      final request = await ref.read(roomRequestProvider(id).future);
+      if (!mounted) return;
+      if (roomsOf(request).isNotEmpty) {
+        final load = roomLoadFromRequest(request, id, widget.index);
+        if (load.ok) {
+          _load = load;
+          await _savePhotoIds(ids);
+        }
+      }
       // وضع الأوضة الواحدة: بعد التصميم بتيجي ملاحظات الصور،
       // ووضع الفرش بيكمّل عادي على مكان الأوضة.
-      final single = ref.read(fullFurnishingProvider).mode ==
-          OrderJourneyMode.single;
-      await _goNext(single
+      // الوضع من الطلب المحفوظ (journey_mode) — الذاكرة احتياطي بس.
+      final mode = await ref.read(journeyModeProvider(id).future);
+      if (!mounted) return;
+      await _goNext(mode == OrderJourneyMode.single
           ? '/request/$id/photo-notes'
           : '/request/$id/room/${widget.index}/place');
     } catch (e) {
@@ -284,29 +372,25 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final load = _load;
-    // مفيش طلب لسه (أول شاشة في وضع الأوضة الواحدة) مش حالة خطأ —
-    // الشاشة بتعرض الرفع بس، من غير أوضة ومن غير اسم.
-    final broken = !_loading &&
-        _requestId != null &&
-        (load == null || !load.ok);
+    // مفيش «صفحة خطأ» في الشاشة دي: أي فشل قراءة بيظهر في البانر
+    // فوق المحتوى، ومحتوى الرفع بيفضل معروض دايماً.
     return AppFlowBody(
       busy: _busy,
-      banner: _error == null || broken
+      banner: _error == null
           ? null
           : AppBanner(
               message: _error!,
               tone: AppBannerTone.danger,
               iconPaths: OmranIcons.alert,
+              actionLabel: 'حاول تاني',
+              onAction: () {
+                setState(() => _error = null);
+                _read();
+              },
             ),
       body: _loading
           ? const AppSkeletonList(rows: 4)
-          : broken
-              ? AppErrorState(
-                  title: load?.error ?? 'الأوضة مش موجودة في الطلب',
-                  onRetry: _read,
-                )
-              : Column(
+          : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
                     AppHero(
@@ -343,6 +427,15 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
                         ],
                       ),
                     ],
+                    if (_uploadTotal > _uploaded)
+                      Padding(
+                        padding: const EdgeInsets.only(top: AppSpace.x2),
+                        child: Text(
+                          'بنرفع ${arDigits(_uploaded)} من ${arDigits(_uploadTotal)}',
+                          style: AppType.caption
+                              .copyWith(color: AppColors.ink2),
+                        ),
+                      ),
                     const SizedBox(height: AppSpace.x3),
                     const AppBanner(
                       message: 'صورك مش بتتشال من عندك. بنستخدمها في الطلب بس.',
@@ -351,23 +444,13 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
                     ),
                   ],
                 ),
-      primary: broken
-          ? null
-          : AppButton(
-              label: _roomName.isEmpty
-                  ? 'كمّل'
-                  : 'كمّل لمكان $_roomName',
-              onPressed: _loading || _busy ? null : _next,
-            ),
+      primary: AppButton(
+        label: _roomName.isEmpty ? 'كمّل' : 'كمّل لمكان $_roomName',
+        onPressed: _loading || _busy ? null : _next,
+      ),
       secondary: AppButtonSecondary(
-        label: broken ? 'رجوع للاختيار' : 'رجوع',
-        onPressed: () {
-          if (broken) {
-            context.go('/full-furnishing');
-          } else {
-            goBack(context);
-          }
-        },
+        label: 'رجوع',
+        onPressed: () => goBack(context),
       ),
     );
   }

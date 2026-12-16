@@ -326,3 +326,39 @@ Notes:
   read display names from the table, never hardcode them.
 - `app_config.contract_warranty_months` stays in place, unused by the
   staff flow (per-order `requests.warranty_months` wins).
+
+---
+
+## 13. Staff unit screens (20261216000001 + 20261216000002)
+
+Additive only; nothing above changed. Two files, applied in order:
+
+1. **File A — `20261216000001_staff_unit_screens.sql`** (before the staff unit
+   screens ship): new nullable columns `request_photos.room_id`,
+   `request_material_choices.room_id`, `quote_items.room_id` (all
+   `uuid references request_rooms(id) on delete set null` + indexes), new
+   columns `request_rooms.notes_ar` / `request_rooms.staff_note_ar`, a
+   data-preserving backfill that links rows only on single-unit orders, and
+   three functions:
+   - `send_photo_annotations(p_photo_id uuid)` — staff only; stamps
+     `sent_at`/`sent_by` on every pin of a photo that has none.
+   - `request_photo_annotations(p_request_id uuid)` — the single pin read
+     path: staff see every pin of the request, the request's own customer
+     sees only pins with `sent_at`, anyone else sees nothing. Returns
+     `[{photo_id, annotations: [...]}]`.
+   - `get_order_review_v2(p_request_id uuid)` — a verbatim copy of
+     `get_order_review` except each photo's `annotations` holds only sent
+     pins (`where t.a ? 'sent_at'`). Same keys, same shape.
+
+2. **File B — `20261216000002_hide_photo_annotations_column.sql`** (applied
+   only after both apps read pins through the functions above): revokes
+   `select` on `request_photos` from `authenticated`/`anon` and re-grants
+   every column except `annotations`. App clients can no longer read the
+   pins column directly — `request_photo_annotations` or
+   `get_order_review_v2` is the only way.
+
+Pins live inside `request_photos.annotations` as jsonb objects
+`{id, x, y, text, created_by, created_at, reply?, replied_at?, sent_at?,
+sent_by?}`; `x`/`y` are relative 0…1 coordinates. Every new column is
+nullable with no default — no existing row is rewritten, and the backfill
+touches only orders with exactly one `request_rooms` row.

@@ -113,23 +113,41 @@ class QuoteRepository {
 
 
   /// Photos of a request that carry expert annotations (C18).
+  /// الدبابيس بتتقري من request_photo_annotations (العميل بيشوف
+  /// المُرسل بس) — عمود annotations نفسه مش متاح للقراءة المباشرة.
   Future<List<({RequestPhoto photo, List<PhotoAnnotation> notes})>>
       fetchAnnotatedPhotos(String requestId) async {
+    final pins = await _client.rpc<dynamic>(
+      'request_photo_annotations',
+      params: {'p_request_id': requestId},
+    );
+    // photo_id → pins, للصور اللي فيها دبابيس مرسلة فعلاً.
+    final byPhoto = <String, List<PhotoAnnotation>>{};
+    for (final row in (pins as List? ?? const [])) {
+      final m = Map<String, dynamic>.from(row as Map);
+      final annotations = [
+        for (final a in (m['annotations'] as List? ?? const []))
+          PhotoAnnotation.fromJson((a as Map).cast<String, dynamic>()),
+      ];
+      if (annotations.isNotEmpty && m['photo_id'] is String) {
+        byPhoto[m['photo_id'] as String] = annotations;
+      }
+    }
+    if (byPhoto.isEmpty) return const [];
     final rows = await _client
         .from('request_photos')
-        .select('id, request_id, slot_key, kind, storage_path, thumb_path, note, annotations, sort, created_at')
+        .select(
+            'id, request_id, slot_key, kind, storage_path, thumb_path, note, sort, created_at, room_index')
         .eq('request_id', requestId)
-        .neq('annotations', '[]')
+        .inFilter('id', byPhoto.keys.toList())
         .order('created_at');
     return [
       for (final r in rows)
-        (
-          photo: RequestPhoto.fromJson(r),
-          notes: [
-            for (final a in (r['annotations'] as List? ?? const []))
-              PhotoAnnotation.fromJson((a as Map).cast<String, dynamic>()),
-          ],
-        ),
+        if (byPhoto[r['id'] as String] != null)
+          (
+            photo: RequestPhoto.fromJson(r),
+            notes: byPhoto[r['id'] as String]!,
+          ),
     ];
   }
 

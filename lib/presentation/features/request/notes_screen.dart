@@ -197,7 +197,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final single = ref.watch(fullFurnishingProvider).mode ==
+    final single = journeyModeOf(ref, widget.requestId) ==
         OrderJourneyMode.single;
     return AppFlowScaffold(
       title: 'ملاحظاتك وموعدك',
