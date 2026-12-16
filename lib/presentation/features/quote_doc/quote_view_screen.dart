@@ -19,6 +19,7 @@ import '../../widgets/overlays.dart';
 import 'quote_confirm_sheet.dart';
 import 'quote_document.dart';
 import 'quote_palette.dart';
+import 'quote_shared.dart';
 
 // ---------------------------------------------------------------------------
 // S1: عرض السعر — the customer's quote screen.
@@ -75,14 +76,26 @@ final quoteViewProvider =
 
   final doc = QuoteDocumentData.fromApi(raw, history, issuerName: issuer);
 
-  // Position among the order's issued offers (drafts are never counted).
-  final issued = [
+  // Position among the order's issued OFFERS, in the same order the offers
+  // list shows them (newest first, one row per quote, drafts never counted).
+  final historyRows = [
     for (final h in history)
-      if (((h as Map)['status'] as String? ?? '') != 'draft') h,
+      QuoteHistoryRow.fromJson(Map<String, dynamic>.from(h as Map)),
   ];
-  final pos = issued.indexWhere((h) => h['version_id'] == versionId);
+  final offers = offersOf(historyRows);
+  String? thisOffer;
+  for (final row in historyRows) {
+    if (row.versionId == versionId) {
+      thisOffer = row.quoteId;
+      break;
+    }
+  }
+  var pos = thisOffer == null
+      ? -1
+      : offers.indexWhere((o) => o.quoteId == thisOffer);
+  if (pos < 0) pos = offers.indexWhere((o) => o.versionId == versionId);
   final index = pos < 0 ? 1 : pos + 1;
-  final count = issued.isEmpty ? 1 : issued.length;
+  final count = offers.isEmpty ? 1 : offers.length;
 
   return QuoteViewData(
     doc: doc,

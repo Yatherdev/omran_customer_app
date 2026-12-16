@@ -44,6 +44,12 @@ class PaymentRepository {
       installation: (j['installation'] as num?)?.toDouble() ?? 0,
       total: (j['total'] as num?)?.toDouble() ?? 0,
       items: items,
+      payFirstPercent: (j['pay_first_percent'] as num?)?.toInt(),
+      payMakingPercent: (j['pay_making_percent'] as num?)?.toInt(),
+      payDeliveryPercent: (j['pay_delivery_percent'] as num?)?.toInt(),
+      payFirstEgp: (j['pay_first_egp'] as num?)?.toDouble(),
+      payMakingEgp: (j['pay_making_egp'] as num?)?.toDouble(),
+      payDeliveryEgp: (j['pay_delivery_egp'] as num?)?.toDouble(),
       depositPercent: (j['deposit_percent'] as num?)?.toInt(),
       depositEgp: (j['deposit_egp'] as num?)?.toDouble(),
       balanceEgp: (j['balance_egp'] as num?)?.toDouble(),
@@ -90,7 +96,6 @@ class PaymentRepository {
       'instapay_address': val('payment_instapay_address'),
       'workshop_address': val('payment_workshop_address_ar'),
       'workshop_hours': val('payment_workshop_hours_ar'),
-      'deposit_percent': val('payment_deposit_percent'),
       'proof_hold_hours': val('payment_proof_hold_hours'),
       'slot_minutes': val('payment_visit_slot_minutes'),
       'terms_ar': val('quote_terms_ar'),
@@ -103,13 +108,14 @@ class PaymentRepository {
   Future<SubmitOrderResult> submitOrder({
     required String versionId,
     required String method,
+    required bool terms,
   }) async {
     final res = await _client.rpc<dynamic>(
       'submit_order',
       params: {
         'p_version_id': versionId,
         'p_method': method,
-        'p_terms': true,
+        'p_terms': terms,
       },
     );
     final m = Map<String, dynamic>.from(res as Map);
@@ -271,6 +277,12 @@ class QuoteSnapshot {
     required this.installation,
     required this.total,
     required this.items,
+    this.payFirstPercent,
+    this.payMakingPercent,
+    this.payDeliveryPercent,
+    this.payFirstEgp,
+    this.payMakingEgp,
+    this.payDeliveryEgp,
     required this.depositPercent,
     required this.depositEgp,
     required this.balanceEgp,
@@ -295,6 +307,26 @@ class QuoteSnapshot {
   final double installation;
   final double total;
   final List<QuoteDocItem> items;
+  /// الدفعات التلاتة زي ما الموظف كتبها في العرض. null = لسه متكتبتش.
+  final int? payFirstPercent;
+  final int? payMakingPercent;
+  final int? payDeliveryPercent;
+  final double? payFirstEgp;
+  final double? payMakingEgp;
+  final double? payDeliveryEgp;
+
+  /// العرض متقسم تلات دفعات؟
+  bool get hasSplit =>
+      payFirstPercent != null &&
+      payMakingPercent != null &&
+      payDeliveryPercent != null;
+
+  /// مجموع النسب — لازم ١٠٠.
+  int get splitTotal =>
+      (payFirstPercent ?? 0) + (payMakingPercent ?? 0) + (payDeliveryPercent ?? 0);
+
+  bool get splitIsValid => hasSplit && splitTotal == 100;
+
   final int? depositPercent;
   final double? depositEgp;
   final double? balanceEgp;

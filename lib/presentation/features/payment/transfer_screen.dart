@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'dart:ui' as ui;
 
 import '../../widgets/overlays.dart';
+import '../quote_doc/quote_document.dart';
 import 'payment_data.dart';
 
 // ---------------------------------------------------------------------------
@@ -60,7 +60,7 @@ class TransferInstructionsScreen extends ConsumerWidget {
                   textBaseline: TextBaseline.alphabetic,
                   children: [
                     Text(
-                      NumberFormat('#,##0', 'en').format(amount),
+                      quoteNumAr(amount),
                       style: const TextStyle(
                         fontFamily: Q.amiri,
                         fontSize: 28,
@@ -77,7 +77,7 @@ class TransferInstructionsScreen extends ConsumerWidget {
                   ],
                 ),
                 const SizedBox(height: 8),
-                Text('المقدم ${configValue(config, 'deposit_percent').isEmpty ? 40 : configValue(config, 'deposit_percent')}%',
+                Text('الدفعة الأولى عند الاعتماد',
                     style: const TextStyle(
                         fontFamily: Q.plex,
                         fontSize: 12,

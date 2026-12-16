@@ -50,6 +50,7 @@ import 'features/quote_doc/quote_arrival_screen.dart';
 import 'features/quote_doc/quote_change_request_screen.dart';
 import 'features/quote_doc/quote_expired_screen.dart';
 import 'features/quote_doc/quote_new_version_screen.dart';
+import 'features/quote_doc/quote_offers_screen.dart';
 import 'features/quote_doc/quote_view_screen.dart';
 import 'features/request/photo_notes_screen.dart';
 import 'features/request/sent_screen.dart';
@@ -324,6 +325,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/request/:id/versions',
         builder: (_, state) =>
             QuoteNewVersionScreen(requestId: state.pathParameters['id']!),
+      ),
+      // قايمة عروض الطلب — صف لكل أوضة. أوضة واحدة مابتعديش من هنا.
+      GoRoute(
+        path: '/request/:id/quotes',
+        builder: (_, state) =>
+            QuoteOffersScreen(requestId: state.pathParameters['id']!),
       ),
       // Order journey screens (spec omran-order-journey).
       GoRoute(

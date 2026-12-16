@@ -276,23 +276,6 @@ class RequestRepository {
         if (budgetBand != null) 'budget_band': budgetBand,
       }).eq('id', requestId);
 
-  /// Fields screen: upsert the answered field values for this request.
-  Future<void> saveFieldValues(
-    String requestId,
-    List<FieldValue> values,
-  ) async {
-    for (final v in values) {
-      await _client.from('request_field_values').upsert({
-        'request_id': requestId,
-        'field_key': v.fieldKey,
-        'label_ar': v.labelAr,
-        'value_cm': v.valueCm,
-        'source': v.source,
-        'sort': v.sort,
-      }, onConflict: 'request_id,field_key');
-    }
-  }
-
   /// ---- الرحلة: المكان الواحد اللي كل حاجة بتتكتب فيه ------------------
   ///
   /// الأوض بتتكتب في مكانين في نفس النداء: `requests.rooms` (الحمولة الكاملة
@@ -300,9 +283,9 @@ class RequestRepository {
   /// عليها وبيعلّق على كل وحدة فيها). زمان كانت بتتكتب في الأول بس، والستاف
   /// كان بيقرا من التاني — فطلب الفرش الكامل كان بيوصل الورشة من غير وحدات.
   ///
-  /// المقاسات بتتكتب في `request_field_values` للطلب اللي فيه أوضة واحدة بس،
-  /// لأن الجدول ده مالوش عمود أوضة. طلب فيه أكتر من أوضة مقاساته بتفضل في
-  /// حمولة الطلب لحد ما يبقى للجدول عمود أوضة.
+  /// المقاسات بتتكتب في `request_field_values` ومربوطة بصف الأوضة (`room_id`)،
+  /// فأوضتين من نفس النوع ليهم صفين مستقلين، والأوضة اللي بتتشال بيتشال
+  /// معاها مقاساتها (on delete cascade).
   Future<void> saveJourneyRooms(
     String requestId,
     List<Map<String, dynamic>> rooms, {
@@ -319,35 +302,53 @@ class RequestRepository {
     // (معرّفها ما بيتغيّرش، فصور وبنود العرض اللي مربوطة بيها ما تتوهش).
     final existing = await _client
         .from('request_rooms')
-        .select('id, sort')
+        .select('id, sort, category_id, room_key')
         .eq('request_id', requestId)
         .order('sort');
-    final bySort = <int, String>{
-      for (final row in existing) (row['sort'] as int? ?? 0): row['id'] as String,
+    // مفتاح الوحدة: القسم + room_key. أول وحدة من قسم ليها room_key = ''،
+    // واللي بعدها '<category_id>#<n>' — فالصفوف القديمة (كلها '') بتتطابق
+    // زي ما هي، وأوضتين من نفس القسم بيبقى لكل واحدة صفها.
+    String rowKey(Object? categoryId, Object? roomKey) =>
+        '${categoryId ?? ''}|${roomKey ?? ''}';
+    final byKey = <String, String>{
+      for (final row in existing)
+        rowKey(row['category_id'], row['room_key']): row['id'] as String,
     };
-    final seenCategories = <String>{};
+    final kept = <String>{};
+    final seenPerCategory = <String, int>{};
     for (var i = 0; i < rooms.length; i++) {
       final raw = rooms[i]['category_id'];
       final cid = raw is String ? raw.trim() : '';
-      // مفيش قسم = مفيش وحدة تتسجل. نفس القسم مرتين = صف واحد بس
-      // (الجدول فيه unique على request_id و category_id).
-      if (cid.isEmpty || !seenCategories.add(cid)) continue;
+      // مفيش قسم = مفيش وحدة تتسجل.
+      if (cid.isEmpty) continue;
+      final n = seenPerCategory[cid] ?? 0;
+      seenPerCategory[cid] = n + 1;
+      final roomKey = n == 0 ? '' : '$cid#$n';
+      final key = rowKey(cid, roomKey);
+      kept.add(key);
       final notes = (rooms[i]['notes'] as String?)?.trim() ?? '';
       final row = <String, dynamic>{
         'request_id': requestId,
         'category_id': cid,
+        'room_key': roomKey,
         'sort': i,
         'notes_ar': notes.isEmpty ? null : notes,
       };
-      final id = bySort[i];
+      final id = byKey[key];
       if (id == null) {
-        await _client.from('request_rooms').insert(row);
+        final inserted = await _client
+            .from('request_rooms')
+            .insert(row)
+            .select('id')
+            .single();
+        byKey[key] = inserted['id'] as String;
       } else {
         await _client.from('request_rooms').update(row).eq('id', id);
       }
     }
-    for (final entry in bySort.entries) {
-      if (entry.key >= rooms.length) {
+    // الوحدات اللي اتشالت من الطلب بتتشال هي ومقاساتها (cascade).
+    for (final entry in byKey.entries) {
+      if (!kept.contains(entry.key)) {
         await _client.from('request_rooms').delete().eq('id', entry.value);
       }
     }
@@ -373,20 +374,56 @@ class RequestRepository {
       if (level != null) 'level': level,
     }).eq('id', requestId);
 
-    if (rooms.length == 1) {
-      await _saveSingleRoomFieldValues(requestId, rooms.first);
+    // مقاسات كل أوضة مربوطة بصفها. الأوضة اللي مالهاش صف (لسه مختارتش قسم)
+    // مالهاش مقاسات تتكتب: مفيش صفوف على مستوى الطلب خلاص.
+    final seenForFields = <String, int>{};
+    for (var i = 0; i < rooms.length; i++) {
+      final raw = rooms[i]['category_id'];
+      final cid = raw is String ? raw.trim() : '';
+      if (cid.isEmpty) continue;
+      final n = seenForFields[cid] ?? 0;
+      seenForFields[cid] = n + 1;
+      final roomKey = n == 0 ? '' : '$cid#$n';
+      final roomId = byKey[rowKey(cid, roomKey)];
+      // الأوضة اللي مالهاش صف (لسه مختارتش قسم) مالهاش مقاسات تتكتب:
+      // كل مقاس مربوط بصف أوضته، ومفيش صفوف على مستوى الطلب خلاص.
+      if (roomId != null) {
+        await _saveRoomFieldValues(requestId, roomId, rooms[i],
+            roomSort: i * 100);
+      }
     }
   }
 
-  /// مقاسات الأوضة الواحدة في `request_field_values` بمفاتيحها الحقيقية.
-  Future<void> _saveSingleRoomFieldValues(
+  /// مقاسات أوضة واحدة، مربوطة بصفها في `request_rooms`.
+  /// بيمسح مقاسات الأوضة الأول، فالحقل اللي اتشال من الشاشة بيتشال من الداتا.
+  Future<void> _saveRoomFieldValues(
+    String requestId,
+    String roomId,
+    Map<String, dynamic> room, {
+    required int roomSort,
+  }) async {
+    final rows = _fieldRows(requestId, room, roomSort);
+    await _client
+        .from('request_field_values')
+        .delete()
+        .eq('request_id', requestId)
+        .eq('room_id', roomId);
+    if (rows.isEmpty) return;
+    await _client.from('request_field_values').insert([
+      for (final row in rows) {...row, 'room_id': roomId},
+    ]);
+  }
+
+  /// بيحوّل حمولة الأوضة لمقاسات جاهزة للكتابة.
+  List<Map<String, dynamic>> _fieldRows(
     String requestId,
     Map<String, dynamic> room,
-  ) async {
+    int startSort,
+  ) {
     final raw = room['fields'];
-    if (raw is! Map) return;
+    if (raw is! Map) return const [];
     final rows = <Map<String, dynamic>>[];
-    var sort = 0;
+    var sort = startSort;
     for (final entry in raw.entries) {
       final value = entry.value;
       if (value is! Map) continue;
@@ -403,10 +440,7 @@ class RequestRepository {
         'sort': sort++,
       });
     }
-    if (rows.isEmpty) return;
-    await _client
-        .from('request_field_values')
-        .upsert(rows, onConflict: 'request_id,field_key');
+    return rows;
   }
 
   /// ملاحظة أوضة واحدة على صفها في request_rooms (الستاف بيقرا من هناك).

@@ -118,16 +118,28 @@ class QuoteApprovedScreen extends ConsumerWidget {
                     const SizedBox(height: 10),
                     const Divider(height: 1, thickness: 1, color: Q.rowLine),
                     const SizedBox(height: 4),
-                    QuoteRow(
-                      label: 'من إجمالي',
-                      value: quoteMoneyAr(d.total),
-                      divider: true,
-                    ),
-                    QuoteRow(
-                      label: 'الباقي عند التسليم',
-                      value: quoteMoneyAr(balance),
-                      divider: true,
-                    ),
+                    if (data.snapshot.hasSplit)
+                      QuotePaymentStages(
+                        firstPercent: data.snapshot.payFirstPercent,
+                        firstAmount: data.snapshot.payFirstEgp ?? deposit,
+                        makingPercent: data.snapshot.payMakingPercent,
+                        makingAmount: data.snapshot.payMakingEgp,
+                        deliveryPercent: data.snapshot.payDeliveryPercent,
+                        deliveryAmount: data.snapshot.payDeliveryEgp,
+                        dueNow: 1,
+                      )
+                    else ...[
+                      QuoteRow(
+                        label: 'من إجمالي',
+                        value: quoteMoneyAr(d.total),
+                        divider: true,
+                      ),
+                      QuoteRow(
+                        label: 'الباقي عند التسليم',
+                        value: quoteMoneyAr(balance),
+                        divider: true,
+                      ),
+                    ],
                   ],
                 ),
               ),
