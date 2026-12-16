@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'auth_repository.dart';
 import 'realtime_db_tick.dart';
+import '../core/workshop_info.dart';
 
 /// RPC access for the order journey screens (spec omran-order-journey).
 /// Every screen makes exactly one call; the server composes the snapshot.
@@ -112,8 +113,8 @@ final orderJourneyProvider =
   return ref.watch(journeyRepositoryProvider).journey(requestId);
 });
 
-final workshopNameProvider = FutureProvider<String>(
-  (ref) => ref
-      .watch(journeyRepositoryProvider)
-      .configValue('workshop_name_ar'),
-);
+final workshopNameProvider = FutureProvider<String>((ref) async {
+  final v =
+      await ref.watch(journeyRepositoryProvider).configValue('workshop_name_ar');
+  return v.trim().isEmpty ? WorkshopInfo.name : v;
+});

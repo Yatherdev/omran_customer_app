@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+import '../../../core/legal/legal_doc.dart';
+import '../../../core/workshop_info.dart';
 import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
@@ -59,23 +60,48 @@ class AboutScreen extends StatelessWidget {
               onTap: () => context.push('/account/legal/privacy'),
             ),
           ]),
+          const SizedBox(height: AppSpacing.x4),
+          const AccountSectionLabel('بيانات الشركة'),
+          AccountCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(WorkshopInfo.name, style: AppText.section),
+                const SizedBox(height: AppSpacing.x2),
+                Text('العنوان', style: AppText.caption),
+                const SizedBox(height: 4),
+                Text(WorkshopInfo.address, style: AppText.body),
+                const SizedBox(height: AppSpacing.x2),
+                Text('مواعيد العمل', style: AppText.caption),
+                const SizedBox(height: 4),
+                Text(WorkshopInfo.hours, style: AppText.body),
+                const SizedBox(height: AppSpacing.x2),
+                Text('أرقام التواصل', style: AppText.caption),
+                const SizedBox(height: 4),
+                Text(
+                  '${WorkshopInfo.phone1} و ${WorkshopInfo.phone2}',
+                  style: AppText.body,
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
   }
 }
 
-/// سياسة الاستبدال / الشروط والأحكام / سياسة الخصوصية [spec 12k]:
-/// fixed headings; body text is published by the owner before launch.
+/// سياسة الاستبدال والضمان / الشروط والأحكام / سياسة الخصوصية [spec 12k]:
+/// نفس شكل الكارت الحالي، والنص الكامل جاي من ملف الوثيقة.
 class LegalScreen extends StatelessWidget {
   const LegalScreen({
     super.key,
     required this.title,
-    required this.headings,
+    required this.doc,
   });
 
   final String title;
-  final List<String> headings;
+  final LegalDoc doc;
 
   @override
   Widget build(BuildContext context) {
@@ -84,33 +110,39 @@ class LegalScreen extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.all(AppSpacing.screenPadding),
         children: [
-          for (final h in headings) ...[
+          if (doc.intro.isNotEmpty) ...[
             AccountCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(h, style: AppText.section),
+                  for (var i = 0; i < doc.intro.length; i++) ...[
+                    if (i > 0) const SizedBox(height: AppSpacing.x2),
+                    Text(doc.intro[i], style: AppText.body),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.x3),
+          ],
+          for (final section in doc.sections) ...[
+            AccountCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(section.title, style: AppText.section),
                   const SizedBox(height: AppSpacing.x2),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(AppSpacing.x3),
-                    decoration: BoxDecoration(
-                      color: AppColors.clay100,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      'النص الكامل هيُعرض هنا فور اعتماده.',
-                      style: AppText.caption.copyWith(color: AppColors.muted),
-                    ),
-                  ),
+                  for (var i = 0; i < section.lines.length; i++) ...[
+                    if (i > 0) const SizedBox(height: 6),
+                    Text(section.lines[i], style: AppText.body),
+                  ],
                 ],
               ),
             ),
             const SizedBox(height: AppSpacing.x3),
           ],
           const SizedBox(height: AppSpacing.x2),
-          Text(
-            'آخر تحديث: ${DateFormat('MMMM y', 'ar').format(DateTime.now())}',
+          const Text(
+            kLegalLastUpdated,
             style: AppText.caption,
             textAlign: TextAlign.center,
           ),

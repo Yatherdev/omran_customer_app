@@ -11,6 +11,7 @@ import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 import 'account_scaffold.dart';
 import '../../../core/error_log.dart';
+import '../../../core/workshop_info.dart';
 
 /// حسابي hub [spec 12b]: profile header + five groups + logout/delete.
 class AccountHubScreen extends ConsumerWidget {
@@ -175,12 +176,7 @@ class AccountHubScreen extends ConsumerWidget {
       phone = null;
     }
     if (phone == null || phone.isEmpty) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('رقم الورشة مش متاح')),
-        );
-      }
-      return;
+      phone = WorkshopInfo.phone1Dial;
     }
     if (!context.mounted) return;
     await _launchPhone(context, phone, whatsapp: whatsapp);
@@ -300,11 +296,11 @@ class _Phone2Row extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final phone = ref.watch(_workshopPhone2Provider).valueOrNull ?? '';
-    if (phone.isEmpty) return const SizedBox.shrink();
+    final dial = phone.isEmpty ? WorkshopInfo.phone2Dial : phone;
     return AccountRow(
       icon: Icons.call_outlined,
       label: 'اتصل بينا — الرقم التاني',
-      onTap: () => _launchPhone(context, phone, whatsapp: false),
+      onTap: () => _launchPhone(context, dial, whatsapp: false),
     );
   }
 }
