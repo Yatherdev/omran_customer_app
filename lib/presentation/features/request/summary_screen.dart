@@ -212,7 +212,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
   /// الصور، عشان الشريط يمشي من أول خطوة وميرجعش لورا.
   void _startSingle() {
     ref.read(fullFurnishingProvider.notifier).state =
-        const FullFurnishingState(mode: OrderJourneyMode.single);
+        const FullFurnishingState();
     context.go('/request/new/rooms');
   }
 

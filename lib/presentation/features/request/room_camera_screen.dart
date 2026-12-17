@@ -81,21 +81,18 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
     }
     final request = await ref.read(roomRequestProvider(id).future);
     if (!mounted) return;
-    // مزامنة الذاكرة مع الطلب: الوضع ورقم الطلب بيتحفظوا عشان
+    // مزامنة الذاكرة مع الطلب: رقم الطلب بيتحفظ عشان
     // room_picker ميعملش مسودة جديدة بعد إعادة تشغيل التطبيق.
-    final mode = modeOf(request, ref.read(fullFurnishingProvider).mode);
     if (request != null) {
       ref.read(fullFurnishingProvider.notifier).state =
           FullFurnishingState(
         requestId: id,
         picked: ref.read(fullFurnishingProvider).picked,
-        mode: mode,
       );
     }
-    // الحالة دي مسموحة في وضع القطعة الواحدة بس، وقبل الاختيار بس.
-    // rooms.isEmpty لوحدها مش دليل: مسودة فرش ممكن تكون لسه من غير أوض.
-    final beforeSelection = mode == OrderJourneyMode.single &&
-        roomsOf(request).isEmpty;
+    // الحالة دي مسموحة قبل اختيار الأوضة بس. rooms.isEmpty لوحدها
+    // هي الدليل: المسودة بتتعمل قبل الاختيار وبصور أول رفع.
+    final beforeSelection = roomsOf(request).isEmpty;
     if (beforeSelection) {
       List<RequestPhoto> photos;
       try {
@@ -204,13 +201,10 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
   Future<String> _ensureDraft() async {
     final existing = _requestId;
     if (existing != null) return existing;
-    final id = await ref.read(requestRepositoryProvider).createDraft(
-          mode: ref.read(fullFurnishingProvider).mode,
-        );
+    final id = await ref.read(requestRepositoryProvider).createDraft();
     _requestId = id;
     ref.read(fullFurnishingProvider.notifier).state = FullFurnishingState(
       requestId: id,
-      mode: ref.read(fullFurnishingProvider).mode,
     );
     return id;
   }

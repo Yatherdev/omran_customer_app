@@ -30,14 +30,10 @@ final _categoriesProvider = FutureProvider<List<Category>>(
 );
 
 class RoomPickerScreen extends ConsumerStatefulWidget {
-  const RoomPickerScreen({super.key, this.requestId, this.mode});
+  const RoomPickerScreen({super.key, this.requestId});
 
   /// معرّف الطلب من المسار. null أو 'new' معناها لسه مفيش مسودة.
   final String? requestId;
-
-  /// الوضع المفروض للمسار ده. المسارات اللي بتفتح الشاشة من برة الرحلة
-  /// بتبعت وضعها صريح، فمافيش وضع بيتقرا من ذاكرة قديمة.
-  final OrderJourneyMode? mode;
 
   @override
   ConsumerState<RoomPickerScreen> createState() => _RoomPickerScreenState();
@@ -52,9 +48,6 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
 
   /// معرّف الطلب: من المسار، وبيتحدّث لو المسودة اتعملت من هنا.
   String? _requestId;
-
-  /// وضع الطلب: من الطلب المحفوظ. مش من ذاكرة التطبيق.
-  bool _single = false;
 
   bool _restoring = true;
   bool _saving = false;
@@ -74,10 +67,6 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
     final requestId = _requestId;
     if (requestId == null) {
       setState(() {
-        // أول شاشة في الرحلة ومفيش طلب لسه: الوضع من المسار لو بعته،
-        // وإلا من الذاكرة اللي «ابدأ طلب جديد» كتبها.
-        final mode = widget.mode ?? ref.read(fullFurnishingProvider).mode;
-        _single = mode == OrderJourneyMode.single;
         _restoring = false;
       });
       return;
@@ -86,16 +75,13 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
       final repo = ref.read(requestRepositoryProvider);
       final request = await repo.fetchRequest(requestId);
       final rooms = roomsOf(request);
-      final mode = modeOf(request, ref.read(fullFurnishingProvider).mode);
       if (!mounted) return;
       // الذاكرة بتتزامن مع الطلب — مش العكس.
       ref.read(fullFurnishingProvider.notifier).state = FullFurnishingState(
         requestId: requestId,
         picked: ref.read(fullFurnishingProvider).picked,
-        mode: mode,
       );
       setState(() {
-        _single = mode == OrderJourneyMode.single;
         _previous = rooms;
         _picked
           ..clear()
@@ -122,14 +108,14 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
   int _orderOf(String nameAr) =>
       _picked.indexWhere((e) => e.nameAr.trim() == nameAr.trim()) + 1;
 
-  /// وضع الأوضة الواحدة: أوضة واحدة على الأكثر — الاختيار بينقل،
-  /// والضغط على المختارة بيشيلها. وضع الفرش: متعدد بترتيب.
+  /// الاختيار بينقل: الضغط على أوضة تانية بيختارها مكان اللي قبلها،
+  /// والضغط على المختارة بيشيلها.
   void _toggle(String nameAr) {
     setState(() {
       final i = _picked.indexWhere((e) => e.nameAr.trim() == nameAr.trim());
       if (i >= 0) {
         _picked.removeAt(i);
-      } else if (_single) {
+      } else {
         _picked
           ..clear()
           ..add(
@@ -139,14 +125,6 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
               nameAr: nameAr,
             ),
           );
-      } else {
-        _picked.add(
-          PickedRoom(
-            roomKey: roomKeyFor(nameAr),
-            categoryId: '',
-            nameAr: nameAr,
-          ),
-        );
       }
     });
   }
@@ -183,39 +161,22 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
       final byName = <String, Category>{
         for (final c in rows) c.nameAr.trim(): c,
       };
-      final container = omranSections.firstWhere(
-        (s) => s.id == 'full_furnishing',
-        orElse: () => omranSections.first,
-      );
-      final containerId = byName[container.title.trim()]?.id;
-      final single = _single;
-      final mode = single ? OrderJourneyMode.single : OrderJourneyMode.full;
-
-      // كل أوضة بتاخد مفتاحها الثابت. في وضع الفرش القسم في الداتابيز بيتاخد
-      // بالاسم ولو مش موجود قسم «فرش أثاث كامل» — أوضة النوم والدريسنج ممكن
-      // يكون ليهم قسم واحد هناك، والمفتاح هو اللي بيفرّق بينهم. في وضع
-      // الأوضة الواحدة القسم هو بتاع الأوضة نفسها، وده اللي بيتحط على الطلب.
+      // القسم بتاع كل أوضة بيتاخد بالاسم من الكتالوج — أوضة النوم
+      // والدريسنج ممكن يكون ليهم قسم واحد هناك، والمفتاح هو اللي بيفرّق.
       final resolved = <PickedRoom>[
         for (final room in _picked)
           PickedRoom(
             roomKey: room.roomKey,
-            categoryId: single
-                ? (byName[room.nameAr.trim()]?.id ?? '')
-                : (byName[room.nameAr.trim()]?.id ?? containerId ?? ''),
+            categoryId: byName[room.nameAr.trim()]?.id ?? '',
             nameAr: room.nameAr.trim(),
           ),
       ];
 
-      final id = _requestId ??
-          await repo.createDraft(
-            categoryId: single ? null : containerId,
-            mode: mode,
-          );
+      final id = _requestId ?? await repo.createDraft();
       _requestId = id;
       ref.read(fullFurnishingProvider.notifier).state = FullFurnishingState(
         requestId: id,
         picked: resolved,
-        mode: mode,
       );
 
       // بنقرا الأوض المحفوظة دلوقتي — مش اللي على الشاشة — عشان إجابات
@@ -234,7 +195,7 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
       // في وضع الأوضة الواحدة الصور اترفعت قبل ما الأوضة تتختار —
       // فبنلقطها من على الطلب (room_index = 0) ونحطها في الأوضة:
       // صور التصميم في photo_ids، وصورة المكان في place_photo_id.
-      if (single && rooms.isNotEmpty) {
+      if (rooms.isNotEmpty) {
         try {
           final photos = await repo.fetchPhotos(id);
           rooms[0]['photo_ids'] = <String>[
@@ -253,15 +214,14 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
         }
       }
 
-      final categoryId = single && resolved.isNotEmpty
+      final categoryId = resolved.isNotEmpty
           ? resolved.first.categoryId
           : null;
 
-      // كتابة واحدة: الحمولة + الوضع + القسم + صفوف الوحدات.
+      // كتابة واحدة: الحمولة + القسم + صفوف الوحدات.
       await repo.saveJourneyRooms(
         id,
         rooms,
-        journeyMode: single ? 'single' : 'full',
         categoryId: categoryId,
       );
 
@@ -297,7 +257,6 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
   List<Widget> _cards() {
     final cards = <Widget>[];
     for (final s in omranSections) {
-      if (s.id == 'full_furnishing') continue;
       final name = s.title.trim();
       cards.add(
         AppSectionCard(
@@ -355,10 +314,9 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               AppHero(
-                title: _single ? 'اختار الأوضة' : 'اختار الأوض',
-                message: _single
-                    ? 'اختار الأوضة اللي عايز تعملها. بعدها بنسأل أسئلتها ومقاساتها.'
-                    : 'اختار أكتر من أوضة. هتمشي عليهم بالترتيب اللي تختاره، وكل أوضة بتاخد أسئلتها هي وملاحظاتها.',
+                title: 'اختار الأوضة',
+                message:
+                    'اختار الأوضة اللي عايز تعملها. بعدها بنسأل أسئلتها ومقاساتها.',
               ),
               const SizedBox(height: AppSpace.x4),
               AppSectionGrid(children: cards),
@@ -366,9 +324,7 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
           ),
           primary: AppButton(
             label: _picked.isEmpty
-                ? (widget.mode == OrderJourneyMode.single
-                      ? 'اختار أوضة'
-                      : 'اختار الأوض')
+                ? 'اختار أوضة'
                 : 'كمّل لتصوير الأوض · ${_countLabel(_picked.length)}',
             onPressed: _picked.isEmpty || _saving || _restoring
                 ? null

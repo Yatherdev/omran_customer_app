@@ -6,7 +6,6 @@ import 'package:uuid/uuid.dart';
 
 import 'auth_repository.dart';
 import 'models.dart';
-import '../presentation/features/request/full_furnishing_journey.dart';
 
 /// Customer request drafts and their photos. Status changes go through
 /// submit_request() only - direct status writes are blocked by RLS.
@@ -21,10 +20,7 @@ class RequestRepository {
 
   /// The draft is created on the first photo upload, before any
   /// section is picked — category_id stays null until the section screen.
-  Future<String> createDraft({
-    String? categoryId,
-    OrderJourneyMode mode = OrderJourneyMode.full,
-  }) async {
+  Future<String> createDraft({String? categoryId}) async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) throw StateError('not signed in');
     final row = await _client
@@ -35,7 +31,6 @@ class RequestRepository {
           'draft': true,
           'status': 'draft',
           'created_by': userId,
-          'journey_mode': mode.name,
         })
         .select('id')
         .single();
@@ -319,12 +314,10 @@ class RequestRepository {
   Future<void> saveJourneyRooms(
     String requestId,
     List<Map<String, dynamic>> rooms, {
-    String? journeyMode,
     String? categoryId,
   }) async {
     await _client.from('requests').update({
       'rooms': rooms,
-      if (journeyMode != null) 'journey_mode': journeyMode,
       if (categoryId != null && categoryId.isNotEmpty) 'category_id': categoryId,
     }).eq('id', requestId);
 

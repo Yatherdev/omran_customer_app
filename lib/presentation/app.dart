@@ -27,7 +27,6 @@ import 'features/auth_v2/success_screen.dart';
 import 'features/auth_v2/signup_screen.dart';
 import 'features/home/home_shell.dart';
 import 'features/notifications/notifications_screen.dart';
-import 'features/request/full_furnishing_journey.dart';
 import 'features/request/notes_screen.dart';
 import 'features/request/order_budget_screen.dart';
 import 'features/request/room_camera_screen.dart';
@@ -171,8 +170,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       // Static 'new' segment must win over ':id' — declared first.
       GoRoute(
         path: '/request/new/rooms',
-        builder: (_, __) =>
-            const RoomPickerScreen(mode: OrderJourneyMode.single),
+        builder: (_, __) => const RoomPickerScreen(),
       ),
       // المسار القديم لملاحظات الصور: بقى خطوة لكل أوضة، فالقديم
       // بيتحوّل على أوضة ٠ عشان أي لينك قديم أو deep link ما يقعش.
@@ -192,11 +190,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/request/:id/rooms',
         builder: (_, state) =>
             RoomPickerScreen(requestId: state.pathParameters['id']),
-      ),
-      GoRoute(
-        path: '/full-furnishing',
-        builder: (_, __) =>
-            const RoomPickerScreen(mode: OrderJourneyMode.full),
       ),
       // أقسام الطلب المفرد: كل كارت بيبدأ طلب single بالقسم المختار.
       GoRoute(

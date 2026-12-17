@@ -25,24 +25,6 @@ class OrderSteps {
   }
 }
 
-/// موقع العميل بين الأوض في طلب الفرش الكامل: رقم الأوضة من كام، واسمها.
-/// شريط الأوض بيقرا منها، والهيدر بيكتب منها السطر التاني.
-class RoomProgress {
-  const RoomProgress({
-    required this.index,
-    required this.total,
-    required this.name,
-  });
-
-  /// رقم الأوضة، يبدأ من ١.
-  final int index;
-  final int total;
-  final String name;
-
-  /// «الغرفة التانية من تلاتة · المطبخ»
-  String get line => 'الغرفة ${arOrdinal(index)} من ${arCount(total)} · $name';
-}
-
 /// الأرقام بالحروف. العميل بيقرا «التالتة من خمس»، مش «٣ من ٥»:
 /// الأرقام العربي على ١٠.٥ بكسل بتتقري غلط (الخمسة بتشبه الصفر).
 const _ordinal = <int, String>{

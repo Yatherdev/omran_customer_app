@@ -4,7 +4,6 @@
 //
 // شغّله بـ: flutter test test/journey/journey_simple_path_test.dart
 import 'package:flutter_test/flutter_test.dart';
-import 'package:omran/presentation/features/request/full_furnishing_journey.dart';
 import 'package:omran/presentation/features/request/journey_steps.dart';
 
 Map<String, dynamic> requestWithRooms(List<Map<String, dynamic>> rooms) =>
@@ -13,7 +12,6 @@ Map<String, dynamic> requestWithRooms(List<Map<String, dynamic>> rooms) =>
 void main() {
   group('مسار «أخرى» القصير', () {
     const plan = JourneyPlan(
-      mode: OrderJourneyMode.single,
       roomCount: 1,
       simple: true,
     );
@@ -53,14 +51,14 @@ void main() {
 
   group('الطلب العادي زي ما هو', () {
     test('المفرد عشرة خطوات، ومش simple', () {
-      const plan = JourneyPlan(mode: OrderJourneyMode.single, roomCount: 1);
+      const plan = JourneyPlan(roomCount: 1);
       expect(plan.simple, isFalse);
       expect(plan.bar.total, 10);
       expect(plan.stops.first.key, JourneyPlan.roomsKey);
     });
 
     test('الفرش الكامل ١ + ٦×الأوض + ٣', () {
-      const plan = JourneyPlan(mode: OrderJourneyMode.full, roomCount: 3);
+      const plan = JourneyPlan(roomCount: 3);
       expect(plan.simple, isFalse);
       expect(plan.bar.total, 1 + 6 * 3 + 3);
     });

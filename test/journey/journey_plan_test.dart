@@ -26,7 +26,7 @@ const _projectLabels = <String>[
 
 void main() {
   group('طلب مفرد: عشر خطوات بالترتيب المعتمد', () {
-    const plan = JourneyPlan(mode: OrderJourneyMode.single, roomCount: 1);
+    const plan = JourneyPlan(roomCount: 1);
 
     test('أسماء الخطوات وترتيبها', () {
       expect(plan.stops.map((s) => s.label).toList(), <String>[
@@ -101,12 +101,12 @@ void main() {
   });
 
   group('فرش أثاث كامل: شريط واحد على الطلب كله', () {
-    const plan = JourneyPlan(mode: OrderJourneyMode.full, roomCount: 3);
+    const plan = JourneyPlan(roomCount: 3);
 
     test('العدد = ١ + ٦ لكل أوضة + ٣', () {
       expect(plan.bar.total, 1 + 3 * 6 + 3);
       expect(plan.stops.first.key, JourneyPlan.roomsKey);
-      expect(plan.stops.first.label, 'اختيار الأوض');
+      expect(plan.stops.first.label, 'اختيار الأوضة');
       expect(plan.stops.last.key, JourneyPlan.reviewKey);
     });
 
@@ -149,8 +149,8 @@ void main() {
     });
 
     test('أوضة واحدة في وضع الفرش = المفرد بالحرف', () {
-      const one = JourneyPlan(mode: OrderJourneyMode.full, roomCount: 1);
-      const single = JourneyPlan(mode: OrderJourneyMode.single, roomCount: 1);
+      const one = JourneyPlan(roomCount: 1);
+      const single = JourneyPlan(roomCount: 1);
       expect(one.bar.total, 10);
       expect(
         one.stops.map((s) => s.key).toList(),
@@ -170,14 +170,14 @@ void main() {
     });
 
     test('عدد أوض صفر بيتعامل كأوضة واحدة', () {
-      const none = JourneyPlan(mode: OrderJourneyMode.full, roomCount: 0);
+      const none = JourneyPlan(roomCount: 0);
       expect(none.rooms, 1);
       expect(none.bar.total, 10);
     });
 
     test('أي عدد أوض بيحترم المعادلة', () {
       for (var n = 1; n <= 6; n++) {
-        final plan = JourneyPlan(mode: OrderJourneyMode.full, roomCount: n);
+        final plan = JourneyPlan(roomCount: n);
         expect(plan.bar.total, 1 + 6 * n + 3);
       }
     });
