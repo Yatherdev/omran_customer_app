@@ -43,17 +43,17 @@ class VisitConfirmedScreen extends ConsumerWidget {
           children: [
             Text(label,
                 style: TextStyle(
-                    fontFamily: Q.plex, fontSize: context.sizes.f(12), color: Q.label)),
+                    fontFamily: 'IBMPlexSansArabic', fontSize: context.sizes.f(12), color: AppColors.quietText)),
             const Spacer(),
             Directionality(
               textDirection:
                   ltr ? ui.TextDirection.ltr : ui.TextDirection.rtl,
               child: Text(value,
                   style: TextStyle(
-                      fontFamily: Q.amiri,
+                      fontFamily: 'Amiri',
                       fontSize: context.sizes.f(14),
                       fontWeight: FontWeight.w700,
-                      color: Q.ink)),
+                      color: AppColors.heading)),
             ),
           ],
         ),
@@ -61,9 +61,9 @@ class VisitConfirmedScreen extends ConsumerWidget {
     }
 
     return Scaffold(
-      backgroundColor: Q.page,
+      backgroundColor: AppColors.page,
       appBar: AppBar(
-        backgroundColor: Q.sheet,
+        backgroundColor: AppColors.surface,
         automaticallyImplyLeading: false,
         title: const Text('تم إرسال طلب الموعد'),
       ),
@@ -77,19 +77,19 @@ class VisitConfirmedScreen extends ConsumerWidget {
               height: 64,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(color: Q.ok),
+                border: Border.all(color: AppColors.deepSuccess),
               ),
-              child: const Icon(Icons.check, size: 28, color: Q.ok),
+              child: const Icon(Icons.check, size: 28, color: AppColors.deepSuccess),
             ),
           ),
           const SizedBox(height: 20),
           Center(
             child: Text('تم تأكيد الزيارة',
                 style: TextStyle(
-                    fontFamily: Q.amiri,
+                    fontFamily: 'Amiri',
                     fontSize: context.sizes.f(22),
                     fontWeight: FontWeight.w700,
-                    color: Q.ink)),
+                    color: AppColors.heading)),
           ),
           const SizedBox(height: 24),
           PaymentCard(
@@ -103,7 +103,7 @@ class VisitConfirmedScreen extends ConsumerWidget {
                 Text(
                   'طلبك وصل للورشة وهيأكّد معاك الموعد. هتلاقي التأكيد هنا.',
                   style: TextStyle(
-                      fontFamily: Q.plex, fontSize: context.sizes.f(12), color: Q.label),
+                      fontFamily: 'IBMPlexSansArabic', fontSize: context.sizes.f(12), color: AppColors.quietText),
                 ),
               ],
             ),
@@ -115,30 +115,30 @@ class VisitConfirmedScreen extends ConsumerWidget {
             child: OutlinedButton(
               onPressed: () => context.pop(),
               style: OutlinedButton.styleFrom(
-                foregroundColor: Q.primary,
-                side: const BorderSide(color: Q.btnLine),
+                foregroundColor: AppColors.primary,
+                side: const BorderSide(color: AppColors.quietLine),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),
               ),
               child: Text('رجوع للطلب',
                   style: TextStyle(
-                      fontFamily: Q.plex,
+                      fontFamily: 'IBMPlexSansArabic',
                       fontSize: context.sizes.f(14),
-                      color: Q.primary)),
+                      color: AppColors.primary)),
             ),
           ),
           const SizedBox(height: 12),
           Text.rich(
             TextSpan(
               style: TextStyle(
-                  fontFamily: Q.plex, fontSize: context.sizes.f(12), color: Q.quiet),
+                  fontFamily: 'IBMPlexSansArabic', fontSize: context.sizes.f(12), color: AppColors.quieterText),
               children: [
                 const TextSpan(text: 'لو محتاج تغيّر الميعاد، كلّمنا على '),
                 TextSpan(
                   text: 'واتساب',
                   style: TextStyle(
-                      color: Q.primary, fontWeight: FontWeight.w700),
+                      color: AppColors.primary, fontWeight: FontWeight.w700),
                   recognizer: whatsapp.isEmpty
                       ? null
                       : (TapGestureRecognizer()

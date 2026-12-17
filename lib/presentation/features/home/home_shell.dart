@@ -267,9 +267,9 @@ class _PriceCard extends StatelessWidget {
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                         colors: [
-                          Color(0xB32B1A12),
-                          Color(0x552B1A12),
-                          Color(0xCC2B1A12),
+                          AppColors.heroScrimTop,
+                          AppColors.heroScrimMiddle,
+                          AppColors.heroScrimBottom,
                         ],
                         stops: [0.0, 0.45, 1.0],
                       ),

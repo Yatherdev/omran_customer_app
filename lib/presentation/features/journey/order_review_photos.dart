@@ -180,7 +180,7 @@ class _Pin extends StatelessWidget {
       alignment: Alignment.center,
       child: Text('$number',
           style: AppText.of(context).tiny.copyWith(
-              color: const Color(0xFFF6EEE0),
+              color: AppColors.onAccent,
               fontWeight: FontWeight.w700)),
     );
   }
@@ -252,7 +252,7 @@ class _PhotoAnnotations extends StatelessWidget {
                   alignment: Alignment.center,
                   child: Text('${i + 1}',
                       style: AppText.of(context).tiny.copyWith(
-                          color: const Color(0xFFF6EEE0),
+                          color: AppColors.onAccent,
                           fontWeight: FontWeight.w700)),
                 ),
                 const SizedBox(width: 8),

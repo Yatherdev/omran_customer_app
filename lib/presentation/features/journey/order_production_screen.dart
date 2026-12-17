@@ -335,10 +335,10 @@ class _StageRow extends ConsumerWidget {
                         ? AppColors.surface
                         : AppColors.primary,
                     border: record == null
-                        ? Border.all(color: const Color(0xFFD8CFC3))
+                        ? Border.all(color: AppColors.quietLine)
                         : isCurrent
                             ? Border.all(
-                                color: const Color(0xFFF0E2D2), width: 3)
+                                color: AppColors.productionCurrentBorder, width: 3)
                             : null,
                   ),
                   child: done || isCurrent

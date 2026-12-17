@@ -8,7 +8,6 @@ import 'package:go_router/go_router.dart';
 import '../../../data/chat_repository.dart';
 import '../../../data/quote_repository.dart';
 import 'quote_document.dart';
-import 'quote_palette.dart';
 import 'quote_shared.dart';
 import 'quote_view_screen.dart';
 import '../../../core/theme/theme.dart';
@@ -66,14 +65,14 @@ class _QuoteExpiredScreenState extends ConsumerState<QuoteExpiredScreen> {
   Widget build(BuildContext context) {
     final async = ref.watch(quoteViewProvider(widget.versionId));
     return Scaffold(
-      backgroundColor: Q.page,
+      backgroundColor: AppColors.page,
       appBar: AppBar(
-        backgroundColor: Q.sheet,
-        foregroundColor: Q.ink,
+        backgroundColor: AppColors.surface,
+        foregroundColor: AppColors.heading,
         title: Text(
           'عرض السعر',
           style: TextStyle(
-            fontFamily: Q.plex,
+            fontFamily: 'IBMPlexSansArabic',
             fontSize: context.sizes.f(16),
             fontWeight: FontWeight.w700,
           ),
@@ -104,13 +103,13 @@ class _QuoteExpiredScreenState extends ConsumerState<QuoteExpiredScreen> {
                   width: 56,
                   height: 56,
                   decoration: const BoxDecoration(
-                    color: Color(0xFFF7EDDA),
+                    color: AppColors.warningTint,
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
                     Icons.schedule,
                     size: 24,
-                    color: Color(0xFF8A5A12),
+                    color: AppColors.warning,
                   ),
                 ),
               ),
@@ -119,10 +118,10 @@ class _QuoteExpiredScreenState extends ConsumerState<QuoteExpiredScreen> {
                 'العرض ده انتهى',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: Q.plex,
+                  fontFamily: 'IBMPlexSansArabic',
                   fontSize: context.sizes.f(23),
                   fontWeight: FontWeight.w700,
-                  color: Q.ink,
+                  color: AppColors.heading,
                 ),
               ),
               const SizedBox(height: 8),
@@ -131,10 +130,10 @@ class _QuoteExpiredScreenState extends ConsumerState<QuoteExpiredScreen> {
                 'مع أسعار الخامات، فمش بنقدر نأكده زي ما هو.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: Q.plex,
+                  fontFamily: 'IBMPlexSansArabic',
                   fontSize: context.sizes.f(11.5),
                   height: 1.8,
-                  color: Q.label,
+                  color: AppColors.quietText,
                 ),
               ),
               const SizedBox(height: 16),
@@ -152,16 +151,16 @@ class _QuoteExpiredScreenState extends ConsumerState<QuoteExpiredScreen> {
                         Text(
                           'عرض ${quoteOfferNoAr(d.offerNumber)}',
                           style: TextStyle(
-                            fontFamily: Q.plex,
+                            fontFamily: 'IBMPlexSansArabic',
                             fontSize: context.sizes.f(13),
                             fontWeight: FontWeight.w700,
-                            color: Q.ink,
+                            color: AppColors.heading,
                           ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 12),
-                    const Divider(height: 1, thickness: 1, color: Q.rowLine),
+                    const Divider(height: 1, thickness: 1, color: AppColors.rowLine),
                     const SizedBox(height: 10),
                     QuoteRow(
                       label: 'صدر في',
@@ -176,7 +175,7 @@ class _QuoteExpiredScreenState extends ConsumerState<QuoteExpiredScreen> {
                     QuoteRow(
                       label: 'الإجمالي وقت الإصدار',
                       value: quoteMoneyAr(d.total),
-                      valueColor: Q.quiet,
+                      valueColor: AppColors.quieterText,
                       divider: true,
                     ),
                   ],
@@ -190,9 +189,9 @@ class _QuoteExpiredScreenState extends ConsumerState<QuoteExpiredScreen> {
                     Text(
                       'تقدر تعمل إيه',
                       style: TextStyle(
-                        fontFamily: Q.plex,
+                        fontFamily: 'IBMPlexSansArabic',
                         fontSize: context.sizes.f(10.5),
-                        color: Q.label,
+                        color: AppColors.quietText,
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -200,10 +199,10 @@ class _QuoteExpiredScreenState extends ConsumerState<QuoteExpiredScreen> {
                       'اطلب عرض محدّث، هيراجعوا الأسعار وهيبعتلك نفس البنود '
                       'بسعر اليوم في عرض جديد.',
                       style: TextStyle(
-                        fontFamily: Q.plex,
+                        fontFamily: 'IBMPlexSansArabic',
                         fontSize: context.sizes.f(11.5),
                         height: 1.8,
-                        color: Q.money,
+                        color: AppColors.body,
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -225,9 +224,9 @@ class _QuoteExpiredScreenState extends ConsumerState<QuoteExpiredScreen> {
                 'طلبك نفسه لسه موجود، مفيش حاجة اتلغت.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: Q.plex,
+                  fontFamily: 'IBMPlexSansArabic',
                   fontSize: context.sizes.f(10.5),
-                  color: Q.quiet,
+                  color: AppColors.quieterText,
                 ),
               ),
             ],

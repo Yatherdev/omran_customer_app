@@ -88,11 +88,11 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
   Widget build(BuildContext context) {
     final img = _image;
     return Scaffold(
-      backgroundColor: Q.page,
+      backgroundColor: AppColors.page,
       appBar: AppBar(
-        backgroundColor: Q.sheet,
+        backgroundColor: AppColors.surface,
         title: const Text('ارفع صورة التحويل'),
-        iconTheme: const IconThemeData(color: Q.ink),
+        iconTheme: const IconThemeData(color: AppColors.heading),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
@@ -104,9 +104,9 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
                     height: 140,
                     width: double.infinity,
                     decoration: BoxDecoration(
-                      color: Q.tile,
+                      color: AppColors.cardTop,
                       border: Border.all(
-                        color: Q.dash,
+                        color: AppColors.dashedLine,
                         style: BorderStyle.solid,
                       ),
                     ),
@@ -114,19 +114,19 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(Icons.add_a_photo_outlined,
-                            size: 28, color: Q.copper),
+                            size: 28, color: AppColors.accent),
                         SizedBox(height: 8),
                         Text('اضغط وارفع صورة التحويل',
                             style: TextStyle(
-                                fontFamily: Q.plex,
+                                fontFamily: 'IBMPlexSansArabic',
                                 fontSize: context.sizes.f(12),
-                                color: Q.ink)),
+                                color: AppColors.heading)),
                         SizedBox(height: 4),
                         Text('تقدر ترفع صورة واحدة',
                             style: TextStyle(
-                                fontFamily: Q.plex,
+                                fontFamily: 'IBMPlexSansArabic',
                                 fontSize: context.sizes.f(12),
-                                color: Q.label)),
+                                color: AppColors.quietText)),
                       ],
                     ),
                   )
@@ -142,9 +142,9 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
                           height: 220,
                           errorBuilder: (_, __, ___) => Container(
                             height: 220,
-                            color: Q.tile,
+                            color: AppColors.cardTop,
                             child: const Icon(Icons.image,
-                                size: 40, color: Q.label),
+                                size: 40, color: AppColors.quietText),
                           ),
                         ),
                       ),
@@ -157,11 +157,11 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
                             width: 28,
                             height: 28,
                             decoration: const BoxDecoration(
-                              color: Color(0x992A1D14),
+                              color: AppColors.proofCloseBg,
                               shape: BoxShape.circle,
                             ),
                             child: const Icon(Icons.close,
-                                size: 14, color: Q.sheet),
+                                size: 14, color: AppColors.surface),
                           ),
                         ),
                       ),
@@ -171,7 +171,7 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
           const SizedBox(height: 16),
           Text('رقم عملية التحويل (اختياري)',
               style: TextStyle(
-                  fontFamily: Q.plex, fontSize: context.sizes.f(12), color: Q.label)),
+                  fontFamily: 'IBMPlexSansArabic', fontSize: context.sizes.f(12), color: AppColors.quietText)),
           const SizedBox(height: 6),
           TextField(
             controller: _refController,
@@ -179,16 +179,16 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
             textDirection: ui.TextDirection.ltr,
             decoration: InputDecoration(
               filled: true,
-              fillColor: Q.sheet,
+              fillColor: AppColors.surface,
               contentPadding:
                   const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(11),
-                borderSide: const BorderSide(color: Q.btnLine),
+                borderSide: const BorderSide(color: AppColors.quietLine),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(11),
-                borderSide: const BorderSide(color: Q.btnLine),
+                borderSide: const BorderSide(color: AppColors.quietLine),
               ),
             ),
           ),
@@ -196,7 +196,7 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
             const SizedBox(height: 8),
             Text(_error!,
                 style: TextStyle(
-                    fontFamily: Q.plex, fontSize: context.sizes.f(12), color: Q.fail)),
+                    fontFamily: 'IBMPlexSansArabic', fontSize: context.sizes.f(12), color: AppColors.deepError)),
           ],
           const SizedBox(height: 24),
         ],
@@ -205,8 +205,8 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
         child: Container(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
           decoration: const BoxDecoration(
-            color: Q.page,
-            border: Border(top: BorderSide(color: Q.barLine)),
+            color: AppColors.page,
+            border: Border(top: BorderSide(color: AppColors.hairline)),
           ),
           child: SizedBox(
             width: double.infinity,
@@ -214,8 +214,8 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
             child: FilledButton(
               onPressed: img == null || _busy ? null : _send,
               style: FilledButton.styleFrom(
-                backgroundColor: Q.primary,
-                disabledBackgroundColor: Q.sheetBorder,
+                backgroundColor: AppColors.primary,
+                disabledBackgroundColor: AppColors.sheetBorder,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),
@@ -225,13 +225,13 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
                       width: 18,
                       height: 18,
                       child: CircularProgressIndicator(
-                          strokeWidth: 2, color: Q.btnText))
+                          strokeWidth: 2, color: AppColors.onDarkSoft))
                   : Text('ابعت الإثبات',
                       style: TextStyle(
-                          fontFamily: Q.plex,
+                          fontFamily: 'IBMPlexSansArabic',
                           fontSize: context.sizes.f(15),
                           fontWeight: FontWeight.w700,
-                          color: Q.btnText)),
+                          color: AppColors.onDarkSoft)),
             ),
           ),
         ),
@@ -268,22 +268,22 @@ class ProofReviewScreen extends ConsumerWidget {
     // 1) بيتحمّل: قبل كده كان «المبلغ ٠ ج.م» بيظهر وهو بيتحمّل.
     if (paymentAsync.isLoading && !paymentAsync.hasValue) {
       return Scaffold(
-        backgroundColor: Q.page,
+        backgroundColor: AppColors.page,
         appBar: AppBar(
-          backgroundColor: Q.sheet,
+          backgroundColor: AppColors.surface,
           automaticallyImplyLeading: false,
           title: const Text('إرسال التحويل'),
         ),
-        body: const AppLoadingView(fontFamily: Q.plex),
+        body: const AppLoadingView(fontFamily: 'IBMPlexSansArabic'),
       );
     }
 
     // 2) فشل تحميل الدفعة: رسالة عربية + كود + «جرّب تاني».
     if (paymentAsync.hasError && !paymentAsync.hasValue) {
       return Scaffold(
-        backgroundColor: Q.page,
+        backgroundColor: AppColors.page,
         appBar: AppBar(
-          backgroundColor: Q.sheet,
+          backgroundColor: AppColors.surface,
           automaticallyImplyLeading: false,
           title: const Text('إرسال التحويل'),
         ),
@@ -295,7 +295,7 @@ class ProofReviewScreen extends ConsumerWidget {
             stack: paymentAsync.stackTrace,
           ),
           onRetry: () => ref.invalidate(depositPaymentProvider(requestId)),
-          fontFamily: Q.plex,
+          fontFamily: 'IBMPlexSansArabic',
         ),
       );
     }
@@ -303,9 +303,9 @@ class ProofReviewScreen extends ConsumerWidget {
     // 3) مفيش دفعة: الشاشة مش هتعرض صفر ولا طريقة دفع مش معروفة.
     if (payment == null) {
       return Scaffold(
-        backgroundColor: Q.page,
+        backgroundColor: AppColors.page,
         appBar: AppBar(
-          backgroundColor: Q.sheet,
+          backgroundColor: AppColors.surface,
           automaticallyImplyLeading: false,
           title: const Text('إرسال التحويل'),
         ),
@@ -314,7 +314,7 @@ class ProofReviewScreen extends ConsumerWidget {
           message: 'مفيش دفعة مربوطة بالطلب ده دلوقتي. '
               'افتح صفحة دفعات الطلب وشوف المطلوب منك.',
           icon: Icons.receipt_long_outlined,
-          fontFamily: Q.plex,
+          fontFamily: 'IBMPlexSansArabic',
           actionLabel: 'دفعات الطلب',
           onAction: () =>
               context.pushReplacement('/request/$requestId/payments'),
@@ -323,9 +323,9 @@ class ProofReviewScreen extends ConsumerWidget {
     }
 
     return Scaffold(
-      backgroundColor: Q.page,
+      backgroundColor: AppColors.page,
       appBar: AppBar(
-        backgroundColor: Q.sheet,
+        backgroundColor: AppColors.surface,
         automaticallyImplyLeading: false,
         title: const Text('إرسال التحويل'),
       ),
@@ -340,28 +340,28 @@ class ProofReviewScreen extends ConsumerWidget {
                 height: 64,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(color: Q.dash),
+                  border: Border.all(color: AppColors.dashedLine),
                 ),
                 child: const Icon(Icons.schedule,
-                    size: 24, color: Q.copper),
+                    size: 24, color: AppColors.accent),
               ),
               const SizedBox(height: 20),
               Text('تم رفع التحويل',
                   style: TextStyle(
-                      fontFamily: Q.amiri,
+                      fontFamily: 'Amiri',
                       fontSize: context.sizes.f(22),
                       fontWeight: FontWeight.w700,
-                      color: Q.ink)),
+                      color: AppColors.heading)),
               const SizedBox(height: 8),
               Text(
                 'بنراجع التحويل وبنأكدلك في أقرب وقت، '
                 'غالبًا خلال ${hours.isEmpty ? 24 : hours} ساعة',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                    fontFamily: Q.plex,
+                    fontFamily: 'IBMPlexSansArabic',
                     fontSize: context.sizes.f(12),
                     height: 1.7,
-                    color: Q.label),
+                    color: AppColors.quietText),
               ),
               const SizedBox(height: 24),
               PaymentCard(
@@ -370,7 +370,7 @@ class ProofReviewScreen extends ConsumerWidget {
                     _SummaryRow(
                         label: 'المبلغ',
                         value: egpText(payment.amountEgp)),
-                    const Divider(height: 1, color: Q.rowLine),
+                    const Divider(height: 1, color: AppColors.rowLine),
                     _SummaryRow(
                         label: 'الطريقة',
                         value: payment.method == 'vodafone_cash'
@@ -378,7 +378,7 @@ class ProofReviewScreen extends ConsumerWidget {
                             : payment.method == 'instapay'
                                 ? 'إنستاباي'
                                 : 'كاش في الورشة'),
-                    const Divider(height: 1, color: Q.rowLine),
+                    const Divider(height: 1, color: AppColors.rowLine),
                     _SummaryRow(
                         label: 'رقم الطلب',
                         value: (orderNumber ?? '').isEmpty
@@ -394,17 +394,17 @@ class ProofReviewScreen extends ConsumerWidget {
                 child: FilledButton(
                   onPressed: () => context.pop(),
                   style: FilledButton.styleFrom(
-                    backgroundColor: Q.primary,
+                    backgroundColor: AppColors.primary,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
                     ),
                   ),
                   child: Text('رجوع للطلب',
                       style: TextStyle(
-                          fontFamily: Q.plex,
+                          fontFamily: 'IBMPlexSansArabic',
                           fontSize: context.sizes.f(14),
                           fontWeight: FontWeight.w700,
-                          color: Q.btnText)),
+                          color: AppColors.onDarkSoft)),
                 ),
               ),
               if (whatsapp.isNotEmpty) ...[
@@ -416,9 +416,9 @@ class ProofReviewScreen extends ConsumerWidget {
                   ),
                   child: Text('كلّمنا على واتساب',
                       style: TextStyle(
-                          fontFamily: Q.plex,
+                          fontFamily: 'IBMPlexSansArabic',
                           fontSize: context.sizes.f(12),
-                          color: Q.primary)),
+                          color: AppColors.primary)),
                 ),
               ],
             ],
@@ -443,16 +443,16 @@ class _SummaryRow extends StatelessWidget {
         children: [
           Text(label,
               style: TextStyle(
-                  fontFamily: Q.plex, fontSize: context.sizes.f(12), color: Q.label)),
+                  fontFamily: 'IBMPlexSansArabic', fontSize: context.sizes.f(12), color: AppColors.quietText)),
           const Spacer(),
           Directionality(
             textDirection: ui.TextDirection.ltr,
             child: Text(value,
                 style: TextStyle(
-                    fontFamily: Q.amiri,
+                    fontFamily: 'Amiri',
                     fontSize: context.sizes.f(14),
                     fontWeight: FontWeight.w700,
-                    color: Q.ink)),
+                    color: AppColors.heading)),
           ),
         ],
       ),

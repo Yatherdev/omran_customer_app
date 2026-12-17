@@ -35,7 +35,7 @@ class AuthLockup extends StatefulWidget {
 
 class _AuthLockupState extends State<AuthLockup>
     with SingleTickerProviderStateMixin {
-  static const Color _tileColor = Color(0xFFC8742C);
+  static const Color _tileColor = AppColors.brandOrange;
 
   // The orange tile sits centred on the R glyph. The R's bounds inside the
   // approved viewBox '107 130 986 426' are x 561.68-656.99, y 301.55-429;
@@ -109,7 +109,7 @@ class _AuthLockupState extends State<AuthLockup>
               AuthAssets.lockupLightR,
               fit: BoxFit.fill,
               colorFilter: const ColorFilter.mode(
-                Color(0xFFFFFFFF),
+                AppColors.white,
                 BlendMode.srcIn,
               ),
             ),
@@ -326,7 +326,7 @@ class _AuthToastOverlayState extends State<_AuthToastOverlay>
                         padding: const EdgeInsets.symmetric(
                             horizontal: 14, vertical: 12),
                         decoration: BoxDecoration(
-                          color: const Color(0xE61A120C),
+                          color: AppColors.authNoticeBg,
                           borderRadius: BorderRadius.circular(18),
                           border: Border.all(
                             color: Colors.white.withValues(alpha: 0.16),

@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'quote_document.dart';
-import 'quote_palette.dart';
 import 'quote_shared.dart';
 import '../../../core/theme/theme.dart';
 
@@ -19,14 +18,14 @@ class QuoteNewVersionScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(quoteHistoryProvider(requestId));
     return Scaffold(
-      backgroundColor: Q.page,
+      backgroundColor: AppColors.page,
       appBar: AppBar(
-        backgroundColor: Q.sheet,
-        foregroundColor: Q.ink,
+        backgroundColor: AppColors.surface,
+        foregroundColor: AppColors.heading,
         title: Text(
           'عرض السعر',
           style: TextStyle(
-            fontFamily: Q.plex,
+            fontFamily: 'IBMPlexSansArabic',
             fontSize: context.sizes.f(16),
             fontWeight: FontWeight.w700,
           ),
@@ -61,11 +60,11 @@ class QuoteNewVersionScreen extends ConsumerWidget {
               Text(
                 'عرض جديد\nبدل اللي قبله',
                 style: TextStyle(
-                  fontFamily: Q.plex,
+                  fontFamily: 'IBMPlexSansArabic',
                   fontSize: context.sizes.f(23),
                   height: 1.3,
                   fontWeight: FontWeight.w700,
-                  color: Q.ink,
+                  color: AppColors.heading,
                 ),
               ),
               const SizedBox(height: 8),
@@ -73,10 +72,10 @@ class QuoteNewVersionScreen extends ConsumerWidget {
                 'فريق عمران عدّل العرض بعد طلبك. النسخة القديمة اتقفلت، '
                 'ودي النسخة الجديدة. البنود الكاملة في العرض نفسه.',
                 style: TextStyle(
-                  fontFamily: Q.plex,
+                  fontFamily: 'IBMPlexSansArabic',
                   fontSize: context.sizes.f(11.5),
                   height: 1.8,
-                  color: Q.label,
+                  color: AppColors.quietText,
                 ),
               ),
               const SizedBox(height: 16),
@@ -99,10 +98,10 @@ class QuoteNewVersionScreen extends ConsumerWidget {
               Text(
                 'اللي اتغير',
                 style: TextStyle(
-                  fontFamily: Q.plex,
+                  fontFamily: 'IBMPlexSansArabic',
                   fontSize: context.sizes.f(10.5),
                   fontWeight: FontWeight.w700,
-                  color: Q.label,
+                  color: AppColors.quietText,
                 ),
               ),
               const SizedBox(height: 8),
@@ -117,10 +116,10 @@ class QuoteNewVersionScreen extends ConsumerWidget {
                       Text(
                         current.cancelledReason!,
                         style: TextStyle(
-                          fontFamily: Q.plex,
+                          fontFamily: 'IBMPlexSansArabic',
                           fontSize: context.sizes.f(10.5),
                           height: 1.7,
-                          color: Q.quiet,
+                          color: AppColors.quieterText,
                         ),
                       ),
                     ],
@@ -138,8 +137,8 @@ class QuoteNewVersionScreen extends ConsumerWidget {
         Container(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
           decoration: const BoxDecoration(
-            color: Q.page,
-            border: Border(top: BorderSide(color: Q.barLine)),
+            color: AppColors.page,
+            border: Border(top: BorderSide(color: AppColors.hairline)),
           ),
           child: SafeArea(
             top: false,
@@ -229,7 +228,7 @@ class _VersionRow extends StatelessWidget {
         decoration: BoxDecoration(
           border: last
               ? null
-              : const Border(bottom: BorderSide(color: Q.rowLine)),
+              : const Border(bottom: BorderSide(color: AppColors.rowLine)),
         ),
         child: Row(
           children: [
@@ -237,18 +236,18 @@ class _VersionRow extends StatelessWidget {
               width: 26,
               height: 26,
               decoration: BoxDecoration(
-                color: current ? Q.primary : Q.tile,
+                color: current ? AppColors.primary : AppColors.cardTop,
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: current ? Q.primary : Q.btnLine),
+                border: Border.all(color: current ? AppColors.primary : AppColors.quietLine),
               ),
               child: Center(
                 child: Text(
                   quoteNumAr(row.versionNo),
                   style: TextStyle(
-                    fontFamily: Q.plex,
+                    fontFamily: 'IBMPlexSansArabic',
                     fontSize: context.sizes.f(11.5),
                     fontWeight: FontWeight.w700,
-                    color: current ? Q.btnText : Q.quiet,
+                    color: current ? AppColors.onDarkSoft : AppColors.quieterText,
                   ),
                 ),
               ),
@@ -263,10 +262,10 @@ class _VersionRow extends StatelessWidget {
                       Text(
                         'نسخة ${quoteNumAr(row.versionNo)}',
                         style: TextStyle(
-                          fontFamily: Q.plex,
+                          fontFamily: 'IBMPlexSansArabic',
                           fontSize: context.sizes.f(12.5),
                           fontWeight: FontWeight.w700,
-                          color: Q.ink,
+                          color: AppColors.heading,
                         ),
                       ),
                       const SizedBox(width: 6),
@@ -290,9 +289,9 @@ class _VersionRow extends StatelessWidget {
                       quoteDateAr(row.issuedAt),
                     ].join(' · '),
                     style: TextStyle(
-                      fontFamily: Q.plex,
+                      fontFamily: 'IBMPlexSansArabic',
                       fontSize: context.sizes.f(9.5),
-                      color: Q.quiet,
+                      color: AppColors.quieterText,
                     ),
                   ),
                 ],
@@ -302,10 +301,10 @@ class _VersionRow extends StatelessWidget {
             Text(
               quoteMoneyAr(row.total),
               style: TextStyle(
-                fontFamily: Q.plex,
+                fontFamily: 'IBMPlexSansArabic',
                 fontSize: context.sizes.f(12.5),
                 fontWeight: FontWeight.w700,
-                color: current ? Q.ink : Q.quiet,
+                color: current ? AppColors.heading : AppColors.quieterText,
               ),
             ),
           ],
@@ -331,9 +330,9 @@ class _ChangeRow extends StatelessWidget {
             child: Text(
               change.label,
               style: TextStyle(
-                fontFamily: Q.plex,
+                fontFamily: 'IBMPlexSansArabic',
                 fontSize: context.sizes.f(11.5),
-                color: Q.label,
+                color: AppColors.quietText,
               ),
             ),
           ),
@@ -341,22 +340,22 @@ class _ChangeRow extends StatelessWidget {
           Text(
             change.from,
             style: TextStyle(
-              fontFamily: Q.plex,
+              fontFamily: 'IBMPlexSansArabic',
               fontSize: context.sizes.f(11.5),
-              color: Q.quiet,
+              color: AppColors.quieterText,
             ),
           ),
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 6),
-            child: Icon(Icons.arrow_back, size: 12, color: Q.quiet),
+            child: Icon(Icons.arrow_back, size: 12, color: AppColors.quieterText),
           ),
           Text(
             change.to,
             style: TextStyle(
-              fontFamily: Q.plex,
+              fontFamily: 'IBMPlexSansArabic',
               fontSize: context.sizes.f(11.5),
               fontWeight: FontWeight.w700,
-              color: Q.ink,
+              color: AppColors.heading,
             ),
           ),
         ],
