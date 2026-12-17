@@ -9,9 +9,6 @@ import 'payment_data.dart';
 import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';
 
-// ---------------------------------------------------------------------------
-// S7 — cash at workshop: request a visit date + time (staff confirms)
-// ---------------------------------------------------------------------------
 
 class WorkshopVisitScreen extends ConsumerStatefulWidget {
   const WorkshopVisitScreen({super.key, required this.requestId});

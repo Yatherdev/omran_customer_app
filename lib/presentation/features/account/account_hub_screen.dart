@@ -15,7 +15,7 @@ import '../../../core/error_log.dart';
 import '../../../core/workshop_info.dart';
 import '../../../core/theme/theme.dart';
 
-/// حسابي hub [spec 12b]: profile header + five groups + logout/delete.
+/// حسابي hub: profile header + five groups + logout/delete.
 class AccountHubScreen extends ConsumerWidget {
   const AccountHubScreen({super.key});
 

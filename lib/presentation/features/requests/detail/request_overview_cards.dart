@@ -1,9 +1,6 @@
 part of 'request_overview.dart';
 
 
-// -----------------------------------------------------------------------------
-// شيب الحالة
-// -----------------------------------------------------------------------------
 
 class _StatusChip extends StatelessWidget {
   const _StatusChip({required this.label, this.onTap});
@@ -46,9 +43,6 @@ class _StatusChip extends StatelessWidget {
   }
 }
 
-// -----------------------------------------------------------------------------
-// كارت الرحلة — ٤ خطوات بخط متصل ونقط
-// -----------------------------------------------------------------------------
 
 class _JourneyCard extends StatelessWidget {
   const _JourneyCard({
@@ -289,9 +283,6 @@ class _JourneyRow extends StatelessWidget {
   }
 }
 
-// -----------------------------------------------------------------------------
-// شريط الميزانية المدمج
-// -----------------------------------------------------------------------------
 
 class _BudgetStrip extends StatelessWidget {
   const _BudgetStrip({this.band, this.range});
@@ -371,9 +362,6 @@ class _BudgetStrip extends StatelessWidget {
   }
 }
 
-// -----------------------------------------------------------------------------
-// كارت الخانتين — الأوض والصور، كل واحدة بتفتح شيت
-// -----------------------------------------------------------------------------
 
 class _CellsCard extends StatelessWidget {
   const _CellsCard({

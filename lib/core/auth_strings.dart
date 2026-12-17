@@ -1,10 +1,8 @@
-/// Every string on the five auth screens (omran-auth-prompt-v2, section 8).
-/// TODO-COPY: all of these ship as written and await owner approval; the full
-/// list lives in docs/MISSING_COPY.md. No Arabic literal belongs in a widget.
+/// Strings for the auth screens. No Arabic literal belongs in a widget.
 library;
 
 abstract final class AuthStrings {
-  // A1 login
+  // login
   static const loginTitle = 'مرحبًا بعودتك!';
   static const tabEmail = 'إيميل';
   static const tabSoon = 'قريبًا';
@@ -21,7 +19,7 @@ abstract final class AuthStrings {
   static const footerSignup = 'إنشاء حساب';
 
 
-  // A2 signup
+  // signup
   static const signupTitle = 'أهلاً بيك في عمران';
   static const fieldName = 'الاسم';
   static const fieldNameHint = 'الاسم اللي تحب نناديك بيه';
@@ -37,7 +35,7 @@ abstract final class AuthStrings {
   static const termsAnd = 'و';
   static const termsPrivacy = 'سياسة الخصوصية';
 
-  // A3 forgot
+  // forgot password
   static const forgotTitle = 'نسيت الباسورد؟';
   static const forgotSub =
       'اكتب الإيميل اللي سجّلت بيه وهنبعتلك رابط ترجع بيه لحسابك.';
@@ -46,7 +44,7 @@ abstract final class AuthStrings {
   static const forgotNote = 'الرابط صالح ٣٠ دقيقة ولمرة واحدة.';
   static const forgotNoteSent = 'بعتنالك رابط على';
 
-  // A4 confirm
+  // confirm email
   static const confirmTitle = 'أكّد إيميلك';
   static const confirmSubPrefix = 'بعتنالك كود ٦ أرقام على';
   static const confirmResendIn = 'إعادة الإرسال بعد';
@@ -56,7 +54,7 @@ abstract final class AuthStrings {
   static const confirmNote = 'لو الكود مش واصل، بص في مجلد الإعلانات الأول.';
   static const confirmIncomplete = 'أدخل الكود كاملًا';
 
-  // A5 reset
+  // reset password
   static const resetTitle = 'باسورد جديد';
   static const resetSub = 'اختار باسورد جديد، وهتسجّل دخول تلقائيًا بعد الحفظ.';
   static const resetFieldNew = 'الباسورد الجديد';
@@ -65,7 +63,7 @@ abstract final class AuthStrings {
   static const resetCta = 'احفظ الباسورد';
   static const resetCtaRecover = 'ابعت رابط جديد';
 
-  // Validation AUTH-V*
+  // field validation
   static const vEmailEmpty = 'اكتب إيميلك';
   static const vEmailMalformed = 'الإيميل ده مش صحيح';
   static const vPasswordEmpty = 'اكتب الباسورد';
@@ -77,7 +75,7 @@ abstract final class AuthStrings {
   static const vConfirmEmpty = 'أكّد الباسورد';
   static const vPasswordsDiffer = 'الباسوردين مش زي بعض';
 
-  // Server / flow errors AUTH-*
+  // server errors
   static const eBadCredentials =
       'بيانات الدخول مش صحيحة. راجع الإيميل والباسورد';
   static const eEmailNotConfirmed =
@@ -101,8 +99,7 @@ abstract final class AuthStrings {
   static const eProviderOff =
       'تسجيل الدخول بجوجل مش متاح دلوقتي. استخدم بريدك وكلمة السر';
 
-  // ===== v7 pack =====
-  // headline block
+  // headlines
   static const loginHeadline1 = 'خلي بيتك يبقى';
   static const loginHeadline2 = 'على مزاجك';
   static const loginSubtitle = 'ادخل عشان تتابع طلباتك وتفاصيل شغلك';
@@ -119,15 +116,15 @@ abstract final class AuthStrings {
   static const resetHeadline2 = 'خليها قوية';
   static const resetSubtitle = 'لازم 8 حروف على الأقل، وفيها رقم أو رمز';
 
-  // v7 tagline (login + signup only)
+  // tagline (login + signup only)
   static const taglineLine1 = 'أثاث بيتعمل على مقاسك';
   static const taglineLine2 = 'وصنعة تفضل معاك سنين';
 
-  // forgot tagline (under the lockup on A3)
+  // forgot tagline (under the lockup)
   static const forgotTagline1 = 'استرجاع آمن وسريع';
   static const forgotTagline2 = 'كود التغيير بيوصلك على إيميلك';
 
-  // v7 field labels / buttons / footers referenced by the v7 build tree
+  // field labels, buttons, footers
   static const emailLabel = 'الإيميل';
   static const passwordLabel = 'كلمة السر';
   static const forgotPasswordLink = 'نسيت كلمة السر؟';
@@ -151,7 +148,7 @@ abstract final class AuthStrings {
   static const passwordRule = 'لازم 8 حروف على الأقل، وفيها رقم أو رمز';
   static const savePasswordButton = 'احفظ كلمة السر';
   static const resetAfterSaveNote = 'هترجع تسجل دخول بعد الحفظ';
-  // v7 success screen (delta pack)
+  // success screen
   static const successHeadline1 = 'حسابك اتعمل';
   static const successHeadline2 = 'أهلاً بيك في عمران';
   static const successSubtitle = 'تقدر تتابع طلباتك وتفاصيل شغلك من هنا';

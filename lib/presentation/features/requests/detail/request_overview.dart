@@ -150,9 +150,6 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
     _ensureUrls(updated);
   }
 
-  // ---------------------------------------------------------------------------
-  // قراءة الداتا
-  // ---------------------------------------------------------------------------
 
   List<Map<String, dynamic>> get _rooms {
     final raw = widget.request['rooms'];
@@ -204,9 +201,6 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
   /// اسم أوضة الطلب المفرد — «أوضة» لو مفيش اسم في الداتا.
   String get _singleRoomValue => _singleRoomName ?? 'أوضة';
 
-  // ---------------------------------------------------------------------------
-  // خطوة الرحلة الحالية من حالة الطلب (١ لـ٤).
-  // ---------------------------------------------------------------------------
 
   int get _currentStep {
     final raw = widget.request['status'];
@@ -290,9 +284,6 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
     }
   }
 
-  // ---------------------------------------------------------------------------
-  // الواجهة
-  // ---------------------------------------------------------------------------
 
   @override
   Widget build(BuildContext context) {

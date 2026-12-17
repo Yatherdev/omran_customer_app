@@ -11,7 +11,7 @@ import '../../../data/auth_repository.dart';
 import 'auth_ui.dart';
 import '../../../core/theme/theme.dart';
 
-/// A4 تأكيد الإيميل (spec 6a5). Six-digit code, auto-submit on the sixth
+/// تأكيد الإيميل. Six-digit code, auto-submit on the sixth
 /// digit after 120 ms, 60 s resend countdown stored as a deadline (not
 /// remaining seconds) so backgrounding does not pause it.
 class ConfirmScreen extends ConsumerStatefulWidget {
@@ -32,7 +32,7 @@ class _ConfirmScreenState extends ConsumerState<ConfirmScreen> {
   String? _otpErrorText;
 
   // Countdown: the deadline, not the remaining seconds (10c).
-  // Displays ٠٠:٥٩ -> ٠٠:٠٠ per spec.
+  // Displays ٠٠:٥٩ -> ٠٠:٠٠.
   static const _resendSeconds = 59;
   late DateTime _deadline;
   Timer? _ticker;
@@ -95,7 +95,7 @@ class _ConfirmScreenState extends ConsumerState<ConfirmScreen> {
       await ref
           .read(authRepositoryProvider)
           .verifyEmailOtp(widget.email, token);
-      // confirmed -> the success screen, stack cleared (delta pack 5)
+      // confirmed -> the success screen, stack cleared
       if (mounted) {
         context.go('/auth/success', extra: widget.email);
       }
@@ -128,7 +128,7 @@ class _ConfirmScreenState extends ConsumerState<ConfirmScreen> {
     }
   }
 
-  /// «غيّر الإيميل»: back to A2 with name+email kept, password emptied.
+  /// «غيّر الإيميل»: back to signup with name+email kept, password emptied.
   void _changeEmail() {
     context.pushReplacement('/auth/signup',
         extra: {'email': widget.email, 'name': widget.name});

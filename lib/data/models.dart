@@ -34,7 +34,7 @@ class PhotoSlotDef {
   final int sort;
 }
 
-/// Journey v2: one measurement field defined per section (category_field_defs).
+/// One measurement field defined per section (category_field_defs).
 class FieldDef {
   const FieldDef({
     required this.id,
@@ -65,7 +65,7 @@ class FieldDef {
       );
 }
 
-/// Journey v2: one answered field value (request_field_values).
+/// One answered field value (request_field_values).
 /// valueCm is null when the source is «unknown» / «not measured».
 class FieldValue {
   const FieldValue({
@@ -214,7 +214,7 @@ class RequestPhoto {
   );
 }
 
-// ---- quotes (C7/C8), contracts (C12), chat (C10), expert notes (C18) ----
+// quotes, contracts, chat, expert notes
 
 class QuoteItem {
   const QuoteItem({
@@ -358,7 +358,7 @@ class PhotoAnnotation {
       );
 }
 
-// ---- execution phase (C11/C13/C14/C15/C20/C21/C22/C23) ----
+// execution phase
 
 class ProductionStage {
   const ProductionStage({

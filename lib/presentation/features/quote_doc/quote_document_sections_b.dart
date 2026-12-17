@@ -1,7 +1,7 @@
 part of 'quote_document.dart';
 
 
-// --- سجل العروض -------------------------------------------------------
+// سجل العروض
 
 class _HistoryLine extends StatelessWidget {
   const _HistoryLine({required this.data});
@@ -29,7 +29,7 @@ class _HistoryLine extends StatelessWidget {
   }
 }
 
-// --- التوقيع + الأختام --------------------------------------------------
+// التوقيع + الأختام
 
 class _SignatureRow extends StatelessWidget {
   const _SignatureRow({required this.data});
@@ -161,7 +161,7 @@ class _SignatureSquiggle extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-// --- الختم ---------------------------------------------------------------
+// الختم
 
 enum QuoteStampKind { quotation, approved }
 
@@ -303,7 +303,7 @@ class _StampPainter extends CustomPainter {
       old.number != number;
 }
 
-// --- الفوتر --------------------------------------------------------------
+// الفوتر
 
 class _Footer extends StatelessWidget {
   const _Footer({required this.data});

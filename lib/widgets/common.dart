@@ -34,7 +34,7 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
   }
 }
 
-/// Card with the soft warm shadow from the spec.
+/// Card with the soft warm shadow.
 class AppCard extends StatelessWidget {
   const AppCard({
     super.key,
@@ -61,7 +61,7 @@ class AppCard extends StatelessWidget {
           padding: padding,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppRadius.card),
-            // Theme spec: 180deg card gradient + 1pt walnut border,
+            // 180deg card gradient + 1pt walnut border,
             // single soft shadow.
             gradient: const LinearGradient(
               begin: Alignment.topCenter,

@@ -117,7 +117,7 @@ class QuoteRepository {
     );
   }
 
-  /// C7 actions: accept | reject | ask_change.
+  /// accept | reject | ask_change.
   Future<void> respondToQuote(String versionId, String action) async {
     await _client.rpc<void>(
       'quote_respond',
@@ -128,7 +128,7 @@ class QuoteRepository {
 
 
 
-  /// Photos of a request that carry expert annotations (C18).
+  /// Photos of a request that carry expert annotations.
   /// الدبابيس بتتقري من request_photo_annotations (العميل بيشوف
   /// المُرسل بس) — عمود annotations نفسه مش متاح للقراءة المباشرة.
   Future<List<({RequestPhoto photo, List<PhotoAnnotation> notes})>>
@@ -167,7 +167,7 @@ class QuoteRepository {
     ];
   }
 
-  /// Customer reply to one expert note (C18).
+  /// Customer reply to one expert note.
   Future<void> replyToAnnotation(
     String photoId,
     String noteId,

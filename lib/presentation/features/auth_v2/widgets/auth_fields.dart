@@ -6,7 +6,7 @@ import '../auth_ui.dart';
 import '../../../../core/theme/theme.dart';
 
 
-/// A labelled auth field with the seven shared states (spec 3f).
+/// A labelled auth field with the seven shared states.
 class AuthField extends StatefulWidget {
   const AuthField({
     super.key,
@@ -200,7 +200,7 @@ class _AuthFieldState extends State<AuthField> {
   }
 }
 
-/// The one email field used by login, signup and forgot (v7 4.4). LTR text,
+/// The one email field used by login, signup and forgot. LTR text,
 /// same pill as every other field.
 class AuthEmailField extends StatelessWidget {
   const AuthEmailField({
@@ -269,7 +269,7 @@ class AuthNote extends StatelessWidget {
       );
 }
 
-/// Line-level error shown under a button (spec 6a1 step 5).
+/// Line-level error shown under a button.
 class AuthLineError extends StatelessWidget {
   const AuthLineError(this.text, {super.key});
   final String text;

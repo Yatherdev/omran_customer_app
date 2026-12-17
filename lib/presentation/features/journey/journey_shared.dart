@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/theme.dart';
 
 
-/// Shared pieces for the order journey screens (spec 3e). Each exists once.
+/// Shared pieces for the order journey screens. Each exists once.
 
 /// Pushed-screen app bar: back chevron, centred title, trailing reference.
 class JourneyAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -279,7 +279,7 @@ class JourneySectionHeader extends StatelessWidget {
   }
 }
 
-/// Pinned bottom action bar (spec 3d).
+/// Pinned bottom action bar.
 class JourneyActionBar extends StatelessWidget {
   const JourneyActionBar({super.key, required this.children});
   final List<Widget> children;

@@ -62,7 +62,7 @@ String configValue(Map<String, dynamic>? c, String k) {
   return s.startsWith('TODO-OWNER') ? '' : s;
 }
 
-/// زي configValue، بس بيرجّع القيمة الحقيقية لو الconfig فاضي أو TODO-OWNER.
+/// زي configValue، بس بيرجّع القيمة الحقيقية لو الconfig فاضي أو placeholder.
 String configValueOr(Map<String, dynamic>? c, String k, String fallback) {
   final v = configValue(c, k);
   return v.isEmpty ? fallback : v;

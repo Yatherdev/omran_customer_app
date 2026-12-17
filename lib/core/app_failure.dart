@@ -78,7 +78,7 @@ class KnownCode {
 }
 
 const Map<String, KnownCode> kProjectCodes = <String, KnownCode>{
-  // ---- الدفعات ----
+  // الدفعات
   'pay_split_missing':
       KnownCode('PAY-SPLIT', 'العرض محتاج نسب الدفعات قبل الاعتماد. كلّم الفريق.', AppFailureKind.server),
   'pay_split_not_100':
@@ -94,7 +94,7 @@ const Map<String, KnownCode> kProjectCodes = <String, KnownCode>{
   'not_cash_payment':
       KnownCode('PAY-CASH', 'الدفعة دي مش دفع كاش في الورشة.', AppFailureKind.validation),
 
-  // ---- المواعيد ----
+  // المواعيد
   'slot_full': KnownCode('SLOT-FULL', 'الميعاد ده اتملى. اختار ميعاد تاني.', AppFailureKind.conflict, retryable: true),
   'slot_not_free': KnownCode('SLOT-TAKEN', 'الميعاد ده مش متاح. اختار ميعاد تاني.', AppFailureKind.conflict, retryable: true),
   'slot_taken': KnownCode('SLOT-TAKEN', 'الميعاد ده اتحجز. اختار ميعاد تاني.', AppFailureKind.conflict, retryable: true),
@@ -104,7 +104,7 @@ const Map<String, KnownCode> kProjectCodes = <String, KnownCode>{
   'visit_not_cancellable': KnownCode('VISIT-LOCK', 'مش بنقدر نلغي الزيارة دي دلوقتي. كلّم الفريق.', AppFailureKind.conflict),
   'bad_date': KnownCode('DATE', 'التاريخ مش مقبول. اختار تاريخ تاني.', AppFailureKind.validation, retryable: true),
 
-  // ---- العروض ----
+  // العروض
   'offer_expired': KnownCode('OFFER-EXPIRED', 'العرض ده انتهت صلاحيته.', AppFailureKind.conflict),
   'offer_not_open': KnownCode('OFFER-CLOSED', 'العرض ده مش مفتوح للاعتماد دلوقتي.', AppFailureKind.conflict),
   'not_current_offer': KnownCode('OFFER-OLD', 'العرض ده مش آخر نسخة. افتح أحدث عرض.', AppFailureKind.conflict),
@@ -120,7 +120,7 @@ const Map<String, KnownCode> kProjectCodes = <String, KnownCode>{
   'version_not_open': KnownCode('VERSION-CLOSED', 'نسخة العرض دي مش مفتوحة.', AppFailureKind.conflict),
   'terms_required': KnownCode('TERMS', 'لازم توافق على الشروط الأول.', AppFailureKind.validation, retryable: true),
 
-  // ---- الطلب ----
+  // الطلب
   'request_not_found': KnownCode('REQ-404', 'مش لاقيين الطلب ده.', AppFailureKind.notFound),
   'request_already_submitted': KnownCode('REQ-SENT', 'الطلب ده اتبعت خلاص.', AppFailureKind.conflict),
   'category_required': KnownCode('REQ-CAT', 'اختار نوع الطلب الأول.', AppFailureKind.validation, retryable: true),
@@ -132,7 +132,7 @@ const Map<String, KnownCode> kProjectCodes = <String, KnownCode>{
   'media_required': KnownCode('MEDIA', 'لازم صورة أو مرفق مع الرسالة دي.', AppFailureKind.validation, retryable: true),
   'bad_storage_path': KnownCode('STORAGE', 'مش قادرين نرفع الملف ده. جرّب صورة تانية.', AppFailureKind.validation, retryable: true),
 
-  // ---- الاعتماد والتغييرات ----
+  // الاعتماد والتغييرات
   'change_pending': KnownCode('CHANGE-PENDING', 'فيه طلب تغيير مفتوح بالفعل.', AppFailureKind.conflict),
   'change_already_pending': KnownCode('CHANGE-PENDING', 'فيه طلب تغيير مفتوح بالفعل.', AppFailureKind.conflict),
   'not_waiting_for_customer': KnownCode('REVIEW-STATE', 'الطلب مش مستني ردك دلوقتي.', AppFailureKind.conflict),
@@ -150,7 +150,7 @@ const Map<String, KnownCode> kProjectCodes = <String, KnownCode>{
   'err_no_contract': KnownCode('CONTRACT-NONE', 'مفيش عقد على الطلب ده لسه.', AppFailureKind.conflict),
   'err_stage_limit': KnownCode('STAGE-LIMIT', 'مش بنقدر ننقل للمرحلة دي دلوقتي.', AppFailureKind.conflict),
 
-  // ---- الصلاحيات ----
+  // الصلاحيات
   'forbidden': KnownCode('PERM', 'مش مسموح لك بالإجراء ده.', AppFailureKind.permission),
   'not_allowed': KnownCode('PERM', 'مش مسموح لك بالإجراء ده.', AppFailureKind.permission),
   'not_owner': KnownCode('OWNER', 'الطلب ده مش بتاعك.', AppFailureKind.permission),
@@ -160,7 +160,7 @@ const Map<String, KnownCode> kProjectCodes = <String, KnownCode>{
   'not_authenticated': KnownCode('AUTH', 'لازم تسجل دخول تاني.', AppFailureKind.auth),
   'forbidden_columns': KnownCode('PERM', 'مش مسموح لك بالإجراء ده.', AppFailureKind.permission),
 
-  // ---- حالة عامة ----
+  // حالة عامة
   'not_found': KnownCode('404', 'الحاجة دي مش موجودة.', AppFailureKind.notFound),
   'bad_status': KnownCode('STATE', 'الحالة اتغيرت. افتح الصفحة تاني.', AppFailureKind.conflict, retryable: true),
   'bad_transition': KnownCode('STATE', 'الخطوة دي مش متاحة في الحالة الحالية.', AppFailureKind.conflict),
@@ -185,7 +185,7 @@ const Map<String, KnownCode> kProjectCodes = <String, KnownCode>{
   'no_manager_review': KnownCode('REVIEW-NONE', 'مفيش مراجعة مدير مطلوبة.', AppFailureKind.conflict),
   'not_closed': KnownCode('NOT-CLOSED', 'الحاجة دي لسه مفتوحة.', AppFailureKind.conflict),
 
-  // ---- رسايل إنجليزي جاهزة من الداتابيز (مش أكواد، نصوص كاملة) ----
+  // رسايل إنجليزي جاهزة من الداتابيز (مش أكواد، نصوص كاملة)
   'contract is frozen': KnownCode(
     'CONTRACT-FROZEN',
     'العقد مقفول بعد التوقيع. أي تعديل يبقى طلب تغيير.',

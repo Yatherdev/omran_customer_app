@@ -61,14 +61,14 @@ class AuthRepository {
   /// Must be whitelisted in Supabase -> Authentication -> URL Configuration.
   static const String emailRedirectTo = 'omran://auth-callback';
 
-  /// Auth v2 deep links (spec 7c). The scheme is omran:// (the app's own);
-  /// the prompt's wood:// names map onto these three paths.
+  /// Deep links for the email-confirm / reset / OAuth flows.
+  /// The scheme is omran:// (the app's own).
   static const String confirmRedirectTo = 'omran://auth/confirm';
   static const String resetRedirectTo = 'omran://auth/reset';
   static const String oauthRedirectTo = 'omran://auth/callback';
 
   /// Email + password sign-up. The handle_new_user trigger creates the
-  /// customer profile; full_name is collected on A2 and passed through.
+  /// customer profile; full_name is collected at signup and passed through.
   Future<AuthResponse> signUpWithEmail(
     String email,
     String password, {
@@ -84,15 +84,15 @@ class AuthRepository {
         },
       );
 
-  /// A4: verify the six-digit signup code.
+  /// Verify the six-digit signup code.
   Future<AuthResponse> verifyEmailOtp(String email, String token) =>
       _client.auth.verifyOTP(type: OtpType.signup, token: token, email: email);
 
-  /// A4: resend the signup code and restart its countdown on screen.
+  /// Resend the signup code and restart its countdown on screen.
   Future<void> resendSignupOtp(String email) =>
       _client.auth.resend(type: OtpType.signup, email: email);
 
-  /// A3: ask Supabase to mail a recovery link to [email].
+  /// Ask Supabase to mail a recovery link to [email].
   Future<void> sendPasswordReset(String email) =>
       _client.auth.resetPasswordForEmail(email, redirectTo: resetRedirectTo);
 
@@ -119,7 +119,7 @@ class AuthRepository {
     }
   }
 
-  /// A5: set the new password on the live recovery session.
+  /// Set the new password on the live recovery session.
   Future<UserResponse> updatePassword(String newPassword) async {
     final res = await _client.auth
         .updateUser(UserAttributes(password: newPassword));
@@ -127,7 +127,7 @@ class AuthRepository {
     return res;
   }
 
-  /// A5: sign out every session except this device after a reset.
+  /// Sign out every session except this device after a reset.
   Future<void> signOutOtherSessions() =>
       _client.auth.signOut(scope: SignOutScope.others);
 

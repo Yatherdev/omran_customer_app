@@ -8,9 +8,9 @@ import '../../../data/auth_repository.dart';
 import 'auth_ui.dart';
 import '../../../core/theme/theme.dart';
 
-/// A5 إعادة تعيين الباسورد (spec 6a6). Only works with a live recovery
-/// session; without one it shows AUTH-18 and the button becomes
-/// «ابعت رابط جديد» -> A3. Never a blank screen.
+/// إعادة تعيين الباسورد. Only works with a live recovery
+/// session; without one it shows the expired-link error and the button becomes
+/// «ابعت رابط جديد» -> forgot-password screen. Never a blank screen.
 class ResetScreen extends ConsumerStatefulWidget {
   const ResetScreen({super.key});
 

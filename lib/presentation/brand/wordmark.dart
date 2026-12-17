@@ -6,7 +6,7 @@ import '../../core/theme/theme.dart';
 /// final ن is drawn as tree rings (thick outer gold ring, thin inner ring,
 /// filled centre). See docs/adr/003-logo-flutter-widgets.md.
 ///
-/// Rules from the spec (PDF p4): never redraw the rings, never move the dot,
+/// Rules: never redraw the rings, never move the dot,
 /// never re-letter the word. Light variant for photos/dark surfaces.
 class Wordmark extends StatelessWidget {
   const Wordmark({
@@ -75,7 +75,7 @@ class _WordmarkText extends StatelessWidget {
         )..layout(maxWidth: constraints.maxWidth);
 
         final size = painter.size;
-        // Locate the final logical char (ن) to place the ring dot.
+        // Final logical char (ن) carries the ring dot.
         final boxes = painter.getBoxesForSelection(
           const TextSelection(baseOffset: 4, extentOffset: 5),
         );
@@ -142,10 +142,8 @@ class _WordmarkPainter extends CustomPainter {
     final outerRadius = fontSize * 0.17;
     final patchRadius = outerRadius * 1.25;
 
-    // Hide the original glyph dot.
     canvas.drawCircle(center, patchRadius, Paint()..color = patchColor);
 
-    // Thick outer gold ring.
     canvas.drawCircle(
       center,
       outerRadius,
@@ -154,7 +152,6 @@ class _WordmarkPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = outerRadius * 0.42,
     );
-    // Thin inner ring.
     canvas.drawCircle(
       center,
       outerRadius * 0.62,
@@ -163,7 +160,6 @@ class _WordmarkPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = outerRadius * 0.14,
     );
-    // Filled centre.
     canvas.drawCircle(center, outerRadius * 0.34, Paint()..color = centerColor);
   }
 

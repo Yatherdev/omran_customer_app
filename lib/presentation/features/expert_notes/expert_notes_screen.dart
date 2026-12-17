@@ -20,7 +20,7 @@ final _notesProvider = FutureProvider.family<
   },
 );
 
-/// C18 Expert notes on my photos [p27]: numbered pins on the customer's
+/// Expert notes on my photos: numbered pins on the customer's
 /// photos with the expert's comments; reply per note.
 class ExpertNotesScreen extends ConsumerWidget {
   const ExpertNotesScreen({super.key, required this.requestId});

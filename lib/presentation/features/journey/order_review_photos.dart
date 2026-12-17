@@ -1,9 +1,6 @@
 part of 'order_review_screen.dart';
 
 
-// ---------------------------------------------------------------------------
-// Photo rail for one room: 3:2 pager, pins, arrows, dots, comments
-// ---------------------------------------------------------------------------
 
 class _RoomPhotos extends ConsumerStatefulWidget {
   const _RoomPhotos({required this.photos});
@@ -292,9 +289,6 @@ class _PhotoAnnotations extends StatelessWidget {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Footer: reply hint line + chat/send + request quote
-// ---------------------------------------------------------------------------
 
 class _ReviewFooter extends ConsumerStatefulWidget {
   const _ReviewFooter({
@@ -422,9 +416,6 @@ class _DisabledSend extends StatelessWidget {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Change-request card — unchanged feature, kept as-is
-// ---------------------------------------------------------------------------
 
 class _ChangeCard extends StatelessWidget {
   const _ChangeCard(

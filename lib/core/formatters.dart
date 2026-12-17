@@ -1,8 +1,8 @@
 /// Shared formatters for the order journey. Money stays Western digits;
-/// dates, times and counts use Arabic-Indic numerals (spec 3h).
+/// dates, times and counts use Arabic-Indic numerals.
 library;
 
-/// Western -> Arabic-Indic digits. Convert at the edge only (auth spec 3h):
+/// Western -> Arabic-Indic digits. Convert at the edge only:
 /// never inside a widget twice, never on an email, phone or password.
 String toArabicDigits(String s) => s.replaceAllMapped(
       RegExp('[0-9]'),
@@ -35,8 +35,8 @@ String formatTimeAr(String? iso) {
 
 String formatCountAr(num? n) => n == null ? '' : _arDigits('$n');
 
-/// First 6 chars of the request id, uppercased — the human order ref shown
-/// in headers (same as request_detail_screen used to compute inline).
+/// First 6 chars of the request id, uppercased — the human order ref
+/// shown in headers.
 String orderRef(String requestId) {
   final raw = requestId.replaceAll('-', '');
   return (raw.length >= 6 ? raw.substring(0, 6) : raw).toUpperCase();

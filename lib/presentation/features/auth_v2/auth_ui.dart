@@ -2,8 +2,7 @@ import '../../../core/theme/theme.dart';
 export 'widgets/auth_widgets.dart';
 
 
-/// v7 geometry tokens (pack section 2). Every measured value on the six
-/// approved auth screens lives here.
+/// Geometry tokens for the auth screens. Every measured value lives here.
 abstract final class AuthDims {
   const AuthDims._();
 
@@ -103,7 +102,7 @@ abstract final class AuthDims {
   static const double iconXl = 26;
 }
 
-/// Asset paths for the v7 auth kit.
+/// Asset paths for the auth kit.
 abstract final class AuthAssets {
   static const String lockupLight = 'assets/brand/omran-lockup-light.svg';
   static const String lockupLightNor =

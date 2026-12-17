@@ -1,9 +1,6 @@
 part of 'order_review_screen.dart';
 
 
-// ---------------------------------------------------------------------------
-// Reviewer card
-// ---------------------------------------------------------------------------
 
 class _ReviewerCard extends StatelessWidget {
   const _ReviewerCard({required this.review});
@@ -61,9 +58,6 @@ class _ReviewerCard extends StatelessWidget {
   }
 }
 
-// ---------------------------------------------------------------------------
-// General notes card (whole request, no room)
-// ---------------------------------------------------------------------------
 
 class _GeneralNotesCard extends StatelessWidget {
   const _GeneralNotesCard({required this.notes});
@@ -110,9 +104,6 @@ class _NoteLine extends StatelessWidget {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Room block
-// ---------------------------------------------------------------------------
 
 IconData _roomIcon(String name) {
   if (name.contains('مطبخ')) return Icons.kitchen_outlined;
@@ -226,9 +217,6 @@ class _RoomBlock extends StatelessWidget {
   }
 }
 
-// ---------------------------------------------------------------------------
-// One room note + its reply editor
-// ---------------------------------------------------------------------------
 
 class _RoomNote extends ConsumerStatefulWidget {
   const _RoomNote({required this.note, required this.requestId});

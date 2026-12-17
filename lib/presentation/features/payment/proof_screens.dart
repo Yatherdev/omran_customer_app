@@ -14,9 +14,6 @@ import '../../../core/app_error_reporter.dart';
 import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';
 
-// ---------------------------------------------------------------------------
-// S4 — upload transfer proof  +  S5 — under review
-// ---------------------------------------------------------------------------
 
 class PaymentProofScreen extends ConsumerStatefulWidget {
   const PaymentProofScreen({

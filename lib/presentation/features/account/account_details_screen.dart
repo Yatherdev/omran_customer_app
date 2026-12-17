@@ -9,7 +9,7 @@ import 'account_scaffold.dart';
 import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';
 
-/// بياناتي [spec 12c]: name, phone, area, email, birth date.
+/// بياناتي: name, phone, area, email, birth date.
 
 class AccountDetailsScreen extends ConsumerStatefulWidget {
   const AccountDetailsScreen({super.key});

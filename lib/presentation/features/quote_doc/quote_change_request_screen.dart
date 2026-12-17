@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../data/chat_repository.dart';
-import '../../../data/models.dart';
 import '../../../data/quote_repository.dart';
 import 'quote_document.dart';
 import 'quote_palette.dart';

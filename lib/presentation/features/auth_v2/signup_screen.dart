@@ -10,13 +10,13 @@ import 'auth_ui.dart';
 import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';
 
-/// A2 إنشاء حساب (spec 6a3, PDF C2). Mandatory: no customer reaches the app
+/// إنشاء حساب. Mandatory: no customer reaches the app
 /// without an account. Three fields, one walnut button, social row, terms.
 class SignupScreen extends ConsumerStatefulWidget {
   const SignupScreen({super.key, this.initialEmail, this.initialName});
 
-  /// Pre-populated when returning from A4 «غيّر الإيميل» (name+email kept,
-  /// password always empty per spec).
+  /// Pre-populated when returning from «غيّر الإيميل» (name+email kept,
+  /// password always empty).
   final String? initialEmail;
   final String? initialName;
 
@@ -137,7 +137,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
         return;
       }
       // session != null (confirm email off): straight to the success screen,
-      // stack cleared so back can't return to signup (delta pack 6)
+      // stack cleared so back can't return to signup
       if (mounted) {
         context.go('/auth/success', extra: _email.text.trim());
       }
@@ -160,7 +160,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
       });
       if (toastMsg != null) showAuthToast(context, toastMsg!);
       // user_already_exists after a successful signup means the account
-      // exists and the person is mid-confirmation -> A4, not an error.
+      // exists and the person is mid-confirmation -> confirm screen, not an error.
       if (e.message.toLowerCase().contains('already')) {
         context.push('/auth/confirm',
             extra: {

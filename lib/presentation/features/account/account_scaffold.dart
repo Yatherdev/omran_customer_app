@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/theme.dart';
 
 
-/// Hairline divider color from the account-pages spec.
+/// Hairline divider color for account pages.
 const Color kAccountHairline = AppColors.hairline;
 
 /// Shared scaffold for every حسابي sub-page: RTL back chevron at the

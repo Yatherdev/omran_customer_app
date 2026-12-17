@@ -10,9 +10,6 @@ import '../../../core/workshop_info.dart';
 import 'payment_data.dart';
 import '../../../core/theme/theme.dart';
 
-// ---------------------------------------------------------------------------
-// S8 — visit confirmed
-// ---------------------------------------------------------------------------
 
 class VisitConfirmedScreen extends ConsumerWidget {
   const VisitConfirmedScreen({

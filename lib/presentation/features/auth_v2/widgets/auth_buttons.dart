@@ -7,7 +7,7 @@ import '../../../../core/theme/theme.dart';
 
 
 /// The one walnut button. Never disabled-by-validation: screens validate on
-/// tap (DECISION D2). [loading] keeps the walnut fill with a light spinner.
+/// tap. [loading] keeps the walnut fill with a light spinner.
 class AuthPrimaryButton extends StatefulWidget {
   const AuthPrimaryButton({
     super.key,

@@ -14,7 +14,7 @@ class CatalogRepository {
 
   final SupabaseClient _client;
 
-  /// Journey v2: only customer-visible sections reach the app.
+  /// Only customer-visible sections reach the app.
   /// Legacy categories keep customer_visible = false (hidden, not deleted).
   Future<List<Category>> fetchCategories() async {
     final rows = await _client
@@ -33,7 +33,7 @@ class CatalogRepository {
     ];
   }
 
-  /// Journey v2: measurement field definitions for one section.
+  /// Measurement field definitions for one section.
   Future<List<FieldDef>> fetchFieldDefs(String categoryId) async {
     final rows = await _client
         .from('category_field_defs')
@@ -83,7 +83,7 @@ class CatalogRepository {
     ];
   }
 
-  /// All approved colors (for grouping/counts in C25 and the C26 grid).
+  /// All approved colors (for grouping/counts in the catalog grid).
   Future<List<CatalogColor>> fetchAllColors() async {
     final rows = await _client
         .from('material_colors')

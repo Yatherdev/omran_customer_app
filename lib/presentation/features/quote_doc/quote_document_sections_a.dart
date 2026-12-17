@@ -1,7 +1,7 @@
 part of 'quote_document.dart';
 
 
-// --- letterhead ----------------------------------------------------------
+// letterhead
 
 class _Header extends StatelessWidget {
   const _Header({required this.data});
@@ -67,7 +67,7 @@ class _Header extends StatelessWidget {
   }
 }
 
-// --- رقم العرض / التاريخ / الصلاحية --------------------------------------
+// رقم العرض / التاريخ / الصلاحية
 
 class _MetaTable extends StatelessWidget {
   const _MetaTable({required this.data});
@@ -123,7 +123,7 @@ class _MetaTable extends StatelessWidget {
       );
 }
 
-// --- section label with its rule -----------------------------------------
+// section label with its rule
 
 class _SectionLabel extends StatelessWidget {
   const _SectionLabel({required this.text, this.badge});
@@ -170,7 +170,7 @@ class _SectionLabel extends StatelessWidget {
   }
 }
 
-// --- بيانات العرض: الوحدة / الاسم / الموبايل / العنوان + 3 خانات -----------
+// بيانات العرض: الوحدة / الاسم / الموبايل / العنوان + 3 خانات
 
 class _OfferData extends StatelessWidget {
   const _OfferData({required this.data});
@@ -265,7 +265,7 @@ class _OfferData extends StatelessWidget {
       );
 }
 
-// --- البنود: الاسم يمين، البيان في الوسط باهت، السعر شمال ---------------------
+// البنود: الاسم يمين، البيان في الوسط باهت، السعر شمال
 
 class _Items extends StatelessWidget {
   const _Items({required this.items, required this.total});
@@ -359,7 +359,7 @@ class _Items extends StatelessWidget {
   }
 }
 
-// --- الخامات المستخدمة: الخامة · الكود · النوع ----------------------------
+// الخامات المستخدمة: الخامة · الكود · النوع
 
 class _Materials extends StatelessWidget {
   const _Materials({required this.materials});
@@ -456,7 +456,7 @@ TextStyle _mBody(BuildContext context) => TextStyle(
   color: Q.ink,
 );
 
-// --- إجمالي الوحدة + المقدم + الباقي ---------------------------------------
+// إجمالي الوحدة + المقدم + الباقي
 
 class _Totals extends StatelessWidget {
   const _Totals({required this.data});
@@ -554,7 +554,7 @@ class _Totals extends StatelessWidget {
   }
 }
 
-// --- الشروط الستة -------------------------------------------------------
+// الشروط الستة
 
 class _Terms extends StatelessWidget {
   const _Terms({required this.terms});

@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import '../core/theme/theme.dart';
 
 
-/// Six-box OTP input used by C2 (phone verification).
+/// Six-box OTP input used by signup (email verification).
 class OtpInput extends StatefulWidget {
   const OtpInput({
     super.key,

@@ -5,7 +5,7 @@ import 'auth_repository.dart';
 import 'realtime_db_tick.dart';
 import '../core/workshop_info.dart';
 
-/// RPC access for the order journey screens (spec omran-order-journey).
+/// RPC access for the order journey screens.
 /// Every screen makes exactly one call; the server composes the snapshot.
 class JourneyRepository {
   JourneyRepository(this._client);

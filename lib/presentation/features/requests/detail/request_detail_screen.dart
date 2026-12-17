@@ -1,4 +1,4 @@
-// SCREEN 12 — متابعة الطلب
+// متابعة الطلب
 // Replaces the old detail screen. Four stops, no percentages, and the expert's
 // question in the same screen when there is one.
 import 'package:flutter/material.dart';

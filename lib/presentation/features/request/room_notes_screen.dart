@@ -1,4 +1,4 @@
-// SCREEN 4: ملاحظات الأوضة
+// ملاحظات الأوضة
 // آخر خطوة في كل أوضة. الصور مرقّمة فوق، والملاحظة بتتكتب في الأوضة نفسها.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

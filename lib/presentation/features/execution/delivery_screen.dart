@@ -20,7 +20,7 @@ final _deliveryProvider = FutureProvider.family<Delivery?, String>(
   },
 );
 
-/// C15 التسليم والتركيب والضمان [p39]: confirm receipt, star rating +
+/// التسليم والتركيب والضمان: confirm receipt, star rating +
 /// review, warranty card, maintenance/complaint entry point.
 class DeliveryScreen extends ConsumerStatefulWidget {
   const DeliveryScreen({super.key, required this.requestId});

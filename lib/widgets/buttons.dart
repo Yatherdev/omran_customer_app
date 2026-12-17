@@ -4,7 +4,7 @@ import '../core/theme/theme.dart';
 
 enum AppButtonStyle { primary, bright, outline, text }
 
-/// Omran button. Min height 48dp tap target per spec.
+/// Omran button. Min height 48dp tap target.
 class AppButton extends StatelessWidget {
   const AppButton({
     super.key,
