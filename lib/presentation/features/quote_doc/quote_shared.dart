@@ -7,8 +7,8 @@
 // زي ما هما. مفيش تنسيق أرقام بيتكتب مرتين.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../data/quote_repository.dart';
 import 'quote_document.dart';
 import 'quote_palette.dart';
 import '../../../core/theme/theme.dart';
@@ -714,11 +714,10 @@ class QuoteHistoryRow {
 /// من طلب تاني.
 final quoteHistoryProvider =
     FutureProvider.family<List<QuoteHistoryRow>, String>((ref, requestId) async {
-  final rows = await Supabase.instance.client
-      .rpc<dynamic>('get_quote_history', params: {'p_request_id': requestId});
+  final rows =
+      await ref.watch(quoteRepositoryProvider).fetchQuoteHistory(requestId);
   return [
-    for (final r in (rows as List? ?? const []))
-      QuoteHistoryRow.fromJson(Map<String, dynamic>.from(r as Map)),
+    for (final r in rows) QuoteHistoryRow.fromJson(r),
   ];
 });
 

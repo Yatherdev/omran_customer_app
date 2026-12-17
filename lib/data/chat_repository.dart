@@ -87,6 +87,17 @@ abstract interface class ChatApi {
   Future<void> markRead(String conversationId);
   Future<void> rateConversation(String conversationId, int rating);
   Future<String> openRequestChat(String requestId);
+
+  /// قناة أحداث المحادثة: إدراج رسايل + تحديث صف المحادثة.
+  /// بيرجّع القناة بعد الاشتراك — الشاشات تلغيها في dispose.
+  RealtimeChannel conversationEventsChannel(
+    String conversationId, {
+    required void Function() onMessagesChanged,
+    required void Function() onConversationChanged,
+  });
+
+  /// قناة «يكتب الآن» عبر presence — نفس اسم قناة تطبيق الموظفين.
+  RealtimeChannel typingChannel(String conversationId);
 }
 
 class ChatRepository implements ChatApi {
@@ -295,25 +306,45 @@ class ChatRepository implements ChatApi {
 
   // -- realtime ---------------------------------------------------------------
 
-  /// Live message inserts for one conversation.
-  RealtimeChannel messagesChannel(String conversationId) => _client
-      .channel('chat-$conversationId')
-      .onPostgresChanges(
-        event: PostgresChangeEvent.insert,
-        schema: 'public',
-        table: 'messages',
-        filter: PostgresChangeFilter(
-          type: PostgresChangeFilterType.eq,
-          column: 'conversation_id',
-          value: conversationId,
-        ),
-        callback: (_) {},
-      );
-
   /// Typing indicator via presence (no table). Customer broadcasts
   /// {typing: true/false}; staff app reads the same channel.
+  @override
   RealtimeChannel typingChannel(String conversationId) =>
       _client.channel('typing-$conversationId');
+
+  @override
+  RealtimeChannel conversationEventsChannel(
+    String conversationId, {
+    required void Function() onMessagesChanged,
+    required void Function() onConversationChanged,
+  }) {
+    final channel = _client
+        .channel('chat-msgs-$conversationId')
+        .onPostgresChanges(
+          event: PostgresChangeEvent.insert,
+          schema: 'public',
+          table: 'messages',
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: 'conversation_id',
+            value: conversationId,
+          ),
+          callback: (_) => onMessagesChanged(),
+        )
+        .onPostgresChanges(
+          event: PostgresChangeEvent.update,
+          schema: 'public',
+          table: 'conversations',
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: 'id',
+            value: conversationId,
+          ),
+          callback: (_) => onConversationChanged(),
+        );
+    channel.subscribe();
+    return channel;
+  }
 }
 
 /// الشاشات بتقرا النوع المجرّد، فتقدر تستبدله بـfake في الاختبار.

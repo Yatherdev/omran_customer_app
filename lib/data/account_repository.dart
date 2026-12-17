@@ -223,6 +223,27 @@ class AccountRepository {
   /// customer still has a non-terminal request.
   Future<void> deleteAccount() =>
       _client.rpc<void>('delete_my_account');
+
+  // -- notifications -----------------------------------------------------
+
+  /// أحدث ١٠٠ إشعار للمستخدم الحالي (RLS: صفوفه بس).
+  Future<List<Map<String, dynamic>>> fetchNotifications() async {
+    final uid = _client.auth.currentUser?.id;
+    if (uid == null) return const [];
+    final rows = await _client
+        .from('notifications')
+        .select('id, type, payload, read_at, created_at')
+        .eq('user_id', uid)
+        .order('created_at', ascending: false)
+        .limit(100);
+    return [
+      for (final r in rows as List) Map<String, dynamic>.from(r as Map),
+    ];
+  }
+
+  /// يعلّم إشعارات كمقروءة («mark_notifications_read»).
+  Future<void> markNotificationsRead(List<int> ids) =>
+      _client.rpc<int>('mark_notifications_read', params: {'p_ids': ids});
 }
 
 final accountRepositoryProvider = Provider<AccountRepository>(

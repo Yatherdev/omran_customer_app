@@ -17,6 +17,13 @@ class AuthRepository {
 
   String? get currentUserId => _client.auth.currentUser?.id;
 
+  /// البريد المؤكد للحساب الحالي — null لو مفيش جلسة.
+  String? get currentUserEmail => _client.auth.currentUser?.email;
+
+  /// true لما الجلسة تقول إن الإيميل اتأكد فعلاً.
+  bool get isEmailConfirmed =>
+      _client.auth.currentUser?.emailConfirmedAt != null;
+
   bool get isSignedIn => _client.auth.currentSession != null;
 
   /// Sends the SMS OTP. [phone] must be E.164, e.g. +201012345678.

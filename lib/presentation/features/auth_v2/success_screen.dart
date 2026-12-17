@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../data/auth_repository.dart';
 import '../../../core/auth_strings.dart';
 import 'auth_ui.dart';
 import '../../../core/error_log.dart';
@@ -15,7 +16,7 @@ import '../../../core/theme/theme.dart';
 /// Nothing here is a placeholder. The address is the one that was verified, and
 /// the state row reads the session the verify call produced. If the session
 /// cannot prove the address is confirmed, the row is not drawn at all.
-class SuccessScreen extends StatelessWidget {
+class SuccessScreen extends ConsumerWidget {
   const SuccessScreen({super.key, this.email});
 
   /// The address that was just confirmed, passed by the screen that verified
@@ -23,10 +24,10 @@ class SuccessScreen extends StatelessWidget {
   final String? email;
 
   /// The address to show: the argument first, the session second.
-  String? get _address {
+  String? _address(WidgetRef ref) {
     if (email != null && email!.isNotEmpty) return email;
     try {
-      return Supabase.instance.client.auth.currentUser?.email;
+      return ref.read(authRepositoryProvider).currentUserEmail;
     } catch (e) {
       logError('success_screen._address', e);
       return null;
@@ -36,10 +37,9 @@ class SuccessScreen extends StatelessWidget {
   /// True only when the session says the address is confirmed. Guarded so the
   /// widget still builds in a test harness that overrides the Supabase client
   /// with a local one: an unprovable state is not drawn, never assumed.
-  bool get _confirmed {
+  bool _confirmed(WidgetRef ref) {
     try {
-      return Supabase.instance.client.auth.currentUser?.emailConfirmedAt !=
-          null;
+      return ref.read(authRepositoryProvider).isEmailConfirmed;
     } catch (e) {
       logError('success_screen._confirmed', e);
       return false;
@@ -47,9 +47,9 @@ class SuccessScreen extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final String? address = _address;
-    final bool confirmed = _confirmed;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final String? address = _address(ref);
+    final bool confirmed = _confirmed(ref);
 
     return AuthScaffold(
       child: Column(

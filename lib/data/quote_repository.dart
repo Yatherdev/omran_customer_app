@@ -182,6 +182,51 @@ class QuoteRepository {
       },
     );
   }
+  /// سجل عروض طلب واحد — كل النسخ، الأحدث أولاً («get_quote_history»).
+  Future<List<Map<String, dynamic>>> fetchQuoteHistory(
+      String requestId) async {
+    final rows = await _client.rpc<dynamic>(
+        'get_quote_history',
+        params: {'p_request_id': requestId});
+    return [
+      for (final r in (rows as List? ?? const []))
+        Map<String, dynamic>.from(r as Map),
+    ];
+  }
+
+  /// باكدج شاشة العرض: النسخة + اسم المصدِر + سجل طلبها.
+  /// اسم المصدِر نداء محروس — لو فشل بيرجع فاضي مش بيكسر الشاشة.
+  Future<
+      ({
+        Map<String, dynamic> raw,
+        String issuer,
+        List<Map<String, dynamic>> history,
+      })> fetchQuoteView(String versionId) async {
+    final raw = Map<String, dynamic>.from(
+      await _client.rpc<dynamic>('get_quote', params: {
+        'p_version_id': versionId,
+      }) as Map,
+    );
+
+    var issuer = '';
+    try {
+      issuer = (await _client.rpc<dynamic>('get_quote_issuer', params: {
+            'p_version_id': versionId,
+          })) as String? ??
+          '';
+    } catch (_) {
+      issuer = '';
+    }
+
+    final historyRows = await _client.rpc<dynamic>(
+        'get_quote_history',
+        params: {'p_request_id': raw['request_id']});
+    final history = [
+      for (final h in (historyRows as List? ?? const []))
+        Map<String, dynamic>.from(h as Map),
+    ];
+    return (raw: raw, issuer: issuer, history: history);
+  }
 }
 
 final quoteRepositoryProvider = Provider<QuoteRepository>(
