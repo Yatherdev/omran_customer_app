@@ -54,7 +54,7 @@ class AppSendPhotoCard extends StatelessWidget {
                     Text(
                       'اختار أوضتك',
                       style: AppType.of(context).bodyStrong.copyWith(
-                        fontSize: 13,
+                        fontSize: context.sizes.f(13),
                         color: AppColors.ink,
                       ),
                     ),
@@ -62,7 +62,7 @@ class AppSendPhotoCard extends StatelessWidget {
                     Text(
                       'وتابع طلبك مع الفريق',
                       style: AppType.of(context).caption.copyWith(
-                        fontSize: 10.5,
+                        fontSize: context.sizes.f(10.5),
                         color: AppColors.ink2,
                       ),
                     ),

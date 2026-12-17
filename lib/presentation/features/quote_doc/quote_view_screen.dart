@@ -127,11 +127,11 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
         backgroundColor: Q.primary,
         foregroundColor: Q.btnText,
         elevation: 0,
-        title: const Text(
+        title: Text(
           'عرض السعر',
           style: TextStyle(
             fontFamily: Q.plex,
-            fontSize: 16,
+            fontSize: context.sizes.f(16),
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -154,9 +154,9 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
                   ),
                   child: Text(
                     '${quoteNumAr(async.value!.index)} من ${quoteNumAr(async.value!.count)}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: Q.plex,
-                      fontSize: 11,
+                      fontSize: context.sizes.f(11),
                       color: Q.btnText,
                     ),
                   ),
@@ -209,12 +209,12 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
             children: [
               const Icon(Icons.info_outline, size: 14, color: Q.copper),
               const SizedBox(width: 7),
-              const Expanded(
+              Expanded(
                 child: Text(
                   'فيه نسخة أحدث — اضغط تشوفها',
                   style: TextStyle(
                     fontFamily: Q.plex,
-                    fontSize: 11,
+                    fontSize: context.sizes.f(11),
                     fontWeight: FontWeight.w700,
                     color: Q.ink,
                   ),
@@ -239,9 +239,9 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
           Q.ltr(
             Text(
               'عرض ${quoteOfferNoAr(d.offerNumber)}',
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: Q.plex,
-                fontSize: 11,
+                fontSize: context.sizes.f(11),
                 fontWeight: FontWeight.w700,
                 color: Q.ink,
               ),
@@ -254,7 +254,7 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
                 : 'الصلاحية حتى ${quoteDateFromIsoAr(d.validUntil)}',
             style: TextStyle(
               fontFamily: Q.plex,
-              fontSize: 11,
+              fontSize: context.sizes.f(11),
               color: d.isExpired ? Q.fail : Q.label,
             ),
           ),
@@ -326,9 +326,9 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
                     Expanded(
                       child: Text(
                         'فيه ${quoteNumAr(data.count)} عروض لك — ده العرض رقم ${quoteNumAr(data.index)}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: Q.plex,
-                          fontSize: 13,
+                          fontSize: context.sizes.f(13),
                           fontWeight: FontWeight.w700,
                           color: Q.ink,
                         ),
@@ -341,18 +341,18 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
                 data.count > 1
                     ? 'الموافقة على رقم ${quoteNumAr(data.index)} تُلغي ${others.join(' و')} · مفيش اعتماد بعد انتهاء الصلاحية'
                     : 'مفيش اعتماد بعد انتهاء الصلاحية',
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: Q.plex,
-                  fontSize: 11,
+                  fontSize: context.sizes.f(11),
                   height: 1.7,
                   color: Q.label,
                 ),
               ),
               Text(
                 'الاعتماد بختم وتاريخ واسمك · مفيش تعديل بعد الإرسال',
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: Q.plex,
-                  fontSize: 11,
+                  fontSize: context.sizes.f(11),
                   height: 1.7,
                   color: Q.label,
                 ),
@@ -363,7 +363,7 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
                   note,
                   style: TextStyle(
                     fontFamily: Q.plex,
-                    fontSize: 11.5,
+                    fontSize: context.sizes.f(11.5),
                     fontWeight: FontWeight.w700,
                     color: noteColor,
                   ),
@@ -388,9 +388,9 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
                       d.isExpired
                           ? 'العرض انتهى — اطلب عرض محدّث'
                           : 'مش مناسب؟ اطلب تعديل',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: Q.plex,
-                        fontSize: 11.5,
+                        fontSize: context.sizes.f(11.5),
                         fontWeight: FontWeight.w700,
                         color: Q.copper,
                       ),
@@ -639,7 +639,7 @@ class _Button extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontFamily: Q.plex,
-                    fontSize: 12.5,
+                    fontSize: context.sizes.f(12.5),
                     fontWeight: FontWeight.w700,
                     color: fg,
                   ),

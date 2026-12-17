@@ -102,7 +102,7 @@ class MembershipCard extends StatelessWidget {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: AppText.of(context).section.copyWith(
-                                      fontSize: 17,
+                                      fontSize: context.sizes.f(17),
                                       color: AppColors.heading,
                                     ),
                                   ),

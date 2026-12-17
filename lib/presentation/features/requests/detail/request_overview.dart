@@ -335,10 +335,10 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'عليك دفعة مستحقة',
                             style: TextStyle(
-                              fontSize: 12.5,
+                              fontSize: context.sizes.f(12.5),
                               fontWeight: FontWeight.w700,
                               color: AppColors.warm,
                             ),
@@ -346,8 +346,8 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
                           const SizedBox(height: 2),
                           Text(
                             '${formatEgp(due.totalEgp)} · اضغط عشان تدفع',
-                            style: const TextStyle(
-                              fontSize: 11,
+                            style: TextStyle(
+                              fontSize: context.sizes.f(11),
                               color: AppColors.warm,
                             ),
                           ),
@@ -1520,12 +1520,12 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
                 ),
               ),
               const SizedBox(height: 8),
-              const Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(horizontal: 20),
                 child: Text(
                   'اسحب لتقلّب · واضغط على الصورة الصغيرة للانتقال',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 10, color: _cHint),
+                  style: TextStyle(fontSize: context.sizes.f(10), color: _cHint),
                 ),
               ),
               const SizedBox(height: 16),
@@ -1582,7 +1582,7 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
                 title,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 15.5,
+                  fontSize: context.sizes.f(15.5),
                   fontWeight: FontWeight.w700,
                   color: cs.onSurface,
                 ),
@@ -1592,7 +1592,7 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
                 body,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: context.sizes.f(12),
                   height: 1.6,
                   color: cs.onSurfaceVariant,
                 ),
@@ -1654,7 +1654,7 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
             child: Text(
               label,
               style: TextStyle(
-                fontSize: 13,
+                fontSize: context.sizes.f(13),
                 fontWeight: FontWeight.w700,
                 color: fg,
               ),

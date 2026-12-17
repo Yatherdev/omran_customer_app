@@ -12,6 +12,7 @@ import 'quote_document.dart';
 import 'quote_palette.dart';
 import 'quote_shared.dart';
 import 'quote_view_screen.dart';
+import '../../../core/theme/theme.dart';
 
 class QuoteChangeRequestScreen extends ConsumerStatefulWidget {
   const QuoteChangeRequestScreen({super.key, required this.versionId});
@@ -147,11 +148,11 @@ class _QuoteChangeRequestScreenState
       appBar: AppBar(
         backgroundColor: Q.sheet,
         foregroundColor: Q.ink,
-        title: const Text(
+        title: Text(
           'طلب تعديل',
           style: TextStyle(
             fontFamily: Q.plex,
-            fontSize: 16,
+            fontSize: context.sizes.f(16),
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -174,23 +175,23 @@ class _QuoteChangeRequestScreenState
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
             children: [
-              const Text(
+              Text(
                 'عايز تعدّل حاجة في العرض؟',
                 style: TextStyle(
                   fontFamily: Q.plex,
-                  fontSize: 23,
+                  fontSize: context.sizes.f(23),
                   height: 1.3,
                   fontWeight: FontWeight.w700,
                   color: Q.ink,
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 'قولنا إيه اللي مش مناسب، وفريق عمران هيعتلك عرض معدّل. '
                 'العرض الحالي هيفضل شغال لحد ما توصل النسخة الجديدة.',
                 style: TextStyle(
                   fontFamily: Q.plex,
-                  fontSize: 11.5,
+                  fontSize: context.sizes.f(11.5),
                   height: 1.8,
                   color: Q.label,
                 ),
@@ -228,19 +229,19 @@ class _QuoteChangeRequestScreenState
                   minLines: 4,
                   maxLines: 7,
                   textAlign: TextAlign.start,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: Q.plex,
-                    fontSize: 12,
+                    fontSize: context.sizes.f(12),
                     height: 1.7,
                     color: Q.ink,
                   ),
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     border: InputBorder.none,
                     hintText: 'مثال: الدوالب عايزه بلون أفتح، وممكن أشيل الترسيحة '
                         'وأسيب السرير بس. تقدر تكتب أي تفاصيل تساعدنا نحسب صح.',
                     hintStyle: TextStyle(
                       fontFamily: Q.plex,
-                      fontSize: 11.5,
+                      fontSize: context.sizes.f(11.5),
                       height: 1.7,
                       color: Q.quiet,
                     ),
@@ -309,9 +310,9 @@ class _FieldLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
-      style: const TextStyle(
+      style: TextStyle(
         fontFamily: Q.plex,
-        fontSize: 10.5,
+        fontSize: context.sizes.f(10.5),
         fontWeight: FontWeight.w700,
         color: Q.label,
       ),
@@ -345,7 +346,7 @@ class _ReasonChip extends StatelessWidget {
           label,
           style: TextStyle(
             fontFamily: Q.plex,
-            fontSize: 11.5,
+            fontSize: context.sizes.f(11.5),
             fontWeight: FontWeight.w700,
             color: selected ? Q.btnText : Q.money,
           ),

@@ -8,6 +8,7 @@ import 'dart:ui' as ui;
 
 import '../../../core/workshop_info.dart';
 import 'payment_data.dart';
+import '../../../core/theme/theme.dart';
 
 // ---------------------------------------------------------------------------
 // S8 — visit confirmed
@@ -44,16 +45,16 @@ class VisitConfirmedScreen extends ConsumerWidget {
         child: Row(
           children: [
             Text(label,
-                style: const TextStyle(
-                    fontFamily: Q.plex, fontSize: 12, color: Q.label)),
+                style: TextStyle(
+                    fontFamily: Q.plex, fontSize: context.sizes.f(12), color: Q.label)),
             const Spacer(),
             Directionality(
               textDirection:
                   ltr ? ui.TextDirection.ltr : ui.TextDirection.rtl,
               child: Text(value,
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontFamily: Q.amiri,
-                      fontSize: 14,
+                      fontSize: context.sizes.f(14),
                       fontWeight: FontWeight.w700,
                       color: Q.ink)),
             ),
@@ -85,11 +86,11 @@ class VisitConfirmedScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 20),
-          const Center(
+          Center(
             child: Text('تم تأكيد الزيارة',
                 style: TextStyle(
                     fontFamily: Q.amiri,
-                    fontSize: 22,
+                    fontSize: context.sizes.f(22),
                     fontWeight: FontWeight.w700,
                     color: Q.ink)),
           ),
@@ -102,10 +103,10 @@ class VisitConfirmedScreen extends ConsumerWidget {
                 if (timeLabel != null) row('الساعة', timeLabel, ltr: true),
                 if (address.isNotEmpty) row('العنوان', address),
                 const SizedBox(height: 8),
-                const Text(
+                Text(
                   'طلبك وصل للورشة وهيأكّد معاك الموعد. هتلاقي التأكيد هنا.',
                   style: TextStyle(
-                      fontFamily: Q.plex, fontSize: 12, color: Q.label),
+                      fontFamily: Q.plex, fontSize: context.sizes.f(12), color: Q.label),
                 ),
               ],
             ),
@@ -123,23 +124,23 @@ class VisitConfirmedScreen extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(14),
                 ),
               ),
-              child: const Text('رجوع للطلب',
+              child: Text('رجوع للطلب',
                   style: TextStyle(
                       fontFamily: Q.plex,
-                      fontSize: 14,
+                      fontSize: context.sizes.f(14),
                       color: Q.primary)),
             ),
           ),
           const SizedBox(height: 12),
           Text.rich(
             TextSpan(
-              style: const TextStyle(
-                  fontFamily: Q.plex, fontSize: 12, color: Q.quiet),
+              style: TextStyle(
+                  fontFamily: Q.plex, fontSize: context.sizes.f(12), color: Q.quiet),
               children: [
                 const TextSpan(text: 'لو محتاج تغيّر الميعاد، كلّمنا على '),
                 TextSpan(
                   text: 'واتساب',
-                  style: const TextStyle(
+                  style: TextStyle(
                       color: Q.primary, fontWeight: FontWeight.w700),
                   recognizer: whatsapp.isEmpty
                       ? null

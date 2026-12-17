@@ -12,6 +12,7 @@ import '../../../data/payment_repository.dart';
 import '../quote_doc/quote_document.dart';
 import '../quote_doc/quote_palette.dart';
 import 'payment_data.dart';
+import '../../../core/theme/theme.dart';
 
 class PaymentDueScreen extends ConsumerWidget {
   const PaymentDueScreen({super.key, required this.requestId});
@@ -26,11 +27,11 @@ class PaymentDueScreen extends ConsumerWidget {
       appBar: AppBar(
         backgroundColor: Q.sheet,
         foregroundColor: Q.ink,
-        title: const Text(
+        title: Text(
           'الدفعات',
           style: TextStyle(
             fontFamily: Q.plex,
-            fontSize: 16,
+            fontSize: context.sizes.f(16),
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -60,9 +61,9 @@ class PaymentDueScreen extends ConsumerWidget {
         if (next != null) ...[
           Text(
             'مستحقة عليك دلوقتي',
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: Q.plex,
-              fontSize: 10.5,
+              fontSize: context.sizes.f(10.5),
               fontWeight: FontWeight.w700,
               color: Q.gold,
             ),
@@ -70,9 +71,9 @@ class PaymentDueScreen extends ConsumerWidget {
           const SizedBox(height: 7),
           Text(
             next.titleAr,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: Q.plex,
-              fontSize: 23,
+              fontSize: context.sizes.f(23),
               fontWeight: FontWeight.w700,
               color: Q.ink,
             ),
@@ -80,9 +81,9 @@ class PaymentDueScreen extends ConsumerWidget {
           const SizedBox(height: 8),
           Text(
             '${next.subtitleAr} · ${quotePercentAr(next.percent)} من إجمالي العرض',
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: Q.plex,
-              fontSize: 11.5,
+              fontSize: context.sizes.f(11.5),
               height: 1.7,
               color: Q.label,
             ),
@@ -98,20 +99,20 @@ class PaymentDueScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'المطلوب',
                   style: TextStyle(
                     fontFamily: Q.plex,
-                    fontSize: 10,
+                    fontSize: context.sizes.f(10),
                     color: Q.label,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   formatEgp(next.amountEgp),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: Q.plex,
-                    fontSize: 27,
+                    fontSize: context.sizes.f(27),
                     fontWeight: FontWeight.w700,
                     color: Q.primary,
                   ),
@@ -138,11 +139,11 @@ class PaymentDueScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 16),
         ],
-        const Text(
+        Text(
           'كل الدفعات',
           style: TextStyle(
             fontFamily: Q.plex,
-            fontSize: 10.5,
+            fontSize: context.sizes.f(10.5),
             fontWeight: FontWeight.w700,
             color: Q.label,
           ),
@@ -160,14 +161,14 @@ class PaymentDueScreen extends ConsumerWidget {
           const SizedBox(height: 10),
         ],
         if (rows.isEmpty)
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(top: 20),
             child: Text(
               'لسه مفيش دفعات على الطلب ده.',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontFamily: Q.plex,
-                fontSize: 11.5,
+                fontSize: context.sizes.f(11.5),
                 color: Q.quiet,
               ),
             ),
@@ -197,9 +198,9 @@ class _PrimaryAction extends StatelessWidget {
           child: Center(
             child: Text(
               label,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: Q.plex,
-                fontSize: 14,
+                fontSize: context.sizes.f(14),
                 fontWeight: FontWeight.w700,
                 color: Q.btnText,
               ),
@@ -243,9 +244,9 @@ class _PaymentTile extends StatelessWidget {
                   children: [
                     Text(
                       row.titleAr,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: Q.plex,
-                        fontSize: 14,
+                        fontSize: context.sizes.f(14),
                         fontWeight: FontWeight.w700,
                         color: Q.ink,
                       ),
@@ -253,9 +254,9 @@ class _PaymentTile extends StatelessWidget {
                     const SizedBox(height: 3),
                     Text(
                       '${row.subtitleAr} · ${quotePercentAr(row.percent)}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: Q.plex,
-                        fontSize: 10,
+                        fontSize: context.sizes.f(10),
                         color: Q.quiet,
                       ),
                     ),
@@ -273,7 +274,7 @@ class _PaymentTile extends StatelessWidget {
                   row.stateAr,
                   style: TextStyle(
                     fontFamily: Q.plex,
-                    fontSize: 9.5,
+                    fontSize: context.sizes.f(9.5),
                     fontWeight: FontWeight.w700,
                     color: fg,
                   ),
@@ -286,9 +287,9 @@ class _PaymentTile extends StatelessWidget {
             children: [
               Text(
                 formatEgp(row.amountEgp),
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: Q.plex,
-                  fontSize: 15,
+                  fontSize: context.sizes.f(15),
                   fontWeight: FontWeight.w700,
                   color: Q.primary,
                 ),
@@ -314,9 +315,9 @@ class _PaymentTile extends StatelessWidget {
               ),
               child: Text(
                 'الورشة رفضت الإثبات: ${row.rejectReason}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: Q.plex,
-                  fontSize: 10.5,
+                  fontSize: context.sizes.f(10.5),
                   height: 1.6,
                   color: Q.fail,
                 ),

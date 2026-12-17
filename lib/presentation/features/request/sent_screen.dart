@@ -103,7 +103,7 @@ class _SentScreenState extends ConsumerState<SentScreen> {
                                   _error!,
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
-                                    fontSize: 13,
+                                    fontSize: context.sizes.f(13),
                                     color: AppColors.textSecondary,
                                   ),
                                 ),
@@ -174,7 +174,7 @@ class _SentScreenState extends ConsumerState<SentScreen> {
                       Text(
                         'رقم الطلب',
                         style: TextStyle(
-                          fontSize: 11.5,
+                          fontSize: context.sizes.f(11.5),
                           fontWeight: FontWeight.w400,
                           color: AppColors.textMuted,
                         ),
@@ -185,7 +185,7 @@ class _SentScreenState extends ConsumerState<SentScreen> {
                         child: Text(
                           _orderNumber,
                           style: TextStyle(
-                            fontSize: 25,
+                            fontSize: context.sizes.f(25),
                             fontWeight: FontWeight.w500,
                             letterSpacing: 2.6,
                             color: AppColors.brandWalnutDeep,
@@ -226,7 +226,7 @@ class _SentScreenState extends ConsumerState<SentScreen> {
                       Text(
                         'اللي جاي',
                         style: TextStyle(
-                          fontSize: 13.5,
+                          fontSize: context.sizes.f(13.5),
                           fontWeight: FontWeight.w500,
                           color: AppColors.textPrimary,
                         ),
@@ -318,7 +318,7 @@ class _SentScreenState extends ConsumerState<SentScreen> {
         Text(
           label,
           style: TextStyle(
-            fontSize: 11.5,
+            fontSize: context.sizes.f(11.5),
             fontWeight: FontWeight.w400,
             color: AppColors.textMuted,
           ),
@@ -327,7 +327,7 @@ class _SentScreenState extends ConsumerState<SentScreen> {
         Text(
           value,
           style: TextStyle(
-            fontSize: 14,
+            fontSize: context.sizes.f(14),
             fontWeight: FontWeight.w500,
             color: AppColors.textPrimary,
           ),
@@ -367,7 +367,7 @@ class _SentScreenState extends ConsumerState<SentScreen> {
               Text(
                 title,
                 style: TextStyle(
-                  fontSize: 13,
+                  fontSize: context.sizes.f(13),
                   fontWeight: FontWeight.w500,
                   height: 1.55,
                   color: AppColors.textPrimary,
@@ -379,7 +379,7 @@ class _SentScreenState extends ConsumerState<SentScreen> {
                 Text(
                   detail,
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: context.sizes.f(12),
                     fontWeight: FontWeight.w300,
                     height: 1.6,
                     color: AppColors.textMuted,
@@ -407,7 +407,7 @@ class _SentScreenState extends ConsumerState<SentScreen> {
             child: Text(
               'تابع طلبك',
               style: TextStyle(
-                fontSize: 15,
+                fontSize: context.sizes.f(15),
                 fontWeight: FontWeight.w500,
                 color: AppColors.onBrand,
               ),
@@ -500,7 +500,7 @@ class _Header extends StatelessWidget {
           'استلمنا طلبك',
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontSize: 27,
+            fontSize: context.sizes.f(27),
             fontWeight: FontWeight.w300,
             height: 1.4,
             letterSpacing: 0,
@@ -514,7 +514,7 @@ class _Header extends StatelessWidget {
             'هنراجع التصميم والمقاسات والخامات، ونتواصل معاك لو محتاجين أي تفاصيل قبل عرض السعر.',
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: 12.5,
+              fontSize: context.sizes.f(12.5),
               fontWeight: FontWeight.w300,
               height: 1.95,
               color: AppColors.textSecondary,

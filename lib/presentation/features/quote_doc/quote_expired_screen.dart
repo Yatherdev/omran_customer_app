@@ -12,6 +12,7 @@ import 'quote_document.dart';
 import 'quote_palette.dart';
 import 'quote_shared.dart';
 import 'quote_view_screen.dart';
+import '../../../core/theme/theme.dart';
 
 class QuoteExpiredScreen extends ConsumerStatefulWidget {
   const QuoteExpiredScreen({super.key, required this.versionId});
@@ -70,11 +71,11 @@ class _QuoteExpiredScreenState extends ConsumerState<QuoteExpiredScreen> {
       appBar: AppBar(
         backgroundColor: Q.sheet,
         foregroundColor: Q.ink,
-        title: const Text(
+        title: Text(
           'عرض السعر',
           style: TextStyle(
             fontFamily: Q.plex,
-            fontSize: 16,
+            fontSize: context.sizes.f(16),
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -115,12 +116,12 @@ class _QuoteExpiredScreenState extends ConsumerState<QuoteExpiredScreen> {
                 ),
               ),
               const SizedBox(height: 14),
-              const Text(
+              Text(
                 'العرض ده انتهى',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontFamily: Q.plex,
-                  fontSize: 23,
+                  fontSize: context.sizes.f(23),
                   fontWeight: FontWeight.w700,
                   color: Q.ink,
                 ),
@@ -130,9 +131,9 @@ class _QuoteExpiredScreenState extends ConsumerState<QuoteExpiredScreen> {
                 'العرض كان صالح لحد $validUntil. بعد المدة دي الأسعار بتتغير '
                 'مع أسعار الخامات، فمش بنقدر نأكده زي ما هو.',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: Q.plex,
-                  fontSize: 11.5,
+                  fontSize: context.sizes.f(11.5),
                   height: 1.8,
                   color: Q.label,
                 ),
@@ -151,9 +152,9 @@ class _QuoteExpiredScreenState extends ConsumerState<QuoteExpiredScreen> {
                         const Spacer(),
                         Text(
                           'عرض ${quoteOfferNoAr(d.offerNumber)}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontFamily: Q.plex,
-                            fontSize: 13,
+                            fontSize: context.sizes.f(13),
                             fontWeight: FontWeight.w700,
                             color: Q.ink,
                           ),
@@ -187,21 +188,21 @@ class _QuoteExpiredScreenState extends ConsumerState<QuoteExpiredScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'تقدر تعمل إيه',
                       style: TextStyle(
                         fontFamily: Q.plex,
-                        fontSize: 10.5,
+                        fontSize: context.sizes.f(10.5),
                         color: Q.label,
                       ),
                     ),
                     const SizedBox(height: 8),
-                    const Text(
+                    Text(
                       'اطلب عرض محدّث، هيراجعوا الأسعار وهيبعتلك نفس البنود '
                       'بسعر اليوم في عرض جديد.',
                       style: TextStyle(
                         fontFamily: Q.plex,
-                        fontSize: 11.5,
+                        fontSize: context.sizes.f(11.5),
                         height: 1.8,
                         color: Q.money,
                       ),
@@ -221,12 +222,12 @@ class _QuoteExpiredScreenState extends ConsumerState<QuoteExpiredScreen> {
                 ),
               ),
               const SizedBox(height: 14),
-              const Text(
+              Text(
                 'طلبك نفسه لسه موجود، مفيش حاجة اتلغت.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontFamily: Q.plex,
-                  fontSize: 10.5,
+                  fontSize: context.sizes.f(10.5),
                   color: Q.quiet,
                 ),
               ),
