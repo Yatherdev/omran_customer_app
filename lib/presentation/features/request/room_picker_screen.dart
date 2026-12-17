@@ -13,7 +13,6 @@ import '../../../core/kit/app_icons.dart';
 import '../../../core/kit/app_sections.dart';
 import '../../../widgets/app_banner.dart';
 import '../../../widgets/app_button.dart';
-import '../../../widgets/app_empty_state.dart';
 import '../../../widgets/app_flow_scaffold.dart';
 import '../../../widgets/app_hero.dart';
 import '../../../widgets/app_section_card.dart';
@@ -157,9 +156,15 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
       _error = null;
     });
     try {
+      // الكتالوج ممكن يكون وقع وقت فتح الشاشة — الكروت من القائمة
+      // المحلية أصلاً، فبنحاول نجيبه تاني هنا قبل الحفظ عشان القسم
+      // يتحفظ بـ id حقيقي.
+      final cats = rows.isEmpty
+          ? await ref.read(catalogRepositoryProvider).fetchCategories()
+          : rows;
       final repo = ref.read(requestRepositoryProvider);
       final byName = <String, Category>{
-        for (final c in rows) c.nameAr.trim(): c,
+        for (final c in cats) c.nameAr.trim(): c,
       };
       // القسم بتاع كل أوضة بيتاخد بالاسم من الكتالوج — أوضة النوم
       // والدريسنج ممكن يكون ليهم قسم واحد هناك، والمفتاح هو اللي بيفرّق.
@@ -285,24 +290,23 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
         onBack: () => goBack(context),
         body: const AppSkeletonList(rows: 4),
       ),
-      error: (_, __) => AppFlowScaffold(
-        title: 'الأوض',
-        steps: plan.bar,
-        step: step,
-        onBack: () => goBack(context),
-        body: AppErrorState(
-          title: 'مش قادرين نحمّل الأوض',
-          onRetry: () => ref.invalidate(_categoriesProvider),
-        ),
-      ),
-      data: (rows) {
-        final cards = _cards();
-        return AppFlowScaffold(
-          title: 'الأوض',
-          steps: plan.bar,
-          step: step,
-          onBack: () => goBack(context),
-          busy: _saving || _restoring,
+      // فشل تحميل الكتالوج مش بيوقف الشاشة: الكروت من القائمة المحلية،
+      // والـid بيتجاب تاني وقت الحفظ.
+      error: (_, __) => _build(const <Category>[]),
+      data: _build,
+    );
+  }
+
+  Widget _build(List<Category> rows) {
+    final cards = _cards();
+    final plan = journeyPlanOf(ref, _requestId);
+    final step = plan.stepOf(JourneyPlan.roomsKey);
+    return AppFlowScaffold(
+      title: 'الأوض',
+      steps: plan.bar,
+      step: step,
+      onBack: () => goBack(context),
+      busy: _saving || _restoring,
           banner: _error == null
               ? null
               : AppBanner(
@@ -334,8 +338,6 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
             label: 'رجوع للرئيسية',
             onPressed: () => goBack(context),
           ),
-        );
-      },
     );
   }
 }

@@ -18,6 +18,7 @@ import '../../../widgets/app_skeleton.dart';
 import '../../../widgets/app_thumb_strip.dart';
 import 'full_furnishing_journey.dart';
 import '../../../core/error_log.dart';
+import '../../../core/app_failure.dart';
 import '../../../core/theme/theme.dart';
 
 class RoomNotesScreen extends ConsumerStatefulWidget {
@@ -59,8 +60,18 @@ class _RoomNotesScreenState extends ConsumerState<RoomNotesScreen> {
   }
 
   Future<void> _read() async {
-    final request =
-        await ref.read(roomRequestProvider(widget.requestId).future);
+    Map<String, dynamic>? request;
+    try {
+      request = await ref.read(roomRequestProvider(widget.requestId).future);
+    } catch (e) {
+      logError('room_notes_screen._read', e);
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = failureFrom(e, operation: 'room_notes_screen._read').message;
+      });
+      return;
+    }
     final load = roomLoadFromRequest(
       request,
       widget.requestId,

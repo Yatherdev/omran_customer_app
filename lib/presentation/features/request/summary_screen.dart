@@ -57,10 +57,22 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
       final request = await repo.fetchRequest(widget.requestId);
       final photos = await repo.fetchPhotos(widget.requestId);
       final fieldRows = await repo.fetchFieldValues(widget.requestId);
-      final urls = <String, String>{};
-      for (final p in photos) {
-        urls[p.id] = await ref.read(catalogRepositoryProvider).signedUrl('request-media', p.storagePath);
-      }
+      // التوقيع بالتوازي: صورة واحدة بتفشل متسقطش الشاشة — بتتخطى
+      // وباقي الصور بتظهر بلينكاتها.
+      final catalog = ref.read(catalogRepositoryProvider);
+      final signed = await Future.wait(<Future<MapEntry<String, String>?>>[
+        for (final p in photos)
+          catalog
+              .signedUrl('request-media', p.storagePath)
+              .then<MapEntry<String, String>?>(
+                (url) => MapEntry<String, String>(p.id, url),
+              )
+              .catchError((_) => null),
+      ]);
+      final urls = <String, String>{
+        for (final e in signed)
+          if (e != null) e.key: e.value,
+      };
       if (!mounted) return;
       setState(() {
         _request = request;

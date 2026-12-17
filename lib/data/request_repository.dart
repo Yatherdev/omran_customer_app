@@ -316,163 +316,17 @@ class RequestRepository {
     List<Map<String, dynamic>> rooms, {
     String? categoryId,
   }) async {
-    await _client.from('requests').update({
-      'rooms': rooms,
-      if (categoryId != null && categoryId.isNotEmpty) 'category_id': categoryId,
-    }).eq('id', requestId);
-
-    // الوحدات: صف لكل أوضة بترتيب العميل. الصفوف الموجودة بتتحدّث في مكانها
-    // (معرّفها ما بيتغيّرش، فصور وبنود العرض اللي مربوطة بيها ما تتوهش).
-    final existing = await _client
-        .from('request_rooms')
-        .select('id, sort, category_id, room_key')
-        .eq('request_id', requestId)
-        .order('sort');
-    // مفتاح الوحدة: القسم + room_key. أول وحدة من قسم ليها room_key = ''،
-    // واللي بعدها '<category_id>#<n>' — فالصفوف القديمة (كلها '') بتتطابق
-    // زي ما هي، وأوضتين من نفس القسم بيبقى لكل واحدة صفها.
-    String rowKey(Object? categoryId, Object? roomKey) =>
-        '${categoryId ?? ''}|${roomKey ?? ''}';
-    final byKey = <String, String>{
-      for (final row in existing)
-        rowKey(row['category_id'], row['room_key']): row['id'] as String,
-    };
-    final kept = <String>{};
-    final seenPerCategory = <String, int>{};
-    for (var i = 0; i < rooms.length; i++) {
-      final raw = rooms[i]['category_id'];
-      final cid = raw is String ? raw.trim() : '';
-      // مفيش قسم = مفيش وحدة تتسجل.
-      if (cid.isEmpty) continue;
-      final n = seenPerCategory[cid] ?? 0;
-      seenPerCategory[cid] = n + 1;
-      final roomKey = n == 0 ? '' : '$cid#$n';
-      final key = rowKey(cid, roomKey);
-      kept.add(key);
-      final notes = (rooms[i]['notes'] as String?)?.trim() ?? '';
-      // جاهزية المكان بقت على الأوضة: بتنكتب مع صفها في نفس النداء،
-      // فأوضة «لسه بيتشطب» مابتلغي «جاهز» بتاعة اللي جنبها.
-      final readyRaw = rooms[i]['place_ready'];
-      final ready = readyRaw is String && placeReadyValues.contains(readyRaw)
-          ? readyRaw
-          : null;
-      final row = <String, dynamic>{
-        'request_id': requestId,
-        'category_id': cid,
-        'room_key': roomKey,
-        'sort': i,
-        'notes_ar': notes.isEmpty ? null : notes,
-        // القيمة بتتكتب بس لو الأوضة عندها واحدة — عشان حفظ تاني (صور أو
-        // مقاسات) ما يمسحش جاهزية اتسجلت قبل كده في الداتابيز.
-        if (rooms[i].containsKey('place_ready')) 'place_ready': ready,
-      };
-      final id = byKey[key];
-      if (id == null) {
-        final inserted = await _client
-            .from('request_rooms')
-            .insert(row)
-            .select('id')
-            .single();
-        byKey[key] = inserted['id'] as String;
-      } else {
-        await _client.from('request_rooms').update(row).eq('id', id);
-      }
-    }
-    // الوحدات اللي اتشالت من الطلب بتتشال هي ومقاساتها (cascade).
-    for (final entry in byKey.entries) {
-      if (!kept.contains(entry.key)) {
-        await _client.from('request_rooms').delete().eq('id', entry.value);
-      }
-    }
-
-    // مستوى الطلب واحتياجاته: بيتجمعوا من الأوض هنا مرة واحدة،
-    // عشان شاشة المتابعة وعدّاد الجاهزية يقرأوا حاجة حقيقية.
-    final needs = <String>{};
-    for (final room in rooms) {
-      final raw = room['needs'];
-      if (raw is List) {
-        for (final n in raw) {
-          if (n is String && n.trim().isNotEmpty) needs.add(n);
-        }
-      }
-    }
-    String? level;
-    if (rooms.length == 1) {
-      final raw = rooms.first['level'];
-      if (raw is String) level = levelToDb(raw);
-    }
-    await _client.from('requests').update({
-      'needs': needs.toList(),
-      if (level != null) 'level': level,
-    }).eq('id', requestId);
-
-    // مقاسات كل أوضة مربوطة بصفها. الأوضة اللي مالهاش صف (لسه مختارتش قسم)
-    // مالهاش مقاسات تتكتب: مفيش صفوف على مستوى الطلب خلاص.
-    final seenForFields = <String, int>{};
-    for (var i = 0; i < rooms.length; i++) {
-      final raw = rooms[i]['category_id'];
-      final cid = raw is String ? raw.trim() : '';
-      if (cid.isEmpty) continue;
-      final n = seenForFields[cid] ?? 0;
-      seenForFields[cid] = n + 1;
-      final roomKey = n == 0 ? '' : '$cid#$n';
-      final roomId = byKey[rowKey(cid, roomKey)];
-      // الأوضة اللي مالهاش صف (لسه مختارتش قسم) مالهاش مقاسات تتكتب:
-      // كل مقاس مربوط بصف أوضته، ومفيش صفوف على مستوى الطلب خلاص.
-      if (roomId != null) {
-        await _saveRoomFieldValues(requestId, roomId, rooms[i],
-            roomSort: i * 100);
-      }
-    }
-  }
-
-  /// مقاسات أوضة واحدة، مربوطة بصفها في `request_rooms`.
-  /// بيمسح مقاسات الأوضة الأول، فالحقل اللي اتشال من الشاشة بيتشال من الداتا.
-  Future<void> _saveRoomFieldValues(
-    String requestId,
-    String roomId,
-    Map<String, dynamic> room, {
-    required int roomSort,
-  }) async {
-    final rows = _fieldRows(requestId, room, roomSort);
-    await _client
-        .from('request_field_values')
-        .delete()
-        .eq('request_id', requestId)
-        .eq('room_id', roomId);
-    if (rows.isEmpty) return;
-    await _client.from('request_field_values').insert([
-      for (final row in rows) {...row, 'room_id': roomId},
-    ]);
-  }
-
-  /// بيحوّل حمولة الأوضة لمقاسات جاهزة للكتابة.
-  List<Map<String, dynamic>> _fieldRows(
-    String requestId,
-    Map<String, dynamic> room,
-    int startSort,
-  ) {
-    final raw = room['fields'];
-    if (raw is! Map) return const [];
-    final rows = <Map<String, dynamic>>[];
-    var sort = startSort;
-    for (final entry in raw.entries) {
-      final value = entry.value;
-      if (value is! Map) continue;
-      final cm = value['value_cm'];
-      final source = value['source'];
-      rows.add(<String, dynamic>{
-        'request_id': requestId,
-        'field_key': entry.key.toString(),
-        'label_ar': (value['label'] as String?) ?? entry.key.toString(),
-        'value_cm': cm is num ? cm : null,
-        'source': source is String && _fieldSources.contains(source)
-            ? source
-            : 'unknown',
-        'sort': sort++,
-      });
-    }
-    return rows;
+    // نداء واحد: الدالة بتكتب requests.rooms + request_rooms +
+    // request_field_values في ترانزاكشن واحدة وترجّع الصف المحفوظ.
+    await _client.rpc<void>(
+      'save_journey_rooms',
+      params: {
+        'p_request_id': requestId,
+        'p_rooms': rooms,
+        'p_category_id':
+            categoryId == null || categoryId.isEmpty ? null : categoryId,
+      },
+    );
   }
 
   /// ملاحظة أوضة واحدة على صفها في request_rooms (الستاف بيقرا من هناك).
@@ -594,22 +448,6 @@ class SubmitRequestException implements Exception {
 final requestRepositoryProvider = Provider<RequestRepository>(
   (ref) => RequestRepository(ref.watch(supabaseClientProvider)),
 );
-
-/// أسماء المستويات اللي العميل بيشوفها → قيم العمود في الداتابيز.
-const _levelLabelsToDb = <String, String>{
-  'اقتصادي': 'economy',
-  'متوازن': 'balanced',
-  'فاخر': 'premium',
-  'رشّح لي': 'recommend',
-};
-
-/// مستوى بالعربي (زي ما الشاشة بتكتبه) → قيمة العمود. أي حاجة تانية null.
-String? levelToDb(String? label) {
-  if (label == null) return null;
-  return _levelLabelsToDb[label.trim()];
-}
-
-const _fieldSources = <String>{'measured', 'estimated', 'unknown'};
 
 /// الاختيارات الأربعة لجاهزية المكان، زي البريف. نفس القيم اللي في
 /// request_rooms.place_ready check constraint.

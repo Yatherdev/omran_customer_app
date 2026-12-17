@@ -118,14 +118,10 @@ class RoomLoad {
 /// الطلب المحفوظ، بيتقرا مرة واحدة وكل شاشات الرحلة بتقرا منه.
 /// مفيش شاشة بتعمل fetch لوحدها، فمفيش انتظار جديد مع كل خطوة.
 final roomRequestProvider =
-    FutureProvider.family<Map<String, dynamic>?, String>((ref, requestId) async {
-  try {
-    return await ref.read(requestRepositoryProvider).fetchRequest(requestId);
-  } catch (e) {
-    logError('full_furnishing_journey.roomRequestProvider', e);
-    return null;
-  }
-});
+    FutureProvider.family<Map<String, dynamic>?, String>(
+  (ref, requestId) =>
+      ref.read(requestRepositoryProvider).fetchRequest(requestId),
+);
 
 /// بيبني RoomLoad من طلب مقروء. null أو أوضة بره النطاق بيرجع error.
 RoomLoad roomLoadFromRequest(

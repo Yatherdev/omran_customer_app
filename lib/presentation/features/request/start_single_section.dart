@@ -21,11 +21,14 @@ import 'section_content.dart';
 /// لو المشي تمام.
 ///
 /// [screen] اسم الشاشة اللي بدأت الطلب، بيتسجل مع أي خطأ عشان نعرف مصدره.
+/// [openRoomPicker] true بس من شاشة كل الأقسام: هناك الاختيار بيفتح
+/// شاشة الأوضة زي ما كان، ومن شبكة الرئيسية بندخل الكاميرا على طول.
 Future<String?> startSingleSection({
   required BuildContext context,
   required WidgetRef ref,
   required OmranSection section,
   required String screen,
+  bool openRoomPicker = false,
 }) async {
   try {
     final name = section.title.trim();
@@ -70,15 +73,13 @@ Future<String?> startSingleSection({
       picked: <PickedRoom>[room],
     );
     if (!context.mounted) return null;
-    // «أخرى»: المسار القصير اللي الكارت بيوعد بيه (صور وملاحظات)، فبندخل
-    // على الكاميرا على طول - مفيش خطوة اختيار أوضة تانية.
-    if (section.id == 'other') {
-      context.push('/request/$id/room/0/camera');
+    if (openRoomPicker) {
+      context.push('/request/$id/rooms');
       return null;
     }
-    // الشاشة دي هي «اختيار الأوضة» بس من برة الرحلة، فبندخل الرحلة من أول
-    // خطوة: شاشة الاختيار والقسم مختار جاهز، وبعدها الكاميرا.
-    context.push('/request/$id/rooms');
+    // الأوضة اتحفظت في الطلب فوق، فبندخل على الكاميرا على طول - مفيش خطوة
+    // اختيار أوضة تانية مهما كان القسم.
+    context.push('/request/$id/room/0/camera');
     return null;
   } catch (e) {
     logError('start_single_section', e);
