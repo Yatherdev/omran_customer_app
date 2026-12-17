@@ -21,6 +21,7 @@ import '../../../widgets/app_skeleton.dart';
 import '../../../widgets/app_thumb_strip.dart';
 import 'full_furnishing_journey.dart';
 import '../../../core/error_log.dart';
+import '../../../core/app_failure.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/formatters.dart';
 
@@ -79,7 +80,18 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
       setState(() => _loading = false);
       return;
     }
-    final request = await ref.read(roomRequestProvider(id).future);
+    Map<String, dynamic>? request;
+    try {
+      request = await ref.read(roomRequestProvider(id).future);
+    } catch (e) {
+      logError('room_camera_screen._read.request', e);
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = failureFrom(e, operation: 'room_camera_screen._read').message;
+      });
+      return;
+    }
     if (!mounted) return;
     // مزامنة الذاكرة مع الطلب: رقم الطلب بيتحفظ عشان
     // room_picker ميعملش مسودة جديدة بعد إعادة تشغيل التطبيق.
@@ -249,7 +261,19 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
     final id = _requestId;
     if (id == null) return;
     setState(() => _busy = true);
-    final request = await ref.read(roomRequestProvider(id).future);
+    Map<String, dynamic>? request;
+    try {
+      request = await ref.read(roomRequestProvider(id).future);
+    } catch (e) {
+      logError('room_camera_screen._goNext', e);
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error =
+            failureFrom(e, operation: 'room_camera_screen._goNext').message;
+      });
+      return;
+    }
     if (!mounted) return;
     if (request == null) {
       setState(() {

@@ -47,6 +47,7 @@ class _SingleSectionsScreenState extends ConsumerState<SingleSectionsScreen> {
       ref: ref,
       section: section,
       screen: 'single_sections_screen',
+      openRoomPicker: true,
     );
     if (!mounted) return;
     setState(() {

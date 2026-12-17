@@ -20,6 +20,7 @@ import '../../../widgets/app_skeleton.dart';
 import '../../../widgets/app_thumb_strip.dart';
 import 'full_furnishing_journey.dart';
 import '../../../core/error_log.dart';
+import '../../../core/app_failure.dart';
 import '../../../core/theme/theme.dart';
 
 class RoomPlaceScreen extends ConsumerStatefulWidget {
@@ -78,7 +79,18 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
       setState(() => _loading = false);
       return;
     }
-    final request = await ref.read(roomRequestProvider(id).future);
+    Map<String, dynamic>? request;
+    try {
+      request = await ref.read(roomRequestProvider(id).future);
+    } catch (e) {
+      logError('room_place_screen._read.request', e);
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = failureFrom(e, operation: 'room_place_screen._read').message;
+      });
+      return;
+    }
     if (!mounted) return;
     // الجاهزية على الأوضة. لو الأوضة دي لسه مش متسجلة (مسودة المفرد قبل
     // اختيار الأوضة) بنقرا قيمة الطلب القديمة كاحتياطي.
@@ -252,8 +264,18 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
   /// لاختيار الأوضة (ومسودات قديمة من غير أوض بتمشي على نفس المسار).
   Future<void> _goNext() async {
     final id = _requestId;
-    final request =
-        id == null ? null : await ref.read(roomRequestProvider(id).future);
+    Map<String, dynamic>? request;
+    try {
+      request =
+          id == null ? null : await ref.read(roomRequestProvider(id).future);
+    } catch (e) {
+      logError('room_place_screen._goNext', e);
+      if (mounted) {
+        setState(() => _error =
+            failureFrom(e, operation: 'room_place_screen._goNext').message);
+      }
+      return;
+    }
     if (!mounted) return;
     if (roomsOf(request).isNotEmpty) {
       context.push('/request/$id/room/${widget.index}/questions');

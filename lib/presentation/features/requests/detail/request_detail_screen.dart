@@ -127,7 +127,13 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
     if (mounted) setState(() => _openingChat = false);
   }
 
-  String get _orderNumber => orderRef(widget.requestId);
+  String get _orderNumber {
+    // نفس مرجع الإيصال: requests.order_number (OM-XXXXXX)، والـuuid
+    // احتياطي لحد ما الطلب يتحمّل.
+    final orderNumber = (_request?['order_number'] as String?)?.trim();
+    if (orderNumber != null && orderNumber.isNotEmpty) return orderNumber;
+    return orderRef(widget.requestId);
+  }
 
   String get _statusLabel => switch (_request?['status']) {
         'draft' => 'مسودة',

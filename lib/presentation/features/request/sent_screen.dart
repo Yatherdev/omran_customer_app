@@ -57,6 +57,10 @@ class _SentScreenState extends ConsumerState<SentScreen> {
   }
 
   String get _orderNumber {
+    // رقم الطلب الرسمي (OM-XXXXXX) هو اللي الورشة بتشوفه — نفس المرجع
+    // على كل شاشات العميل. الـuuid بيبقى احتياطي لحد ما الطلب يتحمّل.
+    final orderNumber = (_request?['order_number'] as String?)?.trim();
+    if (orderNumber != null && orderNumber.isNotEmpty) return orderNumber;
     final raw = widget.requestId.replaceAll('-', '');
     return raw.length >= 6
         ? raw.substring(0, 6).toUpperCase()

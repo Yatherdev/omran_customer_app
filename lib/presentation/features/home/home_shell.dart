@@ -82,6 +82,9 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
+  /// «المزيد» بتكشّر باقي الأقسام تحت الستة على طول، من غير شاشة جديدة.
+  bool _showAllSections = false;
+
   @override
   Widget build(BuildContext context) {
     final profileAsync = ref.watch(profileProvider);
@@ -177,8 +180,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           const SizedBox(height: AppSpace.x4),
 
           // شبكة الأقسام: ستة أقسام بنفس كروت شاشة كل الأقسام، وكل كارت
-          // بيبدأ طلب مفرد بالقسم بتاعه. «المزيد» تحتها بتفتح الباقي.
-          const _HomeSectionsGrid(),
+          // بيبدأ طلب مفرد بالقسم بتاعه. «المزيد» تحتها بتكشّر الباقي.
+          _HomeSectionsGrid(expanded: _showAllSections),
           const SizedBox(height: AppSpace.x3),
 
           // الأقسام المفردة: كلمة على اليمين قابلة للضغط، لينك نصي من غير
@@ -187,7 +190,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             alignment: AlignmentDirectional.centerStart,
             child: InkWell(
               borderRadius: BorderRadius.circular(AppRadius.pill),
-              onTap: () => context.push('/sections'),
+              onTap: () =>
+                  setState(() => _showAllSections = !_showAllSections),
               child: Padding(
                 padding: const EdgeInsets.symmetric(
                   vertical: AppSpace.x2,
@@ -196,7 +200,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('المزيد', style: AppText.of(context).body),
+                    Text(
+                      _showAllSections ? 'أقل' : 'المزيد',
+                      style: AppText.of(context).body,
+                    ),
                     const SizedBox(width: AppSpace.x1),
                     const Icon(
                       Icons.chevron_left,
@@ -543,7 +550,10 @@ class _CurrentRequestSkeleton extends StatelessWidget {
 /// (`AppSectionCard` جوه `AppSectionGrid`)، وكل كارت بيبدأ طلب مفرد بالقسم
 /// بتاعه زي شاشة الأقسام بالظبط، من غير أي تصميم جديد.
 class _HomeSectionsGrid extends ConsumerStatefulWidget {
-  const _HomeSectionsGrid();
+  const _HomeSectionsGrid({this.expanded = false});
+
+  /// لما true بتظهر باقي الأقسام تحت الستة اللي على الرئيسية.
+  final bool expanded;
 
   @override
   ConsumerState<_HomeSectionsGrid> createState() => _HomeSectionsGridState();
@@ -589,6 +599,9 @@ class _HomeSectionsGridState extends ConsumerState<_HomeSectionsGrid> {
     final sections = <OmranSection>[
       for (final OmranSection s in omranSections)
         if (_homeSections.contains(s.id)) s,
+      if (widget.expanded)
+        for (final OmranSection s in omranSections)
+          if (!_homeSections.contains(s.id)) s,
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

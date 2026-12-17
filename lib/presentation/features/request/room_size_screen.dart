@@ -17,6 +17,7 @@ import '../../../widgets/app_skeleton.dart';
 import 'full_furnishing_journey.dart';
 import 'section_content.dart';
 import '../../../core/error_log.dart';
+import '../../../core/app_failure.dart';
 import '../../../core/theme/theme.dart';
 
 class RoomSizeScreen extends ConsumerStatefulWidget {
@@ -68,8 +69,20 @@ class _RoomSizeScreenState extends ConsumerState<RoomSizeScreen> {
   FieldSource _source(String key) => _sources[key] ?? _defaultSource;
 
   Future<void> _read() async {
+    Map<String, dynamic>? request;
+    try {
+      request = await ref.read(roomRequestProvider(widget.requestId).future);
+    } catch (e) {
+      logError('room_size_screen._read', e);
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = failureFrom(e, operation: 'room_size_screen._read').message;
+      });
+      return;
+    }
     final load = roomLoadFromRequest(
-      await ref.read(roomRequestProvider(widget.requestId).future),
+      request,
       widget.requestId,
       widget.index,
     );
