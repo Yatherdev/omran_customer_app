@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../data/account_repository.dart';
 import '../../../data/auth_repository.dart';
 import '../../../data/realtime_db_tick.dart';
+import '../../../core/auth_strings.dart';
 import '../../../core/formatters.dart';
 import '../../../widgets/app_bell_button.dart';
 import 'account_scaffold.dart';
@@ -95,6 +96,11 @@ class AccountHubScreen extends ConsumerWidget {
                     label: 'اللغة',
                     value: language,
                     onTap: () => context.push('/account/language'),
+                  ),
+                  AccountRow(
+                    icon: Icons.lock_outline,
+                    label: AuthStrings.passwordLabel,
+                    onTap: () => context.push('/account/password'),
                   ),
                 ]),
                 const SizedBox(height: AppSpace.x4),

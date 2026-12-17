@@ -106,14 +106,17 @@ class AuthRepository {
     required OtpType type,
     required String tokenHash,
   }) async {
+    // العلم بيتظبط قبل التحقق: تغيير الجلسة بيوصل للراوتر قبل ما الدالة
+    // ترجع، ولو اتأخر كان الراوتر ودّى العميل للرئيسية بدل شاشة الباسورد.
+    if (type == OtpType.recovery) recoverySessionActive = true;
     try {
       await _client.auth.verifyOTP(
         type: type,
         tokenHash: tokenHash,
       );
-      if (type == OtpType.recovery) recoverySessionActive = true;
       return true;
     } catch (e) {
+      if (type == OtpType.recovery) recoverySessionActive = false;
       logError('auth_repository.verifyEmailLink', e);
       return false;
     }
@@ -127,6 +130,21 @@ class AuthRepository {
     return res;
   }
 
+  /// تغيير كلمة السر من جوه الحساب. الباسورد الحالي بيتأكد بإعادة تسجيل
+  /// دخول بنفس الحساب قبل ما الجديد يتحفظ - عشان حد ماسك تليفون مفتوح
+  /// ما يغيّرش الباسورد من غير ما يعرف القديم.
+  Future<void> changePassword({
+    required String email,
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    await _client.auth.signInWithPassword(
+      email: email,
+      password: currentPassword,
+    );
+    await _client.auth.updateUser(UserAttributes(password: newPassword));
+  }
+
   /// Sign out every session except this device after a reset.
   Future<void> signOutOtherSessions() =>
       _client.auth.signOut(scope: SignOutScope.others);
@@ -138,6 +156,26 @@ class AuthRepository {
         redirectTo: oauthRedirectTo,
         authScreenLaunchMode: LaunchMode.externalApplication,
       );
+
+  /// true لو الجلسة الحالية جاية من مزوّد خارجي (جوجل) مش إيميل وباسورد.
+  bool get isSocialSession {
+    final user = _client.auth.currentUser;
+    if (user == null) return false;
+    final provider = user.appMetadata['provider'];
+    return provider is String && provider != 'email';
+  }
+
+  /// الاسم اللي المزوّد الخارجي رجّعه مع الجلسة (جوجل). null لو مفيش جلسة
+  /// أو الجلسة إيميل. بيتستخدم في «كمّل حسابك» عشان الخانة تيجي مليانة.
+  String? get providerDisplayName {
+    final meta = _client.auth.currentUser?.userMetadata;
+    if (meta == null) return null;
+    for (final key in const <String>['full_name', 'name']) {
+      final value = meta[key];
+      if (value is String && value.trim().isNotEmpty) return value.trim();
+    }
+    return null;
+  }
 
   /// بياناتي: request an OTP on a NEW phone number. The number is only
   /// saved after [confirmPhoneChange] verifies the code.

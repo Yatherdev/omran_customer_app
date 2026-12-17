@@ -34,6 +34,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 
   Future<void> _prefill() async {
+    final repo = ref.read(authRepositoryProvider);
     final profile = await ref.read(profileProvider.future);
     if (!mounted) return;
     if (profile != null) {
@@ -48,6 +49,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         context.go('/home');
         return;
       }
+    }
+    // اللي داخل بجوجل اسمه بييجي مع الجلسة: بنملا الخانة بيه عشان ما
+    // يكتبهوش تاني، ولو كتب حاجة بتاعته هي اللي تتحفظ.
+    if (_nameController.text.trim().isEmpty) {
+      final providerName = repo.providerDisplayName;
+      if (providerName != null) _nameController.text = providerName;
     }
     setState(() => _checked = true);
   }
@@ -85,7 +92,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             area: area,
           );
       ref.invalidate(profileProvider);
-      if (mounted) context.go('/home');
+      if (!mounted) return;
+      // اللي داخل بجوجل بيكمّل بياناته الأول وبعدها بيشوف شاشة الترحيب،
+      // واللي داخل بإيميل بيمشي على الرئيسية زي ما هو.
+      if (ref.read(authRepositoryProvider).isSocialSession) {
+        context.go('/auth/success');
+      } else {
+        context.go('/home');
+      }
     } catch (e) {
       logError('profile_screen._save', e);
       if (mounted) {

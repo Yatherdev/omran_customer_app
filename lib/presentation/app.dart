@@ -16,6 +16,7 @@ import 'features/account/about_legal_screens.dart';
 import 'features/account/complaint_screen.dart';
 import 'features/account/warranties_screen.dart';
 import 'features/account/account_details_screen.dart';
+import 'features/account/change_password_screen.dart';
 import 'features/account/addresses_screen.dart';
 import 'features/account/language_screen.dart';
 import 'features/auth/profile_screen.dart';
@@ -115,6 +116,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       final loc = state.matchedLocation;
       // The splash gates itself and navigates to '/' when done.
       if (loc == '/splash') return null;
+      // رابط استعادة كلمة السر: بعد التحقق من الرابط بنودّي العميل على
+      // شاشة الباسورد الجديد مرة واحدة، بدل ما الجلسة الجديدة تودّيه للرئيسية.
+      if (loggedIn &&
+          AuthRepository.recoverySessionActive &&
+          AppRecovery.pendingLocation == '/auth/reset') {
+        AppRecovery.takePendingLocation();
+        if (loc != '/auth/reset') return '/auth/reset';
+      }
       final onAuthFlow = loc.startsWith('/auth/');
       // Legal pages are static copy; the signup terms line links to them
       // before a session exists.
@@ -444,6 +453,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/account/details',
         builder: (_, __) => const AccountDetailsScreen(),
+      ),
+      GoRoute(
+        path: '/account/password',
+        builder: (_, __) => const ChangePasswordScreen(),
       ),
       GoRoute(
         path: '/account/addresses',

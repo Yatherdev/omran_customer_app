@@ -1,0 +1,176 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/auth_strings.dart';
+import '../../../core/kit/app_icons.dart';
+import '../../../core/theme/theme.dart';
+import '../../../data/auth_error_map.dart';
+import '../../../data/auth_repository.dart';
+import '../../../widgets/app_banner.dart';
+import '../../../widgets/buttons.dart';
+import '../../../widgets/inputs.dart';
+import 'account_scaffold.dart';
+
+/// تغيير كلمة السر من جوه الحساب.
+///
+/// نفس حقول وزراير التطبيق من غير أي شكل جديد: العميل بيكتب كلمته الحالية
+/// (بنعيد تسجيل الدخول بيها للتأكيد قبل أي تغيير) وبعدها الجديدة مرتين.
+/// بعد الحفظ بيرجع لـ«حسابي» على طول.
+class ChangePasswordScreen extends ConsumerStatefulWidget {
+  const ChangePasswordScreen({super.key});
+
+  @override
+  ConsumerState<ChangePasswordScreen> createState() =>
+      _ChangePasswordScreenState();
+}
+
+class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
+  final _current = TextEditingController();
+  final _newPassword = TextEditingController();
+  final _confirm = TextEditingController();
+  String? _currentError;
+  String? _newError;
+  String? _confirmError;
+  String? _error;
+  bool _loading = false;
+
+  /// نفس قاعدة شاشة إعادة تعيين كلمة السر بالظبط.
+  static bool _rule(String p) =>
+      p.length >= 8 &&
+      p.contains(RegExp('[A-Z]')) &&
+      p.contains(RegExp('[0-9]'));
+
+  @override
+  void dispose() {
+    _current.dispose();
+    _newPassword.dispose();
+    _confirm.dispose();
+    super.dispose();
+  }
+
+  bool _validate() {
+    final current = _current.text;
+    final next = _newPassword.text;
+    final confirm = _confirm.text;
+    setState(() {
+      _error = null;
+      _currentError = current.isEmpty ? AuthStrings.vPasswordEmpty : null;
+      if (next.isEmpty) {
+        _newError = AuthStrings.vPasswordChoose;
+      } else if (next.length < 8) {
+        _newError = AuthStrings.vPasswordShort;
+      } else if (!_rule(next)) {
+        _newError = AuthStrings.vPasswordWeak;
+      } else if (next == current) {
+        _newError = AuthStrings.eSamePassword;
+      } else {
+        _newError = null;
+      }
+      if (confirm.isEmpty) {
+        _confirmError = AuthStrings.vConfirmEmpty;
+      } else if (confirm != next) {
+        _confirmError = AuthStrings.vPasswordsDiffer;
+      } else {
+        _confirmError = null;
+      }
+    });
+    return _currentError == null &&
+        _newError == null &&
+        _confirmError == null;
+  }
+
+  Future<void> _save() async {
+    if (_loading) return;
+    if (!_validate()) return;
+    final repo = ref.read(authRepositoryProvider);
+    final email = repo.currentUserEmail ?? '';
+    if (email.isEmpty) {
+      setState(() => _error = AuthStrings.eSessionEnded);
+      return;
+    }
+    setState(() => _loading = true);
+    try {
+      await repo.changePassword(
+        email: email,
+        currentPassword: _current.text,
+        newPassword: _newPassword.text,
+      );
+      if (!mounted) return;
+      Navigator.maybePop(context);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = mapAuthError(e).message;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AccountScaffold(
+      title: AuthStrings.resetTitle,
+      bottom: Padding(
+        padding: const EdgeInsets.all(AppSpace.screenPadding),
+        child: AppButton(
+          label: AuthStrings.savePasswordButton,
+          isLoading: _loading,
+          onPressed: _save,
+        ),
+      ),
+      child: ListView(
+        padding: const EdgeInsets.all(AppSpace.screenPadding),
+        children: [
+          if (_error != null) ...[
+            AppBanner(
+              message: _error!,
+              tone: AppBannerTone.danger,
+              iconPaths: OmranIcons.alert,
+            ),
+            const SizedBox(height: AppSpace.x4),
+          ],
+          AccountCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AppTextField(
+                  controller: _current,
+                  label: AuthStrings.passwordLabel,
+                  error: _currentError,
+                  obscureText: true,
+                  enabled: !_loading,
+                  prefixIcon: Icons.lock_outline_rounded,
+                  autofillHints: const <String>[AutofillHints.password],
+                  onChanged: (_) => setState(() => _currentError = null),
+                ),
+                const SizedBox(height: AppSpace.x4),
+                AppTextField(
+                  controller: _newPassword,
+                  label: AuthStrings.newPasswordLabel,
+                  helper: AuthStrings.passwordRule,
+                  error: _newError,
+                  obscureText: true,
+                  enabled: !_loading,
+                  prefixIcon: Icons.lock_outline_rounded,
+                  autofillHints: const <String>[AutofillHints.newPassword],
+                  onChanged: (_) => setState(() => _newError = null),
+                ),
+                const SizedBox(height: AppSpace.x4),
+                AppTextField(
+                  controller: _confirm,
+                  label: AuthStrings.confirmPasswordLabel,
+                  error: _confirmError,
+                  obscureText: true,
+                  enabled: !_loading,
+                  prefixIcon: Icons.lock_outline_rounded,
+                  autofillHints: const <String>[AutofillHints.newPassword],
+                  onChanged: (_) => setState(() => _confirmError = null),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
