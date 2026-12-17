@@ -3,10 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../core/formatters.dart';
-import 'quote_palette.dart';
 import '../../../core/theme/theme.dart';
 
-export 'quote_palette.dart';
 
 part 'quote_document_sections_a.dart';
 part 'quote_document_sections_b.dart';
@@ -344,20 +342,20 @@ class QuoteDocument extends StatelessWidget {
     final d = data;
     return DefaultTextStyle(
       style: TextStyle(
-        fontFamily: Q.plex,
+        fontFamily: 'IBMPlexSansArabic',
         fontSize: context.sizes.f(10),
-        color: Q.ink,
+        color: AppColors.heading,
         decoration: TextDecoration.none,
       ),
       child: Container(
-      color: Q.sheet,
+      color: AppColors.surface,
       padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _Header(data: d),
           const SizedBox(height: 12),
-          Container(height: 1, color: Q.primary),
+          Container(height: 1, color: AppColors.primary),
           const SizedBox(height: 10),
           _SectionLabel(text: 'بيانات العرض'),
           const SizedBox(height: 8),
@@ -378,10 +376,10 @@ class QuoteDocument extends StatelessWidget {
               d.vatNote,
               textAlign: TextAlign.right,
               style: TextStyle(
-                fontFamily: Q.plex,
+                fontFamily: 'IBMPlexSansArabic',
                 fontSize: context.sizes.f(9.5),
                 height: 1.6,
-                color: Q.quiet,
+                color: AppColors.quieterText,
               ),
             ),
           ],
@@ -402,7 +400,7 @@ class QuoteDocument extends StatelessWidget {
           const SizedBox(height: 14),
           _SignatureRow(data: d),
           const SizedBox(height: 12),
-          Container(height: 1, color: Q.sheetBorder),
+          Container(height: 1, color: AppColors.sheetBorder),
           const SizedBox(height: 10),
           _Footer(data: d),
         ],

@@ -35,6 +35,10 @@ abstract final class AppColors {
   static const Color brandOrange = Color(0xFFC8742C);
   static const Color brass = Color(0xFFB08D57);
   static const Color labelSection = Color(0xFF7A5A2E);
+  static const Color membershipCardTop = Color(0xFFFCF7EF);
+  static const Color membershipCardBottom = Color(0xFFF1E4D2);
+  static const Color openOrderGlass = Color(0xADC8742C);
+  static const Color openOrderInk = Color(0xFFF5EFE6);
   static const Color heroGradientStart = primary;
   static const Color heroGradientEnd = accent;
 
@@ -56,6 +60,7 @@ abstract final class AppColors {
   static const Color dangerBorder = Color(0xFFE7C9C1);
   static const Color approvedTint = Color(0xFFFBF1E7);
   static const Color approvedBorder = Color(0xFFEFDCC8);
+  static const Color fastestChipBg = Color(0xFFF4EEDF);
 
   // Navigation.
   static const Color navIdle = Color(0xFF6E5F51);
@@ -77,6 +82,18 @@ abstract final class AppColors {
   static const Color thumbFill2 = Color(0xFFDCCFBD);
   static const Color cameraSurface = Color(0xFF2A1D14);
   static const Color socialFacebook = Color(0xFF1877F2);
+  static const Color proofCloseBg = Color(0x992A1D14);
+  static const Color signatureBg = Color(0x99FCFBF9);
+  static const Color thumbUploadBg = Color(0x99FFFFFF);
+  static const Color authNoticeBg = Color(0xE61A120C);
+  static const Color openOrderShadow = Color(0x33000000);
+  static const Color heroScrimTop = Color(0xB32B1A12);
+  static const Color heroScrimMiddle = Color(0x552B1A12);
+  static const Color heroScrimBottom = Color(0xCC2B1A12);
+  static const Color ticketShadowLarge = Color(0x6B3A2618);
+  static const Color ticketShadowSmall = Color(0x0D3A2618);
+  static const Color sentBadgeShadow = Color(0xB249311F);
+  static const Color productionCurrentBorder = Color(0xFFF0E2D2);
 
   // Illustration palette. Product art only, never UI.
   static const Color oak = Color(0xFF6B4528);
@@ -173,4 +190,5 @@ abstract final class AppColors {
   static const Color brandWalnut = Color(0xFF6E4A30);
   static const Color brandWalnutDeep = Color(0xFF49311F);
   static const Color onBrand = Color(0xFFFBF7F1);
+  static const Color receiptStepBorder = Color(0xFFDED4C8);
 }

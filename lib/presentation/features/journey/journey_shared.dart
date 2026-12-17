@@ -185,7 +185,7 @@ class SignatureTarget extends StatelessWidget {
           width: double.infinity,
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: const Color(0x99FCFBF9),
+            color: AppColors.signatureBg,
             borderRadius: BorderRadius.circular(14),
           ),
           child: signed
@@ -225,7 +225,7 @@ class _DashPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = const Color(0xFFCFC2B2)
+      ..color = AppColors.dash
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5;
     final r = RRect.fromRectAndRadius(

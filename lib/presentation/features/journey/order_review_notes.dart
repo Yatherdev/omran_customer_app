@@ -22,7 +22,7 @@ class _ReviewerCard extends StatelessWidget {
             child: Text(
               name.characters.first,
               style: AppText.of(context).caption.copyWith(
-                  color: const Color(0xFFF6EEE0),
+                  color: AppColors.onAccent,
                   fontWeight: FontWeight.w700),
             ),
           ),

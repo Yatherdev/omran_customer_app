@@ -109,11 +109,11 @@ class _WorkshopVisitScreenState extends ConsumerState<WorkshopVisitScreen> {
     final hours = configValueOr(config, 'workshop_hours', WorkshopInfo.hours);
 
     return Scaffold(
-      backgroundColor: Q.page,
+      backgroundColor: AppColors.page,
       appBar: AppBar(
-        backgroundColor: Q.sheet,
+        backgroundColor: AppColors.surface,
         title: const Text('كاش في الورشة'),
-        iconTheme: const IconThemeData(color: Q.ink),
+        iconTheme: const IconThemeData(color: AppColors.heading),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
@@ -126,10 +126,10 @@ class _WorkshopVisitScreenState extends ConsumerState<WorkshopVisitScreen> {
                   'بتدفع الدفعة الأولى كاش لما تيجي الورشة. اختار اليوم والساعة '
                   'المناسبين وهنأكّد معاك الموعد.',
                   style: TextStyle(
-                      fontFamily: Q.plex,
+                      fontFamily: 'IBMPlexSansArabic',
                       fontSize: context.sizes.f(12),
                       height: 1.7,
-                      color: Q.ink),
+                      color: AppColors.heading),
                 ),
               ],
             ),
@@ -141,15 +141,15 @@ class _WorkshopVisitScreenState extends ConsumerState<WorkshopVisitScreen> {
               children: [
                 Text('العنوان',
                     style: TextStyle(
-                        fontFamily: Q.plex,
+                        fontFamily: 'IBMPlexSansArabic',
                         fontSize: context.sizes.f(12),
-                        color: Q.label)),
+                        color: AppColors.quietText)),
                 const SizedBox(height: 4),
                 Text(address.isEmpty ? '—' : address,
                     style: TextStyle(
-                        fontFamily: Q.plex,
+                        fontFamily: 'IBMPlexSansArabic',
                         fontSize: context.sizes.f(14),
-                        color: Q.ink)),
+                        color: AppColors.heading)),
                 if (address.isNotEmpty) ...[
                   const SizedBox(height: 10),
                   OutlinedButton(
@@ -159,30 +159,30 @@ class _WorkshopVisitScreenState extends ConsumerState<WorkshopVisitScreen> {
                       mode: LaunchMode.externalApplication,
                     ),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: Q.primary,
-                      side: const BorderSide(color: Q.btnLine),
+                      foregroundColor: AppColors.primary,
+                      side: const BorderSide(color: AppColors.quietLine),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(11),
                       ),
                     ),
                     child: Text('افتح في الخرائط',
                         style: TextStyle(
-                            fontFamily: Q.plex, fontSize: context.sizes.f(12))),
+                            fontFamily: 'IBMPlexSansArabic', fontSize: context.sizes.f(12))),
                   ),
                 ],
                 if (hours.isNotEmpty) ...[
                   const SizedBox(height: 10),
                   Text('مواعيد الورشة',
                       style: TextStyle(
-                          fontFamily: Q.plex,
+                          fontFamily: 'IBMPlexSansArabic',
                           fontSize: context.sizes.f(12),
-                          color: Q.label)),
+                          color: AppColors.quietText)),
                   const SizedBox(height: 4),
                   Text(hours,
                       style: TextStyle(
-                          fontFamily: Q.plex,
+                          fontFamily: 'IBMPlexSansArabic',
                           fontSize: context.sizes.f(12),
-                          color: Q.label)),
+                          color: AppColors.quietText)),
                 ],
               ],
             ),
@@ -194,10 +194,10 @@ class _WorkshopVisitScreenState extends ConsumerState<WorkshopVisitScreen> {
               children: [
                 Text('اختار ميعاد الزيارة',
                     style: TextStyle(
-                        fontFamily: Q.plex,
+                        fontFamily: 'IBMPlexSansArabic',
                         fontSize: context.sizes.f(12),
                         fontWeight: FontWeight.w700,
-                        color: Q.ink)),
+                        color: AppColors.heading)),
                 const SizedBox(height: 12),
                 // Next 14 days strip
                 SizedBox(
@@ -215,7 +215,7 @@ class _WorkshopVisitScreenState extends ConsumerState<WorkshopVisitScreen> {
                           width: 64,
                           height: 56,
                           decoration: BoxDecoration(
-                            color: sel ? Q.primary : Q.tile,
+                            color: sel ? AppColors.primary : AppColors.cardTop,
                             borderRadius: BorderRadius.circular(14),
                           ),
                           child: Column(
@@ -224,19 +224,19 @@ class _WorkshopVisitScreenState extends ConsumerState<WorkshopVisitScreen> {
                               Text(
                                 DateFormat('EEEE', 'ar').format(d),
                                 style: TextStyle(
-                                  fontFamily: Q.plex,
+                                  fontFamily: 'IBMPlexSansArabic',
                                   fontSize: context.sizes.f(12),
-                                  color: sel ? Q.btnText : Q.ink,
+                                  color: sel ? AppColors.onDarkSoft : AppColors.heading,
                                 ),
                               ),
                               const SizedBox(height: 2),
                               Text(
                                 '${d.day}/${d.month}',
                                 style: TextStyle(
-                                  fontFamily: Q.amiri,
+                                  fontFamily: 'Amiri',
                                   fontSize: context.sizes.f(12),
                                   fontWeight: FontWeight.w700,
-                                  color: sel ? Q.btnText : Q.ink,
+                                  color: sel ? AppColors.onDarkSoft : AppColors.heading,
                                 ),
                               ),
                             ],
@@ -252,7 +252,7 @@ class _WorkshopVisitScreenState extends ConsumerState<WorkshopVisitScreen> {
                 else if (_slots == null || _slots!.isEmpty)
                   Text(
                     'مفيش مواعيد متاحة في اليوم ده. اختار يوم تاني.',
-                    style: TextStyle(fontFamily: Q.plex, fontSize: context.sizes.f(12), color: Q.label),
+                    style: TextStyle(fontFamily: 'IBMPlexSansArabic', fontSize: context.sizes.f(12), color: AppColors.quietText),
                   )
                 else
                   Wrap(
@@ -265,10 +265,10 @@ class _WorkshopVisitScreenState extends ConsumerState<WorkshopVisitScreen> {
                               ? null
                               : () => setState(() => _slot = s.startsAt),
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: Q.primary,
-                            backgroundColor: _slot == s.startsAt ? Q.tile : null,
+                            foregroundColor: AppColors.primary,
+                            backgroundColor: _slot == s.startsAt ? AppColors.cardTop : null,
                             side: BorderSide(
-                              color: _slot == s.startsAt ? Q.primary : Q.btnLine,
+                              color: _slot == s.startsAt ? AppColors.primary : AppColors.quietLine,
                             ),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(11),
@@ -277,7 +277,7 @@ class _WorkshopVisitScreenState extends ConsumerState<WorkshopVisitScreen> {
                           child: Text(
                             '${DateFormat('h:mm a', 'ar').format(s.startsAt)}'
                             '${s.isFull ? ' · ممتلئ' : ''}',
-                            style: TextStyle(fontFamily: Q.plex, fontSize: context.sizes.f(12)),
+                            style: TextStyle(fontFamily: 'IBMPlexSansArabic', fontSize: context.sizes.f(12)),
                           ),
                         ),
                     ],
@@ -290,7 +290,7 @@ class _WorkshopVisitScreenState extends ConsumerState<WorkshopVisitScreen> {
             Text(_error!,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                    fontFamily: Q.plex, fontSize: context.sizes.f(12), color: Q.fail)),
+                    fontFamily: 'IBMPlexSansArabic', fontSize: context.sizes.f(12), color: AppColors.deepError)),
           ],
           const SizedBox(height: 24),
         ],
@@ -299,8 +299,8 @@ class _WorkshopVisitScreenState extends ConsumerState<WorkshopVisitScreen> {
         child: Container(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
           decoration: const BoxDecoration(
-            color: Q.page,
-            border: Border(top: BorderSide(color: Q.barLine)),
+            color: AppColors.page,
+            border: Border(top: BorderSide(color: AppColors.hairline)),
           ),
           child: SizedBox(
             width: double.infinity,
@@ -308,8 +308,8 @@ class _WorkshopVisitScreenState extends ConsumerState<WorkshopVisitScreen> {
             child: FilledButton(
               onPressed: _slot == null || _busy ? null : _book,
               style: FilledButton.styleFrom(
-                backgroundColor: Q.primary,
-                disabledBackgroundColor: Q.sheetBorder,
+                backgroundColor: AppColors.primary,
+                disabledBackgroundColor: AppColors.sheetBorder,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),
@@ -319,13 +319,13 @@ class _WorkshopVisitScreenState extends ConsumerState<WorkshopVisitScreen> {
                       width: 18,
                       height: 18,
                       child: CircularProgressIndicator(
-                          strokeWidth: 2, color: Q.btnText))
+                          strokeWidth: 2, color: AppColors.onDarkSoft))
                   : Text('ابعت طلب الموعد',
                       style: TextStyle(
-                          fontFamily: Q.plex,
+                          fontFamily: 'IBMPlexSansArabic',
                           fontSize: context.sizes.f(15),
                           fontWeight: FontWeight.w700,
-                          color: Q.btnText)),
+                          color: AppColors.onDarkSoft)),
             ),
           ),
         ),

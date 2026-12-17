@@ -344,9 +344,9 @@ class _NextStep extends StatelessWidget {
             width: 16, height: 16,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: const Color(0xFFF2EEE9),
+              color: AppColors.inputFill,
               shape: BoxShape.circle,
-              border: Border.all(color: const Color(0xFFDED4C8)),
+              border: Border.all(color: AppColors.receiptStepBorder),
             ),
             child: Text(n,
                 style: AppText.of(context).tiny.copyWith(

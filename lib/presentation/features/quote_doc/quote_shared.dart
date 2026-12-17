@@ -10,7 +10,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/quote_repository.dart';
 import 'quote_document.dart';
-import 'quote_palette.dart';
 import '../../../core/theme/theme.dart';
 
 
@@ -33,9 +32,9 @@ class QuoteCard extends StatelessWidget {
       margin: margin,
       padding: padding,
       decoration: BoxDecoration(
-        color: Q.sheet,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Q.sheetBorder),
+        border: Border.all(color: AppColors.sheetBorder),
       ),
       child: child,
     );
@@ -70,7 +69,7 @@ class QuoteRow extends StatelessWidget {
         if (divider)
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 9),
-            child: Divider(height: 1, thickness: 1, color: Q.rowLine),
+            child: Divider(height: 1, thickness: 1, color: AppColors.rowLine),
           ),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -79,9 +78,9 @@ class QuoteRow extends StatelessWidget {
               child: Text(
                 label,
                 style: TextStyle(
-                  fontFamily: Q.plex,
+                  fontFamily: 'IBMPlexSansArabic',
                   fontSize: labelSize,
-                  color: Q.label,
+                  color: AppColors.quietText,
                 ),
               ),
             ),
@@ -90,10 +89,10 @@ class QuoteRow extends StatelessWidget {
               value,
               textAlign: TextAlign.left,
               style: TextStyle(
-                fontFamily: Q.plex,
+                fontFamily: 'IBMPlexSansArabic',
                 fontSize: valueSize,
                 fontWeight: valueWeight,
-                color: valueColor ?? Q.ink,
+                color: valueColor ?? AppColors.heading,
               ),
             ),
           ],
@@ -111,7 +110,7 @@ class QuoteAmountBlock extends StatelessWidget {
     required this.amount,
     this.currencySize = 10,
     this.amountSize = 26,
-    this.color = Q.primary,
+    this.color = AppColors.primary,
   });
 
   final String label;
@@ -128,9 +127,9 @@ class QuoteAmountBlock extends StatelessWidget {
         Text(
           label,
           style: TextStyle(
-            fontFamily: Q.plex,
+            fontFamily: 'IBMPlexSansArabic',
             fontSize: context.sizes.f(10),
-            color: Q.label,
+            color: AppColors.quietText,
           ),
         ),
         const SizedBox(height: 2),
@@ -141,7 +140,7 @@ class QuoteAmountBlock extends StatelessWidget {
             Text(
               quoteNumAr(amount),
               style: TextStyle(
-                fontFamily: Q.plex,
+                fontFamily: 'IBMPlexSansArabic',
                 fontSize: amountSize,
                 fontWeight: FontWeight.w700,
                 height: 1.1,
@@ -152,9 +151,9 @@ class QuoteAmountBlock extends StatelessWidget {
             Text(
               'ج.م',
               style: TextStyle(
-                fontFamily: Q.plex,
+                fontFamily: 'IBMPlexSansArabic',
                 fontSize: currencySize,
-                color: Q.label,
+                color: AppColors.quietText,
               ),
             ),
           ],
@@ -186,25 +185,25 @@ class QuoteChip extends StatelessWidget {
     late final Color border;
     switch (tone) {
       case QuoteChipTone.ok:
-        bg = Q.okBg;
-        fg = Q.ok;
-        border = Q.okBorder;
+        bg = AppColors.successTint;
+        fg = AppColors.deepSuccess;
+        border = AppColors.successBorder;
       case QuoteChipTone.approved:
-        bg = Q.approvedBg;
-        fg = Q.orange;
-        border = Q.approvedBorder;
+        bg = AppColors.approvedTint;
+        fg = AppColors.brandOrange;
+        border = AppColors.approvedBorder;
       case QuoteChipTone.muted:
-        bg = Q.tile;
-        fg = Q.quiet;
-        border = Q.barLine;
+        bg = AppColors.cardTop;
+        fg = AppColors.quieterText;
+        border = AppColors.hairline;
       case QuoteChipTone.warn:
-        bg = Q.warnBg;
-        fg = Q.warnFg;
-        border = Q.warnBorder;
+        bg = AppColors.warningTint;
+        fg = AppColors.warning;
+        border = AppColors.warningBorder;
       case QuoteChipTone.outline:
         bg = Colors.transparent;
-        fg = Q.label;
-        border = Q.btnLine;
+        fg = AppColors.quietText;
+        border = AppColors.quietLine;
     }
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
@@ -227,7 +226,7 @@ class QuoteChip extends StatelessWidget {
           Text(
             label,
             style: TextStyle(
-              fontFamily: Q.plex,
+              fontFamily: 'IBMPlexSansArabic',
               fontSize: context.sizes.f(9.5),
               fontWeight: FontWeight.w700,
               color: fg,
@@ -259,7 +258,7 @@ class QuotePrimaryButton extends StatelessWidget {
       height: 50,
       width: double.infinity,
       child: Material(
-        color: enabled ? Q.primary : Q.tile,
+        color: enabled ? AppColors.primary : AppColors.cardTop,
         borderRadius: BorderRadius.circular(13),
         child: InkWell(
           onTap: enabled ? onTap : null,
@@ -271,16 +270,16 @@ class QuotePrimaryButton extends StatelessWidget {
                     height: 18,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: Q.btnText,
+                      color: AppColors.onDarkSoft,
                     ),
                   )
                 : Text(
                     label,
                     style: TextStyle(
-                      fontFamily: Q.plex,
+                      fontFamily: 'IBMPlexSansArabic',
                       fontSize: context.sizes.f(15),
                       fontWeight: FontWeight.w700,
-                      color: enabled ? Q.btnText : Q.quiet,
+                      color: enabled ? AppColors.onDarkSoft : AppColors.quieterText,
                     ),
                   ),
           ),
@@ -312,10 +311,10 @@ class QuoteGhostButton extends StatelessWidget {
           child: Text(
             label,
             style: TextStyle(
-              fontFamily: Q.plex,
+              fontFamily: 'IBMPlexSansArabic',
               fontSize: context.sizes.f(12.5),
               fontWeight: FontWeight.w700,
-              color: Q.copper,
+              color: AppColors.accent,
             ),
           ),
         ),
@@ -340,10 +339,10 @@ class QuoteTextLink extends StatelessWidget {
         child: Text(
           label,
           style: TextStyle(
-            fontFamily: Q.plex,
+            fontFamily: 'IBMPlexSansArabic',
             fontSize: context.sizes.f(11.5),
             fontWeight: FontWeight.w700,
-            color: Q.copper,
+            color: AppColors.accent,
           ),
         ),
       ),
@@ -364,7 +363,7 @@ class QuoteNoteBar extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: Q.warnBg,
+        color: AppColors.warningTint,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
@@ -372,17 +371,17 @@ class QuoteNoteBar extends StatelessWidget {
           Icon(
             icon ?? Icons.schedule,
             size: 15,
-            color: Q.warnFg,
+            color: AppColors.warning,
           ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               text,
               style: TextStyle(
-                fontFamily: Q.plex,
+                fontFamily: 'IBMPlexSansArabic',
                 fontSize: context.sizes.f(10.5),
                 height: 1.6,
-                color: Q.warnFg,
+                color: AppColors.warning,
               ),
             ),
           ),
@@ -412,17 +411,17 @@ class QuoteSteps extends StatelessWidget {
                   width: 19,
                   height: 19,
                   decoration: const BoxDecoration(
-                    color: Q.primary,
+                    color: AppColors.primary,
                     shape: BoxShape.circle,
                   ),
                   child: Center(
                     child: Text(
                       quoteNumAr(i + 1),
                       style: TextStyle(
-                        fontFamily: Q.plex,
+                        fontFamily: 'IBMPlexSansArabic',
                         fontSize: context.sizes.f(9.5),
                         fontWeight: FontWeight.w700,
-                        color: Q.btnText,
+                        color: AppColors.onDarkSoft,
                       ),
                     ),
                   ),
@@ -434,10 +433,10 @@ class QuoteSteps extends StatelessWidget {
                     child: Text(
                       items[i],
                       style: TextStyle(
-                        fontFamily: Q.plex,
+                        fontFamily: 'IBMPlexSansArabic',
                         fontSize: context.sizes.f(11.5),
                         height: 1.6,
-                        color: Q.money,
+                        color: AppColors.body,
                       ),
                     ),
                   ),
@@ -459,7 +458,7 @@ class QuoteLoading extends StatelessWidget {
     return const Center(
       child: Padding(
         padding: EdgeInsets.all(40),
-        child: CircularProgressIndicator(strokeWidth: 2, color: Q.primary),
+        child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary),
       ),
     );
   }
@@ -482,10 +481,10 @@ class QuoteErrorView extends StatelessWidget {
               'مش قادرين نحمّل العرض دلوقتي',
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontFamily: Q.plex,
+                fontFamily: 'IBMPlexSansArabic',
                 fontSize: context.sizes.f(14),
                 fontWeight: FontWeight.w700,
-                color: Q.ink,
+                color: AppColors.heading,
               ),
             ),
             const SizedBox(height: 10),
@@ -552,7 +551,7 @@ class QuotePaymentStages extends StatelessWidget {
             decoration: BoxDecoration(
               border: i == rows.length - 1
                   ? null
-                  : const Border(bottom: BorderSide(color: Q.rowLine)),
+                  : const Border(bottom: BorderSide(color: AppColors.rowLine)),
             ),
             child: Row(
               children: [
@@ -563,10 +562,10 @@ class QuotePaymentStages extends StatelessWidget {
                       Text(
                         rows[i].label,
                         style: TextStyle(
-                          fontFamily: Q.plex,
+                          fontFamily: 'IBMPlexSansArabic',
                           fontSize: context.sizes.f(11.5),
                           fontWeight: FontWeight.w700,
-                          color: Q.ink,
+                          color: AppColors.heading,
                         ),
                       ),
                       if (rows[i].no == dueNow) ...[
@@ -587,19 +586,19 @@ class QuotePaymentStages extends StatelessWidget {
                     Text(
                       quoteMoneyAr(rows[i].amount),
                       style: TextStyle(
-                        fontFamily: Q.plex,
+                        fontFamily: 'IBMPlexSansArabic',
                         fontSize: context.sizes.f(13),
                         fontWeight: FontWeight.w700,
-                        color: Q.primary,
+                        color: AppColors.primary,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       quotePercentAr(rows[i].percent),
                       style: TextStyle(
-                        fontFamily: Q.plex,
+                        fontFamily: 'IBMPlexSansArabic',
                         fontSize: context.sizes.f(9.5),
-                        color: Q.label,
+                        color: AppColors.quietText,
                       ),
                     ),
                   ],

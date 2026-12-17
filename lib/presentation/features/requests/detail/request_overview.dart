@@ -29,37 +29,6 @@ part 'request_overview_rooms_sheet.dart';
 part 'request_overview_photos_sheet.dart';
 part 'request_overview_sheet_widgets.dart';
 
-// ألوان من ثيم التطبيق بس — مفيش hex في الملف ده.
-const Color _cInk = AppColors.ink;
-const Color _cBrown = AppColors.primary;
-const Color _cOrange = AppColors.orange;
-const Color _cCream = AppColors.paperAlt;
-const Color _cStrip = AppColors.accentSoft;
-const Color _cLine = AppColors.border2;
-const Color _cCardLine = AppColors.border2;
-const Color _cSoftLine = AppColors.divider;
-const Color _cRowLine = AppColors.divider;
-const Color _cDotEmpty = AppColors.border2;
-const Color _cSub = AppColors.ink2;
-const Color _cFaint = AppColors.ink3;
-const Color _cTodoLabel = AppColors.ink3;
-const Color _cSheet = AppColors.ground;
-const Color _cHandle = AppColors.border2;
-const Color _cClose = AppColors.paper;
-const Color _cPhotoBg = AppColors.paperAlt;
-const Color _cThumbLine = AppColors.border2;
-const Color _cHint = AppColors.ink3;
-const Color _cJourneyDone = AppColors.primary;
-const Color _cJourneyTodo = AppColors.border2;
-const Color _cNameDone = AppColors.ink2;
-const Color _cNameTodo = AppColors.ink3;
-
-/// المسافة بين سطر العدد وأول عنصر تحته في الشيتين.
-const double _roomsSubGap = 14;
-
-/// المسافة بين شريط الأوض والكارت اللي تحته.
-const double _roomsStripBottomGap = 14;
-
 const Map<String, String> _levelLabels = <String, String>{
   'economy': 'اقتصادي',
   'balanced': 'متوازن',
@@ -67,11 +36,11 @@ const Map<String, String> _levelLabels = <String, String>{
   'recommend': 'رشّح لي الأنسب',
 };
 
-/// مقياس المقاسات: القيمة بـ cqw متقيدة بين حد أدنى وأقصى.
-double _s(BuildContext context, double cqw, double min, double max) {
-  final w = MediaQuery.sizeOf(context).width;
-  return (cqw * w / 100).clamp(min, max);
-}
+/// المسافة بين سطر العدد وأول عنصر تحته في الشيتين.
+const double _roomsSubGap = 14;
+
+/// المسافة بين شريط الأوض والكارت اللي تحته.
+const double _roomsStripBottomGap = 14;
 
 class RequestOverview extends ConsumerStatefulWidget {
   const RequestOverview({
@@ -392,19 +361,19 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: _s(context, 3.2, 11, 13.5),
+                    fontSize: context.sizes.f(3.2 * Sizes.designWidth / 100).clamp(11, 13.5),
                     height: 1.25,
                     fontWeight: FontWeight.w700,
-                    color: _cBrown,
+                    color: AppColors.primary,
                   ),
                 ),
               ),
-              SizedBox(width: _s(context, 2, 6, 10)),
+              SizedBox(width: context.sizes.d(2 * Sizes.designWidth / 100).clamp(6, 10)),
               _StatusChip(label: widget.statusLabel, onTap: widget.onStatusTap),
             ],
           ),
         ),
-        SizedBox(height: _s(context, 3.2, 9, 15)),
+        SizedBox(height: context.sizes.d(3.2 * Sizes.designWidth / 100).clamp(9, 15)),
         // كارت الرحلة.
         Padding(
           padding: EdgeInsets.symmetric(horizontal: AppSpace.rowPadH),
@@ -416,13 +385,13 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
           ),
         ),
         if (hasBudget || hasCells) ...[
-          SizedBox(height: _s(context, 3.2, 9, 15)),
+          SizedBox(height: context.sizes.d(3.2 * Sizes.designWidth / 100).clamp(9, 15)),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: AppSpace.rowPadH),
             child: Text(
               'تفاصيل طلبك',
               style: TextStyle(
-                fontSize: _s(context, 4.1, 13.5, 17),
+                fontSize: context.sizes.f(4.1 * Sizes.designWidth / 100).clamp(13.5, 17),
                 height: 1.15,
                 fontWeight: FontWeight.w700,
                 color: AppColors.ink,
@@ -430,11 +399,11 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
             ),
           ),
           if (hasBudget) ...[
-            SizedBox(height: _s(context, 2.4, 7, 12)),
+            SizedBox(height: context.sizes.d(2.4 * Sizes.designWidth / 100).clamp(7, 12)),
             _BudgetStrip(band: band, range: range),
           ],
           if (hasCells) ...[
-            SizedBox(height: _s(context, 2.4, 7, 12)),
+            SizedBox(height: context.sizes.d(2.4 * Sizes.designWidth / 100).clamp(7, 12)),
             _CellsCard(
               rooms: rooms,
               singleRoomValue: _singleRoomValue,

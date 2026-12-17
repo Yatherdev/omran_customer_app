@@ -75,7 +75,7 @@ class AppThumb extends StatelessWidget {
             ),
             if (uploading)
               const ColoredBox(
-                color: Color(0x99FFFFFF),
+                color: AppColors.thumbUploadBg,
                 child: Center(
                   child: SizedBox(
                     width: 16,

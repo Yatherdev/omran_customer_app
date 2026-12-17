@@ -151,13 +151,13 @@ class _SentScreenState extends ConsumerState<SentScreen> {
               borderRadius: BorderRadius.circular(22),
               boxShadow: const [
                 BoxShadow(
-                  color: Color(0x6B3A2618),
+                  color: AppColors.ticketShadowLarge,
                   offset: Offset(0, 26),
                   blurRadius: 48,
                   spreadRadius: -26,
                 ),
                 BoxShadow(
-                  color: Color(0x0D3A2618),
+                  color: AppColors.ticketShadowSmall,
                   offset: Offset(0, 2),
                   blurRadius: 4,
                 ),
@@ -291,7 +291,7 @@ class _SentScreenState extends ConsumerState<SentScreen> {
                     spreadRadius: 7,
                   ),
                   const BoxShadow(
-                    color: Color(0xB249311F),
+                    color: AppColors.sentBadgeShadow,
                     offset: Offset(0, 14),
                     blurRadius: 24,
                     spreadRadius: -12,
