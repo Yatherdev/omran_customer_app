@@ -10,6 +10,7 @@ import 'quote_document.dart';
 import 'quote_palette.dart';
 import 'quote_shared.dart';
 import 'quote_view_screen.dart';
+import '../../../core/theme/theme.dart';
 
 class QuoteApprovedScreen extends ConsumerWidget {
   const QuoteApprovedScreen({
@@ -32,11 +33,11 @@ class QuoteApprovedScreen extends ConsumerWidget {
       appBar: AppBar(
         backgroundColor: Q.sheet,
         foregroundColor: Q.ink,
-        title: const Text(
+        title: Text(
           'تم الاعتماد',
           style: TextStyle(
             fontFamily: Q.plex,
-            fontSize: 16,
+            fontSize: context.sizes.f(16),
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -72,12 +73,12 @@ class QuoteApprovedScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 14),
-              const Text(
+              Text(
                 'تم اعتماد عرضك',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontFamily: Q.plex,
-                  fontSize: 22,
+                  fontSize: context.sizes.f(22),
                   fontWeight: FontWeight.w700,
                   color: Q.ink,
                 ),
@@ -87,9 +88,9 @@ class QuoteApprovedScreen extends ConsumerWidget {
                 'العرض ${quoteOfferNoAr(d.offerNumber)} اتاعتمد باسمك. '
                 'باقي خطوة واحدة عشان نبدأ التنفيذ.',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: Q.plex,
-                  fontSize: 11.5,
+                  fontSize: context.sizes.f(11.5),
                   height: 1.8,
                   color: Q.label,
                 ),
@@ -147,12 +148,12 @@ class QuoteApprovedScreen extends ConsumerWidget {
               QuoteCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: const [
+                  children: [
                     Text(
                       'بعد ما توصل الدفعة الأولى',
                       style: TextStyle(
                         fontFamily: Q.plex,
-                        fontSize: 10.5,
+                        fontSize: context.sizes.f(10.5),
                         color: Q.label,
                       ),
                     ),
@@ -168,12 +169,12 @@ class QuoteApprovedScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 14),
-              const Text(
+              Text(
                 'نسخة العرض بالختم محفوظة في «طلباتي».',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontFamily: Q.plex,
-                  fontSize: 10.5,
+                  fontSize: context.sizes.f(10.5),
                   color: Q.quiet,
                 ),
               ),

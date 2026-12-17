@@ -480,7 +480,7 @@ class ChatHeader extends ConsumerWidget {
                   textAlign: TextAlign.center,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppText.of(context).section.copyWith(fontSize: 17),
+                  style: AppText.of(context).section.copyWith(fontSize: context.sizes.f(17)),
                 ),
                 if (parts.isNotEmpty) ...[
                   const SizedBox(height: 2),

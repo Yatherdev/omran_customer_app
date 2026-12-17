@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/workshop_info.dart';
 import 'payment_data.dart';
 import '../../../core/error_log.dart';
+import '../../../core/theme/theme.dart';
 
 // ---------------------------------------------------------------------------
 // S7 — cash at workshop: request a visit date + time (staff confirms)
@@ -124,12 +125,12 @@ class _WorkshopVisitScreenState extends ConsumerState<WorkshopVisitScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'بتدفع الدفعة الأولى كاش لما تيجي الورشة. اختار اليوم والساعة '
                   'المناسبين وهنأكّد معاك الموعد.',
                   style: TextStyle(
                       fontFamily: Q.plex,
-                      fontSize: 12,
+                      fontSize: context.sizes.f(12),
                       height: 1.7,
                       color: Q.ink),
                 ),
@@ -141,16 +142,16 @@ class _WorkshopVisitScreenState extends ConsumerState<WorkshopVisitScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('العنوان',
+                Text('العنوان',
                     style: TextStyle(
                         fontFamily: Q.plex,
-                        fontSize: 12,
+                        fontSize: context.sizes.f(12),
                         color: Q.label)),
                 const SizedBox(height: 4),
                 Text(address.isEmpty ? '—' : address,
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontFamily: Q.plex,
-                        fontSize: 14,
+                        fontSize: context.sizes.f(14),
                         color: Q.ink)),
                 if (address.isNotEmpty) ...[
                   const SizedBox(height: 10),
@@ -167,23 +168,23 @@ class _WorkshopVisitScreenState extends ConsumerState<WorkshopVisitScreen> {
                         borderRadius: BorderRadius.circular(11),
                       ),
                     ),
-                    child: const Text('افتح في الخرائط',
+                    child: Text('افتح في الخرائط',
                         style: TextStyle(
-                            fontFamily: Q.plex, fontSize: 12)),
+                            fontFamily: Q.plex, fontSize: context.sizes.f(12))),
                   ),
                 ],
                 if (hours.isNotEmpty) ...[
                   const SizedBox(height: 10),
-                  const Text('مواعيد الورشة',
+                  Text('مواعيد الورشة',
                       style: TextStyle(
                           fontFamily: Q.plex,
-                          fontSize: 12,
+                          fontSize: context.sizes.f(12),
                           color: Q.label)),
                   const SizedBox(height: 4),
                   Text(hours,
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontFamily: Q.plex,
-                          fontSize: 12,
+                          fontSize: context.sizes.f(12),
                           color: Q.label)),
                 ],
               ],
@@ -194,10 +195,10 @@ class _WorkshopVisitScreenState extends ConsumerState<WorkshopVisitScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('اختار ميعاد الزيارة',
+                Text('اختار ميعاد الزيارة',
                     style: TextStyle(
                         fontFamily: Q.plex,
-                        fontSize: 12,
+                        fontSize: context.sizes.f(12),
                         fontWeight: FontWeight.w700,
                         color: Q.ink)),
                 const SizedBox(height: 12),
@@ -227,7 +228,7 @@ class _WorkshopVisitScreenState extends ConsumerState<WorkshopVisitScreen> {
                                 DateFormat('EEEE', 'ar').format(d),
                                 style: TextStyle(
                                   fontFamily: Q.plex,
-                                  fontSize: 12,
+                                  fontSize: context.sizes.f(12),
                                   color: sel ? Q.btnText : Q.ink,
                                 ),
                               ),
@@ -236,7 +237,7 @@ class _WorkshopVisitScreenState extends ConsumerState<WorkshopVisitScreen> {
                                 '${d.day}/${d.month}',
                                 style: TextStyle(
                                   fontFamily: Q.amiri,
-                                  fontSize: 12,
+                                  fontSize: context.sizes.f(12),
                                   fontWeight: FontWeight.w700,
                                   color: sel ? Q.btnText : Q.ink,
                                 ),
@@ -254,7 +255,7 @@ class _WorkshopVisitScreenState extends ConsumerState<WorkshopVisitScreen> {
                 else if (_slots == null || _slots!.isEmpty)
                   Text(
                     'مفيش مواعيد متاحة في اليوم ده. اختار يوم تاني.',
-                    style: TextStyle(fontFamily: Q.plex, fontSize: 12, color: Q.label),
+                    style: TextStyle(fontFamily: Q.plex, fontSize: context.sizes.f(12), color: Q.label),
                   )
                 else
                   Wrap(
@@ -279,7 +280,7 @@ class _WorkshopVisitScreenState extends ConsumerState<WorkshopVisitScreen> {
                           child: Text(
                             '${DateFormat('h:mm a', 'ar').format(s.startsAt)}'
                             '${s.isFull ? ' · ممتلئ' : ''}',
-                            style: const TextStyle(fontFamily: Q.plex, fontSize: 12),
+                            style: TextStyle(fontFamily: Q.plex, fontSize: context.sizes.f(12)),
                           ),
                         ),
                     ],
@@ -291,8 +292,8 @@ class _WorkshopVisitScreenState extends ConsumerState<WorkshopVisitScreen> {
             const SizedBox(height: 8),
             Text(_error!,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                    fontFamily: Q.plex, fontSize: 12, color: Q.fail)),
+                style: TextStyle(
+                    fontFamily: Q.plex, fontSize: context.sizes.f(12), color: Q.fail)),
           ],
           const SizedBox(height: 24),
         ],
@@ -322,10 +323,10 @@ class _WorkshopVisitScreenState extends ConsumerState<WorkshopVisitScreen> {
                       height: 18,
                       child: CircularProgressIndicator(
                           strokeWidth: 2, color: Q.btnText))
-                  : const Text('ابعت طلب الموعد',
+                  : Text('ابعت طلب الموعد',
                       style: TextStyle(
                           fontFamily: Q.plex,
-                          fontSize: 15,
+                          fontSize: context.sizes.f(15),
                           fontWeight: FontWeight.w700,
                           color: Q.btnText)),
             ),

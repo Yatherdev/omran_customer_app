@@ -69,7 +69,7 @@ class AppThumb extends StatelessWidget {
                 ),
                 child: Text(
                   arDigits(number),
-                  style: AppType.of(context).pill.copyWith(fontSize: 9, color: AppColors.onAccent),
+                  style: AppType.of(context).pill.copyWith(fontSize: context.sizes.f(9), color: AppColors.onAccent),
                 ),
               ),
             ),

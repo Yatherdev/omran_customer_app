@@ -83,6 +83,7 @@ void main() {
     expect(find.text('كل الدفعات'), findsOneWidget);
     expect(find.text('الدفعة الأولى'), findsOneWidget);
     expect(find.text('دفعة التصنيع'), findsWidgets);
+    await tester.scrollUntilVisible(find.text('دفعة التسليم'), 120);
     expect(find.text('دفعة التسليم'), findsOneWidget);
     expect(find.text('مدفوعة'), findsOneWidget);
   });

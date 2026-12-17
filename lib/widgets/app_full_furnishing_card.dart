@@ -58,7 +58,7 @@ class AppFullFurnishingCard extends StatelessWidget {
                     Text(
                       title,
                       style: AppType.of(context).bodyStrong.copyWith(
-                        fontSize: 13.5,
+                        fontSize: context.sizes.f(13.5),
                         color: AppColors.ink,
                       ),
                     ),
@@ -66,7 +66,7 @@ class AppFullFurnishingCard extends StatelessWidget {
                     Text(
                       caption,
                       style: AppType.of(context).caption.copyWith(
-                        fontSize: 10.5,
+                        fontSize: context.sizes.f(10.5),
                         color: AppColors.ink2,
                       ),
                       maxLines: 2,

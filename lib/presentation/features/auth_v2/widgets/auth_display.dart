@@ -363,7 +363,7 @@ class _AuthToastOverlayState extends State<_AuthToastOverlay>
                                 widget.message,
                                 style: AppText.of(context).authToast.copyWith(
                                   color: Colors.white,
-                                  fontSize: 13,
+                                  fontSize: context.sizes.f(13),
                                   fontWeight: FontWeight.w600,
                                   height: 1.45,
                                 ),

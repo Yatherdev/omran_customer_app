@@ -156,7 +156,7 @@ class _TimelineRow extends StatelessWidget {
                             'لسه ماوصلتش',
                             style: AppText.of(context).caption.copyWith(
                               color: AppColors.muted,
-                              fontSize: 10,
+                              fontSize: context.sizes.f(10),
                             ),
                           ),
                       ],

@@ -62,7 +62,7 @@ class AppNoteCard extends StatelessWidget {
                       ),
                       child: Text(
                         arDigits(number),
-                        style: AppType.of(context).pill.copyWith(fontSize: 9, color: AppColors.onAccent),
+                        style: AppType.of(context).pill.copyWith(fontSize: context.sizes.f(9), color: AppColors.onAccent),
                       ),
                     ),
                   ),
@@ -75,7 +75,7 @@ class AppNoteCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('صورة ${arDigits(number)}', style: AppType.of(context).title.copyWith(fontSize: 11.5)),
+                Text('صورة ${arDigits(number)}', style: AppType.of(context).title.copyWith(fontSize: context.sizes.f(11.5))),
                 const SizedBox(height: 3),
                 AppTextField(
                   controller: controller,

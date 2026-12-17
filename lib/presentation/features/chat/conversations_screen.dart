@@ -102,7 +102,7 @@ class ConversationsBody extends ConsumerWidget {
         Text(
           'استفسارك بخصوص إيه؟',
           textAlign: TextAlign.center,
-          style: AppText.of(context).display.copyWith(fontSize: 23, height: 1.35),
+          style: AppText.of(context).display.copyWith(fontSize: context.sizes.f(23), height: 1.35),
         ),
         const SizedBox(height: AppSpace.x2),
         Text(

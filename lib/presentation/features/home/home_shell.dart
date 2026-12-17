@@ -291,7 +291,7 @@ class _PriceCard extends StatelessWidget {
                         'إعـرف التكلفة',
                         style: AppText.of(context).brandDisplay.copyWith(
                           color: AppColors.white,
-                          fontSize: 22,
+                          fontSize: context.sizes.f(22),
                         ),
                       ),
                       const SizedBox(height: AppSpace.x1),
@@ -493,7 +493,7 @@ class _StepProgress extends StatelessWidget {
                         : AppColors.oak500,
                     fontWeight:
                         i == currentStage ? FontWeight.w800 : FontWeight.w500,
-                    fontSize: 11,
+                    fontSize: context.sizes.f(11),
                   ),
                 ),
               ),

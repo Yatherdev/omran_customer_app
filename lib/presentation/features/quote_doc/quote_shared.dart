@@ -11,6 +11,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'quote_document.dart';
 import 'quote_palette.dart';
+import '../../../core/theme/theme.dart';
 
 // ---------------------------------------------------------------------------
 // الكروت والصفوف
@@ -129,9 +130,9 @@ class QuoteAmountBlock extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontFamily: Q.plex,
-            fontSize: 10,
+            fontSize: context.sizes.f(10),
             color: Q.label,
           ),
         ),
@@ -233,7 +234,7 @@ class QuoteChip extends StatelessWidget {
             label,
             style: TextStyle(
               fontFamily: Q.plex,
-              fontSize: 9.5,
+              fontSize: context.sizes.f(9.5),
               fontWeight: FontWeight.w700,
               color: fg,
             ),
@@ -286,7 +287,7 @@ class QuotePrimaryButton extends StatelessWidget {
                     label,
                     style: TextStyle(
                       fontFamily: Q.plex,
-                      fontSize: 15,
+                      fontSize: context.sizes.f(15),
                       fontWeight: FontWeight.w700,
                       color: enabled ? Q.btnText : Q.quiet,
                     ),
@@ -319,9 +320,9 @@ class QuoteGhostButton extends StatelessWidget {
         child: Center(
           child: Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: Q.plex,
-              fontSize: 12.5,
+              fontSize: context.sizes.f(12.5),
               fontWeight: FontWeight.w700,
               color: Q.copper,
             ),
@@ -347,9 +348,9 @@ class QuoteTextLink extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
         child: Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontFamily: Q.plex,
-            fontSize: 11.5,
+            fontSize: context.sizes.f(11.5),
             fontWeight: FontWeight.w700,
             color: Q.copper,
           ),
@@ -389,9 +390,9 @@ class QuoteNoteBar extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: Q.plex,
-                fontSize: 10.5,
+                fontSize: context.sizes.f(10.5),
                 height: 1.6,
                 color: Q.warnFg,
               ),
@@ -429,9 +430,9 @@ class QuoteSteps extends StatelessWidget {
                   child: Center(
                     child: Text(
                       quoteNumAr(i + 1),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: Q.plex,
-                        fontSize: 9.5,
+                        fontSize: context.sizes.f(9.5),
                         fontWeight: FontWeight.w700,
                         color: Q.btnText,
                       ),
@@ -444,9 +445,9 @@ class QuoteSteps extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 1),
                     child: Text(
                       items[i],
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: Q.plex,
-                        fontSize: 11.5,
+                        fontSize: context.sizes.f(11.5),
                         height: 1.6,
                         color: Q.money,
                       ),
@@ -492,12 +493,12 @@ class QuoteErrorView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
+            Text(
               'مش قادرين نحمّل العرض دلوقتي',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontFamily: Q.plex,
-                fontSize: 14,
+                fontSize: context.sizes.f(14),
                 fontWeight: FontWeight.w700,
                 color: Q.ink,
               ),
@@ -579,9 +580,9 @@ class QuotePaymentStages extends StatelessWidget {
                     children: [
                       Text(
                         rows[i].label,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: Q.plex,
-                          fontSize: 11.5,
+                          fontSize: context.sizes.f(11.5),
                           fontWeight: FontWeight.w700,
                           color: Q.ink,
                         ),
@@ -603,9 +604,9 @@ class QuotePaymentStages extends StatelessWidget {
                   children: [
                     Text(
                       quoteMoneyAr(rows[i].amount),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: Q.plex,
-                        fontSize: 13,
+                        fontSize: context.sizes.f(13),
                         fontWeight: FontWeight.w700,
                         color: Q.primary,
                       ),
@@ -613,9 +614,9 @@ class QuotePaymentStages extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       quotePercentAr(rows[i].percent),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: Q.plex,
-                        fontSize: 9.5,
+                        fontSize: context.sizes.f(9.5),
                         color: Q.label,
                       ),
                     ),

@@ -12,6 +12,7 @@ import '../../../core/formatters.dart';
 import '../../widgets/app_state_views.dart';
 import '../../../core/app_error_reporter.dart';
 import '../../../core/error_log.dart';
+import '../../../core/theme/theme.dart';
 
 // ---------------------------------------------------------------------------
 // S4 — upload transfer proof  +  S5 — under review
@@ -112,7 +113,7 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
                         style: BorderStyle.solid,
                       ),
                     ),
-                    child: const Column(
+                    child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(Icons.add_a_photo_outlined,
@@ -121,13 +122,13 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
                         Text('اضغط وارفع صورة التحويل',
                             style: TextStyle(
                                 fontFamily: Q.plex,
-                                fontSize: 12,
+                                fontSize: context.sizes.f(12),
                                 color: Q.ink)),
                         SizedBox(height: 4),
                         Text('تقدر ترفع صورة واحدة',
                             style: TextStyle(
                                 fontFamily: Q.plex,
-                                fontSize: 12,
+                                fontSize: context.sizes.f(12),
                                 color: Q.label)),
                       ],
                     ),
@@ -171,9 +172,9 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
                   ),
           ),
           const SizedBox(height: 16),
-          const Text('رقم عملية التحويل (اختياري)',
+          Text('رقم عملية التحويل (اختياري)',
               style: TextStyle(
-                  fontFamily: Q.plex, fontSize: 12, color: Q.label)),
+                  fontFamily: Q.plex, fontSize: context.sizes.f(12), color: Q.label)),
           const SizedBox(height: 6),
           TextField(
             controller: _refController,
@@ -197,8 +198,8 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
           if (_error != null) ...[
             const SizedBox(height: 8),
             Text(_error!,
-                style: const TextStyle(
-                    fontFamily: Q.plex, fontSize: 12, color: Q.fail)),
+                style: TextStyle(
+                    fontFamily: Q.plex, fontSize: context.sizes.f(12), color: Q.fail)),
           ],
           const SizedBox(height: 24),
         ],
@@ -228,10 +229,10 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
                       height: 18,
                       child: CircularProgressIndicator(
                           strokeWidth: 2, color: Q.btnText))
-                  : const Text('ابعت الإثبات',
+                  : Text('ابعت الإثبات',
                       style: TextStyle(
                           fontFamily: Q.plex,
-                          fontSize: 15,
+                          fontSize: context.sizes.f(15),
                           fontWeight: FontWeight.w700,
                           color: Q.btnText)),
             ),
@@ -348,10 +349,10 @@ class ProofReviewScreen extends ConsumerWidget {
                     size: 24, color: Q.copper),
               ),
               const SizedBox(height: 20),
-              const Text('تم رفع التحويل',
+              Text('تم رفع التحويل',
                   style: TextStyle(
                       fontFamily: Q.amiri,
-                      fontSize: 22,
+                      fontSize: context.sizes.f(22),
                       fontWeight: FontWeight.w700,
                       color: Q.ink)),
               const SizedBox(height: 8),
@@ -359,9 +360,9 @@ class ProofReviewScreen extends ConsumerWidget {
                 'بنراجع التحويل وبنأكدلك في أقرب وقت، '
                 'غالبًا خلال ${hours.isEmpty ? 24 : hours} ساعة',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                     fontFamily: Q.plex,
-                    fontSize: 12,
+                    fontSize: context.sizes.f(12),
                     height: 1.7,
                     color: Q.label),
               ),
@@ -401,10 +402,10 @@ class ProofReviewScreen extends ConsumerWidget {
                       borderRadius: BorderRadius.circular(14),
                     ),
                   ),
-                  child: const Text('رجوع للطلب',
+                  child: Text('رجوع للطلب',
                       style: TextStyle(
                           fontFamily: Q.plex,
-                          fontSize: 14,
+                          fontSize: context.sizes.f(14),
                           fontWeight: FontWeight.w700,
                           color: Q.btnText)),
                 ),
@@ -416,10 +417,10 @@ class ProofReviewScreen extends ConsumerWidget {
                     Uri.parse('https://wa.me/$whatsapp'),
                     mode: LaunchMode.externalApplication,
                   ),
-                  child: const Text('كلّمنا على واتساب',
+                  child: Text('كلّمنا على واتساب',
                       style: TextStyle(
                           fontFamily: Q.plex,
-                          fontSize: 12,
+                          fontSize: context.sizes.f(12),
                           color: Q.primary)),
                 ),
               ],
@@ -444,15 +445,15 @@ class _SummaryRow extends StatelessWidget {
       child: Row(
         children: [
           Text(label,
-              style: const TextStyle(
-                  fontFamily: Q.plex, fontSize: 12, color: Q.label)),
+              style: TextStyle(
+                  fontFamily: Q.plex, fontSize: context.sizes.f(12), color: Q.label)),
           const Spacer(),
           Directionality(
             textDirection: ui.TextDirection.ltr,
             child: Text(value,
-                style: const TextStyle(
+                style: TextStyle(
                     fontFamily: Q.amiri,
-                    fontSize: 14,
+                    fontSize: context.sizes.f(14),
                     fontWeight: FontWeight.w700,
                     color: Q.ink)),
           ),

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../data/payment_repository.dart';
 import 'quote_document.dart';
 import 'quote_shared.dart';
+import '../../../core/theme/theme.dart';
 
 // ---------------------------------------------------------------------------
 // S2: تأكيد الطلب — modal sheet over S1
@@ -137,21 +138,21 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  const Text(
+                  Text(
                     'تأكيد الطلب',
                     style: TextStyle(
                       fontFamily: Q.plex,
-                      fontSize: 20,
+                      fontSize: context.sizes.f(20),
                       fontWeight: FontWeight.w700,
                       color: Q.ink,
                     ),
                   ),
                   const SizedBox(height: 12),
-                  const Text(
+                  Text(
                     'هتدفع الدفعة الأولى دلوقتي عشان نبدأ التنفيذ.',
                     style: TextStyle(
                       fontFamily: Q.plex,
-                      fontSize: 11,
+                      fontSize: context.sizes.f(11),
                       height: 1.6,
                       color: Q.label,
                     ),
@@ -164,20 +165,20 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                     children: [
                       Text(
                         quoteNumAr(deposit),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: Q.amiri,
-                          fontSize: 33,
+                          fontSize: context.sizes.f(33),
                           letterSpacing: -0.5,
                           fontWeight: FontWeight.w700,
                           color: Q.primary,
                         ),
                       ),
                       const SizedBox(width: 4),
-                      const Text(
+                      Text(
                         'ج.م',
                         style: TextStyle(
                           fontFamily: Q.amiri,
-                          fontSize: 11,
+                          fontSize: context.sizes.f(11),
                           color: Q.label,
                         ),
                       ),
@@ -187,9 +188,9 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                   Text(
                     'الدفعة الأولى من ${quoteNumAr(3)} دفعات · من إجمالي '
                     '${quoteMoneyAr(total)}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: Q.plex,
-                      fontSize: 9,
+                      fontSize: context.sizes.f(9),
                       color: Q.label,
                     ),
                   ),
@@ -245,12 +246,12 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                       color: _terms ? Q.primary : Q.quiet,
                     ),
                     const SizedBox(width: 8),
-                    const Expanded(
+                    Expanded(
                       child: Text(
                         'أوافق على شروط التنفيذ والاستبدال',
                         style: TextStyle(
                           fontFamily: Q.plex,
-                          fontSize: 11.5,
+                          fontSize: context.sizes.f(11.5),
                           color: Q.money,
                         ),
                       ),
@@ -279,11 +280,11 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                               color: Q.btnText,
                             ),
                           )
-                        : const Text(
+                        : Text(
                             'ادفع الدفعة الأولى وابدأ التنفيذ',
                             style: TextStyle(
                               fontFamily: Q.plex,
-                              fontSize: 17,
+                              fontSize: context.sizes.f(17),
                               fontWeight: FontWeight.w700,
                               color: Q.btnText,
                             ),
@@ -297,19 +298,19 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
               Text(
                 _error!,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: Q.plex,
-                  fontSize: 9.5,
+                  fontSize: context.sizes.f(9.5),
                   color: Q.fail,
                 ),
               ),
             ],
             const SizedBox(height: 10),
-            const Text.rich(
+            Text.rich(
               TextSpan(
                 style: TextStyle(
                   fontFamily: Q.plex,
-                  fontSize: 9.5,
+                  fontSize: context.sizes.f(9.5),
                   height: 1.5,
                   color: Q.label,
                 ),
@@ -396,9 +397,9 @@ class _MethodRow extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: Q.plex,
-                      fontSize: 15,
+                      fontSize: context.sizes.f(15),
                       fontWeight: FontWeight.w700,
                       color: Q.ink,
                     ),
@@ -406,9 +407,9 @@ class _MethodRow extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: Q.plex,
-                      fontSize: 11,
+                      fontSize: context.sizes.f(11),
                       color: Q.label,
                     ),
                   ),
@@ -424,12 +425,12 @@ class _MethodRow extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(color: Q.btnLine),
                 ),
-                child: const Center(
+                child: Center(
                   child: Text(
                     'الأسرع',
                     style: TextStyle(
                       fontFamily: Q.plex,
-                      fontSize: 8.5,
+                      fontSize: context.sizes.f(8.5),
                       color: Q.gold,
                     ),
                   ),
