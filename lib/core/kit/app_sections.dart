@@ -5,7 +5,7 @@
 // customer_visible = false — never delete them, never list them here.
 
 import '../formatters.dart';
-import './app_icons.dart';
+import 'app_icons.dart';
 
 class OmranSection {
   const OmranSection({

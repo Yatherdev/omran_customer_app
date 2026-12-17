@@ -14,7 +14,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../../core/error_log.dart';
 import '../../../data/payment_repository.dart';
 import '../../../data/quote_repository.dart';
-import '../../widgets/overlays.dart';
+import '../../../widgets/overlays.dart';
 import 'quote_confirm_sheet.dart';
 import 'quote_document.dart';
 import 'quote_palette.dart';

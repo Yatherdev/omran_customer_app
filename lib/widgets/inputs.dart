@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../../core/theme/theme.dart';
+import '../core/theme/theme.dart';
 
 
 /// Six-box OTP input used by C2 (phone verification).

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'buttons.dart';
-import '../../core/theme/theme.dart';
+import '../widgets/buttons.dart';
+import '../core/theme/theme.dart';
 
 /// Empty state with icon, title, optional message and action.
 class AppEmptyState extends StatelessWidget {

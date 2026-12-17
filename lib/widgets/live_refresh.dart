@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../data/realtime.dart';
+import '../data/realtime.dart';
 
 /// Subscribes to realtime changes on [specs] while [child] is on screen and
 /// calls [onEvent] (e.g. `ref.invalidate(provider)`) on every change.

@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
-import 'common.dart';
-import 'app_image.dart';
-import '../../core/theme/theme.dart';
+import '../widgets/common.dart';
+import '../widgets/app_image.dart';
+import '../core/theme/theme.dart';
 
 /// One photo inside a slot: local file or remote thumbnail plus optional note.
 class SlotPhoto {

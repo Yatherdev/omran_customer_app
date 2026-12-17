@@ -8,10 +8,10 @@
 // ونفس مقاسات الخط ونفس زر «جرّب تاني».
 import 'package:flutter/material.dart';
 
-import '../../core/app_failure.dart';
-import '../../core/kit/app_icons.dart';
-import '../../widgets/app_button.dart';
-import '../../core/theme/theme.dart';
+import '../core/app_failure.dart';
+import '../core/kit/app_icons.dart';
+import 'app_button.dart';
+import '../core/theme/theme.dart';
 
 /// الحالة اللي شاشة بتعرضها دلوقتي.
 enum AppViewState { loading, empty, error, offline }

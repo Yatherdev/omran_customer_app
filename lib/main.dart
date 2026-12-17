@@ -12,7 +12,7 @@ import 'core/app_recovery.dart';
 import 'core/env.dart';
 import 'data/auth_repository.dart';
 import 'presentation/app.dart';
-import 'presentation/widgets/app_broken_view.dart';
+import 'widgets/app_broken_view.dart';
 
 Future<void> main() async {
   // كل حاجة جوه زون محمي: أي خطأ async مش متوقع بيتسجل بدل ما يضيع.

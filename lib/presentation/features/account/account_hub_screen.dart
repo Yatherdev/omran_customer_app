@@ -8,7 +8,7 @@ import '../../../data/account_repository.dart';
 import '../../../data/auth_repository.dart';
 import '../../../data/realtime_db_tick.dart';
 import '../../../core/formatters.dart';
-import '../../widgets/app_bell_button.dart';
+import '../../../widgets/app_bell_button.dart';
 import 'account_scaffold.dart';
 import 'membership_card.dart';
 import '../../../core/error_log.dart';

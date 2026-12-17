@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:omran/presentation/widgets/hero_carousel.dart';
-import 'package:omran/presentation/widgets/open_order_button.dart';
+import 'package:omran/widgets/hero_carousel.dart';
+import 'package:omran/widgets/open_order_button.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

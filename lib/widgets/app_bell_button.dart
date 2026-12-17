@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/formatters.dart';
-import '../../core/theme/theme.dart';
-import '../features/notifications/notifications_screen.dart'
+import '../core/formatters.dart';
+import '../core/theme/theme.dart';
+import '../presentation/features/notifications/notifications_screen.dart'
     show unreadNotificationsProvider;
 
 /// جرس الإشعارات في هيدر الشاشات: دايرة كريمي بحد رفيع، وعدّاد برتقالي صغير

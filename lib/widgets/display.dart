@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../core/enums.dart';
-import 'common.dart';
-import 'feedback.dart';
-import 'status_chips.dart';
-import 'app_image.dart';
-import '../../core/theme/theme.dart';
+import '../core/enums.dart';
+import '../widgets/common.dart';
+import '../widgets/feedback.dart';
+import '../widgets/status_chips.dart';
+import '../widgets/app_image.dart';
+import '../core/theme/theme.dart';
 
 /// Circular progress ring used on C3/C6/C14.
 class ProgressRing extends StatelessWidget {

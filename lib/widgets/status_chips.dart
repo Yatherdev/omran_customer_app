@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../core/enums.dart';
-import 'common.dart';
-import '../../core/theme/theme.dart';
+import '../core/enums.dart';
+import '../widgets/common.dart';
+import '../core/theme/theme.dart';
 
 /// Availability chip (green = available family, orange = pending,
 /// red = problem, blue = alternative/info). Separate from feasibility.

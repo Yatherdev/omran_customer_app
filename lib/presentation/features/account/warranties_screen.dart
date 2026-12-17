@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../data/account_repository.dart';
-import '../../widgets/feedback.dart';
+import '../../../widgets/feedback.dart';
 import 'account_scaffold.dart';
 import '../../../data/realtime_db_tick.dart';
 import '../../../core/theme/theme.dart';

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../widgets/buttons.dart';
+import '../../../widgets/buttons.dart';
 import '../../../core/theme/theme.dart';
 
 /// Shown instead of the app while app_config.maintenance_mode is true.

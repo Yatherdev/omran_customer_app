@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../data/auth_repository.dart';
-import '../../widgets/buttons.dart';
-import '../../widgets/inputs.dart';
+import '../../../widgets/buttons.dart';
+import '../../../widgets/inputs.dart';
 import 'account_scaffold.dart';
 import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';
