@@ -89,15 +89,13 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
     if (savedReady is String && placeReadyValues.contains(savedReady)) {
       _ready = savedReady;
     }
-    // مزامنة الذاكرة مع الطلب: الوضع ورقم الطلب بيتحفظوا عشان
+    // مزامنة الذاكرة مع الطلب: رقم الطلب بيتحفظ عشان
     // room_picker ميعملش مسودة جديدة بعد إعادة تشغيل التطبيق.
-    final mode = modeOf(request, ref.read(fullFurnishingProvider).mode);
     if (request != null) {
       ref.read(fullFurnishingProvider.notifier).state =
           FullFurnishingState(
         requestId: id,
         picked: ref.read(fullFurnishingProvider).picked,
-        mode: mode,
       );
     }
     // في وضع الأوضة الواحدة الصورة دي بتيجي قبل اختيار الأوضة —
@@ -250,37 +248,19 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
     }
   }
 
-  /// وضع الأوضة الواحدة: الأوضة بتتختار قبل الكاميرا، فلو الطلب فيه أوضة
-  /// خلاص بنكمّل على أسئلتها. اختيار الأوضة بيفضل للطلبات القديمة اللي
-  /// اتبدت من الكاميرا (مسودة من غير أوض).
-  /// وضع الفرش بيكمّل على أسئلة الأوضة.
+  /// الطلب فيه أوضة خلاص: بنكمّل على أسئلتها. مفيش أوض: بنرجع
+  /// لاختيار الأوضة (ومسودات قديمة من غير أوض بتمشي على نفس المسار).
   Future<void> _goNext() async {
     final id = _requestId;
-    // الوضع من الطلب المحفوظ — الذاكرة احتياطي لو مفيش طلب لسه.
-    final mode = id == null
-        ? ref.read(fullFurnishingProvider).mode
-        : await ref.read(journeyModeProvider(id).future);
+    final request =
+        id == null ? null : await ref.read(roomRequestProvider(id).future);
     if (!mounted) return;
-    if (mode == OrderJourneyMode.single) {
-      final request =
-          id == null ? null : await ref.read(roomRequestProvider(id).future);
-      if (!mounted) return;
-      if (roomsOf(request).isNotEmpty) {
-        context.push('/request/$id/room/${widget.index}/questions');
-        return;
-      }
-      // معرّف الطلب الحقيقي، مش 'new' — الاختيار بيترجع من الطلب نفسه.
-      context.push('/request/${id ?? 'new'}/rooms');
+    if (roomsOf(request).isNotEmpty) {
+      context.push('/request/$id/room/${widget.index}/questions');
       return;
     }
-    if (id == null) return;
-    setState(() => _busy = true);
-    await ref.read(roomRequestProvider(id).future);
-    if (!mounted) return;
-    setState(() => _busy = false);
-    context.push(
-      '/request/$id/room/${widget.index}/questions',
-    );
+    // معرّف الطلب الحقيقي، مش 'new' — الاختيار بيترجع من الطلب نفسه.
+    context.push('/request/${id ?? 'new'}/rooms');
   }
 
   void _next() => _goNext();

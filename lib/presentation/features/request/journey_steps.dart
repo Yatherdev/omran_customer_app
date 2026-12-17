@@ -45,12 +45,9 @@ class JourneyStop {
 /// كل خطوات الطلب بالترتيب، لأي وضع ولأي عدد أوض.
 class JourneyPlan {
   const JourneyPlan({
-    required this.mode,
     required this.roomCount,
     this.simple = false,
   });
-
-  final OrderJourneyMode mode;
 
   /// عدد الأوض المختارة. أقل من واحد بيتعامل كواحد.
   final int roomCount;
@@ -58,8 +55,6 @@ class JourneyPlan {
   /// قسم «أخرى»: الكارت بيوعد بـ«صورة وملاحظات»، فالرحلة بتبقى صور +
   /// ملاحظات + مراجعة بس — من غير مكان ولا أسئلة ولا مقاسات ولا ميزانية.
   final bool simple;
-
-  bool get isSingle => mode == OrderJourneyMode.single;
 
   /// اسم القسم اللي ليه المسار القصير.
   static const String otherSectionName = 'أخرى';
@@ -181,7 +176,7 @@ class JourneyPlan {
       : <JourneyStop>[
           JourneyStop(
             key: roomsKey,
-            label: isSingle ? 'اختيار الأوضة' : 'اختيار الأوض',
+            label: 'اختيار الأوضة',
             phase: JourneyPhase.roomPick,
           ),
           for (var r = 0; r < rooms; r++) ...roomStops(r),
@@ -226,10 +221,8 @@ class JourneyPlan {
 final journeyPlanProvider = FutureProvider.family<JourneyPlan, String>(
   (ref, requestId) async {
     final request = await ref.watch(roomRequestProvider(requestId).future);
-    final mode = modeOf(request, ref.read(fullFurnishingProvider).mode);
     final rooms = roomsOf(request).length;
     return JourneyPlan(
-      mode: mode,
       roomCount: rooms < 1 ? 1 : rooms,
       simple: isSimpleRequest(request),
     );
@@ -255,7 +248,6 @@ JourneyPlan journeyPlanOf(WidgetRef ref, String? requestId) {
   final state = ref.watch(fullFurnishingProvider);
   final picked = state.picked;
   return JourneyPlan(
-    mode: state.mode,
     roomCount: picked.isEmpty ? 1 : picked.length,
     simple: picked.length == 1 &&
         JourneyPlan.isSimpleSection(picked.first.nameAr),
@@ -264,8 +256,7 @@ JourneyPlan journeyPlanOf(WidgetRef ref, String? requestId) {
 
 /// نفس الخطة من غير ما نستنى الطلب — للشاشات اللي مش خطوة في الرحلة
 /// (زي متابعة الطلب أو مشاركة الطلب) واللي الشريط فيها مخفي أصلاً.
-const JourneyPlan emptyJourneyPlan =
-    JourneyPlan(mode: OrderJourneyMode.single, roomCount: 1);
+const JourneyPlan emptyJourneyPlan = JourneyPlan(roomCount: 1);
 
 /// أول خطوة ناقصة في الطلب — المكان اللي العميل بيرجعله لو قفل التطبيق
 /// أو فتح المسودة من «طلباتي». دالة صافية على الطلب المحفوظ، فبتتختبر.

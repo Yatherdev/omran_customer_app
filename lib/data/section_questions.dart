@@ -113,7 +113,6 @@ List<DimensionField> dimensionsFor(String sectionId) {
         DimensionField(label: 'العمق', initial: '45'),
         DimensionField(label: 'الارتفاع', initial: '200'),
       ];
-    case 'full_furnishing':
     case 'other':
       // Generic room measurements for any picked room that has no field set
       // of its own (the kit's own words: walls, ceiling, depth).

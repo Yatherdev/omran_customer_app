@@ -62,16 +62,6 @@ class OmranSection {
 
 const omranSections = <OmranSection>[
   OmranSection(
-    id: 'full_furnishing',
-    title: 'فرش أثاث كامل',
-    caption: 'قايمة غرف، كل غرفة لوحدها',
-    captionOverride: 'قايمة غرف',
-    fieldCount: 0,
-    questionCount: 0,
-    icon: OmranIcons.house,
-    showInGrid: false,
-  ),
-  OmranSection(
     id: 'kitchen',
     title: 'المطبخ',
     caption: 'دواليب وأجهزة ومقاسات الحوائط',

@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../data/request_repository.dart';
-import 'order_steps.dart';
 import '../../../core/error_log.dart';
 import '../../../core/formatters.dart';
 
@@ -25,20 +24,15 @@ class PickedRoom {
   final String nameAr;
 }
 
-/// وضع الرحلة: طلب أوضة واحدة، أو فرش أثاث كامل بأكتر من أوضة.
-enum OrderJourneyMode { single, full }
-
 /// الطلب اللي الرحلة شغالة عليه، والأوض المختارة دلوقتي.
 class FullFurnishingState {
   const FullFurnishingState({
     this.requestId,
     this.picked = const <PickedRoom>[],
-    this.mode = OrderJourneyMode.full,
   });
 
   final String? requestId;
   final List<PickedRoom> picked;
-  final OrderJourneyMode mode;
 }
 
 /// رقم الطلب والاختيار، في مكان واحد يقراه كل شاشة في الرحلة.
@@ -55,28 +49,6 @@ List<Map<String, dynamic>> roomsOf(Map<String, dynamic>? request) {
       if (row is Map) Map<String, dynamic>.from(row),
   ];
 }
-
-/// الوضع الفعلي: من العمود المحفوظ على الطلب.
-/// NULL أو قيمة غير معروفة = طلب قديم → بنرجع للوضع اللي في الذاكرة
-/// (نفس سلوك النهارده) من غير أي تخمين ومن غير ما نكتب حاجة.
-OrderJourneyMode modeOf(
-  Map<String, dynamic>? request,
-  OrderJourneyMode fallback,
-) {
-  final raw = request?['journey_mode'];
-  if (raw == 'single') return OrderJourneyMode.single;
-  if (raw == 'full') return OrderJourneyMode.full;
-  return fallback;
-}
-
-/// وضع الرحلة مقروء من الطلب المحفوظ — مش من الذاكرة. الذاكرة بتفضل
-/// هي الاحتياطي لحد ما الطلب يتقرا (وللطلبات القديمة اللي وضعها NULL).
-final journeyModeProvider = FutureProvider.family<OrderJourneyMode, String>(
-  (ref, requestId) async {
-    final request = await ref.watch(roomRequestProvider(requestId).future);
-    return modeOf(request, ref.read(fullFurnishingProvider).mode);
-  },
-);
 
 /// أوضة جديدة بحقولها الفاضية. الشاشات بتملاها بعدين.
 Map<String, dynamic> emptyRoom(PickedRoom room) => <String, dynamic>{
@@ -142,14 +114,6 @@ class RoomLoad {
   String position(String step) =>
       'أوضة ${arDigits(number)} من ${arDigits(total)} · $step';
 }
-
-/// موقع الأوضة اللي الشاشة شغالة عليها: رقمها من كام، واسمها.
-/// الأرقام من الطلب المحفوظ، مش مكتوبة بإيد.
-RoomProgress progressOf(RoomLoad load) => RoomProgress(
-      index: load.index + 1,
-      total: load.rooms.length,
-      name: load.name,
-    );
 
 /// الطلب المحفوظ، بيتقرا مرة واحدة وكل شاشات الرحلة بتقرا منه.
 /// مفيش شاشة بتعمل fetch لوحدها، فمفيش انتظار جديد مع كل خطوة.

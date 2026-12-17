@@ -81,22 +81,17 @@ class _SingleSectionsScreenState extends ConsumerState<SingleSectionsScreen> {
         nameAr: name,
       );
       final repo = ref.read(requestRepositoryProvider);
-      final id = await repo.createDraft(
-        categoryId: categoryId,
-        mode: OrderJourneyMode.single,
-      );
+      final id = await repo.createDraft(categoryId: categoryId);
       // الأوضة بتتحفظ في الطلب من الأول، فالرحلة تعرف قسمها وأسئلته
       // ومقاساته، وشاشة اختيار الأوضة تفتح والقسم مختار.
       await repo.saveJourneyRooms(
         id,
         <Map<String, dynamic>>[emptyRoom(room)],
-        journeyMode: 'single',
         categoryId: categoryId,
       );
       ref.read(fullFurnishingProvider.notifier).state = FullFurnishingState(
         requestId: id,
         picked: <PickedRoom>[room],
-        mode: OrderJourneyMode.single,
       );
       if (!mounted) return;
       // «أخرى»: المسار القصير اللي الكارت بيوعد بيه (صور وملاحظات)،

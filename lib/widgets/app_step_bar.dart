@@ -5,29 +5,6 @@ import '../core/theme/theme.dart';
 /// مدة حركة الشريط. قصيرة عشان تتحس فورية مش تقيلة.
 const _kBarMove = Duration(milliseconds: 140);
 
-/// شريط الأوض: قطعة لكل أوضة، وحركة واحدة لما الأوضة تتغير.
-class AppRoomsBar extends StatelessWidget {
-  const AppRoomsBar({super.key, required this.current, required this.total});
-
-  final int current;
-  final int total;
-
-  @override
-  Widget build(BuildContext context) {
-    if (total <= 1) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpace.screenPadding, 0, AppSpace.screenPadding, AppSpace.x1),
-      child: _SegmentedBar(
-        total: total,
-        current: current,
-        height: 6,
-        gap: AppSpace.x2,
-      ),
-    );
-  }
-}
-
 /// شريط الخطوات: خمس قطع، وحركة واحدة لما الخطوة تتغير.
 class AppProgressSteps extends StatelessWidget {
   const AppProgressSteps({super.key, required this.steps, required this.current});

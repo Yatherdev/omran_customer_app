@@ -5,14 +5,12 @@ import 'package:go_router/go_router.dart';
 import '../../../data/auth_repository.dart';
 import '../../../core/app_error_reporter.dart';
 import '../../../core/app_failure.dart';
-import '../../../core/kit/app_sections.dart';
 import '../../../widgets/bottom_nav.dart';
 import '../../../widgets/common.dart';
 import '../../../widgets/hero_carousel.dart';
 import '../../../widgets/hero_logo_badge.dart';
 import '../../../widgets/open_order_button.dart';
 import '../../../widgets/app_state_views.dart';
-import '../../../widgets/app_full_furnishing_card.dart';
 import '../../../widgets/app_send_photo_card.dart';
 import '../../../widgets/app_skeleton.dart';
 import '../notifications/notifications_screen.dart';
@@ -65,7 +63,7 @@ String _greeting() {
 /// الاختيار الأول وبعدين الكاميرا على طول.
 void _startSingle(BuildContext context, WidgetRef ref) {
   ref.read(fullFurnishingProvider.notifier).state =
-      const FullFurnishingState(mode: OrderJourneyMode.single);
+      const FullFurnishingState();
   context.push('/request/new/rooms');
 }
 
@@ -100,9 +98,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         );
       }
     });
-    final fullFurnishing =
-        omranSections.firstWhere((s) => s.id == 'full_furnishing');
-
     // Incomplete profile (name + phone + area) goes through the completion
     // step before the customer can use the app.
     if (profileAsync.hasValue &&
@@ -174,18 +169,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               onTap: () => _startSingle(context, ref),
             ),
           const SizedBox(height: AppSpace.x4),
-
-          // The one entry into the full-furnishing journey.
-          AppFullFurnishingCard(
-            title: fullFurnishing.title,
-            caption: fullFurnishing.caption,
-            onTap: () {
-              ref.read(fullFurnishingProvider.notifier).state =
-                  const FullFurnishingState(mode: OrderJourneyMode.full);
-              context.push('/full-furnishing');
-            },
-          ),
-          const SizedBox(height: AppSpace.x3),
 
           // الأقسام المفردة: كلمة على اليمين قابلة للضغط، لينك نصي من غير
           // برواز ولا خلفية، بنفس لون وسمك نص التطبيق، وسهم صغير جنبها.
