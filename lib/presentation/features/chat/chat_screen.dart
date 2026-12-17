@@ -11,6 +11,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../../core/error_log.dart';
 import '../../../core/formatters.dart';
+import '../../../data/auth_repository.dart';
 import '../../../data/chat_repository.dart';
 import '../../../data/models.dart';
 import '../../../data/ops_config.dart';
@@ -74,7 +75,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
   late final _fileKey = PendingSendKey(() => _uuid.v4());
   static const _uuid = Uuid();
 
-  String get _uid => Supabase.instance.client.auth.currentUser?.id ?? '';
+  String get _uid =>
+      ref.read(authRepositoryProvider).currentUserId ?? '';
   RealtimeChannel? _msgChannel;
   RealtimeChannel? _typingChannel;
   Timer? _typingDebounce;
@@ -116,44 +118,23 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
   }
 
   void _subscribe() {
-    final client = Supabase.instance.client;
-    _msgChannel = client
-        .channel('chat-msgs-${widget.conversationId}')
-        .onPostgresChanges(
-          event: PostgresChangeEvent.insert,
-          schema: 'public',
-          table: 'messages',
-          filter: PostgresChangeFilter(
-            type: PostgresChangeFilterType.eq,
-            column: 'conversation_id',
-            value: widget.conversationId,
-          ),
-          callback: (_) {
-            ref.invalidate(_messagesProvider(widget.conversationId));
-            ref.invalidate(_conversationProvider(widget.conversationId));
-          },
-        )
-        .onPostgresChanges(
-          event: PostgresChangeEvent.update,
-          schema: 'public',
-          table: 'conversations',
-          filter: PostgresChangeFilter(
-            type: PostgresChangeFilterType.eq,
-            column: 'id',
-            value: widget.conversationId,
-          ),
-          callback: (_) =>
-              ref.invalidate(_conversationProvider(widget.conversationId)),
-        );
-    _msgChannel!.subscribe();
+    final api = ref.read(chatRepositoryProvider);
+    _msgChannel = api.conversationEventsChannel(
+      widget.conversationId,
+      onMessagesChanged: () {
+        ref.invalidate(_messagesProvider(widget.conversationId));
+        ref.invalidate(_conversationProvider(widget.conversationId));
+      },
+      onConversationChanged: () =>
+          ref.invalidate(_conversationProvider(widget.conversationId)),
+    );
 
     // typing via presence — the staff app tracks the same channel name
-    _typingChannel = client.channel('typing-${widget.conversationId}');
+    _typingChannel = api.typingChannel(widget.conversationId);
     _typingChannel!.onPresenceSync((payload) {
-      final myUid = client.auth.currentUser?.id ?? '';
       final typing = _typingChannel!.presenceState().any((state) =>
           state.presences.any((p) =>
-              p.payload['typing'] == true && p.payload['uid'] != myUid));
+              p.payload['typing'] == true && p.payload['uid'] != _uid));
       if (typing != _staffTyping && mounted) {
         setState(() => _staffTyping = typing);
       }

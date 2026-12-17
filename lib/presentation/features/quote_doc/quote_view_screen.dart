@@ -10,10 +10,10 @@ import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:share_plus/share_plus.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/error_log.dart';
 import '../../../data/payment_repository.dart';
+import '../../../data/quote_repository.dart';
 import '../../widgets/overlays.dart';
 import 'quote_confirm_sheet.dart';
 import 'quote_document.dart';
@@ -48,33 +48,15 @@ class QuoteViewData {
 
 final quoteViewProvider =
     FutureProvider.family<QuoteViewData, String>((ref, versionId) async {
-  final client = Supabase.instance.client;
-
-  final raw = Map<String, dynamic>.from(
-    await client.rpc<dynamic>('get_quote', params: {
-      'p_version_id': versionId,
-    }) as Map,
-  );
-
-  // The issuer's name is a separate, guarded call: a customer cannot read
-  // another profile row.
-  var issuer = '';
-  try {
-    issuer = (await client.rpc<dynamic>('get_quote_issuer', params: {
-          'p_version_id': versionId,
-        })) as String? ??
-        '';
-  } catch (e) {
-    logError('quote_view.get_quote_issuer', e);
-  }
+  final view =
+      await ref.watch(quoteRepositoryProvider).fetchQuoteView(versionId);
+  final raw = view.raw;
 
   // The سجل: every issued offer of the same order, newest first.
-  final history = (await client.rpc<dynamic>('get_quote_history', params: {
-        'p_request_id': raw['request_id'],
-      }) as List?) ??
-      const [];
+  final history = view.history;
 
-  final doc = QuoteDocumentData.fromApi(raw, history, issuerName: issuer);
+  final doc =
+      QuoteDocumentData.fromApi(raw, history, issuerName: view.issuer);
 
   // Position among the order's issued OFFERS, in the same order the offers
   // list shows them (newest first, one row per quote, drafts never counted).

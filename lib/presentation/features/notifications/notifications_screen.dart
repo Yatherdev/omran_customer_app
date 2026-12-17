@@ -2,8 +2,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../data/account_repository.dart';
 import '../../../data/realtime_db_tick.dart';
 import '../../../widgets/app_card.dart';
 import '../../../widgets/app_empty_state.dart';
@@ -14,17 +14,7 @@ import '../../../core/theme/theme.dart';
 final myNotificationsProvider =
     FutureProvider<List<Map<String, dynamic>>>((ref) async {
   ref.watch(realtimeDbTickProvider);
-  final uid = Supabase.instance.client.auth.currentUser?.id;
-  if (uid == null) return const [];
-  final rows = await Supabase.instance.client
-      .from('notifications')
-      .select('id, type, payload, read_at, created_at')
-      .eq('user_id', uid)
-      .order('created_at', ascending: false)
-      .limit(100);
-  return [
-    for (final r in rows as List) Map<String, dynamic>.from(r as Map),
-  ];
+  return ref.watch(accountRepositoryProvider).fetchNotifications();
 });
 
 /// عدد الإشعارات اللي لسه مقروءتش — للجرس.
@@ -73,8 +63,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
   Future<void> _markRead(WidgetRef ref, List<int> ids) async {
     if (ids.isEmpty) return;
     try {
-      await Supabase.instance.client
-          .rpc<int>('mark_notifications_read', params: {'p_ids': ids})
+      await ref
+          .read(accountRepositoryProvider)
+          .markNotificationsRead(ids)
           .timeout(const Duration(seconds: 20));
       ref.invalidate(myNotificationsProvider);
     } catch (e) {
