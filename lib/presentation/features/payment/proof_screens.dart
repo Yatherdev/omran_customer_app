@@ -9,7 +9,7 @@ import 'dart:ui' as ui;
 import '../../../core/workshop_info.dart';
 import 'payment_data.dart';
 import '../../../core/formatters.dart';
-import '../../widgets/app_state_views.dart';
+import '../../../widgets/app_state_views.dart';
 import '../../../core/app_error_reporter.dart';
 import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';

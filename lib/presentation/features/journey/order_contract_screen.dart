@@ -4,11 +4,11 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/formatters.dart';
 import '../../../data/journey_repository.dart';
-import '../../widgets/buttons.dart';
-import '../../widgets/common.dart';
-import '../../widgets/feedback.dart';
-import '../../widgets/live_refresh.dart';
-import '../../widgets/overlays.dart';
+import '../../../widgets/buttons.dart';
+import '../../../widgets/common.dart';
+import '../../../widgets/feedback.dart';
+import '../../../widgets/live_refresh.dart';
+import '../../../widgets/overlays.dart';
 import 'journey_shared.dart';
 import '../../../data/realtime_db_tick.dart';
 import '../../../core/error_log.dart';

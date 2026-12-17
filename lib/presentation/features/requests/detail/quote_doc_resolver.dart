@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../data/quote_repository.dart';
-import '../../../widgets/feedback.dart';
+import '../../../../widgets/feedback.dart';
 import '../../quote_doc/quote_shared.dart';
 
 /// Resolves the current quote version for a request and forwards to the

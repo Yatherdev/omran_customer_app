@@ -11,11 +11,11 @@
 // موجودة وقت الخطأ، عشان يشتغل حتى لو الشجرة نفسها واقعة.
 import 'package:flutter/material.dart';
 
-import '../../core/app_error_reporter.dart';
-import '../../core/app_failure.dart';
-import '../../core/app_recovery.dart';
-import '../../widgets/app_button.dart';
-import '../../core/theme/theme.dart';
+import '../core/app_error_reporter.dart';
+import '../core/app_failure.dart';
+import '../core/app_recovery.dart';
+import 'app_button.dart';
+import '../core/theme/theme.dart';
 
 /// آخر خطأ بناء اتسجل، عشان الشاشة الحمرا ما تتسجلش ٦٠ مرة في الثانية.
 String _lastBuildTechnical = '';

@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omran/core/app_failure.dart';
 import 'package:omran/core/app_recovery.dart';
-import 'package:omran/presentation/widgets/app_broken_view.dart';
+import 'package:omran/widgets/app_broken_view.dart';
 
 void main() {
   setUp(AppRecovery.resetForTest);

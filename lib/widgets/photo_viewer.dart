@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'app_image.dart';
-import '../../core/theme/theme.dart';
+import '../widgets/app_image.dart';
+import '../core/theme/theme.dart';
 
 /// One numbered pin drawn over a photo (expert notes, C18/S16).
 class PhotoPin {

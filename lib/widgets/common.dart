@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../core/theme/theme.dart';
+import '../core/theme/theme.dart';
 
 
 /// Omran app bar: back chevron on the right in RTL (handled by

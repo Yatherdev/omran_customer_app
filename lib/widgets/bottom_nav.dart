@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../core/theme/theme.dart';
+import '../core/theme/theme.dart';
 
 
 /// Customer bottom navigation. Item count and icons come from the app;

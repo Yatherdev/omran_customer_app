@@ -70,7 +70,7 @@ import 'features/requests/requests_screen.dart';
 import '../core/theme/app_theme.dart' as token_theme;
 import '../core/theme/responsive.dart';
 import 'navigation/app_nav.dart';
-import 'widgets/app_broken_view.dart';
+import '../widgets/app_broken_view.dart';
 
 /// لغة التطبيق: عربي دايماً.
 ///

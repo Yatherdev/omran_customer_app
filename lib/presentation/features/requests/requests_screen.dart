@@ -5,7 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../../data/request_repository.dart';
 import '../../../data/realtime_db_tick.dart';
-import '../../widgets/feedback.dart';
+import '../../../widgets/feedback.dart';
 import '../../../core/theme/theme.dart';
 
 /// Arabic label for a request status, shared by C19 and the detail screen.

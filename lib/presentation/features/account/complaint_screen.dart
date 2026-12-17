@@ -6,9 +6,9 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../data/account_repository.dart';
-import '../../widgets/buttons.dart';
-import '../../widgets/inputs.dart';
-import '../../widgets/feedback.dart';
+import '../../../widgets/buttons.dart';
+import '../../../widgets/inputs.dart';
+import '../../../widgets/feedback.dart';
 import 'account_scaffold.dart';
 import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';

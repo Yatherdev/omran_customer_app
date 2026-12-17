@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'buttons.dart';
-import '../../core/theme/theme.dart';
+import '../widgets/buttons.dart';
+import '../core/theme/theme.dart';
 
 /// Opens a modal bottom sheet with the Omran rounded-top style.
 Future<T?> showAppSheet<T>(

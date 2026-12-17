@@ -1,8 +1,8 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
-import 'common.dart';
-import '../../core/theme/theme.dart';
+import '../widgets/common.dart';
+import '../core/theme/theme.dart';
 
 /// Category card: photo first, name, reference-design count (PDF p6).
 class CategoryCard extends StatelessWidget {
