@@ -88,7 +88,17 @@ Future<void> _start() async {
       if (type == 'signup' || type == 'email') {
         repo.verifyEmailLink(type: OtpType.signup, tokenHash: hash);
       } else if (type == 'recovery') {
-        repo.verifyEmailLink(type: OtpType.recovery, tokenHash: hash);
+        // رابط استعادة كلمة السر لازم يفتح شاشة الباسورد الجديد بعد التحقق.
+        // المكان بيتسجل قبل التحقق عشان تغيير الجلسة يوصل للراوتر،
+        // والراوتر بيقراه لما الجلسة تبقى جلسة استعادة.
+        AppRecovery.pendingLocation = '/auth/reset';
+        repo
+            .verifyEmailLink(type: OtpType.recovery, tokenHash: hash)
+            .then((bool ok) {
+          if (!ok) AppRecovery.pendingLocation = null;
+        }, onError: (Object _) {
+          AppRecovery.pendingLocation = null;
+        });
       }
     }
 
