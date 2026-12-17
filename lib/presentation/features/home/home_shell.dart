@@ -21,7 +21,7 @@ import '../../../core/theme/theme.dart';
 import '../requests/requests_screen.dart'
     show myRequestsProvider, requestStatusLabel;
 
-/// Signed-in shell with the customer bottom bar (spec 05, navigation note).
+/// Signed-in shell with the customer bottom bar.
 class HomeShell extends ConsumerWidget {
   const HomeShell({super.key, required this.navigationShell});
 
@@ -69,7 +69,7 @@ void _startSingle(BuildContext context, WidgetRef ref) {
   context.push('/request/new/rooms');
 }
 
-/// C3 Home [p15]: greeting, «اعرف التكلفة» brand card, live request card
+/// Home: greeting, «اعرف التكلفة» brand card, live request card
 /// with a 3-step progress line, and «اطلب بالقسم» grid.
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});

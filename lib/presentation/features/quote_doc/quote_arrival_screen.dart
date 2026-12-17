@@ -23,7 +23,6 @@ class QuoteArrivalScreen extends ConsumerStatefulWidget {
 class _QuoteArrivalScreenState extends ConsumerState<QuoteArrivalScreen> {
   String? _versionId;
   bool _loading = true;
-  bool _failed = false;
 
   @override
   void initState() {
@@ -34,7 +33,6 @@ class _QuoteArrivalScreenState extends ConsumerState<QuoteArrivalScreen> {
   Future<void> _resolve() async {
     setState(() {
       _loading = true;
-      _failed = false;
     });
     try {
       // الطلب ممكن يكون فيه عرض لكل أوضة: أكتر من عرض = القايمة،
@@ -55,13 +53,11 @@ class _QuoteArrivalScreenState extends ConsumerState<QuoteArrivalScreen> {
       setState(() {
         _versionId = id;
         _loading = false;
-        _failed = id == null;
       });
     } catch (_) {
       if (mounted) {
         setState(() {
           _loading = false;
-          _failed = true;
         });
       }
     }

@@ -20,7 +20,7 @@ class ComplaintScreen extends ConsumerStatefulWidget {
 
   final String? initialKind;
 
-  /// C23: complaint linked to an order - hides the manual order field and
+  /// Complaint linked to an order - hides the manual order field and
   /// shows the TK- ticket number after submit.
   final String? requestId;
 

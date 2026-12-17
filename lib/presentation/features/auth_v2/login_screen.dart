@@ -10,8 +10,8 @@ import 'auth_ui.dart';
 import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';
 
-/// A1 تسجيل الدخول — email only (v7 pack: tabs and the alternate mode and
-/// Facebook removed; Google stays behind authFlagsProvider).
+/// تسجيل الدخول — email only. Tabs, the alternate mode and
+/// Facebook are removed; Google stays behind authFlagsProvider.
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
@@ -82,7 +82,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         }
       });
       if (toastMsg != null) showAuthToast(context, toastMsg!);
-      // AUTH-02: resend + route to A4 with the email filled
+      // Resend + route back to signup with the email filled
       if (e.message.toLowerCase().contains('email_not_confirmed')) {
         try {
           await repo.resendSignupOtp(_email.text.trim());

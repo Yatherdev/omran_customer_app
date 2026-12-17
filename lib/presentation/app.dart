@@ -166,7 +166,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/notifications',
         builder: (_, __) => const NotificationsScreen(),
       ),
-      // Journey v2: unified room journey. «ابدأ طلب جديد» بيفتح اختيار
+      // Unified room journey. «ابدأ طلب جديد» بيفتح اختيار
       // الأوضة الأول (/new/rooms)، والكاميرا بعدها على /request/:id/room/:index/camera.
       // Static 'new' segment must win over ':id' — declared first.
       GoRoute(
@@ -292,7 +292,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) =>
             RequestDetailScreen(requestId: state.pathParameters['id']!),
       ),
-      // C19 request detail (status, rejection reason, resubmit).
+      // Request detail (status, rejection reason, resubmit).
       GoRoute(
         path: '/request/:id',
         builder: (_, state) =>
@@ -303,7 +303,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) =>
             QuoteDocResolver(requestId: state.pathParameters['id']!),
       ),
-      // Journey v2 screen 8 «راجع طلبك» + per-row edit.
+      // «راجع طلبك» + per-row edit.
       GoRoute(
         path: '/request/:id/review',
         builder: (_, state) =>
@@ -314,13 +314,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) =>
             SentScreen(requestId: state.pathParameters['id']!),
       ),
-      // C18 expert notes: numbered pins on the customer's photos + replies.
+      // Expert notes: numbered pins on the customer's photos + replies.
       GoRoute(
         path: '/request/:id/expert-notes',
         builder: (_, state) =>
             ExpertNotesScreen(requestId: state.pathParameters['id']!),
       ),
-      // Execution phase (C11/C13/C14/C15/C20/C21/C22).
+      // Execution phase.
       GoRoute(
         path: '/request/:id/delivery',
         builder: (_, state) =>
@@ -332,7 +332,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) =>
             PaymentDueScreen(requestId: state.pathParameters['id']!),
       ),
-      // Quotation document + payment flow (spec omran-quotation-flow).
+      // Quotation document + payment flow.
       GoRoute(
         path: '/quote/:versionId',
         builder: (_, state) =>
@@ -376,7 +376,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) =>
             QuoteOffersScreen(requestId: state.pathParameters['id']!),
       ),
-      // Order journey screens (spec omran-order-journey).
+      // Order journey screens.
       GoRoute(
         path: '/order/:id/receipt',
         builder: (_, state) =>
@@ -441,13 +441,13 @@ final routerProvider = Provider<GoRouter>((ref) {
           timeHHmm: state.uri.queryParameters['time'] ?? '',
         ),
       ),
-      // C10 chat (conversations list is the bottom-bar tab).
+      // Chat (conversations list is the bottom-bar tab).
       GoRoute(
         path: '/chat/:conversationId',
         builder: (_, state) =>
             ChatScreen(conversationId: state.pathParameters['conversationId']!),
       ),
-      // حسابي sub-pages (spec 12). Top-level so back returns to the tab.
+      // حسابي sub-pages. Top-level so back returns to the tab.
       GoRoute(
         path: '/account/details',
         builder: (_, __) => const AccountDetailsScreen(),

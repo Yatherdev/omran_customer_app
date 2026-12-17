@@ -15,7 +15,7 @@ class SlotPhoto {
   final String? note;
 }
 
-/// Photo slot from C24: dashed empty state or filled thumbnails with a
+/// Photo slot: dashed empty state or filled thumbnails with a
 /// per-photo note. Required slots are marked by the caller via [isRequired].
 class PhotoSlot extends StatelessWidget {
   const PhotoSlot({

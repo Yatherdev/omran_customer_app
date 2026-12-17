@@ -157,7 +157,7 @@ class AccountRepository {
 
   /// kind comes from the fixed complaint-type list; photos are storage
   /// paths under the request-media bucket uploaded by the caller.
-  /// Returns the ticket number (TK-XXXX) for C23 tracking.
+  /// Returns the ticket number (TK-XXXX).
   Future<String?> submitComplaint({
     required String kind,
     String? orderNumber,

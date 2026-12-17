@@ -43,12 +43,12 @@ class OrderThread {
   bool get closed => conversationStatus == 'closed';
 }
 
-/// Amazon-style support chat (Stage 3).
-/// - conversation tied to a request, summary header fetched separately
-/// - receipts (sent/delivered/read), typing via presence
-/// - image/file attachments in the chat-media bucket
-/// - system messages render distinctly; internal notes never reach customer
-/// - idempotent sends via client_msg_id
+/// محادثة دعم مربوطة بالطلب:
+/// - الملخص بيتقرا لوحده
+/// - إيصالات (sent/delivered/read)، ومؤشر كتابة عبر presence
+/// - مرفقات صورة/ملف من bucket المحادثة
+/// - الرسايل النظامية بتتعرض لوحدها؛ الملاحظات الداخلية مبتوصلش للعميل
+/// - إرسال idempotent عبر client_msg_id
 /// مفتاح الرسالة الواحدة.
 ///
 /// بيتولد مرة واحدة، وبيتعاد استخدامه لو الإرسال فشل، وبيتصفّر بعد النجاح —
@@ -295,7 +295,7 @@ class ChatRepository implements ChatApi {
         'p_rating': rating,
       });
 
-  /// Open (or create) the request conversation for C10.
+  /// Open (or create) the request conversation.
   Future<String> openRequestChat(String requestId) async {
     final res = await _client.rpc<String>(
       'ensure_request_conversation',

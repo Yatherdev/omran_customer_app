@@ -11,7 +11,6 @@ export 'quote_palette.dart';
 part 'quote_document_sections_a.dart';
 part 'quote_document_sections_b.dart';
 
-// ---------------------------------------------------------------------------
 // THE quote document.
 //
 // This file is the single source of truth for the quote sheet: the customer
@@ -20,9 +19,8 @@ part 'quote_document_sections_b.dart';
 //
 // Nothing in this file computes money. Every number arrives from the database
 // (get_quote / get_quote_history). The only arithmetic allowed is formatting.
-// ---------------------------------------------------------------------------
 
-// --- prepared switch, not applied ----------------------------------------
+// prepared switch, not applied
 //
 // Ahmed has not decided whether the Latin material codes (AL-07, GR-04 …) stay
 // on the document. Flip this to false and the «الكود» column disappears from
@@ -30,7 +28,7 @@ part 'quote_document_sections_b.dart';
 // Left at true so the render matches the approved sheet until he answers.
 const bool kShowMaterialCodes = true;
 
-// --- numbers, Arabic-Indic, formatted once -------------------------------
+// numbers, Arabic-Indic, formatted once
 
 const String _kThousands = '٬';
 const String _kDecimal = '٫';
@@ -91,7 +89,7 @@ String quoteOfferNoAr(String raw) {
   return toArabicDigits(raw);
 }
 
-// --- the data model ------------------------------------------------------
+// the data model
 
 /// One بند: the name, the human basis line, the price. Nothing else is ever
 /// shown to the customer — no unit price column, no cost, no margin.
@@ -333,10 +331,8 @@ class QuoteDocumentData {
   }
 }
 
-// ---------------------------------------------------------------------------
 // The sheet itself. Stateless, no scrolling: this exact widget is what the
 // screen shows AND what the PDF export rasterises.
-// ---------------------------------------------------------------------------
 
 class QuoteDocument extends StatelessWidget {
   const QuoteDocument({super.key, required this.data});

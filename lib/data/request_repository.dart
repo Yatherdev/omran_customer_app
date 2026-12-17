@@ -19,7 +19,7 @@ class RequestRepository {
   /// Escape hatch for one-off reads (e.g. expert profile name).
   SupabaseClient get client => _client;
 
-  /// Journey v2: the draft is created on the first photo upload, before any
+  /// The draft is created on the first photo upload, before any
   /// section is picked — category_id stays null until the section screen.
   Future<String> createDraft({
     String? categoryId,
@@ -55,7 +55,7 @@ class RequestRepository {
     await _client.from('requests').update(fields).eq('id', requestId);
   }
 
-  /// Light details step (C5): size mode + optional measurements/notes.
+  /// Light details step: size mode + optional measurements/notes.
   Future<void> saveDetails(
     String requestId, {
     String? sizeMode,
@@ -80,7 +80,7 @@ class RequestRepository {
         .eq('id', requestId);
   }
 
-  /// All requests of the signed-in customer, newest first (C19).
+  /// All requests of the signed-in customer, newest first.
   Future<List<Map<String, dynamic>>> fetchMyRequests() async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) return const [];
@@ -92,7 +92,7 @@ class RequestRepository {
         .order('created_at', ascending: false);
   }
 
-  /// Work type chosen on C24: counter | upholstery | painting.
+  /// Work type: counter | upholstery | painting.
   /// [subtype] is free text, used for the paint category.
   Future<void> saveWorkType(
     String requestId, {
@@ -120,7 +120,7 @@ class RequestRepository {
 
   /// Uploads bytes to request-media and records the row. Returns the new id.
   /// [kind]: reference | place | expert_request. [slotKey]: category slot key
-  /// for the legacy slot flow, or null for free journey-v2 photos.
+  /// for the legacy slot flow, or null for free journey photos.
   Future<String> addPhoto({
     required String requestId,
     String? slotKey,
@@ -187,7 +187,7 @@ class RequestRepository {
         .eq('id', photoId);
   }
 
-  // ---- material choices (C25-C27) -------------------------------------
+  // material choices
 
   Future<void> addMaterialChoice({
     required String requestId,
@@ -207,7 +207,7 @@ class RequestRepository {
     });
   }
 
-  /// Place photos (kind=place) for C17 review.
+  /// Place photos (kind=place) for review.
   Future<List<RequestPhoto>> fetchPlacePhotos(String requestId) async {
     final rows = await _client
         .from('request_photos')
@@ -250,7 +250,7 @@ class RequestRepository {
     return res;
   }
 
-  // ---- journey v2 (photos-first flow) -----------------------------------
+  // journey (photos-first flow)
 
   /// Section screen: pick the category for this draft.
   Future<void> saveSection(String requestId, String categoryId) =>
@@ -306,7 +306,7 @@ class RequestRepository {
         if (budgetBand != null) 'budget_band': budgetBand,
       }).eq('id', requestId);
 
-  /// ---- الرحلة: المكان الواحد اللي كل حاجة بتتكتب فيه ------------------
+  /// الرحلة: المكان الواحد اللي كل حاجة بتتكتب فيه
   ///
   /// الأوض بتتكتب في مكانين في نفس النداء: `requests.rooms` (الحمولة الكاملة
   /// اللي الشاشات بتقرا منها) و`request_rooms` (الصفوف اللي الستاف بيفلتر

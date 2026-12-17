@@ -6,9 +6,6 @@ import 'quote_document.dart';
 import 'quote_shared.dart';
 import '../../../core/theme/theme.dart';
 
-// ---------------------------------------------------------------------------
-// S2: تأكيد الطلب — modal sheet over S1
-// ---------------------------------------------------------------------------
 
 class QuoteConfirmSheet extends ConsumerStatefulWidget {
   const QuoteConfirmSheet({

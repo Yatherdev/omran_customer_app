@@ -1,4 +1,4 @@
-// SCREEN 9 — شارك طلبك
+// شارك طلبك
 // One A4 page that grows with the order, generated on device. No name, no
 // phone, no address, no price, no internal notes.
 //

@@ -89,7 +89,7 @@ class AboutScreen extends StatelessWidget {
   }
 }
 
-/// سياسة الاستبدال والضمان / الشروط والأحكام / سياسة الخصوصية [spec 12k]:
+/// سياسة الاستبدال والضمان / الشروط والأحكام / سياسة الخصوصية:
 /// نفس شكل الكارت الحالي، والنص الكامل جاي من ملف الوثيقة.
 class LegalScreen extends StatelessWidget {
   const LegalScreen({

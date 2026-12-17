@@ -1,5 +1,4 @@
-/// بيانات الشركة الحقيقية.
-/// بتستخدم كـfallback لما app_config يرجع فاضي أو قيمة TODO-OWNER،
+/// بيانات الشركة — fallback لما app_config يرجع فاضي أو placeholder،
 /// من غير أي تغيير في الداتابيز.
 abstract final class WorkshopInfo {
   static const String name = 'عمران للأثاث والتصنيع';

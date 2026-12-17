@@ -7,7 +7,7 @@ import '../widgets/status_chips.dart';
 import '../widgets/app_image.dart';
 import '../core/theme/theme.dart';
 
-/// Circular progress ring used on C3/C6/C14.
+/// Circular progress ring used on home, quote and production screens.
 class ProgressRing extends StatelessWidget {
   const ProgressRing({
     super.key,
@@ -132,7 +132,7 @@ class QuoteItemRow extends StatelessWidget {
   }
 }
 
-/// Production stage timeline item (C14/C20).
+/// Production stage timeline item.
 class StageTimelineItem extends StatelessWidget {
   const StageTimelineItem({
     super.key,

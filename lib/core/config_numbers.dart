@@ -1,16 +1,11 @@
 // أرقام إعدادات المالك (app_config) بتتحوّل هنا وبس.
-//
-// القيمة في app_config ممكن تكون نص أو رقم أو فاضية أو لسه placeholder
-// (TODO-OWNER). الشاشة ممنوع تخترع رقم من عندها: لو الدالة رجعت null،
-// السطر بيتخفي.
+// القيمة ممكن تكون نص أو رقم أو فاضية أو placeholder — الشاشة ممنوع
+// تخترع رقم من عندها: لو الدالة رجعت null، السطر بيتخفي.
 import 'formatters.dart';
 
 /// قيمة عددية صحيحة من app_config، أو null لو مش متظبطة.
-///
-/// - نص فاضي أو null -> null
-/// - placeholder المالك (TODO-OWNER) -> null
-/// - رقم عشري بيقرّب للصحيح (٢٤٫٠ = ٢٤)
-/// - صفر أو سالب -> null (مدة صفر مش مدة)
+/// نص فاضي أو placeholder أو صفر/سالب بيرجّعوا null — رقم عشري
+/// بيقرّب للصحيح (٢٤٫٠ = ٢٤).
 int? parseConfigCount(Object? raw) {
   if (raw == null) return null;
   final text = (raw is String ? raw : raw.toString()).trim();

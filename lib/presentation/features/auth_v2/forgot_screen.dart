@@ -8,8 +8,8 @@ import '../../../data/auth_repository.dart';
 import 'auth_ui.dart';
 import '../../../core/theme/theme.dart';
 
-/// A3 نسيت الباسورد (spec 6a4). No separate "check your email" screen
-/// (DECISION D7): on success the button locks for 60 s as «اتبعت» and the
+/// نسيت الباسورد. No separate "check your email" screen:
+/// on success the button locks for 60 s as «اتبعت» and the
 /// note names the address, in place.
 class ForgotScreen extends ConsumerStatefulWidget {
   const ForgotScreen({super.key});

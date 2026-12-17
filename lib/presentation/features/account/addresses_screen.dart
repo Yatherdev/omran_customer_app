@@ -9,7 +9,7 @@ import 'account_scaffold.dart';
 import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';
 
-/// عناوين العميل [spec 12]: قائمة، إضافة، تعديل، وحذف عنوان محفوظ.
+/// عناوين العميل: قائمة، إضافة، تعديل، وحذف عنوان محفوظ.
 
 class AddressesScreen extends ConsumerStatefulWidget {
   const AddressesScreen({super.key});

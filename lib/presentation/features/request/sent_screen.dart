@@ -1,4 +1,4 @@
-// SCREEN 10 — استلمنا طلبك (الإيصال)
+// استلمنا طلبك (الإيصال)
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';

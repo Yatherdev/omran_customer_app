@@ -7,7 +7,7 @@ import '../auth_ui.dart';
 import '../../../../core/theme/theme.dart';
 
 
-/// The six-cell OTP row with a blinking caret on the current cell (3f).
+/// The six-cell OTP row with a blinking caret on the current cell.
 /// One hidden text field drives input; paste and backspace work natively.
 class AuthOtpRow extends StatefulWidget {
   const AuthOtpRow({
@@ -155,7 +155,3 @@ class _AuthOtpRowState extends State<AuthOtpRow>
   }
 }
 
-
-// ===========================================================================
-// v7 widgets (pack sections 4.2-4.5)
-// ===========================================================================

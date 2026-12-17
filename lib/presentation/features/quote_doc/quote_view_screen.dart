@@ -21,12 +21,10 @@ import 'quote_palette.dart';
 import 'quote_shared.dart';
 import '../../../core/theme/theme.dart';
 
-// ---------------------------------------------------------------------------
 // S1: عرض السعر — the customer's quote screen.
 //
 // It renders ONE thing: [QuoteDocument]. The PDF is the same widget,
 // rasterised. There is no second layout to drift from.
-// ---------------------------------------------------------------------------
 
 class QuoteViewData {
   const QuoteViewData({
@@ -263,7 +261,7 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
     );
   }
 
-  // --- actions ------------------------------------------------------------
+  // actions
 
   Widget _actionPanel(QuoteViewData data) {
     final d = data.doc;
@@ -433,7 +431,7 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
     );
   }
 
-  // --- export -------------------------------------------------------------
+  // export
 
   Future<ui.Image> _renderSheet(QuoteDocumentData doc, double pixelRatio) async {
     final entry = OverlayEntry(
@@ -569,7 +567,7 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
   }
 }
 
-// --- small local button ----------------------------------------------------
+// small local button
 
 class _Button extends StatelessWidget {
   const _Button({

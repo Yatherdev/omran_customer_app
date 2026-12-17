@@ -4,7 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../core/auth_strings.dart';
 
-/// Where an auth failure surfaces on screen (spec 6 / 7f).
+/// Where an auth failure surfaces on screen.
 enum AuthErrorSlot { none, email, password, otp, newPassword }
 
 /// One mapped failure: the Arabic message plus the field it belongs under.
@@ -16,7 +16,7 @@ class AuthFailure {
 }
 
 /// The single place that turns a Supabase/auth exception into an AUTH-*
-/// string. Screens never show a raw code or an English message (7f).
+/// string. Screens never show a raw code or an English message.
 AuthFailure mapAuthError(Object error) {
   var code = '';
   var status = '';

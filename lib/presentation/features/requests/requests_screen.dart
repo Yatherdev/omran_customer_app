@@ -8,7 +8,7 @@ import '../../../data/realtime_db_tick.dart';
 import '../../../widgets/feedback.dart';
 import '../../../core/theme/theme.dart';
 
-/// Arabic label for a request status, shared by C19 and the detail screen.
+/// Arabic label for a request status, shared by the detail screen.
 String requestStatusLabel(String dbValue) => switch (dbValue) {
   'draft' => 'مسودة',
   'submitted' => 'وصلتنا، بنراجع',
@@ -28,7 +28,7 @@ String requestStatusLabel(String dbValue) => switch (dbValue) {
   _ => dbValue,
 };
 
-/// Tab grouping for C19: current work, drafts, finished requests.
+/// Tab grouping: current work, drafts, finished requests.
 enum _RequestsTab { current, drafts, completed }
 
 final myRequestsProvider = FutureProvider((ref) async {
@@ -49,7 +49,7 @@ bool _inTab(_RequestsTab tab, String status, bool draft) {
   }
 }
 
-/// C19 My requests: tabs current / drafts / completed — قائمة مضغوطة
+/// My requests: tabs current / drafts / completed — قائمة مضغوطة
 /// في شيت واحد بفواصل رفيعة. Empty state: «لسه ما عندكش طلبات».
 class RequestsScreen extends ConsumerStatefulWidget {
   const RequestsScreen({super.key});

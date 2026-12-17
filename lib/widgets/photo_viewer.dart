@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../widgets/app_image.dart';
 import '../core/theme/theme.dart';
 
-/// One numbered pin drawn over a photo (expert notes, C18/S16).
+/// One numbered pin drawn over a photo (expert notes).
 class PhotoPin {
   const PhotoPin({required this.id, required this.position, this.note});
 
@@ -12,8 +12,8 @@ class PhotoPin {
   final String? note;
 }
 
-/// Photo viewer with numbered pins and an optional before/after slider
-/// (C17/C18/C20). Before/after uses two image URLs and a draggable divider.
+/// Photo viewer with numbered pins and an optional before/after slider.
+/// Before/after uses two image URLs and a draggable divider.
 class PhotoViewer extends StatefulWidget {
   const PhotoViewer({
     super.key,

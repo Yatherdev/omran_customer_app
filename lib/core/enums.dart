@@ -1,8 +1,8 @@
-/// Domain enums mirrored from the SQL contract (supabase/migrations).
-/// Values must match the database exactly - see docs/spec/04_INTEGRATION_CONTRACT.txt.
+/// Domain enums mirrored from the SQL contract.
+/// Values must match the database exactly.
 library;
 
-/// Material availability statuses (Master Rules, exact enum).
+/// Material availability statuses (exact enum).
 enum AvailabilityStatus {
   availableInCatalog('available_in_catalog'),
   availableInStock('available_in_stock'),
@@ -19,7 +19,7 @@ enum AvailabilityStatus {
       values.firstWhere((e) => e.dbValue == value);
 }
 
-/// Manufacturing feasibility statuses (Master Rules, exact enum).
+/// Manufacturing feasibility statuses (exact enum).
 enum FeasibilityStatus {
   feasible('feasible'),
   feasibleWithConditions('feasible_with_conditions'),
@@ -35,7 +35,7 @@ enum FeasibilityStatus {
       values.firstWhere((e) => e.dbValue == value);
 }
 
-/// Request lifecycle statuses (contract section 2).
+/// Request lifecycle statuses.
 enum RequestStatus {
   draft('draft'),
   submitted('submitted'),
@@ -60,7 +60,7 @@ enum RequestStatus {
       values.firstWhere((e) => e.dbValue == value);
 }
 
-/// Work type chosen on the photo upload screen (C24). Painting requests
+/// Work type chosen on the photo upload screen. Painting requests
 /// skip the factory/color steps; 'fabric' catalogs serve upholstery.
 enum WorkType {
   counter('counter'),

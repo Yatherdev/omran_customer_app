@@ -1,6 +1,6 @@
 // One place for the content every screen asks for.
 // The strings already live in data/section_questions.dart (the approved kit);
-// this file gives the room flow the same shape the pack expects.
+// this file gives the room flow the same shape the screens expect.
 
 import '../../../data/section_questions.dart';
 

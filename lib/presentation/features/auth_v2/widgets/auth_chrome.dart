@@ -7,7 +7,7 @@ import '../auth_ui.dart';
 import '../../../../core/theme/theme.dart';
 
 
-/// cubic-bezier solver for the three approved easings (spec 5b).
+/// cubic-bezier solver for the three approved easings.
 double _cubicBezier(double x1, double y1, double x2, double y2, double x) {
   double cx(double t) =>
       3 * x1 * t * (1 - t) * (1 - t) + 3 * x2 * t * t * (1 - t) + t * t * t;
@@ -29,14 +29,14 @@ double _easeSettle(double t) => _cubicBezier(0.22, 1, 0.36, 1, t);
 double _easeDot(double t) => _cubicBezier(0.34, 1.56, 0.64, 1, t);
 
 /// The Omran mark: three concentric rings + centre dot, drawn as geometry
-/// from the approved numbers (spec 4a). [progress] 0..1 drives the once-only
+/// from the approved numbers. [progress] 0..1 drives the once-only
 /// intro; 1 is the settled frame, identical to the static mark.
 class OmranMark extends StatelessWidget {
   const OmranMark({super.key, this.size = 96, this.progress});
 
   final double size;
 
-  /// null = settled frame. 0..1 = intro timeline (spec 5b, 90f @60fps).
+  /// null = settled frame. 0..1 = intro timeline (90 frames @60fps).
   final double? progress;
 
   @override
@@ -122,7 +122,7 @@ class _MarkPainter extends CustomPainter {
 }
 
 /// Auth screen scaffold: #F0EDE9 ground, 44 action bar, body vertically
-/// centred between bar and bottom with 18 bottom padding (spec 3d).
+/// centred between bar and bottom with 18 bottom padding.
 class AuthScaffold extends StatelessWidget {
   const AuthScaffold({
     super.key,
@@ -135,7 +135,7 @@ class AuthScaffold extends StatelessWidget {
 
   final Widget child;
 
-  /// Rendered above the child, under the back row (v7 headline slot).
+  /// Rendered above the child, under the back row.
   final Widget? head;
   final VoidCallback? onBack;
   final VoidCallback? onClose;
@@ -234,7 +234,7 @@ class _GlyphButton extends StatelessWidget {
   }
 }
 
-/// v7 back control: 40 circle, chip fill, chevron (pack 4.9c).
+/// Back control: 40 circle, chip fill, chevron.
 class _BackCircle extends StatelessWidget {
   const _BackCircle({required this.onTap});
   final VoidCallback onTap;

@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import '../widgets/common.dart';
 import '../core/theme/theme.dart';
 
-/// Category card: photo first, name, reference-design count (PDF p6).
+/// Category card: photo first, name, reference-design count.
 class CategoryCard extends StatelessWidget {
   const CategoryCard({
     super.key,
@@ -62,7 +62,7 @@ class CategoryCard extends StatelessWidget {
   }
 }
 
-/// Horizontal category row for C4: thumbnail on the start edge, name and
+/// Horizontal category row: thumbnail on the start edge, name and
 /// chevron. Rectangular, list-style - used instead of the square grid.
 class CategoryRowCard extends StatelessWidget {
   const CategoryRowCard({
@@ -260,7 +260,7 @@ class _SampleDots extends StatelessWidget {
   }
 }
 
-/// Color swatch tile for the factory catalog grid (PDF p6/p19).
+/// Color swatch tile for the factory catalog grid.
 class ColorSwatchTile extends StatelessWidget {
   const ColorSwatchTile({
     super.key,

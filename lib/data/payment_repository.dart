@@ -15,7 +15,7 @@ class PaymentRepository {
 
   final SupabaseClient _client;
 
-  // ---- models ----------------------------------------------------------
+  // models
 
   /// Full quote-document snapshot returned by get_quote.
   static QuoteSnapshot snapshotFromJson(Map<String, dynamic> j) {
@@ -60,7 +60,7 @@ class PaymentRepository {
     );
   }
 
-  // ---- RPCs ------------------------------------------------------------
+  // RPCs
 
   Future<QuoteSnapshot> getQuote(String versionId) async {
     final res = await _client.rpc<dynamic>('get_quote', params: {'p_version_id': versionId});
@@ -107,7 +107,7 @@ class PaymentRepository {
   }
 
   /// Public config allowlist (wallet number, address, percents...).
-  /// Values may be TODO-OWNER placeholders; screens hide empty rows.
+  /// Values may be owner placeholders; screens hide empty rows.
   Future<Map<String, dynamic>> getPublicConfig() async {
     final res = await _client.rpc<dynamic>('get_public_config');
     final map = Map<String, dynamic>.from(res as Map);
@@ -293,9 +293,6 @@ final paymentRepositoryProvider = Provider<PaymentRepository>(
   (ref) => PaymentRepository(ref.watch(supabaseClientProvider)),
 );
 
-// ---------------------------------------------------------------------------
-// Models
-// ---------------------------------------------------------------------------
 
 class QuoteDocItem {
   const QuoteDocItem({

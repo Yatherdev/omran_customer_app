@@ -1,4 +1,4 @@
-// SCREEN 8 — راجع طلبك
+// راجع طلبك
 // Replaces the old summary. Every row shows the real value and edits only that
 // step; nothing blocks submission except zero photos.
 import 'package:flutter/material.dart';

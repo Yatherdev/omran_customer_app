@@ -13,9 +13,6 @@ import '../quote_doc/quote_document.dart';
 import 'payment_data.dart';
 import '../../../core/theme/theme.dart';
 
-// ---------------------------------------------------------------------------
-// S3 / S6 — transfer instructions (vodafone_cash | instapay)
-// ---------------------------------------------------------------------------
 
 class TransferInstructionsScreen extends ConsumerWidget {
   const TransferInstructionsScreen({
