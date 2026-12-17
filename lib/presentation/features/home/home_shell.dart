@@ -5,16 +5,21 @@ import 'package:go_router/go_router.dart';
 import '../../../data/auth_repository.dart';
 import '../../../core/app_error_reporter.dart';
 import '../../../core/app_failure.dart';
+import '../../../core/kit/app_icons.dart';
+import '../../../core/kit/app_sections.dart';
 import '../../../widgets/bottom_nav.dart';
 import '../../../widgets/common.dart';
 import '../../../widgets/hero_carousel.dart';
 import '../../../widgets/hero_logo_badge.dart';
 import '../../../widgets/open_order_button.dart';
 import '../../../widgets/app_state_views.dart';
+import '../../../widgets/app_banner.dart';
+import '../../../widgets/app_section_card.dart';
 import '../../../widgets/app_send_photo_card.dart';
 import '../../../widgets/app_skeleton.dart';
 import '../notifications/notifications_screen.dart';
 import '../request/full_furnishing_journey.dart';
+import '../request/start_single_section.dart';
 import '../../../core/theme/theme.dart';
 import '../requests/requests_screen.dart'
     show myRequestsProvider, requestStatusLabel;
@@ -98,6 +103,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         );
       }
     });
+
     // Incomplete profile (name + phone + area) goes through the completion
     // step before the customer can use the app.
     if (profileAsync.hasValue &&
@@ -169,6 +175,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               onTap: () => _startSingle(context, ref),
             ),
           const SizedBox(height: AppSpace.x4),
+
+          // شبكة الأقسام: ستة أقسام بنفس كروت شاشة كل الأقسام، وكل كارت
+          // بيبدأ طلب مفرد بالقسم بتاعه. «المزيد» تحتها بتفتح الباقي.
+          const _HomeSectionsGrid(),
+          const SizedBox(height: AppSpace.x3),
 
           // الأقسام المفردة: كلمة على اليمين قابلة للضغط، لينك نصي من غير
           // برواز ولا خلفية، بنفس لون وسمك نص التطبيق، وسهم صغير جنبها.
@@ -523,6 +534,85 @@ class _CurrentRequestSkeleton extends StatelessWidget {
           AppSkeleton(height: 26, radius: 12),
         ],
       ),
+    );
+  }
+}
+
+
+/// شبكة الأقسام اللي على الرئيسية: ستة أقسام بنفس كروت شاشة كل الأقسام
+/// (`AppSectionCard` جوه `AppSectionGrid`)، وكل كارت بيبدأ طلب مفرد بالقسم
+/// بتاعه زي شاشة الأقسام بالظبط، من غير أي تصميم جديد.
+class _HomeSectionsGrid extends ConsumerStatefulWidget {
+  const _HomeSectionsGrid();
+
+  @override
+  ConsumerState<_HomeSectionsGrid> createState() => _HomeSectionsGridState();
+}
+
+class _HomeSectionsGridState extends ConsumerState<_HomeSectionsGrid> {
+  /// الأقسام اللي بتظهر على الرئيسية. الترتيب بيتاخد من `omranSections`
+  /// نفسه (مش من الليستة دي) عشان يفضل زي شاشة كل الأقسام.
+  static const List<String> _homeSections = <String>[
+    'kitchen',
+    'dressing',
+    'bedroom',
+    'kids',
+    'sofa',
+    'dining',
+  ];
+
+  /// مفتاح القسم اللي بيتفتح دلوقتي، بيقفل باقي الكروت لحد ما يخلص.
+  String? _starting;
+  String? _error;
+
+  Future<void> _start(OmranSection section) async {
+    if (_starting != null) return;
+    setState(() {
+      _starting = section.id;
+      _error = null;
+    });
+    final String? error = await startSingleSection(
+      context: context,
+      ref: ref,
+      section: section,
+      screen: 'home_shell',
+    );
+    if (!mounted) return;
+    setState(() {
+      _starting = null;
+      _error = error;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final sections = <OmranSection>[
+      for (final OmranSection s in omranSections)
+        if (_homeSections.contains(s.id)) s,
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        AppSectionGrid(
+          children: <Widget>[
+            for (final OmranSection s in sections)
+              AppSectionCard(
+                title: s.title,
+                caption: s.caption,
+                icon: s.icon,
+                onTap: _starting == null ? () => _start(s) : null,
+              ),
+          ],
+        ),
+        if (_error != null) ...<Widget>[
+          const SizedBox(height: AppSpace.x2),
+          AppBanner(
+            message: _error!,
+            tone: AppBannerTone.danger,
+            iconPaths: OmranIcons.alert,
+          ),
+        ],
+      ],
     );
   }
 }
