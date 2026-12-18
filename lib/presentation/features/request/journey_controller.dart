@@ -382,8 +382,16 @@ class JourneyController extends FamilyNotifier<JourneyState, String> {
 
   // --- قراءة -------------------------------------------------------------
 
+  /// الطلب لسه ما اتعملش: الاختيار بيعيش في الحالة، ومفيش شبكة.
+  bool get _noDraft => arg.isEmpty || arg == 'new';
+
   Future<void> load() async {
     if (_loading || state.loaded) return;
+    if (_noDraft) {
+      // اختيار أوض قبل وجود مسودة — مفيش حاجة تتقري.
+      state = state.copyWith(loaded: true);
+      return;
+    }
     _loading = true;
     try {
       final request = await _store.fetchRequest(arg);
@@ -613,6 +621,11 @@ class JourneyController extends FamilyNotifier<JourneyState, String> {
   Future<bool> flush() async {
     _timer?.cancel();
     if (!state.loaded) return true;
+    if (_noDraft) {
+      // مفيش مسودة: الاختيار محفوظ في الحالة وبس، ويتحفظ وقت «كمّل».
+      state = state.copyWith(save: JourneySave.idle, clearError: true);
+      return true;
+    }
     if (_saving) {
       // فيه حفظ شغّال: بنسجّل إن فيه نسخة أحدث تتكتب بعده.
       _again = true;
@@ -657,6 +670,15 @@ class JourneyController extends FamilyNotifier<JourneyState, String> {
       _roomsDirty = _roomsDirty || roomsDirty;
       _projectDirty = _projectDirty || projectDirty;
       _photoNotesDirty.addAll(notesDirty);
+      final text = e.toString();
+      if (text.contains('missing_category')) {
+        // السيرفر مالقاش القسم: إعادة المحاولة مش هتحل حاجة، بنقول للعميل.
+        state = state.copyWith(
+          save: JourneySave.failed,
+          error: 'مش قادرين نحدد قسم الأوضة دي · كلّمنا وقولنا القسم اللي اخترته',
+        );
+        return false;
+      }
       state = state.copyWith(
         save: JourneySave.failed,
         error: 'مش قادرين نحفظ دلوقتي · البيانات محفوظة عندك وهنحاول تاني',
