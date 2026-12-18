@@ -19,6 +19,9 @@ class FakeStore implements JourneyStore {
   final Map<String, String?> noteSaves = <String, String?>{};
 
   bool fail = false;
+
+  /// كود خطأ محدّد من السيرفر (زي missing_category).
+  String? failWith;
   int saves = 0;
 
   @override
@@ -33,6 +36,7 @@ class FakeStore implements JourneyStore {
     List<Map<String, dynamic>> rooms, {
     String? categoryId,
   }) async {
+    if (failWith != null) throw StateError(failWith!);
     if (fail) throw StateError('offline');
     saves++;
     roomSaves.add(rooms);
@@ -247,6 +251,52 @@ void main() {
       c.setPhotoNote('p1', 'ده السرير اللي عاجبني');
       await c.flush();
       expect(store.noteSaves['p1'], 'ده السرير اللي عاجبني');
+    });
+  });
+
+  group('اختيار قبل وجود مسودة', () {
+    test('أوضتين قبل أي مسودة: الاتنين في الحالة ومفيش حفظ', () async {
+      final c = container.read(journeyControllerProvider('new').notifier);
+      await pumpEventQueue();
+      c.pickRoom(
+        const PickedRoom(
+          roomKey: 'bedroom',
+          categoryId: 'cat-bedroom',
+          nameAr: 'أوضة نوم',
+        ),
+      );
+      c.pickRoom(
+        const PickedRoom(
+          roomKey: 'dining',
+          categoryId: 'cat-dining',
+          nameAr: 'سفرة',
+        ),
+      );
+      final s = container.read(journeyControllerProvider('new'));
+      expect(s.rooms.length, 2);
+      expect(s.rooms.map((r) => r.roomKey), <String>['bedroom', 'dining']);
+      // مفيش مسودة = مفيش كتابة على السيرفر.
+      expect(store.saves, 0);
+    });
+  });
+
+  group('القسم على السيرفر', () {
+    test('السيرفر رجّع missing_category: رسالة واضحة ومفيش إعادة محاولة',
+        () async {
+      final c = await boot();
+      store.failWith = 'missing_category';
+      c.setRoomNotes(0, 'أي حاجة');
+      expect(await c.flush(), isFalse);
+      expect(c.state.save, JourneySave.failed);
+      expect(c.state.error, contains('قسم'));
+    });
+
+    test('الشاشة بتبعت اسم الأوضة دايمًا — القسم مش شرط من العميل', () async {
+      await boot();
+      final payload =
+          container.read(journeyControllerProvider('r1')).rooms.first.toJson();
+      expect(payload['name_ar'], 'أوضة نوم');
+      expect(payload.containsKey('category_id'), isTrue);
     });
   });
 
