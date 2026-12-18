@@ -282,7 +282,7 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
       return;
     }
     // معرّف الطلب الحقيقي، مش 'new' — الاختيار بيترجع من الطلب نفسه.
-    context.push('/request/${id ?? 'new'}/rooms');
+    context.pushReplacement('/request/${id ?? 'new'}/rooms');
   }
 
   void _next() => _goNext();

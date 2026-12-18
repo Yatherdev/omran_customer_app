@@ -137,20 +137,10 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
   List<Widget> _entries(BuildContext context) {
     final id = widget.requestId;
     final status = _request?['status'] as String?;
-    final contracted = status == 'contracted' ||
-        status == 'in_production' ||
-        status == 'ready_for_delivery' ||
-        status == 'delivered' ||
-        status == 'closed';
     final canDeliver = status == 'ready_for_delivery' ||
         status == 'delivered' ||
         status == 'closed';
     final rows = <Widget>[
-      if (contracted)
-        AppButtonSecondary(
-          label: 'الطلب زي ما استلمته',
-          onPressed: () => context.push('/order/$id/receipt'),
-        ),
       if (canDeliver)
         AppButton(
           label: 'الاستلام والتقييم والضمان',

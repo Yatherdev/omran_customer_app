@@ -118,7 +118,8 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
   }
 
   String get _section {
-    final c = _request?['categories'] as Map<String, dynamic>?;
+    final raw = _request?['categories'];
+    final c = raw is Map ? Map<String, dynamic>.from(raw) : null;
     return (c?['name_ar'] as String?) ?? 'طلبك';
   }
 
@@ -187,7 +188,9 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
     if (_photos.isNotEmpty) done++;
     if (_notes > 0) done++;
     if (rooms.isEmpty) {
-      done += fields.values.where((v) => (v as Map)['value_cm'] != null).length;
+      done += fields.values
+          .where((v) => v is Map && v['value_cm'] != null)
+          .length;
     } else {
       for (final room in rooms) {
         final rf = (room['fields'] as Map?) ?? const <String, dynamic>{};

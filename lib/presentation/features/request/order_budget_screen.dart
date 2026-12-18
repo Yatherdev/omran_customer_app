@@ -99,9 +99,8 @@ class _OrderBudgetScreenState extends ConsumerState<OrderBudgetScreen> {
             budgetMax: _amount(_max),
           );
       if (!mounted) return;
-      // الخطوة اللي بعد الميزانية في الخطة دايمًا «ملاحظاتك وموعدك»،
-      // وبعدها المراجعة.
-      context.push('/request/${widget.requestId}/notes');
+      // الخطوة اللي بعد الميزانية في الخطة هي المراجعة.
+      context.push('/request/${widget.requestId}/review');
     } catch (e) {
       logError('order_budget_screen._next', e);
       if (mounted) setState(() => _error = 'مش قادرين نحفظ، جرّب تاني');

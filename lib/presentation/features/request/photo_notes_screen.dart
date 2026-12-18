@@ -231,7 +231,7 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
     }
     if (!mounted) return;
     // الخطوة اللي بعد ملاحظات الصور في كل أوضة: مكان الأوضة.
-    context.replace(_placeRoute);
+    context.push(_placeRoute);
   }
 
   @override
@@ -265,7 +265,7 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
                           'ارجع للصور وارفع صورة واحدة على الأقل، وبعدها تكتب ملاحظتك عليها.',
                       iconPaths: OmranIcons.image,
                       actionLabel: 'ارجع للصور',
-                      onAction: () => context.replace(_cameraRoute),
+                      onAction: () => context.pop(),
                     )
                   : Text(
                       'مش قادرين نعرض صورك دلوقتي، جرّب تاني من فوق.',

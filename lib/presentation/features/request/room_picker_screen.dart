@@ -62,7 +62,10 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
   /// المصدر هو الطلب المحفوظ، فالاختيار بيفضل صح لو التطبيق اتقفل ورجع.
   Future<void> _restore() async {
     final id = widget.requestId;
-    _requestId = (id == null || id.isEmpty || id == 'new') ? null : id;
+    final routeId = (id == null || id.isEmpty || id == 'new') ? null : id;
+    // المعرّف بيتقرا من مكان ثابت (الرحلة) لو المسار مش شايله، فالرجوع
+    // للاختيار بيكمّل على نفس المسودة بدل ما يعمل مسودة تانية.
+    _requestId = routeId ?? ref.read(fullFurnishingProvider).requestId;
     final requestId = _requestId;
     if (requestId == null) {
       setState(() {

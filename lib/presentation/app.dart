@@ -29,7 +29,6 @@ import 'features/auth_v2/success_screen.dart';
 import 'features/auth_v2/signup_screen.dart';
 import 'features/home/home_shell.dart';
 import 'features/notifications/notifications_screen.dart';
-import 'features/request/notes_screen.dart';
 import 'features/request/order_budget_screen.dart';
 import 'features/request/room_camera_screen.dart';
 import 'features/request/room_flow_shell.dart';
@@ -53,7 +52,6 @@ import 'features/payment/visit_confirmed_screen.dart';
 import 'features/payment/visit_screen.dart';
 import 'features/journey/order_contract_screen.dart';
 import 'features/journey/order_production_screen.dart';
-import 'features/journey/order_receipt_screen.dart';
 import 'features/journey/order_review_screen.dart';
 import 'features/quote_doc/quote_approved_screen.dart';
 import 'features/quote_doc/quote_arrival_screen.dart';
@@ -221,11 +219,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/request/:id/photo-notes',
         redirect: (_, state) =>
             '/request/${state.pathParameters['id']}/room/0/photo-notes',
-      ),
-      GoRoute(
-        path: '/request/:id/notes',
-        builder: (_, state) =>
-            NotesScreen(requestId: state.pathParameters['id']!),
       ),
       // نفس شاشة اختيار الأوض، بس بمعرّف الطلب من المسار، عشان ترجّع
       // الاختيار المحفوظ من الطلب نفسه، مش من ذاكرة التطبيق.
@@ -413,11 +406,6 @@ final routerProvider = Provider<GoRouter>((ref) {
             QuoteOffersScreen(requestId: state.pathParameters['id']!),
       ),
       // Order journey screens.
-      GoRoute(
-        path: '/order/:id/receipt',
-        builder: (_, state) =>
-            OrderReceiptScreen(requestId: state.pathParameters['id']!),
-      ),
       GoRoute(
         path: '/order/:id/review',
         builder: (_, state) =>
