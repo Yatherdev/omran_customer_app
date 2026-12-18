@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../data/request_repository.dart';
 import '../../../core/kit/app_icons.dart';
 import '../../../widgets/app_banner.dart';
 import '../../../widgets/app_button.dart';
@@ -15,9 +14,8 @@ import '../../../widgets/app_section_label.dart';
 import '../../../widgets/app_segmented.dart';
 import '../../../widgets/app_skeleton.dart';
 import 'full_furnishing_journey.dart';
+import 'journey_controller.dart';
 import 'section_content.dart';
-import '../../../core/error_log.dart';
-import '../../../core/app_failure.dart';
 import '../../../core/theme/theme.dart';
 
 class RoomSizeScreen extends ConsumerStatefulWidget {
@@ -35,17 +33,21 @@ class RoomSizeScreen extends ConsumerStatefulWidget {
 }
 
 class _RoomSizeScreenState extends ConsumerState<RoomSizeScreen> {
+  // الكنترولرات للعرض بس (النص اللي العميل بيكتبه). القيم نفسها في الكنترولر.
   final Map<String, TextEditingController> _values =
       <String, TextEditingController>{};
-  final Map<String, FieldSource> _sources = <String, FieldSource>{};
 
-  RoomLoad? _load;
   FieldSource _defaultSource = FieldSource.estimated;
   bool _loading = true;
-  bool _saving = false;
   String? _error;
 
-  String get _roomName => _load?.name ?? '';
+  JourneyState get _journey =>
+      ref.read(journeyControllerProvider(widget.requestId));
+  JourneyController get _ctl =>
+      ref.read(journeyControllerProvider(widget.requestId).notifier);
+  RoomDraft get _room => _journey.room(widget.index);
+
+  String get _roomName => _room.nameAr;
 
   List<RoomFieldDef> get _defs => fieldsForRoom(_roomName.trim());
 
@@ -63,62 +65,69 @@ class _RoomSizeScreenState extends ConsumerState<RoomSizeScreen> {
     super.dispose();
   }
 
-  TextEditingController _controller(String key) =>
-      _values.putIfAbsent(key, TextEditingController.new);
+  TextEditingController _controller(String key) => _values.putIfAbsent(key, () {
+        final controller = TextEditingController();
+        controller.addListener(() => _writeField(key));
+        return controller;
+      });
 
-  FieldSource _source(String key) => _sources[key] ?? _defaultSource;
+  /// كل كتابة بتروح للكنترولر — الحفظ عليه هو.
+  void _writeField(String key) {
+    final text = _controller(key).text;
+    _ctl.setField(
+      widget.index,
+      key,
+      num.tryParse(_latin(text)),
+      _source(key).name,
+    );
+  }
+
+  FieldSource _source(String key) {
+    final row = _room.fields[key];
+    final name = row is Map ? row['source'] : null;
+    return FieldSource.values.firstWhere(
+      (s) => s.name == name,
+      orElse: () => _defaultSource,
+    );
+  }
 
   Future<void> _read() async {
-    Map<String, dynamic>? request;
-    try {
-      request = await ref.read(roomRequestProvider(widget.requestId).future);
-    } catch (e) {
-      logError('room_size_screen._read', e);
-      if (!mounted) return;
+    await _ctl.load();
+    if (!mounted) return;
+    final state = _journey;
+    if (!state.loaded) {
       setState(() {
         _loading = false;
-        _error = failureFrom(e, operation: 'room_size_screen._read').message;
+        _error = 'مش قادرين نقرا الطلب، جرّب تاني';
       });
       return;
     }
-    final load = roomLoadFromRequest(
-      request,
-      widget.requestId,
-      widget.index,
-    );
-    if (!mounted) return;
-    if (!load.ok) {
+    if (widget.index >= state.rooms.length) {
       setState(() {
-        _load = load;
         _loading = false;
-        _error = load.error;
+        _error = 'الأوضة مش موجودة في الطلب';
       });
       return;
     }
     // بنملا اللي العميل كتبه قبل كده، ولو مفيش، بنحط التقدير المعتمد من الكِت.
     // «جرّب تاني» بعد ما المستخدم كتب: منعيدش التعبئة — كتابته بتفضل.
     if (_values.isEmpty) {
-      final saved = (load.room['fields'] as Map?) ?? const <String, dynamic>{};
       for (final f in _defs) {
-        final row = saved[f.key];
-        if (row is Map) {
-          final value = row['value_cm'];
-          if (value is num) _controller(f.key).text = value.toString();
-          final source = row['source'];
-          if (source is String) {
-            _sources[f.key] = FieldSource.values.firstWhere(
-              (s) => s.name == source,
-              orElse: () => FieldSource.estimated,
-            );
-          }
+        final row = _room.fields[f.key];
+        if (row is Map && row['value_cm'] is num) {
+          _controller(f.key).text = (row['value_cm'] as num).toString();
         } else if (f.defaultCm != null) {
           _controller(f.key).text = f.defaultCm.toString();
-          _sources[f.key] = FieldSource.estimated;
+          _ctl.setField(
+            widget.index,
+            f.key,
+            f.defaultCm,
+            FieldSource.estimated.name,
+          );
         }
       }
     }
     setState(() {
-      _load = load;
       _loading = false;
       _error = null;
     });
@@ -140,8 +149,6 @@ class _RoomSizeScreenState extends ConsumerState<RoomSizeScreen> {
       );
 
   Future<void> _next() async {
-    final load = _load;
-    if (load == null || !load.ok) return;
     String? bad;
     for (final f in _defs) {
       bad = _validate(_controller(f.key).text);
@@ -151,49 +158,21 @@ class _RoomSizeScreenState extends ConsumerState<RoomSizeScreen> {
       setState(() => _error = bad);
       return;
     }
-    setState(() {
-      _saving = true;
-      _error = null;
-    });
-    try {
-      final room = Map<String, dynamic>.from(load.room);
-      room['fields'] = <String, dynamic>{
-        for (final f in _defs)
-          f.key: <String, dynamic>{
-            'label': f.label,
-            'value_cm': num.tryParse(_latin(_controller(f.key).text)),
-            'source': _source(f.key).name,
-          },
-      };
-      await saveRoom(
-        ref.read(requestRepositoryProvider),
-        widget.requestId,
-        widget.index,
-        room,
-      );
-      ref.invalidate(roomRequestProvider(widget.requestId));
-      if (!mounted) return;
-      setState(() => _saving = true);
-      await ref.read(roomRequestProvider(widget.requestId).future);
-      if (!mounted) return;
-      context.push('/request/${widget.requestId}/room/${widget.index}/notes');
-    } catch (e) {
-      logError('room_size_screen._next', e);
-      if (mounted) setState(() => _error = 'المقاسات ماحفظتش، جرّب تاني');
-    } finally {
-      if (mounted) setState(() => _saving = false);
-    }
+    // القيم اتكتبت في الكنترولر مع كل حرف — هنا بنستنى الحفظ بس.
+    await _ctl.flush();
+    if (!mounted) return;
+    context.push('/request/${widget.requestId}/room/${widget.index}/notes');
   }
 
   @override
   Widget build(BuildContext context) {
-    final load = _load;
+    ref.watch(journeyControllerProvider(widget.requestId));
     // الخطأ بيظهر في البانر جوه الشاشة — مفيش صفحة خطأ بتستبدل
     // الخطوة. لو مفيش أوضة اتقرّت أصلاً، مكان الحقول سطر خطأ
     // مختصر + «جرّب تاني» جوه نفس الإطار.
-    final ready = load != null && load.ok;
+    final ready = _journey.loaded && widget.index < _journey.rooms.length;
     return AppFlowBody(
-      busy: _saving,
+      busy: _journey.save == JourneySave.saving,
       banner: _error == null
           ? null
           : AppBanner(
@@ -213,7 +192,7 @@ class _RoomSizeScreenState extends ConsumerState<RoomSizeScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      load?.error ?? 'مش قادرين نقرأ الأوضة',
+                      _error ?? 'مش قادرين نقرأ الأوضة',
                       style: AppType.of(context).caption
                           .copyWith(color: AppColors.danger),
                     ),
@@ -264,7 +243,12 @@ class _RoomSizeScreenState extends ConsumerState<RoomSizeScreen> {
                           source: _source(f.key),
                           optional: !f.required,
                           onSourceChanged: (s) =>
-                              setState(() => _sources[f.key] = s),
+                              _ctl.setField(
+                                widget.index,
+                                f.key,
+                                num.tryParse(_latin(_controller(f.key).text)),
+                                s.name,
+                              ),
                         ),
                       ),
                     const AppSectionLabel('الوحدة: سم'),
@@ -272,7 +256,9 @@ class _RoomSizeScreenState extends ConsumerState<RoomSizeScreen> {
                 ),
       primary: AppButton(
         label: 'كمّل لملاحظات $_roomName',
-        onPressed: _loading || _saving ? null : _next,
+        onPressed: _loading || _journey.save == JourneySave.saving
+            ? null
+            : _next,
       ),
       secondary: AppButtonSecondary(
         label: 'رجوع',
