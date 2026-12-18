@@ -57,14 +57,12 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
   /// آخر كتالوج اتقرا — للتحقق من القسم وقت الاختيار.
   List<Category>? _cats;
 
-  /// اختيار الأوض بيعيش في الكنترولر حتى قبل وجود مسودة: بنستخدم مفتاح
-  /// ثابت «new» لحد ما المسودة تتعمل، وبعدها بننقل الاختيار لمفتاح الطلب.
-  String get _key => _requestId ?? 'new';
-
-  JourneyState get _journey => ref.read(journeyControllerProvider(_key));
-
-  JourneyController get _ctl =>
-      ref.read(journeyControllerProvider(_key).notifier);
+  JourneyState get _journey => _requestId == null
+      ? const JourneyState(requestId: '')
+      : ref.read(journeyControllerProvider(_requestId!));
+  JourneyController? get _ctl => _requestId == null
+      ? null
+      : ref.read(journeyControllerProvider(_requestId!).notifier);
 
   CategoryIndex get _index => CategoryIndex(<String, String>{
         for (final c in (_cats ?? const <Category>[])) c.nameAr.trim(): c.id,
@@ -101,6 +99,7 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
   /// والضغط على المختارة بيشيلها.
   void _toggle(String nameAr) {
     final ctl = _ctl;
+    if (ctl == null) return;
     final at = _picked.indexWhere((e) => e.nameAr.trim() == nameAr.trim());
     if (at >= 0) {
       // العميل شالها بنفسه — دي الحالة الوحيدة اللي أوضة بتتشال فيها.
@@ -187,13 +186,11 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
             .read(requestRepositoryProvider)
             .createDraft(categoryId: picked.first.categoryId);
         _requestId = id;
-        // الاختيار اللي اتسجل قبل المسودة بيتنقل لمفتاح الطلب.
         final ctl = ref.read(journeyControllerProvider(id).notifier);
         for (final room in picked) {
           ctl.pickRoom(room);
         }
         await ctl.flush();
-        if (mounted) setState(() {});
       } else {
         await ref.read(journeyControllerProvider(id).notifier).flush();
       }
@@ -234,8 +231,6 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // الاشتراك هنا هو اللي بيخلي علامة الاختيار والترقيم يظهروا فورًا.
-    ref.watch(journeyControllerProvider(_key));
     final async = ref.watch(_categoriesProvider);
     final plan = journeyPlanOf(ref, _requestId);
     final step = plan.stepOf(JourneyPlan.roomsKey);

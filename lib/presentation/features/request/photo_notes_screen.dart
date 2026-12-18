@@ -142,9 +142,6 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // اشتراك في الكنترولر: أي تغيير في الطلب بيرسم الشاشة تاني.
-    ref.watch(journeyControllerProvider(widget.requestId));
-
     // الزرار بيقول اللي بعده فعلًا، من نفس خطة الرحلة (مش نص ثابت).
     final nextLabel = journeyPlanOf(ref, widget.requestId)
         .nextLabelOf(JourneyPlan.photoNotesKey, room: widget.index);

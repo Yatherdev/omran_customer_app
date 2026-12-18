@@ -106,9 +106,6 @@ class _OrderBudgetScreenState extends ConsumerState<OrderBudgetScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // اشتراك في الكنترولر: أي تغيير في الطلب بيرسم الشاشة تاني.
-    ref.watch(journeyControllerProvider(widget.requestId));
-
     final plan = journeyPlanOf(ref, widget.requestId);
     return AppFlowScaffold(
       title: 'الأولويات والميزانية',

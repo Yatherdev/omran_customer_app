@@ -250,32 +250,6 @@ void main() {
     });
   });
 
-  group('اختيار قبل وجود مسودة', () {
-    test('أوضتين قبل أي مسودة: الاتنين في الحالة ومفيش حفظ', () async {
-      final c = container.read(journeyControllerProvider('new').notifier);
-      await pumpEventQueue();
-      c.pickRoom(
-        const PickedRoom(
-          roomKey: 'bedroom',
-          categoryId: 'cat-bedroom',
-          nameAr: 'أوضة نوم',
-        ),
-      );
-      c.pickRoom(
-        const PickedRoom(
-          roomKey: 'dining',
-          categoryId: 'cat-dining',
-          nameAr: 'سفرة',
-        ),
-      );
-      final s = container.read(journeyControllerProvider('new'));
-      expect(s.rooms.length, 2);
-      expect(s.rooms.map((r) => r.roomKey), <String>['bedroom', 'dining']);
-      // مفيش مسودة = مفيش كتابة على السيرفر.
-      expect(store.saves, 0);
-    });
-  });
-
   group('العدّاد', () {
     test('بيعد اللي اتحفظ فعلًا', () async {
       await boot();
