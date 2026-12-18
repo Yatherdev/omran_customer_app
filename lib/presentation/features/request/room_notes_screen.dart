@@ -148,13 +148,13 @@ class _RoomNotesScreenState extends ConsumerState<RoomNotesScreen> {
             _notes.text,
           );
       if (load.hasNext) {
-        context.replace(
+        context.push(
           '/request/${widget.requestId}/room/${widget.index + 1}/camera',
         );
       } else {
         // بعد آخر أوضة: الأولويات والميزانية، وبعدها الملاحظات والموعد،
         // وبعدهم المراجعة.
-        context.replace('/request/${widget.requestId}/budget');
+        context.push('/request/${widget.requestId}/budget');
       }
     } catch (e) {
       logError('room_notes_screen._next', e);

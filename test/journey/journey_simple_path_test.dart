@@ -1,5 +1,5 @@
 // «أخرى»: الكارت بيوعد بـ«صورة وملاحظات»، والاختبار بيتأكد إن الرحلة بقت
-// تلات خطوات بالترتيب ده — مش عشر خطوات — وإن الرجوع لمسودة «أخرى» بيمشي
+// تلات خطوات بالترتيب ده — مش تسع خطوات — وإن الرجوع لمسودة «أخرى» بيمشي
 // على نفس المسار القصير.
 //
 // شغّله بـ: flutter test test/journey/journey_simple_path_test.dart
@@ -50,17 +50,17 @@ void main() {
   });
 
   group('الطلب العادي زي ما هو', () {
-    test('المفرد عشرة خطوات، ومش simple', () {
+    test('المفرد تسع خطوات، ومش simple', () {
       const plan = JourneyPlan(roomCount: 1);
       expect(plan.simple, isFalse);
-      expect(plan.bar.total, 10);
+      expect(plan.bar.total, 9);
       expect(plan.stops.first.key, JourneyPlan.roomsKey);
     });
 
     test('الفرش الكامل ١ + ٦×الأوض + ٣', () {
       const plan = JourneyPlan(roomCount: 3);
       expect(plan.simple, isFalse);
-      expect(plan.bar.total, 1 + 6 * 3 + 3);
+      expect(plan.bar.total, 1 + 6 * 3 + 2);
     });
   });
 

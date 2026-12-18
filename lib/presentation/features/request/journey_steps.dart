@@ -73,7 +73,6 @@ class JourneyPlan {
   static const String sizeKey = 'size';
   static const String roomNotesKey = 'room-notes';
   static const String budgetKey = 'budget';
-  static const String notesKey = 'notes';
   static const String reviewKey = 'review';
 
   /// أسماء خطوات الأوضة الستة، بالترتيب.
@@ -107,7 +106,6 @@ class JourneyPlan {
     sizeKey,
     roomNotesKey,
     budgetKey,
-    notesKey,
     reviewKey,
   ];
 
@@ -129,11 +127,6 @@ class JourneyPlan {
     JourneyStop(
       key: budgetKey,
       label: 'الأولويات والميزانية',
-      phase: JourneyPhase.project,
-    ),
-    JourneyStop(
-      key: notesKey,
-      label: 'ملاحظاتك',
       phase: JourneyPhase.project,
     ),
     JourneyStop(
@@ -303,8 +296,6 @@ String resumeLeafFor(Map<String, dynamic> request) {
   final hasPriorities = priorities is List && priorities.isNotEmpty;
   final band = request['budget_band'];
   if (!hasPriorities && (band == null || band == 'undecided')) return 'budget';
-  final notes = (request['notes'] as String?)?.trim() ?? '';
-  if (notes.isEmpty) return 'notes';
   return 'review';
 }
 

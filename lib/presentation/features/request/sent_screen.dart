@@ -68,7 +68,8 @@ class _SentScreenState extends ConsumerState<SentScreen> {
   }
 
   String get _section {
-    final c = _request?['categories'] as Map<String, dynamic>?;
+    final raw = _request?['categories'];
+    final c = raw is Map ? Map<String, dynamic>.from(raw) : null;
     return (c?['name_ar'] as String?) ?? '';
   }
 
@@ -265,16 +266,6 @@ class _SentScreenState extends ConsumerState<SentScreen> {
                     label: 'شارك طلبك PDF',
                     onPressed: () =>
                         context.push('/request/${widget.requestId}/share'),
-                  ),
-                ),
-                const SizedBox(height: AppSpace.x2),
-                // الطلب زي ما استلمته: شاشة مستقلة، مدخلها من هنا ومن تفاصيل الطلب.
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-                  child: AppButtonSecondary(
-                    label: 'الطلب زي ما استلمته',
-                    onPressed: () =>
-                        context.push('/order/${widget.requestId}/receipt'),
                   ),
                 ),
               ],

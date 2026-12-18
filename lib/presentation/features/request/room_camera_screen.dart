@@ -283,7 +283,7 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
       return;
     }
     setState(() => _busy = false);
-    context.replace(path);
+    context.push(path);
   }
 
   /// بيكتب أرقام الصور الجديدة جوه الأوضة، عشان الأوضة تعرف صورها.

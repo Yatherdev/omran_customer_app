@@ -15,8 +15,11 @@ enum AvailabilityStatus {
   const AvailabilityStatus(this.dbValue);
   final String dbValue;
 
-  static AvailabilityStatus fromDb(String value) =>
-      values.firstWhere((e) => e.dbValue == value);
+  /// قيمة مش معروفة للتطبيق (ميجريشن أحدث) بترجع أول حالة بدل ما ترمي.
+  static AvailabilityStatus fromDb(String value) => values.firstWhere(
+        (e) => e.dbValue == value,
+        orElse: () => AvailabilityStatus.pendingVerification,
+      );
 }
 
 /// Manufacturing feasibility statuses (exact enum).
@@ -31,8 +34,10 @@ enum FeasibilityStatus {
   const FeasibilityStatus(this.dbValue);
   final String dbValue;
 
-  static FeasibilityStatus fromDb(String value) =>
-      values.firstWhere((e) => e.dbValue == value);
+  static FeasibilityStatus fromDb(String value) => values.firstWhere(
+        (e) => e.dbValue == value,
+        orElse: () => FeasibilityStatus.pendingApproval,
+      );
 }
 
 /// Request lifecycle statuses.
@@ -56,8 +61,10 @@ enum RequestStatus {
   const RequestStatus(this.dbValue);
   final String dbValue;
 
-  static RequestStatus fromDb(String value) =>
-      values.firstWhere((e) => e.dbValue == value);
+  static RequestStatus fromDb(String value) => values.firstWhere(
+        (e) => e.dbValue == value,
+        orElse: () => RequestStatus.draft,
+      );
 }
 
 /// Work type chosen on the photo upload screen. Painting requests
