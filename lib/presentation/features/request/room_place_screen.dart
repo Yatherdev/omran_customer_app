@@ -281,8 +281,42 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
       context.push('/request/$id/room/${widget.index}/questions');
       return;
     }
-    // معرّف الطلب الحقيقي، مش 'new' — الاختيار بيترجع من الطلب نفسه.
-    context.pushReplacement('/request/${id ?? 'new'}/rooms');
+    if (id == null) {
+      // مفيش طلب محفوظ أصلًا: الاختيار هو البداية الصح.
+      context.pushReplacement('/request/new/rooms');
+      return;
+    }
+    // الطلب موجود بس مفيهوش أوضة محفوظة (ابدأ من الكاميرا أو اختيار فاضي).
+    // بنعمل الأوضة هنا من قسم الطلب ونكمّل للأسئلة، بدل ما نرجّع العميل
+    // لاختيار الأوضة في نص الرحلة — الرجوع ده كان بيضيّع اللي اتكتب.
+    final categoryId = request?['category_id'] as String?;
+    if (categoryId == null) {
+      setState(() => _error = 'الطلب مش مربوط بقسم، ابدأ الطلب من الأول.');
+      return;
+    }
+    final rooms = roomsOf(request);
+    while (rooms.length <= widget.index) {
+      final n = rooms.length + 1;
+      rooms.add(<String, dynamic>{
+        'room_key': 'room_$n',
+        'name_ar': 'أوضة $n',
+        'category_id': categoryId,
+      });
+    }
+    try {
+      await ref
+          .read(requestRepositoryProvider)
+          .saveJourneyRooms(id, rooms, categoryId: categoryId);
+    } catch (e) {
+      logError('room_place_screen._goNext', e);
+      if (!mounted) return;
+      setState(() => _error =
+          failureFrom(e, operation: 'room_place_screen._goNext').message);
+      return;
+    }
+    if (!mounted) return;
+    ref.invalidate(roomRequestProvider(id));
+    context.push('/request/$id/room/${widget.index}/questions');
   }
 
   void _next() => _goNext();

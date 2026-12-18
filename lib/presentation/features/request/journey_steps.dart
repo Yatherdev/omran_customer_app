@@ -177,9 +177,32 @@ class JourneyPlan {
         ];
 
   /// الشريط اللي بيتعرض تحت الهيدر: اسم لكل خطوة في الطلب كله.
+  /// الأسماء دي للهيدر (عنوان الخطوة اللي أنت فيها) — مش للرسم.
   OrderSteps get bar => OrderSteps(<String>[
         for (final stop in stops) stop.label,
       ]);
+
+  /// الشريط المرسوم: قطعة لكل أوضة + «الأولويات» + «المراجعة».
+  /// العدد بيفضل عدد الأوض + ٢ مهما كان عدد الخطوات، فالقطع تفضل مقروءة.
+  OrderSteps get segments => simple
+      ? OrderSteps(<String>[for (final stop in stops) stop.label])
+      : OrderSteps(<String>[
+          for (var r = 0; r < rooms; r++) 'أوضة ${r + 1}',
+          projectStops[0].label,
+          projectStops[1].label,
+        ]);
+
+  /// رقم القطعة المرسومة (يبدأ من ١) للخطوة رقم [step] (برضه من ١).
+  int segmentOf(int step) {
+    if (simple) return step;
+    final list = stops;
+    if (list.isEmpty) return 1;
+    final stop = list[(step - 1).clamp(0, list.length - 1)];
+    if (stop.key == projectStops[0].key) return rooms + 1;
+    if (stop.key == projectStops[1].key) return rooms + 2;
+    // اختيار الأوضة وأي خطوة جوه أوضة بتقع على قطعة الأوضة بتاعتها.
+    return ((stop.isRoom ? stop.roomIndex : null) ?? 0) + 1;
+  }
 
   /// رقم الخطوة (يبدأ من ١) لمفتاح وشاشة أوضة معينة.
   /// مش لاقي الخطوة؟ بنرجع آخر خطوة بدل رقم غلط على الشاشة.
