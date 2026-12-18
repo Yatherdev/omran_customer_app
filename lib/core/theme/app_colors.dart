@@ -191,4 +191,63 @@ abstract final class AppColors {
   static const Color brandWalnutDeep = Color(0xFF49311F);
   static const Color onBrand = Color(0xFFFBF7F1);
   static const Color receiptStepBorder = Color(0xFFDED4C8);
+
+  // Glass language. Every value measured from the approved screens.
+  static const Color glassPageTop = Color(0xFFFDFAF4);
+  static const Color glassPageMid = Color(0xFFF8F2E8);
+  static const Color glassPageBottom = Color(0xFFF3EADA);
+  static const Color glassWashTop = Color(0xFFFFF7E9);
+  static const Color glassWashBottom = Color(0xFFFBEAD5);
+
+  static const Color glassHeroTop = Color(0xFFFFFEFB);
+  static const Color glassHeroMid1 = Color(0xFFFEF8EE);
+  static const Color glassHeroMid2 = Color(0xFFFCEDD9);
+  static const Color glassHeroBottom = Color(0xFFF8E1C2);
+  static const Color glassHeroBorder = Color(0xBFFFFFFF);
+  static const Color glassHeroGlow = Color(0xCCFFFFFF);
+  static const Color glassHeroShadow = Color(0x3D4E3423);
+  static const Color glassHeroShadowSoft = Color(0x0D4E3423);
+
+  static const Color glassCard = Color(0xBFFFFFFF);
+  static const Color glassCardStrong = Color(0xD1FFFFFF);
+  static const Color glassCardSoft = Color(0xB8FFFFFF);
+  static const Color glassBorder = Color(0xF2FFFFFF);
+  static const Color glassShadow = Color(0x1A4E3423);
+  static const Color glassShadowFaint = Color(0x084E3423);
+  static const Color glassShadowSheet = Color(0x384E3423);
+  static const Color glassShadowWarranty = Color(0x594E3423);
+  static const Color glassShadowQuick = Color(0x294E3423);
+
+  static const Color glassInk = Color(0xFF2A1D14);
+  static const Color glassLabel = Color(0xFF8A7460);
+  static const Color glassFaint = Color(0xFF9A8A76);
+  static const Color glassMeta = Color(0xFFA08D79);
+  static const Color glassSoft = Color(0xFF8B7A6B);
+  static const Color glassWarm = Color(0xFF8A5A22);
+  static const Color glassWarmBright = Color(0xFFB4671F);
+  static const Color glassGold = Color(0xFFA8865F);
+  static const Color glassLink = Color(0xFF8A6A3E);
+  static const Color glassQuickLabel = Color(0xFF6B5B4A);
+
+  static const Color glassIconFill = Color(0xFFFAF1E3);
+  static const Color glassIconStroke = Color(0xFF8A5A22);
+  static const Color glassTrack = Color(0xCCFFFFFF);
+  static const Color glassTrackSoft = Color(0x99E0D8CF);
+  static const Color glassLine = Color(0xA6E0D8CF);
+  static const Color glassLineFaint = Color(0x99E0D8CF);
+  static const Color glassBarStart = Color(0xFFC8742C);
+  static const Color glassBarEnd = Color(0xFF8A5A22);
+
+  static const Color glassAmountTop = Color(0xFFFFFCF6);
+  static const Color glassAmountMid = Color(0xFFFDEFDC);
+  static const Color glassAmountBottom = Color(0xFFF8E0C0);
+  static const Color glassPerforation = Color(0xFFD9C9B0);
+  static const Color glassChipFill = Color(0xB3FFFFFF);
+  static const Color glassChipLine = Color(0x33C8742C);
+  static const Color glassOkFill = Color(0xF2EDF3EC);
+  static const Color glassOkLine = Color(0x2E3F6B4A);
+  static const Color glassButtonInk = Color(0xFFFCF7EF);
+  static const Color glassButtonLine = Color(0x8C4E3423);
+  static const Color glassButtonFill = Color(0x80FFFFFF);
+  static const Color glassButtonShadow = Color(0x8C4E3423);
 }

@@ -19,6 +19,7 @@ import 'features/account/account_details_screen.dart';
 import 'features/account/change_password_screen.dart';
 import 'features/account/addresses_screen.dart';
 import 'features/account/language_screen.dart';
+import 'features/finance/finance_screen.dart';
 import 'features/auth/profile_screen.dart';
 import 'features/auth_v2/confirm_screen.dart';
 import 'features/auth_v2/forgot_screen.dart';
@@ -45,6 +46,7 @@ import 'features/chat/conversations_screen.dart';
 import 'features/execution/delivery_screen.dart';
 import 'features/expert_notes/expert_notes_screen.dart';
 import 'features/payment/payment_due_screen.dart';
+import 'features/payment/receipt_screen.dart';
 import 'features/payment/proof_screens.dart';
 import 'features/payment/transfer_screen.dart';
 import 'features/payment/visit_confirmed_screen.dart';
@@ -469,6 +471,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/account/warranties',
         builder: (_, __) => const WarrantiesScreen(),
+      ),
+      GoRoute(
+        path: '/account/finance',
+        builder: (_, __) => const FinanceScreen(),
+      ),
+      GoRoute(
+        path: '/payment/:paymentId/receipt',
+        builder: (_, state) =>
+            ReceiptScreen(paymentId: state.pathParameters['paymentId']!),
       ),
       GoRoute(
         path: '/account/complaint',

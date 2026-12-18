@@ -50,6 +50,12 @@ abstract final class AppSpace {
   static const double x5 = s20;
   static const double x6 = s24;
   static const double x8 = s32;
+  static const double glassGap = 24;
+  static const double glassGapTight = 20;
+  static const double glassGapSmall = 14;
+  static const double glassPadH = 18;
+  static const double glassRowPadV = 16;
+  static const double glassRowPadVTight = 15;
 }
 
 abstract final class AppRadius {
@@ -69,6 +75,14 @@ abstract final class AppRadius {
   static const double iconSquare = 9;
   static const double row = 10;
   static const double sheetTop = 24;
+  static const double glassHero = 34;
+  static const double glassCard = 28;
+  static const double glassWarranty = 26;
+  static const double glassSheet = 30;
+  static const double glassQuick = 20;
+  static const double glassAmount = 24;
+  static const double glassIconSquare = 15;
+  static const double glassPill = 999;
 }
 
 abstract final class AppSize {
@@ -88,6 +102,12 @@ abstract final class AppSize {
   static const double radio = 16;
   static const double numCircle = 22;
   static const double sheetFade = 62;
+  static const double glassIconSquare = 46;
+  static const double glassQuick = 58;
+  static const double glassBar = 7;
+  static const double glassBarThin = 4;
+  static const double glassButton = 52;
+  static const double glassLogo = 30;
 }
 
 abstract final class AppIconSize {
@@ -123,6 +143,27 @@ abstract final class AppShadow {
   ];
   static const List<BoxShadow> shell = [
     BoxShadow(color: AppColors.shadowShell, blurRadius: 28, offset: Offset(0, 10)),
+  ];
+  static const List<BoxShadow> glassHero = [
+    BoxShadow(color: AppColors.glassHeroShadow, blurRadius: 46, spreadRadius: -18, offset: Offset(0, 26)),
+    BoxShadow(color: AppColors.glassHeroShadowSoft, blurRadius: 16, offset: Offset(0, 6)),
+  ];
+  static const List<BoxShadow> glassCard = [
+    BoxShadow(color: AppColors.glassShadow, blurRadius: 30, spreadRadius: -10, offset: Offset(0, 14)),
+    BoxShadow(color: AppColors.glassShadowFaint, blurRadius: 6, offset: Offset(0, 2)),
+  ];
+  static const List<BoxShadow> glassSheet = [
+    BoxShadow(color: AppColors.glassShadowSheet, blurRadius: 46, spreadRadius: -18, offset: Offset(0, 26)),
+    BoxShadow(color: AppColors.glassHeroShadowSoft, blurRadius: 16, offset: Offset(0, 6)),
+  ];
+  static const List<BoxShadow> glassWarranty = [
+    BoxShadow(color: AppColors.glassShadowWarranty, blurRadius: 24, spreadRadius: -16, offset: Offset(0, 10)),
+  ];
+  static const List<BoxShadow> glassQuick = [
+    BoxShadow(color: AppColors.glassShadowQuick, blurRadius: 24, spreadRadius: -12, offset: Offset(0, 12)),
+  ];
+  static const List<BoxShadow> glassButton = [
+    BoxShadow(color: AppColors.glassButtonShadow, blurRadius: 30, spreadRadius: -14, offset: Offset(0, 16)),
   ];
 }
 
