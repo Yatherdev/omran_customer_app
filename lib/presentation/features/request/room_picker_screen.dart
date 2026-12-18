@@ -19,6 +19,8 @@ import '../../../widgets/app_section_card.dart';
 import 'section_content.dart';
 import '../../../widgets/app_skeleton.dart';
 import 'full_furnishing_journey.dart';
+import 'journey_controller.dart';
+import 'room_category.dart';
 import 'journey_steps.dart';
 import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';
@@ -39,14 +41,32 @@ class RoomPickerScreen extends ConsumerStatefulWidget {
 }
 
 class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
-  /// ترتيب العميل. مكان الأوضة في اللستة دي هو الرقم اللي على الكارت.
-  final List<PickedRoom> _picked = <PickedRoom>[];
-
-  /// أوض الطلب المحفوظ قبل كده، عشان إجابات العميل ما تضيعش لو رجع للاختيار.
-  List<Map<String, dynamic>> _previous = <Map<String, dynamic>>[];
+  /// الاختيار في الكنترولر. مكان الأوضة في اللستة دي هو الرقم على الكارت.
+  List<PickedRoom> get _picked => <PickedRoom>[
+        for (final room in _journey.rooms)
+          PickedRoom(
+            roomKey: room.roomKey,
+            categoryId: room.categoryId,
+            nameAr: room.nameAr,
+          ),
+      ];
 
   /// معرّف الطلب: من المسار، وبيتحدّث لو المسودة اتعملت من هنا.
   String? _requestId;
+
+  /// آخر كتالوج اتقرا — للتحقق من القسم وقت الاختيار.
+  List<Category>? _cats;
+
+  JourneyState get _journey => _requestId == null
+      ? const JourneyState(requestId: '')
+      : ref.read(journeyControllerProvider(_requestId!));
+  JourneyController? get _ctl => _requestId == null
+      ? null
+      : ref.read(journeyControllerProvider(_requestId!).notifier);
+
+  CategoryIndex get _index => CategoryIndex(<String, String>{
+        for (final c in (_cats ?? const <Category>[])) c.nameAr.trim(): c.id,
+      });
 
   bool _restoring = true;
   bool _saving = false;
@@ -58,53 +78,18 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
     _restore();
   }
 
-  /// لو فيه طلب بدأ خلاص، بنقراه ونرجّع الاختيار والوضع زي ما كانوا.
-  /// المصدر هو الطلب المحفوظ، فالاختيار بيفضل صح لو التطبيق اتقفل ورجع.
+  /// لو فيه طلب بدأ خلاص، بنقراه ونرجّع الاختيار من الكنترولر.
   Future<void> _restore() async {
     final id = widget.requestId;
     final routeId = (id == null || id.isEmpty || id == 'new') ? null : id;
-    // المعرّف بيتقرا من مكان ثابت (الرحلة) لو المسار مش شايله، فالرجوع
-    // للاختيار بيكمّل على نفس المسودة بدل ما يعمل مسودة تانية.
-    _requestId = routeId ?? ref.read(fullFurnishingProvider).requestId;
-    final requestId = _requestId;
-    if (requestId == null) {
-      setState(() {
-        _restoring = false;
-      });
+    _requestId = routeId;
+    if (_requestId == null) {
+      setState(() => _restoring = false);
       return;
     }
-    try {
-      final repo = ref.read(requestRepositoryProvider);
-      final request = await repo.fetchRequest(requestId);
-      final rooms = roomsOf(request);
-      if (!mounted) return;
-      // الذاكرة بتتزامن مع الطلب — مش العكس.
-      ref.read(fullFurnishingProvider.notifier).state = FullFurnishingState(
-        requestId: requestId,
-        picked: ref.read(fullFurnishingProvider).picked,
-      );
-      setState(() {
-        _previous = rooms;
-        _picked
-          ..clear()
-          ..addAll(<PickedRoom>[
-            for (final row in rooms)
-              PickedRoom(
-                roomKey: (row['room_key'] as String?) ?? '',
-                categoryId: (row['category_id'] as String?) ?? '',
-                nameAr: (row['name_ar'] as String?) ?? '',
-              ),
-          ]);
-        _restoring = false;
-      });
-    } catch (e) {
-      logError('room_picker_screen._restore', e);
-      if (!mounted) return;
-      setState(() {
-        _previous = <Map<String, dynamic>>[];
-        _restoring = false;
-      });
-    }
+    await ref.read(journeyControllerProvider(_requestId!).notifier).load();
+    if (!mounted) return;
+    setState(() => _restoring = false);
   }
 
   int _orderOf(String nameAr) =>
@@ -113,22 +98,32 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
   /// الاختيار بينقل: الضغط على أوضة تانية بيختارها مكان اللي قبلها،
   /// والضغط على المختارة بيشيلها.
   void _toggle(String nameAr) {
-    setState(() {
-      final i = _picked.indexWhere((e) => e.nameAr.trim() == nameAr.trim());
-      if (i >= 0) {
-        _picked.removeAt(i);
-      } else {
-        _picked
-          ..clear()
-          ..add(
-            PickedRoom(
-              roomKey: roomKeyFor(nameAr),
-              categoryId: '',
-              nameAr: nameAr,
-            ),
-          );
-      }
-    });
+    final ctl = _ctl;
+    if (ctl == null) return;
+    final at = _picked.indexWhere((e) => e.nameAr.trim() == nameAr.trim());
+    if (at >= 0) {
+      // العميل شالها بنفسه — دي الحالة الوحيدة اللي أوضة بتتشال فيها.
+      ctl.removeRoom(_picked[at].roomKey);
+      return;
+    }
+    // القسم بيتحدد مرة واحدة: بالاسم، وبعدها بمفتاح الأوضة.
+    final categoryId = _index.idFor(nameAr, roomKey: roomKeyFor(nameAr));
+    if (categoryId == null) {
+      setState(() => _error = 'مش قادرين نحدد القسم، جرّب تاني');
+      return;
+    }
+    // الاختيار بينقل: اللي كان مختار بيتشال.
+    for (final old in _picked) {
+      ctl.removeRoom(old.roomKey);
+    }
+    ctl.pickRoom(
+      PickedRoom(
+        roomKey: roomKeyFor(nameAr),
+        categoryId: categoryId,
+        nameAr: nameAr,
+      ),
+    );
+    setState(() => _error = null);
   }
 
   // الشرح تحت اسم الأوضة هو وصف القسم بكلام العميل (s.caption)،
@@ -159,94 +154,48 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
       _error = null;
     });
     try {
-      // الكتالوج ممكن يكون وقع وقت فتح الشاشة — الكروت من القائمة
-      // المحلية أصلاً، فبنحاول نجيبه تاني هنا قبل الحفظ عشان القسم
-      // يتحفظ بـ id حقيقي.
+      // الكتالوج ممكن يكون وقع وقت فتح الشاشة — بنجيبه تاني هنا.
       final cats = rows.isEmpty
           ? await ref.read(catalogRepositoryProvider).fetchCategories()
           : rows;
-      final repo = ref.read(requestRepositoryProvider);
-      final byName = <String, Category>{
-        for (final c in cats) c.nameAr.trim(): c,
-      };
-      // القسم بتاع كل أوضة بيتاخد بالاسم من الكتالوج — أوضة النوم
-      // والدريسنج ممكن يكون ليهم قسم واحد هناك، والمفتاح هو اللي بيفرّق.
-      final resolved = <PickedRoom>[
-        for (final room in _picked)
-          PickedRoom(
-            roomKey: room.roomKey,
-            categoryId: byName[room.nameAr.trim()]?.id ?? '',
-            nameAr: room.nameAr.trim(),
-          ),
-      ];
-
-      final id = _requestId ?? await repo.createDraft();
-      _requestId = id;
-      ref.read(fullFurnishingProvider.notifier).state = FullFurnishingState(
-        requestId: id,
-        picked: resolved,
-      );
-
-      // بنقرا الأوض المحفوظة دلوقتي — مش اللي على الشاشة — عشان إجابات
-      // العميل اللي اتكتبت جوه الرحلة ما تضيعش لو رجع للاختيار.
-      List<Map<String, dynamic>> current = _previous;
-      try {
-        current = roomsOf(await repo.fetchRequest(id));
-      } catch (e) {
-        logError('room_picker_screen._next.read', e);
-        current = _previous;
-      }
-
-      // الأوض بتتحفظ بترتيب العميل، وكل أوضة بتاخد إجاباتها القديمة لو ليها.
-      final rooms = roomsFor(resolved, current);
-
-      // في وضع الأوضة الواحدة الصور اترفعت قبل ما الأوضة تتختار —
-      // فبنلقطها من على الطلب (room_index = 0) ونحطها في الأوضة:
-      // صور التصميم في photo_ids، وصورة المكان في place_photo_id.
-      if (rooms.isNotEmpty) {
-        try {
-          final photos = await repo.fetchPhotos(id);
-          rooms[0]['photo_ids'] = <String>[
-            for (final p in photos)
-              if (p.roomIndex == 0 && p.kind != 'place') p.id,
-          ];
-          for (final p in photos) {
-            if (p.roomIndex == 0 && p.kind == 'place') {
-              rooms[0]['place_photo_id'] = p.id;
-              break;
-            }
-          }
-        } catch (e) {
-          logError('room_picker_screen._next.photos', e);
-          // الصور اختيارية هنا — الأوضة تتحفظ من غيرها لو القراءة فشلت.
-        }
-      }
-
-      final categoryId = resolved.isNotEmpty
-          ? resolved.first.categoryId
-          : null;
-
-      // كتابة واحدة: الحمولة + القسم + صفوف الوحدات.
-      await repo.saveJourneyRooms(
-        id,
-        rooms,
-        categoryId: categoryId,
-      );
-
-      // بنقرا الطلب تاني ونتأكد إن الأوض وصلت فعلًا.
-      // لو ما وصلتش، بنقف هنا — مش بنمشي لشاشة فاضية.
-      final saved = roomsOf(await repo.fetchRequest(id));
-      if (!mounted) return;
-      if (saved.length != resolved.length) {
+      _cats = cats;
+      final picked = _picked;
+      if (picked.isEmpty) {
         setState(() {
-          _error = 'الاختيار ماحفظش، جرّب تاني';
+          _error = 'اختار أوضة الأول';
           _saving = false;
         });
         return;
       }
-
+      // ممنوع أي حفظ بـ category_id فاضي.
+      final missing = <String>[
+        for (final r in picked)
+          if (_index.idFor(r.nameAr, roomKey: r.roomKey) == null) r.nameAr,
+      ];
+      if (missing.isNotEmpty || _index.isEmpty) {
+        setState(() {
+          _error = 'مش قادرين نحدد القسم، جرّب تاني';
+          _saving = false;
+        });
+        return;
+      }
+      var id = _requestId;
+      if (id == null) {
+        // المسودة بتتعمل بقسمها من أول لحظة.
+        id = await ref
+            .read(requestRepositoryProvider)
+            .createDraft(categoryId: picked.first.categoryId);
+        _requestId = id;
+        final ctl = ref.read(journeyControllerProvider(id).notifier);
+        for (final room in picked) {
+          ctl.pickRoom(room);
+        }
+        await ctl.flush();
+      } else {
+        await ref.read(journeyControllerProvider(id).notifier).flush();
+      }
       if (!mounted) return;
-      // بعد الاختيار دايمًا: كاميرا أول أوضة، أول خطوة جوه الأوضة.
+      // بعد الاختيار دايمًا: كاميرا أول أوضة.
       context.push('/request/$id/room/0/camera');
     } catch (e) {
       logError('room_picker_screen._next', e);

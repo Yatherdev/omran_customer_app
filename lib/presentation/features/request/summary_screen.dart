@@ -18,6 +18,7 @@ import '../../../widgets/app_chip.dart';
 import '../../../widgets/app_empty_state.dart';
 import '../../../widgets/app_flow_scaffold.dart';
 import 'full_furnishing_journey.dart';
+import 'journey_controller.dart';
 import 'journey_steps.dart';
 import 'section_content.dart';
 import '../../../widgets/app_section_label.dart';
@@ -175,44 +176,10 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
     return last < 0 || last >= _rooms.length ? 0 : last;
   }
 
-  /// {n} of {m}: photos, notes, place, each required field, level, needs.
-  ({int done, int total}) get _readiness {
-    // العدّاد بيعد اللي اتحفظ فعلًا في الطلب، بنفس خطوات الرحلة:
-    // لكل أوضة: صور، مكان، إجابات الأسئلة، مقاسات. وعلى الطلب: الأولويات.
-    final rooms = _rooms;
-    final fields = _fields;
-    final hasPriorities =
-        (_request?['priorities'] as List?)?.isNotEmpty == true;
-
-    if (rooms.isEmpty) {
-      var done = 0;
-      if (_photos.isNotEmpty) done++;
-      if (fields.values.any((v) => v is Map && v['value_cm'] != null)) done++;
-      if ((_request?['notes'] as String?)?.trim().isNotEmpty == true) done++;
-      if (hasPriorities) done++;
-      return (done: done, total: 4);
-    }
-
-    var done = 0;
-    for (var i = 0; i < rooms.length; i++) {
-      final room = rooms[i];
-      if (_photos.any((p) => p.roomIndex == i)) done++;
-      if ((room['place_photo_id'] as String?)?.isNotEmpty == true) done++;
-      final answered = (room['needs'] as List?)?.isNotEmpty == true ||
-          room['style'] != null ||
-          room['level'] != null ||
-          room['doors'] != null ||
-          room['kitchen'] != null ||
-          room['chairs'] != null;
-      if (answered) done++;
-      final rf = room['fields'];
-      if (rf is Map && rf.values.any((v) => v is Map && v['value_cm'] != null)) {
-        done++;
-      }
-    }
-    if (hasPriorities) done++;
-    return (done: done, total: rooms.length * 4 + 1);
-  }
+  /// «X من Y جاهزة»: من الكنترولر، اللي بيعد اللي اتحفظ فعلًا
+  /// (صور + مكان + إجابات + مقاسات لكل أوضة، والأولويات على الطلب).
+  ({int done, int total}) get _readiness =>
+      ref.read(journeyControllerProvider(widget.requestId)).readiness;
 
   Future<void> _submit() async {
     setState(() {
@@ -248,6 +215,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(journeyControllerProvider(widget.requestId));
     final ready = _readiness;
     final plan = journeyPlanOf(ref, widget.requestId);
     return AppFlowScaffold(

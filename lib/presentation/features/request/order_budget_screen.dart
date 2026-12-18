@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../data/request_repository.dart';
 import '../../../core/kit/app_icons.dart';
 import '../../../widgets/app_banner.dart';
 import '../../../widgets/app_button.dart';
@@ -13,9 +12,9 @@ import '../../../widgets/app_flow_scaffold.dart';
 import '../../../widgets/app_hero.dart';
 import '../../../widgets/app_level_card.dart';
 import '../../../widgets/app_section_label.dart';
+import 'journey_controller.dart';
 import 'journey_steps.dart';
 import 'section_content.dart';
-import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';
 
 class OrderBudgetScreen extends ConsumerStatefulWidget {
@@ -29,13 +28,19 @@ class OrderBudgetScreen extends ConsumerStatefulWidget {
 }
 
 class _OrderBudgetScreenState extends ConsumerState<OrderBudgetScreen> {
+  // الحقول للعرض بس. الأولويات والميزانية في الكنترولر.
   final TextEditingController _min = TextEditingController();
   final TextEditingController _max = TextEditingController();
-  final Set<String> _priorities = <String>{};
-  String _budget = 'undecided';
-  bool _saving = false;
   bool _loading = true;
   String? _error;
+
+  JourneyState get _journey =>
+      ref.read(journeyControllerProvider(widget.requestId));
+  JourneyController get _ctl =>
+      ref.read(journeyControllerProvider(widget.requestId).notifier);
+  Set<String> get _priorities => _journey.project.priorities.toSet();
+  String get _budget => _journey.project.budgetBand;
+  bool get _saving => _journey.save == JourneySave.saving;
 
   @override
   void initState() {
@@ -60,53 +65,43 @@ class _OrderBudgetScreenState extends ConsumerState<OrderBudgetScreen> {
 
   /// الرجوع للشاشة بيعرض اللي اتحفظ — مش شاشة فاضية من أول وجديد.
   Future<void> _load() async {
-    try {
-      final request =
-          await ref.read(requestRepositoryProvider).fetchRequest(widget.requestId);
-      if (!mounted) return;
-      setState(() {
-        final saved = request?['priorities'];
-        if (saved is List) {
-          _priorities
-            ..clear()
-            ..addAll(saved.whereType<String>());
-        }
-        final band = request?['budget_band'];
-        if (band is String && band.isNotEmpty) _budget = band;
-        final min = request?['budget_min'];
-        if (min is num) _min.text = '${min.toInt()}';
-        final max = request?['budget_max'];
-        if (max is num) _max.text = '${max.toInt()}';
-        _loading = false;
-      });
-    } catch (e) {
-      logError('order_budget_screen._load', e);
-      if (mounted) setState(() => _loading = false);
-    }
+    await _ctl.load();
+    if (!mounted) return;
+    final project = _journey.project;
+    setState(() {
+      final min = project.budgetMin;
+      final max = project.budgetMax;
+      if (min != null) _min.text = '$min';
+      if (max != null) _max.text = '$max';
+      _loading = false;
+    });
   }
 
   Future<void> _next() async {
-    setState(() {
-      _saving = true;
-      _error = null;
-    });
-    try {
-      await ref.read(requestRepositoryProvider).savePrioritiesAndBudget(
-            widget.requestId,
-            priorities: _priorities.toList(),
-            budgetBand: _budget,
-            budgetMin: _amount(_min),
-            budgetMax: _amount(_max),
-          );
-      if (!mounted) return;
-      // الخطوة اللي بعد الميزانية في الخطة هي المراجعة.
-      context.push('/request/${widget.requestId}/review');
-    } catch (e) {
-      logError('order_budget_screen._next', e);
-      if (mounted) setState(() => _error = 'مش قادرين نحفظ، جرّب تاني');
-    } finally {
-      if (mounted) setState(() => _saving = false);
-    }
+    // الأولويات والميزانية بيتكتبوا في الكنترولر، وهو اللي بيحفظ.
+    _ctl.setPriorities(_priorities.toList());
+    _ctl.setBudget(
+      band: _budget,
+      min: _amount(_min),
+      max: _amount(_max),
+    );
+    await _ctl.flush();
+    if (!mounted) return;
+    // الخطوة اللي بعد الميزانية في الخطة هي المراجعة.
+    context.push('/request/${widget.requestId}/review');
+  }
+
+  /// الرجوع: بنحفظ الأول، ولو الحفظ فشل بنفضل مكاننا.
+  Future<void> _back() async {
+    _ctl.setPriorities(_priorities.toList());
+    _ctl.setBudget(
+      band: _budget,
+      min: _amount(_min),
+      max: _amount(_max),
+    );
+    await _ctl.flush();
+    if (!mounted) return;
+    context.pop();
   }
 
   @override
@@ -116,7 +111,7 @@ class _OrderBudgetScreenState extends ConsumerState<OrderBudgetScreen> {
       title: 'الأولويات والميزانية',
       steps: plan.bar,
       step: plan.stepOf(JourneyPlan.budgetKey),
-      onBack: () => context.pop(),
+      onBack: _back,
       busy: _saving || _loading,
       banner: _error == null
           ? null
@@ -144,7 +139,9 @@ class _OrderBudgetScreenState extends ConsumerState<OrderBudgetScreen> {
                 caption: '',
                 selected: _priorities.contains(p),
                 onTap: () => setState(() {
-                  if (!_priorities.remove(p)) _priorities.add(p);
+                  final next = _priorities;
+                  if (!next.remove(p)) next.add(p);
+                  _ctl.setPriorities(next.toList());
                 }),
               ),
             ),
@@ -158,7 +155,13 @@ class _OrderBudgetScreenState extends ConsumerState<OrderBudgetScreen> {
                 title: b.label,
                 caption: '',
                 selected: _budget == b.key,
-                onTap: () => setState(() => _budget = b.key),
+                onTap: () => setState(() {
+                  _ctl.setBudget(
+                    band: b.key,
+                    min: _amount(_min),
+                    max: _amount(_max),
+                  );
+                }),
               ),
             ),
           const SizedBox(height: AppSpace.x4),
