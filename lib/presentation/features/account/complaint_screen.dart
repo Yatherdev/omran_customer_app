@@ -6,8 +6,8 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../data/account_repository.dart';
-import '../../../widgets/buttons.dart';
-import '../../../widgets/inputs.dart';
+import '../../../widgets/app_button.dart';
+import '../../../widgets/app_field.dart';
 import '../../../widgets/feedback.dart';
 import 'account_scaffold.dart';
 import '../../../core/error_log.dart';
@@ -148,7 +148,7 @@ class _ComplaintScreenState extends ConsumerState<ComplaintScreen> {
           padding: const EdgeInsets.all(AppSpace.screenPadding),
           child: AppButton(
             label: 'ابعت الشكوى',
-            isLoading: _sending,
+            loading: _sending,
             onPressed: _valid ? _submit : null,
           ),
         ),
@@ -409,17 +409,16 @@ class _MyComplaintsState extends ConsumerState<_MyComplaints> {
                       Expanded(
                         child: AppButton(
                           label: 'اتحلّت — أقفل البلاغ',
-                          isLoading: _busyId == c['id'],
+                          loading: _busyId == c['id'],
                           onPressed: () => _respond(c['id'] as String, true),
                         ),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: AppButton(
+                        child: AppButtonSecondary(
                           label: 'لسه فيه مشكلة',
-                          style: AppButtonStyle.outline,
                           onPressed: _busyId == c['id']
-                              ? () {}
+                              ? null
                               : () => _respond(c['id'] as String, false),
                         ),
                       ),

@@ -4,11 +4,11 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/formatters.dart';
 import '../../../data/journey_repository.dart';
-import '../../../widgets/buttons.dart';
-import '../../../widgets/common.dart';
+import '../../../widgets/app_button.dart';
+import '../../../widgets/app_card.dart';
 import '../../../widgets/feedback.dart';
 import '../../../widgets/live_refresh.dart';
-import '../../../widgets/overlays.dart';
+import '../../../widgets/app_toast.dart';
 import 'journey_shared.dart';
 import '../../../data/realtime_db_tick.dart';
 import '../../../core/error_log.dart';
@@ -347,15 +347,14 @@ class _ContractBody extends StatelessWidget {
               flex: 3,
               child: AppButton(
                 label: 'توقيع العقد',
-                isLoading: busy,
+                loading: busy,
                 onPressed: onSign,
               ),
             ),
             const SizedBox(width: 8),
             Expanded(
-              child: AppButton(
+              child: AppButtonSecondary(
                 label: 'اقرأ العقد',
-                style: AppButtonStyle.outline,
                 onPressed: () => _showTerms(context, c['terms']),
               ),
             ),

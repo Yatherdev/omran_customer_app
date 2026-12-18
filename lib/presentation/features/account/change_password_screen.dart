@@ -7,8 +7,8 @@ import '../../../core/theme/theme.dart';
 import '../../../data/auth_error_map.dart';
 import '../../../data/auth_repository.dart';
 import '../../../widgets/app_banner.dart';
-import '../../../widgets/buttons.dart';
-import '../../../widgets/inputs.dart';
+import '../../../widgets/app_button.dart';
+import '../../../widgets/app_field.dart';
 import 'account_scaffold.dart';
 
 /// تغيير كلمة السر من جوه الحساب.
@@ -114,7 +114,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
         padding: const EdgeInsets.all(AppSpace.screenPadding),
         child: AppButton(
           label: AuthStrings.savePasswordButton,
-          isLoading: _loading,
+          loading: _loading,
           onPressed: _save,
         ),
       ),
@@ -136,7 +136,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                 AppTextField(
                   controller: _current,
                   label: AuthStrings.passwordLabel,
-                  error: _currentError,
+                  errorText: _currentError,
                   obscureText: true,
                   enabled: !_loading,
                   prefixIcon: Icons.lock_outline_rounded,
@@ -147,8 +147,8 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                 AppTextField(
                   controller: _newPassword,
                   label: AuthStrings.newPasswordLabel,
-                  helper: AuthStrings.passwordRule,
-                  error: _newError,
+                  helperText: AuthStrings.passwordRule,
+                  errorText: _newError,
                   obscureText: true,
                   enabled: !_loading,
                   prefixIcon: Icons.lock_outline_rounded,
@@ -159,7 +159,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                 AppTextField(
                   controller: _confirm,
                   label: AuthStrings.confirmPasswordLabel,
-                  error: _confirmError,
+                  errorText: _confirmError,
                   obscureText: true,
                   enabled: !_loading,
                   prefixIcon: Icons.lock_outline_rounded,

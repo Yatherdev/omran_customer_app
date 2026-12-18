@@ -47,13 +47,17 @@ class _StatusChip extends StatelessWidget {
 class _JourneyCard extends StatelessWidget {
   const _JourneyCard({
     required this.step,
+    this.stepCount = 6,
     this.onStageTap,
     this.interactiveStages = const <int>{},
     this.subtitleFor,
   });
 
-  /// الخطوة الحالية من ١ لـ٤.
+  /// الخطوة الحالية من ١ لآخر خطوة ظاهرة.
   final int step;
+
+  /// عدد المراحل الظاهرة: ٤ قبل ما العقد يتوقّع، ٦ بعده.
+  final int stepCount;
 
   /// فتح مرحلة من الخطوات — null للخطوات اللي مش مدخل.
   final void Function(int index)? onStageTap;
@@ -64,11 +68,15 @@ class _JourneyCard extends StatelessWidget {
   /// سطر فرعي اختياري تحت اسم الخطوة (زي ملاحظة المراجعة).
   final String? Function(int index)? subtitleFor;
 
+  /// ست مراحل بأسمائها. الأربع الأولى بتظهر دايماً، و«الدفع» و«التصنيع
+  /// والتسليم» بيظهروا بعد ما العقد يتوقّع.
   static const List<String> _labels = <String>[
     'استلام الطلب',
     'مراجعة فنية',
     'عرض السعر',
-    'تأكيد التنفيذ',
+    'العقد',
+    'الدفع',
+    'التصنيع والتسليم',
   ];
 
   @override
@@ -86,14 +94,14 @@ class _JourneyCard extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          for (var i = 0; i < _labels.length; i++) ...[
+          for (var i = 0; i < stepCount; i++) ...[
             if (i > 0) SizedBox(height: context.sizes.d(1.5 * Sizes.designWidth / 100).clamp(4, 8)),
             _JourneyRow(
               label: _labels[i],
               index: i,
               step: step,
               first: i == 0,
-              last: i == _labels.length - 1,
+              last: i == stepCount - 1,
               subtitle: subtitleFor?.call(i),
               onTap:
                   onStageTap != null &&
@@ -278,6 +286,38 @@ class _JourneyRow extends StatelessWidget {
         shape: BoxShape.circle,
         color: done ? AppColors.primary : AppColors.paperAlt,
         border: done ? null : Border.all(color: AppColors.border2, width: 1.7),
+      ),
+    );
+  }
+}
+
+
+/// شيب أحمر «ملغي» / «مرفوض» فوق خطوات الرحلة للطلبات المنتهية.
+class _TerminalChip extends StatelessWidget {
+  const _TerminalChip({required this.cancelled});
+
+  final bool cancelled;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: context.sizes.d(3 * Sizes.designWidth / 100).clamp(10, 14),
+        vertical: context.sizes.d(1 * Sizes.designWidth / 100).clamp(3, 6),
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.dangerBg,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: AppColors.dangerBorder),
+      ),
+      child: Text(
+        cancelled ? 'ملغي' : 'مرفوض',
+        style: TextStyle(
+          fontSize: context.sizes.f(2.6 * Sizes.designWidth / 100).clamp(9, 11),
+          height: 1.2,
+          fontWeight: FontWeight.w700,
+          color: AppColors.danger,
+        ),
       ),
     );
   }

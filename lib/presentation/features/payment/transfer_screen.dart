@@ -6,7 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'dart:ui' as ui;
 
 import '../../../core/workshop_info.dart';
-import '../../../widgets/overlays.dart';
+import '../../../widgets/app_toast.dart';
 import '../../../widgets/app_state_views.dart';
 import '../../../core/app_error_reporter.dart';
 import '../quote_doc/quote_document.dart';

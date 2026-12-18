@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omran/core/theme/theme.dart';
-import 'package:omran/widgets/buttons.dart';
-import 'package:omran/widgets/common.dart';
-import 'package:omran/widgets/inputs.dart';
+import 'package:omran/widgets/app_button.dart';
+import 'package:omran/widgets/app_chip.dart';
 
 Widget _wrap(Widget child) {
   return MaterialApp(
@@ -19,21 +18,26 @@ Widget _wrap(Widget child) {
 
 void main() {
   group('AppButton', () {
-    for (final style in AppButtonStyle.values) {
-      testWidgets('renders ${style.name} style', (tester) async {
-        await tester.pumpWidget(
-          _wrap(AppButton(label: 'ابدأ', style: style, onPressed: () {})),
-        );
-        expect(find.text('ابدأ'), findsOneWidget);
-      });
-    }
+    testWidgets('renders primary style', (tester) async {
+      await tester.pumpWidget(
+        _wrap(AppButton(label: 'ابدأ', onPressed: () {})),
+      );
+      expect(find.text('ابدأ'), findsOneWidget);
+    });
 
     testWidgets('disabled when onPressed is null', (tester) async {
       await tester.pumpWidget(
         _wrap(const AppButton(label: 'ابدأ', onPressed: null)),
       );
-      final button = tester.widget<FilledButton>(find.byType(FilledButton));
-      expect(button.onPressed, isNull);
+      final ink = tester.widget<InkWell>(find.byType(InkWell));
+      expect(ink.onTap, isNull);
+    });
+
+    testWidgets('secondary renders', (tester) async {
+      await tester.pumpWidget(
+        _wrap(AppButtonSecondary(label: 'ثانوي', onPressed: () {})),
+      );
+      expect(find.text('ثانوي'), findsOneWidget);
     });
   });
 
@@ -41,19 +45,6 @@ void main() {
     testWidgets('renders label', (tester) async {
       await tester.pumpWidget(_wrap(const AppChip(label: 'مطلوب')));
       expect(find.text('مطلوب'), findsOneWidget);
-    });
-  });
-
-  group('OtpInput', () {
-    testWidgets('accepts 6 digits and completes', (tester) async {
-      String? code;
-      await tester.pumpWidget(_wrap(OtpInput(onCompleted: (c) => code = c)));
-      final fields = find.byType(TextField);
-      for (var i = 0; i < 6; i++) {
-        await tester.enterText(fields.at(i), '${i + 1}');
-      }
-      await tester.pump();
-      expect(code, '123456');
     });
   });
 
@@ -69,17 +60,7 @@ void main() {
               children: const [
                 AppButton(label: 'ابدأ', onPressed: null),
                 SizedBox(height: 12),
-                AppButton(
-                  label: 'زر فاتح',
-                  style: AppButtonStyle.bright,
-                  onPressed: null,
-                ),
-                SizedBox(height: 12),
-                AppButton(
-                  label: 'زر حدود',
-                  style: AppButtonStyle.outline,
-                  onPressed: null,
-                ),
+                AppButtonSecondary(label: 'ثانوي', onPressed: null),
                 SizedBox(height: 24),
                 AppChip(label: 'متاح'),
               ],

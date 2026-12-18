@@ -1,12 +1,10 @@
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 
 import 'auth_repository.dart';
-import '../core/error_log.dart';
 
 /// Quotation & payment flow repository — thin wrappers over the
 /// security-definer RPCs. The app never computes money or writes a status.
@@ -61,22 +59,6 @@ class PaymentRepository {
   }
 
   // RPCs
-
-  Future<QuoteSnapshot> getQuote(String versionId) async {
-    final res = await _client.rpc<dynamic>('get_quote', params: {'p_version_id': versionId});
-    final j = Map<String, dynamic>.from(res as Map);
-    // اسم الموظف اللي عمل العرض — العميل مش بيقرا بروفايل حد تاني.
-    try {
-      final issuer = await _client.rpc<dynamic>('get_quote_issuer', params: {
-        'p_version_id': versionId,
-      });
-      j['issuer_name'] = issuer;
-    } catch (e) {
-      logError('payment_repository.getQuote', e);
-      j['issuer_name'] = '';
-    }
-    return snapshotFromJson(j);
-  }
 
   /// دفعات الطلب كلها — المبلغ والنسبة والحالة وسبب الرفض.
   /// الاستحقاق (`due_now`) جاي من الداتابيز، الواجهة مابتحسبهوش.
@@ -182,38 +164,6 @@ class PaymentRepository {
         'p_reference': reference,
       },
     );
-  }
-
-  /// Request a booking (visit / measurement / delivery / installation)
-  /// with its own date and time. Staff confirm it afterwards.
-  Future<String> requestBooking({
-    required String requestId,
-    required String kind,
-    required DateTime date,
-    required TimeOfDay time,
-    String? note,
-  }) async {
-    final res = await _client.rpc<String>('request_booking', params: {
-      'p_request_id': requestId,
-      'p_kind': kind,
-      'p_date': '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}',
-      'p_time': '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}',
-      'p_note': note,
-    });
-    return res;
-  }
-
-  Future<void> cancelBooking(String bookingId) =>
-      _client.rpc<void>('cancel_booking', params: {'p_booking_id': bookingId});
-
-  /// Bookings for a request, newest first.
-  Future<List<Map<String, dynamic>>> fetchBookings(String requestId) async {
-    final rows = await _client
-        .from('bookings')
-        .select()
-        .eq('request_id', requestId)
-        .order('scheduled_at', ascending: false);
-    return [for (final r in rows) Map<String, dynamic>.from(r)];
   }
 
   /// دفعة واحدة بمعرّفها — شاشة «تم رفع التحويل» بتعرض الدفعة اللي

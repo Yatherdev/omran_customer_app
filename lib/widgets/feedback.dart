@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../widgets/buttons.dart';
+import '../widgets/app_button.dart';
 import '../core/theme/theme.dart';
 
 /// Empty state with icon, title, optional message and action.

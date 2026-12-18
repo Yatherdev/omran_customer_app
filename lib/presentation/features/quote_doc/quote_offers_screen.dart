@@ -128,8 +128,8 @@ class QuoteOffersScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                'كل أوضة ليها عرضها. افتح العرض اللي عايزه واعتمده لوحده، '
-                'والباقي بيفضل زي ما هو.',
+                'كل أوضة ليها عرضها. افتح العرض اللي عايزه واعتمده — '
+                'واعتماد أي عرض بيلغي باقي العروض.',
                 style: TextStyle(
                   fontFamily: 'IBMPlexSansArabic',
                   fontSize: context.sizes.f(12.5),

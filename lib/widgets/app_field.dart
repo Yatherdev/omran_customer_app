@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'app_chip.dart';
 import '../core/theme/theme.dart';
 
@@ -45,21 +46,35 @@ class AppTextField extends StatelessWidget {
     required this.controller,
     this.label,
     this.hint,
+    this.helperText,
     this.maxLines = 1,
     this.maxLength,
     this.keyboardType,
     this.onChanged,
     this.errorText,
+    this.enabled = true,
+    this.obscureText = false,
+    this.prefixIcon,
+    this.suffix,
+    this.inputFormatters,
+    this.autofillHints,
   });
 
   final TextEditingController controller;
   final String? label;
   final String? hint;
+  final String? helperText;
   final int maxLines;
   final int? maxLength;
   final TextInputType? keyboardType;
   final ValueChanged<String>? onChanged;
   final String? errorText;
+  final bool enabled;
+  final bool obscureText;
+  final IconData? prefixIcon;
+  final Widget? suffix;
+  final List<TextInputFormatter>? inputFormatters;
+  final Iterable<String>? autofillHints;
 
   @override
   Widget build(BuildContext context) {
@@ -76,11 +91,18 @@ class AppTextField extends StatelessWidget {
           maxLength: maxLength,
           keyboardType: keyboardType,
           onChanged: onChanged,
+          enabled: enabled,
+          obscureText: obscureText,
+          inputFormatters: inputFormatters,
+          autofillHints: autofillHints,
           style: AppType.of(context).fieldValue,
           decoration: InputDecoration(
             hintText: hint,
             errorText: errorText,
+            helperText: helperText,
             counterText: '',
+            prefixIcon: prefixIcon == null ? null : Icon(prefixIcon),
+            suffixIcon: suffix,
           ),
         ),
       ],

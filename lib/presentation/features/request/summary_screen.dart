@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../data/account_repository.dart';
+import '../../../data/auth_repository.dart';
 import '../../../data/catalog_repository.dart';
 import '../../../data/models.dart';
 import '../../../data/request_repository.dart';
@@ -44,6 +46,9 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
   bool _submitting = false;
   bool _offline = false;
   String? _error;
+  /// عنوان التسليم اللي هيستخدمه submit_request: الافتراضي من
+  /// customer_addresses، ولو مفيش area البروفايل.
+  String? _address;
 
   @override
   void initState() {
@@ -73,6 +78,22 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
         for (final e in signed)
           if (e != null) e.key: e.value,
       };
+      // العنوان المحفوظ للتسليم — فشله ميكسرش الملخص.
+      String? address;
+      try {
+        final addresses =
+            await ref.read(accountRepositoryProvider).fetchAddresses();
+        final a = addresses.where((x) => x.isDefault).firstOrNull ??
+            (addresses.isEmpty ? null : addresses.first);
+        if (a != null) {
+          address = [a.city, a.street, a.landmark ?? '']
+              .map((s) => s.trim())
+              .where((s) => s.isNotEmpty)
+              .join('، ');
+        }
+      } catch (_) {
+        address = null;
+      }
       if (!mounted) return;
       setState(() {
         _request = request;
@@ -81,6 +102,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
         _urls
           ..clear()
           ..addAll(urls);
+        _address = address;
         _loading = false;
         _offline = false;
       });
@@ -333,6 +355,42 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                       onEdit: () => _edit('notes'),
                     ),
                     const SizedBox(height: AppSpace.x4),
+                    // «هيتبعت على» + تغيير: submit_request بيكتب
+                    // area_text من العنوان الافتراضي المحفوظ.
+                    Builder(builder: (context) {
+                      final profileArea = (ref
+                                  .watch(profileProvider)
+                                  .valueOrNull?['area'] as String?)
+                              ?.trim() ??
+                          '';
+                      final shown = (_address?.isNotEmpty == true
+                              ? _address!
+                              : profileArea)
+                          .trim();
+                      if (shown.isEmpty) return const SizedBox.shrink();
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'هيتبعت على: $shown',
+                            style: AppType.of(context)
+                                .caption
+                                .copyWith(color: AppColors.ink2),
+                          ),
+                          Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: TextButton(
+                              onPressed: () async {
+                                await context.push('/account/addresses');
+                                if (context.mounted) _load();
+                              },
+                              child: const Text('تغيير'),
+                            ),
+                          ),
+                          const SizedBox(height: AppSpace.x2),
+                        ],
+                      );
+                    }),
                     const AppBanner(
                       message: 'مفيش سعر هنا. العرض بيطلع بعد المراجعة الفنية، ببنود واضحة وإجمالي واحد.',
                       tone: AppBannerTone.info,

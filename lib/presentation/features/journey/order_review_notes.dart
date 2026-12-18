@@ -322,7 +322,7 @@ class _RoomNoteState extends ConsumerState<_RoomNote> {
                 AppButton(
                   label: 'احفظ الملاحظة',
                   expand: false,
-                  isLoading: _saving,
+                  loading: _saving,
                   onPressed: _controller.text.trim().isEmpty
                       ? null
                       : _save,

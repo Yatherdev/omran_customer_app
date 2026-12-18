@@ -6,7 +6,7 @@ import '../../../core/formatters.dart';
 import '../../../data/catalog_repository.dart';
 import '../../../data/ops_config.dart';
 import '../../../data/journey_repository.dart';
-import '../../../widgets/common.dart';
+import '../../../widgets/app_card.dart';
 import '../../../widgets/feedback.dart';
 import '../../../widgets/live_refresh.dart';
 import 'journey_shared.dart';

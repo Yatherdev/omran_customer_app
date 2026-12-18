@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../data/auth_repository.dart';
-import '../../../widgets/buttons.dart';
-import '../../../widgets/inputs.dart';
+import '../../../widgets/app_button.dart';
+import '../../../widgets/app_field.dart';
 import 'account_scaffold.dart';
 import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';
@@ -166,7 +166,7 @@ class _AccountDetailsScreenState extends ConsumerState<AccountDetailsScreen> {
           padding: const EdgeInsets.all(AppSpace.screenPadding),
           child: AppButton(
             label: 'احفظ التعديلات',
-            isLoading: _saving,
+            loading: _saving,
             onPressed: _dirty && !_loading ? _save : null,
           ),
         ),

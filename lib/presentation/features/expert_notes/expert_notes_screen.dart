@@ -5,7 +5,7 @@ import '../../../core/pin_math.dart';
 import '../../../data/catalog_repository.dart';
 import '../../../data/models.dart';
 import '../../../data/quote_repository.dart';
-import '../../../widgets/common.dart';
+import '../../../widgets/app_card.dart';
 import '../../../widgets/feedback.dart';
 import '../../../widgets/app_image.dart';
 import '../../../data/realtime_db_tick.dart';

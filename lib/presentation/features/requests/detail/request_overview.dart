@@ -171,7 +171,8 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
   String get _singleRoomValue => _singleRoomName ?? 'أوضة';
 
 
-  int get _currentStep {
+  /// احتياطي لحد ما الـjourney يحمّل: الخطوة من requests.status زي الأول.
+  int get _fallbackStep {
     final raw = widget.request['status'];
     final status = raw is String
         ? RequestStatus.values.firstWhere(
@@ -202,6 +203,31 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
     }
   }
 
+  /// حالة الكارت من خطوات الرحلة (٦ مفاتيح بأحداثها) مش من requests.status:
+  /// قبل ما العقد يتوقّع بيظهر ٤ مراحل، وبعده ٦ على طول. المرحلة الحالية
+  /// = أول خطوة من غير تاريخ، ولو كله متسجّل بتبقى الأخيرة.
+  /// null في الـjourney (لسه بيحمّل) → السلوك القديم من status.
+  ({int count, int current}) _stepState(Map<String, dynamic>? journey) {
+    final steps = journey?['steps'];
+    if (steps is! List || steps.isEmpty) {
+      return (count: 4, current: _fallbackStep);
+    }
+    bool hasDate(int i) {
+      if (i >= steps.length || steps[i] is! Map) return false;
+      return (steps[i] as Map)['date'] != null;
+    }
+
+    final count = hasDate(3) ? 6 : 4;
+    var current = count;
+    for (var i = 0; i < count; i++) {
+      if (!hasDate(i)) {
+        current = i + 1;
+        break;
+      }
+    }
+    return (count: count, current: current);
+  }
+
   /// سطر فرعي لصف «مراجعة فنية»: أول ملاحظة من الفريق. لو فيه طلب
   /// تعديل معلّق بيرجّع null — مفيش سطر خالص تحت اسم الخطوة.
   String? _reviewSubtitle(Map<String, dynamic>? data) {
@@ -223,7 +249,7 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
     return null;
   }
 
-  /// ثلاث مراحل ليها مدخل. «استلام الطلب» صف للعرض بس.
+  /// المراحل اللي ليها مدخل. «استلام الطلب» صف للعرض بس.
   void _openStage(int index) {
     final id = _requestId;
     if (id == null) return;
@@ -240,14 +266,11 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
         }
         context.push('/request/$id/quote-doc');
       case 3:
-        final status = widget.request['status'];
-        final signed =
-            status == 'contracted' ||
-            status == 'in_production' ||
-            status == 'ready_for_delivery' ||
-            status == 'delivered' ||
-            status == 'closed';
-        context.push(signed ? '/order/$id/production' : '/order/$id/contract');
+        context.push('/order/$id/contract');
+      case 4:
+        context.push('/request/$id/payments');
+      case 5:
+        context.push('/order/$id/production');
       default:
         break;
     }
@@ -268,7 +291,11 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
         ? null
         : ref.watch(orderReviewProvider(requestId)).valueOrNull;
     // البانر وزرار العرض بيقروا من هنا: نفس مصدر الرحلة.
-    if (requestId != null) ref.watch(orderJourneyProvider(requestId));
+    final journey = requestId == null
+        ? null
+        : ref.watch(orderJourneyProvider(requestId)).valueOrNull;
+    final stepState = _stepState(journey);
+    final status = widget.request['status'];
 
     final reason = (widget.request['rejection_reason'] as String?)?.trim();
     final due = requestId == null
@@ -374,13 +401,20 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
           ),
         ),
         SizedBox(height: context.sizes.d(3.2 * Sizes.designWidth / 100).clamp(9, 15)),
-        // كارت الرحلة.
+        // الملغي والمرفوض: شيب أحمر فوق الخطوات — الخطوات نفسها بتفضل
+        // زي آخر حدث وصل، مش بترجع لأولها.
+        if (status == 'cancelled' || status == 'rejected') ...[
+          Center(child: _TerminalChip(cancelled: status == 'cancelled')),
+          SizedBox(height: context.sizes.d(2 * Sizes.designWidth / 100).clamp(6, 10)),
+        ],
+        // كارت الرحلة — مبني من خطوات الأحداث مش من الحالة.
         Padding(
           padding: EdgeInsets.symmetric(horizontal: AppSpace.rowPadH),
           child: _JourneyCard(
-            step: _currentStep,
+            step: stepState.current,
+            stepCount: stepState.count,
             onStageTap: _openStage,
-            interactiveStages: const {1, 2, 3},
+            interactiveStages: const {1, 2, 3, 4, 5},
             subtitleFor: (i) => i == 1 ? _reviewSubtitle(reviewData) : null,
           ),
         ),
