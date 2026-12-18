@@ -8,7 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/formatters.dart';
-import '../../../data/payment_repository.dart';
+import '../../../data/journey_repository.dart';
 import '../quote_doc/quote_document.dart';
 import 'payment_data.dart';
 import '../../../core/theme/theme.dart';
@@ -21,6 +21,7 @@ class PaymentDueScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(orderPaymentsProvider(requestId));
+    final journeyAsync = ref.watch(orderJourneyProvider(requestId));
     return Scaffold(
       backgroundColor: AppColors.page,
       appBar: AppBar(
@@ -46,17 +47,42 @@ class PaymentDueScreen extends ConsumerWidget {
             child: const Text('حصلت مشكلة، جرّب تاني'),
           ),
         ),
-        data: (rows) => _body(context, ref, rows),
+        data: (rows) => _body(
+            context,
+            ref,
+            rows,
+            Map<String, dynamic>.from(
+                (journeyAsync.valueOrNull?['cost'] as Map?) ?? const {}),
+          ),
       ),
     );
   }
 
-  Widget _body(BuildContext context, WidgetRef ref, List<OrderPaymentRow> rows) {
+  Widget _body(BuildContext context, WidgetRef ref, List<OrderPaymentRow> rows,
+      Map<String, dynamic> cost) {
     final due = rows.where((r) => r.dueNow).toList();
     final next = due.isEmpty ? null : due.first;
+    num egpOf(String key) => (cost[key] as num?) ?? 0;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 18, 16, 24),
       children: [
+        // إجمالي / مدفوع / متبقي من نفس snapshot بتاع get_order_journey.
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.sheetBorder),
+          ),
+          child: Row(
+            children: [
+              _Total(label: 'الإجمالي', value: egpOf('total_egp')),
+              _Total(label: 'المدفوع', value: egpOf('paid_egp')),
+              _Total(label: 'المتبقي', value: egpOf('remaining_egp')),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
         if (next != null) ...[
           Text(
             'مستحقة عليك دلوقتي',
@@ -173,6 +199,41 @@ class PaymentDueScreen extends ConsumerWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+class _Total extends StatelessWidget {
+  const _Total({required this.label, required this.value});
+
+  final String label;
+  final num value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Column(
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              fontFamily: 'IBMPlexSansArabic',
+              fontSize: context.sizes.f(10),
+              color: AppColors.quieterText,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            formatEgp(value.toDouble()),
+            style: TextStyle(
+              fontFamily: 'IBMPlexSansArabic',
+              fontSize: context.sizes.f(13),
+              fontWeight: FontWeight.w700,
+              color: AppColors.heading,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

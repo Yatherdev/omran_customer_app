@@ -50,31 +50,6 @@ class RequestRepository {
     await _client.from('requests').update(fields).eq('id', requestId);
   }
 
-  /// Light details step: size mode + optional measurements/notes.
-  Future<void> saveDetails(
-    String requestId, {
-    String? sizeMode,
-    double? widthCm,
-    double? depthCm,
-    double? heightCm,
-    double? budgetMin,
-    double? budgetMax,
-    String? notes,
-  }) async {
-    await _client
-        .from('requests')
-        .update({
-          'size_mode': sizeMode,
-          'width_cm': widthCm,
-          'depth_cm': depthCm,
-          'height_cm': heightCm,
-          'budget_min': budgetMin,
-          'budget_max': budgetMax,
-          'notes': notes,
-        })
-        .eq('id', requestId);
-  }
-
   /// All requests of the signed-in customer, newest first.
   Future<List<Map<String, dynamic>>> fetchMyRequests() async {
     final userId = _client.auth.currentUser?.id;
@@ -85,19 +60,6 @@ class RequestRepository {
             'rejection_reason, created_at, categories(name_ar)')
         .eq('customer_id', userId)
         .order('created_at', ascending: false);
-  }
-
-  /// Work type: counter | upholstery | painting.
-  /// [subtype] is free text, used for the paint category.
-  Future<void> saveWorkType(
-    String requestId, {
-    required String workType,
-    String? subtype,
-  }) async {
-    await _client.from('requests').update({
-      'work_type': workType,
-      'work_subtype': subtype,
-    }).eq('id', requestId);
   }
 
   Future<List<RequestPhoto>> fetchPhotos(String requestId) async {
@@ -182,60 +144,6 @@ class RequestRepository {
         .eq('id', photoId);
   }
 
-  // material choices
-
-  Future<void> addMaterialChoice({
-    required String requestId,
-    String? requestPhotoId,
-    required String manufacturerId,
-    required String colorId,
-    String? note,
-    bool sampleRequested = false,
-  }) async {
-    await _client.from('request_material_choices').insert({
-      'request_id': requestId,
-      'request_photo_id': requestPhotoId,
-      'manufacturer_id': manufacturerId,
-      'color_id': colorId,
-      'note': note,
-      'sample_requested': sampleRequested,
-    });
-  }
-
-  /// Place photos (kind=place) for review.
-  Future<List<RequestPhoto>> fetchPlacePhotos(String requestId) async {
-    final rows = await _client
-        .from('request_photos')
-        .select('id, request_id, slot_key, kind, storage_path, thumb_path, note, sort, created_at, room_index, room_id')
-        .eq('request_id', requestId)
-        .eq('kind', 'place')
-        .order('created_at');
-    return [for (final r in rows) RequestPhoto.fromJson(r)];
-  }
-
-  Future<List<MaterialChoice>> fetchMaterialChoices(String requestId) async {
-    final rows = await _client
-        .from('request_material_choices')
-        .select('id, request_id, request_photo_id, manufacturer_id, color_id, note, sample_requested')
-        .eq('request_id', requestId);
-    return [
-      for (final r in rows)
-        MaterialChoice(
-          id: r['id'] as String,
-          requestId: r['request_id'] as String,
-          requestPhotoId: r['request_photo_id'] as String?,
-          manufacturerId: r['manufacturer_id'] as String,
-          colorId: r['color_id'] as String,
-          note: r['note'] as String?,
-          sampleRequested: r['sample_requested'] as bool? ?? false,
-        ),
-    ];
-  }
-
-  Future<void> deleteMaterialChoice(String id) async {
-    await _client.from('request_material_choices').delete().eq('id', id);
-  }
-
   /// draft -> submitted via the RPC (validates required slots, assigns expert).
   Future<Map<String, dynamic>> submit(String requestId) async {
     final res = await _client.rpc<Map<String, dynamic>>(
@@ -247,59 +155,14 @@ class RequestRepository {
 
   // journey (photos-first flow)
 
-  /// Section screen: pick the category for this draft.
-  Future<void> saveSection(String requestId, String categoryId) =>
-      _client
-          .from('requests')
-          .update({'category_id': categoryId})
-          .eq('id', requestId);
-
-  /// Place screen: readiness is required, photos optional.
-  ///
-  /// ده مسار قديم بس: بيتكتب على الطلب كله، وبيستخدم في المسودة اللي لسه
-  /// مالهاش أوضة (الطلب المفرد قبل اختيار الأوضة). أول ما يبقى فيه أوضة،
-  /// القيمة بتتكتب على الأوضة نفسها — [saveRoomPlaceReady] أو مع
-  /// [saveJourneyRooms].
+  /// Place screen fallback: readiness on the request itself, used only
+  /// while the draft has no room row yet. Once a room exists the value
+  /// travels inside the save_journey_rooms payload instead.
   Future<void> savePlaceReady(String requestId, String ready) =>
       _client
           .from('requests')
           .update({'place_ready': ready})
           .eq('id', requestId);
-
-  /// جاهزية مكان أوضة واحدة على صفها في `request_rooms` — الستاف بيقرا من
-  /// هناك، والأوض التانية مابتتأثرش.
-  Future<void> saveRoomPlaceReady(
-    String requestId,
-    int index,
-    String ready,
-  ) async {
-    if (!placeReadyValues.contains(ready)) return;
-    await _client
-        .from('request_rooms')
-        .update({'place_ready': ready})
-        .eq('request_id', requestId)
-        .eq('sort', index);
-  }
-
-  /// Level screen: economy | balanced | premium | recommend.
-  Future<void> saveLevel(String requestId, String level) =>
-      _client
-          .from('requests')
-          .update({'level': level})
-          .eq('id', requestId);
-
-  /// Needs screen: multi-select needs + priorities + budget band.
-  Future<void> saveNeeds(
-    String requestId, {
-    List<String>? needs,
-    List<String>? priorities,
-    String? budgetBand,
-  }) =>
-      _client.from('requests').update({
-        if (needs != null) 'needs': needs,
-        if (priorities != null) 'priorities': priorities,
-        if (budgetBand != null) 'budget_band': budgetBand,
-      }).eq('id', requestId);
 
   /// الرحلة: المكان الواحد اللي كل حاجة بتتكتب فيه
   ///
@@ -353,23 +216,6 @@ class RequestRepository {
         'budget_min': budgetMin,
         'budget_max': budgetMax,
       }).eq('id', requestId);
-
-  /// Display name of the expert assigned to this request, if any.
-  Future<String?> fetchAssignedStaffName(String requestId) async {
-    final row = await _client
-        .from('requests')
-        .select('assigned_expert_id')
-        .eq('id', requestId)
-        .maybeSingle();
-    final id = row?['assigned_expert_id'] as String?;
-    if (id == null) return null;
-    final p = await _client
-        .from('profiles')
-        .select('full_name')
-        .eq('id', id)
-        .maybeSingle();
-    return p?['full_name'] as String?;
-  }
 
   /// صفوف أوض الطلب (request_rooms): اسم القسم، ملاحظات كل أوضة، وجاهزية
   /// مكانها. ورقة «شارك طلبك» بتتبني من هنا — مش من `requests.fields`

@@ -33,15 +33,6 @@ class JourneyRepository {
   Future<Map<String, dynamic>> journey(String requestId) =>
       _call('get_order_journey', requestId);
 
-  /// طلب تحقق نهائي على عرض سعر مُرسل. العميل بس اللي يقدر يناديها:
-  /// الخادم بيرفض أي حد تاني بـ not_request_owner.
-  Future<String> requestVerification(String versionId) async {
-    final res = await _client.rpc<dynamic>('request_verification', params: {
-      'p_version_id': versionId,
-    });
-    return res as String;
-  }
-
   Future<void> saveNoteReply(String noteId, String body) =>
       _client.rpc<dynamic>('save_review_note_reply',
           params: {'p_note_id': noteId, 'p_body': body});

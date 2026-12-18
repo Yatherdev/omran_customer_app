@@ -5,10 +5,10 @@ import 'package:intl/intl.dart';
 
 import '../../../data/delivery_repository.dart';
 import '../../../data/models.dart';
-import '../../../widgets/buttons.dart';
-import '../../../widgets/common.dart';
+import '../../../widgets/app_button.dart';
+import '../../../widgets/app_card.dart';
 import '../../../widgets/feedback.dart';
-import '../../../widgets/inputs.dart';
+import '../../../widgets/app_field.dart';
 import '../../../data/realtime_db_tick.dart';
 import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';
@@ -170,7 +170,7 @@ class _DeliveryScreenState extends ConsumerState<DeliveryScreen> {
                     const SizedBox(height: AppSpace.x4),
                     AppButton(
                       label: 'إرسال التقييم',
-                      isLoading: _saving,
+                      loading: _saving,
                       onPressed: _submit,
                     ),
                   ],
@@ -180,7 +180,7 @@ class _DeliveryScreenState extends ConsumerState<DeliveryScreen> {
 
               // Warranty card.
               AppCard(
-                color: AppColors.sage100,
+                fillColor: AppColors.sage100,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -212,6 +212,14 @@ class _DeliveryScreenState extends ConsumerState<DeliveryScreen> {
                         style: AppText.of(context).caption,
                       ),
                     ],
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: TextButton(
+                        onPressed: () =>
+                            context.push('/account/legal/replacement'),
+                        child: const Text('سياسة الضمان'),
+                      ),
+                    ),
                   ],
                 ),
               ),

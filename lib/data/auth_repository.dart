@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../core/env.dart';
 import '../core/error_log.dart';
 
 /// Single place that talks to Supabase Auth and the profiles table.
@@ -25,33 +24,6 @@ class AuthRepository {
       _client.auth.currentUser?.emailConfirmedAt != null;
 
   bool get isSignedIn => _client.auth.currentSession != null;
-
-  /// Sends the SMS OTP. [phone] must be E.164, e.g. +201012345678.
-  /// Dev bypass: the whitelisted number skips SMS entirely.
-  Future<void> sendOtp(String phone) async {
-    if (_isDevBypass(phone)) return;
-    return _client.auth.signInWithOtp(phone: phone);
-  }
-
-  Future<AuthResponse> verifyOtp(String phone, String token) async {
-    if (_isDevBypass(phone)) {
-      if (token != Env.devBypassPassword) {
-        throw const AuthException('الكود غير صحيح');
-      }
-      return _client.auth.signInWithPassword(
-        email: Env.devBypassEmail,
-        password: token,
-      );
-    }
-    return _client.auth.verifyOTP(
-      type: OtpType.sms,
-      phone: phone,
-      token: token,
-    );
-  }
-
-  bool _isDevBypass(String phone) =>
-      Env.devBypassEnabled && phone == Env.devBypassPhone;
 
   /// Email + password sign-in (alternative to phone OTP).
   Future<AuthResponse> signInWithEmail(String email, String password) =>
@@ -176,19 +148,6 @@ class AuthRepository {
     }
     return null;
   }
-
-  /// بياناتي: request an OTP on a NEW phone number. The number is only
-  /// saved after [confirmPhoneChange] verifies the code.
-  Future<void> requestPhoneChange(String phone) =>
-      _client.auth.updateUser(UserAttributes(phone: phone));
-
-  /// بياناتي: verify the phone-change OTP.
-  Future<void> confirmPhoneChange(String phone, String token) =>
-      _client.auth.verifyOTP(
-        type: OtpType.phoneChange,
-        phone: phone,
-        token: token,
-      );
 
   Future<void> signOut() => _client.auth.signOut();
 

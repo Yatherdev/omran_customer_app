@@ -13,6 +13,7 @@ import '../../../../data/catalog_repository.dart';
 import '../../../../data/journey_repository.dart';
 import '../../../../data/models.dart';
 import '../../../../data/request_repository.dart';
+import '../../../../data/realtime_db_tick.dart';
 import '../../../../widgets/app_banner.dart';
 import '../../../../widgets/app_button.dart';
 import '../../../../widgets/app_card.dart';
@@ -230,6 +231,9 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // لايف: أي تغيير في طلبات/عروض/دفعات/مراحل بيعيد تحميل الشاشة في
+    // مكانها — من غير ما العميل يقفل ويفتح تاني.
+    ref.listen(realtimeDbTickProvider, (_, __) => _load());
     final question = _journey?['customer_question'] as String?;
     final entries = _entries(context);
     return AppFlowScaffold(

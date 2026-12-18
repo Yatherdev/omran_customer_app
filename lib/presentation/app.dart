@@ -93,6 +93,31 @@ final routerProvider = Provider<GoRouter>((ref) {
     loggedIn = authRepo.isSignedIn;
     notifier.value++;
   });
+  // البروفايل الناقص (اسم/تليفون/عنوان) بيودّي /profile من الراوتر نفسه —
+  // مصدر واحد للقاعدة، مش تبقى متكررة في كل شاشة.
+  var profileReady = false;
+  var profileComplete = false;
+  ref.listen(profileProvider, (_, next) {
+    next.when(
+      data: (p) {
+        profileReady = true;
+        final name = (p?['full_name'] as String?)?.trim() ?? '';
+        final phone = (p?['phone'] as String?)?.trim() ?? '';
+        final area = (p?['area'] as String?)?.trim() ?? '';
+        profileComplete =
+            name.isNotEmpty && phone.isNotEmpty && area.isNotEmpty;
+        notifier.value++;
+      },
+      error: (_, __) {
+        // فشل الجلب ميمنعش العميل: نسيبه يعدّي عشان مايدخلش في لوب
+        // تحويل، والشاشة نفسها بتعرض الخطأ.
+        profileReady = true;
+        profileComplete = true;
+        notifier.value++;
+      },
+      loading: () {},
+    );
+  }, fireImmediately: true);
   ref.onDispose(() {
     sub.cancel();
     notifier.dispose();
@@ -136,7 +161,14 @@ final routerProvider = Provider<GoRouter>((ref) {
           onAuthFlow &&
           !(loc == '/auth/reset' && AuthRepository.recoverySessionActive) &&
           loc != '/auth/success') {
-        return '/home';
+        return profileReady && !profileComplete ? '/profile' : '/home';
+      }
+      // بروفايل ناقص = ممنوع أي مكان تاني غير شاشة إكمال البيانات.
+      if (loggedIn &&
+          profileReady &&
+          !profileComplete &&
+          loc != '/profile') {
+        return '/profile';
       }
       return null;
     },

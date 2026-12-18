@@ -10,12 +10,14 @@ class AppButton extends StatelessWidget {
     this.onPressed,
     this.icon,
     this.loading = false,
+    this.expand = true,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final IconData? icon;
   final bool loading;
+  final bool expand;
 
   bool get _enabled => onPressed != null && !loading;
 
@@ -23,7 +25,7 @@ class AppButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       height: AppSize.button,
-      width: double.infinity,
+      width: expand ? double.infinity : null,
       child: Material(
         color: _enabled ? AppColors.primary : AppColors.chip,
         borderRadius: BorderRadius.circular(AppRadius.button),
@@ -70,17 +72,18 @@ class AppButton extends StatelessWidget {
 
 /// Secondary action. Height 48, radius 16, white with a 1.5 border.
 class AppButtonSecondary extends StatelessWidget {
-  const AppButtonSecondary({super.key, required this.label, this.onPressed, this.icon});
+  const AppButtonSecondary({super.key, required this.label, this.onPressed, this.icon, this.expand = true});
 
   final String label;
   final VoidCallback? onPressed;
   final IconData? icon;
+  final bool expand;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       height: AppSize.button,
-      width: double.infinity,
+      width: expand ? double.infinity : null,
       child: Material(
         color: AppColors.paper,
         borderRadius: BorderRadius.circular(AppRadius.button),

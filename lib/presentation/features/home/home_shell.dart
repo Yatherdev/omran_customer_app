@@ -8,7 +8,7 @@ import '../../../core/app_failure.dart';
 import '../../../core/kit/app_icons.dart';
 import '../../../core/kit/app_sections.dart';
 import '../../../widgets/bottom_nav.dart';
-import '../../../widgets/common.dart';
+import '../../../widgets/app_card.dart';
 import '../../../widgets/hero_carousel.dart';
 import '../../../widgets/hero_logo_badge.dart';
 import '../../../widgets/open_order_button.dart';
@@ -90,8 +90,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final profileAsync = ref.watch(profileProvider);
     final profile = profileAsync.valueOrNull;
     final name = (profile?['full_name'] as String?)?.trim() ?? '';
-    final phone = (profile?['phone'] as String?)?.trim() ?? '';
-    final area = (profile?['area'] as String?)?.trim() ?? '';
     final requestsAsync = ref.watch(myRequestsProvider);
     final requests = requestsAsync.valueOrNull ?? const [];
 
@@ -107,14 +105,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       }
     });
 
-    // Incomplete profile (name + phone + area) goes through the completion
-    // step before the customer can use the app.
-    if (profileAsync.hasValue &&
-        (name.isEmpty || phone.isEmpty || area.isEmpty)) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (context.mounted) context.go('/profile');
-      });
-    }
+    // Incomplete profile (name + phone + area) is gated by the router —
+    // it sends the customer to /profile before any screen loads.
 
     // First live request = current work; drafts excluded.
     Map<String, dynamic>? current;

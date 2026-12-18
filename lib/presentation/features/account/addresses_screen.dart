@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/account_repository.dart';
-import '../../../widgets/buttons.dart';
+import '../../../widgets/app_button.dart';
 import '../../../widgets/feedback.dart';
-import '../../../widgets/inputs.dart';
+import '../../../widgets/app_field.dart';
 import 'account_scaffold.dart';
 import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';
@@ -361,7 +361,7 @@ class _AddressSheetState extends ConsumerState<_AddressSheet> {
           const SizedBox(height: AppSpace.x3),
           AppButton(
             label: 'احفظ العنوان',
-            isLoading: _saving,
+            loading: _saving,
             onPressed: _save,
           ),
           ],
