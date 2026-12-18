@@ -410,6 +410,13 @@ class JourneyController extends FamilyNotifier<JourneyState, String> {
     }
   }
 
+  /// قراءة تانية من السيرفر — بعد رفع صور مثلًا، عشان الشاشة تشوفها.
+  Future<void> reload() async {
+    if (_loading) return;
+    state = state.copyWith(loaded: false);
+    await load();
+  }
+
   String _categoryOf(Map<String, dynamic>? request, List<RoomDraft> rooms) {
     final own = request?['category_id'];
     if (own is String && own.trim().isNotEmpty) return own.trim();
