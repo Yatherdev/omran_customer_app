@@ -1,6 +1,5 @@
 // متابعة الطلب
-// Replaces the old detail screen. Four stops, no percentages, and the expert's
-// question in the same screen when there is one.
+// Replaces the old detail screen. Four stops, no percentages.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -10,13 +9,11 @@ import '../../../../core/app_error_reporter.dart';
 import '../../../../core/app_failure.dart';
 import '../../../../core/request_cancel.dart';
 import '../../../../data/catalog_repository.dart';
-import '../../../../data/journey_repository.dart';
 import '../../../../data/models.dart';
 import '../../../../data/request_repository.dart';
 import '../../../../data/realtime_db_tick.dart';
 import '../../../../widgets/app_banner.dart';
 import '../../../../widgets/app_button.dart';
-import '../../../../widgets/app_card.dart';
 import '../../../../widgets/app_confirm_dialog.dart';
 import '../../../../widgets/app_empty_state.dart';
 import '../../../../widgets/app_flow_scaffold.dart';
@@ -24,7 +21,6 @@ import '../../../../widgets/app_skeleton.dart';
 import '../../request/journey_steps.dart';
 import 'request_overview.dart';
 import '../../../../core/error_log.dart';
-import '../../../navigation/app_nav.dart';
 import '../../../../core/theme/theme.dart';
 
 class RequestDetailScreen extends ConsumerStatefulWidget {
@@ -38,13 +34,11 @@ class RequestDetailScreen extends ConsumerStatefulWidget {
 
 class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
   Map<String, dynamic>? _request;
-  Map<String, dynamic>? _journey;
   List<RequestPhoto> _photos = const <RequestPhoto>[];
   List<Map<String, dynamic>> _fieldRows = const <Map<String, dynamic>>[];
   final Map<String, String> _urls = <String, String>{};
   bool _loading = true;
   bool _offline = false;
-  bool _openingChat = false;
   bool _busy = false;
   String? _error;
   AppFailure? _failure;
@@ -77,17 +71,9 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
         fieldRows = const <Map<String, dynamic>>[];
         urls.clear();
       }
-      Map<String, dynamic>? journey;
-      try {
-        journey = await ref.read(journeyRepositoryProvider).journey(widget.requestId);
-      } catch (e) {
-        logError('request_detail_screen._load', e);
-        journey = null; // the journey view is optional for this screen
-      }
       if (!mounted) return;
       setState(() {
         _request = request;
-        _journey = journey;
         _photos = photos;
         _fieldRows = fieldRows;
         _urls
@@ -112,20 +98,6 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
         });
       }
     }
-  }
-
-  /// فتح محادثة الطلب بالمعرّف الصح (conversation id) مش بمعرّف الطلب.
-  /// قبل كده كان بيتبعت `/chat/<requestId>` والشاشة كانت بتفتح فاضية.
-  Future<void> _openChat() async {
-    if (_openingChat) return;
-    setState(() => _openingChat = true);
-    await openRequestChat(
-      context,
-      ref,
-      widget.requestId,
-      screen: 'request_detail_screen',
-    );
-    if (mounted) setState(() => _openingChat = false);
   }
 
   String get _orderNumber {
@@ -234,7 +206,6 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
     // لايف: أي تغيير في طلبات/عروض/دفعات/مراحل بيعيد تحميل الشاشة في
     // مكانها — من غير ما العميل يقفل ويفتح تاني.
     ref.listen(realtimeDbTickProvider, (_, __) => _load());
-    final question = _journey?['customer_question'] as String?;
     final entries = _entries(context);
     return AppFlowScaffold(
       title: 'متابعة الطلب',
@@ -315,29 +286,6 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
                             ? 'إلغاء المسودة'
                             : 'إلغاء الطلب',
                         onPressed: _busy ? null : _cancel,
-                      ),
-                    ],
-                    if (question != null) ...[
-                      const SizedBox(height: AppSpace.x4),
-                      AppCard(
-                        borderColor: AppColors.warmBorder,
-                        fillColor: AppColors.warmBg,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'سؤال من الفريق',
-                              style: AppType.of(context).bodyStrong.copyWith(color: AppColors.warm),
-                            ),
-                            const SizedBox(height: AppSpace.x1),
-                            Text(question, style: AppType.of(context).caption.copyWith(color: AppColors.warm)),
-                            const SizedBox(height: AppSpace.x2),
-                            AppButtonSecondary(
-                              label: 'افتح المحادثة',
-                              onPressed: _openingChat ? null : _openChat,
-                            ),
-                          ],
-                        ),
                       ),
                     ],
                   ],

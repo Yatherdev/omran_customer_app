@@ -5,8 +5,8 @@
 -- ١. submit_request: الـ area_text بيتكتب من customer_addresses (الافتراضي،
 --    وأول صف بالـ sort كـ fallback)، وprofiles.area آخر fallback.
 -- ٢. save_journey_rooms: أول أوضة بتكتب requests.style وrequests.door_swing.
--- ٣. get_order_journey: مفتاح customer_question = آخر رسالة غير داخلية في
---    محادثة الطلب لو المرسل staff (سؤال/team لسه مستني رد العميل).
+-- ٣. get_order_journey: نفس الدالة بدون تغيير في المفاتيح — إعادة تعريف
+--    احتياطية للتأكد إن النسخة النهائية هي اللي في 20261219000001.
 -- ---------------------------------------------------------------------------
 
 -- ١. submit_request: العنوان من العناوين المحفوظة.
@@ -288,9 +288,9 @@ $$;
 grant execute on function public.save_journey_rooms(uuid, jsonb, uuid)
   to authenticated;
 
--- ٣. get_order_journey: نفس الدالة + customer_question. السؤال = آخر رسالة
---    غير داخلية في محادثة الطلب، وبترجع بس لو المرسل من الفريق — يعني فيه
---    رد مستني العميل. مفيش عمود سؤال مخصص في السكيما؛ المحادثة هي المصدر.
+-- ٣. get_order_journey: إعادة تعريف كاملة (نفس مخرجات
+--    20261219000001) عشان الميجريشن تفضلself-contained — أي بيئة بتطبّق
+--    الملفات بالترتيب توصل لنفس النسخة.
 create or replace function public.get_order_journey(p_request_id uuid)
 returns json
 language plpgsql
@@ -380,20 +380,6 @@ begin
         else v_contract.warranty_months || ' شهر' end
     ),
     'contract_signed', v_contract.signed_at is not null,
-    'customer_question', (
-      select case when sp.kind = 'staff' then msg.body end
-        from (
-          select m.body, m.sender_id
-            from public.messages m
-            join public.conversations c on c.id = m.conversation_id
-           where c.request_id = v.id
-             and c.type = 'request'
-             and not m.internal
-           order by m.created_at desc
-           limit 1
-        ) msg
-        join public.profiles sp on sp.id = msg.sender_id
-    ),
     'last_update', v_last_update
   );
 end $$;
