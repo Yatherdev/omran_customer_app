@@ -97,7 +97,10 @@ class _RoomFlowShellState extends ConsumerState<RoomFlowShell> {
               subtitle: plan.bar.subtitle(step),
               onBack: () => goBack(context),
             ),
-            AppProgressSteps(steps: plan.bar, current: step),
+            AppProgressSteps(
+              steps: plan.segments,
+              current: plan.segmentOf(step),
+            ),
             Expanded(child: widget.child),
           ],
         ),

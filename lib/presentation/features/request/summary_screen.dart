@@ -177,48 +177,41 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
 
   /// {n} of {m}: photos, notes, place, each required field, level, needs.
   ({int done, int total}) get _readiness {
-    // المقاسات في طلب الأوضة الواحدة في request_field_values، وفي الفرش
-    // الكامل جوه كل أوضة — العدّاد بيقرا الاتنين.
-    final fields = _fields;
+    // العدّاد بيعد اللي اتحفظ فعلًا في الطلب، بنفس خطوات الرحلة:
+    // لكل أوضة: صور، مكان، إجابات الأسئلة، مقاسات. وعلى الطلب: الأولويات.
     final rooms = _rooms;
-    final total = 2 +
-        (rooms.isEmpty ? fields.length : _roomFieldCount(rooms)) +
-        2;
-    var done = 0;
-    if (_photos.isNotEmpty) done++;
-    if (_notes > 0) done++;
+    final fields = _fields;
+    final hasPriorities =
+        (_request?['priorities'] as List?)?.isNotEmpty == true;
+
     if (rooms.isEmpty) {
-      done += fields.values
-          .where((v) => v is Map && v['value_cm'] != null)
-          .length;
-    } else {
-      for (final room in rooms) {
-        final rf = (room['fields'] as Map?) ?? const <String, dynamic>{};
-        done += rf.values.where((v) => v is Map && v['value_cm'] != null).length;
+      var done = 0;
+      if (_photos.isNotEmpty) done++;
+      if (fields.values.any((v) => v is Map && v['value_cm'] != null)) done++;
+      if ((_request?['notes'] as String?)?.trim().isNotEmpty == true) done++;
+      if (hasPriorities) done++;
+      return (done: done, total: 4);
+    }
+
+    var done = 0;
+    for (var i = 0; i < rooms.length; i++) {
+      final room = rooms[i];
+      if (_photos.any((p) => p.roomIndex == i)) done++;
+      if ((room['place_photo_id'] as String?)?.isNotEmpty == true) done++;
+      final answered = (room['needs'] as List?)?.isNotEmpty == true ||
+          room['style'] != null ||
+          room['level'] != null ||
+          room['doors'] != null ||
+          room['kitchen'] != null ||
+          room['chairs'] != null;
+      if (answered) done++;
+      final rf = room['fields'];
+      if (rf is Map && rf.values.any((v) => v is Map && v['value_cm'] != null)) {
+        done++;
       }
     }
-    // جاهزية المكان بقت على الأوضة (request_rooms / حمولة الأوضة). قيمة
-    // الطلب القديمة لسه بتتحسب للطلبات اللي اتكتبت قبل الميجريشن.
-    final requestReady = _request?['place_ready'] as String?;
-    final anyRoomReady = rooms.any((room) {
-      final v = room['place_ready'];
-      return v is String && v.isNotEmpty;
-    });
-    if (requestReady != null || anyRoomReady) done++;
-    // المستوى بيتكتب على الطلب في وضع الأوضة الواحدة، وجوه الأوضة في الفرش.
-    if ((_request?['level'] as String?) != null ||
-        (rooms.isNotEmpty && rooms.first['level'] != null)) {
-      done++;
-    }
-    return (done: done, total: total);
-  }
-
-  int _roomFieldCount(List<Map<String, dynamic>> rooms) {
-    var n = 0;
-    for (final room in rooms) {
-      n += ((room['fields'] as Map?) ?? const <String, dynamic>{}).length;
-    }
-    return n;
+    if (hasPriorities) done++;
+    return (done: done, total: rooms.length * 4 + 1);
   }
 
   Future<void> _submit() async {
