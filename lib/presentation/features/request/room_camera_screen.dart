@@ -256,9 +256,6 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // اشتراك في الكنترولر: أي تغيير في الطلب بيرسم الشاشة تاني.
-    ref.watch(journeyControllerProvider(widget.requestId ?? 'new'));
-
     // مفيش «صفحة خطأ» في الشاشة دي: أي فشل قراءة بيظهر في البانر
     // فوق المحتوى، ومحتوى الرفع بيفضل معروض دايماً.
     return AppFlowBody(

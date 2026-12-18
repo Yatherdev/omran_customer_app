@@ -170,9 +170,6 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // اشتراك في الكنترولر: أي تغيير في الطلب بيرسم الشاشة تاني.
-    ref.watch(journeyControllerProvider(widget.requestId ?? 'new'));
-
     // أي فشل قراءة بيظهر في البانر فوق المحتوى — مفيش صفحة خطأ
     // بتستبدل الخطوة، ومحتوى الاختيار بيفضل معروض.
     return AppFlowBody(
