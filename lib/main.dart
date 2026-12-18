@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:app_links/app_links.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/app_error_reporter.dart';
@@ -15,6 +16,7 @@ import 'presentation/app.dart';
 import 'widgets/app_broken_view.dart';
 
 Future<void> main() async {
+  LucideIcons.forceCompileTimeTreeShaking();
   // كل حاجة جوه زون محمي: أي خطأ async مش متوقع بيتسجل بدل ما يضيع.
   runZonedGuarded<void>(
     () async {

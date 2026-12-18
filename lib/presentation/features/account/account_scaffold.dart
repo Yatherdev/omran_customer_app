@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/kit/app_icons.dart';
 import '../../../core/theme/theme.dart';
 
 
@@ -133,9 +134,11 @@ class AccountRow extends StatelessWidget {
     this.trailing,
     this.value,
     this.destructive = false,
+    this.iconPaths,
   });
 
   final IconData icon;
+  final String? iconPaths;
   final String label;
   final VoidCallback? onTap;
   final Widget? trailing;
@@ -163,7 +166,9 @@ class AccountRow extends StatelessWidget {
                     : AppColors.oak100,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(icon, size: 21, color: color),
+              child: iconPaths == null
+                  ? Icon(icon, size: 21, color: color)
+                  : AppIcon(iconPaths!, size: 21, color: color),
             ),
             const SizedBox(width: AppSpace.x3),
             Expanded(
