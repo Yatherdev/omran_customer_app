@@ -300,6 +300,40 @@ void main() {
     });
   });
 
+  group('ملاحظات الصور', () {
+    test('كنترولر لسه بيحمّل: مفيش صور ومفيش كراش', () {
+      final s = container.read(journeyControllerProvider('r1'));
+      expect(s.photosOf(0), isEmpty);
+      expect(s.room(0).nameAr, '');
+    });
+
+    test('صور كل أوضة بترجع لوحدها، وأوضة من غير صور بترجع فاضية', () async {
+      store.photos = <RequestPhoto>[
+        const RequestPhoto(
+          id: 'p1',
+          requestId: 'r1',
+          slotKey: null,
+          kind: 'reference',
+          storagePath: 'a.jpg',
+          roomIndex: 0,
+        ),
+        const RequestPhoto(
+          id: 'p2',
+          requestId: 'r1',
+          slotKey: null,
+          kind: 'reference',
+          storagePath: 'b.jpg',
+          roomIndex: 1,
+        ),
+      ];
+      await boot();
+      final s = container.read(journeyControllerProvider('r1'));
+      expect(s.photosOf(0).map((p) => p.id), <String>['p1']);
+      expect(s.photosOf(1).map((p) => p.id), <String>['p2']);
+      expect(s.photosOf(5), isEmpty);
+    });
+  });
+
   group('العدّاد', () {
     test('بيعد اللي اتحفظ فعلًا', () async {
       await boot();

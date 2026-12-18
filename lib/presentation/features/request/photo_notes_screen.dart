@@ -94,11 +94,7 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
     // من غير ما توقف أو تبطّئ باقي الصور.
     final catalog = ref.read(catalogRepositoryProvider);
     final results = await Future.wait(mine.map((p) async {
-      _controllers.putIfAbsent(p.id, () {
-        final c = TextEditingController(text: p.note ?? '');
-        c.addListener(() => _onTyped(p.id));
-        return c;
-      });
+      _controllerFor(p);
       try {
         final url = await catalog.signedUrl('request-media', p.storagePath);
         return MapEntry(p.id, url);
@@ -124,6 +120,15 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
       }
     });
   }
+
+  /// كنترولر خانة صورة. بيتعمل أول ما تحتاجه (مش وقت التحميل بس) —
+  /// صورة جديدة أو إعادة قراءة مش بتعمل `!` على null.
+  TextEditingController _controllerFor(RequestPhoto photo) =>
+      _controllers.putIfAbsent(photo.id, () {
+        final c = TextEditingController(text: photo.note ?? '');
+        c.addListener(() => _onTyped(photo.id));
+        return c;
+      });
 
   /// كل حرف بيتكتب في الكنترولر — الحفظ عليه هو، مش على «كمّل».
   void _onTyped(String photoId) {
@@ -195,7 +200,7 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
                             const EdgeInsets.only(bottom: AppSpace.blockGap),
                         child: AppNoteCard(
                           number: i + 1,
-                          controller: _controllers[_photos[i].id]!,
+                          controller: _controllerFor(_photos[i]),
                           imageUrl: _urls[_photos[i].id],
                           onChanged: (_) => _onTyped(_photos[i].id),
                         ),
