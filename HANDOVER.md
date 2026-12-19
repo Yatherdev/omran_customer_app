@@ -45,7 +45,7 @@
 | شاشات (`*_screen.dart`) | ٤٨ |
 | ملفات تست | ٤٦ (٢٩٨ تست بيمرّوا) |
 | Goldens | ١٣ |
-| ميجريشنات | ١٤٤ ملف SQL |
+| ميجريشنات | ١٤٧ ملف SQL |
 | دوال في `public` (غير الداخلية) | ١٠٨ |
 
 ### فين الحقيقة
@@ -199,7 +199,7 @@ python tools/db.py supabase/migrations/<file>.sql     # محتاج SUPABASE_DB_P
 7. **٧ تحذيرات `deprecated_member_use`** (منخفض). `analyze` بيمرر بـ`--no-fatal-infos`؛ التحذيرات قديمة مش من الشغل الأخير.
 8. **`kShowMaterialCodes` ثابت compile-time** في `lib/presentation/features/quote_doc/quote_document.dart` وقيمته `true`، يعني عمود كود الخامة ظاهر في مستند العرض. شيله محتاج قرار + goldens جديدة.
 9. **Edge function `create-staff` لسه في `supabase/functions/`** (منخفض). الـRPC `admin_create_staff` بقى البديل والتطبيق مش بينادي الـfunction. مسيبة لحد ما يتأكد إن مفيش حد تاني بيناديها.
-10. **رقم إصدار ميجريشن مكرر** `20261208000036`. يتصلح عند أول reset على بيئة جديدة (التفاصيل في `supabase/migrations/README.md`).
+10. **رقم إصدار ميجريشن مكرر** `20261208000036` و`20261215000024`. يتصلح عند أول reset على بيئة جديدة (التفاصيل في `supabase/migrations/README.md`). السجل الجديد في `supabase_migrations.schema_migrations` بيسجّل الملف التاني في كل زوج بلاحقة `-2` عشان يفضل مفتاح فريد.
 11. **`request_expert_names`**: صلاحية الملكية متأكدة من قراءة التعريف (`can_view_request`) ومن الـgrants، لكن مش متجرّبة بـJWT حقيقي لعدم توفر حساب عميل في بيئة الاختبار.
 12. **`ios/` و`web/` موجودين** بس مش مبنيين ولا متجربين. المنتج Android.
 13. **هوامش العرض بقت في القاعدة** (`staff_quote_margins`)، وتطبيق الموظفين لسه بيحسبها في الدارت (٣ استعلامات + قسمة) لحد ما يتحوّل للدالة. الربط عند وكيل الموظفين.
