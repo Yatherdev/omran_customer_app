@@ -466,6 +466,58 @@ final requestRepositoryProvider = Provider<RequestRepository>(
   (ref) => RequestRepository(ref.watch(supabaseClientProvider)),
 );
 
+/// اللي شاشة الخامات محتاجاه من البيانات، في واجهة واحدة.
+///
+/// الشاشة بتتكلم مع الواجهة دي بدل المستودع مباشرة، فالاختبار بيحط كتالوج
+/// وهمي وبيتأكد إن الاختيار بيتحفظ من غير شبكة.
+abstract class MaterialsStore {
+  Future<List<MaterialManufacturer>> fetchMaterialCatalog();
+
+  Future<MaterialChoice?> fetchMaterialChoice(String requestId, int roomIndex);
+
+  Future<void> saveMaterialChoice(
+    String requestId,
+    int roomIndex, {
+    required String manufacturerId,
+    required String colorId,
+    required bool sampleRequested,
+  });
+}
+
+class RepositoryMaterialsStore implements MaterialsStore {
+  RepositoryMaterialsStore(this._repo);
+
+  final RequestRepository _repo;
+
+  @override
+  Future<List<MaterialManufacturer>> fetchMaterialCatalog() =>
+      _repo.fetchMaterialCatalog();
+
+  @override
+  Future<MaterialChoice?> fetchMaterialChoice(String requestId, int roomIndex) =>
+      _repo.fetchMaterialChoice(requestId, roomIndex);
+
+  @override
+  Future<void> saveMaterialChoice(
+    String requestId,
+    int roomIndex, {
+    required String manufacturerId,
+    required String colorId,
+    required bool sampleRequested,
+  }) =>
+      _repo.saveMaterialChoice(
+        requestId,
+        roomIndex,
+        manufacturerId: manufacturerId,
+        colorId: colorId,
+        sampleRequested: sampleRequested,
+      );
+}
+
+final materialsStoreProvider = Provider<MaterialsStore>(
+  (ref) => RepositoryMaterialsStore(ref.watch(requestRepositoryProvider)),
+);
+
 /// الاختيارات الأربعة لجاهزية المكان، زي البريف. نفس القيم اللي في
 /// request_rooms.place_ready check constraint.
 const placeReadyValues = <String>{
