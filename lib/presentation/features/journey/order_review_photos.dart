@@ -105,6 +105,7 @@ class _RoomPhotosState extends ConsumerState<_RoomPhotos> {
                       child: Center(
                         child: _RailArrow(
                           icon: Icons.chevron_left,
+                          label: 'الصورة اللي بعدها',
                           onTap: () => _go(_index + 1),
                         ),
                       ),
@@ -117,6 +118,7 @@ class _RoomPhotosState extends ConsumerState<_RoomPhotos> {
                       child: Center(
                         child: _RailArrow(
                           icon: Icons.chevron_right,
+                          label: 'الصورة اللي قبلها',
                           onTap: () => _go(_index - 1),
                         ),
                       ),
@@ -187,13 +189,24 @@ class _Pin extends StatelessWidget {
 }
 
 class _RailArrow extends StatelessWidget {
-  const _RailArrow({required this.icon, required this.onTap});
+  const _RailArrow({
+    required this.icon,
+    required this.onTap,
+    required this.label,
+  });
   final IconData icon;
   final VoidCallback onTap;
 
+  /// الاسم اللي قارئ الشاشة بيقوله. الزر أيقونة سهم بس.
+  final String label;
+
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(
+      button: true,
+      label: label,
+      child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Container(
         width: 34,
@@ -210,6 +223,7 @@ class _RailArrow extends StatelessWidget {
           ],
         ),
         child: Icon(icon, size: 20, color: AppColors.primary),
+      ),
       ),
     );
   }
