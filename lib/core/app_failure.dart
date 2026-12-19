@@ -70,7 +70,12 @@ class AppFailure implements Exception {
 /// (raise exception) في الميجريشنز. المفاتيح بنفس النص اللي بيوصل في رسالة
 /// PostgrestException.
 class KnownCode {
-  const KnownCode(this.short, this.message, this.kind, {this.retryable = false});
+  const KnownCode(
+    this.short,
+    this.message,
+    this.kind, {
+    this.retryable = false,
+  });
   final String short;
   final String message;
   final AppFailureKind kind;
@@ -79,122 +84,504 @@ class KnownCode {
 
 const Map<String, KnownCode> kProjectCodes = <String, KnownCode>{
   // الدفعات
-  'pay_split_missing':
-      KnownCode('PAY-SPLIT', 'العرض محتاج نسب الدفعات قبل الاعتماد. كلّم الفريق.', AppFailureKind.server),
-  'pay_split_not_100':
-      KnownCode('PAY-SPLIT-100', 'نسب الدفعات مش مظبوطة على العرض. كلّم الفريق.', AppFailureKind.server),
-  'pay_split_zero_stage':
-      KnownCode('PAY-SPLIT-0', 'فيه دفعة نسبتها صفر. كلّم الفريق قبل ما تعتمد.', AppFailureKind.server),
-  'deposit_missing':
-      KnownCode('DEPOSIT', 'مفيش دفعة مقدمة محددة على العرض. كلّم الفريق.', AppFailureKind.server),
-  'payment_not_payable':
-      KnownCode('PAY-STATE', 'الدفعة دي مش قابلة للدفع في حالتها الحالية. افتح صفحة دفعات الطلب.', AppFailureKind.conflict),
-  'no_outstanding':
-      KnownCode('PAY-NONE', 'مفيش مبلغ مستحق عليك دلوقتي.', AppFailureKind.conflict),
-  'not_cash_payment':
-      KnownCode('PAY-CASH', 'الدفعة دي مش دفع كاش في الورشة.', AppFailureKind.validation),
+  'pay_split_missing': KnownCode(
+    'PAY-SPLIT',
+    'العرض محتاج نسب الدفعات قبل الاعتماد. كلّم الفريق.',
+    AppFailureKind.server,
+  ),
+  'pay_split_not_100': KnownCode(
+    'PAY-SPLIT-100',
+    'نسب الدفعات مش مظبوطة على العرض. كلّم الفريق.',
+    AppFailureKind.server,
+  ),
+  'pay_split_zero_stage': KnownCode(
+    'PAY-SPLIT-0',
+    'فيه دفعة نسبتها صفر. كلّم الفريق قبل ما تعتمد.',
+    AppFailureKind.server,
+  ),
+  'deposit_missing': KnownCode(
+    'DEPOSIT',
+    'مفيش دفعة مقدمة محددة على العرض. كلّم الفريق.',
+    AppFailureKind.server,
+  ),
+  'payment_not_payable': KnownCode(
+    'PAY-STATE',
+    'الدفعة دي مش قابلة للدفع في حالتها الحالية. افتح صفحة دفعات الطلب.',
+    AppFailureKind.conflict,
+  ),
+  'no_outstanding': KnownCode(
+    'PAY-NONE',
+    'مفيش مبلغ مستحق عليك دلوقتي.',
+    AppFailureKind.conflict,
+  ),
+  'not_cash_payment': KnownCode(
+    'PAY-CASH',
+    'الدفعة دي مش دفع كاش في الورشة.',
+    AppFailureKind.validation,
+  ),
 
   // المواعيد
-  'slot_full': KnownCode('SLOT-FULL', 'الميعاد ده اتملى. اختار ميعاد تاني.', AppFailureKind.conflict, retryable: true),
-  'slot_not_free': KnownCode('SLOT-TAKEN', 'الميعاد ده مش متاح. اختار ميعاد تاني.', AppFailureKind.conflict, retryable: true),
-  'slot_taken': KnownCode('SLOT-TAKEN', 'الميعاد ده اتحجز. اختار ميعاد تاني.', AppFailureKind.conflict, retryable: true),
-  'slot_in_past': KnownCode('SLOT-PAST', 'الميعاد ده فات. اختار ميعاد جديد.', AppFailureKind.validation, retryable: true),
-  'visit_in_past': KnownCode('VISIT-PAST', 'ميعاد الزيارة فات. اختار ميعاد جديد.', AppFailureKind.validation, retryable: true),
-  'booking_exists': KnownCode('BOOKING', 'فيه حجز قايم بالفعل على الطلب ده.', AppFailureKind.conflict),
-  'visit_not_cancellable': KnownCode('VISIT-LOCK', 'مش بنقدر نلغي الزيارة دي دلوقتي. كلّم الفريق.', AppFailureKind.conflict),
-  'bad_date': KnownCode('DATE', 'التاريخ مش مقبول. اختار تاريخ تاني.', AppFailureKind.validation, retryable: true),
+  'slot_full': KnownCode(
+    'SLOT-FULL',
+    'الميعاد ده اتملى. اختار ميعاد تاني.',
+    AppFailureKind.conflict,
+    retryable: true,
+  ),
+  'slot_not_free': KnownCode(
+    'SLOT-TAKEN',
+    'الميعاد ده مش متاح. اختار ميعاد تاني.',
+    AppFailureKind.conflict,
+    retryable: true,
+  ),
+  'slot_taken': KnownCode(
+    'SLOT-TAKEN',
+    'الميعاد ده اتحجز. اختار ميعاد تاني.',
+    AppFailureKind.conflict,
+    retryable: true,
+  ),
+  'slot_in_past': KnownCode(
+    'SLOT-PAST',
+    'الميعاد ده فات. اختار ميعاد جديد.',
+    AppFailureKind.validation,
+    retryable: true,
+  ),
+  'visit_in_past': KnownCode(
+    'VISIT-PAST',
+    'ميعاد الزيارة فات. اختار ميعاد جديد.',
+    AppFailureKind.validation,
+    retryable: true,
+  ),
+  'booking_exists': KnownCode(
+    'BOOKING',
+    'فيه حجز قايم بالفعل على الطلب ده.',
+    AppFailureKind.conflict,
+  ),
+  'visit_not_cancellable': KnownCode(
+    'VISIT-LOCK',
+    'مش بنقدر نلغي الزيارة دي دلوقتي. كلّم الفريق.',
+    AppFailureKind.conflict,
+  ),
+  'bad_date': KnownCode(
+    'DATE',
+    'التاريخ مش مقبول. اختار تاريخ تاني.',
+    AppFailureKind.validation,
+    retryable: true,
+  ),
 
   // العروض
-  'offer_expired': KnownCode('OFFER-EXPIRED', 'العرض ده انتهت صلاحيته.', AppFailureKind.conflict),
-  'offer_not_open': KnownCode('OFFER-CLOSED', 'العرض ده مش مفتوح للاعتماد دلوقتي.', AppFailureKind.conflict),
-  'not_current_offer': KnownCode('OFFER-OLD', 'العرض ده مش آخر نسخة. افتح أحدث عرض.', AppFailureKind.conflict),
-  'quote_locked': KnownCode('QUOTE-LOCK', 'العرض مقفول بعد الاعتماد. أي تعديل يبقى طلب تغيير.', AppFailureKind.conflict),
-  'quote_already_sent': KnownCode('QUOTE-SENT', 'العرض اتبعت خلاص للعميل.', AppFailureKind.conflict),
-  'quote_not_found': KnownCode('QUOTE-404', 'مش لاقيين العرض ده.', AppFailureKind.notFound),
-  'quote_required': KnownCode('QUOTE-FIRST', 'محتاج عرض سعر معتمد الأول.', AppFailureKind.validation),
-  'quote_has_no_items': KnownCode('QUOTE-EMPTY', 'العرض مفيهوش بنود. كلّم الفريق.', AppFailureKind.server),
-  'quote_total_is_zero': KnownCode('QUOTE-ZERO', 'إجمالي العرض صفر. كلّم الفريق.', AppFailureKind.server),
-  'quote_not_accepted': KnownCode('QUOTE-NOT-OK', 'العرض مش معتمد لسه.', AppFailureKind.conflict),
-  'quote_not_cancellable': KnownCode('QUOTE-LOCK', 'مش بنقدر نلغي العرض ده دلوقتي.', AppFailureKind.conflict),
-  'version_not_found': KnownCode('VERSION-404', 'نسخة العرض دي مش موجودة.', AppFailureKind.notFound),
-  'version_not_open': KnownCode('VERSION-CLOSED', 'نسخة العرض دي مش مفتوحة.', AppFailureKind.conflict),
-  'terms_required': KnownCode('TERMS', 'لازم توافق على الشروط الأول.', AppFailureKind.validation, retryable: true),
+  'offer_expired': KnownCode(
+    'OFFER-EXPIRED',
+    'العرض ده انتهت صلاحيته.',
+    AppFailureKind.conflict,
+  ),
+  'offer_not_open': KnownCode(
+    'OFFER-CLOSED',
+    'العرض ده مش مفتوح للاعتماد دلوقتي.',
+    AppFailureKind.conflict,
+  ),
+  'not_current_offer': KnownCode(
+    'OFFER-OLD',
+    'العرض ده مش آخر نسخة. افتح أحدث عرض.',
+    AppFailureKind.conflict,
+  ),
+  'quote_locked': KnownCode(
+    'QUOTE-LOCK',
+    'العرض مقفول بعد الاعتماد. أي تعديل يبقى طلب تغيير.',
+    AppFailureKind.conflict,
+  ),
+  'quote_already_sent': KnownCode(
+    'QUOTE-SENT',
+    'العرض اتبعت خلاص للعميل.',
+    AppFailureKind.conflict,
+  ),
+  'quote_not_found': KnownCode(
+    'QUOTE-404',
+    'مش لاقيين العرض ده.',
+    AppFailureKind.notFound,
+  ),
+  'quote_required': KnownCode(
+    'QUOTE-FIRST',
+    'محتاج عرض سعر معتمد الأول.',
+    AppFailureKind.validation,
+  ),
+  'quote_has_no_items': KnownCode(
+    'QUOTE-EMPTY',
+    'العرض مفيهوش بنود. كلّم الفريق.',
+    AppFailureKind.server,
+  ),
+  'quote_total_is_zero': KnownCode(
+    'QUOTE-ZERO',
+    'إجمالي العرض صفر. كلّم الفريق.',
+    AppFailureKind.server,
+  ),
+  'quote_not_accepted': KnownCode(
+    'QUOTE-NOT-OK',
+    'العرض مش معتمد لسه.',
+    AppFailureKind.conflict,
+  ),
+  'quote_not_cancellable': KnownCode(
+    'QUOTE-LOCK',
+    'مش بنقدر نلغي العرض ده دلوقتي.',
+    AppFailureKind.conflict,
+  ),
+  'version_not_found': KnownCode(
+    'VERSION-404',
+    'نسخة العرض دي مش موجودة.',
+    AppFailureKind.notFound,
+  ),
+  'version_not_open': KnownCode(
+    'VERSION-CLOSED',
+    'نسخة العرض دي مش مفتوحة.',
+    AppFailureKind.conflict,
+  ),
+  'terms_required': KnownCode(
+    'TERMS',
+    'لازم توافق على الشروط الأول.',
+    AppFailureKind.validation,
+    retryable: true,
+  ),
 
   // الطلب
-  'request_not_found': KnownCode('REQ-404', 'مش لاقيين الطلب ده.', AppFailureKind.notFound),
-  'request_already_submitted': KnownCode('REQ-SENT', 'الطلب ده اتبعت خلاص.', AppFailureKind.conflict),
-  'category_required': KnownCode('REQ-CAT', 'اختار نوع الطلب الأول.', AppFailureKind.validation, retryable: true),
-  'rooms_required': KnownCode('REQ-ROOMS', 'الطلب محتاج أوضة واحدة على الأقل.', AppFailureKind.validation, retryable: true),
-  'category_required_for_room':
-      KnownCode('REQ-CAT-ROOM', 'الأوضة دي محتاجة قسم. اختار القسم تاني.', AppFailureKind.validation),
+  'request_not_found': KnownCode(
+    'REQ-404',
+    'مش لاقيين الطلب ده.',
+    AppFailureKind.notFound,
+  ),
+  'request_already_submitted': KnownCode(
+    'REQ-SENT',
+    'الطلب ده اتبعت خلاص.',
+    AppFailureKind.conflict,
+  ),
+  'category_required': KnownCode(
+    'REQ-CAT',
+    'اختار نوع الطلب الأول.',
+    AppFailureKind.validation,
+    retryable: true,
+  ),
+  'rooms_required': KnownCode(
+    'REQ-ROOMS',
+    'الطلب محتاج أوضة واحدة على الأقل.',
+    AppFailureKind.validation,
+    retryable: true,
+  ),
+  'category_required_for_room': KnownCode(
+    'REQ-CAT-ROOM',
+    'الأوضة دي محتاجة قسم. اختار القسم تاني.',
+    AppFailureKind.validation,
+  ),
+  'missing_category': KnownCode(
+    'REQ-CAT-ROOM',
+    'الأوضة دي محتاجة قسم. اختار القسم تاني.',
+    AppFailureKind.validation,
+  ),
+  'required_photos_missing': KnownCode(
+    'REQ-PHOTOS',
+    'فيه صور مطلوبة ناقصة. كمّل صور الطلب الأول.',
+    AppFailureKind.validation,
+    retryable: true,
+  ),
   // الطلب اتقفل بعد الإرسال: إعادة المحاولة مش هتحل حاجة.
-  'request_locked':
-      KnownCode('REQ-LOCK', 'الطلب اتقفل بعد الإرسال. أي تعديل يبقى طلب تغيير من الفريق.', AppFailureKind.conflict),
-  'not_signed_in':
-      KnownCode('AUTH', 'سجل دخولك تاني عشان نكمل.', AppFailureKind.auth),
-  'receipt_not_issued':
-      KnownCode('RECEIPT', 'الإيصال لسه ما اتصدرش. استنى لحظة وجرّب تاني.', AppFailureKind.conflict),
-  'warranty_months_out_of_range':
-      KnownCode('WARRANTY', 'مدة الضمان لازم تكون من ٦ إلى ٦٠ شهر.', AppFailureKind.validation),
-  'work_type_required': KnownCode('REQ-TYPE', 'اختار نوع الشغل الأول.', AppFailureKind.validation, retryable: true),
-  'photo_not_found': KnownCode('PHOTO-404', 'الصورة دي مش موجودة.', AppFailureKind.notFound),
-  'draft_exists': KnownCode('REQ-DRAFT', 'فيه مسودة قايمة بالفعل للطلب ده.', AppFailureKind.conflict),
-  'not_draft': KnownCode('REQ-NOTDRAFT', 'الطلب ده مش مسودة.', AppFailureKind.conflict),
-  'media_required': KnownCode('MEDIA', 'لازم صورة أو مرفق مع الرسالة دي.', AppFailureKind.validation, retryable: true),
-  'bad_storage_path': KnownCode('STORAGE', 'مش قادرين نرفع الملف ده. جرّب صورة تانية.', AppFailureKind.validation, retryable: true),
+  'request_locked': KnownCode(
+    'REQ-LOCK',
+    'الطلب اتقفل بعد الإرسال. أي تعديل يبقى طلب تغيير من الفريق.',
+    AppFailureKind.conflict,
+  ),
+  'not_signed_in': KnownCode(
+    'AUTH',
+    'سجل دخولك تاني عشان نكمل.',
+    AppFailureKind.auth,
+  ),
+  'receipt_not_issued': KnownCode(
+    'RECEIPT',
+    'الإيصال لسه ما اتصدرش. استنى لحظة وجرّب تاني.',
+    AppFailureKind.conflict,
+  ),
+  'warranty_months_out_of_range': KnownCode(
+    'WARRANTY',
+    'مدة الضمان لازم تكون من ٦ إلى ٦٠ شهر.',
+    AppFailureKind.validation,
+  ),
+  'work_type_required': KnownCode(
+    'REQ-TYPE',
+    'اختار نوع الشغل الأول.',
+    AppFailureKind.validation,
+    retryable: true,
+  ),
+  'photo_not_found': KnownCode(
+    'PHOTO-404',
+    'الصورة دي مش موجودة.',
+    AppFailureKind.notFound,
+  ),
+  'draft_exists': KnownCode(
+    'REQ-DRAFT',
+    'فيه مسودة قايمة بالفعل للطلب ده.',
+    AppFailureKind.conflict,
+  ),
+  'not_draft': KnownCode(
+    'REQ-NOTDRAFT',
+    'الطلب ده مش مسودة.',
+    AppFailureKind.conflict,
+  ),
+  'media_required': KnownCode(
+    'MEDIA',
+    'لازم صورة أو مرفق مع الرسالة دي.',
+    AppFailureKind.validation,
+    retryable: true,
+  ),
+  'bad_storage_path': KnownCode(
+    'STORAGE',
+    'مش قادرين نرفع الملف ده. جرّب صورة تانية.',
+    AppFailureKind.validation,
+    retryable: true,
+  ),
 
   // الاعتماد والتغييرات
-  'change_pending': KnownCode('CHANGE-PENDING', 'فيه طلب تغيير مفتوح بالفعل.', AppFailureKind.conflict),
-  'change_already_pending': KnownCode('CHANGE-PENDING', 'فيه طلب تغيير مفتوح بالفعل.', AppFailureKind.conflict),
-  'not_waiting_for_customer': KnownCode('REVIEW-STATE', 'الطلب مش مستني ردك دلوقتي.', AppFailureKind.conflict),
-  'not_under_review': KnownCode('REVIEW-STATE', 'الطلب مش تحت المراجعة دلوقتي.', AppFailureKind.conflict),
-  'not_pending_review': KnownCode('REVIEW-STATE', 'الطلب مش في انتظار المراجعة دلوقتي.', AppFailureKind.conflict),
-  'already_decided': KnownCode('DECIDED', 'القرار ده اتاخد قبل كده.', AppFailureKind.conflict),
-  'already_resolved': KnownCode('RESOLVED', 'الحالة دي اتحلت قبل كده.', AppFailureKind.conflict),
-  'already_recorded': KnownCode('RECORDED', 'اتسجل قبل كده.', AppFailureKind.conflict),
-  'already_rated': KnownCode('RATED', 'قيّمت المحادثة دي قبل كده.', AppFailureKind.conflict),
-  'verification_already_pending': KnownCode('VERIFY-PENDING', 'فيه طلب تحقق مفتوح بالفعل.', AppFailureKind.conflict),
-  'cannot_cancel_at_this_stage': KnownCode('CANCEL-STAGE', 'مش بنقدر نلغي الطلب في المرحلة دي. كلّم الفريق.', AppFailureKind.conflict),
-  'cannot_reject_at_this_stage': KnownCode('REJECT-STAGE', 'مش بنقدر نرفض في المرحلة دي.', AppFailureKind.conflict),
-  'contract_not_open': KnownCode('CONTRACT', 'العقد مش مفتوح للتوقيع دلوقتي.', AppFailureKind.conflict),
-  'contract_not_found': KnownCode('CONTRACT-404', 'مش لاقيين العقد.', AppFailureKind.notFound),
-  'err_no_contract': KnownCode('CONTRACT-NONE', 'مفيش عقد على الطلب ده لسه.', AppFailureKind.conflict),
-  'err_stage_limit': KnownCode('STAGE-LIMIT', 'مش بنقدر ننقل للمرحلة دي دلوقتي.', AppFailureKind.conflict),
+  'change_pending': KnownCode(
+    'CHANGE-PENDING',
+    'فيه طلب تغيير مفتوح بالفعل.',
+    AppFailureKind.conflict,
+  ),
+  'change_already_pending': KnownCode(
+    'CHANGE-PENDING',
+    'فيه طلب تغيير مفتوح بالفعل.',
+    AppFailureKind.conflict,
+  ),
+  'not_waiting_for_customer': KnownCode(
+    'REVIEW-STATE',
+    'الطلب مش مستني ردك دلوقتي.',
+    AppFailureKind.conflict,
+  ),
+  'not_under_review': KnownCode(
+    'REVIEW-STATE',
+    'الطلب مش تحت المراجعة دلوقتي.',
+    AppFailureKind.conflict,
+  ),
+  'not_pending_review': KnownCode(
+    'REVIEW-STATE',
+    'الطلب مش في انتظار المراجعة دلوقتي.',
+    AppFailureKind.conflict,
+  ),
+  'already_decided': KnownCode(
+    'DECIDED',
+    'القرار ده اتاخد قبل كده.',
+    AppFailureKind.conflict,
+  ),
+  'already_resolved': KnownCode(
+    'RESOLVED',
+    'الحالة دي اتحلت قبل كده.',
+    AppFailureKind.conflict,
+  ),
+  'already_recorded': KnownCode(
+    'RECORDED',
+    'اتسجل قبل كده.',
+    AppFailureKind.conflict,
+  ),
+  'already_rated': KnownCode(
+    'RATED',
+    'قيّمت المحادثة دي قبل كده.',
+    AppFailureKind.conflict,
+  ),
+  'verification_already_pending': KnownCode(
+    'VERIFY-PENDING',
+    'فيه طلب تحقق مفتوح بالفعل.',
+    AppFailureKind.conflict,
+  ),
+  'cannot_cancel_at_this_stage': KnownCode(
+    'CANCEL-STAGE',
+    'مش بنقدر نلغي الطلب في المرحلة دي. كلّم الفريق.',
+    AppFailureKind.conflict,
+  ),
+  'cannot_reject_at_this_stage': KnownCode(
+    'REJECT-STAGE',
+    'مش بنقدر نرفض في المرحلة دي.',
+    AppFailureKind.conflict,
+  ),
+  'contract_not_open': KnownCode(
+    'CONTRACT',
+    'العقد مش مفتوح للتوقيع دلوقتي.',
+    AppFailureKind.conflict,
+  ),
+  'contract_not_found': KnownCode(
+    'CONTRACT-404',
+    'مش لاقيين العقد.',
+    AppFailureKind.notFound,
+  ),
+  'err_no_contract': KnownCode(
+    'CONTRACT-NONE',
+    'مفيش عقد على الطلب ده لسه.',
+    AppFailureKind.conflict,
+  ),
+  'err_stage_limit': KnownCode(
+    'STAGE-LIMIT',
+    'مش بنقدر ننقل للمرحلة دي دلوقتي.',
+    AppFailureKind.conflict,
+  ),
 
   // الصلاحيات
-  'forbidden': KnownCode('PERM', 'مش مسموح لك بالإجراء ده.', AppFailureKind.permission),
-  'not_allowed': KnownCode('PERM', 'مش مسموح لك بالإجراء ده.', AppFailureKind.permission),
-  'not_owner': KnownCode('OWNER', 'الطلب ده مش بتاعك.', AppFailureKind.permission),
-  'not_request_owner': KnownCode('OWNER', 'الطلب ده مش بتاعك.', AppFailureKind.permission),
-  'not_your_request': KnownCode('OWNER', 'الطلب ده مش بتاعك.', AppFailureKind.permission),
-  'not_staff': KnownCode('STAFF', 'الإجراء ده للفريق بس.', AppFailureKind.permission),
-  'not_authenticated': KnownCode('AUTH', 'لازم تسجل دخول تاني.', AppFailureKind.auth),
-  'forbidden_columns': KnownCode('PERM', 'مش مسموح لك بالإجراء ده.', AppFailureKind.permission),
+  'forbidden': KnownCode(
+    'PERM',
+    'مش مسموح لك بالإجراء ده.',
+    AppFailureKind.permission,
+  ),
+  'not_allowed': KnownCode(
+    'PERM',
+    'مش مسموح لك بالإجراء ده.',
+    AppFailureKind.permission,
+  ),
+  'not_owner': KnownCode(
+    'OWNER',
+    'الطلب ده مش بتاعك.',
+    AppFailureKind.permission,
+  ),
+  'not_request_owner': KnownCode(
+    'OWNER',
+    'الطلب ده مش بتاعك.',
+    AppFailureKind.permission,
+  ),
+  'not_your_request': KnownCode(
+    'OWNER',
+    'الطلب ده مش بتاعك.',
+    AppFailureKind.permission,
+  ),
+  'not_staff': KnownCode(
+    'STAFF',
+    'الإجراء ده للفريق بس.',
+    AppFailureKind.permission,
+  ),
+  'not_authenticated': KnownCode(
+    'AUTH',
+    'لازم تسجل دخول تاني.',
+    AppFailureKind.auth,
+  ),
+  'forbidden_columns': KnownCode(
+    'PERM',
+    'مش مسموح لك بالإجراء ده.',
+    AppFailureKind.permission,
+  ),
 
   // حالة عامة
-  'not_found': KnownCode('404', 'الحاجة دي مش موجودة.', AppFailureKind.notFound),
-  'bad_status': KnownCode('STATE', 'الحالة اتغيرت. افتح الصفحة تاني.', AppFailureKind.conflict, retryable: true),
-  'bad_transition': KnownCode('STATE', 'الخطوة دي مش متاحة في الحالة الحالية.', AppFailureKind.conflict),
-  'bad_state': KnownCode('STATE', 'الحالة اتغيرت. افتح الصفحة تاني.', AppFailureKind.conflict, retryable: true),
-  'bad_action': KnownCode('ACTION', 'الإجراء ده مش متاح دلوقتي.', AppFailureKind.validation),
-  'bad_kind': KnownCode('KIND', 'نوع غير معروف. كلّم الفريق.', AppFailureKind.validation),
-  'bad_method': KnownCode('METHOD', 'طريقة الدفع دي مش متاحة.', AppFailureKind.validation),
-  'bad_stage': KnownCode('STAGE', 'المرحلة دي مش معروفة.', AppFailureKind.validation),
-  'bad_path': KnownCode('PATH', 'المسار ده مش صحيح.', AppFailureKind.validation),
-  'bad_position': KnownCode('POSITION', 'الموضع ده مش صحيح.', AppFailureKind.validation),
-  'bad_rating': KnownCode('RATING', 'التقييم لازم يكون من ١ لـ ٥.', AppFailureKind.validation, retryable: true),
-  'bad_topic': KnownCode('TOPIC', 'الموضوع ده مش متاح.', AppFailureKind.validation),
-  'bad_decision': KnownCode('DECISION', 'القرار ده مش متاح.', AppFailureKind.validation),
-  'bad_deposit_percent': KnownCode('DEPOSIT', 'نسبة المقدم مش مظبوطة.', AppFailureKind.validation),
-  'note_required': KnownCode('NOTE', 'لازم تكتب ملاحظة.', AppFailureKind.validation, retryable: true),
-  'body_required': KnownCode('MSG-EMPTY', 'لازم تكتب رسالة.', AppFailureKind.validation, retryable: true),
-  'empty_reply': KnownCode('MSG-EMPTY', 'لازم تكتب رد.', AppFailureKind.validation, retryable: true),
-  'authoriser_and_reason_required': KnownCode('REASON', 'لازم سبب وموافقة.', AppFailureKind.validation),
-  'password_too_short': KnownCode('PASS-SHORT', 'كلمة السر قصيرة. خليها ٨ حروف على الأقل.', AppFailureKind.validation, retryable: true),
-  'open_orders': KnownCode('OPEN-ORDERS', 'فيه طلبات مفتوحة على الحساب ده.', AppFailureKind.conflict),
-  'no_offer': KnownCode('OFFER-NONE', 'مفيش عرض على الطلب ده لسه.', AppFailureKind.conflict),
-  'no_manager_review': KnownCode('REVIEW-NONE', 'مفيش مراجعة مدير مطلوبة.', AppFailureKind.conflict),
-  'not_closed': KnownCode('NOT-CLOSED', 'الحاجة دي لسه مفتوحة.', AppFailureKind.conflict),
+  'not_found': KnownCode(
+    '404',
+    'الحاجة دي مش موجودة.',
+    AppFailureKind.notFound,
+  ),
+  'bad_status': KnownCode(
+    'STATE',
+    'الحالة اتغيرت. افتح الصفحة تاني.',
+    AppFailureKind.conflict,
+    retryable: true,
+  ),
+  'bad_transition': KnownCode(
+    'STATE',
+    'الخطوة دي مش متاحة في الحالة الحالية.',
+    AppFailureKind.conflict,
+  ),
+  'bad_state': KnownCode(
+    'STATE',
+    'الحالة اتغيرت. افتح الصفحة تاني.',
+    AppFailureKind.conflict,
+    retryable: true,
+  ),
+  'bad_action': KnownCode(
+    'ACTION',
+    'الإجراء ده مش متاح دلوقتي.',
+    AppFailureKind.validation,
+  ),
+  'bad_kind': KnownCode(
+    'KIND',
+    'نوع غير معروف. كلّم الفريق.',
+    AppFailureKind.validation,
+  ),
+  'bad_method': KnownCode(
+    'METHOD',
+    'طريقة الدفع دي مش متاحة.',
+    AppFailureKind.validation,
+  ),
+  'bad_stage': KnownCode(
+    'STAGE',
+    'المرحلة دي مش معروفة.',
+    AppFailureKind.validation,
+  ),
+  'bad_path': KnownCode(
+    'PATH',
+    'المسار ده مش صحيح.',
+    AppFailureKind.validation,
+  ),
+  'bad_position': KnownCode(
+    'POSITION',
+    'الموضع ده مش صحيح.',
+    AppFailureKind.validation,
+  ),
+  'bad_rating': KnownCode(
+    'RATING',
+    'التقييم لازم يكون من ١ لـ ٥.',
+    AppFailureKind.validation,
+    retryable: true,
+  ),
+  'bad_topic': KnownCode(
+    'TOPIC',
+    'الموضوع ده مش متاح.',
+    AppFailureKind.validation,
+  ),
+  'bad_decision': KnownCode(
+    'DECISION',
+    'القرار ده مش متاح.',
+    AppFailureKind.validation,
+  ),
+  'bad_deposit_percent': KnownCode(
+    'DEPOSIT',
+    'نسبة المقدم مش مظبوطة.',
+    AppFailureKind.validation,
+  ),
+  'note_required': KnownCode(
+    'NOTE',
+    'لازم تكتب ملاحظة.',
+    AppFailureKind.validation,
+    retryable: true,
+  ),
+  'body_required': KnownCode(
+    'MSG-EMPTY',
+    'لازم تكتب رسالة.',
+    AppFailureKind.validation,
+    retryable: true,
+  ),
+  'empty_reply': KnownCode(
+    'MSG-EMPTY',
+    'لازم تكتب رد.',
+    AppFailureKind.validation,
+    retryable: true,
+  ),
+  'authoriser_and_reason_required': KnownCode(
+    'REASON',
+    'لازم سبب وموافقة.',
+    AppFailureKind.validation,
+  ),
+  'password_too_short': KnownCode(
+    'PASS-SHORT',
+    'كلمة السر قصيرة. خليها ٨ حروف على الأقل.',
+    AppFailureKind.validation,
+    retryable: true,
+  ),
+  'open_orders': KnownCode(
+    'OPEN-ORDERS',
+    'فيه طلبات مفتوحة على الحساب ده.',
+    AppFailureKind.conflict,
+  ),
+  'no_offer': KnownCode(
+    'OFFER-NONE',
+    'مفيش عرض على الطلب ده لسه.',
+    AppFailureKind.conflict,
+  ),
+  'no_manager_review': KnownCode(
+    'REVIEW-NONE',
+    'مفيش مراجعة مدير مطلوبة.',
+    AppFailureKind.conflict,
+  ),
+  'not_closed': KnownCode(
+    'NOT-CLOSED',
+    'الحاجة دي لسه مفتوحة.',
+    AppFailureKind.conflict,
+  ),
 
   // رسايل إنجليزي جاهزة من الداتابيز (مش أكواد، نصوص كاملة)
   'contract is frozen': KnownCode(
@@ -234,10 +621,10 @@ const Map<String, KnownCode> kProjectCodes = <String, KnownCode>{
   ),
   'request status changes only through submit-request or staff functions':
       KnownCode(
-    'REQ-STATUS',
-    'حالة الطلب بتتغير من مسار الإرسال أو من الفريق بس.',
-    AppFailureKind.permission,
-  ),
+        'REQ-STATUS',
+        'حالة الطلب بتتغير من مسار الإرسال أو من الفريق بس.',
+        AppFailureKind.permission,
+      ),
   'approving colors requires approve_catalog': KnownCode(
     'CATALOG-PERM',
     'مش مسموح لك بالموافقة على الألوان. الإجراء ده لمسؤول الكتالوج.',
@@ -269,29 +656,29 @@ const Map<String, KnownCode> kProjectCodes = <String, KnownCode>{
 
 /// الكود المختصر الافتراضي لكل نوع.
 String _defaultShort(AppFailureKind kind) => switch (kind) {
-      AppFailureKind.offline => 'NET',
-      AppFailureKind.timeout => 'TIME',
-      AppFailureKind.server => 'SRV',
-      AppFailureKind.auth => 'AUTH',
-      AppFailureKind.permission => 'PERM',
-      AppFailureKind.notFound => '404',
-      AppFailureKind.validation => 'VAL',
-      AppFailureKind.conflict => 'CONF',
-      AppFailureKind.unknown => 'UNK',
-    };
+  AppFailureKind.offline => 'NET',
+  AppFailureKind.timeout => 'TIME',
+  AppFailureKind.server => 'SRV',
+  AppFailureKind.auth => 'AUTH',
+  AppFailureKind.permission => 'PERM',
+  AppFailureKind.notFound => '404',
+  AppFailureKind.validation => 'VAL',
+  AppFailureKind.conflict => 'CONF',
+  AppFailureKind.unknown => 'UNK',
+};
 
 /// الرسالة العربية الافتراضية لكل نوع.
 String _defaultMessage(AppFailureKind kind) => switch (kind) {
-      AppFailureKind.offline => 'مفيش اتصال بالإنترنت. اتأكد من الشبكة وجرّب تاني.',
-      AppFailureKind.timeout => 'الاتصال بطيء ومردش في الوقت. جرّب تاني.',
-      AppFailureKind.server => 'حصلت مشكلة عندنا. جرّب تاني بعد شوية.',
-      AppFailureKind.auth => 'لازم تسجل دخول تاني عشان نكمّل.',
-      AppFailureKind.permission => 'مش مسموح لك بالإجراء ده.',
-      AppFailureKind.notFound => 'الحاجة اللي بتدور عليها مش موجودة.',
-      AppFailureKind.validation => 'فيه بيانات ناقصة أو مش مظبوطة.',
-      AppFailureKind.conflict => 'الحالة اتغيرت. افتح الصفحة تاني وجرّب.',
-      AppFailureKind.unknown => 'حصلت مشكلة مش متوقعة. جرّب تاني.',
-    };
+  AppFailureKind.offline => 'مفيش اتصال بالإنترنت. اتأكد من الشبكة وجرّب تاني.',
+  AppFailureKind.timeout => 'الاتصال بطيء ومردش في الوقت. جرّب تاني.',
+  AppFailureKind.server => 'حصلت مشكلة عندنا. جرّب تاني بعد شوية.',
+  AppFailureKind.auth => 'لازم تسجل دخول تاني عشان نكمّل.',
+  AppFailureKind.permission => 'مش مسموح لك بالإجراء ده.',
+  AppFailureKind.notFound => 'الحاجة اللي بتدور عليها مش موجودة.',
+  AppFailureKind.validation => 'فيه بيانات ناقصة أو مش مظبوطة.',
+  AppFailureKind.conflict => 'الحالة اتغيرت. افتح الصفحة تاني وجرّب.',
+  AppFailureKind.unknown => 'حصلت مشكلة مش متوقعة. جرّب تاني.',
+};
 
 /// هل الكود من أكواد المشروع المعروفة؟
 bool isKnownProjectCode(String code) => kProjectCodes.containsKey(code);
@@ -486,7 +873,9 @@ AppFailure failureFrom(Object error, {String operation = ''}) {
       technical: technical,
     );
   }
-  if (status == '429' || hay.contains('rate limit') || hay.contains('too many requests')) {
+  if (status == '429' ||
+      hay.contains('rate limit') ||
+      hay.contains('too many requests')) {
     return AppFailure(
       kind: AppFailureKind.server,
       message: 'طلبات كتير في وقت قصير. استنى شوية وجرّب تاني.',
@@ -496,7 +885,9 @@ AppFailure failureFrom(Object error, {String operation = ''}) {
       retryable: true,
     );
   }
-  if (hay.contains('payload too large') || hay.contains('file size') || hay.contains('exceeded the maximum')) {
+  if (hay.contains('payload too large') ||
+      hay.contains('file size') ||
+      hay.contains('exceeded the maximum')) {
     return AppFailure(
       kind: AppFailureKind.validation,
       message: 'الملف كبير. جرّب صورة أصغر.',

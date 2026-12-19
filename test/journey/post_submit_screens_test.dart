@@ -27,6 +27,8 @@ Future<void> _loadFonts() async {
     ['NotoSansArabic', 'assets/fonts/NotoSansArabic-Bold.ttf'],
     ['Amiri', 'assets/fonts/Amiri-Bold.ttf'],
     ['IBMPlexSansArabic', 'assets/fonts/IBMPlexSansArabic-Regular.ttf'],
+    ['NotoKufiArabic', 'assets/fonts/NotoKufiArabic-ExtraBold.ttf'],
+    ['NotoKufiArabic', 'assets/fonts/NotoKufiArabic-Black.ttf'],
   ]) {
     final loader = FontLoader(s[0]);
     final bytes = File(s[1]).readAsBytesSync();

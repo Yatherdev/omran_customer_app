@@ -8,6 +8,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omran/core/app_failure.dart';
+
+import 'server_codes.g.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 void main() {
@@ -180,7 +182,10 @@ void main() {
   group('مش موجود وأخطاء الكود', () {
     test('PGRST116 معناها مش موجود', () {
       final f = failureFrom(
-        PostgrestException(message: 'JSON object requested, 0 rows', code: 'PGRST116'),
+        PostgrestException(
+          message: 'JSON object requested, 0 rows',
+          code: 'PGRST116',
+        ),
       );
       expect(f.kind, AppFailureKind.notFound);
       expect(f.code, '404');
@@ -207,97 +212,34 @@ void main() {
     });
   });
 
-  group('كل أكواد السيرفر متغطية', () {
-    // القايمة دي متسحوبة من الدوال الحية في الداتابيز (raise exception '...').
-    // الاختبار بيمسك اللحظة اللي حد فيها بيشيل كود من الخريطة؛ ولو السيرفر رفع
-    // كود جديد لازم يتضاف هنا وفي kProjectCodes.
-    const serverCodes = <String>[
-      'already_decided',
-      'already_rated',
-      'already_recorded',
-      'already_resolved',
-      'authoriser_and_reason_required',
-      'bad_action',
-      'bad_date',
-      'bad_decision',
-      'bad_deposit_percent',
-      'bad_kind',
-      'bad_method',
-      'bad_path',
-      'bad_position',
-      'bad_rating',
-      'bad_stage',
-      'bad_state',
-      'bad_status',
-      'bad_storage_path',
-      'bad_topic',
-      'body_required',
-      'booking_exists',
-      'cannot_cancel_at_this_stage',
-      'cannot_reject_at_this_stage',
-      'category_required',
-      'category_required_for_room',
-      'change_already_pending',
-      'change_pending',
-      'deposit_missing',
-      'draft_exists',
-      'empty_reply',
-      'err_no_contract',
-      'err_stage_limit',
-      'forbidden',
-      'forbidden_columns',
-      'media_required',
-      'no_manager_review',
-      'no_offer',
-      'no_outstanding',
-      'not_allowed',
-      'not_authenticated',
-      'not_closed',
-      'not_current_offer',
-      'not_draft',
-      'not_found',
-      'not_owner',
-      'not_pending_review',
-      'not_request_owner',
-      'not_signed_in',
-      'not_staff',
-      'not_under_review',
-      'not_waiting_for_customer',
-      'not_your_request',
-      'note_required',
-      'offer_expired',
-      'offer_not_open',
-      'open_orders',
-      'password_too_short',
-      'pay_split_missing',
-      'pay_split_not_100',
-      'pay_split_zero_stage',
-      'payment_not_payable',
-      'photo_not_found',
-      'quote_already_sent',
-      'quote_has_no_items',
-      'quote_locked',
-      'quote_not_cancellable',
-      'quote_not_found',
-      'quote_required',
-      'quote_total_is_zero',
-      'receipt_not_issued',
-      'request_already_submitted',
-      'request_locked',
-      'request_not_found',
-      'rooms_required',
-      'slot_full',
-      'slot_not_free',
-      'terms_required',
-      'verification_already_pending',
-      'version_not_found',
-      'version_not_open',
-      'warranty_months_out_of_range',
-    ];
+  group('كل رسايل السيرفر متغطية', () {
+    // القايمة دي متولّدة من الدوال الحية في الداتابيز (tools/server_codes.py)،
+    // مش مكتوبة بالإيد. الاختبار بيفشل لو السيرفر رفع رسالة جديدة من غير
+    // ترجمة عربية في kProjectCodes.
+    test('مفيش رسالة سيرفر بتوصل للعميل خام', () {
+      final missing = <String>[];
+      for (final message in kServerMessages) {
+        final hit = projectCodeOf(message);
+        if (hit.isEmpty) {
+          missing.add(message);
+          continue;
+        }
+        // الرسالة اللي هي نفسها مفتاح لازم تتطابق بنفسها، مش بكود جواها.
+        if (kProjectCodes.containsKey(message) && hit != message) {
+          missing.add('$message -> $hit');
+        }
+      }
+      expect(missing, isEmpty, reason: 'رسايل من غير ترجمة: $missing');
+    });
 
-    test('مفيش كود سيرفر بيرجع «حصلت مشكلة» بدل رسالة مفهومة', () {
-      final missing = serverCodes.where((c) => !isKnownProjectCode(c)).toList();
-      expect(missing, isEmpty, reason: 'أكواد مش في kProjectCodes: $missing');
+    test('مفيش رسالة عربية فاضية', () {
+      for (final entry in kProjectCodes.entries) {
+        expect(
+          entry.value.message.trim(),
+          isNotEmpty,
+          reason: 'الكود ${entry.key} من غير رسالة',
+        );
+      }
     });
   });
 }

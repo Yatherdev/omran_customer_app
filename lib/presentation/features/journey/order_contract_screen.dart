@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/formatters.dart';
+import '../../../core/payment_names.dart';
 import '../../../data/journey_repository.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_card.dart';
@@ -15,26 +16,20 @@ import '../../../data/realtime_db_tick.dart';
 import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';
 
-final _contractProvider =
-    FutureProvider.family<Map<String, dynamic>, String>(
-  (ref, id) {
-    ref.watch(realtimeDbTickProvider);
-    return ref.watch(journeyRepositoryProvider).contract(id);
-  },
-);
+final _contractProvider = FutureProvider.family<Map<String, dynamic>, String>((
+  ref,
+  id,
+) {
+  ref.watch(realtimeDbTickProvider);
+  return ref.watch(journeyRepositoryProvider).contract(id);
+});
 
+/// اسم الدفعة ووقتها — نفس اللي شاشة الدفعات بتقوله.
 String _paymentTitle(Map<String, dynamic> p) {
-  switch (p['kind'] as String?) {
-    case 'deposit':
-      return 'الدفعة الأولى · عند الاعتماد';
-    case 'making':
-      return 'وقت التصنيع';
-    case 'delivery':
-    case 'balance':
-      return 'عند التسليم';
-    default:
-      return 'دفعة';
-  }
+  final kind = p['kind'] as String? ?? '';
+  final stage = paymentKindStage(kind);
+  final title = paymentKindTitle(kind);
+  return stage.isEmpty ? title : '$title · $stage';
 }
 
 String _paymentState(Map<String, dynamic> p) {
@@ -89,8 +84,9 @@ class _OrderContractScreenState extends ConsumerState<OrderContractScreen> {
     }
     setState(() => _busy = true);
     try {
-      await ref.read(journeyRepositoryProvider).signContract(
-          widget.requestId, signatureName, 'android-app');
+      await ref
+          .read(journeyRepositoryProvider)
+          .signContract(widget.requestId, signatureName, 'android-app');
       ref.invalidate(_contractProvider(widget.requestId));
       if (mounted) showAppToast(context, 'تم توقيع العقد');
     } catch (e) {
@@ -111,32 +107,37 @@ class _OrderContractScreenState extends ConsumerState<OrderContractScreen> {
       ],
       onEvent: () => ref.invalidate(_contractProvider(widget.requestId)),
       child: Scaffold(
-      appBar: JourneyAppBar(
+        appBar: JourneyAppBar(
           title: 'توقيع العقد',
-          reference: snap.value?['contract']?['number'] as String?),
-      body: snap.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, __) => AppErrorState(
+          reference: snap.value?['contract']?['number'] as String?,
+        ),
+        body: snap.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (_, __) => AppErrorState(
             title: 'مش قادرين نحمّل العقد',
-            onRetry: () =>
-                ref.invalidate(_contractProvider(widget.requestId))),
-        data: (d) => _ContractBody(
-            data: d, requestId: widget.requestId,
+            onRetry: () => ref.invalidate(_contractProvider(widget.requestId)),
+          ),
+          data: (d) => _ContractBody(
+            data: d,
+            requestId: widget.requestId,
             workshopName: ref.watch(workshopNameProvider).valueOrNull ?? '',
-            busy: _busy, onSign: () => _sign(d)),
-      ),
+            busy: _busy,
+            onSign: () => _sign(d),
+          ),
+        ),
       ),
     );
   }
 }
 
 class _ContractBody extends StatelessWidget {
-  const _ContractBody(
-      {required this.data,
-      required this.requestId,
-      required this.workshopName,
-      required this.busy,
-      required this.onSign});
+  const _ContractBody({
+    required this.data,
+    required this.requestId,
+    required this.workshopName,
+    required this.busy,
+    required this.onSign,
+  });
   final Map<String, dynamic> data;
   final String requestId;
   final String workshopName;
@@ -159,8 +160,9 @@ class _ContractBody extends StatelessWidget {
                 const SizedBox(height: AppSpace.x2),
                 Text(
                   'أول ما الورشة تجهّز العقد هيظهر هنا وتقدر توقّعه من التطبيق.',
-                  style: AppText.of(context).bodyMedium
-                      .copyWith(color: AppColors.muted, height: 1.7),
+                  style: AppText.of(
+                    context,
+                  ).bodyMedium.copyWith(color: AppColors.muted, height: 1.7),
                 ),
               ],
             ),
@@ -186,82 +188,95 @@ class _ContractBody extends StatelessWidget {
                 children: [
                   JourneyChip(
                     label: signed ? 'اتوقّع' : 'جاهز للتوقيع',
-                    fg: signed
-                        ? AppColors.success
-                        : AppColors.accent,
-                    bg: signed
-                        ? AppColors.successTint
-                        : AppColors.cardTop,
+                    fg: signed ? AppColors.success : AppColors.accent,
+                    bg: signed ? AppColors.successTint : AppColors.cardTop,
                   ),
                   const Spacer(),
-                  Text('عقد رقم ${c['number'] ?? ''} · $issued',
-                      style: AppText.of(context).tiny
-                          .copyWith(color: AppColors.disabledText)),
+                  Text(
+                    'عقد رقم ${c['number'] ?? ''} · $issued',
+                    style: AppText.of(
+                      context,
+                    ).tiny.copyWith(color: AppColors.disabledText),
+                  ),
                 ],
               ),
               const SizedBox(height: AppSpace.x3),
               // parties
               AppCard(
                 padding: const EdgeInsets.symmetric(
-                    horizontal: 13, vertical: 4),
-                child: Column(children: [
-                  _PartyRow(
-                    name: workshopName.isEmpty ? 'الورشة' : workshopName,
-                    sub: 'الورشة',
-                    pill: 'الطرف الأول',
-                  ),
-                  _PartyRow(
-                    name: data['customer_name'] as String? ?? '',
-                    sub: 'العميل · ${data['customer_phone'] ?? ''}',
-                    pill: 'الطرف التاني',
-                    last: true,
-                  ),
-                ]),
+                  horizontal: 13,
+                  vertical: 4,
+                ),
+                child: Column(
+                  children: [
+                    _PartyRow(
+                      name: workshopName.isEmpty ? 'الورشة' : workshopName,
+                      sub: 'الورشة',
+                      pill: 'الطرف الأول',
+                    ),
+                    _PartyRow(
+                      name: data['customer_name'] as String? ?? '',
+                      sub: 'العميل · ${data['customer_phone'] ?? ''}',
+                      pill: 'الطرف التاني',
+                      last: true,
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: AppSpace.x3),
               // facts
               AppCard(
                 padding: const EdgeInsets.symmetric(
-                    horizontal: 13, vertical: 2),
-                child: Column(children: [
-                  FactRow(
+                  horizontal: 13,
+                  vertical: 2,
+                ),
+                child: Column(
+                  children: [
+                    FactRow(
                       label: 'المنتج',
-                      value: c['product_line'] as String? ?? ''),
-                  FactRow(
+                      value: c['product_line'] as String? ?? '',
+                    ),
+                    FactRow(
                       label: 'الإجمالي',
                       value: formatEgp(c['total_egp'] as num?),
                       amount: true,
-                      valueColor: AppColors.primary),
-                  for (final p in contractPaymentRows(c))
-                    FactRow(
+                      valueColor: AppColors.primary,
+                    ),
+                    for (final p in contractPaymentRows(c))
+                      FactRow(
                         label: _paymentTitle(p),
                         value:
                             '${formatEgp(p['amount_egp'] as num?)} · ${_paymentState(p)}',
                         amount: true,
                         valueColor: _paymentState(p) == 'مدفوعة'
                             ? AppColors.primary
-                            : AppColors.heading),
-                  FactRow(
+                            : AppColors.heading,
+                      ),
+                    FactRow(
                       label: 'مدة التنفيذ',
-                      value: '${formatCountAr(lead)} يوم عمل'),
-                  FactRow(
-                      label: 'التسليم المتوقع', value: delivery),
-                  FactRow(
+                      value: '${formatCountAr(lead)} يوم عمل',
+                    ),
+                    FactRow(label: 'التسليم المتوقع', value: delivery),
+                    FactRow(
                       label: 'الضمان',
-                      value:
-                          '${formatCountAr(warranty)} شهر على التصنيع'),
-                  FactRow(
+                      value: '${formatCountAr(warranty)} شهر على التصنيع',
+                    ),
+                    FactRow(
                       label: 'الاستبدال',
                       value: '${formatCountAr(repl)} يوم',
-                      last: true),
-                ]),
+                      last: true,
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: AppSpace.x3),
               // terms
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(
-                    horizontal: 13, vertical: 11),
+                  horizontal: 13,
+                  vertical: 11,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.cardTop,
                   border: Border.all(color: AppColors.rowLine),
@@ -274,7 +289,10 @@ class _ContractBody extends StatelessWidget {
                     const SizedBox(height: AppSpace.x2),
                     _term(context, 'السعر شامل الخامات والتشطيب والتركيب'),
                     _term(context, 'الإنتاج بيبدأ بعد استلام الدفعة الأولى'),
-                    _term(context, 'لو فيه عيب في التصنيع بنستبدل أو نصلح مجانًا'),
+                    _term(
+                      context,
+                      'لو فيه عيب في التصنيع بنستبدل أو نصلح مجانًا',
+                    ),
                   ],
                 ),
               ),
@@ -289,13 +307,19 @@ class _ContractBody extends StatelessWidget {
               const SizedBox(height: AppSpace.x3),
               AppCard(
                 padding: const EdgeInsets.symmetric(
-                    horizontal: 13, vertical: 11),
+                  horizontal: 13,
+                  vertical: 11,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('بعد التوقيع', style: AppText.of(context).section),
                     const SizedBox(height: AppSpace.x2),
-                    _step(context, '١', 'إيصال الدفعة الأولى هيوصلك على واتساب'),
+                    _step(
+                      context,
+                      '١',
+                      'إيصال الدفعة الأولى هيوصلك على واتساب',
+                    ),
                     _step(context, '٢', 'طلبك هيدخل جدول الورشة'),
                     _step(context, '٣', 'هتتابع كل مرحلة بالصور والتواريخ'),
                   ],
@@ -304,63 +328,72 @@ class _ContractBody extends StatelessWidget {
             ],
           ),
         ),
-        JourneyActionBar(children: [
-          if (signed)
-            Expanded(
-              flex: 3,
-              child: AppButton(
-                label: 'الإنتاج والتسليم',
-                onPressed: () =>
-                    context.push('/order/$requestId/production'),
+        JourneyActionBar(
+          children: [
+            if (signed)
+              Expanded(
+                flex: 3,
+                child: AppButton(
+                  label: 'الإنتاج والتسليم',
+                  onPressed: () => context.push('/order/$requestId/production'),
+                ),
+              )
+            else ...[
+              Expanded(
+                flex: 3,
+                child: AppButton(
+                  label: 'توقيع العقد',
+                  loading: busy,
+                  onPressed: onSign,
+                ),
               ),
-            )
-          else ...[
-            Expanded(
-              flex: 3,
-              child: AppButton(
-                label: 'توقيع العقد',
-                loading: busy,
-                onPressed: onSign,
+              const SizedBox(width: 8),
+              Expanded(
+                child: AppButtonSecondary(
+                  label: 'اقرأ العقد',
+                  onPressed: () => _showTerms(context, c['terms']),
+                ),
               ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: AppButtonSecondary(
-                label: 'اقرأ العقد',
-                onPressed: () => _showTerms(context, c['terms']),
-              ),
-            ),
+            ],
           ],
-        ]),
+        ),
       ],
     );
   }
 
   Widget _term(BuildContext context, String t) => Padding(
-        padding: const EdgeInsets.only(bottom: 4),
-        child: Text('· $t',
-            style: AppText.of(context).caption
-                .copyWith(color: AppColors.muted, height: 1.85)),
-      );
+    padding: const EdgeInsets.only(bottom: 4),
+    child: Text(
+      '· $t',
+      style: AppText.of(
+        context,
+      ).caption.copyWith(color: AppColors.muted, height: 1.85),
+    ),
+  );
 
   Widget _step(BuildContext context, String n, String t) => Padding(
-        padding: const EdgeInsets.only(bottom: 5),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(n,
-                style: AppText.of(context).tiny.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.accent)),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(t,
-                  style: AppText.of(context).caption
-                      .copyWith(color: AppColors.muted, height: 1.6)),
-            ),
-          ],
+    padding: const EdgeInsets.only(bottom: 5),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          n,
+          style: AppText.of(
+            context,
+          ).tiny.copyWith(fontWeight: FontWeight.w700, color: AppColors.accent),
         ),
-      );
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            t,
+            style: AppText.of(
+              context,
+            ).caption.copyWith(color: AppColors.muted, height: 1.6),
+          ),
+        ),
+      ],
+    ),
+  );
 
   void _showTerms(BuildContext context, dynamic terms) {
     showModalBottomSheet<void>(
@@ -372,7 +405,8 @@ class _ContractBody extends StatelessWidget {
           children: [
             const SizedBox(height: 8),
             Container(
-              width: 36, height: 4,
+              width: 36,
+              height: 4,
               decoration: BoxDecoration(
                 color: AppColors.hairline,
                 borderRadius: BorderRadius.circular(2),
@@ -387,9 +421,12 @@ class _ContractBody extends StatelessWidget {
                 controller: controller,
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 children: [
-                  Text(terms as String? ?? '—',
-                      style: AppText.of(context).bodyMedium
-                          .copyWith(color: AppColors.body, height: 1.8)),
+                  Text(
+                    terms as String? ?? '—',
+                    style: AppText.of(
+                      context,
+                    ).bodyMedium.copyWith(color: AppColors.body, height: 1.8),
+                  ),
                   const SizedBox(height: 24),
                 ],
               ),
@@ -402,11 +439,12 @@ class _ContractBody extends StatelessWidget {
 }
 
 class _PartyRow extends StatelessWidget {
-  const _PartyRow(
-      {required this.name,
-      required this.sub,
-      required this.pill,
-      this.last = false});
+  const _PartyRow({
+    required this.name,
+    required this.sub,
+    required this.pill,
+    this.last = false,
+  });
   final String name;
   final String sub;
   final String pill;
@@ -427,26 +465,33 @@ class _PartyRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(name,
-                    style: AppText.of(context).caption.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.heading)),
-                Text(sub,
-                    style: AppText.of(context).tiny
-                        .copyWith(color: AppColors.disabledText)),
+                Text(
+                  name,
+                  style: AppText.of(context).caption.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.heading,
+                  ),
+                ),
+                Text(
+                  sub,
+                  style: AppText.of(
+                    context,
+                  ).tiny.copyWith(color: AppColors.disabledText),
+                ),
               ],
             ),
           ),
           Container(
-            padding: const EdgeInsets.symmetric(
-                horizontal: 8, vertical: 3),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(
               color: AppColors.cardTop,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(color: AppColors.hairline),
             ),
-            child: Text(pill,
-                style: AppText.of(context).tiny.copyWith(color: AppColors.muted)),
+            child: Text(
+              pill,
+              style: AppText.of(context).tiny.copyWith(color: AppColors.muted),
+            ),
           ),
         ],
       ),
@@ -463,8 +508,9 @@ class _SignSheet extends StatefulWidget {
 }
 
 class _SignSheetState extends State<_SignSheet> {
-  late final TextEditingController _ctrl =
-      TextEditingController(text: widget.initialName);
+  late final TextEditingController _ctrl = TextEditingController(
+    text: widget.initialName,
+  );
   String? _error;
 
   @override
@@ -477,7 +523,8 @@ class _SignSheetState extends State<_SignSheet> {
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom),
+        bottom: MediaQuery.of(context).viewInsets.bottom,
+      ),
       child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -487,7 +534,8 @@ class _SignSheetState extends State<_SignSheet> {
             children: [
               Center(
                 child: Container(
-                  width: 36, height: 4,
+                  width: 36,
+                  height: 4,
                   decoration: BoxDecoration(
                     color: AppColors.hairline,
                     borderRadius: BorderRadius.circular(2),
@@ -495,9 +543,11 @@ class _SignSheetState extends State<_SignSheet> {
                 ),
               ),
               const SizedBox(height: 12),
-              Text('تأكيد التوقيع',
-                  textAlign: TextAlign.center,
-                  style: AppText.of(context).section),
+              Text(
+                'تأكيد التوقيع',
+                textAlign: TextAlign.center,
+                style: AppText.of(context).section,
+              ),
               const SizedBox(height: 8),
               TextField(
                 controller: _ctrl,
@@ -505,22 +555,27 @@ class _SignSheetState extends State<_SignSheet> {
                 textInputAction: TextInputAction.done,
                 onSubmitted: (_) => _confirm(),
                 decoration: const InputDecoration(
-                    labelText: 'الاسم اللي هيظهر على العقد'),
+                  labelText: 'الاسم اللي هيظهر على العقد',
+                ),
               ),
               if (_error != null) ...[
                 const SizedBox(height: 6),
-                Text(_error!,
-                    style: AppText.of(context).caption.copyWith(color: AppColors.danger)),
+                Text(
+                  _error!,
+                  style: AppText.of(
+                    context,
+                  ).caption.copyWith(color: AppColors.danger),
+                ),
               ],
               const SizedBox(height: 8),
-              Text('بالتوقيع إنت موافق على بنود العقد',
-                  style: AppText.of(context).caption
-                      .copyWith(color: AppColors.muted)),
-              const SizedBox(height: 12),
-              AppButton(
-                label: 'وقّع العقد',
-                onPressed: _confirm,
+              Text(
+                'بالتوقيع إنت موافق على بنود العقد',
+                style: AppText.of(
+                  context,
+                ).caption.copyWith(color: AppColors.muted),
               ),
+              const SizedBox(height: 12),
+              AppButton(label: 'وقّع العقد', onPressed: _confirm),
             ],
           ),
         ),
