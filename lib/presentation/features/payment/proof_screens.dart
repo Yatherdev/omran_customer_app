@@ -37,6 +37,12 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
   bool _busy = false;
   String? _error;
 
+  @override
+  void dispose() {
+    _refController.dispose();
+    super.dispose();
+  }
+
   Future<void> _pick() async {
     try {
       final f = await _picker.pickImage(

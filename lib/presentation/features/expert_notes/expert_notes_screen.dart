@@ -101,6 +101,7 @@ class _AnnotatedPhoto extends ConsumerWidget {
         ],
       ),
     );
+    controller.dispose();
     if (reply == null || reply.isEmpty || !context.mounted) return;
     try {
       await ref
