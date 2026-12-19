@@ -3,6 +3,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
@@ -142,13 +143,27 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
   Future<void> _pick() async {
     final left = _maxPhotos - _photos.length - _local.length;
     if (left <= 0) return;
-    final files = await _picker.pickMultiImage(
-      maxWidth: 1920,
-      imageQuality: 85,
-    );
-    if (files.isEmpty) return;
-    if (!mounted) return;
-    setState(() => _local.addAll(files.take(left)));
+    try {
+      final files = await _picker.pickMultiImage(
+        maxWidth: 1920,
+        imageQuality: 85,
+      );
+      if (files.isEmpty) return;
+      if (!mounted) return;
+      setState(() => _local.addAll(files.take(left)));
+    } on PlatformException catch (e) {
+      if (!mounted) return;
+      // إذن الكاميرا/الصور مرفوض: العميل لازم يعرف إنه هو اللي يفتح
+      // الإعدادات، مش إن التطبيق «مش شغال».
+      final denied = e.code.contains('access_denied') ||
+          e.code.contains('permission');
+      setState(() => _error = denied
+          ? 'التطبيق محتاج إذن الكاميرا والصور. افتح إعدادات الموبايل واسمح بيهم.'
+          : 'مش قادرين نفتح الكاميرا، جرّب تاني');
+    } catch (e) {
+      logError('room_camera_screen._pick', e);
+      if (mounted) setState(() => _error = 'مش قادرين نفتح الكاميرا، جرّب تاني');
+    }
   }
 
   /// بيرفع الصور اللي لسه على الجهاز، ويرجّع أرقامها في الداتابيز.

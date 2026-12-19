@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
@@ -37,12 +38,24 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
   String? _error;
 
   Future<void> _pick() async {
-    final f = await _picker.pickImage(
-      source: ImageSource.gallery,
-      maxWidth: 1600,
-      imageQuality: 80,
-    );
-    if (f != null && mounted) setState(() => _image = f);
+    try {
+      final f = await _picker.pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 1600,
+        imageQuality: 80,
+      );
+      if (f != null && mounted) setState(() => _image = f);
+    } on PlatformException catch (e) {
+      if (!mounted) return;
+      // إذن الصور مرفوض: العميل هو اللي بيفتح الإعدادات.
+      final denied = e.code.contains('access_denied') ||
+          e.code.contains('permission');
+      setState(() => _error = denied
+          ? 'التطبيق محتاج إذن الصور. افتح إعدادات الموبايل واسمح بيه.'
+          : 'مش قادرين نفتح صور الموبايل، جرّب تاني');
+    } catch (e) {
+      if (mounted) setState(() => _error = 'مش قادرين نفتح صور الموبايل، جرّب تاني');
+    }
   }
 
   Future<void> _send() async {
