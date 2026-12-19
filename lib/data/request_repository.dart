@@ -78,6 +78,10 @@ class RequestRepository {
   /// Uploads bytes to request-media and records the row. Returns the new id.
   /// [kind]: reference | place | expert_request. [slotKey]: category slot key
   /// for the legacy slot flow, or null for free journey photos.
+  ///
+  /// [roomId]: صف الأوضة اللي الصورة بتتاعها. لو مش موجود بنجيبه من ترتيب
+  /// الأوضة ([roomIndex]) وقت الرفع، فالصورة بتتعلق بمعرّف ثابت — والربط
+  /// ما بيتغيّرش لو العميل رتّب الأوض بعد كده.
   Future<String> addPhoto({
     required String requestId,
     String? slotKey,
@@ -87,6 +91,7 @@ class RequestRepository {
     String? note,
     int sort = 0,
     int roomIndex = 0,
+    String? roomId,
     String ext = 'jpg',
   }) async {
     final userId = _client.auth.currentUser?.id;
@@ -97,6 +102,7 @@ class RequestRepository {
       Uint8List.fromList(bytes),
       fileOptions: FileOptions(contentType: contentType),
     );
+    final resolvedRoomId = roomId ?? await _roomIdAt(requestId, roomIndex);
     final row = await _client
         .from('request_photos')
         .insert({
@@ -107,11 +113,23 @@ class RequestRepository {
           'note': note,
           'sort': sort,
           'room_index': roomIndex,
+          if (resolvedRoomId != null) 'room_id': resolvedRoomId,
           'uploaded_by': userId,
         })
         .select('id')
         .single();
     return row['id'] as String;
+  }
+
+  /// صف الأوضة اللي ترتيبها [index] في الطلب — null لو لسه ما اتحفظتش.
+  Future<String?> _roomIdAt(String requestId, int index) async {
+    final row = await _client
+        .from('request_rooms')
+        .select('id')
+        .eq('request_id', requestId)
+        .eq('sort', index)
+        .maybeSingle();
+    return row?['id'] as String?;
   }
 
   Future<void> deletePhoto(RequestPhoto photo) async {
@@ -178,9 +196,12 @@ class RequestRepository {
     String requestId,
     List<Map<String, dynamic>> rooms, {
     String? categoryId,
+    List<String>? removedRoomIds,
   }) async {
     // نداء واحد: الدالة بتكتب requests.rooms + request_rooms +
     // request_field_values في ترانزاكشن واحدة وترجّع الصف المحفوظ.
+    // p_removed_room_ids: الأوض اللي العميل شالها صريحًا. من غيرها الدالة
+    // بتحذف أي أوضة مش في الحمولة (السلوك القديم).
     await _client.rpc<void>(
       'save_journey_rooms',
       params: {
@@ -188,6 +209,7 @@ class RequestRepository {
         'p_rooms': rooms,
         'p_category_id':
             categoryId == null || categoryId.isEmpty ? null : categoryId,
+        if (removedRoomIds != null) 'p_removed_room_ids': removedRoomIds,
       },
     );
   }

@@ -300,8 +300,9 @@ String _sectionName(Map<String, dynamic>? request) {
     final name = c['name_ar'];
     if (name is String && name.trim().isNotEmpty) return name.trim();
   }
-  final fallback = request?['section_name_ar'];
-  return fallback is String ? fallback.trim() : '';
+  // section_name_ar مش عمود في requests — الاسم بييجي من categories.name_ar
+  // اللي متسجل مع الطلب. مفيش احتياطي تاني.
+  return '';
 }
 
 String _categoryName(Map<String, dynamic> row) {

@@ -23,8 +23,16 @@ class CategoryIndex {
             _norm(e.key): e.value.trim(),
       };
 
-  /// المسافات الزيادة والفروق في التنسيق مش بتفرّق في المطابقة.
-  static String _norm(String s) => s.trim().replaceAll(RegExp(r'\s+'), ' ');
+  /// تطبيع الاسم العربي: الهمزات والألف المقصورة والتاء المربوطة والتشكيل
+  /// والتطويل والمسافات — كلها فروق كتابة مش فروق معنى، فمش المفروض تخلي
+  /// القسم «غير متاح».
+  static String _norm(String s) => s
+      .replaceAll(RegExp('[\u064B-\u0652\u0670\u0640]'), '')
+      .replaceAll(RegExp('[أإآ]'), 'ا')
+      .replaceAll('ة', 'ه')
+      .replaceAll('ى', 'ي')
+      .trim()
+      .replaceAll(RegExp(r'\s+'), ' ');
 
   bool get isEmpty => _byName.isEmpty;
 
