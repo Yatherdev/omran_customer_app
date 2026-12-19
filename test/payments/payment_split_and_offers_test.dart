@@ -18,7 +18,7 @@ Map<String, dynamic> _quoteJson({
       'offer_id': 'v1',
       'request_id': 'r1',
       'total': total,
-      'items': const [],
+      'items': const <dynamic>[],
       'pay_first_percent': first,
       'pay_making_percent': making,
       'pay_delivery_percent': delivery,

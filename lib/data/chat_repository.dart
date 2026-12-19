@@ -112,6 +112,7 @@ class ChatRepository implements ChatApi {
   // -- reads -----------------------------------------------------------------
 
   /// كل طلبات العميل مع محادثتها (لو موجودة) واسم الخبير المسؤول.
+  @override
   Future<List<OrderThread>> fetchOrderThreads() async {
     final uid = _uid;
     final reqRows = await _client
@@ -173,6 +174,7 @@ class ChatRepository implements ChatApi {
   }
 
   /// اسم الخبير المسؤول عن الطلب، أو null لو لسه محدش اتعيّن.
+  @override
   Future<String?> fetchExpertName(String requestId) async {
     final row = await _client
         .from('requests')
@@ -190,6 +192,7 @@ class ChatRepository implements ChatApi {
     return name.isEmpty ? null : name;
   }
 
+  @override
   Future<Conversation?> fetchConversation(String id) async {
     final c = await _client
         .from('conversations')
@@ -210,6 +213,7 @@ class ChatRepository implements ChatApi {
 
   /// آخر [limit] رسالة بس (الأحدث أول في القراءة، وبعدين بنقلبها)، عشان
   /// فتح محادثة قديمة ما ينزّلش التاريخ كله كل مرة.
+  @override
   Future<List<ChatMessage>> fetchMessages(String conversationId,
       {int limit = 200}) async {
     final rows = await _client
@@ -238,6 +242,7 @@ class ChatRepository implements ChatApi {
   }
 
   /// Signed URL for an attachment (chat-media bucket).
+  @override
   Future<String> attachmentUrl(String path) =>
       _client.storage.from('chat-media').createSignedUrl(path, 3600);
 
@@ -245,6 +250,7 @@ class ChatRepository implements ChatApi {
 
   /// Send text. [clientMsgId] must be generated once per composed message and
   /// reused on retry so a double tap never creates a duplicate.
+  @override
   Future<String> sendMessage(String conversationId, String body,
       {String? clientMsgId}) async {
     final res = await _client.rpc<String>('send_chat_message', params: {
@@ -257,6 +263,7 @@ class ChatRepository implements ChatApi {
   }
 
   /// Upload + send an image or file attachment.
+  @override
   Future<String> sendAttachment(
     String conversationId,
     File file, {
@@ -280,15 +287,18 @@ class ChatRepository implements ChatApi {
   }
 
   /// Called when the chat screen opens: incoming messages -> delivered.
+  @override
   Future<void> markDelivered(String conversationId) => _client
       .rpc<void>('mark_conversation_delivered',
           params: {'p_conversation_id': conversationId});
 
   /// Called when the customer actually views the messages -> read.
+  @override
   Future<void> markRead(String conversationId) => _client.rpc<void>(
       'mark_conversation_read',
       params: {'p_conversation_id': conversationId});
 
+  @override
   Future<void> rateConversation(String conversationId, int rating) =>
       _client.rpc<void>('rate_conversation', params: {
         'p_conversation_id': conversationId,
@@ -296,6 +306,7 @@ class ChatRepository implements ChatApi {
       });
 
   /// Open (or create) the request conversation.
+  @override
   Future<String> openRequestChat(String requestId) async {
     final res = await _client.rpc<String>(
       'ensure_request_conversation',

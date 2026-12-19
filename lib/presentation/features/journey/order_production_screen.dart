@@ -24,7 +24,7 @@ final _stagesProvider =
 );
 
 final _stagePhotoUrlsProvider = FutureProvider
-    .family<List<String>, (String, List)>((ref, args) async {
+    .family<List<String>, (String, List<dynamic>)>((ref, args) async {
     ref.watch(realtimeDbTickProvider);
   final catalog = ref.watch(catalogRepositoryProvider);
   final out = <String>[];
@@ -118,7 +118,7 @@ class _ProductionBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final records = (data['records'] as List? ?? const [])
-        .whereType<Map>()
+        .whereType<Map<dynamic, dynamic>>()
         .toList();
     final byKey = {for (final r in records) r['stage_key']: r};
     final lead = (data['lead_days'] as num?)?.toInt() ?? 0;
@@ -173,14 +173,14 @@ class _StageBlock extends ConsumerWidget {
   const _StageBlock({required this.stageKey, required this.record});
 
   final String stageKey;
-  final Map? record;
+  final Map<dynamic, dynamic>? record;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final started = record != null;
     final happenedOn = formatDateAr(record?['happened_on'] as String?);
     final photos = (record?['photos'] as List? ?? const [])
-        .whereType<Map>()
+        .whereType<Map<dynamic, dynamic>>()
         .toList();
     final urls = photos.isEmpty
         ? const <String>[]

@@ -25,11 +25,11 @@ final _contractProvider =
 /// The contract's payment rows, straight from `get_order_contract.payments`.
 /// Amount, percent, state and due_now are the database's; nothing here is
 /// calculated.
-List<Map<String, dynamic>> _contractPayments(Map c) {
+List<Map<String, dynamic>> _contractPayments(Map<dynamic, dynamic> c) {
   final raw = c['payments'];
   if (raw is List && raw.isNotEmpty) {
     return raw
-        .whereType<Map>()
+        .whereType<Map<dynamic, dynamic>>()
         .map((e) => Map<String, dynamic>.from(e))
         .toList();
   }
@@ -101,7 +101,7 @@ class OrderContractScreen extends ConsumerStatefulWidget {
 class _OrderContractScreenState extends ConsumerState<OrderContractScreen> {
   bool _busy = false;
 
-  Future<void> _sign(Map data) async {
+  Future<void> _sign(Map<dynamic, dynamic> data) async {
     final name = (data['customer_name'] as String? ?? '').trim();
     // الشيت بيرجّع الاسم اللي العميل كتبه — مش true بس.
     final typed = await showModalBottomSheet<String>(
@@ -391,7 +391,7 @@ class _ContractBody extends StatelessWidget {
       );
 
   void _showTerms(BuildContext context, dynamic terms) {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       builder: (ctx) => DraggableScrollableSheet(

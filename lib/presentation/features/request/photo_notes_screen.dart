@@ -58,9 +58,6 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
   List<RequestPhoto> get _photos => _journey.photosOf(widget.index);
   bool get _saving => _journey.save == JourneySave.saving;
 
-  String get _cameraRoute =>
-      '/request/${widget.requestId}/room/${widget.index}/camera';
-
   String get _placeRoute =>
       '/request/${widget.requestId}/room/${widget.index}/place';
 
