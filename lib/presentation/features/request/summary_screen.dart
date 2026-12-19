@@ -187,6 +187,22 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
       _error = null;
     });
     try {
+      // أي تعديل لسه في الـdebounce لازم يتحفظ قبل الإرسال: من غير كده
+      // السيرفر بيستلم طلب ناقص والعميل شايف الشاشة «جاهزة».
+      final ctl =
+          ref.read(journeyControllerProvider(widget.requestId).notifier);
+      final saved = await ctl.flush();
+      if (!saved) {
+        final message = ctl.state.error ??
+            'مش قادرين نحفظ آخر تعديلاتك. جرّب تاني.';
+        if (!mounted) return;
+        setState(() {
+          _submitting = false;
+          _error = message;
+        });
+        return;
+      }
+      if (!mounted) return;
       await ref.read(requestRepositoryProvider).submit(widget.requestId);
       if (!mounted) return;
       context.push('/request/${widget.requestId}/sent');
