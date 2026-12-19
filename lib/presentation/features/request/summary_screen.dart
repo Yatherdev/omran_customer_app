@@ -50,11 +50,6 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
   /// customer_addresses، ولو مفيش area البروفايل.
   String? _address;
 
-  /// الخامة واللون اللي العميل اختارهم لكل أوضة (request_material_choices).
-  /// الربط بصف الأوضة المحفوظ، وترتيب الصفوف هو نفسه ترتيب الأوض في الطلب.
-  final Map<String, String> _materialByRoom = <String, String>{};
-  List<String> _roomRowIds = const <String>[];
-
   @override
   void initState() {
     super.initState();
@@ -82,8 +77,6 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
         for (final e in signed)
           if (e != null) e.key: e.value,
       };
-      // الخامة المختارة لكل أوضة — قراءة مستقلة، وفشلها ميكسرش الملخص.
-      await _readMaterials(repo);
       // العنوان المحفوظ للتسليم — فشله ميكسرش الملخص.
       String? address;
       try {
@@ -122,40 +115,6 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
     }
   }
 
-  /// خامة كل أوضة: بنقرا اختيارات الطلب وبنحوّل معرّفاتها لأسماء من
-  /// الكتالوج، عشان السطر يبان للعميل بكلامه مش بمعرّفات.
-  Future<void> _readMaterials(RequestRepository repo) async {
-    _materialByRoom.clear();
-    _roomRowIds = const <String>[];
-    try {
-      final choices = await repo.fetchMaterialChoices(widget.requestId);
-      if (choices.isEmpty) return;
-      final rows = await repo.fetchRoomRows(widget.requestId);
-      final catalog = await repo.fetchMaterialCatalog();
-      final makers = <String, String>{for (final m in catalog) m.id: m.name};
-      final colors = <String, String>{
-        for (final m in catalog)
-          for (final c in m.colors)
-            c.id: c.nameAr.isEmpty ? c.code : c.nameAr,
-      };
-      for (final c in choices) {
-        final roomId = c['room_id'];
-        if (roomId is! String) continue;
-        final maker = makers[c['manufacturer_id']];
-        final color = colors[c['color_id']];
-        final parts = <String>[
-          if (maker != null) 'خامة $maker',
-          if (color != null) color,
-          if (c['sample_requested'] == true) 'طلب عينة',
-        ];
-        if (parts.isNotEmpty) _materialByRoom[roomId] = parts.join(' · ');
-      }
-      _roomRowIds = <String>[for (final r in rows) r['id'] as String];
-    } catch (e) {
-      logError('summary_screen._readMaterials', e);
-    }
-  }
-
   String get _section {
     final raw = _request?['categories'];
     final c = raw is Map ? Map<String, dynamic>.from(raw) : null;
@@ -174,20 +133,16 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
   };
 
   /// One line per room: how many measurements were filled, which needs were
-  /// picked, the style/level/door answers, and the material picked for it.
-  /// Nothing here is a price.
-  String _roomDetail(int index, Map<String, dynamic> room) {
+  /// picked, and the style/level/door answers. Nothing here is a price.
+  String _roomDetail(Map<String, dynamic> room) {
     final fields = (room['fields'] as Map?) ?? const {};
     final needs = (room['needs'] as List?) ?? const [];
-    final material =
-        index < _roomRowIds.length ? _materialByRoom[_roomRowIds[index]] : null;
     final parts = <String>[
       '${arDigits(fields.length)} مقاسات',
       if ((room['style'] as String?)?.isNotEmpty == true) room['style'] as String,
       if (_levelLabels[room['level']] != null) _levelLabels[room['level']]!,
       if ((room['door_swing'] as String?)?.isNotEmpty == true) 'فتح أبواب',
       needs.isEmpty ? 'مفيش احتياجات متحددة' : needs.join(' · '),
-      if (material != null && material.isNotEmpty) material,
     ];
     return parts.join(' · ');
   }
@@ -315,7 +270,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                       for (var i = 0; i < _rooms.length; i++) ...[
                         AppSummaryRow(
                           title: '${arDigits(i + 1)}. ${_rooms[i]['name_ar'] ?? ''}',
-                          detail: _roomDetail(i, _rooms[i]),
+                          detail: _roomDetail(_rooms[i]),
                           // تعديل الأوضة بيفتح أول خطوة فيها (الصور)،
                           // مش الأسئلة في النص.
                           onEdit: () => _edit('room/$i/camera'),

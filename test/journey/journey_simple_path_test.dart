@@ -43,7 +43,6 @@ void main() {
       final keys = plan.stops.map((s) => s.key).toList();
       expect(keys.contains(JourneyPlan.placeKey), isFalse);
       expect(keys.contains(JourneyPlan.questionsKey), isFalse);
-      expect(keys.contains(JourneyPlan.materialsKey), isFalse);
       expect(keys.contains(JourneyPlan.sizeKey), isFalse);
       expect(keys.contains(JourneyPlan.budgetKey), isFalse);
       expect(keys.contains(JourneyPlan.photoNotesKey), isFalse);
@@ -51,17 +50,17 @@ void main() {
   });
 
   group('الطلب العادي زي ما هو', () {
-    test('المفرد عشر خطوات، ومش simple', () {
+    test('المفرد تسع خطوات، ومش simple', () {
       const plan = JourneyPlan(roomCount: 1);
       expect(plan.simple, isFalse);
-      expect(plan.bar.total, 10);
+      expect(plan.bar.total, 9);
       expect(plan.stops.first.key, JourneyPlan.roomsKey);
     });
 
-    test('الفرش الكامل ١ + ٧×الأوض + ٢', () {
+    test('الفرش الكامل ١ + ٦×الأوض + ٣', () {
       const plan = JourneyPlan(roomCount: 3);
       expect(plan.simple, isFalse);
-      expect(plan.bar.total, 1 + 7 * 3 + 2);
+      expect(plan.bar.total, 1 + 6 * 3 + 2);
     });
   });
 

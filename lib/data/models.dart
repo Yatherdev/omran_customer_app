@@ -506,60 +506,6 @@ class ChangeRequest {
       );
 }
 
-/// One color of a manufacturer's catalog (material_colors).
-/// The sheet price is not read: showing it to the customer is an open
-/// decision, so no screen has it.
-class MaterialColorOption {
-  const MaterialColorOption({
-    required this.id,
-    required this.manufacturerId,
-    required this.code,
-    required this.nameAr,
-    this.hex,
-    this.swatchPath,
-    this.finish,
-    this.thicknessMm,
-  });
-
-  final String id;
-  final String manufacturerId;
-  final String code;
-  final String nameAr;
-
-  /// «#RRGGBB» أو null لو اللون مالوش قيمة معرّفة.
-  final String? hex;
-  final String? swatchPath;
-  final String? finish;
-  final double? thicknessMm;
-
-  factory MaterialColorOption.fromJson(Map<String, dynamic> j) =>
-      MaterialColorOption(
-        id: j['id'] as String,
-        manufacturerId: j['manufacturer_id'] as String,
-        code: j['code'] as String? ?? '',
-        nameAr: j['name_ar'] as String? ?? '',
-        hex: j['hex'] as String?,
-        swatchPath: j['swatch_image_path'] as String?,
-        finish: j['finish'] as String?,
-        thicknessMm: (j['thickness_mm'] as num?)?.toDouble(),
-      );
-}
-
-/// مصنع ألواح ومقاساته اللي العميل بيختار منها.
-class MaterialManufacturer {
-  const MaterialManufacturer({
-    required this.id,
-    required this.name,
-    required this.kind,
-    required this.colors,
-  });
-
-  final String id;
-  final String name;
-  final String kind;
-  final List<MaterialColorOption> colors;
-}
-
 class Delivery {
   const Delivery({
     required this.id,
