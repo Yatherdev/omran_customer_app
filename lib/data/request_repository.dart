@@ -291,6 +291,124 @@ class RequestRepository {
         .order('sort');
     return [for (final r in rows) Map<String, dynamic>.from(r)];
   }
+
+  // الخامات والألوان
+
+  /// كتالوج الخامات: المصانع المفعّلة وألوانها.
+  ///
+  /// سياسات القاعدة بتخفي المصنع الموقوف وألوانه، فمفيش فلترة هنا. المصنع
+  /// اللي مالوش ولا لون مفعّل بيتشال — مفيش حاجة العميل يختارها فيه.
+  Future<List<MaterialManufacturer>> fetchMaterialCatalog() async {
+    final makers = await _client
+        .from('manufacturers')
+        .select('id, name, kind')
+        .order('name');
+    if (makers.isEmpty) return const <MaterialManufacturer>[];
+    final colors = await _client
+        .from('material_colors')
+        .select('id, manufacturer_id, code, name_ar, hex, '
+            'swatch_image_path, thickness_mm, finish')
+        .order('name_ar');
+    final byMaker = <String, List<MaterialColorOption>>{};
+    for (final row in colors) {
+      final color =
+          MaterialColorOption.fromJson(Map<String, dynamic>.from(row));
+      byMaker.putIfAbsent(color.manufacturerId, () => <MaterialColorOption>[])
+          .add(color);
+    }
+    return <MaterialManufacturer>[
+      for (final row in makers)
+        if ((byMaker[row['id']] ?? const <MaterialColorOption>[]).isNotEmpty)
+          MaterialManufacturer(
+            id: row['id'] as String,
+            name: row['name'] as String? ?? '',
+            kind: row['kind'] as String? ?? '',
+            colors: byMaker[row['id']]!,
+          ),
+    ];
+  }
+
+  /// الاختيار المحفوظ لأوضة، عشان الشاشة ترجع على نفس اللون اللي اتحفظ.
+  Future<MaterialChoice?> fetchMaterialChoice(
+    String requestId,
+    int roomIndex,
+  ) async {
+    final roomId = await _roomIdAt(requestId, roomIndex);
+    if (roomId == null) return null;
+    final row = await _client
+        .from('request_material_choices')
+        .select('id, request_id, manufacturer_id, color_id, sample_requested')
+        .eq('request_id', requestId)
+        .eq('room_id', roomId)
+        .order('created_at', ascending: false)
+        .limit(1)
+        .maybeSingle();
+    if (row == null) return null;
+    return MaterialChoice(
+      id: row['id'] as String,
+      requestId: row['request_id'] as String,
+      manufacturerId: row['manufacturer_id'] as String,
+      colorId: row['color_id'] as String,
+      sampleRequested: row['sample_requested'] as bool? ?? false,
+    );
+  }
+
+  /// كل اختيارات الطلب — ورقة «راجع طلبك» بتعرض بيها الخامة لكل أوضة.
+  Future<List<Map<String, dynamic>>> fetchMaterialChoices(
+    String requestId,
+  ) async {
+    final rows = await _client
+        .from('request_material_choices')
+        .select('room_id, manufacturer_id, color_id, sample_requested')
+        .eq('request_id', requestId);
+    return [for (final r in rows) Map<String, dynamic>.from(r)];
+  }
+
+  /// اختيار الخامة واللون لأوضة واحدة.
+  ///
+  /// صف واحد لكل أوضة: بنحدّث الصف الموجود بدل ما نضيف صف تاني، عشان رجوع
+  /// العميل للخطوة وتغيير اللون مايعملش صفوف مكررة. الجدول مالوش قيد فريد
+  /// على (request_id, room_id)، فالتحديث بيتم بالمعرّف اللي بنقراه الأول.
+  Future<void> saveMaterialChoice(
+    String requestId,
+    int roomIndex, {
+    required String manufacturerId,
+    required String colorId,
+    required bool sampleRequested,
+  }) async {
+    final roomId = await _roomIdAt(requestId, roomIndex);
+    final values = <String, dynamic>{
+      'manufacturer_id': manufacturerId,
+      'color_id': colorId,
+      'sample_requested': sampleRequested,
+    };
+    final existing = await (roomId == null
+            ? _client
+                .from('request_material_choices')
+                .select('id')
+                .eq('request_id', requestId)
+                .isFilter('room_id', null)
+            : _client
+                .from('request_material_choices')
+                .select('id')
+                .eq('request_id', requestId)
+                .eq('room_id', roomId))
+        .order('created_at', ascending: false)
+        .limit(1)
+        .maybeSingle();
+    if (existing == null) {
+      await _client.from('request_material_choices').insert({
+        'request_id': requestId,
+        if (roomId != null) 'room_id': roomId,
+        ...values,
+      });
+      return;
+    }
+    await _client
+        .from('request_material_choices')
+        .update(values)
+        .eq('id', existing['id'] as String);
+  }
 }
 
 /// خطأ إرسال الطلب مع سبب مفهوم للعميل.

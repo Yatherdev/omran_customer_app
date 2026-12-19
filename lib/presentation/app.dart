@@ -32,6 +32,7 @@ import 'features/notifications/notifications_screen.dart';
 import 'features/request/order_budget_screen.dart';
 import 'features/request/room_camera_screen.dart';
 import 'features/request/room_flow_shell.dart';
+import 'features/request/room_materials_screen.dart';
 import 'features/request/room_notes_screen.dart';
 import 'features/request/room_picker_screen.dart';
 import 'features/request/room_place_screen.dart';
@@ -278,6 +279,16 @@ final routerProvider = Provider<GoRouter>((ref) {
             pageBuilder: (_, state) => NoTransitionPage<void>(
               key: state.pageKey,
               child: RoomQuestionsScreen(
+                requestId: state.pathParameters['id']!,
+                index: safeIndexParam(state.pathParameters['index']),
+              ),
+            ),
+          ),
+          GoRoute(
+            path: '/request/:id/room/:index/materials',
+            pageBuilder: (_, state) => NoTransitionPage<void>(
+              key: state.pageKey,
+              child: RoomMaterialsScreen(
                 requestId: state.pathParameters['id']!,
                 index: safeIndexParam(state.pathParameters['index']),
               ),

@@ -214,7 +214,8 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
     // بنستنى الحفظ الحالي، ومابنمنعش الانتقال لو فشل.
     await _ctl.flush();
     if (!mounted) return;
-    context.push('/request/${widget.requestId}/room/${widget.index}/size');
+    context
+        .push('/request/${widget.requestId}/room/${widget.index}/materials');
   }
 
   @override
@@ -255,7 +256,7 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
             ),
       primary: AppButton(
         label:
-            'كمّل لمقاسات ${_roomName.isEmpty ? 'الأوضة' : _roomName}',
+            'كمّل لخامات ${_roomName.isEmpty ? 'الأوضة' : _roomName}',
         onPressed: _loading || _journey.save == JourneySave.saving
             ? null
             : _next,

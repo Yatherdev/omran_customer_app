@@ -4,7 +4,7 @@
 // أو ترتيب الخطوات بنفسه. الترتيب والأسماء والعدد كله هنا وبس.
 //
 // الطلب المفرد = نفس سلسلة الفرش الكامل لأوضة واحدة بالحرف: اختيار الأوضة،
-// وبعدها ٦ خطوات الأوضة، وبعدهم التلات خطوات الأخيرة. العدد ١٠ في الحالتين.
+// وبعدها ٧ خطوات الأوضة، وبعدهم خطوتين على الطلب. العدد ١٠ في الحالتين.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'full_furnishing_journey.dart';
@@ -36,7 +36,7 @@ class JourneyStop {
   /// رقم الأوضة من الصفر — null في خطوات الطلب.
   final int? roomIndex;
 
-  /// رقم الخطوة جوه الأوضة من ١ لـ٦، null في خطوات الطلب.
+  /// رقم الخطوة جوه الأوضة من ١ لـ٧، null في خطوات الطلب.
   final int? roomStep;
 
   bool get isRoom => phase == JourneyPhase.room;
@@ -70,29 +70,32 @@ class JourneyPlan {
   static const String placeKey = 'place';
   static const String roomsKey = 'rooms';
   static const String questionsKey = 'questions';
+  static const String materialsKey = 'materials';
   static const String sizeKey = 'size';
   static const String roomNotesKey = 'room-notes';
   static const String budgetKey = 'budget';
   static const String reviewKey = 'review';
 
-  /// أسماء خطوات الأوضة الستة، بالترتيب: تصميم ← ملاحظات الصور ← مكان
-  /// ← أسئلة ← مقاسات ← ملاحظات. الترتيب ده متغطي باختبارات
+  /// أسماء خطوات الأوضة السبعة، بالترتيب: تصميم ← ملاحظات الصور ← مكان
+  /// ← أسئلة ← خامات ← مقاسات ← ملاحظات. الترتيب ده متغطي باختبارات
   /// `test/journey/journey_plan_test.dart` — أي تغيير فيه يكسرها.
   static const List<String> roomStepLabels = <String>[
     'الصور',
     'ملاحظات الصور',
     'المكان',
     'الأسئلة',
+    'الخامات',
     'المقاسات',
     'الملاحظات',
   ];
 
-  /// مفاتيح خطوات الأوضة الستة، بنفس الترتيب.
+  /// مفاتيح خطوات الأوضة السبعة، بنفس الترتيب.
   static const List<String> roomStepKeys = <String>[
     designKey,
     photoNotesKey,
     placeKey,
     questionsKey,
+    materialsKey,
     sizeKey,
     roomNotesKey,
   ];
@@ -105,14 +108,15 @@ class JourneyPlan {
     photoNotesKey,
     placeKey,
     questionsKey,
+    materialsKey,
     sizeKey,
     roomNotesKey,
     budgetKey,
     reviewKey,
   ];
 
-  /// خطوات أوضة واحدة: الصور، ملاحظات الصور، المكان، الأسئلة، المقاسات،
-  /// الملاحظات. نفس الستة في الوضعين، الفرق في عدد الأوض بس.
+  /// خطوات أوضة واحدة: الصور، ملاحظات الصور، المكان، الأسئلة، الخامات،
+  /// المقاسات، الملاحظات. نفس السبعة في الوضعين، الفرق في عدد الأوض بس.
   static List<JourneyStop> roomStops(int room) => <JourneyStop>[
         for (var s = 0; s < roomStepKeys.length; s++)
           JourneyStop(
@@ -140,9 +144,9 @@ class JourneyPlan {
 
   /// قايمة الخطوات كاملة. مفيش أي حساب خطوات برا الدالة دي.
   ///
-  /// الترتيب واحد في الوضعين: اختيار الأوض، وبعدها ٦ خطوات لكل أوضة
-  /// بالترتيب اللي العميل اختاره، وبعدهم التلات خطوات الأخيرة.
-  /// - فرش أثاث كامل: ١ + ٦×عدد الأوض + ٣.
+  /// الترتيب واحد في الوضعين: اختيار الأوض، وبعدها ٧ خطوات لكل أوضة
+  /// بالترتيب اللي العميل اختاره، وبعدهم الخطوتين الأخيرتين.
+  /// - فرش أثاث كامل: ١ + ٧×عدد الأوض + ٢.
   /// - طلب مفرد: نفس السلسلة لأوضة واحدة = ١٠ خطوات، والاختيار أول خطوة
   ///   (الطلب المفرد بيفتح على شاشة اختيار الأوضة، والكاميرا بعدها على طول).
   List<JourneyStop> get stops => simple
