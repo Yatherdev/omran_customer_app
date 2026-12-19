@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 
 import 'auth_repository.dart';
+import '../core/payment_names.dart';
 
 /// Quotation & payment flow repository — thin wrappers over the
 /// security-definer RPCs. The app never computes money or writes a status.
@@ -446,20 +447,10 @@ class OrderPaymentRow {
         paidAt: j['paid_at']?.toString(),
       );
 
-  /// اسم الدفعة اللي العميل بيشوفه.
-  String get titleAr => switch (kind) {
-        'deposit' => 'الدفعة الأولى',
-        'making' => 'دفعة التصنيع',
-        'delivery' => 'دفعة التسليم',
-        _ => 'دفعة',
-      };
+  /// اسم الدفعة اللي العميل بيشوفه، من المكان الواحد في `payment_names`.
+  String get titleAr => paymentKindTitle(kind);
 
-  String get subtitleAr => switch (kind) {
-        'deposit' => 'عند الاعتماد',
-        'making' => 'وقت التصنيع',
-        'delivery' => 'عند التسليم',
-        _ => '',
-      };
+  String get subtitleAr => paymentKindStage(kind);
 
   String get stateAr => switch (state) {
         'due' => 'مستحقة',
@@ -496,13 +487,7 @@ class OrderRefundRow {
       );
 
   /// اسم الدفعة اللي الاسترداد عليها، بنفس أسماء الدفعات.
-  String get paymentTitleAr => switch (paymentKind) {
-        'deposit' => 'الدفعة الأولى',
-        'making' => 'دفعة التصنيع',
-        'delivery' => 'دفعة التسليم',
-        'balance' => 'الباقي',
-        _ => 'دفعة',
-      };
+  String get paymentTitleAr => paymentKindTitle(paymentKind);
 }
 
 /// إجمالي المستحق على طلب واحد — لعلامة قايمة «طلباتي».
