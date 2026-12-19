@@ -686,7 +686,7 @@ class JourneyController extends FamilyNotifier<JourneyState, String> {
       _projectDirty = _projectDirty || projectDirty;
       _photoNotesDirty.addAll(notesDirty);
       final text = e.toString();
-      if (text.contains('missing_category')) {
+      if (text.contains('category_required')) {
         // السيرفر مالقاش القسم: إعادة المحاولة مش هتحل حاجة، بنقول للعميل.
         state = state.copyWith(
           save: JourneySave.failed,
