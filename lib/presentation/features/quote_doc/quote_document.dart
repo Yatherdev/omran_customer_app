@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 
 import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
-import 'dart:math' as math;
 
 
 part 'quote_document_sections_a.dart';
