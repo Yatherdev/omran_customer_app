@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
@@ -130,49 +131,24 @@ class ChatRepository implements ChatApi {
   /// كل طلبات العميل مع محادثتها (لو موجودة) واسم الخبير المسؤول.
   @override
   Future<List<OrderThread>> fetchOrderThreads() async {
-    final uid = _uid;
-    final reqRows = await _client
-        .from('requests')
-        .select('id, order_number, status, assigned_expert_id, created_at, '
-            'categories(name_ar)')
-        .eq('customer_id', uid)
-        .eq('draft', false)
-        .order('created_at', ascending: false);
-
-    final requests = [
-      for (final r in reqRows as List) r as Map<String, dynamic>,
-    ];
+    final uid = customerId;
+    final requests = await readOrderRequests(uid);
     if (requests.isEmpty) return const [];
 
     final ids = [for (final r in requests) r['id'] as String];
-    final convRows = await _client
-        .from('conversations')
-        .select('id, request_id, status')
-        .eq('customer_id', uid)
-        .eq('type', 'request')
-        .inFilter('request_id', ids);
+    final conversations = await readRequestConversations(uid, ids);
     final convByRequest = <String, Map<String, dynamic>>{};
-    for (final c in convRows as List) {
-      final row = c as Map<String, dynamic>;
-      convByRequest[row['request_id'] as String] = row;
+    for (final row in conversations) {
+      final requestId = row['request_id'] as String?;
+      if (requestId != null) convByRequest[requestId] = row;
     }
 
-    final expertIds = <String>{
-      for (final r in requests)
-        if (r['assigned_expert_id'] != null)
-          r['assigned_expert_id'] as String,
-    };
+    final hasExpert = requests.any((r) => r['assigned_expert_id'] != null);
     // اسم الخبير مش من profiles مباشرة: RLS بتسمح للعميل يقرا بروفايله هو بس.
     // الدالة بترجّع الاسم لصاحب الطلب (أو الستاف) بعد ما تتحقق من الطلب.
     final expertNames = <String, String>{};
-    if (expertIds.isNotEmpty) {
-      final rows = await _client.rpc<List<dynamic>>(
-        'request_expert_names',
-        params: {
-          'p_request_ids': [for (final r in requests) r['id'] as String],
-        },
-      );
-      expertNames.addAll(expertNamesFromRows(rows));
+    if (hasExpert) {
+      expertNames.addAll(expertNamesFromRows(await readExpertNames(ids)));
     }
 
     return [
@@ -192,14 +168,57 @@ class ChatRepository implements ChatApi {
   /// اسم الخبير المسؤول عن الطلب، أو null لو لسه محدش اتعيّن.
   @override
   Future<String?> fetchExpertName(String requestId) async {
-    final rows = await _client.rpc<List<dynamic>>(
-      'request_expert_names',
-      params: {
-        'p_request_ids': [requestId],
-      },
-    );
+    final rows = await readExpertNames([requestId]);
     return expertNamesFromRows(rows).values.firstOrNull;
   }
+
+  // -- قراءات شاشة المحادثات ------------------------------------------------
+  // مفصولة عشان العقد نفسه يبقى مثبت: إيه اللي بيتبعت للدالة (معرّفات
+  // طلبات) وإيه اللي بيرجع منها (اسم لكل `request_id`).
+
+  /// صاحب الطلبات اللي بنقرا لها.
+  @visibleForTesting
+  String get customerId => _uid;
+
+  @visibleForTesting
+  Future<List<Map<String, dynamic>>> readOrderRequests(
+    String customerId,
+  ) async {
+    final rows = await _client
+        .from('requests')
+        .select('id, order_number, status, assigned_expert_id, created_at, '
+            'categories(name_ar)')
+        .eq('customer_id', customerId)
+        .eq('draft', false)
+        .order('created_at', ascending: false);
+    return [
+      for (final r in rows as List) r as Map<String, dynamic>,
+    ];
+  }
+
+  @visibleForTesting
+  Future<List<Map<String, dynamic>>> readRequestConversations(
+    String customerId,
+    List<String> requestIds,
+  ) async {
+    final rows = await _client
+        .from('conversations')
+        .select('id, request_id, status')
+        .eq('customer_id', customerId)
+        .eq('type', 'request')
+        .inFilter('request_id', requestIds);
+    return [
+      for (final c in rows as List) c as Map<String, dynamic>,
+    ];
+  }
+
+  /// `request_expert_names` بتاخد معرّفات **طلبات**، مش معرّفات خبراء.
+  @visibleForTesting
+  Future<List<dynamic>> readExpertNames(List<String> requestIds) =>
+      _client.rpc<List<dynamic>>(
+        'request_expert_names',
+        params: {'p_request_ids': requestIds},
+      );
 
   @override
   Future<Conversation?> fetchConversation(String id) async {
