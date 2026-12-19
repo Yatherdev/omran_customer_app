@@ -264,6 +264,12 @@ const Map<String, KnownCode> kProjectCodes = <String, KnownCode>{
     AppFailureKind.validation,
     retryable: true,
   ),
+  // القاعدة بترفض أي أوضة تانية على نفس الطلب — الطلب بياخد أوضة واحدة.
+  'one_room_per_request': KnownCode(
+    'REQ-ONE-ROOM',
+    'الطلب الواحد بياخد أوضة واحدة. ابدأ طلب جديد للأوضة التانية.',
+    AppFailureKind.validation,
+  ),
   'category_required_for_room': KnownCode(
     'REQ-CAT-ROOM',
     'الأوضة دي محتاجة قسم. اختار القسم تاني.',
