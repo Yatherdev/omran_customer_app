@@ -32,14 +32,7 @@ class QuoteApprovedScreen extends ConsumerWidget {
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         foregroundColor: AppColors.heading,
-        title: Text(
-          'تم الاعتماد',
-          style: TextStyle(
-            fontFamily: 'IBMPlexSansArabic',
-            fontSize: context.sizes.f(16),
-            fontWeight: FontWeight.w700,
-          ),
-        ),
+        title: const Text('تم الاعتماد'),
         centerTitle: true,
       ),
       body: async.when(
