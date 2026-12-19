@@ -12,12 +12,15 @@ import 'package:omran/core/theme/theme.dart';
 import 'package:omran/data/finance_repository.dart';
 import 'package:omran/data/ops_config.dart';
 import 'package:omran/data/receipt_repository.dart';
+import 'package:omran/data/journey_repository.dart';
+import 'package:omran/data/realtime.dart';
 import 'package:omran/data/request_repository.dart';
 import 'package:omran/data/warranty_repository.dart';
 import 'package:omran/presentation/features/account/warranties_screen.dart';
 import 'package:omran/presentation/features/finance/finance_screen.dart';
 import 'package:omran/presentation/features/payment/payment_data.dart';
 import 'package:omran/presentation/features/payment/proof_screens.dart';
+import 'package:omran/presentation/features/journey/order_contract_screen.dart';
 import 'package:omran/presentation/features/quote_doc/quote_confirm_sheet.dart';
 import 'package:omran/presentation/features/quote_doc/quote_document.dart';
 import 'package:omran/presentation/features/quote_doc/quote_view_screen.dart';
@@ -41,6 +44,33 @@ Future<void> _loadFonts() async {
 }
 
 /// مستودع طلبات بيرجّع صف واحد جاهز، من غير شبكة.
+/// عقد جاهز للتوقيع زي اللي بترجّعه get_order_contract.
+const _contract = <String, dynamic>{
+  'customer_name': 'أحمد ياسر',
+  'customer_phone': '01000000000',
+  'contract': <String, dynamic>{
+    'number': 'CT-OM-001033',
+    'issued_at': '2026-12-16T10:00:00Z',
+    'lead_days': 30,
+    'warranty_months': 12,
+    'replacement_days': 14,
+    'delivery_date': '2027-01-15',
+    'product_line': 'أثاث كامل — صالة وسفرة',
+    'total_egp': 62000,
+    'signed_at': null,
+    'terms': 'الدفع على ٣ دفعات. الاستبدال خلال ١٤ يوم.',
+  },
+};
+
+/// مستودع رحلة بيقرا من خريطة جاهزة، من غير شبكة.
+class _FakeJourney implements JourneyRepository {
+  @override
+  Future<Map<String, dynamic>> contract(String requestId) async => _contract;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 /// مستودع دفعات مش بينده شبكة: الشيت بيتعرض بس، مش بيتأكد.
 class _FakePayments implements PaymentRepository {
   @override
@@ -235,6 +265,9 @@ QuoteViewData _quoteView() {
 
 List<Override> _overrides({PaymentReceipt receipt = _receipt}) => <Override>[
   quoteViewProvider('v1').overrideWith((ref) async => _quoteView()),
+  journeyRepositoryProvider.overrideWith((ref) => _FakeJourney()),
+  // من غير عميل realtime: مفيش قناة بتتفتح في التست.
+  realtimeClientProvider.overrideWithValue(null),
   orderPaymentProvider('p1').overrideWith((ref) async => _bigPayment),
   orderNumberProvider('r1').overrideWith((ref) async => 'OM-001033'),
   financeProvider.overrideWith((ref) async => _finance),
@@ -365,6 +398,19 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       expect(find.textContaining('فودافون كاش'), findsWidgets);
+    });
+  }
+
+  for (final size in const [Size(390, 844), Size(360, 640), Size(320, 568)]) {
+    testWidgets('العقد ${size.width.toInt()}', (tester) async {
+      await pump(
+        tester,
+        const OrderContractScreen(requestId: 'r1'),
+        size: size,
+        scale: 1.3,
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.textContaining('CT-OM-001033'), findsWidgets);
     });
   }
 
