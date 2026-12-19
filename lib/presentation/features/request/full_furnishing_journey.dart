@@ -171,26 +171,6 @@ Future<RoomLoad> loadRoom(
   return roomLoadFromRequest(request, requestId, index);
 }
 
-/// بيحفظ أوضة واحدة في مكانها، من غير ما يلمس باقي الأوض.
-/// بيقرأ الطلب من جديد قبل ما يكتب، عشان شغل أوضة تانية ما يضيعش.
-Future<void> saveRoom(
-  RequestRepository repo,
-  String requestId,
-  int index,
-  Map<String, dynamic> room,
-) async {
-  final rooms = roomsOf(await repo.fetchRequest(requestId));
-  if (index < 0) return;
-  // الأوضة مش محفوظة لسه (طلب مفرد بدأ من الكاميرا): بتتضاف بدل ما
-  // الحفظ يرمي ويوقّف العميل في نص الرحلة.
-  while (rooms.length <= index) {
-    rooms.add(<String, dynamic>{});
-  }
-  rooms[index] = Map<String, dynamic>.from(room);
-  // كتابة واحدة بتحدّث الحمولة والوحدات مع بعض — مفيش مكان بيتكتب لوحده.
-  await repo.saveJourneyRooms(requestId, rooms);
-}
-
 /// الرجوع من أول شاشة في الرحلة: بيرجع لو فيه حاجة تحته، وإلا للرئيسية.
 /// لو راوت الرئيسية عندك مش '/', غيّره هنا وبس.
 void goBack(BuildContext context) {

@@ -86,10 +86,3 @@ enum WorkType {
   }
 }
 
-/// Paint quality tiers stored in requests.work_subtype for painting jobs.
-/// Falls back to the raw value so legacy free-text subtypes still show.
-String paintTierLabel(String? code) => switch (code) {
-      'medium' => 'متوسط',
-      'premium' => 'أعلى جودة',
-      _ => code ?? '',
-    };
