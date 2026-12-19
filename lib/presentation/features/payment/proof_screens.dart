@@ -151,17 +151,21 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
                       Positioned(
                         top: 8,
                         left: 8,
-                        child: GestureDetector(
-                          onTap: () => setState(() => _image = null),
-                          child: Container(
-                            width: 28,
-                            height: 28,
-                            decoration: const BoxDecoration(
-                              color: AppColors.proofCloseBg,
-                              shape: BoxShape.circle,
+                        child: Semantics(
+                          button: true,
+                          label: 'شيل الصورة',
+                          child: GestureDetector(
+                            onTap: () => setState(() => _image = null),
+                            child: Container(
+                              width: 28,
+                              height: 28,
+                              decoration: const BoxDecoration(
+                                color: AppColors.proofCloseBg,
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(Icons.close,
+                                  size: 14, color: AppColors.surface),
                             ),
-                            child: const Icon(Icons.close,
-                                size: 14, color: AppColors.surface),
                           ),
                         ),
                       ),

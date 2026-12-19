@@ -421,7 +421,11 @@ class _Thumb extends StatelessWidget {
   Widget build(BuildContext context) {
     final size = context.sizes.d(9.8 * Sizes.designWidth / 100).clamp(32, 42).toDouble();
     final radius = BorderRadius.circular(context.sizes.d(2.6 * Sizes.designWidth / 100).clamp(9, 13));
-    return GestureDetector(
+    return Semantics(
+      button: true,
+      label: 'صورة الطلب',
+      selected: selected,
+      child: GestureDetector(
       onTap: onTap,
       child: Container(
         width: size,
@@ -439,6 +443,7 @@ class _Thumb extends StatelessWidget {
               ? const ColoredBox(color: AppColors.paperAlt)
               : AppImage(url: url),
         ),
+      ),
       ),
     );
   }

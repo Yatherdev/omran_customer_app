@@ -169,6 +169,7 @@ class AuthScaffold extends StatelessWidget {
                         padding: const EdgeInsetsDirectional.only(start: AuthDims.edgeInset),
                         child: _GlyphButton(
                           icon: Icons.close,
+                          label: 'اقفل',
                           size: AuthDims.iconXs,
                           color: AppColors.muted,
                           onTap: onClose!,
@@ -213,22 +214,30 @@ class _GlyphButton extends StatelessWidget {
   const _GlyphButton(
       {required this.icon,
       required this.onTap,
+      required this.label,
       this.size = AuthDims.iconSm,
       this.color = AppColors.heading});
   final IconData icon;
   final VoidCallback onTap;
+
+  /// الاسم اللي قارئ الشاشة بيقوله. الزر أيقونة بس.
+  final String label;
   final double size;
   final Color color;
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: SizedBox(
-        width: AuthDims.glyphButton,
-        height: AuthDims.glyphButton,
-        child: Icon(icon, size: size, color: color),
+    return Semantics(
+      button: true,
+      label: label,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: SizedBox(
+          width: AuthDims.glyphButton,
+          height: AuthDims.glyphButton,
+          child: Icon(icon, size: size, color: color),
+        ),
       ),
     );
   }
@@ -241,18 +250,22 @@ class _BackCircle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        width: AuthDims.backCircle,
-        height: AuthDims.backCircle,
-        decoration: const BoxDecoration(
-          color: AppColors.cardTop,
-          shape: BoxShape.circle,
+    return Semantics(
+      button: true,
+      label: 'رجوع',
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          width: AuthDims.backCircle,
+          height: AuthDims.backCircle,
+          decoration: const BoxDecoration(
+            color: AppColors.cardTop,
+            shape: BoxShape.circle,
+          ),
+          child: const Icon(Icons.chevron_right,
+              size: 20, color: AppColors.heading),
         ),
-        child: const Icon(Icons.chevron_right,
-            size: 20, color: AppColors.heading),
       ),
     );
   }

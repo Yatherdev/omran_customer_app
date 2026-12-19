@@ -115,17 +115,22 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
             const SizedBox(height: 16),
             Align(
               alignment: AlignmentDirectional.centerStart,
-              child: GestureDetector(
-                onTap: _busy ? null : () => Navigator.of(context).pop(),
-                child: Container(
-                  width: 28,
-                  height: 28,
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    border: Border.all(color: AppColors.hairline),
-                    borderRadius: BorderRadius.circular(9),
+              child: Semantics(
+                button: true,
+                label: 'اقفل',
+                child: GestureDetector(
+                  onTap: _busy ? null : () => Navigator.of(context).pop(),
+                  child: Container(
+                    width: 28,
+                    height: 28,
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      border: Border.all(color: AppColors.hairline),
+                      borderRadius: BorderRadius.circular(9),
+                    ),
+                    child:
+                        const Icon(Icons.close, size: 14, color: AppColors.primary),
                   ),
-                  child: const Icon(Icons.close, size: 14, color: AppColors.primary),
                 ),
               ),
             ),
