@@ -19,13 +19,12 @@ class DeliveryRepository {
     return row == null ? null : Delivery.fromJson(row);
   }
 
-  /// Staff records the delivery; the customer only rates/reviews/signs on
-  /// the existing row. Throws when staff has not recorded it yet.
+  /// Staff records the delivery; the customer only rates/reviews the
+  /// existing row. Throws when staff has not recorded it yet.
   Future<void> submitDelivery({
     required String requestId,
     int? rating,
     String? review,
-    String? signaturePath,
   }) async {
     final existing = await fetchDelivery(requestId);
     if (existing == null) {
@@ -36,7 +35,6 @@ class DeliveryRepository {
         .update({
           'rating': rating,
           'review': review,
-          'signature_path': signaturePath ?? existing.signaturePath,
         })
         .eq('id', existing.id);
   }
