@@ -28,29 +28,9 @@ const bool kShowMaterialCodes = true;
 
 // numbers, Arabic-Indic, formatted once
 
-const String _kThousands = '٬';
-const String _kDecimal = '٫';
-
-String _groupAr(String intPart) {
-  final buf = StringBuffer();
-  for (var i = 0; i < intPart.length; i++) {
-    if (i > 0 && (intPart.length - i) % 3 == 0) buf.write(_kThousands);
-    buf.write(intPart[i]);
-  }
-  return buf.toString();
-}
-
 /// 62000 -> «٦٢٬٠٠٠». No currency, no decimals unless asked.
-String quoteNumAr(num? n, {int decimals = 0}) {
-  if (n == null) return '—';
-  var s = n.toStringAsFixed(decimals);
-  final dot = s.indexOf('.');
-  final intPart = dot < 0 ? s : s.substring(0, dot);
-  final frac = dot < 0 ? '' : s.substring(dot + 1);
-  var out = _groupAr(intPart);
-  if (frac.isNotEmpty) out += _kDecimal + frac;
-  return toArabicDigits(out);
-}
+String quoteNumAr(num? n, {int decimals = 0}) =>
+    formatNumberAr(n, decimals: decimals);
 
 /// 62000 -> «٦٢٬٠٠٠ ج.م». The ONLY place the currency is appended.
 /// (The staff app's staffMoneyAr appends «ج.م» twice — do not copy it here.)
