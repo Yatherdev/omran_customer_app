@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/app_error_reporter.dart';
 import '../../../data/chat_repository.dart';
 import '../../../data/quote_repository.dart';
 import 'quote_document.dart';
@@ -73,11 +74,16 @@ class _QuoteChangeRequestScreenState
         ),
       );
       context.pop();
-    } catch (_) {
+    } catch (e) {
+      final failure = AppErrorReporter.instance.report(
+        screen: 'quote_change_request_screen',
+        operation: 'respond_quote_ask_change',
+        error: e,
+      );
       if (!mounted) return;
       setState(() => _busy = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('حصلت مشكلة، جرّب تاني.')),
+        SnackBar(content: Text(failure.message)),
       );
     }
   }
@@ -115,11 +121,16 @@ class _QuoteChangeRequestScreenState
         const SnackBar(content: Text('اتقفل العرض. تقدر تطلب عرض جديد في أي وقت.')),
       );
       context.pop();
-    } catch (_) {
+    } catch (e) {
+      final failure = AppErrorReporter.instance.report(
+        screen: 'quote_change_request_screen',
+        operation: 'respond_quote_reject',
+        error: e,
+      );
       if (!mounted) return;
       setState(() => _busy = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('حصلت مشكلة، جرّب تاني.')),
+        SnackBar(content: Text(failure.message)),
       );
     }
   }
@@ -133,8 +144,13 @@ class _QuoteChangeRequestScreenState
         conversationId,
         'طلب تعديل على عرض السعر:\n$reason',
       );
-    } catch (_) {
-      // الرسالة اختيارية — طلب التعديل نفسه اتبعت خلاص.
+    } catch (e) {
+      // الرسالة اختيارية — طلب التعديل نفسه اتبعت خلاص، بس بنسجل الفشل.
+      AppErrorReporter.instance.report(
+        screen: 'quote_change_request_screen',
+        operation: 'send_change_reason',
+        error: e,
+      );
     }
   }
 

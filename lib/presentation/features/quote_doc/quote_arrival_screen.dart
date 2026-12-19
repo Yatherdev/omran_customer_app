@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/app_error_reporter.dart';
 import '../../../data/quote_repository.dart';
 import 'quote_document.dart';
 import 'quote_shared.dart';
@@ -53,7 +54,13 @@ class _QuoteArrivalScreenState extends ConsumerState<QuoteArrivalScreen> {
         _versionId = id;
         _loading = false;
       });
-    } catch (_) {
+    } catch (e) {
+      // الشاشة بتعرض QuoteErrorView لما مفيش نسخة، لكن الخطأ نفسه لازم يتسجل.
+      AppErrorReporter.instance.report(
+        screen: 'quote_arrival_screen',
+        operation: 'resolve_latest_quote',
+        error: e,
+      );
       if (mounted) {
         setState(() {
           _loading = false;

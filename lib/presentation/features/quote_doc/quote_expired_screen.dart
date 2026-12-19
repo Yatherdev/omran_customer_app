@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/app_error_reporter.dart';
 import '../../../data/chat_repository.dart';
 import '../../../data/quote_repository.dart';
 import 'quote_document.dart';
@@ -38,11 +39,17 @@ class _QuoteExpiredScreenState extends ConsumerState<QuoteExpiredScreen> {
         ),
       );
       context.pop();
-    } catch (_) {
+    } catch (e) {
+      // قبل كده الخطأ كان بيتبلع: العميل يشوف «حصلت مشكلة» والسجل فاضي.
+      final failure = AppErrorReporter.instance.report(
+        screen: 'quote_expired_screen',
+        operation: 'respond_quote_ask_change',
+        error: e,
+      );
       if (!mounted) return;
       setState(() => _busy = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('حصلت مشكلة، جرّب تاني.')),
+        SnackBar(content: Text(failure.message)),
       );
     }
   }
@@ -56,7 +63,12 @@ class _QuoteExpiredScreenState extends ConsumerState<QuoteExpiredScreen> {
           await ref.read(chatRepositoryProvider).openRequestChat(requestId);
       if (!mounted) return;
       context.push('/chat/$conversationId');
-    } catch (_) {
+    } catch (e) {
+      AppErrorReporter.instance.report(
+        screen: 'quote_expired_screen',
+        operation: 'open_request_chat',
+        error: e,
+      );
       if (mounted) context.push('/request/$requestId');
     }
   }
