@@ -88,6 +88,9 @@ abstract interface class ChatApi {
   Future<void> rateConversation(String conversationId, int rating);
   Future<String> openRequestChat(String requestId);
 
+  /// Open (or create) the customer's general conversation: no request behind it.
+  Future<String> openGeneralChat();
+
   /// قناة أحداث المحادثة: إدراج رسايل + تحديث صف المحادثة.
   /// بيرجّع القناة بعد الاشتراك — الشاشات تلغيها في dispose.
   RealtimeChannel conversationEventsChannel(
@@ -312,6 +315,13 @@ class ChatRepository implements ChatApi {
       'ensure_request_conversation',
       params: {'p_request_id': requestId},
     );
+    return res;
+  }
+
+  /// محادثة من غير طلب: سؤال عن الأسعار أو الخامات قبل ما يبعت طلب.
+  @override
+  Future<String> openGeneralChat() async {
+    final res = await _client.rpc<String>('ensure_general_conversation');
     return res;
   }
 

@@ -18,6 +18,30 @@ int safeIndexParam(String? raw, {int fallback = 0}) {
   return value;
 }
 
+/// بيفتح محادثة عامة (من غير طلب). لو موجودة بتتفتح، ولو لأ بتتعمل.
+Future<void> openGeneralChat(
+  BuildContext context,
+  WidgetRef ref, {
+  String screen = '',
+}) async {
+  try {
+    final conversationId =
+        await ref.read(chatRepositoryProvider).openGeneralChat();
+    if (!context.mounted) return;
+    context.push('/chat/$conversationId');
+  } catch (e) {
+    final failure = AppErrorReporter.instance.report(
+      screen: screen,
+      operation: 'open_general_chat',
+      error: e,
+    );
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(failure.message)),
+    );
+  }
+}
+
 /// بيفتح محادثة الطلب. لو المحادثة مش موجودة بيتعمل واحد جديد، ولو فشل
 /// بيظهر سبب مفهوم للعميل بدل ما الشاشة تفضل ساكتة.
 Future<void> openRequestChat(

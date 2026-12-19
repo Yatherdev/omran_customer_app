@@ -97,7 +97,11 @@ class ConversationsBody extends ConsumerWidget {
             ),
           ],
         ),
-        const SizedBox(height: AppSpace.x6),
+        const SizedBox(height: AppSpace.x4),
+
+        // محادثة من غير طلب: سؤال عن الأسعار أو الخامات قبل ما يبعت طلب.
+        const GeneralChatCard(),
+        const SizedBox(height: AppSpace.x5),
 
         Text(
           'استفسارك بخصوص إيه؟',
@@ -128,12 +132,6 @@ class ConversationsBody extends ConsumerWidget {
             OrderThreadRow(thread: t),
             const SizedBox(height: AppSpace.x2 + 2),
           ],
-          const SizedBox(height: AppSpace.x2),
-          Text(
-            'مفيش محادثة من غير طلب — كل الكلام مع الفريق بيفضل جوه الطلب.',
-            textAlign: TextAlign.center,
-            style: AppText.of(context).caption.copyWith(color: AppColors.muted),
-          ),
         ],
       ],
       ),
@@ -288,4 +286,80 @@ String _sectionIcon(String title) {
     if (s.title == title) return s.icon;
   }
   return OmranIcons.house;
+}
+
+/// كارت «كلمنا من غير طلب» في أول تاب الرسائل: بيفتح محادثة عامة مع الفريق،
+/// من غير ما يبقى وراها طلب.
+class GeneralChatCard extends ConsumerWidget {
+  const GeneralChatCard({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Material(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(20),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => openGeneralChat(
+          context,
+          ref,
+          screen: 'conversations_screen',
+        ),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: AppColors.hairline),
+          ),
+          padding: const EdgeInsets.all(AppSpace.x3),
+          child: Row(
+            children: [
+              Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  color: AppColors.inputFill,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: AppColors.iconSquareBorder),
+                ),
+                child: const Center(
+                  child: Icon(
+                    Icons.chat_bubble_outline,
+                    size: 20,
+                    color: AppColors.primary,
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSpace.x3),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'كلمنا من غير طلب',
+                      style: AppText.of(context).bodyMedium.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.heading,
+                          ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'سؤال عن الأسعار أو الخامات',
+                      style: AppText.of(context)
+                          .caption
+                          .copyWith(color: AppColors.muted),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(
+                Icons.chevron_left,
+                size: 20,
+                color: AppColors.quieterText,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
