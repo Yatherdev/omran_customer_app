@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -153,7 +151,7 @@ class AccountRepository {
   /// الـbucket اللي صور الشكاوى بتترفع فيه.
   static const String complaintPhotoBucket = 'complaint-media';
 
-  /// مسار صورة شكوى: لازم يبدأ بـ<uid>/ عشان سياسة الـbucket تقبله.
+  /// مسار صورة شكوى: لازم يبدأ بـ`<uid>/` عشان سياسة الـbucket تقبله.
   @visibleForTesting
   static String complaintPhotoPath(String uid) =>
       '$uid/${const Uuid().v4()}.jpg';
