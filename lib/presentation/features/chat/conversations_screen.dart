@@ -249,6 +249,17 @@ class OrderThreadRow extends ConsumerWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
+                    if ((thread.expertName ?? '').trim().isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        'الخبير ${thread.expertName!.trim()}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.of(context).caption.copyWith(
+                          color: AppColors.muted,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
