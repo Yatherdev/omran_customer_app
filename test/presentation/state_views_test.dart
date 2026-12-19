@@ -1,7 +1,7 @@
 // اختبار الحالات الموحدة: الرسالة اللي بتظهر في كل حالة، والزرار اللي
 // بيشتغل، والكود اللي بيتعرض مع الفشل.
 //
-// شغّله بـ: flutter test test/presentation/app_state_views_test.dart
+// شغّله بـ: flutter test test/presentation/state_views_test.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omran/core/app_failure.dart';

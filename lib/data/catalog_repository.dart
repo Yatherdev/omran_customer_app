@@ -7,8 +7,8 @@ import '../core/error_log.dart';
 import 'auth_repository.dart';
 import 'models.dart';
 
-/// Read-only access to the catalog tables (categories, photo slots,
-/// manufacturers, material colors). Writes happen through staff tools.
+/// Read-only access to the catalog tables (categories and photo slots).
+/// Writes happen through staff tools.
 class CatalogRepository {
   CatalogRepository(this._client);
 
