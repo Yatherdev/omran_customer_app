@@ -158,3 +158,7 @@ abstract final class AuthStrings {
   static const openAppButton = 'افتح التطبيق';
 
 }
+
+/// فحص الإيميل في شاشات الدخول والتسجيل والنسيان. نفس الفحص في التلاتة.
+String? emailFieldError(String value) =>
+    value.trim().isEmpty ? AuthStrings.vEmailEmpty : null;

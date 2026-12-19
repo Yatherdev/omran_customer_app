@@ -25,10 +25,6 @@ class _ForgotScreenState extends ConsumerState<ForgotScreen> {
   bool _emailTouched = false;
 
 
-  String? _emailErrorFor(String v) {
-    final e = v.trim();
-    return e.isEmpty ? AuthStrings.vEmailEmpty : null;
-  }
 
   @override
   void dispose() {
@@ -39,7 +35,7 @@ class _ForgotScreenState extends ConsumerState<ForgotScreen> {
   Future<void> _send() async {
     if (_loading) return;
     _emailTouched = true;
-    _emailError = _emailErrorFor(_email.text);
+    _emailError = emailFieldError(_email.text);
     setState(() {});
     if (_emailError != null) return;
 
@@ -102,7 +98,7 @@ class _ForgotScreenState extends ConsumerState<ForgotScreen> {
             textInputAction: TextInputAction.done,
             onChanged: (_) {
               if (_emailTouched) {
-                _emailError = _emailErrorFor(_email.text);
+                _emailError = emailFieldError(_email.text);
               }
               setState(() {});
             },
@@ -110,7 +106,7 @@ class _ForgotScreenState extends ConsumerState<ForgotScreen> {
               if (hasFocus) return;
               setState(() {
                 _emailTouched = true;
-                _emailError = _emailErrorFor(_email.text);
+                _emailError = emailFieldError(_email.text);
               });
             },
             onSubmitted: (_) => _send(),

@@ -67,10 +67,6 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     return null;
   }
 
-  String? _emailErrorFor(String v) {
-    final e = v.trim();
-    return e.isEmpty ? AuthStrings.vEmailEmpty : null;
-  }
 
   String? _passwordErrorFor(String v) {
     if (v.isEmpty) return AuthStrings.vPasswordChoose;
@@ -87,7 +83,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
   bool _validate() {
     _nameTouched = _emailTouched = _passwordTouched = _confirmTouched = true;
     _nameError = _nameErrorFor(_name.text);
-    _emailError = _emailErrorFor(_email.text);
+    _emailError = emailFieldError(_email.text);
     _passwordError = _passwordErrorFor(_password.text);
     _confirmError = _confirmErrorFor(_confirm.text);
     setState(() {});
@@ -208,7 +204,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
             _nameError = _nameErrorFor(_name.text);
           }
           if (which == 'email' && _emailTouched) {
-            _emailError = _emailErrorFor(_email.text);
+            _emailError = emailFieldError(_email.text);
           }
           if (which == 'password' && _passwordTouched) {
             _passwordError = _passwordErrorFor(_password.text);
@@ -229,7 +225,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
           }
           if (which == 'email') {
             _emailTouched = true;
-            _emailError = _emailErrorFor(_email.text);
+            _emailError = emailFieldError(_email.text);
           }
           if (which == 'password') {
             _passwordTouched = true;
