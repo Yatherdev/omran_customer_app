@@ -13,7 +13,7 @@
 --   staff_save_quote, staff_send_quote, staff_update_complaint,
 --   staff_record_delivery
 
-
+begin;
 
 -- ==========================================================================
 -- Source: 20261214000013_staff_visibility_by_role.sql
@@ -391,6 +391,7 @@ end;
 $$;
 
 grant execute on function public.save_journey_rooms(uuid, jsonb, uuid)
+  to authenticated;
 
 -- ==========================================================================
 -- Source: 20261220000001_request_address_style_question.sql
@@ -1285,7 +1286,8 @@ begin
 end;
 $$;
 
-revoke all on function public.staff_save_quote(
+revoke all on function public.staff_save_quote(uuid, jsonb, date, text, text, uuid, text, text, text, text, jsonb, int, int, int, int) from public, anon;
+grant execute on function public.staff_save_quote(uuid, jsonb, date, text, text, uuid, text, text, text, text, jsonb, int, int, int, int) to authenticated;
 
 -- ==========================================================================
 -- Source: 20261216000004_quote_flow_rpcs.sql
@@ -1384,7 +1386,8 @@ begin
    where id = p_complaint_id;
 end;
 $$;
-revoke all on function public.staff_update_complaint(uuid, text, text)
+revoke all on function public.staff_update_complaint(uuid, text, text) from public, anon;
+grant execute on function public.staff_update_complaint(uuid, text, text) to authenticated;
 
 -- ==========================================================================
 -- Source: 20261218000001_glass_features.sql
@@ -1490,3 +1493,5 @@ end;
 $$;
 revoke all on function public.staff_record_delivery(uuid, text, int) from public, anon;
 grant execute on function public.staff_record_delivery(uuid, text, int) to authenticated;
+
+commit;
