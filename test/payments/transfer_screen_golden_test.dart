@@ -30,7 +30,8 @@ const pay = OrderPayment(
   state: 'due',
 );
 
-Widget _host() => ProviderScope(
+Widget _host({Size size = const Size(390, 844), double scale = 1}) =>
+    ProviderScope(
       overrides: [
         depositPaymentProvider('r1').overrideWith((ref) async => pay),
         publicConfigProvider.overrideWith((ref) async => <String, dynamic>{
@@ -39,12 +40,12 @@ Widget _host() => ProviderScope(
         orderNumberProvider('r1').overrideWith((ref) async => 'OM-001033'),
       ],
       child: MaterialApp(
-        theme: buildAppTheme(
-            const Sizes(width: 390, height: 844, scale: 1, textScale: 1)),
+        theme: buildAppTheme(Sizes(
+            width: size.width, height: size.height, scale: 1, textScale: scale)),
         debugShowCheckedModeBanner: false,
-        home: const MediaQuery(
-          data: MediaQueryData(size: Size(390, 844)),
-          child: Directionality(
+        home: MediaQuery(
+          data: MediaQueryData(size: size, textScaler: TextScaler.linear(scale)),
+          child: const Directionality(
             textDirection: TextDirection.rtl,
             child: TransferInstructionsScreen(
                 requestId: 'r1', method: 'vodafone_cash'),
@@ -65,4 +66,16 @@ void main() {
       matchesGoldenFile('../goldens/transfer_screen.png'),
     );
   });
+
+  // الشاشة على موبايل صغير وبخط مكبّر: مفيش overflow ولا زرار بيتقطع.
+  for (final size in const [Size(360, 640), Size(320, 568)]) {
+    testWidgets('شاشة التحويل ${size.width.toInt()}', (tester) async {
+      await _fonts();
+      await tester.binding.setSurfaceSize(size);
+      await tester.pumpWidget(_host(size: size, scale: 1.3));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text('رفعت التحويل'), findsOneWidget);
+    });
+  }
 }
