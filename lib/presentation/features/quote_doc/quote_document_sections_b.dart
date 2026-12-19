@@ -249,7 +249,7 @@ class QuoteStamp extends StatelessWidget {
                     maxLines: 1,
                     style: TextStyle(
                       fontFamily: AppText.sans,
-                      fontSize: size * 0.088,
+                      fontSize: size * 0.062,
                       height: 1.4,
                       color: color,
                     ),
