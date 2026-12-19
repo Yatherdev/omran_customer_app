@@ -12,8 +12,8 @@ import '../../../core/app_error_reporter.dart';
 import '../../../widgets/app_header.dart';
 import '../../../widgets/app_step_bar.dart';
 import 'full_furnishing_journey.dart';
+import 'journey_controller.dart';
 import 'journey_steps.dart';
-import 'order_steps.dart';
 import '../../navigation/app_nav.dart';
 import '../../../core/theme/theme.dart';
 
@@ -28,8 +28,10 @@ class RoomFlowShell extends ConsumerStatefulWidget {
 }
 
 class _RoomFlowShellState extends ConsumerState<RoomFlowShell> {
-  List<String> _rooms = const <String>[];
   String _requestId = '';
+
+  /// الحفظ بيتم كمان لما التطبيق يروح للخلفية — مش بس لما العميل يدوس.
+  AppLifecycleListener? _lifecycle;
 
   /// آخر قطعة في المسار → مفتاح الخطوة في الخطة. مفيش رقم مكتوب بإيد هنا.
   static const _keyOfLeaf = <String, String>{
@@ -44,7 +46,37 @@ class _RoomFlowShellState extends ConsumerState<RoomFlowShell> {
   @override
   void initState() {
     super.initState();
+    _lifecycle = AppLifecycleListener(
+      onStateChange: (s) {
+        if (s == AppLifecycleState.paused || s == AppLifecycleState.inactive) {
+          _flush();
+        }
+      },
+    );
     _load();
+  }
+
+  @override
+  void dispose() {
+    _lifecycle?.dispose();
+    super.dispose();
+  }
+
+  JourneyController get _journey =>
+      ref.read(journeyControllerProvider(_requestId).notifier);
+
+  /// حفظ فوري. مابيمنعش الخروج لو فشل: البيانات بتفضل في الذاكرة
+  /// وإعادة المحاولة بتكمل لوحدها.
+  Future<void> _flush() async {
+    if (_requestId.isEmpty) return;
+    await _journey.flush();
+  }
+
+  /// الرجوع: بنحفظ اللي في الشاشة الأول (من غير ما نحبس العميل).
+  Future<void> _back() async {
+    await _flush();
+    if (!mounted) return;
+    goBack(context);
   }
 
   @override
@@ -62,22 +94,13 @@ class _RoomFlowShellState extends ConsumerState<RoomFlowShell> {
     // فشل القراءة مش بيكسر الشِل: الشاشة اللي جواه بتعرض حالتها، والخطأ
     // بيتسجل بمكانه عشان نعرف الطلب اللي وقع.
     try {
-      final request = await ref.read(roomRequestProvider(_requestId).future);
-      if (!mounted) return;
-      setState(() {
-        _rooms = <String>[
-          for (final row in (request?['rooms'] as List?) ?? const <dynamic>[])
-            if (row is Map) (row['name_ar'] as String?) ?? '',
-        ];
-      });
+      await ref.read(roomRequestProvider(_requestId).future);
     } catch (e) {
       AppErrorReporter.instance.report(
         screen: 'room_flow_shell',
         operation: 'load_room_request',
         error: e,
       );
-      if (!mounted) return;
-      setState(() => _rooms = const <String>[]);
     }
   }
 
@@ -98,33 +121,72 @@ class _RoomFlowShellState extends ConsumerState<RoomFlowShell> {
     assert(key != null, 'مسار رحلة غير معروف: $leaf');
     final step = plan.stepOf(key ?? JourneyPlan.designKey, room: _roomZero);
 
-    // شريط الأوض للفرش الكامل بس. في الطلب المفرد بيتبعت null، فمفيش
-    // شريط أوض ومفيش سطر «الغرفة الأولى من واحد» في الهيدر.
-    final total = plan.rooms;
-    final index = (_roomZero + 1).clamp(1, total);
-    final name = index - 1 < _rooms.length ? _rooms[index - 1] : '';
-    final rooms = plan.isSingle
-        ? null
-        : RoomProgress(index: index, total: total, name: name);
+    final saving = _requestId.isEmpty
+        ? JourneySave.idle
+        : ref.watch(
+            journeyControllerProvider(_requestId).select((s) => s.save),
+          );
 
-    return Scaffold(
-      backgroundColor: AppColors.ground,
-      body: SafeArea(
-        child: Column(
-          children: [
-            AppHeader(
-              title: plan.bar.nameAt(step),
-              subtitle: plan.bar.subtitle(step),
-              // قبل ما تتختار الأوضة مفيش سطر غرفة — «الغرفة الأولى من واحد ·»
-              // من غير اسم كانت بتبان معلّقة.
-              roomLabel: rooms == null || name.isEmpty ? null : rooms.line,
-              onBack: () => goBack(context),
+    return PopScope(
+      // زرار رجوع النظام بيحفظ قبل ما يقفل، زي زرار الهيدر.
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        _back();
+      },
+      child: Scaffold(
+        backgroundColor: AppColors.ground,
+        body: SafeArea(
+          child: Column(
+            children: [
+              AppHeader(
+                title: plan.bar.nameAt(step),
+                subtitle: plan.bar.subtitle(step),
+                onBack: _back,
+              ),
+              _SaveLine(state: saving, onRetry: _flush),
+              AppProgressSteps(
+                steps: plan.segments,
+                current: plan.segmentOf(step),
+              ),
+              Expanded(child: widget.child),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// سطر صغير تحت الهيدر: «بيتحفظ…» وهو شغال، وبيختفي لما يخلص.
+/// لو فشل بيقول السبب وبيدوس عليه يحاول تاني — من غير ما يوقف العميل.
+class _SaveLine extends StatelessWidget {
+  const _SaveLine({required this.state, required this.onRetry});
+
+  final JourneySave state;
+  final Future<void> Function() onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final failed = state == JourneySave.failed;
+    final visible = failed ||
+        state == JourneySave.pending ||
+        state == JourneySave.saving;
+    if (!visible) return const SizedBox.shrink();
+    return GestureDetector(
+      onTap: failed ? () => onRetry() : null,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+            AppSpace.screenPadding, 0, AppSpace.screenPadding, 4),
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(
+            failed ? 'مش قادرين نحفظ دلوقتي · جرّب تاني' : 'بيتحفظ…',
+            style: TextStyle(
+              fontSize: 11,
+              color: failed ? AppColors.heading : AppColors.faint,
             ),
-            if (rooms != null)
-              AppRoomsBar(current: rooms.index, total: rooms.total),
-            AppProgressSteps(steps: plan.bar, current: step),
-            Expanded(child: widget.child),
-          ],
+          ),
         ),
       ),
     );

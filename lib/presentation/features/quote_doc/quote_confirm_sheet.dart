@@ -94,7 +94,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
     final total = s.total;
     return Container(
       decoration: const BoxDecoration(
-        color: Q.sheet,
+        color: AppColors.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 26),
@@ -108,7 +108,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
               width: 38,
               height: 3,
               decoration: BoxDecoration(
-                color: Q.btnLine,
+                color: AppColors.quietLine,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -121,11 +121,11 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                   width: 28,
                   height: 28,
                   decoration: BoxDecoration(
-                    color: Q.sheet,
-                    border: Border.all(color: Q.barLine),
+                    color: AppColors.surface,
+                    border: Border.all(color: AppColors.hairline),
                     borderRadius: BorderRadius.circular(9),
                   ),
-                  child: const Icon(Icons.close, size: 14, color: Q.primary),
+                  child: const Icon(Icons.close, size: 14, color: AppColors.primary),
                 ),
               ),
             ),
@@ -138,20 +138,20 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                   Text(
                     'تأكيد الطلب',
                     style: TextStyle(
-                      fontFamily: Q.plex,
+                      fontFamily: 'IBMPlexSansArabic',
                       fontSize: context.sizes.f(20),
                       fontWeight: FontWeight.w700,
-                      color: Q.ink,
+                      color: AppColors.heading,
                     ),
                   ),
                   const SizedBox(height: 12),
                   Text(
                     'هتدفع الدفعة الأولى دلوقتي عشان نبدأ التنفيذ.',
                     style: TextStyle(
-                      fontFamily: Q.plex,
+                      fontFamily: 'IBMPlexSansArabic',
                       fontSize: context.sizes.f(11),
                       height: 1.6,
-                      color: Q.label,
+                      color: AppColors.quietText,
                     ),
                   ),
                   const SizedBox(height: 22),
@@ -163,20 +163,20 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                       Text(
                         quoteNumAr(deposit),
                         style: TextStyle(
-                          fontFamily: Q.amiri,
+                          fontFamily: 'Amiri',
                           fontSize: context.sizes.f(33),
                           letterSpacing: -0.5,
                           fontWeight: FontWeight.w700,
-                          color: Q.primary,
+                          color: AppColors.primary,
                         ),
                       ),
                       const SizedBox(width: 4),
                       Text(
                         'ج.م',
                         style: TextStyle(
-                          fontFamily: Q.amiri,
+                          fontFamily: 'Amiri',
                           fontSize: context.sizes.f(11),
-                          color: Q.label,
+                          color: AppColors.quietText,
                         ),
                       ),
                     ],
@@ -186,9 +186,9 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                     'الدفعة الأولى من ${quoteNumAr(3)} دفعات · من إجمالي '
                     '${quoteMoneyAr(total)}',
                     style: TextStyle(
-                      fontFamily: Q.plex,
+                      fontFamily: 'IBMPlexSansArabic',
                       fontSize: context.sizes.f(9),
-                      color: Q.label,
+                      color: AppColors.quietText,
                     ),
                   ),
                 ],
@@ -199,9 +199,9 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 decoration: BoxDecoration(
-                  color: Q.tile,
+                  color: AppColors.cardTop,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Q.barLine),
+                  border: Border.all(color: AppColors.hairline),
                 ),
                 child: QuotePaymentStages(
                   firstPercent: s.payFirstPercent,
@@ -240,16 +240,16 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                           ? Icons.check_box
                           : Icons.check_box_outline_blank,
                       size: 18,
-                      color: _terms ? Q.primary : Q.quiet,
+                      color: _terms ? AppColors.primary : AppColors.quieterText,
                     ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         'أوافق على شروط التنفيذ والاستبدال',
                         style: TextStyle(
-                          fontFamily: Q.plex,
+                          fontFamily: 'IBMPlexSansArabic',
                           fontSize: context.sizes.f(11.5),
-                          color: Q.money,
+                          color: AppColors.body,
                         ),
                       ),
                     ),
@@ -262,7 +262,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
               width: double.infinity,
               height: 50,
               child: Material(
-                color: _busy ? Q.sheetBorder : Q.primary,
+                color: _busy ? AppColors.sheetBorder : AppColors.primary,
                 borderRadius: BorderRadius.circular(14),
                 child: InkWell(
                   onTap: _busy ? null : _submit,
@@ -274,16 +274,16 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                             height: 18,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: Q.btnText,
+                              color: AppColors.onDarkSoft,
                             ),
                           )
                         : Text(
                             'ادفع الدفعة الأولى وابدأ التنفيذ',
                             style: TextStyle(
-                              fontFamily: Q.plex,
+                              fontFamily: 'IBMPlexSansArabic',
                               fontSize: context.sizes.f(17),
                               fontWeight: FontWeight.w700,
-                              color: Q.btnText,
+                              color: AppColors.onDarkSoft,
                             ),
                           ),
                   ),
@@ -296,9 +296,9 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                 _error!,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: Q.plex,
+                  fontFamily: 'IBMPlexSansArabic',
                   fontSize: context.sizes.f(9.5),
-                  color: Q.fail,
+                  color: AppColors.deepError,
                 ),
               ),
             ],
@@ -306,10 +306,10 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
             Text.rich(
               TextSpan(
                 style: TextStyle(
-                  fontFamily: Q.plex,
+                  fontFamily: 'IBMPlexSansArabic',
                   fontSize: context.sizes.f(9.5),
                   height: 1.5,
-                  color: Q.label,
+                  color: AppColors.quietText,
                 ),
                 children: [
                   TextSpan(text: 'بالتأكيد أنت موافق على شروط التنفيذ و'),
@@ -354,10 +354,10 @@ class _MethodRow extends StatelessWidget {
         height: 54,
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
-          color: selected ? Q.tile : Q.sheet,
+          color: selected ? AppColors.cardTop : AppColors.surface,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: selected ? Q.primary : Q.barLine,
+            color: selected ? AppColors.primary : AppColors.hairline,
           ),
         ),
         child: Row(
@@ -369,7 +369,7 @@ class _MethodRow extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: selected ? Q.primary : Q.btnLine,
+                  color: selected ? AppColors.primary : AppColors.quietLine,
                   width: selected ? 2 : 1.5,
                 ),
               ),
@@ -380,7 +380,7 @@ class _MethodRow extends StatelessWidget {
                         height: 8,
                         decoration: const BoxDecoration(
                           shape: BoxShape.circle,
-                          color: Q.primary,
+                          color: AppColors.primary,
                         ),
                       ),
                     )
@@ -395,19 +395,19 @@ class _MethodRow extends StatelessWidget {
                   Text(
                     title,
                     style: TextStyle(
-                      fontFamily: Q.plex,
+                      fontFamily: 'IBMPlexSansArabic',
                       fontSize: context.sizes.f(15),
                       fontWeight: FontWeight.w700,
-                      color: Q.ink,
+                      color: AppColors.heading,
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
                     style: TextStyle(
-                      fontFamily: Q.plex,
+                      fontFamily: 'IBMPlexSansArabic',
                       fontSize: context.sizes.f(11),
-                      color: Q.label,
+                      color: AppColors.quietText,
                     ),
                   ),
                 ],
@@ -418,17 +418,17 @@ class _MethodRow extends StatelessWidget {
                 height: 17,
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF4EEDF),
+                  color: AppColors.fastestChipBg,
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Q.btnLine),
+                  border: Border.all(color: AppColors.quietLine),
                 ),
                 child: Center(
                   child: Text(
                     'الأسرع',
                     style: TextStyle(
-                      fontFamily: Q.plex,
+                      fontFamily: 'IBMPlexSansArabic',
                       fontSize: context.sizes.f(8.5),
-                      color: Q.gold,
+                      color: AppColors.labelSection,
                     ),
                   ),
                 ),

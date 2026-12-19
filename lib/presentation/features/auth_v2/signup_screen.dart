@@ -38,6 +38,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
   bool _emailTouched = false;
   bool _passwordTouched = false;
   bool _confirmTouched = false;
+  String? _socialLoading; // 'google'
 
   @override
   void initState() {
@@ -176,8 +177,32 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     }
   }
 
+  /// نفس زرار جوجل اللي في شاشة الدخول: بيفتح المتصفح ويرجع بلينك
+  /// omran://auth/callback، وبعدها الجلسة بتبدأ و«كمّل حسابك» بتفتح.
+  Future<void> _social(String provider) async {
+    if (_loading || _socialLoading != null) return;
+    setState(() => _socialLoading = provider);
+    try {
+      await ref.read(authRepositoryProvider).signInWithProvider(
+            provider == 'google'
+                ? OAuthProvider.google
+                : OAuthProvider.facebook,
+          );
+      if (!mounted) return;
+      if (!ref.read(authRepositoryProvider).isSignedIn) {
+        setState(() => _socialLoading = null);
+      }
+    } catch (e) {
+      if (!mounted) return;
+      final msg = mapAuthError(e).message;
+      setState(() => _socialLoading = null);
+      showAuthToast(context, msg);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final flags = ref.watch(authFlagsProvider).valueOrNull ?? AuthFlags.fallback;
     void revalidate(String which) => setState(() {
           if (which == 'name' && _nameTouched) {
             _nameError = _nameErrorFor(_name.text);
@@ -302,6 +327,16 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
             enabled: !_loading,
             onPressed: _signup,
           ),
+          if (flags.google) ...[
+            const SizedBox(height: AuthDims.fieldGap),
+            const AuthOrDivider(),
+            const SizedBox(height: AuthDims.socialGapLogin),
+            AuthSocialButton(
+              provider: 'google',
+              loading: _socialLoading == 'google',
+              onTap: _loading ? () {} : () => _social('google'),
+            ),
+          ],
           const SizedBox(height: AppSpace.x4),
           AuthTermsLine(
             onTerms: () => context.push('/account/legal/terms'),

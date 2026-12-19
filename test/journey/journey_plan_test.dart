@@ -20,13 +20,12 @@ const _roomLabels = <String>[
 /// الخطوات التلاتة اللي على الطلب كله.
 const _projectLabels = <String>[
   'الأولويات والميزانية',
-  'ملاحظاتك',
   'المراجعة',
 ];
 
 void main() {
-  group('طلب مفرد: عشر خطوات بالترتيب المعتمد', () {
-    const plan = JourneyPlan(mode: OrderJourneyMode.single, roomCount: 1);
+  group('طلب مفرد: تسع خطوات بالترتيب المعتمد', () {
+    const plan = JourneyPlan(roomCount: 1);
 
     test('أسماء الخطوات وترتيبها', () {
       expect(plan.stops.map((s) => s.label).toList(), <String>[
@@ -38,10 +37,9 @@ void main() {
         'المقاسات',
         'الملاحظات',
         'الأولويات والميزانية',
-        'ملاحظاتك',
         'المراجعة',
       ]);
-      expect(plan.bar.total, 10);
+      expect(plan.bar.total, 9);
     });
 
     test('كل شاشة بتلاقي رقمها', () {
@@ -53,8 +51,7 @@ void main() {
       expect(plan.stepOf(JourneyPlan.sizeKey), 6);
       expect(plan.stepOf(JourneyPlan.roomNotesKey), 7);
       expect(plan.stepOf(JourneyPlan.budgetKey), 8);
-      expect(plan.stepOf(JourneyPlan.notesKey), 9);
-      expect(plan.stepOf(JourneyPlan.reviewKey), 10);
+      expect(plan.stepOf(JourneyPlan.reviewKey), 9);
     });
 
     test('الكاميرا بتيجي بعد اختيار الأوضة على طول', () {
@@ -71,10 +68,9 @@ void main() {
       expect(stop.roomStep, 2);
     });
 
-    test('الميزانية والملاحظات والمراجعة مش خطوات أوضة', () {
+    test('الميزانية والمراجعة مش خطوات أوضة', () {
       expect(plan.stops[7].isRoom, isFalse);
       expect(plan.stops[8].isRoom, isFalse);
-      expect(plan.stops[9].isRoom, isFalse);
       expect(plan.bar.nameAt(8), 'الأولويات والميزانية');
       expect(plan.bar.subtitle(8), contains('الأولويات والميزانية'));
     });
@@ -82,7 +78,7 @@ void main() {
     test('اللي بعد ملاحظات الصور هو المكان، واللي بعد المكان هو الأسئلة', () {
       expect(plan.nextOf(JourneyPlan.photoNotesKey)!.key, JourneyPlan.placeKey);
       expect(plan.nextOf(JourneyPlan.placeKey)!.key, JourneyPlan.questionsKey);
-      expect(plan.nextOf(JourneyPlan.notesKey)!.key, JourneyPlan.reviewKey);
+      expect(plan.nextOf(JourneyPlan.budgetKey)!.key, JourneyPlan.reviewKey);
       expect(plan.nextOf(JourneyPlan.reviewKey), isNull);
     });
 
@@ -101,12 +97,12 @@ void main() {
   });
 
   group('فرش أثاث كامل: شريط واحد على الطلب كله', () {
-    const plan = JourneyPlan(mode: OrderJourneyMode.full, roomCount: 3);
+    const plan = JourneyPlan(roomCount: 3);
 
-    test('العدد = ١ + ٦ لكل أوضة + ٣', () {
-      expect(plan.bar.total, 1 + 3 * 6 + 3);
+    test('العدد = ١ + ٦ لكل أوضة + ٢', () {
+      expect(plan.bar.total, 1 + 3 * 6 + 2);
       expect(plan.stops.first.key, JourneyPlan.roomsKey);
-      expect(plan.stops.first.label, 'اختيار الأوض');
+      expect(plan.stops.first.label, 'اختيار الأوضة');
       expect(plan.stops.last.key, JourneyPlan.reviewKey);
     });
 
@@ -135,8 +131,7 @@ void main() {
       expect(plan.stepOf(JourneyPlan.designKey, room: 2), 14);
       expect(plan.stepOf(JourneyPlan.roomNotesKey, room: 2), 19);
       expect(plan.stepOf(JourneyPlan.budgetKey), 20);
-      expect(plan.stepOf(JourneyPlan.notesKey), 21);
-      expect(plan.stepOf(JourneyPlan.reviewKey), 22);
+      expect(plan.stepOf(JourneyPlan.reviewKey), 21);
       // كل خطوة بعد اللي قبلها — مفيش رجوع لورا في نفس الطلب.
       var last = 0;
       for (var r = 0; r < 3; r++) {
@@ -149,9 +144,9 @@ void main() {
     });
 
     test('أوضة واحدة في وضع الفرش = المفرد بالحرف', () {
-      const one = JourneyPlan(mode: OrderJourneyMode.full, roomCount: 1);
-      const single = JourneyPlan(mode: OrderJourneyMode.single, roomCount: 1);
-      expect(one.bar.total, 10);
+      const one = JourneyPlan(roomCount: 1);
+      const single = JourneyPlan(roomCount: 1);
+      expect(one.bar.total, 9);
       expect(
         one.stops.map((s) => s.key).toList(),
         single.stops.map((s) => s.key).toList(),
@@ -170,15 +165,15 @@ void main() {
     });
 
     test('عدد أوض صفر بيتعامل كأوضة واحدة', () {
-      const none = JourneyPlan(mode: OrderJourneyMode.full, roomCount: 0);
+      const none = JourneyPlan(roomCount: 0);
       expect(none.rooms, 1);
-      expect(none.bar.total, 10);
+      expect(none.bar.total, 9);
     });
 
     test('أي عدد أوض بيحترم المعادلة', () {
       for (var n = 1; n <= 6; n++) {
-        final plan = JourneyPlan(mode: OrderJourneyMode.full, roomCount: n);
-        expect(plan.bar.total, 1 + 6 * n + 3);
+        final plan = JourneyPlan(roomCount: n);
+        expect(plan.bar.total, 1 + 6 * n + 2);
       }
     });
   });
@@ -272,16 +267,16 @@ void main() {
       expect(leaf, 'budget');
     });
 
-    test('بعد الأولويات: ملاحظاتك', () {
+    test('بعد الأولويات: المراجعة على طول', () {
       final leaf = resumeLeafFor(req(
         <Map<String, dynamic>>[room()],
         priorities: const <String>['أعلى جودة'],
         band: 'medium',
       ));
-      expect(leaf, 'notes');
+      expect(leaf, 'review');
     });
 
-    test('بعد الملاحظات: المراجعة، والمسار كامل', () {
+    test('المراجعة والمسار كامل', () {
       final request = req(
         <Map<String, dynamic>>[room()],
         priorities: const <String>['أعلى جودة'],

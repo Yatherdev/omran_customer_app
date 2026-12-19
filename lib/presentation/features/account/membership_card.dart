@@ -46,7 +46,7 @@ class MembershipCard extends StatelessWidget {
                   gradient: const LinearGradient(
                     begin: Alignment.topRight,
                     end: Alignment.bottomLeft,
-                    colors: [Color(0xFFFCF7EF), Color(0xFFF1E4D2)],
+                    colors: [AppColors.membershipCardTop, AppColors.membershipCardBottom],
                   ),
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(

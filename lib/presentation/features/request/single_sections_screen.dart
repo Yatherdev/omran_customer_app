@@ -6,11 +6,7 @@
 // والكابشن والبرواز (AppSectionCard)، اتنين في كل صف (AppSectionGrid).
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
-import '../../../data/catalog_repository.dart';
-import '../../../data/models.dart';
-import '../../../data/request_repository.dart';
 import '../../../core/kit/app_icons.dart';
 import '../../../core/kit/app_sections.dart';
 import '../../../widgets/app_banner.dart';
@@ -18,12 +14,9 @@ import '../../../widgets/app_button.dart';
 import '../../../widgets/app_flow_scaffold.dart';
 import '../../../widgets/app_hero.dart';
 import '../../../widgets/app_section_card.dart';
-import 'section_content.dart';
 import 'full_furnishing_journey.dart';
 import 'order_steps.dart';
-import '../../../core/error_log.dart';
-import '../../../core/app_error_reporter.dart';
-import '../../../core/app_failure.dart';
+import 'start_single_section.dart';
 import '../../../core/theme/theme.dart';
 
 class SingleSectionsScreen extends ConsumerStatefulWidget {
@@ -41,89 +34,26 @@ class _SingleSectionsScreenState extends ConsumerState<SingleSectionsScreen> {
 
   // كابشن القسم هو وصفه بكلام العميل (s.caption)، زي شاشة اختيار الأوض.
   /// بيبدأ طلب مفرد بالقسم ده: مسودة + أوضة واحدة محفوظة، وبعدها الصور.
+  /// البداية نفسها في `start_single_section` عشان الرئيسية تستخدمها كمان
+  /// من غير تكرار.
   Future<void> _start(OmranSection section) async {
     if (_starting != null) return;
     setState(() {
       _starting = section.id;
       _error = null;
     });
-    try {
-      final name = section.title.trim();
-      final rows =
-          await ref.read(catalogRepositoryProvider).fetchCategories();
-      final byName = <String, Category>{
-        for (final c in rows) c.nameAr.trim(): c,
-      };
-      // القسم لازم يكون له فئة في الداتابيز قبل ما نحفظ أي حاجة،
-      // وإلا الطلب بيتسجل من غير قسم ورسالة الخطأ تبقى عامة.
-      final category = byName[name];
-      if (category == null || category.id.isEmpty) {
-        // مش خطأ شبكة: القسم نفسه مش موجود في الكتالوج، وبيتسجل بكوده
-        // عشان نعرف أي قسم اللي ناقص.
-        AppErrorReporter.instance.report(
-          screen: 'single_sections_screen',
-          operation: 'start_single_section',
-          failure: const AppFailure(
-            kind: AppFailureKind.notFound,
-            message: 'القسم مش موجود في الكتالوج.',
-            code: 'CATEGORY-404',
-          ),
-        );
-        setState(
-          () => _error = 'القسم «$name» مش متاح دلوقتي، جرّب تاني بعد شوية',
-        );
-        return;
-      }
-      final categoryId = category.id;
-      final room = PickedRoom(
-        roomKey: roomKeyFor(name),
-        categoryId: categoryId,
-        nameAr: name,
-      );
-      final repo = ref.read(requestRepositoryProvider);
-      final id = await repo.createDraft(
-        categoryId: categoryId,
-        mode: OrderJourneyMode.single,
-      );
-      // الأوضة بتتحفظ في الطلب من الأول، فالرحلة تعرف قسمها وأسئلته
-      // ومقاساته، وشاشة اختيار الأوضة تفتح والقسم مختار.
-      await repo.saveJourneyRooms(
-        id,
-        <Map<String, dynamic>>[emptyRoom(room)],
-        journeyMode: 'single',
-        categoryId: categoryId,
-      );
-      ref.read(fullFurnishingProvider.notifier).state = FullFurnishingState(
-        requestId: id,
-        picked: <PickedRoom>[room],
-        mode: OrderJourneyMode.single,
-      );
-      if (!mounted) return;
-      // «أخرى»: المسار القصير اللي الكارت بيوعد بيه (صور وملاحظات)،
-      // فبندخل على الكاميرا على طول — مفيش خطوة اختيار أوضة تانية.
-      if (section.id == 'other') {
-        context.push('/request/$id/room/0/camera');
-        return;
-      }
-      // الشاشة دي هي «اختيار الأوضة» بس من برة الرحلة، فبندخل الرحلة من
-      // أول خطوة: شاشة الاختيار والقسم مختار جاهز، وبعدها الكاميرا.
-      context.push('/request/$id/rooms');
-    } catch (e) {
-      logError('single_sections_screen._start', e);
-      // الخطأ بيتسجل بمكانه، والكود بيظهر جوه نص البانر عشان الدعم يلاقيه.
-      final failure = AppErrorReporter.instance.report(
-        screen: 'single_sections_screen',
-        operation: 'start_single_section',
-        error: e,
-      );
-      if (mounted) {
-        setState(
-          () => _error = 'مش قادرين نبدأ الطلب، جرّب تاني · كود: ${failure.code}',
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _starting = null);
-    }
+    final String? error = await startSingleSection(
+      context: context,
+      ref: ref,
+      section: section,
+      screen: 'single_sections_screen',
+      openRoomPicker: true,
+    );
+    if (!mounted) return;
+    setState(() {
+      _starting = null;
+      _error = error;
+    });
   }
 
   @override

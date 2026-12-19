@@ -20,6 +20,7 @@ import '../../../core/kit/app_icons.dart';
 import '../../../widgets/app_skeleton.dart';
 import '../../../widgets/app_thumb_strip.dart';
 import 'full_furnishing_journey.dart';
+import 'journey_controller.dart';
 import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/formatters.dart';
@@ -48,11 +49,17 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
   final List<XFile> _local = <XFile>[];
   final Map<String, String> _urls = <String, String>{};
 
-  RoomLoad? _load;
-  List<RequestPhoto> _photos = <RequestPhoto>[];
   bool _loading = true;
   bool _busy = false;
   String? _error;
+
+  // الصور والأوضة من الكنترولر — الشاشة مابتمسكش بيانات طلب.
+  JourneyState get _journey =>
+      ref.read(journeyControllerProvider(widget.requestId ?? 'new'));
+  JourneyController get _ctl =>
+      ref.read(journeyControllerProvider(widget.requestId ?? 'new').notifier);
+  List<RequestPhoto> get _photos => _journey.photosOf(widget.index);
+  RoomDraft get _room => _journey.room(widget.index);
 
   /// عدّاد الرفع: «بنرفع ٣ من ٨» — الرفع بيفضل متسلسل (الترتيب
   /// والأخطاء)، والمؤشر بيوري العميل إن الشغل ماشي.
@@ -63,7 +70,7 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
   /// وأول رفع بيخلقه ويكتبه هنا.
   String? _requestId;
 
-  String get _roomName => _load?.name ?? '';
+  String get _roomName => _room.nameAr;
 
   @override
   void initState() {
@@ -73,87 +80,32 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
   }
 
   Future<void> _read() async {
-    final id = _requestId;
-    // مفيش طلب لسه: مفيش أوضة تتقري — الصور بس هي اللي على الشاشة.
-    if (id == null) {
-      setState(() => _loading = false);
-      return;
-    }
-    final request = await ref.read(roomRequestProvider(id).future);
-    if (!mounted) return;
-    // مزامنة الذاكرة مع الطلب: الوضع ورقم الطلب بيتحفظوا عشان
-    // room_picker ميعملش مسودة جديدة بعد إعادة تشغيل التطبيق.
-    final mode = modeOf(request, ref.read(fullFurnishingProvider).mode);
-    if (request != null) {
-      ref.read(fullFurnishingProvider.notifier).state =
-          FullFurnishingState(
-        requestId: id,
-        picked: ref.read(fullFurnishingProvider).picked,
-        mode: mode,
-      );
-    }
-    // الحالة دي مسموحة في وضع القطعة الواحدة بس، وقبل الاختيار بس.
-    // rooms.isEmpty لوحدها مش دليل: مسودة فرش ممكن تكون لسه من غير أوض.
-    final beforeSelection = mode == OrderJourneyMode.single &&
-        roomsOf(request).isEmpty;
-    if (beforeSelection) {
-      List<RequestPhoto> photos;
-      try {
-        photos = await ref
-            .read(requestRepositoryProvider)
-            .fetchPhotos(id);
-      } catch (e) {
-        logError('room_camera_screen._read.fetchPhotos', e);
-        if (!mounted) return;
-        // فشل حقيقي: الخطأ يظهر جوه الشاشة، والصور اللي على الجهاز
-        // بتفضل مكانها.
-        setState(() {
-          _load = null;
-          _loading = false;
-          _error = 'مش قادرين نحمّل صورك، جرّب تاني';
-        });
-        return;
-      }
-      if (!mounted) return;
+    if (_requestId == null) {
+      // مفيش طلب: مفيش أوضة. الترتيب بقى أوضة الأول وبعدها صور.
       setState(() {
-        _load = null; // مفيش أوضة ومفيش اسم أوضة — ومفيش خطأ
-        _photos = <RequestPhoto>[
-          for (final p in photos)
-            if (p.roomIndex == widget.index) p,
-        ];
         _loading = false;
-        _error = null; // بس بعد قراءة ناجحة فعلاً
-      });
-      await _loadUrls();
-      return;
-    }
-    final load = roomLoadFromRequest(request, id, widget.index);
-    if (!mounted) return;
-    if (!load.ok) {
-      setState(() {
-        _load = load;
-        _loading = false;
-        _error = load.error;
+        _error = 'الأوضة مش موجودة، ابدأ من اختيار الأوضة';
       });
       return;
     }
-    List<RequestPhoto> photos = <RequestPhoto>[];
-    try {
-      final all = await ref
-          .read(requestRepositoryProvider)
-          .fetchPhotos(id);
-      photos = <RequestPhoto>[
-        for (final p in all)
-          if (p.roomIndex == widget.index) p,
-      ];
-    } catch (e) {
-      logError('room_camera_screen._read', e);
-      photos = <RequestPhoto>[];
-    }
+    await _ctl.load();
     if (!mounted) return;
+    final state = _journey;
+    if (!state.loaded) {
+      setState(() {
+        _loading = false;
+        _error = 'مش قادرين نحمّل صورك، جرّب تاني';
+      });
+      return;
+    }
+    if (widget.index >= state.rooms.length) {
+      setState(() {
+        _loading = false;
+        _error = 'الأوضة مش موجودة، ابدأ من اختيار الأوضة';
+      });
+      return;
+    }
     setState(() {
-      _load = load;
-      _photos = photos;
       _loading = false;
       _error = null;
     });
@@ -199,28 +151,16 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
     setState(() => _local.addAll(files.take(left)));
   }
 
-  /// المسودة بتتعمل مع أول رفع — نفس طريقة PhotoSlotsScreen.
-  /// ورقمها بيتسجل في حالة الرحلة عشان شاشة اختيار الأوضة ترجعله.
-  Future<String> _ensureDraft() async {
-    final existing = _requestId;
-    if (existing != null) return existing;
-    final id = await ref.read(requestRepositoryProvider).createDraft(
-          mode: ref.read(fullFurnishingProvider).mode,
-        );
-    _requestId = id;
-    ref.read(fullFurnishingProvider.notifier).state = FullFurnishingState(
-      requestId: id,
-      mode: ref.read(fullFurnishingProvider).mode,
-    );
-    return id;
-  }
-
   /// بيرفع الصور اللي لسه على الجهاز، ويرجّع أرقامها في الداتابيز.
   /// متسلسل عن قصد: ترتيب الصور هو ترتيب عرضها، وفشل صورة واحدة
   /// بيوقف الباقي بخطأ واضح.
   Future<List<String>> _uploadPending() async {
     final repo = ref.read(requestRepositoryProvider);
-    final requestId = await _ensureDraft();
+    final requestId = _requestId;
+    if (requestId == null) {
+      // مفيش طلب = مفيش أوضة. الترتيب بقى: اختيار الأوضة الأول، وبعدها الصور.
+      throw StateError('الأوضة مش موجودة، ابدأ من اختيار الأوضة');
+    }
     final pending = List<XFile>.from(_local);
     if (pending.isEmpty) return const <String>[];
     if (mounted) {
@@ -252,10 +192,9 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
   /// الـ provider بيرجّع null لو القراءة فشلت — ساعتها بنوقف بخطأ
   /// بدل ما نفتح الخطوة الجاية على طلب مش متأكدين منه.
   Future<void> _goNext(String path) async {
-    final id = _requestId;
-    if (id == null) return;
+    if (_requestId == null) return;
     setState(() => _busy = true);
-    final request = await ref.read(roomRequestProvider(id).future);
+    final request = _journey.loaded ? <String, dynamic>{} : null;
     if (!mounted) return;
     if (request == null) {
       setState(() {
@@ -265,39 +204,18 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
       return;
     }
     setState(() => _busy = false);
-    context.replace(path);
+    context.push(path);
   }
 
   /// بيكتب أرقام الصور الجديدة جوه الأوضة، عشان الأوضة تعرف صورها.
   /// في أول شاشة من وضع الأوضة الواحدة مفيش أوضة لسه — بتتخطى بهدوء.
   Future<void> _savePhotoIds(List<String> newIds) async {
-    final load = _load;
-    final requestId = _requestId;
-    if (load == null || !load.ok || requestId == null || newIds.isEmpty) {
-      return;
-    }
-    final room = Map<String, dynamic>.from(load.room);
-    final ids = <String>[
-      for (final v in (room['photo_ids'] as List?) ?? const <dynamic>[])
-        if (v is String) v,
-    ];
-    room['photo_ids'] = <String>[...ids, ...newIds];
-    await saveRoom(
-      ref.read(requestRepositoryProvider),
-      requestId,
-      widget.index,
-      room,
-    );
-    ref.invalidate(roomRequestProvider(requestId));
-    if (!mounted) return;
-    setState(() => _load = RoomLoad(
-          requestId: load.requestId,
-          rooms: <Map<String, dynamic>>[
-            for (var i = 0; i < load.rooms.length; i++)
-              i == load.index ? room : load.rooms[i],
-          ],
-          index: load.index,
-        ));
+    if (newIds.isEmpty) return;
+    // الصور بتتربط بالأوضة في الكنترولر، وهو اللي بيحفظ.
+    _ctl.addPhotoIds(widget.index, newIds);
+    await _ctl.flush();
+    // نقرا الصور تاني عشان اللي اترفع يبان في الشبكة على طول.
+    await _ctl.reload();
   }
 
   Future<void> _next() async {
@@ -309,26 +227,11 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
     setState(() => _busy = true);
     try {
       final ids = await _uploadPending();
-      final id = _requestId;
-      if (!mounted || id == null) return;
-      // بعد الاختيار: فيه أوضة → بنقرا الطلب ونكتب أرقام الصور عليها.
-      // قبل الاختيار (وضع القطعة الواحدة ولسه مفيش أوض): مفيش أوضة
-      // تتكتب عليها — الصور في request_photos بـ room_index = 0
-      // بتتربط بالقطعة عند الاختيار.
-      final request = await ref.read(roomRequestProvider(id).future);
       if (!mounted) return;
-      if (roomsOf(request).isNotEmpty) {
-        final load = roomLoadFromRequest(request, id, widget.index);
-        if (load.ok) {
-          _load = load;
-          await _savePhotoIds(ids);
-        }
-      }
-      // بعد الصور بتيجي «ملاحظات الصور»، خطوة لكل أوضة في الوضعين
-      // (أوضة واحدة أو فرش كامل). المسار بالـindex، مش مسار مفرد
-      // بيفتح أوضة ٠ ويسيب باقي الأوض من غير ملاحظات صور.
-      // «أخرى» زي أي قسم: نفس المسار، مفيش استثناء.
-      await _goNext('/request/$id/room/${widget.index}/photo-notes');
+      await _savePhotoIds(ids);
+      if (!mounted) return;
+      // بعد الصور: «ملاحظات الصور»، خطوة لكل أوضة.
+      context.push('/request/${widget.requestId}/room/${widget.index}/photo-notes');
     } catch (e) {
       logError('room_camera_screen._next', e);
       if (mounted) setState(() => _error = 'الصورة ماحفظتش، جرّب تاني');
@@ -346,31 +249,16 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
     );
     if (ok != true) return;
     await ref.read(requestRepositoryProvider).deletePhoto(photo);
-    final load = _load;
-    final requestId = _requestId;
-    if (load != null && load.ok && requestId != null) {
-      final room = Map<String, dynamic>.from(load.room);
-      room['photo_ids'] = <String>[
-        for (final v in (room['photo_ids'] as List?) ?? const <dynamic>[])
-          if (v is String && v != photo.id) v,
-      ];
-      await saveRoom(
-        ref.read(requestRepositoryProvider),
-        requestId,
-        widget.index,
-        room,
-      );
-      ref.invalidate(roomRequestProvider(requestId));
-    }
-    if (!mounted) return;
-    setState(() => _photos = <RequestPhoto>[
-          for (final p in _photos)
-            if (p.id != photo.id) p,
-        ]);
+    // الكنترولر بيشيلها من الأوضة ومن حالته، وبعدها بيحفظ.
+    _ctl.removePhotoId(widget.index, photo.id);
+    await _ctl.flush();
   }
 
   @override
   Widget build(BuildContext context) {
+    // اشتراك في الكنترولر: أي تغيير في الطلب بيرسم الشاشة تاني.
+    ref.watch(journeyControllerProvider(widget.requestId ?? 'new'));
+
     // مفيش «صفحة خطأ» في الشاشة دي: أي فشل قراءة بيظهر في البانر
     // فوق المحتوى، ومحتوى الرفع بيفضل معروض دايماً.
     return AppFlowBody(

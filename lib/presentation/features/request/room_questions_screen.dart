@@ -5,15 +5,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../data/request_repository.dart';
 import '../../../core/kit/app_icons.dart';
 import '../../../widgets/app_banner.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_flow_body.dart';
 import '../../../widgets/app_skeleton.dart';
 import 'full_furnishing_journey.dart';
+import 'journey_controller.dart';
 import 'section_content.dart';
-import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/formatters.dart';
 
@@ -54,24 +53,36 @@ class RoomQuestionsScreen extends ConsumerStatefulWidget {
 }
 
 class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
-  final Set<String> _needs = <String>{};
-  final Set<String> _storage = <String>{};
-  final Set<String> _appliances = <String>{};
-  int _chairs = 0;
-
-  RoomLoad? _load;
-  String _style = 'مش متأكد';
-  String _level = 'رشّح لي';
-  String _doors = 'مش متأكد · انصحوني';
+  // مفيش بيانات طلب في الشاشة: كل الإجابات بتتقرا من الكنترولر وبتتكتب فيه.
   bool _loading = true;
-  bool _saving = false;
   String? _error;
 
-  /// الأسئلة اللي العميل لمسها — «جرّب تاني» بيقرا تاني بس
-  /// مابيستبدلش اختياراته بالمحفوظ.
-  final Set<_AnswerKind> _touched = <_AnswerKind>{};
+  JourneyState get _journey =>
+      ref.read(journeyControllerProvider(widget.requestId));
+  JourneyController get _ctl =>
+      ref.read(journeyControllerProvider(widget.requestId).notifier);
+  RoomDraft get _room => _journey.room(widget.index);
 
-  String get _roomName => _load?.name ?? '';
+  Set<String> get _needs => _room.needs.toSet();
+
+  Set<String> _kitchenList(String key) => <String>{
+        for (final v in (_room.kitchen?[key] as List?) ?? const <dynamic>[])
+          if (v is String) v,
+      };
+
+  Set<String> get _storage => _kitchenList('storage');
+
+  Set<String> get _appliances => _kitchenList('appliances');
+
+  int get _chairs => int.tryParse(_room.chairs ?? '') ?? 0;
+
+  String get _style => _room.style ?? 'مش متأكد';
+
+  String get _level => _room.level ?? 'رشّح لي';
+
+  String get _doors => _room.doors ?? 'مش متأكد · انصحوني';
+
+  String get _roomName => _room.nameAr;
 
   List<String> get _needsOptions => needsForRoom(_roomName.trim());
 
@@ -114,76 +125,31 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
   }
 
   Future<void> _read() async {
-    final load = roomLoadFromRequest(
-      await ref.read(roomRequestProvider(widget.requestId).future),
-      widget.requestId,
-      widget.index,
-    );
+    await _ctl.load();
     if (!mounted) return;
-    if (!load.ok) {
+    final state = _journey;
+    if (!state.loaded) {
       setState(() {
-        _load = load;
         _loading = false;
-        _error = load.error;
+        _error = 'مش قادرين نقرا الطلب، جرّب تاني';
+      });
+      return;
+    }
+    if (widget.index >= state.rooms.length) {
+      setState(() {
+        _loading = false;
+        _error = 'الأوضة مش موجودة في الطلب';
       });
       return;
     }
     // لو الأوضة مالهاش أسئلة اختيارية، مفيش صفحة فاضية: بنكمّل على المقاسات.
-    if (!roomHasQuestions(load.name)) {
-      if (!mounted) return;
+    if (!roomHasQuestions(_roomName)) {
       context.pushReplacement(
         '/request/${widget.requestId}/room/${widget.index}/size',
       );
       return;
     }
-    // بنرجّع المحفوظ للأسئلة اللي العميل لسه ما لمسهاش —
-    // «جرّب تاني» ميضيّعش اختياراته.
-    if (!_touched.contains(_AnswerKind.needs)) {
-      final savedNeeds = (load.room['needs'] as List?) ?? const <dynamic>[];
-      _needs
-        ..clear()
-        ..addAll(savedNeeds.whereType<String>());
-    }
-    final style = load.room['style'];
-    if (!_touched.contains(_AnswerKind.style) &&
-        style is String &&
-        style.isNotEmpty) {
-      _style = style;
-    }
-    final level = load.room['level'];
-    if (!_touched.contains(_AnswerKind.level) &&
-        level is String &&
-        level.isNotEmpty) {
-      _level = level;
-    }
-    final doors = load.room['doors'];
-    if (!_touched.contains(_AnswerKind.doors) &&
-        doors is String &&
-        doors.isNotEmpty) {
-      _doors = doors;
-    }
-    final kitchen = load.room['kitchen'];
-    if (kitchen is Map) {
-      if (!_touched.contains(_AnswerKind.storage)) {
-        _storage
-          ..clear()
-          ..addAll(
-              (kitchen['storage'] as List?)?.whereType<String>() ?? const []);
-      }
-      if (!_touched.contains(_AnswerKind.appliances)) {
-        _appliances
-          ..clear()
-          ..addAll((kitchen['appliances'] as List?)
-                  ?.whereType<String>() ??
-              const []);
-      }
-    }
-    final chairs = load.room['chairs'];
-    if (!_touched.contains(_AnswerKind.chairs) && chairs is num) {
-      _chairs = chairs.toInt();
-    }
     setState(() {
-      _load = load;
       _loading = false;
       _error = null;
     });
@@ -211,87 +177,53 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
 
   void _pick(_QuestionData question, int option) {
     final value = question.options[option];
-    setState(() {
-      _touched.add(question.kind);
-      switch (question.kind) {
-        case _AnswerKind.style:
-          _style = value;
-        case _AnswerKind.level:
-          _level = value;
-        case _AnswerKind.doors:
-          _doors = value;
-        case _AnswerKind.needs:
-          if (_needs.contains(value)) {
-            _needs.remove(value);
-          } else {
-            _needs.add(value);
-          }
-        case _AnswerKind.storage:
-          if (_storage.contains(value)) {
-            _storage.remove(value);
-          } else {
-            _storage.add(value);
-          }
-        case _AnswerKind.appliances:
-          if (_appliances.contains(value)) {
-            _appliances.remove(value);
-          } else {
-            _appliances.add(value);
-          }
-        case _AnswerKind.chairs:
-          break;
-      }
+    // كل اختيار بيتكتب في الكنترولر على طول — مفيش حالة محلية تتزامن.
+    switch (question.kind) {
+      case _AnswerKind.style:
+        _ctl.setStyle(widget.index, value);
+      case _AnswerKind.level:
+        _ctl.setLevel(widget.index, value);
+      case _AnswerKind.doors:
+        _ctl.setDoors(widget.index, value);
+      case _AnswerKind.needs:
+        _ctl.toggleNeed(widget.index, value);
+      case _AnswerKind.storage:
+        _setKitchenList('storage', value);
+      case _AnswerKind.appliances:
+        _setKitchenList('appliances', value);
+      case _AnswerKind.chairs:
+        break;
+    }
+  }
+
+  /// قائمة المطبخ بتتبعت كاملة مع القائمة التانية — الاتنين في نفس الحقل.
+  void _setKitchenList(String key, String value) {
+    final list = <String>[..._kitchenList(key)];
+    if (list.contains(value)) {
+      list.remove(value);
+    } else {
+      list.add(value);
+    }
+    _ctl.setKitchen(widget.index, <String, dynamic>{
+      'storage': key == 'storage' ? list : _storage.toList(),
+      'appliances': key == 'appliances' ? list : _appliances.toList(),
     });
   }
 
   Future<void> _next() async {
-    final load = _load;
-    if (load == null || !load.ok) return;
-    setState(() {
-      _saving = true;
-      _error = null;
-    });
-    try {
-      final room = Map<String, dynamic>.from(load.room);
-      room['needs'] = _needs.toList();
-      room['style'] = _style;
-      room['level'] = _level;
-      if (_withDoors) room['doors'] = _doors;
-      if (_isKitchen) {
-        room['kitchen'] = <String, dynamic>{
-          'storage': _storage.toList(),
-          'appliances': _appliances.toList(),
-        };
-      }
-      if (_hasChairs) room['chairs'] = _chairs;
-      await saveRoom(
-        ref.read(requestRepositoryProvider),
-        widget.requestId,
-        widget.index,
-        room,
-      );
-      ref.invalidate(roomRequestProvider(widget.requestId));
-      if (!mounted) return;
-      // الدفع بيستنى الطلب يبقى مقروء — متجهز من الشِل أصلاً.
-      setState(() => _saving = true);
-      await ref.read(roomRequestProvider(widget.requestId).future);
-      if (!mounted) return;
-      context.push('/request/${widget.requestId}/room/${widget.index}/size');
-    } catch (e) {
-      logError('room_questions_screen._next', e);
-      if (mounted) setState(() => _error = 'الأسئلة ماحفظتش، جرّب تاني');
-    } finally {
-      if (mounted) setState(() => _saving = false);
-    }
+    // بنستنى الحفظ الحالي، ومابنمنعش الانتقال لو فشل.
+    await _ctl.flush();
+    if (!mounted) return;
+    context.push('/request/${widget.requestId}/room/${widget.index}/size');
   }
 
   @override
   Widget build(BuildContext context) {
-    final load = _load;
+    ref.watch(journeyControllerProvider(widget.requestId));
     // الخطأ بيظهر في البانر جوه الشاشة — مفيش صفحة خطأ بتستبدل
     // الخطوة. لو مفيش أوضة اتقرّت أصلاً، المحتوى مكانه سطر خطأ
     // مختصر + «جرّب تاني» جوه نفس الإطار.
-    final ready = load != null && load.ok;
+    final ready = _journey.loaded && widget.index < _journey.rooms.length;
 
     // نفس الأسئلة اللي الشاشة بتقراها، بالترتيب ده.
     final questions = _questions;
@@ -308,7 +240,7 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
             _sheetRoom;
 
     return AppFlowBody(
-      busy: _saving,
+      busy: _journey.save == JourneySave.saving,
       banner: _error == null
           ? null
           : AppBanner(
@@ -324,7 +256,9 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
       primary: AppButton(
         label:
             'كمّل لمقاسات ${_roomName.isEmpty ? 'الأوضة' : _roomName}',
-        onPressed: _loading || _saving ? null : _next,
+        onPressed: _loading || _journey.save == JourneySave.saving
+            ? null
+            : _next,
       ),
       secondary: AppButtonSecondary(
         label: 'رجوع',
@@ -337,7 +271,7 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      load?.error ?? 'مش قادرين نقرأ الأوضة',
+                      _error ?? 'مش قادرين نقرأ الأوضة',
                       style: AppType.of(context).caption
                           .copyWith(color: AppColors.danger),
                     ),
@@ -383,10 +317,8 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
                               label: questions[i].title,
                               value: _chairs,
                               height: height,
-                              onChanged: (v) => setState(() {
-                                    _chairs = v;
-                                    _touched.add(_AnswerKind.chairs);
-                                  }),
+                              onChanged: (v) =>
+                                  _ctl.setChairs(widget.index, '$v'),
                             )
                           else
                             for (var j = 0;

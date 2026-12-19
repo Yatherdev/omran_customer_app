@@ -7,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'quote_document.dart';
-import 'quote_palette.dart';
 import 'quote_shared.dart';
 import '../../../core/theme/theme.dart';
 
@@ -20,14 +19,14 @@ class QuoteOffersScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(quoteHistoryProvider(requestId));
     return Scaffold(
-      backgroundColor: Q.page,
+      backgroundColor: AppColors.page,
       appBar: AppBar(
-        backgroundColor: Q.sheet,
-        foregroundColor: Q.ink,
+        backgroundColor: AppColors.surface,
+        foregroundColor: AppColors.heading,
         title: Text(
           'عروض السعر',
           style: TextStyle(
-            fontFamily: Q.plex,
+            fontFamily: 'IBMPlexSansArabic',
             fontSize: context.sizes.f(16),
             fontWeight: FontWeight.w700,
           ),
@@ -67,16 +66,16 @@ class QuoteOffersScreen extends ConsumerWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.receipt_long_outlined, size: 28, color: Q.quiet),
+            const Icon(Icons.receipt_long_outlined, size: 28, color: AppColors.quieterText),
             const SizedBox(height: 10),
             Text(
               'لسه مفيش عروض على الطلب ده',
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontFamily: Q.plex,
+                fontFamily: 'IBMPlexSansArabic',
                 fontSize: context.sizes.f(14),
                 fontWeight: FontWeight.w700,
-                color: Q.ink,
+                color: AppColors.heading,
               ),
             ),
             const SizedBox(height: 6),
@@ -84,10 +83,10 @@ class QuoteOffersScreen extends ConsumerWidget {
               'أول ما الورشة تبعت عرض، هتلاقيه هنا.',
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontFamily: Q.plex,
+                fontFamily: 'IBMPlexSansArabic',
                 fontSize: context.sizes.f(11.5),
                 height: 1.7,
-                color: Q.label,
+                color: AppColors.quietText,
               ),
             ),
             const SizedBox(height: 14),
@@ -111,31 +110,31 @@ class QuoteOffersScreen extends ConsumerWidget {
               Text(
                 '${quoteNumAr(rows.length)} عروض · عرض لكل أوضة',
                 style: TextStyle(
-                  fontFamily: Q.plex,
+                  fontFamily: 'IBMPlexSansArabic',
                   fontSize: context.sizes.f(10.5),
                   fontWeight: FontWeight.w700,
-                  color: Q.gold,
+                  color: AppColors.labelSection,
                 ),
               ),
               const SizedBox(height: 7),
               Text(
                 'عروض طلبك',
                 style: TextStyle(
-                  fontFamily: Q.plex,
+                  fontFamily: 'IBMPlexSansArabic',
                   fontSize: context.sizes.f(24),
                   fontWeight: FontWeight.w700,
-                  color: Q.ink,
+                  color: AppColors.heading,
                 ),
               ),
               const SizedBox(height: 8),
               Text(
-                'كل أوضة ليها عرضها. افتح العرض اللي عايزه واعتمده لوحده، '
-                'والباقي بيفضل زي ما هو.',
+                'كل أوضة ليها عرضها. افتح العرض اللي عايزه واعتمده — '
+                'واعتماد أي عرض بيلغي باقي العروض.',
                 style: TextStyle(
-                  fontFamily: Q.plex,
+                  fontFamily: 'IBMPlexSansArabic',
                   fontSize: context.sizes.f(12.5),
                   height: 1.75,
-                  color: Q.label,
+                  color: AppColors.quietText,
                 ),
               ),
               const SizedBox(height: 14),
@@ -164,10 +163,10 @@ class QuoteOffersScreen extends ConsumerWidget {
                     Text(
                       'لما تعتمد عرض أوضة',
                       style: TextStyle(
-                        fontFamily: Q.plex,
+                        fontFamily: 'IBMPlexSansArabic',
                         fontSize: context.sizes.f(10.5),
                         fontWeight: FontWeight.w700,
-                        color: Q.label,
+                        color: AppColors.quietText,
                       ),
                     ),
                     SizedBox(height: 10),
@@ -187,8 +186,8 @@ class QuoteOffersScreen extends ConsumerWidget {
         Container(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
           decoration: const BoxDecoration(
-            color: Q.page,
-            border: Border(top: BorderSide(color: Q.barLine)),
+            color: AppColors.page,
+            border: Border(top: BorderSide(color: AppColors.hairline)),
           ),
           child: SafeArea(
             top: false,
@@ -229,7 +228,7 @@ class _OfferRow extends StatelessWidget {
         decoration: BoxDecoration(
           border: last
               ? null
-              : const Border(bottom: BorderSide(color: Q.rowLine)),
+              : const Border(bottom: BorderSide(color: AppColors.rowLine)),
         ),
         child: Row(
           children: [
@@ -245,10 +244,10 @@ class _OfferRow extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontFamily: Q.plex,
+                            fontFamily: 'IBMPlexSansArabic',
                             fontSize: context.sizes.f(14),
                             fontWeight: FontWeight.w700,
-                            color: Q.ink,
+                            color: AppColors.heading,
                           ),
                         ),
                       ),
@@ -264,9 +263,9 @@ class _OfferRow extends StatelessWidget {
                   Text(
                     meta,
                     style: TextStyle(
-                      fontFamily: Q.plex,
+                      fontFamily: 'IBMPlexSansArabic',
                       fontSize: context.sizes.f(9.5),
-                      color: Q.quiet,
+                      color: AppColors.quieterText,
                     ),
                   ),
                 ],
@@ -276,14 +275,14 @@ class _OfferRow extends StatelessWidget {
             Text(
               quoteMoneyAr(row.total),
               style: TextStyle(
-                fontFamily: Q.plex,
+                fontFamily: 'IBMPlexSansArabic',
                 fontSize: context.sizes.f(13.5),
                 fontWeight: FontWeight.w700,
-                color: row.isAccepted ? Q.quiet : Q.ink,
+                color: row.isAccepted ? AppColors.quieterText : AppColors.heading,
               ),
             ),
             const SizedBox(width: 6),
-            const Icon(Icons.chevron_left, size: 16, color: Q.copper),
+            const Icon(Icons.chevron_left, size: 16, color: AppColors.accent),
           ],
         ),
       ),

@@ -13,7 +13,6 @@ class AppFlowScaffold extends StatelessWidget {
     required this.steps,
     required this.step,
     required this.body,
-    this.rooms,
     this.actionLabel,
     this.onAction,
     this.onBack,
@@ -31,9 +30,6 @@ class AppFlowScaffold extends StatelessWidget {
 
   /// رقم الخطوة الحالية في [steps]، يبدأ من ١.
   final int step;
-
-  /// موقع الأوضة. null في طلب القسم الواحد، فمافيش شريط أوض.
-  final RoomProgress? rooms;
 
   final Widget body;
   final String? actionLabel;
@@ -60,13 +56,10 @@ class AppFlowScaffold extends StatelessWidget {
             AppHeader(
               title: title,
               subtitle: showProgress ? steps.subtitle(step) : null,
-              roomLabel: rooms?.line,
               actionLabel: actionLabel,
               onAction: onAction,
               onBack: onBack,
             ),
-            if (showProgress && rooms != null)
-              AppRoomsBar(current: rooms!.index, total: rooms!.total),
             if (showProgress)
               AppProgressSteps(steps: steps, current: step),
             if (banner != null)

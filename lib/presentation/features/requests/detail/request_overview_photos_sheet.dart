@@ -99,7 +99,7 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
       builder: (context, scroll) {
         return Container(
           decoration: const BoxDecoration(
-            color: _cSheet,
+            color: AppColors.ground,
             borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
           ),
           child: ListView(
@@ -153,9 +153,9 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: _s(context, 3.1, 10.5, 13),
+                      fontSize: context.sizes.f(3.1 * Sizes.designWidth / 100).clamp(10.5, 13),
                       fontWeight: FontWeight.w700,
-                      color: _cBrown,
+                      color: AppColors.primary,
                     ),
                   ),
                 ),
@@ -168,12 +168,12 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
                   borderRadius: BorderRadius.circular(16),
                   child: Container(
                     height: photoH,
-                    color: _cPhotoBg,
+                    color: AppColors.paperAlt,
                     child: photos.isEmpty
                         ? const Center(
                             child: Text(
                               'مفيش صور في الأوضة دي',
-                              style: TextStyle(color: _cSub),
+                              style: TextStyle(color: AppColors.ink2),
                             ),
                           )
                         : PageView.builder(
@@ -185,13 +185,13 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
                                 fit: StackFit.expand,
                                 children: [
                                   if (url.isEmpty)
-                                    const ColoredBox(color: _cPhotoBg)
+                                    const ColoredBox(color: AppColors.paperAlt)
                                   else
                                     Image.network(
                                       url,
                                       fit: BoxFit.cover,
                                       errorBuilder: (_, __, ___) =>
-                                          const ColoredBox(color: _cPhotoBg),
+                                          const ColoredBox(color: AppColors.paperAlt),
                                     ),
                                   if (photos.length > 1)
                                     PositionedDirectional(
@@ -213,7 +213,7 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
                                         child: Text(
                                           '${arDigits(_page + 1)} من ${arDigits(photos.length)}',
                                           style: TextStyle(
-                                            fontSize: _s(context, 2.4, 8, 10),
+                                            fontSize: context.sizes.f(2.4 * Sizes.designWidth / 100).clamp(8, 10),
                                             fontWeight: FontWeight.w700,
                                             color: Colors.white,
                                           ),
@@ -230,7 +230,7 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
               const SizedBox(height: 12),
               // شريط المصغرات + مربع الإضافة.
               SizedBox(
-                height: _s(context, 9.8, 32, 42),
+                height: context.sizes.d(9.8 * Sizes.designWidth / 100).clamp(32, 42),
                 child: ListView(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -280,7 +280,7 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
                 child: Text(
                   'اسحب لتقلّب · واضغط على الصورة الصغيرة للانتقال',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: context.sizes.f(10), color: _cHint),
+                  style: TextStyle(fontSize: context.sizes.f(10), color: AppColors.ink3),
                 ),
               ),
               const SizedBox(height: 16),

@@ -57,6 +57,10 @@ class _SentScreenState extends ConsumerState<SentScreen> {
   }
 
   String get _orderNumber {
+    // رقم الطلب الرسمي (OM-XXXXXX) هو اللي الورشة بتشوفه — نفس المرجع
+    // على كل شاشات العميل. الـuuid بيبقى احتياطي لحد ما الطلب يتحمّل.
+    final orderNumber = (_request?['order_number'] as String?)?.trim();
+    if (orderNumber != null && orderNumber.isNotEmpty) return orderNumber;
     final raw = widget.requestId.replaceAll('-', '');
     return raw.length >= 6
         ? raw.substring(0, 6).toUpperCase()
@@ -64,7 +68,8 @@ class _SentScreenState extends ConsumerState<SentScreen> {
   }
 
   String get _section {
-    final c = _request?['categories'] as Map<String, dynamic>?;
+    final raw = _request?['categories'];
+    final c = raw is Map ? Map<String, dynamic>.from(raw) : null;
     return (c?['name_ar'] as String?) ?? '';
   }
 
@@ -151,13 +156,13 @@ class _SentScreenState extends ConsumerState<SentScreen> {
               borderRadius: BorderRadius.circular(22),
               boxShadow: const [
                 BoxShadow(
-                  color: Color(0x6B3A2618),
+                  color: AppColors.ticketShadowLarge,
                   offset: Offset(0, 26),
                   blurRadius: 48,
                   spreadRadius: -26,
                 ),
                 BoxShadow(
-                  color: Color(0x0D3A2618),
+                  color: AppColors.ticketShadowSmall,
                   offset: Offset(0, 2),
                   blurRadius: 4,
                 ),
@@ -263,16 +268,6 @@ class _SentScreenState extends ConsumerState<SentScreen> {
                         context.push('/request/${widget.requestId}/share'),
                   ),
                 ),
-                const SizedBox(height: AppSpace.x2),
-                // الطلب زي ما استلمته: شاشة مستقلة، مدخلها من هنا ومن تفاصيل الطلب.
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-                  child: AppButtonSecondary(
-                    label: 'الطلب زي ما استلمته',
-                    onPressed: () =>
-                        context.push('/order/${widget.requestId}/receipt'),
-                  ),
-                ),
               ],
             ),
           ),
@@ -291,7 +286,7 @@ class _SentScreenState extends ConsumerState<SentScreen> {
                     spreadRadius: 7,
                   ),
                   const BoxShadow(
-                    color: Color(0xB249311F),
+                    color: AppColors.sentBadgeShadow,
                     offset: Offset(0, 14),
                     blurRadius: 24,
                     spreadRadius: -12,

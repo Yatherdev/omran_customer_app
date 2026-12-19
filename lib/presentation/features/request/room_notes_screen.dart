@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../data/catalog_repository.dart';
 import '../../../data/models.dart';
-import '../../../data/request_repository.dart';
 import '../../../widgets/app_banner.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_field.dart';
@@ -17,7 +16,8 @@ import '../../../core/kit/app_icons.dart';
 import '../../../widgets/app_skeleton.dart';
 import '../../../widgets/app_thumb_strip.dart';
 import 'full_furnishing_journey.dart';
-import '../../../core/error_log.dart';
+import 'journey_controller.dart';
+import 'journey_steps.dart';
 import '../../../core/theme/theme.dart';
 
 class RoomNotesScreen extends ConsumerStatefulWidget {
@@ -35,73 +35,57 @@ class RoomNotesScreen extends ConsumerStatefulWidget {
 }
 
 class _RoomNotesScreenState extends ConsumerState<RoomNotesScreen> {
+  // مفيش بيانات طلب في الشاشة: الملاحظة والصور من الكنترولر.
   final TextEditingController _notes = TextEditingController();
   final Map<String, String> _urls = <String, String>{};
-
-  RoomLoad? _load;
-  List<RequestPhoto> _photos = <RequestPhoto>[];
   bool _loading = true;
-  bool _saving = false;
   String? _error;
 
-  String get _roomName => _load?.name ?? '';
+  JourneyState get _journey =>
+      ref.read(journeyControllerProvider(widget.requestId));
+  JourneyController get _ctl =>
+      ref.read(journeyControllerProvider(widget.requestId).notifier);
+  RoomDraft get _room => _journey.room(widget.index);
+  List<RequestPhoto> get _photos => _journey.photosOf(widget.index);
+  String get _roomName => _room.nameAr;
 
   @override
   void initState() {
     super.initState();
+    _notes.addListener(_onTyped);
     _read();
   }
 
   @override
   void dispose() {
+    _notes.removeListener(_onTyped);
     _notes.dispose();
     super.dispose();
   }
 
+  /// كل حرف بيتكتب في الكنترولر — الحفظ عليه هو (مش على زرار).
+  void _onTyped() => _ctl.setRoomNotes(widget.index, _notes.text);
+
   Future<void> _read() async {
-    final request =
-        await ref.read(roomRequestProvider(widget.requestId).future);
-    final load = roomLoadFromRequest(
-      request,
-      widget.requestId,
-      widget.index,
-    );
+    await _ctl.load();
     if (!mounted) return;
-    if (!load.ok) {
+    final state = _journey;
+    if (!state.loaded) {
       setState(() {
-        _load = load;
         _loading = false;
-        _error = load.error;
+        _error = 'مش قادرين نقرا الطلب، جرّب تاني';
       });
       return;
     }
-    List<RequestPhoto> photos = <RequestPhoto>[];
-    try {
-      final all = await ref
-          .read(requestRepositoryProvider)
-          .fetchPhotos(widget.requestId);
-      photos = <RequestPhoto>[
-        for (final p in all)
-          if (p.roomIndex == widget.index) p,
-      ];
-    } catch (e) {
-      logError('room_notes_screen._read', e);
-      photos = <RequestPhoto>[];
-    }
-    if (!mounted) return;
     // «جرّب تاني» ميكتبش فوق ملاحظات المستخدم — بنملا المحفوظ
     // بس لو الخانة فاضية.
-    if (_notes.text.isEmpty) {
-      _notes.text = (load.room['notes'] as String?) ?? '';
-    }
+    if (_notes.text.isEmpty) _notes.text = _room.notes;
     setState(() {
-      _load = load;
-      _photos = photos;
       _loading = false;
       _error = null;
     });
     final catalog = ref.read(catalogRepositoryProvider);
-    for (final photo in photos) {
+    for (final photo in _photos) {
       if (_urls.containsKey(photo.id)) continue;
       final url = await catalog.signedUrl('request-media', photo.storagePath);
       if (!mounted) return;
@@ -110,58 +94,37 @@ class _RoomNotesScreenState extends ConsumerState<RoomNotesScreen> {
   }
 
   Future<void> _next() async {
-    final load = _load;
-    if (load == null || !load.ok) return;
-    setState(() {
-      _saving = true;
-      _error = null;
-    });
-    try {
-      final room = Map<String, dynamic>.from(load.room);
-      room['notes'] = _notes.text.trim();
-      await saveRoom(
-        ref.read(requestRepositoryProvider),
-        widget.requestId,
-        widget.index,
-        room,
+    _ctl.setRoomNotes(widget.index, _notes.text);
+    // بنستنى الحفظ الحالي، ومابنمنعش الانتقال لو فشل: البيانات في
+    // الكنترولر وهيرجع يحاول لوحده.
+    await _ctl.flush();
+    if (!mounted) return;
+    final last = widget.index + 1 >= _journey.rooms.length;
+    if (!last) {
+      context.push(
+        '/request/${widget.requestId}/room/${widget.index + 1}/camera',
       );
-      ref.invalidate(roomRequestProvider(widget.requestId));
-      if (!mounted) return;
-      setState(() => _saving = true);
-      await ref.read(roomRequestProvider(widget.requestId).future);
-      if (!mounted) return;
-      // الملاحظة بتتكتب كمان على صف الوحدة — الستاف بيقرا من هناك.
-      await ref.read(requestRepositoryProvider).saveRoomNote(
-            widget.requestId,
-            widget.index,
-            _notes.text,
-          );
-      if (load.hasNext) {
-        context.replace(
-          '/request/${widget.requestId}/room/${widget.index + 1}/camera',
-        );
-      } else {
-        // بعد آخر أوضة: الأولويات والميزانية، وبعدها الملاحظات والموعد،
-        // وبعدهم المراجعة.
-        context.replace('/request/${widget.requestId}/budget');
-      }
-    } catch (e) {
-      logError('room_notes_screen._next', e);
-      if (mounted) setState(() => _error = 'الملاحظات ماحفظتش، جرّب تاني');
-    } finally {
-      if (mounted) setState(() => _saving = false);
+    } else {
+      // بعد آخر أوضة: الأولويات والميزانية، وبعدها الملاحظات والموعد،
+      // وبعدهم المراجعة.
+      context.push('/request/${widget.requestId}/budget');
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final load = _load;
+    ref.watch(journeyControllerProvider(widget.requestId));
     // الخطأ بيظهر في البانر جوه الشاشة — مفيش صفحة خطأ بتستبدل
     // الخطوة. لو مفيش أوضة اتقرّت أصلاً، مكان المحتوى سطر خطأ
     // مختصر + «جرّب تاني» جوه نفس الإطار.
-    final ready = load != null && load.ok;
+    final ready = _journey.loaded && widget.index < _journey.rooms.length;
+    final nextName =
+        journeyPlanOf(ref, widget.requestId).nextLabelOf(
+      JourneyPlan.roomNotesKey,
+      room: widget.index,
+    );
     return AppFlowBody(
-      busy: _saving,
+      busy: _journey.save == JourneySave.saving,
       banner: _error == null
           ? null
           : AppBanner(
@@ -181,7 +144,7 @@ class _RoomNotesScreenState extends ConsumerState<RoomNotesScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      load?.error ?? 'مش قادرين نقرأ الأوضة',
+                      'مش قادرين نقرأ الأوضة',
                       style: AppType.of(context).caption
                           .copyWith(color: AppColors.danger),
                     ),
@@ -231,12 +194,14 @@ class _RoomNotesScreenState extends ConsumerState<RoomNotesScreen> {
                   ],
                 ),
       primary: AppButton(
-        label: load == null || !load.ok
+        label: !ready
             ? 'كمّل'
-            : (load.hasNext
-                ? 'كمّل · التالي: ${load.nextName}'
-                : 'كمّل · الأولويات والميزانية'),
-        onPressed: _loading || _saving ? null : _next,
+            : (nextName.isEmpty
+                ? 'كمّل · الأولويات والميزانية'
+                : 'كمّل · التالي: $nextName'),
+        onPressed: _loading || _journey.save == JourneySave.saving
+            ? null
+            : _next,
       ),
       secondary: AppButtonSecondary(
         label: 'رجوع',

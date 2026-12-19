@@ -29,37 +29,6 @@ part 'request_overview_rooms_sheet.dart';
 part 'request_overview_photos_sheet.dart';
 part 'request_overview_sheet_widgets.dart';
 
-// ألوان من ثيم التطبيق بس — مفيش hex في الملف ده.
-const Color _cInk = AppColors.ink;
-const Color _cBrown = AppColors.primary;
-const Color _cOrange = AppColors.orange;
-const Color _cCream = AppColors.paperAlt;
-const Color _cStrip = AppColors.accentSoft;
-const Color _cLine = AppColors.border2;
-const Color _cCardLine = AppColors.border2;
-const Color _cSoftLine = AppColors.divider;
-const Color _cRowLine = AppColors.divider;
-const Color _cDotEmpty = AppColors.border2;
-const Color _cSub = AppColors.ink2;
-const Color _cFaint = AppColors.ink3;
-const Color _cTodoLabel = AppColors.ink3;
-const Color _cSheet = AppColors.ground;
-const Color _cHandle = AppColors.border2;
-const Color _cClose = AppColors.paper;
-const Color _cPhotoBg = AppColors.paperAlt;
-const Color _cThumbLine = AppColors.border2;
-const Color _cHint = AppColors.ink3;
-const Color _cJourneyDone = AppColors.primary;
-const Color _cJourneyTodo = AppColors.border2;
-const Color _cNameDone = AppColors.ink2;
-const Color _cNameTodo = AppColors.ink3;
-
-/// المسافة بين سطر العدد وأول عنصر تحته في الشيتين.
-const double _roomsSubGap = 14;
-
-/// المسافة بين شريط الأوض والكارت اللي تحته.
-const double _roomsStripBottomGap = 14;
-
 const Map<String, String> _levelLabels = <String, String>{
   'economy': 'اقتصادي',
   'balanced': 'متوازن',
@@ -67,11 +36,11 @@ const Map<String, String> _levelLabels = <String, String>{
   'recommend': 'رشّح لي الأنسب',
 };
 
-/// مقياس المقاسات: القيمة بـ cqw متقيدة بين حد أدنى وأقصى.
-double _s(BuildContext context, double cqw, double min, double max) {
-  final w = MediaQuery.sizeOf(context).width;
-  return (cqw * w / 100).clamp(min, max);
-}
+/// المسافة بين سطر العدد وأول عنصر تحته في الشيتين.
+const double _roomsSubGap = 14;
+
+/// المسافة بين شريط الأوض والكارت اللي تحته.
+const double _roomsStripBottomGap = 14;
 
 class RequestOverview extends ConsumerStatefulWidget {
   const RequestOverview({
@@ -202,7 +171,8 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
   String get _singleRoomValue => _singleRoomName ?? 'أوضة';
 
 
-  int get _currentStep {
+  /// احتياطي لحد ما الـjourney يحمّل: الخطوة من requests.status زي الأول.
+  int get _fallbackStep {
     final raw = widget.request['status'];
     final status = raw is String
         ? RequestStatus.values.firstWhere(
@@ -233,6 +203,31 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
     }
   }
 
+  /// حالة الكارت من خطوات الرحلة (٦ مفاتيح بأحداثها) مش من requests.status:
+  /// قبل ما العقد يتوقّع بيظهر ٤ مراحل، وبعده ٦ على طول. المرحلة الحالية
+  /// = أول خطوة من غير تاريخ، ولو كله متسجّل بتبقى الأخيرة.
+  /// null في الـjourney (لسه بيحمّل) → السلوك القديم من status.
+  ({int count, int current}) _stepState(Map<String, dynamic>? journey) {
+    final steps = journey?['steps'];
+    if (steps is! List || steps.isEmpty) {
+      return (count: 4, current: _fallbackStep);
+    }
+    bool hasDate(int i) {
+      if (i >= steps.length || steps[i] is! Map) return false;
+      return (steps[i] as Map)['date'] != null;
+    }
+
+    final count = hasDate(3) ? 6 : 4;
+    var current = count;
+    for (var i = 0; i < count; i++) {
+      if (!hasDate(i)) {
+        current = i + 1;
+        break;
+      }
+    }
+    return (count: count, current: current);
+  }
+
   /// سطر فرعي لصف «مراجعة فنية»: أول ملاحظة من الفريق. لو فيه طلب
   /// تعديل معلّق بيرجّع null — مفيش سطر خالص تحت اسم الخطوة.
   String? _reviewSubtitle(Map<String, dynamic>? data) {
@@ -254,7 +249,7 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
     return null;
   }
 
-  /// ثلاث مراحل ليها مدخل. «استلام الطلب» صف للعرض بس.
+  /// المراحل اللي ليها مدخل. «استلام الطلب» صف للعرض بس.
   void _openStage(int index) {
     final id = _requestId;
     if (id == null) return;
@@ -271,14 +266,11 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
         }
         context.push('/request/$id/quote-doc');
       case 3:
-        final status = widget.request['status'];
-        final signed =
-            status == 'contracted' ||
-            status == 'in_production' ||
-            status == 'ready_for_delivery' ||
-            status == 'delivered' ||
-            status == 'closed';
-        context.push(signed ? '/order/$id/production' : '/order/$id/contract');
+        context.push('/order/$id/contract');
+      case 4:
+        context.push('/request/$id/payments');
+      case 5:
+        context.push('/order/$id/production');
       default:
         break;
     }
@@ -299,7 +291,11 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
         ? null
         : ref.watch(orderReviewProvider(requestId)).valueOrNull;
     // البانر وزرار العرض بيقروا من هنا: نفس مصدر الرحلة.
-    if (requestId != null) ref.watch(orderJourneyProvider(requestId));
+    final journey = requestId == null
+        ? null
+        : ref.watch(orderJourneyProvider(requestId)).valueOrNull;
+    final stepState = _stepState(journey);
+    final status = widget.request['status'];
 
     final reason = (widget.request['rejection_reason'] as String?)?.trim();
     final due = requestId == null
@@ -392,37 +388,44 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: _s(context, 3.2, 11, 13.5),
+                    fontSize: context.sizes.f(3.2 * Sizes.designWidth / 100).clamp(11, 13.5),
                     height: 1.25,
                     fontWeight: FontWeight.w700,
-                    color: _cBrown,
+                    color: AppColors.primary,
                   ),
                 ),
               ),
-              SizedBox(width: _s(context, 2, 6, 10)),
+              SizedBox(width: context.sizes.d(2 * Sizes.designWidth / 100).clamp(6, 10)),
               _StatusChip(label: widget.statusLabel, onTap: widget.onStatusTap),
             ],
           ),
         ),
-        SizedBox(height: _s(context, 3.2, 9, 15)),
-        // كارت الرحلة.
+        SizedBox(height: context.sizes.d(3.2 * Sizes.designWidth / 100).clamp(9, 15)),
+        // الملغي والمرفوض: شيب أحمر فوق الخطوات — الخطوات نفسها بتفضل
+        // زي آخر حدث وصل، مش بترجع لأولها.
+        if (status == 'cancelled' || status == 'rejected') ...[
+          Center(child: _TerminalChip(cancelled: status == 'cancelled')),
+          SizedBox(height: context.sizes.d(2 * Sizes.designWidth / 100).clamp(6, 10)),
+        ],
+        // كارت الرحلة — مبني من خطوات الأحداث مش من الحالة.
         Padding(
           padding: EdgeInsets.symmetric(horizontal: AppSpace.rowPadH),
           child: _JourneyCard(
-            step: _currentStep,
+            step: stepState.current,
+            stepCount: stepState.count,
             onStageTap: _openStage,
-            interactiveStages: const {1, 2, 3},
+            interactiveStages: const {1, 2, 3, 4, 5},
             subtitleFor: (i) => i == 1 ? _reviewSubtitle(reviewData) : null,
           ),
         ),
         if (hasBudget || hasCells) ...[
-          SizedBox(height: _s(context, 3.2, 9, 15)),
+          SizedBox(height: context.sizes.d(3.2 * Sizes.designWidth / 100).clamp(9, 15)),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: AppSpace.rowPadH),
             child: Text(
               'تفاصيل طلبك',
               style: TextStyle(
-                fontSize: _s(context, 4.1, 13.5, 17),
+                fontSize: context.sizes.f(4.1 * Sizes.designWidth / 100).clamp(13.5, 17),
                 height: 1.15,
                 fontWeight: FontWeight.w700,
                 color: AppColors.ink,
@@ -430,11 +433,11 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
             ),
           ),
           if (hasBudget) ...[
-            SizedBox(height: _s(context, 2.4, 7, 12)),
+            SizedBox(height: context.sizes.d(2.4 * Sizes.designWidth / 100).clamp(7, 12)),
             _BudgetStrip(band: band, range: range),
           ],
           if (hasCells) ...[
-            SizedBox(height: _s(context, 2.4, 7, 12)),
+            SizedBox(height: context.sizes.d(2.4 * Sizes.designWidth / 100).clamp(7, 12)),
             _CellsCard(
               rooms: rooms,
               singleRoomValue: _singleRoomValue,

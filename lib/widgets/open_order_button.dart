@@ -2,6 +2,8 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 
+import '../core/theme/theme.dart';
+
 /// زر «ابدأ طلب جديد» على شكل كاميرا زجاجية.
 ///
 /// وهو قافل: دايرة قطرها قد ارتفاع الزر، وراها بلور لصورة البطاقة اللي
@@ -20,7 +22,7 @@ class OpenOrderButton extends StatefulWidget {
     required this.labelStyle,
     required this.radius,
     required this.onTap,
-    this.glassColor = const Color(0xADC8742C),
+    this.glassColor = AppColors.openOrderGlass,
   });
 
   /// ارتفاع الزر الحالي في التطبيق. قطر الدايرة = نفس الرقم ده.
@@ -130,7 +132,7 @@ class _OpenOrderButtonState extends State<OpenOrderButton>
 
   @override
   Widget build(BuildContext context) {
-    final Color ink = widget.labelStyle.color ?? const Color(0xFFF5EFE6);
+    final Color ink = widget.labelStyle.color ?? AppColors.openOrderInk;
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         final double height = widget.height;
@@ -171,7 +173,7 @@ class _OpenOrderButtonState extends State<OpenOrderButton>
                     borderRadius: radius,
                     boxShadow: const <BoxShadow>[
                       BoxShadow(
-                        color: Color(0x33000000),
+                        color: AppColors.openOrderShadow,
                         blurRadius: 18,
                         offset: Offset(0, 8),
                       ),

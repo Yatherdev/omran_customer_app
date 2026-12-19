@@ -4,8 +4,7 @@ import '../../../core/formatters.dart';
 
 export '../../../data/payment_repository.dart';
 import '../../../data/payment_repository.dart';
-export '../quote_doc/quote_doc.dart' show Q;
-import '../quote_doc/quote_doc.dart' show Q;
+import '../../../core/theme/theme.dart';
 import '../../../data/realtime_db_tick.dart';
 
 /// مبلغ بأرقام عربية — كل مسار الفلوس بيمشي من هنا.
@@ -79,8 +78,8 @@ class PaymentCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Q.sheet,
-        border: Border.all(color: Q.sheetBorder),
+        color: AppColors.surface,
+        border: Border.all(color: AppColors.sheetBorder),
         borderRadius: BorderRadius.circular(16),
       ),
       child: child,

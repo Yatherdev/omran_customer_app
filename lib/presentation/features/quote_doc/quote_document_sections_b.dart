@@ -20,10 +20,10 @@ class _HistoryLine extends StatelessWidget {
       '$label${parts.join('  ·  ')}',
       textAlign: TextAlign.right,
       style: TextStyle(
-        fontFamily: Q.plex,
+        fontFamily: 'IBMPlexSansArabic',
         fontSize: context.sizes.f(9.5),
         height: 1.6,
-        color: Q.label,
+        color: AppColors.quietText,
       ),
     );
   }
@@ -66,7 +66,7 @@ class _SignatureRow extends StatelessWidget {
                     height: 22,
                     child: CustomPaint(painter: _SignatureSquiggle()),
                   ),
-                  Container(height: 1, color: Q.label),
+                  Container(height: 1, color: AppColors.quietText),
                   const SizedBox(height: 4),
                   Row(
                     children: [
@@ -75,19 +75,19 @@ class _SignatureRow extends StatelessWidget {
                           'عن عمران — التوقيع',
                           maxLines: 1,
                           style: TextStyle(
-                            fontFamily: Q.plex,
+                            fontFamily: 'IBMPlexSansArabic',
                             fontSize: context.sizes.f(9),
-                            color: Q.label,
+                            color: AppColors.quietText,
                           ),
                         ),
                       ),
-                      Q.ltr(
+                      Directionality(textDirection: TextDirection.ltr, child:
                         Text(
                           quoteDateAr(data.issuedAt),
                           style: TextStyle(
-                            fontFamily: Q.plex,
+                            fontFamily: 'IBMPlexSansArabic',
                             fontSize: context.sizes.f(9),
-                            color: Q.label,
+                            color: AppColors.quietText,
                           ),
                         ),
                       ),
@@ -103,7 +103,7 @@ class _SignatureRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const SizedBox(height: 22),
-                  Container(height: 1, color: Q.label),
+                  Container(height: 1, color: AppColors.quietText),
                   const SizedBox(height: 4),
                   Row(
                     children: [
@@ -112,18 +112,18 @@ class _SignatureRow extends StatelessWidget {
                           'توقيع العميل — الموافقة',
                           maxLines: 1,
                           style: TextStyle(
-                            fontFamily: Q.plex,
+                            fontFamily: 'IBMPlexSansArabic',
                             fontSize: context.sizes.f(9),
-                            color: Q.label,
+                            color: AppColors.quietText,
                           ),
                         ),
                       ),
                       Text(
                         'التاريخ',
                         style: TextStyle(
-                          fontFamily: Q.plex,
+                          fontFamily: 'IBMPlexSansArabic',
                           fontSize: context.sizes.f(9),
-                          color: Q.label,
+                          color: AppColors.quietText,
                         ),
                       ),
                     ],
@@ -142,7 +142,7 @@ class _SignatureSquiggle extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final p = Paint()
-      ..color = Q.ink
+      ..color = AppColors.heading
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.1
       ..strokeCap = StrokeCap.round;
@@ -183,7 +183,7 @@ class QuoteStamp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = kind == QuoteStampKind.approved ? Q.orange : Q.primary;
+    final color = kind == QuoteStampKind.approved ? AppColors.brandOrange : AppColors.primary;
     final label = kind == QuoteStampKind.approved ? 'معتمد' : 'عرض سعر';
     return SizedBox(
       width: size,
@@ -237,7 +237,7 @@ class _StampPainter extends CustomPainter {
     final tp = TextPainter(textDirection: TextDirection.rtl);
 
     void centre(String text, double fontSize, FontWeight weight, double dy,
-        {String family = Q.plex}) {
+        {String family = 'IBMPlexSansArabic'}) {
       tp.text = TextSpan(
         text: text,
         style: TextStyle(
@@ -277,7 +277,7 @@ class _StampPainter extends CustomPainter {
       tp.text = TextSpan(
         text: ch,
         style: TextStyle(
-          fontFamily: Q.plex,
+          fontFamily: 'IBMPlexSansArabic',
           fontSize: fontSize,
           color: color,
         ),
@@ -344,9 +344,9 @@ class _Footer extends StatelessWidget {
               maxLines: 1,
               softWrap: false,
               style: TextStyle(
-                fontFamily: Q.plex,
+                fontFamily: 'IBMPlexSansArabic',
                 fontSize: context.sizes.f(7.2),
-                color: Q.label,
+                color: AppColors.quietText,
               ),
             ),
           ),
@@ -356,9 +356,9 @@ class _Footer extends StatelessWidget {
           'صفحة ${toArabicDigits('${d.pageNumber}')} من ${toArabicDigits('${d.pageCount}')}',
           maxLines: 1,
           style: TextStyle(
-            fontFamily: Q.plex,
+            fontFamily: 'IBMPlexSansArabic',
             fontSize: context.sizes.f(7.2),
-            color: Q.label,
+            color: AppColors.quietText,
           ),
         ),
       ],

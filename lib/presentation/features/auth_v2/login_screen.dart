@@ -110,7 +110,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 ? OAuthProvider.google
                 : OAuthProvider.facebook,
           );
-      // returns via deep link -> auth state change -> shell
+      // لو رجع من المتصفح من غير جلسة (قفل النافذة مثلًا) الزرار لازم
+      // يرجع لحالته العادية، مش يفضل لودينج للأبد.
+      if (!mounted) return;
+      if (!ref.read(authRepositoryProvider).isSignedIn) {
+        setState(() => _socialLoading = null);
+      }
     } catch (e) {
       if (mounted) {
         final msg = mapAuthError(e).message;

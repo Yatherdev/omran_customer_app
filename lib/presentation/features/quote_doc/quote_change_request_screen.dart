@@ -8,7 +8,6 @@ import 'package:go_router/go_router.dart';
 import '../../../data/chat_repository.dart';
 import '../../../data/quote_repository.dart';
 import 'quote_document.dart';
-import 'quote_palette.dart';
 import 'quote_shared.dart';
 import 'quote_view_screen.dart';
 import '../../../core/theme/theme.dart';
@@ -143,14 +142,14 @@ class _QuoteChangeRequestScreenState
   Widget build(BuildContext context) {
     final async = ref.watch(quoteViewProvider(widget.versionId));
     return Scaffold(
-      backgroundColor: Q.page,
+      backgroundColor: AppColors.page,
       appBar: AppBar(
-        backgroundColor: Q.sheet,
-        foregroundColor: Q.ink,
+        backgroundColor: AppColors.surface,
+        foregroundColor: AppColors.heading,
         title: Text(
           'طلب تعديل',
           style: TextStyle(
-            fontFamily: Q.plex,
+            fontFamily: 'IBMPlexSansArabic',
             fontSize: context.sizes.f(16),
             fontWeight: FontWeight.w700,
           ),
@@ -177,11 +176,11 @@ class _QuoteChangeRequestScreenState
               Text(
                 'عايز تعدّل حاجة في العرض؟',
                 style: TextStyle(
-                  fontFamily: Q.plex,
+                  fontFamily: 'IBMPlexSansArabic',
                   fontSize: context.sizes.f(23),
                   height: 1.3,
                   fontWeight: FontWeight.w700,
-                  color: Q.ink,
+                  color: AppColors.heading,
                 ),
               ),
               const SizedBox(height: 8),
@@ -189,10 +188,10 @@ class _QuoteChangeRequestScreenState
                 'قولنا إيه اللي مش مناسب، وفريق عمران هيعتلك عرض معدّل. '
                 'العرض الحالي هيفضل شغال لحد ما توصل النسخة الجديدة.',
                 style: TextStyle(
-                  fontFamily: Q.plex,
+                  fontFamily: 'IBMPlexSansArabic',
                   fontSize: context.sizes.f(11.5),
                   height: 1.8,
-                  color: Q.label,
+                  color: AppColors.quietText,
                 ),
               ),
               const SizedBox(height: 16),
@@ -217,9 +216,9 @@ class _QuoteChangeRequestScreenState
               const SizedBox(height: 8),
               Container(
                 decoration: BoxDecoration(
-                  color: Q.sheet,
+                  color: AppColors.surface,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Q.sheetBorder),
+                  border: Border.all(color: AppColors.sheetBorder),
                 ),
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -229,20 +228,20 @@ class _QuoteChangeRequestScreenState
                   maxLines: 7,
                   textAlign: TextAlign.start,
                   style: TextStyle(
-                    fontFamily: Q.plex,
+                    fontFamily: 'IBMPlexSansArabic',
                     fontSize: context.sizes.f(12),
                     height: 1.7,
-                    color: Q.ink,
+                    color: AppColors.heading,
                   ),
                   decoration: InputDecoration(
                     border: InputBorder.none,
                     hintText: 'مثال: الدوالب عايزه بلون أفتح، وممكن أشيل الترسيحة '
                         'وأسيب السرير بس. تقدر تكتب أي تفاصيل تساعدنا نحسب صح.',
                     hintStyle: TextStyle(
-                      fontFamily: Q.plex,
+                      fontFamily: 'IBMPlexSansArabic',
                       fontSize: context.sizes.f(11.5),
                       height: 1.7,
-                      color: Q.quiet,
+                      color: AppColors.quieterText,
                     ),
                   ),
                 ),
@@ -273,8 +272,8 @@ class _QuoteChangeRequestScreenState
         Container(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
           decoration: const BoxDecoration(
-            color: Q.page,
-            border: Border(top: BorderSide(color: Q.barLine)),
+            color: AppColors.page,
+            border: Border(top: BorderSide(color: AppColors.hairline)),
           ),
           child: SafeArea(
             top: false,
@@ -310,10 +309,10 @@ class _FieldLabel extends StatelessWidget {
     return Text(
       text,
       style: TextStyle(
-        fontFamily: Q.plex,
+        fontFamily: 'IBMPlexSansArabic',
         fontSize: context.sizes.f(10.5),
         fontWeight: FontWeight.w700,
-        color: Q.label,
+        color: AppColors.quietText,
       ),
     );
   }
@@ -337,17 +336,17 @@ class _ReasonChip extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: selected ? Q.primary : Q.sheet,
+          color: selected ? AppColors.primary : AppColors.surface,
           borderRadius: BorderRadius.circular(9),
-          border: Border.all(color: selected ? Q.primary : Q.btnLine),
+          border: Border.all(color: selected ? AppColors.primary : AppColors.quietLine),
         ),
         child: Text(
           label,
           style: TextStyle(
-            fontFamily: Q.plex,
+            fontFamily: 'IBMPlexSansArabic',
             fontSize: context.sizes.f(11.5),
             fontWeight: FontWeight.w700,
-            color: selected ? Q.btnText : Q.money,
+            color: selected ? AppColors.onDarkSoft : AppColors.body,
           ),
         ),
       ),

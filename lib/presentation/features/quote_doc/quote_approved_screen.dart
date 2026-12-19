@@ -7,7 +7,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../data/payment_repository.dart';
 import 'quote_document.dart';
-import 'quote_palette.dart';
 import 'quote_shared.dart';
 import 'quote_view_screen.dart';
 import '../../../core/theme/theme.dart';
@@ -29,14 +28,14 @@ class QuoteApprovedScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(quoteViewProvider(versionId));
     return Scaffold(
-      backgroundColor: Q.page,
+      backgroundColor: AppColors.page,
       appBar: AppBar(
-        backgroundColor: Q.sheet,
-        foregroundColor: Q.ink,
+        backgroundColor: AppColors.surface,
+        foregroundColor: AppColors.heading,
         title: Text(
           'تم الاعتماد',
           style: TextStyle(
-            fontFamily: Q.plex,
+            fontFamily: 'IBMPlexSansArabic',
             fontSize: context.sizes.f(16),
             fontWeight: FontWeight.w700,
           ),
@@ -77,10 +76,10 @@ class QuoteApprovedScreen extends ConsumerWidget {
                 'تم اعتماد عرضك',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: Q.plex,
+                  fontFamily: 'IBMPlexSansArabic',
                   fontSize: context.sizes.f(22),
                   fontWeight: FontWeight.w700,
-                  color: Q.ink,
+                  color: AppColors.heading,
                 ),
               ),
               const SizedBox(height: 8),
@@ -89,10 +88,10 @@ class QuoteApprovedScreen extends ConsumerWidget {
                 'باقي خطوة واحدة عشان نبدأ التنفيذ.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: Q.plex,
+                  fontFamily: 'IBMPlexSansArabic',
                   fontSize: context.sizes.f(11.5),
                   height: 1.8,
-                  color: Q.label,
+                  color: AppColors.quietText,
                 ),
               ),
               const SizedBox(height: 16),
@@ -117,7 +116,7 @@ class QuoteApprovedScreen extends ConsumerWidget {
                       ],
                     ),
                     const SizedBox(height: 10),
-                    const Divider(height: 1, thickness: 1, color: Q.rowLine),
+                    const Divider(height: 1, thickness: 1, color: AppColors.rowLine),
                     const SizedBox(height: 4),
                     if (data.snapshot.hasSplit)
                       QuotePaymentStages(
@@ -152,9 +151,9 @@ class QuoteApprovedScreen extends ConsumerWidget {
                     Text(
                       'بعد ما توصل الدفعة الأولى',
                       style: TextStyle(
-                        fontFamily: Q.plex,
+                        fontFamily: 'IBMPlexSansArabic',
                         fontSize: context.sizes.f(10.5),
-                        color: Q.label,
+                        color: AppColors.quietText,
                       ),
                     ),
                     SizedBox(height: 10),
@@ -173,9 +172,9 @@ class QuoteApprovedScreen extends ConsumerWidget {
                 'نسخة العرض بالختم محفوظة في «طلباتي».',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: Q.plex,
+                  fontFamily: 'IBMPlexSansArabic',
                   fontSize: context.sizes.f(10.5),
-                  color: Q.quiet,
+                  color: AppColors.quieterText,
                 ),
               ),
             ],
@@ -184,8 +183,8 @@ class QuoteApprovedScreen extends ConsumerWidget {
         Container(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
           decoration: const BoxDecoration(
-            color: Q.page,
-            border: Border(top: BorderSide(color: Q.barLine)),
+            color: AppColors.page,
+            border: Border(top: BorderSide(color: AppColors.hairline)),
           ),
           child: SafeArea(
             top: false,

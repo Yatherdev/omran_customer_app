@@ -20,8 +20,6 @@ class JourneyRepository {
     return Map<String, dynamic>.from(res as Map);
   }
 
-  Future<Map<String, dynamic>> receipt(String requestId) =>
-      _call('get_order_receipt', requestId);
   // get_order_review_v2: نفس شكل get_order_review بالظبط، بس
   // annotations على الصور فيها الدبابيس المُرسلة للعميل بس.
   Future<Map<String, dynamic>> review(String requestId) =>
@@ -32,15 +30,6 @@ class JourneyRepository {
       _call('get_order_stages', requestId);
   Future<Map<String, dynamic>> journey(String requestId) =>
       _call('get_order_journey', requestId);
-
-  /// طلب تحقق نهائي على عرض سعر مُرسل. العميل بس اللي يقدر يناديها:
-  /// الخادم بيرفض أي حد تاني بـ not_request_owner.
-  Future<String> requestVerification(String versionId) async {
-    final res = await _client.rpc<dynamic>('request_verification', params: {
-      'p_version_id': versionId,
-    });
-    return res as String;
-  }
 
   Future<void> saveNoteReply(String noteId, String body) =>
       _client.rpc<dynamic>('save_review_note_reply',
