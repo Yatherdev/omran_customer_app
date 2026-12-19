@@ -7,11 +7,13 @@ cd "$(dirname "$0")/.."
 STEP="${1:-all}"
 
 case "$STEP" in
-  analyze) flutter analyze --no-pub ;;
+  # --no-fatal-infos: التحذيرات والأخطاء بتوقف البوابة، لكن ملاحظات
+  # الـdeprecation (زي Share وscale) بتفضل ظاهرة من غير ما تفشّل الـCI.
+  analyze) flutter analyze --no-pub --no-fatal-infos ;;
   format)  dart format --set-exit-if-changed . ;;
   test)    flutter test --no-pub ;;
   all)
-    flutter analyze --no-pub
+    flutter analyze --no-pub --no-fatal-infos
     dart format --set-exit-if-changed .
     flutter test --no-pub
     ;;

@@ -182,9 +182,9 @@ class AccountRepository {
 
   /// Customer's complaints via my_complaints() (3-day auto-close applied).
   Future<List<Map<String, dynamic>>> fetchMyComplaints() async {
-    final res = await _client.rpc('my_complaints');
+    final res = await _client.rpc<List<dynamic>>('my_complaints');
     return [
-      for (final r in (res as List).cast<Map<String, dynamic>>()) r
+      for (final r in res.cast<Map<String, dynamic>>()) r
     ];
   }
 

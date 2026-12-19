@@ -75,25 +75,26 @@ class JourneyPlan {
   static const String budgetKey = 'budget';
   static const String reviewKey = 'review';
 
-  /// أسماء خطوات الأوضة الستة، بالترتيب: تصميم ← ملاحظات ← مكان (اختياري)
-  /// ← أسئلة ← مقاسات.
+  /// أسماء خطوات الأوضة الستة، بالترتيب: تصميم ← ملاحظات الصور ← مكان
+  /// ← أسئلة ← مقاسات ← ملاحظات. الترتيب ده متغطي باختبارات
+  /// `test/journey/journey_plan_test.dart` — أي تغيير فيه يكسرها.
   static const List<String> roomStepLabels = <String>[
     'الصور',
     'ملاحظات الصور',
-    'الملاحظات',
     'المكان',
     'الأسئلة',
     'المقاسات',
+    'الملاحظات',
   ];
 
   /// مفاتيح خطوات الأوضة الستة، بنفس الترتيب.
   static const List<String> roomStepKeys = <String>[
     designKey,
     photoNotesKey,
-    roomNotesKey,
     placeKey,
     questionsKey,
     sizeKey,
+    roomNotesKey,
   ];
 
   /// كل مفاتيح الخطوات المعروفة. أي مفتاح براها غلط وبيبان في وضع

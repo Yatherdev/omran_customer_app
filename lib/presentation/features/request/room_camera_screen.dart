@@ -187,26 +187,6 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
     return ids;
   }
 
-  /// الدفع بيستنى الطلب يبقى مقروء — وهوا أصلاً متجهز من الشِل،
-  /// فمفيش صفحة بتتفتح فاضية أو بسكيلتون.
-  /// الـ provider بيرجّع null لو القراءة فشلت — ساعتها بنوقف بخطأ
-  /// بدل ما نفتح الخطوة الجاية على طلب مش متأكدين منه.
-  Future<void> _goNext(String path) async {
-    if (_requestId == null) return;
-    setState(() => _busy = true);
-    final request = _journey.loaded ? <String, dynamic>{} : null;
-    if (!mounted) return;
-    if (request == null) {
-      setState(() {
-        _busy = false;
-        _error = 'مش قادرين نفتح الخطوة الجاية، جرّب تاني';
-      });
-      return;
-    }
-    setState(() => _busy = false);
-    context.push(path);
-  }
-
   /// بيكتب أرقام الصور الجديدة جوه الأوضة، عشان الأوضة تعرف صورها.
   /// في أول شاشة من وضع الأوضة الواحدة مفيش أوضة لسه — بتتخطى بهدوء.
   Future<void> _savePhotoIds(List<String> newIds) async {

@@ -41,7 +41,6 @@ class SummaryScreen extends ConsumerStatefulWidget {
 class _SummaryScreenState extends ConsumerState<SummaryScreen> {
   Map<String, dynamic>? _request;
   List<RequestPhoto> _photos = [];
-  List<Map<String, dynamic>> _fieldRows = [];
   final Map<String, String> _urls = {};
   bool _loading = true;
   bool _submitting = false;
@@ -62,7 +61,6 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
       final repo = ref.read(requestRepositoryProvider);
       final request = await repo.fetchRequest(widget.requestId);
       final photos = await repo.fetchPhotos(widget.requestId);
-      final fieldRows = await repo.fetchFieldValues(widget.requestId);
       // التوقيع بالتوازي: صورة واحدة بتفشل متسقطش الشاشة — بتتخطى
       // وباقي الصور بتظهر بلينكاتها.
       final catalog = ref.read(catalogRepositoryProvider);
@@ -99,7 +97,6 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
       setState(() {
         _request = request;
         _photos = photos;
-        _fieldRows = fieldRows;
         _urls
           ..clear()
           ..addAll(urls);
@@ -123,17 +120,6 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
     final c = raw is Map ? Map<String, dynamic>.from(raw) : null;
     return (c?['name_ar'] as String?) ?? 'طلبك';
   }
-
-  Map<String, dynamic> get _fields => {
-        for (final r in _fieldRows)
-          r['field_key'] as String: {
-            'label': r['label_ar'],
-            'value_cm': r['value_cm'],
-            'source': r['source'],
-          },
-      };
-
-  int get _notes => _photos.where((p) => (p.note ?? '').isNotEmpty).length;
 
   List<Map<String, dynamic>> get _rooms =>
       ((_request?['rooms'] as List?) ?? const [])
