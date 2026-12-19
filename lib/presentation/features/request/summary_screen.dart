@@ -147,11 +147,18 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
     return parts.join(' · ');
   }
 
-  /// سطر «ملاحظاتك»: نص الملاحظات اللي العميل كتبه، أو «مفيش ملاحظات».
+  /// سطر «ملاحظاتك»: ملاحظات الأوض زي ما العميل كتبها، أو «مفيش ملاحظات».
+  /// الملاحظات بقت على كل أوضة، فالسطر بيجمعهم بدل ما يقرا حقل قديم
+  /// مبقاش حد بيكتبه.
   String get _notesSummary {
-    final notes = (_request?['notes'] as String?)?.trim() ?? '';
+    final notes = <String>[
+      for (final room in _rooms)
+        if ((room['notes'] as String?)?.trim().isNotEmpty == true)
+          (room['notes'] as String).trim(),
+    ];
     if (notes.isEmpty) return 'مفيش ملاحظات';
-    return notes.length <= 80 ? notes : '${notes.substring(0, 80)}…';
+    final text = notes.join(' · ');
+    return text.length <= 80 ? text : '${text.substring(0, 80)}…';
   }
 
   /// الأوضة اللي «+» في شريط الصور بيفتح كاميرتها: الأوضة اللي آخر صورة
@@ -302,7 +309,10 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                     AppSummaryRow(
                       title: 'ملاحظاتك',
                       detail: _notesSummary,
-                      onEdit: () => _edit('notes'),
+                      // الملاحظات بتتكتب في آخر خطوة جوه كل أوضة.
+                      onEdit: () => _edit(
+                        'room/${_rooms.isEmpty ? 0 : _rooms.length - 1}/notes',
+                      ),
                     ),
                     const SizedBox(height: AppSpace.x4),
                     // «هيتبعت على» + تغيير: submit_request بيكتب
