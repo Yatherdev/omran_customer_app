@@ -165,8 +165,8 @@ class _SignatureSquiggle extends CustomPainter {
 
 enum QuoteStampKind { quotation, approved }
 
-/// The circular stamp. Drawn, not an image, so it prints crisply at any size
-/// and carries the real offer number and date.
+/// الختم: صورة الحلقة المعتمدة من assets، والنص الحقيقي (الحالة + التاريخ +
+/// رقم العرض) بيتكتب فوقها بمقاسات ثابتة من التصميم، مش من مقاسات الخط.
 class QuoteStamp extends StatelessWidget {
   const QuoteStamp({
     super.key,
@@ -183,126 +183,77 @@ class QuoteStamp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = kind == QuoteStampKind.approved ? AppColors.brandOrange : AppColors.primary;
-    final label = kind == QuoteStampKind.approved ? 'معتمد' : 'عرض سعر';
+    final approved = kind == QuoteStampKind.approved;
+    final color = approved ? AppColors.brandOrange : AppColors.primary;
+    final label = approved ? 'معتمد' : 'عرض سعر';
+    final seal = approved
+        ? 'assets/brand/seal-quote-approved.png'
+        : 'assets/brand/seal-quote-pending.png';
+
     return SizedBox(
       width: size,
       height: size,
-      child: CustomPaint(
-        painter: _StampPainter(
-          color: color,
-          label: label,
-          date: quoteDateAr(issuedAt),
-          number: quoteOfferNoAr(offerNumber),
-        ),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Image.asset(seal, width: size, height: size, fit: BoxFit.contain),
+          // الوسط بيتغطى بأبيض لأن الصورة فيها رقم وتاريخ تصميم مطبوعين،
+          // وبعدها بنكتب القيم الحقيقية.
+          Container(
+            width: size * 0.72,
+            height: size * 0.50,
+            color: AppColors.surface,
+          ),
+          SizedBox(
+            width: size * 0.66,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  label,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontFamily: AppText.sans,
+                    fontSize: size * 0.128,
+                    height: 1.2,
+                    fontWeight: FontWeight.w700,
+                    color: color,
+                  ),
+                ),
+                Container(
+                  width: size * 0.26,
+                  height: 0.8,
+                  color: color,
+                ),
+                SizedBox(height: size * 0.035),
+                Text(
+                  ltrIsolate(quoteDateAr(issuedAt)),
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontFamily: AppText.sans,
+                    fontSize: size * 0.085,
+                    height: 1.35,
+                    color: color,
+                  ),
+                ),
+                Text(
+                  'رقم ${ltrIsolate(quoteOfferNoAr(offerNumber))}',
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontFamily: AppText.sans,
+                    fontSize: size * 0.085,
+                    height: 1.35,
+                    color: color,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
-}
-
-class _StampPainter extends CustomPainter {
-  _StampPainter({
-    required this.color,
-    required this.label,
-    required this.date,
-    required this.number,
-  });
-
-  final Color color;
-  final String label;
-  final String date;
-  final String number;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final c = Offset(size.width / 2, size.height / 2);
-    final r = size.width / 2;
-    final s = size.width;
-
-    final ring = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = math.max(1.0, s * 0.016);
-    canvas.drawCircle(c, r - 1, ring);
-    canvas.drawCircle(c, r * 0.78,
-        Paint()
-          ..color = color
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = math.max(0.8, s * 0.011));
-
-    // Text around the ring.
-    _arcText(canvas, c, r * 0.885, 'عمران للأثاث والتصنيع',
-        math.pi * 0.95, math.pi * 2.05, color, s * 0.065);
-    // Centre stack: label, latin, date, number. Spaced so nothing overlaps.
-    final tp = TextPainter(textDirection: TextDirection.rtl);
-
-    void centre(String text, double fontSize, FontWeight weight, double dy,
-        {String family = AppText.sans}) {
-      tp.text = TextSpan(
-        text: text,
-        style: TextStyle(
-          fontFamily: family,
-          fontSize: fontSize,
-          fontWeight: weight,
-          color: color,
-        ),
-      );
-      tp.layout();
-      tp.paint(canvas, Offset(c.dx - tp.width / 2, c.dy + dy));
-    }
-
-    // مقاسات نص الختم ثابتة (مش مشتقة من مقاسات خط الشاشة) عشان الختم
-    // ما يكبرش مع تغيير الخط.
-    centre(label, 13.6, FontWeight.w700, -s * 0.20);
-    centre(ltrIsolate(date), 8.2, FontWeight.w400, s * 0.02);
-    centre('رقم ${ltrIsolate(number)}', 8.2, FontWeight.w400, s * 0.13);
-  }
-
-  /// Lays characters along a circular arc, centred on [from]..[to].
-  void _arcText(
-    Canvas canvas,
-    Offset centre,
-    double radius,
-    String text,
-    double from,
-    double to,
-    Color color,
-    double fontSize, {
-    bool flip = false,
-  }) {
-    if (text.isEmpty) return;
-    final tp = TextPainter(textDirection: TextDirection.ltr);
-    final step = (to - from) / text.length;
-    for (var i = 0; i < text.length; i++) {
-      final ch = text[i];
-      if (ch.trim().isEmpty) continue;
-      tp.text = TextSpan(
-        text: ch,
-        style: TextStyle(
-          fontFamily: AppText.sans,
-          fontSize: fontSize,
-          color: color,
-        ),
-      );
-      tp.layout();
-      final a = from + step * (i + 0.5);
-      canvas.save();
-      canvas.translate(
-        centre.dx + radius * math.cos(a),
-        centre.dy + radius * math.sin(a),
-      );
-      canvas.rotate(flip ? a + math.pi / 2 : a - math.pi / 2);
-      tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
-      canvas.restore();
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _StampPainter old) =>
-      old.color != color ||
-      old.label != label ||
-      old.date != date ||
-      old.number != number;
 }
 
 // الفوتر
