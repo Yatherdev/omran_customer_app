@@ -9,11 +9,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omran/core/theme/theme.dart';
+import 'package:omran/data/finance_repository.dart';
 import 'package:omran/data/ops_config.dart';
 import 'package:omran/data/receipt_repository.dart';
 import 'package:omran/data/request_repository.dart';
 import 'package:omran/data/warranty_repository.dart';
 import 'package:omran/presentation/features/account/warranties_screen.dart';
+import 'package:omran/presentation/features/finance/finance_screen.dart';
+import 'package:omran/presentation/features/payment/payment_data.dart';
+import 'package:omran/presentation/features/payment/proof_screens.dart';
 import 'package:omran/presentation/features/payment/receipt_screen.dart';
 import 'package:omran/presentation/features/request/sent_screen.dart';
 
@@ -103,7 +107,33 @@ const _bigReceipt = PaymentReceipt(
   companyPhone: '01064319430',
 );
 
+/// حساب مالي بإجمالي كبير: بيتغطى بالكامل من غير overflow.
+const _finance = FinanceSnapshot(
+  contractedEgp: 12500000,
+  paidEgp: 9250000,
+  remainingEgp: 3250000,
+  dueNowEgp: 980000,
+  dueNowCount: 1,
+  requests: <FinanceRequestRow>[],
+  recentPayments: <FinancePaymentRow>[],
+  paymentsCount: 3,
+  receiptsCount: 2,
+);
+
+/// دفعة كبيرة: صفوف الملخص لازم تستحملها على تليفون صغير.
+const _bigPayment = OrderPayment(
+  id: 'p1',
+  requestId: 'r1',
+  kind: 'balance',
+  amountEgp: 1250000,
+  method: 'instapay',
+  state: 'due',
+);
+
 List<Override> _overrides({PaymentReceipt receipt = _receipt}) => <Override>[
+  orderPaymentProvider('p1').overrideWith((ref) async => _bigPayment),
+  orderNumberProvider('r1').overrideWith((ref) async => 'OM-001033'),
+  financeProvider.overrideWith((ref) async => _finance),
   requestRepositoryProvider.overrideWith((ref) => _FakeRequests(_sentRow)),
   opsConfigProvider.overrideWith((ref) async => OpsConfig.empty),
   myWarrantiesProvider.overrideWith((ref) async => _warranties),
@@ -164,6 +194,30 @@ void main() {
     expect(find.textContaining('RC-000118'), findsWidgets);
     expect(find.textContaining('OM-001033'), findsWidgets);
   });
+
+  for (final size in const [Size(390, 844), Size(360, 640), Size(320, 568)]) {
+    testWidgets('حسابي المالي بإجمالي كبير ${size.width.toInt()}', (
+      tester,
+    ) async {
+      await pump(tester, const FinanceScreen(), size: size, scale: 1.3);
+      expect(tester.takeException(), isNull);
+      expect(find.text('حسابي المالي'), findsWidgets);
+    });
+  }
+
+  for (final size in const [Size(360, 640), Size(320, 568)]) {
+    testWidgets('إثبات التحويل بمبلغ كبير ${size.width.toInt()}', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        const PaymentProofScreen(requestId: 'r1', paymentId: 'p1'),
+        size: size,
+        scale: 1.3,
+      );
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   // مبلغ كبير على تليفون صغير وبخط مكبّر: المبلغ بيصغّر جوه الكارت.
   for (final size in const [Size(360, 640), Size(320, 568)]) {
