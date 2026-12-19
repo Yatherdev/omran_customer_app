@@ -143,11 +143,15 @@ class AccountRepository {
 
   // -- complaints ----------------------------------------------------------
 
-  /// Uploads one complaint photo to request-media; returns the storage
+  /// Uploads one complaint photo to complaint-media; returns the storage
   /// path stored in complaints.photo_paths.
+  ///
+  /// الشكوى مش مربوطة بطلب، فمسار request-media كان بيخلي سياسة الـRLS
+  /// تحوّل كلمة «complaints» لـuuid وترمي 22P02. الـbucket ده مساره بيبدأ
+  /// بـ<uid>/ والسياسة بتقارن نص بنص.
   Future<String> uploadComplaintPhoto(List<int> bytes) async {
-    final path = 'complaints/$_uid/${const Uuid().v4()}.jpg';
-    await _client.storage.from('request-media').uploadBinary(
+    final path = '$_uid/${const Uuid().v4()}.jpg';
+    await _client.storage.from('complaint-media').uploadBinary(
           path,
           Uint8List.fromList(bytes),
           fileOptions: const FileOptions(contentType: 'image/jpeg'),
