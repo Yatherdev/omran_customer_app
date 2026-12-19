@@ -357,7 +357,10 @@ QuoteViewData _quoteView() {
   return const QuoteViewData(doc: doc, snapshot: snapshot, index: 1, count: 1);
 }
 
-List<Override> _overrides({PaymentReceipt receipt = _receipt}) => <Override>[
+List<Override> _overrides({
+  PaymentReceipt receipt = _receipt,
+  OpsConfig ops = OpsConfig.empty,
+}) => <Override>[
   quoteViewProvider('v1').overrideWith((ref) async => _quoteView()),
   journeyRepositoryProvider.overrideWith((ref) => _FakeJourney()),
   deliveryRepositoryProvider.overrideWith((ref) => _FakeDelivery()),
@@ -367,7 +370,7 @@ List<Override> _overrides({PaymentReceipt receipt = _receipt}) => <Override>[
   orderNumberProvider('r1').overrideWith((ref) async => 'OM-001033'),
   financeProvider.overrideWith((ref) async => _finance),
   requestRepositoryProvider.overrideWith((ref) => _FakeRequests(_sentRow)),
-  opsConfigProvider.overrideWith((ref) async => OpsConfig.empty),
+  opsConfigProvider.overrideWith((ref) async => ops),
   myWarrantiesProvider.overrideWith((ref) async => _warranties),
   receiptProvider('p1').overrideWith((ref) async => receipt),
 ];
@@ -377,8 +380,9 @@ Widget _host(
   Size size,
   double scale, {
   PaymentReceipt receipt = _receipt,
+  OpsConfig ops = OpsConfig.empty,
 }) => ProviderScope(
-  overrides: _overrides(receipt: receipt),
+  overrides: _overrides(receipt: receipt, ops: ops),
   child: MaterialApp(
     theme: buildAppTheme(
       Sizes(width: size.width, height: size.height, scale: 1, textScale: scale),
@@ -403,10 +407,11 @@ void main() {
     Size size = const Size(390, 844),
     double scale = 1,
     PaymentReceipt receipt = _receipt,
+    OpsConfig ops = OpsConfig.empty,
   }) async {
     await _loadFonts();
     await tester.binding.setSurfaceSize(size);
-    await tester.pumpWidget(_host(screen, size, scale, receipt: receipt));
+    await tester.pumpWidget(_host(screen, size, scale, receipt: receipt, ops: ops));
     await tester.pumpAndSettle();
   }
 
@@ -416,6 +421,23 @@ void main() {
     expect(find.text('استلمنا طلبك'), findsOneWidget);
     expect(find.textContaining('OM-001033'), findsWidgets);
     expect(find.text('أثاث كامل'), findsWidgets);
+  });
+
+  testWidgets('استلمنا طلبك: مفيش وعد بمدة صلاحية ثابتة', (tester) async {
+    // الإعداد متظبط على ١٥ يوم — الشاشة لازم تفضل تقول إن التاريخ في العرض،
+    // مش توعد برقم، لأن الموظف ممكن يختار مدة تانية وقت الإرسال.
+    await pump(
+      tester,
+      const SentScreen(requestId: 'r1'),
+      ops: const OpsConfig(quoteValidDays: 15),
+    );
+    expect(tester.takeException(), isNull);
+    expect(
+      find.text('بعد المراجعة، ومكتوب فيه تاريخ انتهاء صلاحيته'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('ساري'), findsNothing);
+    expect(find.textContaining('١٥ يوم'), findsNothing);
   });
 
   testWidgets('ضماناتي: الضمان النشط ظاهر', (tester) async {
@@ -431,6 +453,22 @@ void main() {
     expect(find.textContaining('RC-000118'), findsWidgets);
     expect(find.textContaining('OM-001033'), findsWidgets);
   });
+
+  for (final size in const [Size(390, 844), Size(360, 640), Size(320, 568)]) {
+    testWidgets('استلمنا طلبك من غير overflow ${size.width.toInt()}', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        const SentScreen(requestId: 'r1'),
+        size: size,
+        scale: 1.3,
+        ops: const OpsConfig(quoteValidDays: 15),
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.text('استلمنا طلبك'), findsOneWidget);
+    });
+  }
 
   for (final size in const [Size(390, 844), Size(360, 640), Size(320, 568)]) {
     testWidgets('حسابي المالي بإجمالي كبير ${size.width.toInt()}', (

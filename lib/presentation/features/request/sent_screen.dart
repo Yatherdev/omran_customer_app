@@ -253,12 +253,11 @@ class _SentScreenState extends ConsumerState<SentScreen> {
                                   '${workHoursPhrase(ops.expectedResponseHours!)}',
                       ),
                       const SizedBox(height: 17),
+                      // ممنوع وعد برقم ثابت: المدة بتتحدد وقت إرسال العرض، ومكتوبة
+                      // في رأس العرض نفسه.
                       _nextStep(
                         'عرض السعر',
-                        ops.quoteValidDays == null
-                            ? 'بعد المراجعة'
-                            : 'بعد المراجعة، ويبقى ساري '
-                                  '${daysPhrase(ops.quoteValidDays!)}',
+                        'بعد المراجعة، ومكتوب فيه تاريخ انتهاء صلاحيته',
                       ),
                     ],
                   ),
