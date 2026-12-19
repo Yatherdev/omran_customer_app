@@ -33,7 +33,6 @@ String quoteNumAr(num? n, {int decimals = 0}) =>
     formatNumberAr(n, decimals: decimals);
 
 /// 62000 -> «٦٢٬٠٠٠ ج.م». The ONLY place the currency is appended.
-/// (The staff app's staffMoneyAr appends «ج.م» twice — do not copy it here.)
 String quoteMoneyAr(num? n) {
   if (n == null) return '—';
   return '${quoteNumAr(n)} ج.م';
