@@ -12,7 +12,6 @@ import 'package:omran/core/theme/theme.dart';
 import 'package:omran/data/finance_repository.dart';
 import 'package:omran/data/ops_config.dart';
 import 'package:omran/data/receipt_repository.dart';
-import 'package:omran/data/payment_repository.dart';
 import 'package:omran/data/request_repository.dart';
 import 'package:omran/data/warranty_repository.dart';
 import 'package:omran/presentation/features/account/warranties_screen.dart';
