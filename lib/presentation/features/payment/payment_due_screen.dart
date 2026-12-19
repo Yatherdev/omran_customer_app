@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/formatters.dart';
+import '../../../widgets/feedback.dart';
 import '../../../data/journey_repository.dart';
 import '../quote_doc/quote_document.dart';
 import 'payment_data.dart';
@@ -43,11 +44,9 @@ class PaymentDueScreen extends ConsumerWidget {
         loading: () => const Center(
           child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary),
         ),
-        error: (_, __) => Center(
-          child: TextButton(
-            onPressed: () => ref.invalidate(orderPaymentsProvider(requestId)),
-            child: const Text('حصلت مشكلة، جرّب تاني'),
-          ),
+        error: (_, __) => AppErrorState(
+          title: 'مش قادرين نحمّل الدفعات',
+          onRetry: () => ref.invalidate(orderPaymentsProvider(requestId)),
         ),
         data: (rows) => _body(
             context,
