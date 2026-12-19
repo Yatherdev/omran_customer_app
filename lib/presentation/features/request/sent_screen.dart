@@ -217,8 +217,11 @@ class _SentScreenState extends ConsumerState<SentScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(child: _dataCell('نوع الطلب', _section)),
-                      const SizedBox(width: 16),
-                      Expanded(child: _dataCell('الوقت', _createdAt)),
+                      // صف الوقت بيختفي لو مفيش وقت مسجل: ممنوع خانة فاضية.
+                      if (_createdAt.isNotEmpty) ...[
+                        const SizedBox(width: 16),
+                        Expanded(child: _dataCell('الوقت', _createdAt)),
+                      ],
                     ],
                   ),
                 ),

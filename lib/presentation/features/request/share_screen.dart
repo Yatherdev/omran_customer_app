@@ -324,8 +324,9 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                // العنوان في البار فوق اسم الشاشة؛ الهيرو بيقول الغرض منها.
                 const AppHero(
-                  title: 'شارك طلبك',
+                  title: 'كده هيبان طلبك للورشة',
                   message: 'الصفحة دي بتجمع طلبك في ورقة واحدة. تقدر تنزّلها PDF، أو تبعتها على واتساب.',
                 ),
                 const SizedBox(height: AppSpace.x4),
