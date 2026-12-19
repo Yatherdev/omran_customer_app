@@ -1,19 +1,21 @@
 import 'package:flutter/material.dart';
-import '../core/kit/app_icons.dart';
 import '../core/theme/theme.dart';
 import 'selectable_card.dart';
 
 /// One card in the section grid: 1.5px border, radius 14, white; the chosen one
-/// takes a walnut border and #F7F2EB fill. Icon square 30 at the top-start,
-/// name 11/700, caption 9/#7A6B5E in the customer's own words.
+/// takes a walnut border and #F7F2EB fill. The furniture drawing sits at the
+/// top-start, then name 11/700, caption 9/#7A6B5E in the customer's own words.
 /// Two columns, 8px gap. Never a Material Card: it brings its own elevation
 /// and radius and the grid stops matching.
+/// ارتفاع رسمة القسم جوه الكارت. التصميم بيحط الرسمة فوق الاسم والكابشن.
+const double _artHeight = 64;
+
 class AppSectionCard extends StatelessWidget {
   const AppSectionCard({
     super.key,
     required this.title,
     required this.caption,
-    required this.icon,
+    required this.image,
     this.selected = false,
     this.badge,
     this.onTap,
@@ -21,7 +23,8 @@ class AppSectionCard extends StatelessWidget {
 
   final String title;
   final String caption;
-  final String icon;
+  /// رسمة الأثاث من التصميم المعتمد — بديل الأيقونة المسطحة.
+  final String image;
   final bool selected;
 
   /// The customer's selection order on a room card: ١، ٢، ٣ … Null on a card
@@ -40,9 +43,18 @@ class AppSectionCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              AppSectionIcon(icon),
-              const Spacer(),
+              Expanded(
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Image.asset(
+                    image,
+                    height: _artHeight,
+                    fit: BoxFit.contain,
+                  ),
+                ),
+              ),
               if (badge != null) _OrderBadge(badge!),
             ],
           ),

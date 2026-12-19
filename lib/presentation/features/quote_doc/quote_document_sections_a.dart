@@ -17,7 +17,7 @@ class _Header extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Image.asset(
-              'assets/brand/omran-lockup-dark@2x.png',
+              'assets/brand/omran-lockup-dark.png',
               height: 28.2,
               fit: BoxFit.contain,
             ),

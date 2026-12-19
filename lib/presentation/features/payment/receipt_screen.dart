@@ -157,7 +157,7 @@ class _ReceiptSheet extends StatelessWidget {
             child: Column(
               children: [
                 Image.asset(
-                  'assets/brand/omran-lockup-dark@2x.png',
+                  'assets/brand/omran-lockup-dark.png',
                   height: s.d(AppSize.glassLogo),
                 ),
                 SizedBox(height: s.d(10)),

@@ -140,7 +140,7 @@ class AuthSocialButton extends StatelessWidget {
                   ),
                 )
               : provider == 'google'
-                  ? Image.asset('assets/brand/google-g@2x.png',
+                  ? Image.asset('assets/brand/google-g.png',
                       width: AppSpace.x6, height: AppSpace.x6)
                   : const Icon(Icons.facebook,
                       size: AuthDims.iconXl, color: AppColors.socialFacebook),
