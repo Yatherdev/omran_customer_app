@@ -198,6 +198,52 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
 
   void _edit(String route) => context.push('/request/${widget.requestId}/$route');
 
+  /// «ملاحظاتك» بتجمع ملاحظات كل الأوض، فلازم التعديل يوصّل لأي أوضة منهم —
+  /// مش لآخر أوضة بس. أوضة واحدة: ندخل عليها على طول. أكتر: نعرض الأوض كلها
+  /// بملاحظاتها والعميل يختار اللي عايز يعدّلها.
+  Future<void> _editNotes() async {
+    if (_rooms.isEmpty) return;
+    if (_rooms.length == 1) {
+      _edit('room/0/notes');
+      return;
+    }
+    final picked = await showModalBottomSheet<int>(
+      context: context,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.card)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.symmetric(vertical: AppSpace.x3),
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                  AppSpace.screenPadding, 0, AppSpace.screenPadding, AppSpace.x2),
+              child: Text('ملاحظات أي أوضة؟', style: AppText.of(ctx).section),
+            ),
+            for (var i = 0; i < _rooms.length; i++)
+              ListTile(
+                title: Text('${arDigits(i + 1)}. ${_rooms[i]['name_ar'] ?? ''}',
+                    style: AppText.of(ctx).bodyMedium),
+                subtitle: Text(
+                  ((_rooms[i]['notes'] as String?)?.trim().isNotEmpty ?? false)
+                      ? (_rooms[i]['notes'] as String).trim()
+                      : 'مفيش ملاحظات',
+                  style: AppText.of(ctx).caption,
+                ),
+                trailing: const Icon(Icons.edit_outlined,
+                    size: 18, color: AppColors.primary),
+                onTap: () => Navigator.of(ctx).pop(i),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (picked != null && mounted) _edit('room/$picked/notes');
+  }
+
   /// مفيش طلب لسه: نفس مدخل «ابدأ طلب جديد»، اختيار الأوضة الأول وبعدها
   /// الصور، عشان الشريط يمشي من أول خطوة وميرجعش لورا.
   void _startSingle() {
@@ -310,9 +356,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                       title: 'ملاحظاتك',
                       detail: _notesSummary,
                       // الملاحظات بتتكتب في آخر خطوة جوه كل أوضة.
-                      onEdit: () => _edit(
-                        'room/${_rooms.isEmpty ? 0 : _rooms.length - 1}/notes',
-                      ),
+                      onEdit: _editNotes,
                     ),
                     const SizedBox(height: AppSpace.x4),
                     // «هيتبعت على» + تغيير: submit_request بيكتب

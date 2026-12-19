@@ -252,5 +252,5 @@ Deletes: `request_photos` row delete also removes storage object (`request_repos
 - `request_detail_variants` preview screen was removed earlier; account 'about' legal screens use hardcoded headings.
 - `delivery_screen.dart` rating flow writes `deliveries.rating` — customer-facing review exists outside journey spec.
 - `complaints.ticket_no` auto-generation, `customer_addresses`, `favorites`, `warranties` account pages.
-- `WorkType.painting` + `paintTierLabel` helper.
+- `WorkType.painting` + `work_subtype` tiers.
 - `photo annotations` (`add_photo_annotation`, `reply_photo_annotation` RPCs) for expert↔customer markup on photos.
