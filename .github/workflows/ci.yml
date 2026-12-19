@@ -12,6 +12,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      # نسخة الجافا على الـrunner الافتراضي بقت ٢٥، والـKotlin 2.1 مش
+      # عارف يقرا رقمها (IllegalArgumentException: 25.0.5.1). بنثبّت ١٧
+      # اللي AGP 8.9 بيتوقعها.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
       # النسخة مثبتة عمدًا: analyze/goldens بيتغيروا مع كل نسخة Flutter،
       # والبوابة لازم تكون قابلة للتكرار. 3.35.7 = Dart 3.9.2 اللي
       # pubspec.yaml بيطلبه (sdk: ^3.9.2).
@@ -46,4 +53,4 @@ jobs:
       - name: Test
         run: tools/check.sh test
       - name: Build APK (dev)
-        run: flutter build apk --debug --flavor dev --dart-define-from-file=env/dev.ci.json --verbose
+        run: flutter build apk --debug --flavor dev --dart-define-from-file=env/dev.ci.json
