@@ -124,7 +124,7 @@ class FactRow extends StatelessWidget {
           const SizedBox(width: AppSpace.x2),
           // الليبل بيلف بدل ما يزنق القيمة في عمود ضيق.
           Flexible(
-            flex: 2,
+            flex: 3,
             child: Text(label,
                 textAlign: TextAlign.end,
                 maxLines: 2,
