@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Subscribes to postgres_changes on [table] and calls [onChange] for every
@@ -13,14 +14,23 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// قبل كده كل جدول كان بيفتح قناته، فشاشة بتشترك في ٣ جداول = ٣ قنوات
 /// و٣ نداءات على نفس التغيير. القناة الواحدة بمستمع لكل جدول بتفضل نفس
 /// مصادر الأحداث بالظبط، بس الاشتراك واحد.
+/// العميل اللي الاشتراكات بتفتح عليه.
+///
+/// التطبيق بياخده من Supabase.instance، والتست بيستبدله بـnull فمفيش قناة
+/// بتتفتح ولا مؤقّت بيفضل شغال بعد ما الشاشة تقفل.
+final realtimeClientProvider = Provider<SupabaseClient?>(
+  (ref) => Supabase.instance.client,
+);
+
 void Function() subscribeTables(
+  SupabaseClient client,
   List<(String, String?, String?)> specs,
   void Function(PostgresChangePayload) onChange,
 ) {
   if (specs.isEmpty) return () {};
-  final client = Supabase.instance.client;
-  final channel = client
-      .channel('rt-multi-${DateTime.now().microsecondsSinceEpoch}');
+  final channel = client.channel(
+    'rt-multi-${DateTime.now().microsecondsSinceEpoch}',
+  );
   for (final (table, filterColumn, filterValue) in specs) {
     channel.onPostgresChanges(
       event: PostgresChangeEvent.all,
@@ -36,33 +46,6 @@ void Function() subscribeTables(
       callback: onChange,
     );
   }
-  channel.subscribe();
-  return () => channel.unsubscribe();
-}
-
-void Function() subscribeTable(
-  String table,
-  void Function(PostgresChangePayload) onChange, {
-  String? filterColumn,
-  String? filterValue,
-}) {
-  final client = Supabase.instance.client;
-  final channel = client.channel('rt-$table-${DateTime.now().microsecondsSinceEpoch}');
-  void cb(PostgresChangePayload p) => onChange(p);
-  channel
-      .onPostgresChanges(
-        event: PostgresChangeEvent.all,
-        schema: 'public',
-        table: table,
-        filter: (filterColumn != null && filterValue != null)
-            ? PostgresChangeFilter(
-                type: PostgresChangeFilterType.eq,
-                column: filterColumn,
-                value: filterValue,
-              )
-            : null,
-        callback: cb,
-      );
   channel.subscribe();
   return () => channel.unsubscribe();
 }
