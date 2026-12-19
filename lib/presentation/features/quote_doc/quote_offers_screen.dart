@@ -101,7 +101,7 @@ class QuoteOffersScreen extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
             children: [
               Text(
-                '${quoteNumAr(rows.length)} عروض · عرض لكل أوضة',
+                '${quoteNumAr(rows.length)} عروض',
                 style: TextStyle(
                   fontFamily: AppText.sans,
                   fontSize: context.sizes.f(10.5),
@@ -121,7 +121,7 @@ class QuoteOffersScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                'كل أوضة ليها عرضها. افتح العرض اللي عايزه واعتمده — '
+                'الطلب ممكن يكون ليه أكتر من عرض. افتح العرض اللي عايزه واعتمده — '
                 'واعتماد أي عرض بيلغي باقي العروض.',
                 style: TextStyle(
                   fontFamily: AppText.sans,

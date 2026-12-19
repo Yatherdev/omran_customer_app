@@ -200,7 +200,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('عروض طلبك'), findsOneWidget);
-    expect(find.textContaining('عروض · عرض لكل أوضة'), findsOneWidget);
+    expect(find.textContaining('عروض'), findsWidgets);
+    // مفيش كلام عن «عرض لكل أوضة»: الطلب بقى أوضة واحدة.
+    expect(find.textContaining('لكل أوضة'), findsNothing);
     expect(find.text('VIEW v1'), findsNothing);
   });
 }
