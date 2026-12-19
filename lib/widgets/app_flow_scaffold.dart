@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../presentation/features/request/order_steps.dart';
+import 'app_flow_body.dart';
 import 'app_header.dart';
 import 'app_step_bar.dart';
 import '../core/theme/theme.dart';
@@ -62,54 +63,15 @@ class AppFlowScaffold extends StatelessWidget {
             ),
             if (showProgress)
               AppProgressSteps(steps: steps, current: step),
-            if (banner != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpace.screenPadding,
-                  0,
-                  AppSpace.screenPadding,
-                  AppSpace.blockGap,
-                ),
-                child: banner,
-              ),
             Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpace.screenPadding,
-                  AppSpace.x2,
-                  AppSpace.screenPadding,
-                  AppSpace.x6,
-                ),
-                children: [body],
+              child: AppFlowBody(
+                banner: banner,
+                busy: busy,
+                body: body,
+                primary: primary,
+                secondary: secondary,
               ),
             ),
-            if (busy)
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: AppSpace.screenPadding),
-                child: LinearProgressIndicator(
-                  minHeight: 3,
-                  color: AppColors.primary,
-                  backgroundColor: AppColors.stepTrack,
-                ),
-              ),
-            if (primary != null || secondary != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpace.screenPadding,
-                  AppSpace.x2,
-                  AppSpace.screenPadding,
-                  AppSpace.x4,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (primary != null) primary!,
-                    if (primary != null && secondary != null)
-                      const SizedBox(height: AppSpace.blockGap),
-                    if (secondary != null) secondary!,
-                  ],
-                ),
-              ),
           ],
         ),
       ),
