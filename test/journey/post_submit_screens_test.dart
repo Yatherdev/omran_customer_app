@@ -8,10 +8,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:omran/core/theme/theme.dart';
 import 'package:omran/data/finance_repository.dart';
 import 'package:omran/data/ops_config.dart';
 import 'package:omran/data/receipt_repository.dart';
+import 'package:omran/data/delivery_repository.dart';
+import 'package:omran/data/models.dart';
 import 'package:omran/data/journey_repository.dart';
 import 'package:omran/data/realtime.dart';
 import 'package:omran/data/request_repository.dart';
@@ -20,7 +23,9 @@ import 'package:omran/presentation/features/account/warranties_screen.dart';
 import 'package:omran/presentation/features/finance/finance_screen.dart';
 import 'package:omran/presentation/features/payment/payment_data.dart';
 import 'package:omran/presentation/features/payment/proof_screens.dart';
+import 'package:omran/presentation/features/execution/delivery_screen.dart';
 import 'package:omran/presentation/features/journey/order_contract_screen.dart';
+import 'package:omran/presentation/features/journey/order_production_screen.dart';
 import 'package:omran/presentation/features/quote_doc/quote_confirm_sheet.dart';
 import 'package:omran/presentation/features/quote_doc/quote_document.dart';
 import 'package:omran/presentation/features/quote_doc/quote_view_screen.dart';
@@ -62,10 +67,55 @@ const _contract = <String, dynamic>{
   },
 };
 
+/// مراحل الإنتاج زي ما get_order_stages بترجّعها للعميل.
+const _stages = <String, dynamic>{
+  'order_number': 'OM-001033',
+  'lead_days': 30,
+  'elapsed_days': 12,
+  'delivery_date': '2027-01-15',
+  'records': <Map<String, dynamic>>[
+    <String, dynamic>{
+      'stage_key': 'manufacturing',
+      'happened_on': '2026-12-18',
+      'note': 'النجارة خلصت',
+      'photos': <Map<String, dynamic>>[],
+    },
+    <String, dynamic>{
+      'stage_key': 'finishing',
+      'happened_on': '2026-12-22',
+      'note': 'الدهان',
+      'photos': <Map<String, dynamic>>[],
+    },
+  ],
+};
+
+/// تسليم متسجل بضمان.
+const _delivery = Delivery(
+  id: 'd1',
+  deliveredAt: '2027-01-14T10:00:00Z',
+  rating: null,
+  review: null,
+  warrantyMonths: 12,
+  warrantyStart: '2027-01-14',
+  warrantyEnd: '2028-01-14',
+);
+
+/// مستودع تسليم بيرجّع تسليم جاهز من غير شبكة.
+class _FakeDelivery implements DeliveryRepository {
+  @override
+  Future<Delivery?> fetchDelivery(String requestId) async => _delivery;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 /// مستودع رحلة بيقرا من خريطة جاهزة، من غير شبكة.
 class _FakeJourney implements JourneyRepository {
   @override
   Future<Map<String, dynamic>> contract(String requestId) async => _contract;
+
+  @override
+  Future<Map<String, dynamic>> stages(String requestId) async => _stages;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -266,6 +316,7 @@ QuoteViewData _quoteView() {
 List<Override> _overrides({PaymentReceipt receipt = _receipt}) => <Override>[
   quoteViewProvider('v1').overrideWith((ref) async => _quoteView()),
   journeyRepositoryProvider.overrideWith((ref) => _FakeJourney()),
+  deliveryRepositoryProvider.overrideWith((ref) => _FakeDelivery()),
   // من غير عميل realtime: مفيش قناة بتتفتح في التست.
   realtimeClientProvider.overrideWithValue(null),
   orderPaymentProvider('p1').overrideWith((ref) async => _bigPayment),
@@ -297,6 +348,11 @@ Widget _host(
 );
 
 void main() {
+  // الشاشات اللي بتكتب تاريخ عربي محتاجة بيانات اللغة.
+  setUpAll(() async {
+    await initializeDateFormatting('ar', null);
+  });
+
   Future<void> pump(
     WidgetTester tester,
     Widget screen, {
@@ -411,6 +467,29 @@ void main() {
       );
       expect(tester.takeException(), isNull);
       expect(find.textContaining('CT-OM-001033'), findsWidgets);
+    });
+  }
+
+  for (final size in const [Size(390, 844), Size(360, 640), Size(320, 568)]) {
+    testWidgets('الإنتاج ${size.width.toInt()}', (tester) async {
+      await pump(
+        tester,
+        const OrderProductionScreen(requestId: 'r1'),
+        size: size,
+        scale: 1.3,
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.text('التصنيع'), findsWidgets);
+    });
+
+    testWidgets('التسليم ${size.width.toInt()}', (tester) async {
+      await pump(
+        tester,
+        const DeliveryScreen(requestId: 'r1'),
+        size: size,
+        scale: 1.3,
+      );
+      expect(tester.takeException(), isNull);
     });
   }
 
