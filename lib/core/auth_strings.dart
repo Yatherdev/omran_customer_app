@@ -133,7 +133,7 @@ abstract final class AuthStrings {
   static const nameLabel = 'الاسم';
   static const signupButton = 'إنشاء حساب';
   static const signupTermsNote =
-      'بإنشاء الحساب أنت موافق على شروط الاستخدام و سياسة الخصوصية';
+      'بإنشاء الحساب أنت موافق على شروط الاستخدام وسياسة الخصوصية';
   static const haveAccountLine = 'لديك حساب بالفعل؟';
   static const loginLink = 'تسجيل الدخول';
   static const sendCodeButton = 'ابعت رابط الاستعادة';
