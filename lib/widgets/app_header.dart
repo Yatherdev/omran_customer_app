@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/kit/app_icons.dart';
 import '../core/offline_status.dart';
+import '../data/auth_repository.dart';
 import '../core/theme/theme.dart';
 
 /// هيدر الشاشة: دايرة رجوع، العنوان، سطر الخطوة، وسطر الأوضة لما يكون فيه أوض.
@@ -84,8 +86,31 @@ class AppHeader extends StatelessWidget {
 
 /// شريط صغير تحت الهيدر: بيظهر بس وهو شايف إن آخر طلب فشل بسبب الشبكة،
 /// وبيختفي لوحده أول ما طلب يرجّع رد. مش بياخد مساحة وهو مخفي.
-class _OfflineStrip extends StatelessWidget {
+///
+/// الشريط نفسه زرار: دوسه بيجرّب طلب صغير، ولو رجع رد بيختفي.
+class _OfflineStrip extends ConsumerStatefulWidget {
   const _OfflineStrip();
+
+  @override
+  ConsumerState<_OfflineStrip> createState() => _OfflineStripState();
+}
+
+class _OfflineStripState extends ConsumerState<_OfflineStrip> {
+  bool _busy = false;
+
+  /// محاولة اتصال: أي رد من السيرفر بيطفي العلامة من العميل نفسه، والفشل
+  /// بيسيبها شغالة. مفيش رسالة إضافية — الشريط نفسه هو الرسالة.
+  Future<void> _retry() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      await ref.read(supabaseClientProvider).rpc<dynamic>('get_public_config');
+    } catch (_) {
+      // لسه مفيش اتصال: العلامة شغالة زي ما هي.
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -93,14 +118,37 @@ class _OfflineStrip extends StatelessWidget {
       animation: OfflineStatus.instance,
       builder: (context, _) {
         if (!OfflineStatus.instance.offline) return const SizedBox.shrink();
-        return Container(
-          width: double.infinity,
+        return Material(
           color: AppColors.dangerBg,
-          padding: const EdgeInsets.symmetric(vertical: AppSpace.s4),
-          child: Text(
-            'مفيش اتصال — جرّب تاني',
-            textAlign: TextAlign.center,
-            style: AppType.of(context).tiny.copyWith(color: AppColors.danger),
+          child: InkWell(
+            onTap: _retry,
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(vertical: AppSpace.s4),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (_busy)
+                    const SizedBox(
+                      width: 12,
+                      height: 12,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        valueColor: AlwaysStoppedAnimation(AppColors.danger),
+                      ),
+                    )
+                  else
+                    const AppIcon(OmranIcons.alert, size: 12, color: AppColors.danger),
+                  const SizedBox(width: AppSpace.x2),
+                  Text(
+                    _busy ? 'بنجرّب نتصل…' : 'مفيش اتصال — جرّب تاني',
+                    textAlign: TextAlign.center,
+                    style:
+                        AppType.of(context).tiny.copyWith(color: AppColors.danger),
+                  ),
+                ],
+              ),
+            ),
           ),
         );
       },
