@@ -521,7 +521,7 @@ class _Cell extends StatelessWidget {
                   ),
                   SizedBox(width: context.sizes.d(1.2 * Sizes.designWidth / 100).clamp(3, 5)),
                   Icon(
-                    Icons.chevron_left,
+                    Icons.chevron_right,
                     size: context.sizes.d(3 * Sizes.designWidth / 100).clamp(10, 13),
                     color: AppColors.orange,
                   ),

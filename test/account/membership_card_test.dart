@@ -48,6 +48,8 @@ void main() {
     ));
     expect(find.text('العناوين'), findsOneWidget);
     expect(find.text('عنوانين'), findsOneWidget);
-    expect(find.byIcon(Icons.chevron_left), findsOneWidget);
+    // في RTL الشيفرون بيتقلب: chevron_right هو اللي بيطلع شكله «<» ناحية
+    // الشمال، يعني في اتجاه التقدّم. chevron_left بيطلع «>» وبيبص لورا.
+    expect(find.byIcon(Icons.chevron_right), findsOneWidget);
   });
 }

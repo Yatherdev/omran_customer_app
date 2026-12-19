@@ -79,7 +79,7 @@ class AppSendPhotoCard extends StatelessWidget {
                   border: Border.all(color: AppColors.inputBorder),
                 ),
                 child: const Center(
-                  child: Icon(Icons.chevron_left, size: 18, color: AppColors.primary),
+                  child: Icon(Icons.chevron_right, size: 18, color: AppColors.primary),
                 ),
               ),
             ],

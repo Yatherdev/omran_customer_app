@@ -340,7 +340,9 @@ class _ChangeRow extends StatelessWidget {
           ),
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 6),
-            child: Icon(Icons.arrow_back, size: 12, color: AppColors.quieterText),
+            // RTL: arrow_forward بيتقلب ويشاور للشمال، يعني من «قبل» لـ«بعد».
+            child:
+                Icon(Icons.arrow_forward, size: 12, color: AppColors.quieterText),
           ),
           Text(
             change.to,

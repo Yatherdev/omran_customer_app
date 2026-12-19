@@ -39,7 +39,7 @@ class AccountScaffold extends StatelessWidget {
                     tooltip: 'رجوع',
                     onPressed: () => Navigator.maybePop(context),
                     icon: const Icon(
-                      Icons.chevron_right,
+                      Icons.chevron_left,
                       color: AppColors.textBrown,
                     ),
                   ),
@@ -187,7 +187,7 @@ class AccountRow extends StatelessWidget {
             ],
             if (trailing != null) trailing!,
             if (trailing == null)
-              const Icon(Icons.chevron_left, color: AppColors.oak400),
+              const Icon(Icons.chevron_right, color: AppColors.oak400),
           ],
         ),
       ),

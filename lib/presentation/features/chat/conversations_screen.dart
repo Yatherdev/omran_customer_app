@@ -256,7 +256,7 @@ class OrderThreadRow extends ConsumerWidget {
               ),
               const SizedBox(width: AppSpace.x2),
               const Icon(
-                Icons.chevron_left,
+                Icons.chevron_right,
                 size: 20,
                 color: AppColors.oak400,
               ),

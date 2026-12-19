@@ -450,7 +450,7 @@ class ChatHeader extends ConsumerWidget {
       child: Row(
         children: [
           ChatCircleButton(
-            icon: Icons.chevron_right,
+            icon: Icons.chevron_left,
             onTap: () => Navigator.maybePop(context),
           ),
           Expanded(

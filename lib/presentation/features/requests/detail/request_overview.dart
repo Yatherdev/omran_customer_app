@@ -347,7 +347,7 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
                         ],
                       ),
                     ),
-                    const Icon(Icons.chevron_left,
+                    const Icon(Icons.chevron_right,
                         size: 18, color: AppColors.warm),
                   ],
                 ),

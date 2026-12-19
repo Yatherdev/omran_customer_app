@@ -263,7 +263,7 @@ class _BackCircle extends StatelessWidget {
             color: AppColors.cardTop,
             shape: BoxShape.circle,
           ),
-          child: const Icon(Icons.chevron_right,
+          child: const Icon(Icons.chevron_left,
               size: 20, color: AppColors.heading),
         ),
       ),

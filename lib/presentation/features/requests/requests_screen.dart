@@ -336,7 +336,7 @@ class _OrderRow extends StatelessWidget {
                 ),
                 SizedBox(width: _RequestsScreenState._textToChevron * k),
                 Icon(
-                  Icons.chevron_left,
+                  Icons.chevron_right,
                   size: _RequestsScreenState._chevronSize * k,
                   color: AppColors.ordersChevron,
                 ),
