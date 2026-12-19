@@ -31,6 +31,17 @@ Future<void> _loadFonts() async {
     loader.addFont(Future.value(ByteData.view(bytes.buffer)));
     await loader.load();
   }
+  // أيقونات Material في اللقطات: من غيرها بتطلع مربعات فاضية.
+  final iconFont = File(
+    '/home/sandbox/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+  );
+  if (iconFont.existsSync()) {
+    final loader = FontLoader('MaterialIcons');
+    loader.addFont(
+      Future.value(ByteData.view(iconFont.readAsBytesSync().buffer)),
+    );
+    await loader.load();
+  }
 }
 
 const _payment = OrderPayment(

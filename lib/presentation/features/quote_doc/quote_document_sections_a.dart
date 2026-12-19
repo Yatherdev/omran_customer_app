@@ -1,6 +1,5 @@
 part of 'quote_document.dart';
 
-
 // letterhead
 
 class _Header extends StatelessWidget {
@@ -80,47 +79,48 @@ class _MetaTable extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        _row(context, 'رقم العرض', ltrIsolate(quoteOfferNoAr(data.offerNumber))),
-        _row(context, 'التاريخ', ltrIsolate(quoteDateAr(data.issuedAt))),
-        _row(context, 
-          'الصلاحية',
-          data.validUntil == null
-              ? '—'
-              : 'حتى ${ltrIsolate(quoteDateFromIsoAr(data.validUntil))}',
-        ),
+        _row(context, 'رقم العرض', quoteOfferNoAr(data.offerNumber)),
+        // السطر بيتشال بدل ما يتطبع «—» لما مفيش تاريخ.
+        if (data.issuedAt != null)
+          _row(context, 'التاريخ', quoteDateAr(data.issuedAt)),
+        if (data.validUntil != null)
+          _row(
+            context,
+            'الصلاحية',
+            'حتى ${ltrIsolate(quoteDateFromIsoAr(data.validUntil))}',
+          ),
       ],
     );
   }
 
   Widget _row(BuildContext context, String label, String value) => Padding(
-        padding: const EdgeInsets.only(bottom: 3),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizedBox(
-              width: 62,
-              child: Text(
-                label,
-                style: TextStyle(
-                  fontFamily: 'IBMPlexSansArabic',
-                  fontSize: context.sizes.f(10),
-                  color: AppColors.quietText,
-                ),
-              ),
+    padding: const EdgeInsets.only(bottom: 3),
+    child: Row(
+      children: [
+        SizedBox(
+          width: 62,
+          child: Text(
+            label,
+            style: TextStyle(
+              fontFamily: 'IBMPlexSansArabic',
+              fontSize: context.sizes.f(10),
+              color: AppColors.quietText,
             ),
-            const SizedBox(width: 8),
-            Text(
-              value,
-              style: TextStyle(
-                fontFamily: 'IBMPlexSansArabic',
-                fontSize: context.sizes.f(10.5),
-                fontWeight: FontWeight.w600,
-                color: AppColors.heading,
-              ),
-            ),
-          ],
+          ),
         ),
-      );
+        const SizedBox(width: 8),
+        Text(
+          value,
+          style: TextStyle(
+            fontFamily: 'IBMPlexSansArabic',
+            fontSize: context.sizes.f(10.5),
+            fontWeight: FontWeight.w600,
+            color: AppColors.heading,
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 // section label with its rule
@@ -213,56 +213,56 @@ class _OfferData extends StatelessWidget {
     bool ltr = false,
     int flex = 1,
     bool compact = false,
-  }) =>
-      Expanded(
-        flex: flex,
-        child: Container(
-          padding: EdgeInsets.symmetric(horizontal: compact ? 3 : 7, vertical: 6),
-          decoration: const BoxDecoration(
-            border: Border(left: BorderSide(color: AppColors.sheetBorder)),
+  }) => Expanded(
+    flex: flex,
+    child: Container(
+      padding: EdgeInsets.symmetric(horizontal: compact ? 3 : 7, vertical: 6),
+      decoration: const BoxDecoration(
+        border: Border(left: BorderSide(color: AppColors.sheetBorder)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              fontFamily: 'IBMPlexSansArabic',
+              fontSize: context.sizes.f(9),
+              color: AppColors.quietText,
+            ),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
+          const SizedBox(height: 3),
+          if (ltr)
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: Text(
+                value.isEmpty ? '—' : toArabicDigits(value),
                 style: TextStyle(
                   fontFamily: 'IBMPlexSansArabic',
-                  fontSize: context.sizes.f(9),
-                  color: AppColors.quietText,
+                  fontSize: context.sizes.f(10.5),
+                  fontWeight: FontWeight.w600,
+                  height: 1.4,
+                  color: AppColors.heading,
                 ),
               ),
-              const SizedBox(height: 3),
-              if (ltr)
-                Directionality(textDirection: TextDirection.ltr, child:
-                  Text(
-                    value.isEmpty ? '—' : toArabicDigits(value),
-                    style: TextStyle(
-                      fontFamily: 'IBMPlexSansArabic',
-                      fontSize: context.sizes.f(10.5),
-                      fontWeight: FontWeight.w600,
-                      height: 1.4,
-                      color: AppColors.heading,
-                    ),
-                  ),
-                )
-              else
-                Text(
-                  value.isEmpty ? '—' : value,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontFamily: 'IBMPlexSansArabic',
-                    fontSize: compact ? 9.5 : 10.5,
-                    fontWeight: FontWeight.w600,
-                    height: 1.4,
-                    color: AppColors.heading,
-                  ),
-                ),
-            ],
-          ),
-        ),
-      );
+            )
+          else
+            Text(
+              value.isEmpty ? '—' : value,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontFamily: 'IBMPlexSansArabic',
+                fontSize: compact ? 9.5 : 10.5,
+                fontWeight: FontWeight.w600,
+                height: 1.4,
+                color: AppColors.heading,
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
 }
 
 // البنود: الاسم يمين، البيان في الوسط باهت، السعر شمال
@@ -277,12 +277,19 @@ class _Items extends StatelessWidget {
   Widget build(BuildContext context) {
     if (items.isEmpty) {
       // A quote with no lines prints one line for the total, never a blank box.
-      return _row(context, title: 'عرض السعر', basis: '', amount: total, last: true);
+      return _row(
+        context,
+        title: 'عرض السعر',
+        basis: '',
+        amount: total,
+        last: true,
+      );
     }
     return Column(
       children: [
         for (var i = 0; i < items.length; i++)
-          _row(context, 
+          _row(
+            context,
             title: items[i].title,
             basis: items[i].basisLine,
             amount: items[i].amount,
@@ -340,8 +347,9 @@ class _Items extends StatelessWidget {
           ),
           SizedBox(
             width: 78,
-            child: Directionality(textDirection: TextDirection.ltr, child:
-              Text(
+            child: Directionality(
+              textDirection: TextDirection.ltr,
+              child: Text(
                 quoteNumAr(amount),
                 textAlign: TextAlign.left,
                 style: TextStyle(
@@ -470,23 +478,27 @@ class _Totals extends StatelessWidget {
       children: [
         Container(height: 1.4, color: AppColors.primary),
         const SizedBox(height: 6),
-        _line(context, 
+        _line(
+          context,
           label: 'إجمالي الوحدة',
           value: quoteMoneyAr(d.total),
           loud: true,
         ),
         if (d.hasSplit) ...[
-          _line(context, 
+          _line(
+            context,
             label:
                 'الدفعة الأولى عند الاعتماد (${quotePercentAr(d.payFirstPercent)})',
             value: quoteMoneyAr(d.payFirstEgp),
           ),
-          _line(context, 
+          _line(
+            context,
             label:
                 'الدفعة الثانية وقت التصنيع (${quotePercentAr(d.payMakingPercent)})',
             value: quoteMoneyAr(d.payMakingEgp),
           ),
-          _line(context, 
+          _line(
+            context,
             label:
                 'الدفعة الثالثة عند التسليم (${quotePercentAr(d.payDeliveryPercent)})',
             value: quoteMoneyAr(d.payDeliveryEgp),
@@ -494,12 +506,14 @@ class _Totals extends StatelessWidget {
           ),
         ] else ...[
           if (d.depositEgp != null)
-            _line(context, 
+            _line(
+              context,
               label: 'المقدم المطلوب (${quotePercentAr(d.depositPercent)})',
               value: quoteMoneyAr(d.depositEgp),
             ),
           if (d.balanceEgp != null)
-            _line(context, 
+            _line(
+              context,
               label: 'الباقي بعد المقدم',
               value: quoteMoneyAr(d.balanceEgp),
               last: true,
@@ -537,15 +551,14 @@ class _Totals extends StatelessWidget {
               ),
             ),
           ),
-          Directionality(textDirection: TextDirection.ltr, child:
-            Text(
-              value,
-              style: TextStyle(
-                fontFamily: 'IBMPlexSansArabic',
-                fontSize: loud ? 17 : 11,
-                fontWeight: loud ? FontWeight.w700 : FontWeight.w400,
-                color: loud ? AppColors.primary : AppColors.body,
-              ),
+          // من غير فرض اتجاه: المبلغ بيترسم في سياق عربي زي باقي الشاشات.
+          Text(
+            value,
+            style: TextStyle(
+              fontFamily: 'IBMPlexSansArabic',
+              fontSize: loud ? 17 : 11,
+              fontWeight: loud ? FontWeight.w700 : FontWeight.w400,
+              color: loud ? AppColors.primary : AppColors.body,
             ),
           ),
         ],

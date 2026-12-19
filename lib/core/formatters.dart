@@ -19,7 +19,9 @@ String formatDateAr(String? iso) {
     'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
     'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
   ];
-  return arDigits('${d.day} ${months[d.month - 1]} ${d.year}');
+  // مسافة غير قابلة للكسر: التاريخ بيتنقل سطر كامل مش بيتقسم.
+  return arDigits('${d.day} ${months[d.month - 1]} ${d.year}')
+      .replaceAll(' ', '\u00A0');
 }
 
 /// ISO -> «٣:٤٠ م»
@@ -35,7 +37,8 @@ String formatTimeAr(String? iso) {
 String formatCountAr(num? n) => n == null ? '' : arDigits('$n');
 
 /// First 6 chars of the request id, uppercased — the human order ref
-/// shown in headers.
+/// shown in headers. نص خام: العزل بيحصل وقت العرض بـ[ltrIsolate]، عشان
+/// النص اللي بيتشارك أو يتنسخ ما ياخدش رموز تحكم مخفية.
 String orderRef(String requestId) {
   final raw = requestId.replaceAll('-', '');
   return (raw.length >= 6 ? raw.substring(0, 6) : raw).toUpperCase();
