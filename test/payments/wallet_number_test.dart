@@ -1,5 +1,5 @@
 // رقم المحفظة اللي العميل بيحوّل عليه: مصدره app_config، وبيتعرض بأرقام
-// عربي زي باقي التطبيق — سواء جا من الداتابيز أو من الثابت.
+// لاتيني وبترتيب LTR (استثناء ADR 004) — سواء جا من الداتابيز أو من الثابت.
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -68,7 +68,18 @@ void main() {
       'instapay_address': '01507116315',
     }));
     await tester.pumpAndSettle();
-    expect(find.text('٠١٥٠٧١١٦٣١٥'), findsOneWidget);
+    expect(find.text('01507116315'), findsOneWidget);
+    expect(find.text('٠١٥٠٧١١٦٣١٥'), findsNothing);
+    // الرقم بيتكتب من الشمال لليمين جوه سياق عربي.
+    final dir = tester.widget<Directionality>(
+      find
+          .ancestor(
+            of: find.text('01507116315'),
+            matching: find.byType(Directionality),
+          )
+          .first,
+    );
+    expect(dir.textDirection, TextDirection.ltr);
   });
 
   testWidgets('الرقم الظاهر من غير config (الثابت)', (tester) async {
@@ -76,6 +87,6 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(412, 1000));
     await tester.pumpWidget(_host(<String, dynamic>{}));
     await tester.pumpAndSettle();
-    expect(find.text('٠١٥٠٧١١٦٣١٥'), findsOneWidget);
+    expect(find.text('01507116315'), findsOneWidget);
   });
 }
