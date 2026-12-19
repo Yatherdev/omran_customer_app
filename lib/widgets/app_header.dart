@@ -4,6 +4,9 @@ import '../core/theme/theme.dart';
 
 /// هيدر الشاشة: دايرة رجوع، العنوان، سطر الخطوة، وسطر الأوضة لما يكون فيه أوض.
 /// الارتفاع ٤٨، و٦٦ لما يبقى فيه سطر أوضة. ممنوع AppBar خام في أي شاشة.
+/// الفرق بين مساحة لمس زرار الرجوع والدايرة المرسومة.
+const double _backInset = (AppSize.backTap - AppSize.backCircle) / 2;
+
 class AppHeader extends StatelessWidget {
   const AppHeader({
     super.key,
@@ -28,7 +31,12 @@ class AppHeader extends StatelessWidget {
     return SizedBox(
       height: AppSize.header,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpace.screenPadding),
+        // الهامش بيقل بقيمة الفرق بين مساحة اللمس والدايرة، فمكان الدايرة
+        // والعنوان على الشاشة زي التصميم بالحرف رغم إن مساحة اللمس أكبر.
+        padding: const EdgeInsetsDirectional.only(
+          start: AppSpace.screenPadding - _backInset,
+          end: AppSpace.screenPadding,
+        ),
         child: Row(
           children: [
             // الدايرة بتفضل موجودة بعرضها حتى لو مفيش رجوع، عشان العنوان
@@ -37,8 +45,8 @@ class AppHeader extends StatelessWidget {
               AppIconButton(
                   paths: OmranIcons.back, onTap: onBack, label: 'رجوع')
             else
-              const SizedBox(width: AppSize.backCircle),
-            const SizedBox(width: AppSpace.blockGap),
+              const SizedBox(width: AppSize.backTap, height: AppSize.backTap),
+            const SizedBox(width: AppSpace.blockGap - _backInset),
             Expanded(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -89,18 +97,25 @@ class AppIconButton extends StatelessWidget {
       button: true,
       label: label,
       child: GestureDetector(
-        // كل الدايرة بتستقبل اللمس، مش الأيقونة اللي في نصها بس.
+        // مساحة اللمس ٤٤ والدايرة المرسومة ٣٤ في نصها: الإيد بتلاقي الزر
+        // من غير ما شكله يتغيّر.
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: Container(
-          width: AppSize.backCircle,
-          height: AppSize.backCircle,
-          decoration: BoxDecoration(
-            color: AppColors.paper,
-            shape: BoxShape.circle,
-            border: Border.all(color: AppColors.inputBorder),
+        child: SizedBox(
+          width: AppSize.backTap,
+          height: AppSize.backTap,
+          child: Center(
+            child: Container(
+              width: AppSize.backCircle,
+              height: AppSize.backCircle,
+              decoration: BoxDecoration(
+                color: AppColors.paper,
+                shape: BoxShape.circle,
+                border: Border.all(color: AppColors.inputBorder),
+              ),
+              child: Center(child: AppIcon(paths, size: 16)),
+            ),
           ),
-          child: Center(child: AppIcon(paths, size: 16)),
         ),
       ),
     );

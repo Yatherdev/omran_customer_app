@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/kit/app_icons.dart';
 import '../../../widgets/app_banner.dart';
 import '../../../widgets/app_button.dart';
+import '../../../widgets/app_skeleton.dart';
 import '../../../widgets/app_field.dart';
 import '../../../widgets/app_flow_scaffold.dart';
 import '../../../widgets/app_hero.dart';
@@ -123,7 +124,9 @@ class _OrderBudgetScreenState extends ConsumerState<OrderBudgetScreen> {
               tone: AppBannerTone.danger,
               iconPaths: OmranIcons.alert,
             ),
-      body: Column(
+      body: _loading
+          ? const AppSkeletonList(rows: 4)
+          : Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const AppHero(

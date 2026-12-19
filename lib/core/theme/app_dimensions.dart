@@ -96,6 +96,9 @@ abstract final class AppSize {
   static const double thumb = 58;
   static const double noteThumb = 44;
   static const double backCircle = 34;
+
+  /// مساحة اللمس حوالين دايرة الرجوع. الشكل ٣٤ زي التصميم، واللمس ٤٤.
+  static const double backTap = 44;
   static const double iconSquare = 30;
   static const double rowMin = 32;
   static const double rowMax = 60;
