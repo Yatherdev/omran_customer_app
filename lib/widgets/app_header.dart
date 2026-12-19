@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/kit/app_icons.dart';
+import '../core/offline_status.dart';
 import '../core/theme/theme.dart';
 
 /// هيدر الشاشة: دايرة رجوع، العنوان، سطر الخطوة، وسطر الأوضة لما يكون فيه أوض.
@@ -28,7 +29,10 @@ class AppHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox(
       height: AppSize.header,
       child: Padding(
         // الهامش بيقل بقيمة الفرق بين مساحة اللمس والدايرة، فمكان الدايرة
@@ -71,6 +75,35 @@ class AppHeader extends StatelessWidget {
           ],
         ),
       ),
+        ),
+        const _OfflineStrip(),
+      ],
+    );
+  }
+}
+
+/// شريط صغير تحت الهيدر: بيظهر بس وهو شايف إن آخر طلب فشل بسبب الشبكة،
+/// وبيختفي لوحده أول ما طلب يرجّع رد. مش بياخد مساحة وهو مخفي.
+class _OfflineStrip extends StatelessWidget {
+  const _OfflineStrip();
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: OfflineStatus.instance,
+      builder: (context, _) {
+        if (!OfflineStatus.instance.offline) return const SizedBox.shrink();
+        return Container(
+          width: double.infinity,
+          color: AppColors.dangerBg,
+          padding: const EdgeInsets.symmetric(vertical: AppSpace.s4),
+          child: Text(
+            'مفيش اتصال — جرّب تاني',
+            textAlign: TextAlign.center,
+            style: AppType.of(context).tiny.copyWith(color: AppColors.danger),
+          ),
+        );
+      },
     );
   }
 }

@@ -7,6 +7,7 @@
 import 'package:flutter/foundation.dart';
 
 import 'app_failure.dart';
+import 'offline_status.dart';
 
 /// خطأ واحد مسجّل.
 class AppErrorRecord {
@@ -104,6 +105,8 @@ class AppErrorReporter {
     bool fatal = false,
   }) {
     final f = failure ?? failureFrom(error ?? StateError('unknown'), operation: operation);
+    // فشل الشبكة هو اللي بيولّع شريط «مفيش اتصال» في الهيدر.
+    if (f.isOffline) OfflineStatus.instance.markOffline();
     final where = screen.isEmpty ? _currentScreen : screen;
 
     // نفس الخطأ في نفس العملية خلال ثانية: مش بنكرره في السجل (الشاشة الحمرا
