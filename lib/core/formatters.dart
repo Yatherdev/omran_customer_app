@@ -1,5 +1,5 @@
-/// Shared formatters for the order journey. Money stays Western digits;
-/// dates, times and counts use Arabic-Indic numerals.
+/// Shared formatters for the order journey. كل رقم بيشوفه العميل — فلوس،
+/// تواريخ، أعداد — بيتكتب بأرقام عربي-هندية وبفواصل عربية (٬ و ٫).
 library;
 
 /// Western -> Arabic-Indic digits. Convert at the edge only:
@@ -41,17 +41,36 @@ String orderRef(String requestId) {
   return (raw.length >= 6 ? raw.substring(0, 6) : raw).toUpperCase();
 }
 
+const String kThousandsSep = '٬';
+const String kDecimalSep = '٫';
+
+String _groupAr(String intPart) {
+  final buf = StringBuffer();
+  for (var i = 0; i < intPart.length; i++) {
+    if (i > 0 && (intPart.length - i) % 3 == 0) buf.write(kThousandsSep);
+    buf.write(intPart[i]);
+  }
+  return buf.toString();
+}
+
+/// رقم بأرقام عربي-هندية وفواصل عربية: 62000 -> «٦٢٬٠٠٠»، ٢٫٥ -> «٢٫٥».
+/// ده التنسيق الوحيد في التطبيق؛ ورقة عرض السعر بتستخدمه هي كمان.
+String formatNumberAr(num? n, {int decimals = 0}) {
+  if (n == null) return '—';
+  final s = n.toStringAsFixed(decimals);
+  final dot = s.indexOf('.');
+  final intPart = dot < 0 ? s : s.substring(0, dot);
+  final frac = dot < 0 ? '' : s.substring(dot + 1);
+  var out = _groupAr(intPart);
+  if (frac.isNotEmpty) out += kDecimalSep + frac;
+  return toArabicDigits(out);
+}
+
 /// Arabic-Indic digits + thousands separator + ج.م.
 /// Money on every customer screen is Arabic — same as dates and counts.
 String formatEgp(num? amount) {
   if (amount == null) return '';
-  final s = amount.round().toString();
-  final buf = StringBuffer();
-  for (var i = 0; i < s.length; i++) {
-    if (i > 0 && (s.length - i) % 3 == 0) buf.write(',');
-    buf.write(s[i]);
-  }
-  return '${toArabicDigits(buf.toString())} ج.م';
+  return '${formatNumberAr(amount.round())} ج.م';
 }
 
 /// LTR isolate marks so dimension strings like 300x260x60 never reverse.

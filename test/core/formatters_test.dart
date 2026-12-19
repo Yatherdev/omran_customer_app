@@ -23,9 +23,17 @@ void main() {
   });
 
   test('المبلغ بأرقام عربي وبفواصل، والفاضي بيرجع فاضي', () {
-    expect(formatEgp(19280), '١٩,٢٨٠ ج.م');
+    expect(formatEgp(19280), '١٩٬٢٨٠ ج.م');
     expect(formatEgp(500), '٥٠٠ ج.م');
     expect(formatEgp(null), '');
+  });
+
+  test('الفواصل العربية هي التنسيق الوحيد في التطبيق', () {
+    expect(formatNumberAr(62000), '٦٢٬٠٠٠');
+    expect(formatNumberAr(2.5, decimals: 1), '٢٫٥');
+    expect(formatNumberAr(null), '—');
+    expect(kThousandsSep, '٬');
+    expect(kDecimalSep, '٫');
   });
 
   test('التاريخ الفاضي أو الغلط مابيكسرش الشاشة', () {
