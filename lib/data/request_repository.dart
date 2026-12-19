@@ -45,11 +45,6 @@ class RequestRepository {
         .maybeSingle();
   }
 
-  /// Generic draft-field update for screens that save several columns at once.
-  Future<void> updateFields(String requestId, Map<String, dynamic> fields) async {
-    await _client.from('requests').update(fields).eq('id', requestId);
-  }
-
   /// All requests of the signed-in customer, newest first.
   Future<List<Map<String, dynamic>>> fetchMyRequests() async {
     final userId = _client.auth.currentUser?.id;
@@ -173,15 +168,6 @@ class RequestRepository {
 
   // journey (photos-first flow)
 
-  /// Place screen fallback: readiness on the request itself, used only
-  /// while the draft has no room row yet. Once a room exists the value
-  /// travels inside the save_journey_rooms payload instead.
-  Future<void> savePlaceReady(String requestId, String ready) =>
-      _client
-          .from('requests')
-          .update({'place_ready': ready})
-          .eq('id', requestId);
-
   /// الرحلة: المكان الواحد اللي كل حاجة بتتكتب فيه
   ///
   /// الأوض بتتكتب في مكانين في نفس النداء: `requests.rooms` (الحمولة الكاملة
@@ -243,16 +229,6 @@ class RequestRepository {
         if (!kept.contains('${row['category_id']}|${row['room_key']}'))
           row['id'] as String,
     ];
-  }
-
-  /// ملاحظة أوضة واحدة على صفها في request_rooms (الستاف بيقرا من هناك).
-  Future<void> saveRoomNote(String requestId, int index, String note) async {
-    final text = note.trim();
-    await _client
-        .from('request_rooms')
-        .update({'notes_ar': text.isEmpty ? null : text})
-        .eq('request_id', requestId)
-        .eq('sort', index);
   }
 
   /// الأولويات والميزانية: بيتسألوا مرة واحدة على الطلب كله.
