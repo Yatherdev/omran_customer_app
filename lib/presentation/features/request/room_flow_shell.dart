@@ -141,7 +141,7 @@ class _RoomFlowShellState extends ConsumerState<RoomFlowShell> {
             children: [
               AppHeader(
                 title: plan.bar.nameAt(step),
-                subtitle: plan.bar.subtitle(step),
+                subtitle: plan.subtitleAt(step),
                 onBack: _back,
               ),
               _SaveLine(state: saving, onRetry: _flush),

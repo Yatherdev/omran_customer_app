@@ -56,15 +56,12 @@ class _SentScreenState extends ConsumerState<SentScreen> {
     }
   }
 
-  String get _orderNumber {
-    // رقم الطلب الرسمي (OM-XXXXXX) هو اللي الورشة بتشوفه — نفس المرجع
-    // على كل شاشات العميل. الـuuid بيبقى احتياطي لحد ما الطلب يتحمّل.
+  /// رقم الطلب الرسمي (OM-XXXXXX) — نفس المرجع على كل شاشات العميل.
+  /// مفيش رقم مخترع من الـuuid: الطلب بقى بياخد رقمه من الداتا بيز وقت
+  /// الإنشاء، ولو لسه ما وصلش بنقول للعميل إنه هيوصله في رسالة.
+  String? get _orderNumber {
     final orderNumber = (_request?['order_number'] as String?)?.trim();
-    if (orderNumber != null && orderNumber.isNotEmpty) return orderNumber;
-    final raw = widget.requestId.replaceAll('-', '');
-    return raw.length >= 6
-        ? raw.substring(0, 6).toUpperCase()
-        : raw.toUpperCase();
+    return (orderNumber == null || orderNumber.isEmpty) ? null : orderNumber;
   }
 
   String get _section {
@@ -185,18 +182,28 @@ class _SentScreenState extends ConsumerState<SentScreen> {
                         ),
                       ),
                       const SizedBox(height: 8),
-                      Directionality(
-                        textDirection: ui.TextDirection.ltr,
-                        child: Text(
-                          _orderNumber,
+                      if (_orderNumber != null)
+                        Directionality(
+                          textDirection: ui.TextDirection.ltr,
+                          child: Text(
+                            _orderNumber!,
+                            style: TextStyle(
+                              fontSize: context.sizes.f(25),
+                              fontWeight: FontWeight.w500,
+                              letterSpacing: 2.6,
+                              color: AppColors.brandWalnutDeep,
+                            ),
+                          ),
+                        )
+                      else
+                        Text(
+                          'رقمك هيوصلك في رسالة',
                           style: TextStyle(
-                            fontSize: context.sizes.f(25),
+                            fontSize: context.sizes.f(16),
                             fontWeight: FontWeight.w500,
-                            letterSpacing: 2.6,
                             color: AppColors.brandWalnutDeep,
                           ),
                         ),
-                      ),
                     ],
                   ),
                 ),

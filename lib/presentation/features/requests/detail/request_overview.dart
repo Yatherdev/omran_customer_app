@@ -158,10 +158,10 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
       final name = rooms.first['name_ar'];
       if (name is String && name.trim().isNotEmpty) return name.trim();
     }
+    // section_name_ar مش عمود في requests — الاحتياطي الحقيقي هو
+    // room_name_ar وroom_label بس.
     final raw =
-        widget.request['room_name_ar'] ??
-        widget.request['section_name_ar'] ??
-        widget.request['room_label'];
+        widget.request['room_name_ar'] ?? widget.request['room_label'];
     if (raw is! String) return null;
     final text = raw.trim();
     return text.isEmpty ? null : text;

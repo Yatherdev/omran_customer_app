@@ -75,24 +75,25 @@ class JourneyPlan {
   static const String budgetKey = 'budget';
   static const String reviewKey = 'review';
 
-  /// أسماء خطوات الأوضة الستة، بالترتيب.
+  /// أسماء خطوات الأوضة الستة، بالترتيب: تصميم ← ملاحظات ← مكان (اختياري)
+  /// ← أسئلة ← مقاسات.
   static const List<String> roomStepLabels = <String>[
     'الصور',
     'ملاحظات الصور',
+    'الملاحظات',
     'المكان',
     'الأسئلة',
     'المقاسات',
-    'الملاحظات',
   ];
 
   /// مفاتيح خطوات الأوضة الستة، بنفس الترتيب.
   static const List<String> roomStepKeys = <String>[
     designKey,
     photoNotesKey,
+    roomNotesKey,
     placeKey,
     questionsKey,
     sizeKey,
-    roomNotesKey,
   ];
 
   /// كل مفاتيح الخطوات المعروفة. أي مفتاح براها غلط وبيبان في وضع
@@ -181,6 +182,15 @@ class JourneyPlan {
   OrderSteps get bar => OrderSteps(<String>[
         for (final stop in stops) stop.label,
       ]);
+
+  /// سطر الهيدر: «الخطوة التانية من تلاتة · ملاحظات الصور».
+  /// الرقم بيتحسب على قطع الشريط المرسوم مش على عدد الخطوات الداخلية، عشان
+  /// الرقم اللي العميل بيقراه يطابق اللي شايفه تحت الهيدر.
+  String subtitleAt(int step) {
+    final s = segmentOf(step);
+    return 'الخطوة ${arOrdinal(s)} من ${arCount(segments.total)} · '
+        '${bar.nameAt(step)}';
+  }
 
   /// الشريط المرسوم: قطعة لكل أوضة + «الأولويات» + «المراجعة».
   /// العدد بيفضل عدد الأوض + ٢ مهما كان عدد الخطوات، فالقطع تفضل مقروءة.
