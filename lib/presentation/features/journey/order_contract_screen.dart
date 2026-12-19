@@ -9,6 +9,7 @@ import '../../../widgets/app_card.dart';
 import '../../../widgets/feedback.dart';
 import '../../../widgets/live_refresh.dart';
 import '../../../widgets/app_toast.dart';
+import 'contract_payments.dart';
 import 'journey_shared.dart';
 import '../../../data/realtime_db_tick.dart';
 import '../../../core/error_log.dart';
@@ -21,37 +22,6 @@ final _contractProvider =
     return ref.watch(journeyRepositoryProvider).contract(id);
   },
 );
-
-/// The contract's payment rows, straight from `get_order_contract.payments`.
-/// Amount, percent, state and due_now are the database's; nothing here is
-/// calculated.
-List<Map<String, dynamic>> _contractPayments(Map<dynamic, dynamic> c) {
-  final raw = c['payments'];
-  if (raw is List && raw.isNotEmpty) {
-    return raw
-        .whereType<Map<dynamic, dynamic>>()
-        .map((e) => Map<String, dynamic>.from(e))
-        .toList();
-  }
-  // Contracts issued before the three-stage migration only froze a deposit and
-  // a balance. Show those two rather than an empty sheet.
-  final total = (c['total_egp'] as num?) ?? 0;
-  final deposit = (c['deposit_egp'] as num?) ?? 0;
-  return [
-    {
-      'kind': 'deposit',
-      'amount_egp': deposit,
-      'state': 'paid',
-      'due_now': false,
-    },
-    {
-      'kind': 'delivery',
-      'amount_egp': total - deposit,
-      'state': 'due',
-      'due_now': false,
-    },
-  ];
-}
 
 String _paymentTitle(Map<String, dynamic> p) {
   switch (p['kind'] as String?) {
@@ -75,6 +45,8 @@ String _paymentState(Map<String, dynamic> p) {
       return 'بانتظار التأكيد';
     case 'rejected':
       return 'محتاج ترفع تاني';
+    case 'unknown':
+      return 'اتأكد من صفحة الدفعات';
     default:
       return p['due_now'] == true ? 'مستحقة' : 'لسه مش مستحقة';
   }
@@ -260,7 +232,7 @@ class _ContractBody extends StatelessWidget {
                       value: formatEgp(c['total_egp'] as num?),
                       amount: true,
                       valueColor: AppColors.primary),
-                  for (final p in _contractPayments(c))
+                  for (final p in contractPaymentRows(c))
                     FactRow(
                         label: _paymentTitle(p),
                         value:
