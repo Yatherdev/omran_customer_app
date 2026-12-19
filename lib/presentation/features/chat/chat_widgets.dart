@@ -438,22 +438,26 @@ class ChatComposer extends StatelessWidget {
                   borderRadius: BorderRadius.circular(AppRadius.pill),
                   border: Border.all(color: AppColors.hairline),
                 ),
-                child: Center(
-                  child: TextField(
-                    controller: controller,
-                    textInputAction: TextInputAction.send,
-                    onChanged: onChanged,
-                    onSubmitted: (_) => onSend(),
-                    style: AppText.of(context).bodyMedium.copyWith(
-                      color: AppColors.heading,
-                    ),
-                    decoration: InputDecoration(
-                      isDense: true,
-                      border: InputBorder.none,
-                      hintText: 'اكتب رسالتك...',
-                      hintStyle: AppText.of(context).body.copyWith(
-                        color: AppColors.disabledText,
-                      ),
+                // الحقل بيملا البلية البيضا كلها: من غير Center بيسحب
+                // لعرضه الكامل، وfilled: false بيمنع البلية الجوانية الرمادية.
+                child: TextField(
+                  controller: controller,
+                  textInputAction: TextInputAction.send,
+                  onChanged: onChanged,
+                  onSubmitted: (_) => onSend(),
+                  style: AppText.of(context).bodyMedium.copyWith(
+                    color: AppColors.heading,
+                  ),
+                  // بلا إطار من الثيم: البلية البيضا برّا هي الإطار الوحيد.
+                  decoration: InputDecoration(
+                    isDense: true,
+                    filled: false,
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    hintText: 'اكتب رسالتك...',
+                    hintStyle: AppText.of(context).body.copyWith(
+                      color: AppColors.disabledText,
                     ),
                   ),
                 ),
