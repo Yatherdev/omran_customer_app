@@ -232,7 +232,7 @@ class _StampPainter extends CustomPainter {
 
     // Text around the ring.
     _arcText(canvas, c, r * 0.885, 'عمران للأثاث والتصنيع',
-        math.pi * 0.95, math.pi * 2.05, color, s * 0.072);
+        math.pi * 0.95, math.pi * 2.05, color, s * 0.065);
     // Centre stack: label, latin, date, number. Spaced so nothing overlaps.
     final tp = TextPainter(textDirection: TextDirection.rtl);
 
@@ -251,9 +251,11 @@ class _StampPainter extends CustomPainter {
       tp.paint(canvas, Offset(c.dx - tp.width / 2, c.dy + dy));
     }
 
-    centre(label, 15, FontWeight.w700, -s * 0.20);
-    centre(ltrIsolate(date), 9, FontWeight.w400, s * 0.02);
-    centre('رقم ${ltrIsolate(number)}', 9, FontWeight.w400, s * 0.13);
+    // مقاسات نص الختم ثابتة (مش مشتقة من مقاسات خط الشاشة) عشان الختم
+    // ما يكبرش مع تغيير الخط.
+    centre(label, 13.6, FontWeight.w700, -s * 0.20);
+    centre(ltrIsolate(date), 8.2, FontWeight.w400, s * 0.02);
+    centre('رقم ${ltrIsolate(number)}', 8.2, FontWeight.w400, s * 0.13);
   }
 
   /// Lays characters along a circular arc, centred on [from]..[to].
