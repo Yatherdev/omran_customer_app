@@ -181,6 +181,16 @@ class QuoteStamp extends StatelessWidget {
   final DateTime? issuedAt;
   final double size;
 
+  /// تاريخ الختم القصير زي الورقة المعتمدة: ١٦/١٢/٢٦.
+  String get _date {
+    final d = issuedAt;
+    if (d == null) return '—';
+    final day = d.day.toString().padLeft(2, '0');
+    final month = d.month.toString().padLeft(2, '0');
+    final year = (d.year % 100).toString().padLeft(2, '0');
+    return arDigits('$day/$month/$year');
+  }
+
   @override
   Widget build(BuildContext context) {
     final approved = kind == QuoteStampKind.approved;
@@ -197,54 +207,62 @@ class QuoteStamp extends StatelessWidget {
         alignment: Alignment.center,
         children: [
           Image.asset(seal, width: size, height: size, fit: BoxFit.contain),
-          // الوسط بيتغطى بأبيض لأن الصورة فيها رقم وتاريخ تصميم مطبوعين،
-          // وبعدها بنكتب القيم الحقيقية.
+          // الصورة فيها رقم وتاريخ تصميم مطبوعين في وسطها، فبنغطي الوسط
+          // بدايرة بلون الورق ونكتب فوقها القيم الحقيقية.
           Container(
-            width: size * 0.72,
-            height: size * 0.50,
-            color: AppColors.surface,
+            width: size * 0.60,
+            height: size * 0.60,
+            decoration: const BoxDecoration(
+              color: AppColors.surface,
+              shape: BoxShape.circle,
+            ),
           ),
           SizedBox(
-            width: size * 0.66,
+            width: size * 0.54,
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  label,
-                  maxLines: 1,
-                  style: TextStyle(
-                    fontFamily: AppText.sans,
-                    fontSize: size * 0.128,
-                    height: 1.2,
-                    fontWeight: FontWeight.w700,
-                    color: color,
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontFamily: AppText.sans,
+                      fontSize: size * 0.135,
+                      height: 1.2,
+                      fontWeight: FontWeight.w700,
+                      color: color,
+                    ),
                   ),
                 ),
-                Container(
-                  width: size * 0.26,
-                  height: 0.8,
-                  color: color,
-                ),
-                SizedBox(height: size * 0.035),
-                Text(
-                  ltrIsolate(quoteDateAr(issuedAt)),
-                  maxLines: 1,
-                  style: TextStyle(
-                    fontFamily: AppText.sans,
-                    fontSize: size * 0.085,
-                    height: 1.35,
-                    color: color,
+                Container(width: size * 0.24, height: 0.8, color: color),
+                SizedBox(height: size * 0.03),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    _date,
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontFamily: AppText.sans,
+                      fontSize: size * 0.088,
+                      height: 1.4,
+                      color: color,
+                    ),
                   ),
                 ),
-                Text(
-                  'رقم ${ltrIsolate(quoteOfferNoAr(offerNumber))}',
-                  maxLines: 1,
-                  style: TextStyle(
-                    fontFamily: AppText.sans,
-                    fontSize: size * 0.085,
-                    height: 1.35,
-                    color: color,
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    'رقم ${quoteOfferNoAr(offerNumber)}',
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontFamily: AppText.sans,
+                      fontSize: size * 0.088,
+                      height: 1.4,
+                      color: color,
+                    ),
                   ),
                 ),
               ],

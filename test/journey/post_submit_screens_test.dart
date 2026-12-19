@@ -37,7 +37,6 @@ Future<void> _loadFonts() async {
     ['NotoSansArabic', 'assets/fonts/NotoSansArabic-Regular.ttf'],
     ['NotoSansArabic', 'assets/fonts/NotoSansArabic-Bold.ttf'],
     ['Amiri', 'assets/fonts/Amiri-Bold.ttf'],
-    ['IBMPlexSansArabic', 'assets/fonts/IBMPlexSansArabic-Regular.ttf'],
     ['NotoKufiArabic', 'assets/fonts/NotoKufiArabic-ExtraBold.ttf'],
     ['NotoKufiArabic', 'assets/fonts/NotoKufiArabic-Black.ttf'],
   ]) {
