@@ -124,7 +124,7 @@ const Map<String, KnownCode> kProjectCodes = <String, KnownCode>{
   'request_not_found': KnownCode('REQ-404', 'مش لاقيين الطلب ده.', AppFailureKind.notFound),
   'request_already_submitted': KnownCode('REQ-SENT', 'الطلب ده اتبعت خلاص.', AppFailureKind.conflict),
   'category_required': KnownCode('REQ-CAT', 'اختار نوع الطلب الأول.', AppFailureKind.validation, retryable: true),
-  'required_photos_missing': KnownCode('REQ-PHOTOS', 'فيه صور مطلوبة ناقصة.', AppFailureKind.validation, retryable: true),
+  'rooms_required': KnownCode('REQ-ROOMS', 'الطلب محتاج أوضة واحدة على الأقل.', AppFailureKind.validation, retryable: true),
   'work_type_required': KnownCode('REQ-TYPE', 'اختار نوع الشغل الأول.', AppFailureKind.validation, retryable: true),
   'photo_not_found': KnownCode('PHOTO-404', 'الصورة دي مش موجودة.', AppFailureKind.notFound),
   'draft_exists': KnownCode('REQ-DRAFT', 'فيه مسودة قايمة بالفعل للطلب ده.', AppFailureKind.conflict),

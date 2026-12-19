@@ -21,7 +21,7 @@ class FakeStore implements JourneyStore {
 
   bool fail = false;
 
-  /// كود خطأ محدّد من السيرفر (زي missing_category).
+  /// كود خطأ محدّد من السيرفر (زي category_required).
   String? failWith;
   int saves = 0;
 
@@ -286,10 +286,10 @@ void main() {
   });
 
   group('القسم على السيرفر', () {
-    test('السيرفر رجّع missing_category: رسالة واضحة ومفيش إعادة محاولة',
+    test('السيرفر رجّع category_required: رسالة واضحة ومفيش إعادة محاولة',
         () async {
       final c = await boot();
-      store.failWith = 'missing_category';
+      store.failWith = 'category_required_for_room';
       c.setRoomNotes(0, 'أي حاجة');
       expect(await c.flush(), isFalse);
       expect(c.state.save, JourneySave.failed);

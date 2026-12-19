@@ -295,7 +295,7 @@ class RequestRepository {
 
 /// خطأ إرسال الطلب مع سبب مفهوم للعميل.
 ///
-/// الخادم بيرمي أكواد إنجليزي زي required_photos_missing، والعميل لازم
+/// الخادم بيرمي أكواد إنجليزي زي rooms_required، والعميل لازم
 /// يشوف سبب يقدر يتصرف بناء عليه، مش «حصلت مشكلة».
 class SubmitRequestException implements Exception {
   const SubmitRequestException(this.code, this.messageAr);
@@ -321,10 +321,10 @@ class SubmitRequestException implements Exception {
         'اختار القسم الأول، وبعدها ابعت الطلب.',
       );
     }
-    if (text.contains('required_photos_missing')) {
+    if (text.contains('rooms_required')) {
       return const SubmitRequestException(
-        'required_photos_missing',
-        'فيه صور مطلوبة ناقصة. ارجع للصور وكمّلها.',
+        'rooms_required',
+        'الطلب محتاج أوضة واحدة على الأقل. ابدأ من الصور.',
       );
     }
     if (text.contains('not_request_owner') ||
