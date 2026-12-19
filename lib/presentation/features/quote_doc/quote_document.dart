@@ -59,6 +59,18 @@ String quoteOfferNoAr(String raw) {
   return ltrIsolate(raw.trim());
 }
 
+/// «٠٠١٠٣٣/٢٦» — الرقم اللي على الختم بس: التسلسل كامل، شرطة مائلة، والسنة
+/// بحرفين. الهيدر والميتاداتا بيفضلوا بالرقم الكامل (OM-001033-Q1).
+/// الختم ١٠٨px على الورق، فالرقم الطويل مش بيتقرأ فيه.
+String quoteSealNoAr(String offerNumber, DateTime? issuedAt) {
+  final digits = RegExp(r'\d+').firstMatch(offerNumber)?.group(0);
+  if (digits == null || digits.isEmpty) return '—';
+  final year = issuedAt == null
+      ? '—'
+      : (issuedAt.year % 100).toString().padLeft(2, '0');
+  return arDigits('$digits/$year');
+}
+
 // the data model
 
 /// One بند: the name, the human basis line, the price. Nothing else is ever
