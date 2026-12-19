@@ -14,7 +14,8 @@ String _arDigits(String s) => toArabicDigits(s);
 /// 2026-12-07 -> «٧ ديسمبر ٢٠٢٦»
 String formatDateAr(String? iso) {
   if (iso == null || iso.isEmpty) return '';
-  final d = DateTime.tryParse(iso);
+  // القاعدة بترجّع التوقيت UTC، والعميل بيشوف توقيت جهازه.
+  final d = DateTime.tryParse(iso)?.toLocal();
   if (d == null) return '';
   const months = [
     'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
@@ -26,7 +27,7 @@ String formatDateAr(String? iso) {
 /// ISO -> «٣:٤٠ م»
 String formatTimeAr(String? iso) {
   if (iso == null || iso.isEmpty) return '';
-  final d = DateTime.tryParse(iso);
+  final d = DateTime.tryParse(iso)?.toLocal();
   if (d == null) return '';
   final h = d.hour % 12 == 0 ? 12 : d.hour % 12;
   final m = d.minute.toString().padLeft(2, '0');
@@ -75,7 +76,7 @@ String formatPhoneAr(String raw) {
 }
 
 /// Arabic-Indic digits. Every number the customer reads goes through this.
-String arDigits(Object n) {
-  const digits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-  return n.toString().split('').map((d) => digits[int.tryParse(d) ?? 0]).join();
-}
+///
+/// الأرقام بس هي اللي بتتحول: الإشارة والنقطة العشرية والفاصلة بتفضل زي ما
+/// هي، عشان `-٥` و`٢.٥` ما يطلعوش `٠٥` و`٢٠٥`.
+String arDigits(Object n) => toArabicDigits(n.toString());
