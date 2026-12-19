@@ -23,14 +23,7 @@ class QuoteOffersScreen extends ConsumerWidget {
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         foregroundColor: AppColors.heading,
-        title: Text(
-          'عروض السعر',
-          style: TextStyle(
-            fontFamily: 'IBMPlexSansArabic',
-            fontSize: context.sizes.f(16),
-            fontWeight: FontWeight.w700,
-          ),
-        ),
+        title: const Text('عروض السعر'),
         centerTitle: true,
       ),
       body: async.when(

@@ -69,14 +69,7 @@ class _QuoteExpiredScreenState extends ConsumerState<QuoteExpiredScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         foregroundColor: AppColors.heading,
-        title: Text(
-          'عرض السعر',
-          style: TextStyle(
-            fontFamily: 'IBMPlexSansArabic',
-            fontSize: context.sizes.f(16),
-            fontWeight: FontWeight.w700,
-          ),
-        ),
+        title: const Text('عرض السعر'),
         centerTitle: true,
       ),
       body: async.when(

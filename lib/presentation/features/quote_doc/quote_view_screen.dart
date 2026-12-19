@@ -106,14 +106,7 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.onDarkSoft,
         elevation: 0,
-        title: Text(
-          'عرض السعر',
-          style: TextStyle(
-            fontFamily: 'IBMPlexSansArabic',
-            fontSize: context.sizes.f(16),
-            fontWeight: FontWeight.w700,
-          ),
-        ),
+        title: const Text('عرض السعر'),
         centerTitle: true,
         leading: IconButton(
           icon: const Icon(Icons.close, size: 20),

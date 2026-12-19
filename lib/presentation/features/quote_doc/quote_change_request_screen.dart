@@ -146,14 +146,7 @@ class _QuoteChangeRequestScreenState
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         foregroundColor: AppColors.heading,
-        title: Text(
-          'طلب تعديل',
-          style: TextStyle(
-            fontFamily: 'IBMPlexSansArabic',
-            fontSize: context.sizes.f(16),
-            fontWeight: FontWeight.w700,
-          ),
-        ),
+        title: const Text('طلب تعديل'),
         centerTitle: true,
       ),
       body: async.when(
