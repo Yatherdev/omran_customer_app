@@ -60,12 +60,30 @@ String quoteOfferNoAr(String raw) {
 /// بحرفين. الهيدر والميتاداتا بيفضلوا بالرقم الكامل (OM-001033-Q1).
 /// الختم ١٠٨px على الورق، فالرقم الطويل مش بيتقرأ فيه.
 String quoteSealNoAr(String offerNumber, DateTime? issuedAt) {
-  final digits = RegExp(r'\d+').firstMatch(offerNumber)?.group(0);
-  if (digits == null || digits.isEmpty) return '—';
-  final year = issuedAt == null
-      ? '—'
-      : (issuedAt.year % 100).toString().padLeft(2, '0');
-  return arDigits('$digits/$year');
+  final raw = offerNumber.trim();
+  if (raw.isEmpty) return '—';
+
+  final runs = RegExp(r'\d+').allMatches(raw).map((m) => m.group(0)!).toList();
+  if (runs.isEmpty) return '—';
+
+  String serial;
+  String year;
+  if (raw.contains('/')) {
+    // صيغة الداتابيز نفسها: YY/NNN (مثال 26/001). بنعكسها لـNNN/YY.
+    final parts = raw.split('/');
+    final yy = RegExp(r'\d+').firstMatch(parts.first)?.group(0);
+    final nn = RegExp(r'\d+').firstMatch(parts.last)?.group(0);
+    if (yy == null || nn == null) return '—';
+    year = yy.padLeft(2, '0');
+    serial = nn;
+  } else {
+    // صيغة رقم الطلب: OM-001033-Q1 — التسلسل هو أطول مجموعة أرقام.
+    serial = runs.reduce((a, b) => a.length >= b.length ? a : b);
+    year = issuedAt == null
+        ? '—'
+        : (issuedAt.year % 100).toString().padLeft(2, '0');
+  }
+  return arDigits('$serial/$year');
 }
 
 // the data model

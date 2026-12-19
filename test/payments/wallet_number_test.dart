@@ -11,6 +11,7 @@ import 'package:omran/core/theme/theme.dart';
 import 'package:omran/core/workshop_info.dart';
 import 'package:omran/presentation/features/payment/payment_data.dart';
 import 'package:omran/presentation/features/payment/transfer_screen.dart';
+import 'package:omran/presentation/features/quote_doc/quote_document.dart';
 
 Future<void> _fonts() async {
   for (final s in <List<String>>[
@@ -54,6 +55,8 @@ Widget _host(Map<String, dynamic> cfg) => ProviderScope(
     );
 
 void main() {
+  _sealNumberTests();
+
   test('الثابت والتحويل بيرجّعوا نفس الـ١١ رقم', () {
     expect(WorkshopInfo.vodafoneCash, '٠١٥٠٧١١٦٣١٥');
     expect(arDigits('01507116315'), '٠١٥٠٧١١٦٣١٥');
@@ -88,5 +91,24 @@ void main() {
     await tester.pumpWidget(_host(<String, dynamic>{}));
     await tester.pumpAndSettle();
     expect(find.text('01507116315'), findsOneWidget);
+  });
+}
+
+// رقم الختم: بيشتغل مع صيغة الداتابيز (YY/NNN) وصيغة رقم الطلب (OM-001033-Q1).
+void _sealNumberTests() {
+  test('رقم الختم من صيغة الداتابيز', () {
+    expect(quoteSealNoAr('26/001', DateTime(2026, 12, 16)), '٠٠١/٢٦');
+  });
+
+  test('رقم الختم من رقم الطلب', () {
+    expect(quoteSealNoAr('OM-001033-Q1', DateTime(2026, 12, 16)), '٠٠١٠٣٣/٢٦');
+  });
+
+  test('رقم الختم من غير تاريخ', () {
+    expect(quoteSealNoAr('OM-001033-Q1', null), '٠٠١٠٣٣/—');
+  });
+
+  test('رقم الختم فاضي', () {
+    expect(quoteSealNoAr('', DateTime(2026, 12, 16)), '—');
   });
 }
