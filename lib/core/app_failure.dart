@@ -270,6 +270,12 @@ const Map<String, KnownCode> kProjectCodes = <String, KnownCode>{
     'الطلب الواحد بياخد أوضة واحدة. ابدأ طلب جديد للأوضة التانية.',
     AppFailureKind.validation,
   ),
+  // التسليم بيتسجل من مرحلة التسليم بصورها، مش من غير دليل مصوّر.
+  'delivery_photos_required': KnownCode(
+    'DEL-PHOTOS',
+    'التسليم محتاج صورة واحدة على الأقل على مرحلة التسليم قبل ما يتسجل.',
+    AppFailureKind.validation,
+  ),
   'category_required_for_room': KnownCode(
     'REQ-CAT-ROOM',
     'الأوضة دي محتاجة قسم. اختار القسم تاني.',
