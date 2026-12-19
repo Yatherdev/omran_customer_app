@@ -165,7 +165,8 @@ class _ReceiptSheet extends StatelessWidget {
                 SizedBox(height: s.d(6)),
                 Text(address, style: text.glassCompanyMeta, textAlign: TextAlign.center),
                 Text(
-                  '${WorkshopInfo.phone1} • ${WorkshopInfo.phone2}',
+                  '${ltrIsolate(WorkshopInfo.phone1Dial)} • '
+                  '${ltrIsolate(WorkshopInfo.phone2Dial)}',
                   style: text.glassCompanyMeta,
                   textAlign: TextAlign.center,
                 ),

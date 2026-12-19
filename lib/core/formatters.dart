@@ -106,6 +106,24 @@ String formatEgp(num? amount) {
 /// LTR isolate marks so dimension strings like 300x260x60 never reverse.
 String ltrIsolate(String text) => '\u2066$text\u2069';
 
+/// موبايل لاتيني ومجموعات مقروءة: 010 2345 6789 — رقم التليفون استثناء من
+/// قاعدة الأرقام العربي-هندية (ADR 004)، ومعزول LTR جوه السطر العربي.
+String formatPhoneLatin(String raw) {
+  final digits = raw.replaceAll(RegExp('[^0-9]'), '');
+  if (digits.isEmpty) return '';
+  final String grouped;
+  if (digits.length == 11) {
+    grouped = '${digits.substring(0, 3)} ${digits.substring(3, 7)} '
+        '${digits.substring(7)}';
+  } else if (digits.length == 10) {
+    grouped = '${digits.substring(0, 3)} ${digits.substring(3, 6)} '
+        '${digits.substring(6)}';
+  } else {
+    grouped = digits;
+  }
+  return ltrIsolate(grouped);
+}
+
 /// موبايل بأرقام عربي ومجموعات مقروءة: ٠١٠ ٢٣٤٥ ٦٧٨٩
 String formatPhoneAr(String raw) {
   final digits = raw.replaceAll(RegExp('[^0-9]'), '');

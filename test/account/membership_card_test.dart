@@ -13,9 +13,9 @@ Widget _wrap(Widget child) => MaterialApp(
 
 void main() {
   test('الموبايل بأرقام عربي ومجموعات', () {
-    expect(formatPhoneAr('01023456789'), '٠١٠ ٢٣٤٥ ٦٧٨٩');
-    expect(formatPhoneAr('010 2345 6789'), '٠١٠ ٢٣٤٥ ٦٧٨٩');
-    expect(formatPhoneAr(''), '');
+    expect(formatPhoneLatin('01023456789'), ltrIsolate('010 2345 6789'));
+    expect(formatPhoneLatin('010 2345 6789'), ltrIsolate('010 2345 6789'));
+    expect(formatPhoneLatin(''), '');
   });
 
   testWidgets('كارت العضوية: الاسم والموبايل وسطر العضوية واللوجو', (tester) async {
@@ -24,7 +24,7 @@ void main() {
     ));
     await tester.pump();
     expect(find.text('أحمد ياسر'), findsOneWidget);
-    expect(find.text('٠١٠ ٢٣٤٥ ٦٧٨٩'), findsOneWidget);
+    expect(find.textContaining('010 2345 6789'), findsOneWidget);
     expect(find.text('عضوية عمران'), findsOneWidget);
     // قلم التعديل جوه الكارت، على ناحية اللوجو.
     expect(find.byIcon(Icons.edit_outlined), findsOneWidget);

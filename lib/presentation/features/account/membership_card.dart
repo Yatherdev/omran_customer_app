@@ -109,7 +109,7 @@ class MembershipCard extends StatelessWidget {
                                   if (phone.trim().isNotEmpty) ...[
                                     const SizedBox(height: 2),
                                     Text(
-                                      formatPhoneAr(phone),
+                                      formatPhoneLatin(phone),
                                       style: AppText.of(context).caption.copyWith(
                                         color: AppColors.muted,
                                         letterSpacing: 1,
