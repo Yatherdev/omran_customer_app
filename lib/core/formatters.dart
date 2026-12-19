@@ -9,8 +9,6 @@ String toArabicDigits(String s) => s.replaceAllMapped(
       (m) => String.fromCharCode(m.group(0)!.codeUnitAt(0) - 0x30 + 0x0660),
     );
 
-String _arDigits(String s) => toArabicDigits(s);
-
 /// 2026-12-07 -> «٧ ديسمبر ٢٠٢٦»
 String formatDateAr(String? iso) {
   if (iso == null || iso.isEmpty) return '';
@@ -21,7 +19,7 @@ String formatDateAr(String? iso) {
     'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
     'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
   ];
-  return _arDigits('${d.day} ${months[d.month - 1]} ${d.year}');
+  return arDigits('${d.day} ${months[d.month - 1]} ${d.year}');
 }
 
 /// ISO -> «٣:٤٠ م»
@@ -31,10 +29,10 @@ String formatTimeAr(String? iso) {
   if (d == null) return '';
   final h = d.hour % 12 == 0 ? 12 : d.hour % 12;
   final m = d.minute.toString().padLeft(2, '0');
-  return _arDigits('$h:$m ${d.hour < 12 ? 'ص' : 'م'}');
+  return arDigits('$h:$m ${d.hour < 12 ? 'ص' : 'م'}');
 }
 
-String formatCountAr(num? n) => n == null ? '' : _arDigits('$n');
+String formatCountAr(num? n) => n == null ? '' : arDigits('$n');
 
 /// First 6 chars of the request id, uppercased — the human order ref
 /// shown in headers.
