@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/formatters.dart';
+import '../../../core/workshop_info.dart';
 import '../../../core/payment_names.dart';
 import '../../../data/journey_repository.dart';
 import '../../../widgets/app_button.dart';
@@ -120,7 +121,9 @@ class _OrderContractScreenState extends ConsumerState<OrderContractScreen> {
           data: (d) => _ContractBody(
             data: d,
             requestId: widget.requestId,
-            workshopName: ref.watch(workshopNameProvider).valueOrNull ?? '',
+            workshopName:
+                ref.watch(workshopNameProvider).valueOrNull ??
+                WorkshopInfo.name,
             busy: _busy,
             onSign: () => _sign(d),
           ),
@@ -192,13 +195,28 @@ class _ContractBody extends StatelessWidget {
                     bg: signed ? AppColors.successTint : AppColors.cardTop,
                   ),
                   const Spacer(),
+                  // رقم العقد فوق والتاريخ تحته: مفيش فاصل معلّق في آخر
+                  // السطر، والتاريخ ما بيتقسمش.
                   Flexible(
-                    child: Text(
-                      'عقد رقم ${ltrIsolate('${c['number'] ?? ''}')} · $issued',
-                      textAlign: TextAlign.end,
-                      style: AppText.of(
-                        context,
-                      ).tiny.copyWith(color: AppColors.disabledText),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          'عقد رقم ${ltrIsolate('${c['number'] ?? ''}')}',
+                          textAlign: TextAlign.end,
+                          style: AppText.of(
+                            context,
+                          ).tiny.copyWith(color: AppColors.disabledText),
+                        ),
+                        if (issued.isNotEmpty)
+                          Text(
+                            issued,
+                            textAlign: TextAlign.end,
+                            style: AppText.of(
+                              context,
+                            ).tiny.copyWith(color: AppColors.disabledText),
+                          ),
+                      ],
                     ),
                   ),
                 ],
@@ -213,7 +231,9 @@ class _ContractBody extends StatelessWidget {
                 child: Column(
                   children: [
                     _PartyRow(
-                      name: workshopName.isEmpty ? 'الورشة' : workshopName,
+                      name: workshopName.isEmpty
+                          ? WorkshopInfo.name
+                          : workshopName,
                       sub: 'الورشة',
                       pill: 'الطرف الأول',
                     ),
