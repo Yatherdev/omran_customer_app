@@ -550,4 +550,50 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  // الموافقة على الشروط: الزرار مقفول لحد ما المربع يتعلّم، واللينك يفتح النص.
+  testWidgets('الموافقة على الشروط: الزرار مقفول واللينك بيفتح الشروط', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      Scaffold(
+        body: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => showModalBottomSheet<void>(
+              context: context,
+              isScrollControlled: true,
+              backgroundColor: Colors.transparent,
+              builder: (_) => QuoteConfirmSheet(
+                snapshot: _quoteView().snapshot,
+                repository: _FakePayments(),
+              ),
+            ),
+            child: const Text('افتح'),
+          ),
+        ),
+      ),
+      size: const Size(390, 844),
+      scale: 1.0,
+    );
+    await tester.tap(find.text('افتح'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('ادفع الدفعة الأولى وابدأ التنفيذ'));
+    await tester.pumpAndSettle();
+    expect(find.text('لازم توافق على الشروط الأول.'), findsNothing);
+
+    expect(find.text('الشروط والأحكام'), findsOneWidget);
+    await tester.tap(find.text('الشروط والأحكام'));
+    await tester.pumpAndSettle();
+    expect(find.text('الدفع على ٣ دفعات'), findsWidgets);
+    await tester.tap(find.text('تمام'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('أوافق على شروط التنفيذ والاستبدال'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ادفع الدفعة الأولى وابدأ التنفيذ'));
+    await tester.pumpAndSettle();
+    expect(find.text('لازم توافق على الشروط الأول.'), findsNothing);
+  });
 }

@@ -27,6 +27,12 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
   bool _busy = false;
   String? _error;
 
+  /// الزرار مقفول لحد ما العميل يوافق على الشروط.
+  bool get _canPay => _terms && !_busy;
+
+  /// نص الشروط زي ما جه من الداتابيز (`quote_terms_ar`).
+  String get _termsText => (widget.snapshot.termsAr ?? '').trim();
+
   static const _methods = [
     ('vodafone_cash', 'فودافون كاش', 'تحويل فوري من المحفظة', true),
     ('instapay', 'إنستاباي', 'من حسابك البنكي', false),
@@ -78,6 +84,18 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
         });
       }
     }
+  }
+
+  /// شيت الشروط: نص `quote_terms_ar` من الداتابيز. لو النص فاضي مفيش لينك
+  /// أصلاً، فما بيفتحش صفحة فاضية.
+  void _openTerms() {
+    if (_termsText.isEmpty) return;
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => _TermsSheet(text: _termsText),
+    );
   }
 
   /// رسالة الخطأ من الخريطة المشتركة، فكل كود بيرفع من السيرفر بيطلع برسالته
@@ -268,15 +286,35 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                   ),
                 ),
               ),
+              if (_termsText.isNotEmpty)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: InkWell(
+                    onTap: _busy ? null : _openTerms,
+                    borderRadius: BorderRadius.circular(6),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Text(
+                        'الشروط والأحكام',
+                        style: TextStyle(
+                          fontFamily: AppText.sans,
+                          fontSize: context.sizes.f(11.5),
+                          color: AppColors.primary,
+                          decoration: TextDecoration.underline,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               const SizedBox(height: 6),
               SizedBox(
                 width: double.infinity,
                 height: 50,
                 child: Material(
-                  color: _busy ? AppColors.sheetBorder : AppColors.primary,
+                  color: _canPay ? AppColors.primary : AppColors.sheetBorder,
                   borderRadius: BorderRadius.circular(14),
                   child: InkWell(
-                    onTap: _busy ? null : _submit,
+                    onTap: _canPay ? _submit : null,
                     borderRadius: BorderRadius.circular(14),
                     child: Center(
                       child: _busy
@@ -294,7 +332,9 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                                 fontFamily: AppText.sans,
                                 fontSize: context.sizes.f(17),
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.onDarkSoft,
+                                color: _canPay
+                                    ? AppColors.onDarkSoft
+                                    : AppColors.quietText,
                               ),
                             ),
                     ),
@@ -445,6 +485,92 @@ class _MethodRow extends StatelessWidget {
                   ),
                 ),
               ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// نص الشروط كامل، بيتقرا في شيت بيتزحلق.
+class _TermsSheet extends StatelessWidget {
+  const _TermsSheet({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.8,
+      ),
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+      child: SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 10),
+            Container(
+              width: 38,
+              height: 3,
+              decoration: BoxDecoration(
+                color: AppColors.quietLine,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(height: 14),
+            Text(
+              'الشروط والأحكام',
+              style: TextStyle(
+                fontFamily: AppText.sans,
+                fontSize: context.sizes.f(15),
+                fontWeight: FontWeight.w700,
+                color: AppColors.heading,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Flexible(
+              child: SingleChildScrollView(
+                child: Text(
+                  text,
+                  style: TextStyle(
+                    fontFamily: AppText.sans,
+                    fontSize: context.sizes.f(12),
+                    height: 1.7,
+                    color: AppColors.body,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              height: 46,
+              child: Material(
+                color: AppColors.primary,
+                borderRadius: BorderRadius.circular(14),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(14),
+                  onTap: () => Navigator.of(context).pop(),
+                  child: Center(
+                    child: Text(
+                      'تمام',
+                      style: TextStyle(
+                        fontFamily: AppText.sans,
+                        fontSize: context.sizes.f(15),
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.onDarkSoft,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ],
         ),
       ),
