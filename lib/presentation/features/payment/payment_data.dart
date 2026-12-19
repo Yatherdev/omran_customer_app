@@ -17,6 +17,13 @@ final orderPaymentsProvider =
   return ref.watch(paymentRepositoryProvider).fetchOrderPayments(requestId);
 });
 
+/// استردادات الطلب — بتظهر تحت الدفعات في شاشة «الدفعات».
+final requestRefundsProvider =
+    FutureProvider.family<List<OrderRefundRow>, String>((ref, requestId) {
+  ref.watch(realtimeDbTickProvider);
+  return ref.watch(paymentRepositoryProvider).fetchRequestRefunds(requestId);
+});
+
 /// الطلبات اللي عليها دفعة مستحقة دلوقتي — لعلامة قايمة «طلباتي».
 final myDuePaymentsProvider =
     FutureProvider<Map<String, DuePayment>>((ref) {

@@ -71,6 +71,18 @@ class PaymentRepository {
     ];
   }
 
+  /// الاستردادات اللي على الطلب: المبلغ والسبب، الأحدث الأول.
+  Future<List<OrderRefundRow>> fetchRequestRefunds(String requestId) async {
+    final res = await _client.rpc<dynamic>(
+      'get_request_refunds',
+      params: {'p_request_id': requestId},
+    );
+    return [
+      for (final row in (res as List? ?? const []))
+        OrderRefundRow.fromJson(Map<String, dynamic>.from(row as Map)),
+    ];
+  }
+
   /// الطلبات اللي عليها دفعة مستحقة دلوقتي — لعلامة قايمة «طلباتي».
   Future<Map<String, DuePayment>> fetchMyDuePayments() async {
     final res = await _client.rpc<dynamic>('my_due_payments');
@@ -456,6 +468,40 @@ class OrderPaymentRow {
         'rejected' => 'محتاج ترفع تاني',
         'cancelled' => 'ملغية',
         _ => '',
+      };
+}
+
+/// استرداد على دفعة: المبلغ والسبب والتاريخ. العميل بيشوفه في شاشة الدفعات.
+class OrderRefundRow {
+  const OrderRefundRow({
+    required this.id,
+    required this.paymentKind,
+    required this.amountEgp,
+    required this.reason,
+    required this.createdAt,
+  });
+
+  final String id;
+  final String paymentKind;
+  final double amountEgp;
+  final String reason;
+  final String? createdAt;
+
+  factory OrderRefundRow.fromJson(Map<String, dynamic> j) => OrderRefundRow(
+        id: j['id'] as String? ?? '',
+        paymentKind: j['payment_kind'] as String? ?? '',
+        amountEgp: (j['amount_egp'] as num?)?.toDouble() ?? 0,
+        reason: j['reason'] as String? ?? '',
+        createdAt: j['created_at']?.toString(),
+      );
+
+  /// اسم الدفعة اللي الاسترداد عليها، بنفس أسماء الدفعات.
+  String get paymentTitleAr => switch (paymentKind) {
+        'deposit' => 'الدفعة الأولى',
+        'making' => 'دفعة التصنيع',
+        'delivery' => 'دفعة التسليم',
+        'balance' => 'الباقي',
+        _ => 'دفعة',
       };
 }
 

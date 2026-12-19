@@ -22,6 +22,8 @@ class PaymentDueScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(orderPaymentsProvider(requestId));
     final journeyAsync = ref.watch(orderJourneyProvider(requestId));
+    final refunds = ref.watch(requestRefundsProvider(requestId)).valueOrNull ??
+        const <OrderRefundRow>[];
     return Scaffold(
       backgroundColor: AppColors.page,
       appBar: AppBar(
@@ -51,6 +53,7 @@ class PaymentDueScreen extends ConsumerWidget {
             context,
             ref,
             rows,
+            refunds,
             Map<String, dynamic>.from(
                 (journeyAsync.valueOrNull?['cost'] as Map?) ?? const {}),
           ),
@@ -59,7 +62,7 @@ class PaymentDueScreen extends ConsumerWidget {
   }
 
   Widget _body(BuildContext context, WidgetRef ref, List<OrderPaymentRow> rows,
-      Map<String, dynamic> cost) {
+      List<OrderRefundRow> refunds, Map<String, dynamic> cost) {
     final due = rows.where((r) => r.dueNow).toList();
     final next = due.isEmpty ? null : due.first;
     num egpOf(String key) => (cost[key] as num?) ?? 0;
@@ -198,7 +201,84 @@ class PaymentDueScreen extends ConsumerWidget {
               ),
             ),
           ),
+        if (refunds.isNotEmpty) ...[
+          const SizedBox(height: 20),
+          Text(
+            'استردادات',
+            style: TextStyle(
+              fontFamily: 'IBMPlexSansArabic',
+              fontSize: context.sizes.f(10.5),
+              fontWeight: FontWeight.w700,
+              color: AppColors.quietText,
+            ),
+          ),
+          const SizedBox(height: 8),
+          for (final refund in refunds) ...[
+            _RefundTile(refund: refund),
+            const SizedBox(height: 10),
+          ],
+        ],
       ],
+    );
+  }
+}
+
+/// استرداد على دفعة: المبلغ والسبب. العميل بيشوفه مع الدفعات.
+class _RefundTile extends StatelessWidget {
+  const _RefundTile({required this.refund});
+
+  final OrderRefundRow refund;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.sheetBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'استرداد · ${refund.paymentTitleAr}',
+                  style: TextStyle(
+                    fontFamily: 'IBMPlexSansArabic',
+                    fontSize: context.sizes.f(14),
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.heading,
+                  ),
+                ),
+              ),
+              Text(
+                formatEgp(refund.amountEgp),
+                style: TextStyle(
+                  fontFamily: 'IBMPlexSansArabic',
+                  fontSize: context.sizes.f(15),
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.deepSuccess,
+                ),
+              ),
+            ],
+          ),
+          if (refund.reason.trim().isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              refund.reason,
+              style: TextStyle(
+                fontFamily: 'IBMPlexSansArabic',
+                fontSize: context.sizes.f(11),
+                height: 1.6,
+                color: AppColors.quietText,
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
