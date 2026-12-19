@@ -53,7 +53,7 @@ class QuoteNewVersionScreen extends ConsumerWidget {
               Text(
                 'عرض جديد\nبدل اللي قبله',
                 style: TextStyle(
-                  fontFamily: 'IBMPlexSansArabic',
+                  fontFamily: AppText.sans,
                   fontSize: context.sizes.f(23),
                   height: 1.3,
                   fontWeight: FontWeight.w700,
@@ -65,7 +65,7 @@ class QuoteNewVersionScreen extends ConsumerWidget {
                 'فريق عمران عدّل العرض بعد طلبك. النسخة القديمة اتقفلت، '
                 'ودي النسخة الجديدة. البنود الكاملة في العرض نفسه.',
                 style: TextStyle(
-                  fontFamily: 'IBMPlexSansArabic',
+                  fontFamily: AppText.sans,
                   fontSize: context.sizes.f(11.5),
                   height: 1.8,
                   color: AppColors.quietText,
@@ -91,7 +91,7 @@ class QuoteNewVersionScreen extends ConsumerWidget {
               Text(
                 'اللي اتغير',
                 style: TextStyle(
-                  fontFamily: 'IBMPlexSansArabic',
+                  fontFamily: AppText.sans,
                   fontSize: context.sizes.f(10.5),
                   fontWeight: FontWeight.w700,
                   color: AppColors.quietText,
@@ -109,7 +109,7 @@ class QuoteNewVersionScreen extends ConsumerWidget {
                       Text(
                         current.cancelledReason!,
                         style: TextStyle(
-                          fontFamily: 'IBMPlexSansArabic',
+                          fontFamily: AppText.sans,
                           fontSize: context.sizes.f(10.5),
                           height: 1.7,
                           color: AppColors.quieterText,
@@ -237,7 +237,7 @@ class _VersionRow extends StatelessWidget {
                 child: Text(
                   quoteNumAr(row.versionNo),
                   style: TextStyle(
-                    fontFamily: 'IBMPlexSansArabic',
+                    fontFamily: AppText.sans,
                     fontSize: context.sizes.f(11.5),
                     fontWeight: FontWeight.w700,
                     color: current ? AppColors.onDarkSoft : AppColors.quieterText,
@@ -255,7 +255,7 @@ class _VersionRow extends StatelessWidget {
                       Text(
                         'نسخة ${quoteNumAr(row.versionNo)}',
                         style: TextStyle(
-                          fontFamily: 'IBMPlexSansArabic',
+                          fontFamily: AppText.sans,
                           fontSize: context.sizes.f(12.5),
                           fontWeight: FontWeight.w700,
                           color: AppColors.heading,
@@ -282,7 +282,7 @@ class _VersionRow extends StatelessWidget {
                       quoteDateAr(row.issuedAt),
                     ].join(' · '),
                     style: TextStyle(
-                      fontFamily: 'IBMPlexSansArabic',
+                      fontFamily: AppText.sans,
                       fontSize: context.sizes.f(9.5),
                       color: AppColors.quieterText,
                     ),
@@ -294,7 +294,7 @@ class _VersionRow extends StatelessWidget {
             Text(
               quoteMoneyAr(row.total),
               style: TextStyle(
-                fontFamily: 'IBMPlexSansArabic',
+                fontFamily: AppText.sans,
                 fontSize: context.sizes.f(12.5),
                 fontWeight: FontWeight.w700,
                 color: current ? AppColors.heading : AppColors.quieterText,
@@ -323,7 +323,7 @@ class _ChangeRow extends StatelessWidget {
             child: Text(
               change.label,
               style: TextStyle(
-                fontFamily: 'IBMPlexSansArabic',
+                fontFamily: AppText.sans,
                 fontSize: context.sizes.f(11.5),
                 color: AppColors.quietText,
               ),
@@ -333,7 +333,7 @@ class _ChangeRow extends StatelessWidget {
           Text(
             change.from,
             style: TextStyle(
-              fontFamily: 'IBMPlexSansArabic',
+              fontFamily: AppText.sans,
               fontSize: context.sizes.f(11.5),
               color: AppColors.quieterText,
             ),
@@ -347,7 +347,7 @@ class _ChangeRow extends StatelessWidget {
           Text(
             change.to,
             style: TextStyle(
-              fontFamily: 'IBMPlexSansArabic',
+              fontFamily: AppText.sans,
               fontSize: context.sizes.f(11.5),
               fontWeight: FontWeight.w700,
               color: AppColors.heading,

@@ -65,7 +65,7 @@ class QuoteOffersScreen extends ConsumerWidget {
               'لسه مفيش عروض على الطلب ده',
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontFamily: 'IBMPlexSansArabic',
+                fontFamily: AppText.sans,
                 fontSize: context.sizes.f(14),
                 fontWeight: FontWeight.w700,
                 color: AppColors.heading,
@@ -76,7 +76,7 @@ class QuoteOffersScreen extends ConsumerWidget {
               'أول ما الورشة تبعت عرض، هتلاقيه هنا.',
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontFamily: 'IBMPlexSansArabic',
+                fontFamily: AppText.sans,
                 fontSize: context.sizes.f(11.5),
                 height: 1.7,
                 color: AppColors.quietText,
@@ -103,7 +103,7 @@ class QuoteOffersScreen extends ConsumerWidget {
               Text(
                 '${quoteNumAr(rows.length)} عروض · عرض لكل أوضة',
                 style: TextStyle(
-                  fontFamily: 'IBMPlexSansArabic',
+                  fontFamily: AppText.sans,
                   fontSize: context.sizes.f(10.5),
                   fontWeight: FontWeight.w700,
                   color: AppColors.labelSection,
@@ -113,7 +113,7 @@ class QuoteOffersScreen extends ConsumerWidget {
               Text(
                 'عروض طلبك',
                 style: TextStyle(
-                  fontFamily: 'IBMPlexSansArabic',
+                  fontFamily: AppText.sans,
                   fontSize: context.sizes.f(24),
                   fontWeight: FontWeight.w700,
                   color: AppColors.heading,
@@ -124,7 +124,7 @@ class QuoteOffersScreen extends ConsumerWidget {
                 'كل أوضة ليها عرضها. افتح العرض اللي عايزه واعتمده — '
                 'واعتماد أي عرض بيلغي باقي العروض.',
                 style: TextStyle(
-                  fontFamily: 'IBMPlexSansArabic',
+                  fontFamily: AppText.sans,
                   fontSize: context.sizes.f(12.5),
                   height: 1.75,
                   color: AppColors.quietText,
@@ -156,7 +156,7 @@ class QuoteOffersScreen extends ConsumerWidget {
                     Text(
                       'لما تعتمد عرض أوضة',
                       style: TextStyle(
-                        fontFamily: 'IBMPlexSansArabic',
+                        fontFamily: AppText.sans,
                         fontSize: context.sizes.f(10.5),
                         fontWeight: FontWeight.w700,
                         color: AppColors.quietText,
@@ -237,7 +237,7 @@ class _OfferRow extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontFamily: 'IBMPlexSansArabic',
+                            fontFamily: AppText.sans,
                             fontSize: context.sizes.f(14),
                             fontWeight: FontWeight.w700,
                             color: AppColors.heading,
@@ -256,7 +256,7 @@ class _OfferRow extends StatelessWidget {
                   Text(
                     meta,
                     style: TextStyle(
-                      fontFamily: 'IBMPlexSansArabic',
+                      fontFamily: AppText.sans,
                       fontSize: context.sizes.f(9.5),
                       color: AppColors.quieterText,
                     ),
@@ -268,7 +268,7 @@ class _OfferRow extends StatelessWidget {
             Text(
               quoteMoneyAr(row.total),
               style: TextStyle(
-                fontFamily: 'IBMPlexSansArabic',
+                fontFamily: AppText.sans,
                 fontSize: context.sizes.f(13.5),
                 fontWeight: FontWeight.w700,
                 color: row.isAccepted ? AppColors.quieterText : AppColors.heading,

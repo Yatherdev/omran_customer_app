@@ -10,6 +10,7 @@ import 'quote_document.dart';
 import 'quote_shared.dart';
 import 'quote_view_screen.dart';
 import '../../../core/theme/theme.dart';
+import '../payment/workshop_visit_dialog.dart';
 
 class QuoteApprovedScreen extends ConsumerWidget {
   const QuoteApprovedScreen({
@@ -69,7 +70,7 @@ class QuoteApprovedScreen extends ConsumerWidget {
                 'تم اعتماد عرضك',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: 'IBMPlexSansArabic',
+                  fontFamily: AppText.sans,
                   fontSize: context.sizes.f(22),
                   fontWeight: FontWeight.w700,
                   color: AppColors.heading,
@@ -81,7 +82,7 @@ class QuoteApprovedScreen extends ConsumerWidget {
                 'باقي خطوة واحدة عشان نبدأ التنفيذ.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: 'IBMPlexSansArabic',
+                  fontFamily: AppText.sans,
                   fontSize: context.sizes.f(11.5),
                   height: 1.8,
                   color: AppColors.quietText,
@@ -144,7 +145,7 @@ class QuoteApprovedScreen extends ConsumerWidget {
                     Text(
                       'بعد ما توصل الدفعة الأولى',
                       style: TextStyle(
-                        fontFamily: 'IBMPlexSansArabic',
+                        fontFamily: AppText.sans,
                         fontSize: context.sizes.f(10.5),
                         color: AppColors.quietText,
                       ),
@@ -165,7 +166,7 @@ class QuoteApprovedScreen extends ConsumerWidget {
                 'نسخة العرض بالختم محفوظة في «طلباتي».',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: 'IBMPlexSansArabic',
+                  fontFamily: AppText.sans,
                   fontSize: context.sizes.f(10.5),
                   color: AppColors.quieterText,
                 ),
@@ -191,10 +192,15 @@ class QuoteApprovedScreen extends ConsumerWidget {
                       context.pushReplacement('/request/$requestId');
                       return;
                     }
+                    // كاش في الورشة: رسالة زيارة بس — مفيش حجز ميعاد.
+                    if (result!.method != 'vodafone_cash' &&
+                        result!.method != 'instapay') {
+                      showWorkshopVisitDialog(context);
+                      return;
+                    }
                     final route = switch (result!.method) {
-                      'vodafone_cash' => '/pay/${result!.orderId}/vodafone',
                       'instapay' => '/pay/${result!.orderId}/instapay',
-                      _ => '/visit/${result!.orderId}',
+                      _ => '/pay/${result!.orderId}/vodafone',
                     };
                     context.pushReplacement(route);
                   },

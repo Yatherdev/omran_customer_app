@@ -214,42 +214,6 @@ class PaymentRepository {
     return OrderPayment.fromJson(rows);
   }
 
-  /// السلوتس المتاحة في يوم لزيارة أو قياس، من إعدادات الورشة.
-  Future<List<FreeSlot>> fetchFreeSlots(
-    DateTime day, {
-    String kind = 'visit',
-  }) async {
-    final rows = await _client.rpc<dynamic>(
-      'get_free_booking_slots',
-      params: {'p_date': _dayKey(day), 'p_kind': kind},
-    );
-    return [
-      for (final r in rows as List)
-        FreeSlot(
-          startsAt: DateTime.parse((r as Map)['starts_at'] as String).toLocal(),
-          booked: (r['booked'] as num?)?.toInt() ?? 0,
-          capacity: (r['capacity'] as num?)?.toInt() ?? 0,
-        ),
-    ];
-  }
-
-  /// حجز سلوت زيارة أو قياس. الخادم بيتحقق إن السلوت مولّد وفاضي ومش ممتلئ.
-  Future<String> bookSlot({
-    required String requestId,
-    required String kind,
-    required DateTime startsAt,
-  }) async {
-    final res = await _client.rpc<dynamic>('book_slot', params: {
-      'p_request_id': requestId,
-      'p_kind': kind,
-      'p_starts_at': startsAt.toUtc().toIso8601String(),
-    });
-    return res as String;
-  }
-
-  static String _dayKey(DateTime d) =>
-      '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
-
 }
 
 final paymentRepositoryProvider = Provider<PaymentRepository>(
@@ -366,22 +330,6 @@ class SubmitOrderResult {
   final double? balance;
   final String method;
   final bool idempotent;
-}
-
-/// سلوت واحد في يوم: بدايته، وكم واحد حاجز فيه، وسعته.
-class FreeSlot {
-  const FreeSlot({
-    required this.startsAt,
-    required this.booked,
-    required this.capacity,
-  });
-
-  final DateTime startsAt;
-  final int booked;
-  final int capacity;
-
-  bool get isFull => booked >= capacity;
-  int get remaining => capacity - booked;
 }
 
 class OrderPayment {

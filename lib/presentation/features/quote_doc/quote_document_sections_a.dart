@@ -18,48 +18,51 @@ class _Header extends StatelessWidget {
           children: [
             Image.asset(
               'assets/brand/omran-lockup-dark@2x.png',
-              height: 30,
+              height: 28.2,
               fit: BoxFit.contain,
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 3.01),
             Text(
               data.companyName.isEmpty ? '—' : data.companyName,
               style: TextStyle(
-                fontFamily: 'IBMPlexSansArabic',
-                fontSize: context.sizes.f(10.5),
+                fontFamily: AppText.sans,
+                fontSize: context.sizes.f(9.34),
                 fontWeight: FontWeight.w600,
                 color: AppColors.heading,
               ),
             ),
-            const SizedBox(height: 1),
+            const SizedBox(height: 0.75),
             Text(
               'تصنيع وتوريد وتركيب الأثاث',
               style: TextStyle(
-                fontFamily: 'IBMPlexSansArabic',
-                fontSize: context.sizes.f(9.5),
+                fontFamily: AppText.sans,
+                fontSize: context.sizes.f(8.44),
                 color: AppColors.quietText,
               ),
             ),
           ],
         ),
-        const Spacer(),
-        // Title on the left.
-        Column(
+        const SizedBox(width: 10),
+        // Title on the left. Flexible عشان على ٣٢٠ الشاشة تنضغط بدل ما تعمل
+        // overflow بعد ما الخط بقى أعرض.
+        Flexible(
+          child: Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Text(
               'عرض سعر',
               style: TextStyle(
-                fontFamily: 'IBMPlexSansArabic',
-                fontSize: context.sizes.f(24),
+                fontFamily: AppText.sans,
+                fontSize: context.sizes.f(21.33),
                 fontWeight: FontWeight.w700,
-                height: 1.1,
+                height: 1.034,
                 color: AppColors.heading,
               ),
             ),
-            const SizedBox(height: 10),
-            _MetaTable(data: data),
-          ],
+              const SizedBox(height: 7.52),
+              _MetaTable(data: data),
+            ],
+          ),
         ),
       ],
     );
@@ -102,20 +105,23 @@ class _MetaTable extends StatelessWidget {
           child: Text(
             label,
             style: TextStyle(
-              fontFamily: 'IBMPlexSansArabic',
-              fontSize: context.sizes.f(10),
+              fontFamily: AppText.sans,
+              fontSize: context.sizes.f(8.88),
               color: AppColors.quietText,
             ),
           ),
         ),
         const SizedBox(width: 8),
-        Text(
-          value,
-          style: TextStyle(
-            fontFamily: 'IBMPlexSansArabic',
-            fontSize: context.sizes.f(10.5),
-            fontWeight: FontWeight.w600,
-            color: AppColors.heading,
+        // القيمة مرنة: على ٣٢٠ الشاشة بتنضغط بدل ما تعمل overflow.
+        Flexible(
+          child: Text(
+            value,
+            style: TextStyle(
+              fontFamily: AppText.sans,
+              fontSize: context.sizes.f(9.34),
+              fontWeight: FontWeight.w600,
+              color: AppColors.heading,
+            ),
           ),
         ),
       ],
@@ -138,15 +144,15 @@ class _SectionLabel extends StatelessWidget {
         Text(
           text,
           style: TextStyle(
-            fontFamily: 'IBMPlexSansArabic',
-            fontSize: context.sizes.f(11),
+            fontFamily: AppText.sans,
+            fontSize: context.sizes.f(9.77),
             fontWeight: FontWeight.w600,
-            height: 1.3,
+            height: 1.222,
             color: AppColors.heading,
           ),
         ),
         const SizedBox(width: 8),
-        Expanded(child: Container(height: 1, color: AppColors.rowLine)),
+        Expanded(child: Container(height: 0.94, color: AppColors.rowLine)),
         if (badge != null && badge!.isNotEmpty) ...[
           const SizedBox(width: 8),
           Container(
@@ -158,8 +164,8 @@ class _SectionLabel extends StatelessWidget {
             child: Text(
               badge!,
               style: TextStyle(
-                fontFamily: 'IBMPlexSansArabic',
-                fontSize: context.sizes.f(9.5),
+                fontFamily: AppText.sans,
+                fontSize: context.sizes.f(8.44),
                 color: AppColors.heading,
               ),
             ),
@@ -193,7 +199,7 @@ class _OfferData extends StatelessWidget {
               _cell(context, 'العنوان', data.clientAddress),
             ],
           ),
-          Container(height: 1, color: AppColors.sheetBorder),
+          Container(height: 0.94, color: AppColors.sheetBorder),
           Row(
             children: [
               _cell(context, 'مدة التنفيذ', data.executionPeriod, flex: 2),
@@ -226,22 +232,22 @@ class _OfferData extends StatelessWidget {
           Text(
             label,
             style: TextStyle(
-              fontFamily: 'IBMPlexSansArabic',
-              fontSize: context.sizes.f(9),
+              fontFamily: AppText.sans,
+              fontSize: context.sizes.f(8),
               color: AppColors.quietText,
             ),
           ),
-          const SizedBox(height: 3),
+          const SizedBox(height: 2.26),
           if (ltr)
             Directionality(
               textDirection: TextDirection.ltr,
               child: Text(
                 value.isEmpty ? '—' : toArabicDigits(value),
                 style: TextStyle(
-                  fontFamily: 'IBMPlexSansArabic',
-                  fontSize: context.sizes.f(10.5),
+                  fontFamily: AppText.sans,
+                  fontSize: context.sizes.f(9.34),
                   fontWeight: FontWeight.w600,
-                  height: 1.4,
+                  height: 1.316,
                   color: AppColors.heading,
                 ),
               ),
@@ -252,10 +258,10 @@ class _OfferData extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontFamily: 'IBMPlexSansArabic',
+                fontFamily: AppText.sans,
                 fontSize: compact ? 9.5 : 10.5,
                 fontWeight: FontWeight.w600,
-                height: 1.4,
+                height: 1.316,
                 color: AppColors.heading,
               ),
             ),
@@ -322,9 +328,9 @@ class _Items extends StatelessWidget {
               title,
               textAlign: TextAlign.right,
               style: TextStyle(
-                fontFamily: 'IBMPlexSansArabic',
-                fontSize: context.sizes.f(12),
-                height: 1.35,
+                fontFamily: AppText.sans,
+                fontSize: context.sizes.f(10.67),
+                height: 1.269,
                 fontWeight: FontWeight.w600,
                 color: AppColors.heading,
               ),
@@ -338,9 +344,9 @@ class _Items extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontFamily: 'IBMPlexSansArabic',
-                fontSize: context.sizes.f(9.5),
-                height: 1.4,
+                fontFamily: AppText.sans,
+                fontSize: context.sizes.f(8.44),
+                height: 1.316,
                 color: AppColors.quietText,
               ),
             ),
@@ -353,8 +359,8 @@ class _Items extends StatelessWidget {
                 quoteNumAr(amount),
                 textAlign: TextAlign.left,
                 style: TextStyle(
-                  fontFamily: 'IBMPlexSansArabic',
-                  fontSize: context.sizes.f(13),
+                  fontFamily: AppText.sans,
+                  fontSize: context.sizes.f(11.55),
                   fontWeight: FontWeight.w400,
                   color: AppColors.heading,
                 ),
@@ -383,17 +389,17 @@ class _Materials extends StatelessWidget {
           child: Text(
             'الخامات المستخدمة',
             style: TextStyle(
-              fontFamily: 'IBMPlexSansArabic',
-              fontSize: context.sizes.f(9.5),
+              fontFamily: AppText.sans,
+              fontSize: context.sizes.f(8.44),
               color: AppColors.quietText,
             ),
           ),
         ),
-        const SizedBox(height: 4),
-        Container(height: 1, color: AppColors.sheetBorder),
+        const SizedBox(height: 3.01),
+        Container(height: 0.94, color: AppColors.sheetBorder),
         _row(context, null),
         for (final m in materials) _row(context, m),
-        Container(height: 1, color: AppColors.sheetBorder),
+        Container(height: 0.94, color: AppColors.sheetBorder),
       ],
     );
   }
@@ -452,15 +458,15 @@ class _Materials extends StatelessWidget {
 }
 
 TextStyle _mHead(BuildContext context) => TextStyle(
-  fontFamily: 'IBMPlexSansArabic',
-  fontSize: context.sizes.f(9.5),
+  fontFamily: AppText.sans,
+  fontSize: context.sizes.f(8.44),
   fontWeight: FontWeight.w600,
   color: AppColors.quietText,
 );
 
 TextStyle _mBody(BuildContext context) => TextStyle(
-  fontFamily: 'IBMPlexSansArabic',
-  fontSize: context.sizes.f(10),
+  fontFamily: AppText.sans,
+  fontSize: context.sizes.f(8.88),
   color: AppColors.heading,
 );
 
@@ -476,8 +482,8 @@ class _Totals extends StatelessWidget {
     final d = data;
     return Column(
       children: [
-        Container(height: 1.4, color: AppColors.primary),
-        const SizedBox(height: 6),
+        Container(height: 1.316, color: AppColors.primary),
+        const SizedBox(height: 4.51),
         _line(
           context,
           label: 'إجمالي الوحدة',
@@ -544,7 +550,7 @@ class _Totals extends StatelessWidget {
               label,
               textAlign: TextAlign.right,
               style: TextStyle(
-                fontFamily: 'IBMPlexSansArabic',
+                fontFamily: AppText.sans,
                 fontSize: loud ? 12 : 10,
                 fontWeight: loud ? FontWeight.w700 : FontWeight.w400,
                 color: AppColors.heading,
@@ -555,7 +561,7 @@ class _Totals extends StatelessWidget {
           Text(
             value,
             style: TextStyle(
-              fontFamily: 'IBMPlexSansArabic',
+              fontFamily: AppText.sans,
               fontSize: loud ? 17 : 11,
               fontWeight: loud ? FontWeight.w700 : FontWeight.w400,
               color: loud ? AppColors.primary : AppColors.body,
@@ -589,8 +595,8 @@ class _Terms extends StatelessWidget {
                   child: Text(
                     toArabicDigits('${i + 1}'),
                     style: TextStyle(
-                      fontFamily: 'IBMPlexSansArabic',
-                      fontSize: context.sizes.f(9.5),
+                      fontFamily: AppText.sans,
+                      fontSize: context.sizes.f(8.44),
                       fontWeight: FontWeight.w600,
                       color: AppColors.brandOrange,
                     ),
@@ -601,9 +607,9 @@ class _Terms extends StatelessWidget {
                     terms[i],
                     textAlign: TextAlign.right,
                     style: TextStyle(
-                      fontFamily: 'IBMPlexSansArabic',
-                      fontSize: context.sizes.f(9.5),
-                      height: 1.6,
+                      fontFamily: AppText.sans,
+                      fontSize: context.sizes.f(8.44),
+                      height: 1.504,
                       color: AppColors.quieterText,
                     ),
                   ),
@@ -629,10 +635,10 @@ class _Excluded extends StatelessWidget {
         Text(
           'غير مشمول: ',
           style: TextStyle(
-            fontFamily: 'IBMPlexSansArabic',
-            fontSize: context.sizes.f(9.5),
+            fontFamily: AppText.sans,
+            fontSize: context.sizes.f(8.44),
             fontWeight: FontWeight.w600,
-            height: 1.6,
+            height: 1.504,
             color: AppColors.heading,
           ),
         ),
@@ -641,9 +647,9 @@ class _Excluded extends StatelessWidget {
             text,
             textAlign: TextAlign.right,
             style: TextStyle(
-              fontFamily: 'IBMPlexSansArabic',
-              fontSize: context.sizes.f(9.5),
-              height: 1.55,
+              fontFamily: AppText.sans,
+              fontSize: context.sizes.f(8.44),
+              height: 1.457,
               color: AppColors.quieterText,
             ),
           ),

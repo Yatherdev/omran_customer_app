@@ -169,7 +169,7 @@ class _QuoteChangeRequestScreenState
               Text(
                 'عايز تعدّل حاجة في العرض؟',
                 style: TextStyle(
-                  fontFamily: 'IBMPlexSansArabic',
+                  fontFamily: AppText.sans,
                   fontSize: context.sizes.f(23),
                   height: 1.3,
                   fontWeight: FontWeight.w700,
@@ -181,7 +181,7 @@ class _QuoteChangeRequestScreenState
                 'قولنا إيه اللي مش مناسب، وفريق عمران هيعتلك عرض معدّل. '
                 'العرض الحالي هيفضل شغال لحد ما توصل النسخة الجديدة.',
                 style: TextStyle(
-                  fontFamily: 'IBMPlexSansArabic',
+                  fontFamily: AppText.sans,
                   fontSize: context.sizes.f(11.5),
                   height: 1.8,
                   color: AppColors.quietText,
@@ -221,7 +221,7 @@ class _QuoteChangeRequestScreenState
                   maxLines: 7,
                   textAlign: TextAlign.start,
                   style: TextStyle(
-                    fontFamily: 'IBMPlexSansArabic',
+                    fontFamily: AppText.sans,
                     fontSize: context.sizes.f(12),
                     height: 1.7,
                     color: AppColors.heading,
@@ -231,7 +231,7 @@ class _QuoteChangeRequestScreenState
                     hintText: 'مثال: الدوالب عايزه بلون أفتح، وممكن أشيل الترسيحة '
                         'وأسيب السرير بس. تقدر تكتب أي تفاصيل تساعدنا نحسب صح.',
                     hintStyle: TextStyle(
-                      fontFamily: 'IBMPlexSansArabic',
+                      fontFamily: AppText.sans,
                       fontSize: context.sizes.f(11.5),
                       height: 1.7,
                       color: AppColors.quieterText,
@@ -302,7 +302,7 @@ class _FieldLabel extends StatelessWidget {
     return Text(
       text,
       style: TextStyle(
-        fontFamily: 'IBMPlexSansArabic',
+        fontFamily: AppText.sans,
         fontSize: context.sizes.f(10.5),
         fontWeight: FontWeight.w700,
         color: AppColors.quietText,
@@ -336,7 +336,7 @@ class _ReasonChip extends StatelessWidget {
         child: Text(
           label,
           style: TextStyle(
-            fontFamily: 'IBMPlexSansArabic',
+            fontFamily: AppText.sans,
             fontSize: context.sizes.f(11.5),
             fontWeight: FontWeight.w700,
             color: selected ? AppColors.onDarkSoft : AppColors.body,

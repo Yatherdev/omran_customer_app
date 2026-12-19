@@ -8,8 +8,9 @@ import 'package:omran/presentation/features/quote_doc/quote_document.dart';
 Future<void> _loadFonts() async {
   final specs = <List<String>>[
     ['Amiri', 'assets/fonts/Amiri-Bold.ttf'],
-    ['IBMPlexSansArabic', 'assets/fonts/IBMPlexSansArabic-Regular.ttf'],
-    ['IBMPlexSansArabic', 'assets/fonts/IBMPlexSansArabic-Bold.ttf'],
+    // المستند بيستخدم خط الثيم (Noto Sans Arabic) بعد توحيد الخطوط.
+    ['NotoSansArabic', 'assets/fonts/NotoSansArabic-Regular.ttf'],
+    ['NotoSansArabic', 'assets/fonts/NotoSansArabic-Bold.ttf'],
   ];
   for (final s in specs) {
     final loader = FontLoader(s[0]);

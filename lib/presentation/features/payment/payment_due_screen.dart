@@ -12,6 +12,7 @@ import '../../../widgets/feedback.dart';
 import '../../../data/journey_repository.dart';
 import '../quote_doc/quote_document.dart';
 import 'payment_data.dart';
+import 'workshop_visit_dialog.dart';
 import '../../../core/theme/theme.dart';
 
 class PaymentDueScreen extends ConsumerWidget {
@@ -82,7 +83,7 @@ class PaymentDueScreen extends ConsumerWidget {
           Text(
             'مستحقة عليك دلوقتي',
             style: TextStyle(
-              fontFamily: 'IBMPlexSansArabic',
+              fontFamily: AppText.sans,
               fontSize: context.sizes.f(10.5),
               fontWeight: FontWeight.w700,
               color: AppColors.labelSection,
@@ -92,7 +93,7 @@ class PaymentDueScreen extends ConsumerWidget {
           Text(
             next.titleAr,
             style: TextStyle(
-              fontFamily: 'IBMPlexSansArabic',
+              fontFamily: AppText.sans,
               fontSize: context.sizes.f(23),
               fontWeight: FontWeight.w700,
               color: AppColors.heading,
@@ -102,7 +103,7 @@ class PaymentDueScreen extends ConsumerWidget {
           Text(
             '${next.subtitleAr} · ${quotePercentAr(next.percent)} من إجمالي العرض',
             style: TextStyle(
-              fontFamily: 'IBMPlexSansArabic',
+              fontFamily: AppText.sans,
               fontSize: context.sizes.f(11.5),
               height: 1.7,
               color: AppColors.quietText,
@@ -122,7 +123,7 @@ class PaymentDueScreen extends ConsumerWidget {
                 Text(
                   'المطلوب',
                   style: TextStyle(
-                    fontFamily: 'IBMPlexSansArabic',
+                    fontFamily: AppText.sans,
                     fontSize: context.sizes.f(10),
                     color: AppColors.quietText,
                   ),
@@ -131,7 +132,7 @@ class PaymentDueScreen extends ConsumerWidget {
                 Text(
                   formatEgp(next.amountEgp),
                   style: TextStyle(
-                    fontFamily: 'IBMPlexSansArabic',
+                    fontFamily: AppText.sans,
                     fontSize: context.sizes.f(27),
                     fontWeight: FontWeight.w700,
                     color: AppColors.primary,
@@ -144,13 +145,13 @@ class PaymentDueScreen extends ConsumerWidget {
                     '/pay/$requestId/proof?payment=${next.id}',
                   ),
                 ),
-                // الزيارة شغالة على الدفعة الأولى بس (شاشة الزيارة بتحجز
-                // ميعاد للعميل وبتأكد المقدم)، فمابنعرضهاش لدفعة التصنيع
-                // أو التسليم.
+                // الزيارة شغالة على الدفعة الأولى بس (بتأكد المقدم)،
+                // فمابنعرضهاش لدفعة التصنيع أو التسليم. مفيش حجز ميعاد:
+                // التطبيق بيعرض رسالة زيارة بس.
                 if (next.kind == 'deposit') ...[
                   const SizedBox(height: 4),
                   TextButton(
-                    onPressed: () => context.push('/visit/$requestId'),
+                    onPressed: () => showWorkshopVisitDialog(context),
                     child: const Text('أو ادفع كاش في الورشة'),
                   ),
                 ],
@@ -162,7 +163,7 @@ class PaymentDueScreen extends ConsumerWidget {
         Text(
           'كل الدفعات',
           style: TextStyle(
-            fontFamily: 'IBMPlexSansArabic',
+            fontFamily: AppText.sans,
             fontSize: context.sizes.f(10.5),
             fontWeight: FontWeight.w700,
             color: AppColors.quietText,
@@ -187,7 +188,7 @@ class PaymentDueScreen extends ConsumerWidget {
               'لسه مفيش دفعات على الطلب ده.',
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontFamily: 'IBMPlexSansArabic',
+                fontFamily: AppText.sans,
                 fontSize: context.sizes.f(11.5),
                 color: AppColors.quieterText,
               ),
@@ -198,7 +199,7 @@ class PaymentDueScreen extends ConsumerWidget {
           Text(
             'استردادات',
             style: TextStyle(
-              fontFamily: 'IBMPlexSansArabic',
+              fontFamily: AppText.sans,
               fontSize: context.sizes.f(10.5),
               fontWeight: FontWeight.w700,
               color: AppColors.quietText,
@@ -239,7 +240,7 @@ class _RefundTile extends StatelessWidget {
                 child: Text(
                   'استرداد · ${refund.paymentTitleAr}',
                   style: TextStyle(
-                    fontFamily: 'IBMPlexSansArabic',
+                    fontFamily: AppText.sans,
                     fontSize: context.sizes.f(14),
                     fontWeight: FontWeight.w700,
                     color: AppColors.heading,
@@ -249,7 +250,7 @@ class _RefundTile extends StatelessWidget {
               Text(
                 formatEgp(refund.amountEgp),
                 style: TextStyle(
-                  fontFamily: 'IBMPlexSansArabic',
+                  fontFamily: AppText.sans,
                   fontSize: context.sizes.f(15),
                   fontWeight: FontWeight.w700,
                   color: AppColors.deepSuccess,
@@ -262,7 +263,7 @@ class _RefundTile extends StatelessWidget {
             Text(
               refund.reason,
               style: TextStyle(
-                fontFamily: 'IBMPlexSansArabic',
+                fontFamily: AppText.sans,
                 fontSize: context.sizes.f(11),
                 height: 1.6,
                 color: AppColors.quietText,
@@ -289,7 +290,7 @@ class _Total extends StatelessWidget {
           Text(
             label,
             style: TextStyle(
-              fontFamily: 'IBMPlexSansArabic',
+              fontFamily: AppText.sans,
               fontSize: context.sizes.f(10),
               color: AppColors.quieterText,
             ),
@@ -298,7 +299,7 @@ class _Total extends StatelessWidget {
           Text(
             formatEgp(value.toDouble()),
             style: TextStyle(
-              fontFamily: 'IBMPlexSansArabic',
+              fontFamily: AppText.sans,
               fontSize: context.sizes.f(13),
               fontWeight: FontWeight.w700,
               color: AppColors.heading,
@@ -331,7 +332,7 @@ class _PrimaryAction extends StatelessWidget {
             child: Text(
               label,
               style: TextStyle(
-                fontFamily: 'IBMPlexSansArabic',
+                fontFamily: AppText.sans,
                 fontSize: context.sizes.f(14),
                 fontWeight: FontWeight.w700,
                 color: AppColors.onDarkSoft,
@@ -377,7 +378,7 @@ class _PaymentTile extends StatelessWidget {
                     Text(
                       row.titleAr,
                       style: TextStyle(
-                        fontFamily: 'IBMPlexSansArabic',
+                        fontFamily: AppText.sans,
                         fontSize: context.sizes.f(14),
                         fontWeight: FontWeight.w700,
                         color: AppColors.heading,
@@ -387,7 +388,7 @@ class _PaymentTile extends StatelessWidget {
                     Text(
                       '${row.subtitleAr} · ${quotePercentAr(row.percent)}',
                       style: TextStyle(
-                        fontFamily: 'IBMPlexSansArabic',
+                        fontFamily: AppText.sans,
                         fontSize: context.sizes.f(10),
                         color: AppColors.quieterText,
                       ),
@@ -405,7 +406,7 @@ class _PaymentTile extends StatelessWidget {
                 child: Text(
                   row.stateAr,
                   style: TextStyle(
-                    fontFamily: 'IBMPlexSansArabic',
+                    fontFamily: AppText.sans,
                     fontSize: context.sizes.f(9.5),
                     fontWeight: FontWeight.w700,
                     color: fg,
@@ -420,7 +421,7 @@ class _PaymentTile extends StatelessWidget {
               Text(
                 formatEgp(row.amountEgp),
                 style: TextStyle(
-                  fontFamily: 'IBMPlexSansArabic',
+                  fontFamily: AppText.sans,
                   fontSize: context.sizes.f(15),
                   fontWeight: FontWeight.w700,
                   color: AppColors.primary,
@@ -448,7 +449,7 @@ class _PaymentTile extends StatelessWidget {
               child: Text(
                 'الورشة رفضت الإثبات: ${row.rejectReason}',
                 style: TextStyle(
-                  fontFamily: 'IBMPlexSansArabic',
+                  fontFamily: AppText.sans,
                   fontSize: context.sizes.f(10.5),
                   height: 1.6,
                   color: AppColors.deepError,

@@ -147,7 +147,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                     Text(
                       'تأكيد الطلب',
                       style: TextStyle(
-                        fontFamily: 'IBMPlexSansArabic',
+                        fontFamily: AppText.sans,
                         fontSize: context.sizes.f(20),
                         fontWeight: FontWeight.w700,
                         color: AppColors.heading,
@@ -157,7 +157,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                     Text(
                       'هتدفع الدفعة الأولى دلوقتي عشان نبدأ التنفيذ.',
                       style: TextStyle(
-                        fontFamily: 'IBMPlexSansArabic',
+                        fontFamily: AppText.sans,
                         fontSize: context.sizes.f(11),
                         height: 1.6,
                         color: AppColors.quietText,
@@ -195,7 +195,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                       'الدفعة الأولى من ${quoteNumAr(3)} دفعات · من إجمالي '
                       '${quoteMoneyAr(total)}',
                       style: TextStyle(
-                        fontFamily: 'IBMPlexSansArabic',
+                        fontFamily: AppText.sans,
                         fontSize: context.sizes.f(9),
                         color: AppColors.quietText,
                       ),
@@ -258,7 +258,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                         child: Text(
                           'أوافق على شروط التنفيذ والاستبدال',
                           style: TextStyle(
-                            fontFamily: 'IBMPlexSansArabic',
+                            fontFamily: AppText.sans,
                             fontSize: context.sizes.f(11.5),
                             color: AppColors.body,
                           ),
@@ -291,7 +291,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                           : Text(
                               'ادفع الدفعة الأولى وابدأ التنفيذ',
                               style: TextStyle(
-                                fontFamily: 'IBMPlexSansArabic',
+                                fontFamily: AppText.sans,
                                 fontSize: context.sizes.f(17),
                                 fontWeight: FontWeight.w700,
                                 color: AppColors.onDarkSoft,
@@ -307,7 +307,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                   _error!,
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontFamily: 'IBMPlexSansArabic',
+                    fontFamily: AppText.sans,
                     fontSize: context.sizes.f(9.5),
                     color: AppColors.deepError,
                   ),
@@ -317,7 +317,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
               Text.rich(
                 TextSpan(
                   style: TextStyle(
-                    fontFamily: 'IBMPlexSansArabic',
+                    fontFamily: AppText.sans,
                     fontSize: context.sizes.f(9.5),
                     height: 1.5,
                     color: AppColors.quietText,
@@ -407,7 +407,7 @@ class _MethodRow extends StatelessWidget {
                   Text(
                     title,
                     style: TextStyle(
-                      fontFamily: 'IBMPlexSansArabic',
+                      fontFamily: AppText.sans,
                       fontSize: context.sizes.f(15),
                       fontWeight: FontWeight.w700,
                       color: AppColors.heading,
@@ -417,7 +417,7 @@ class _MethodRow extends StatelessWidget {
                   Text(
                     subtitle,
                     style: TextStyle(
-                      fontFamily: 'IBMPlexSansArabic',
+                      fontFamily: AppText.sans,
                       fontSize: context.sizes.f(11),
                       color: AppColors.quietText,
                     ),
@@ -438,7 +438,7 @@ class _MethodRow extends StatelessWidget {
                   child: Text(
                     'الأسرع',
                     style: TextStyle(
-                      fontFamily: 'IBMPlexSansArabic',
+                      fontFamily: AppText.sans,
                       fontSize: context.sizes.f(8.5),
                       color: AppColors.labelSection,
                     ),
