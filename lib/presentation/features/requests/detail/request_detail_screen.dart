@@ -15,7 +15,7 @@ import '../../../../data/realtime_db_tick.dart';
 import '../../../../widgets/app_banner.dart';
 import '../../../../widgets/app_button.dart';
 import '../../../../widgets/app_confirm_dialog.dart';
-import '../../../../widgets/app_state_views.dart';
+import '../../../../widgets/feedback.dart';
 import '../../../../widgets/app_flow_scaffold.dart';
 import '../../../../widgets/app_skeleton.dart';
 import '../../request/journey_steps.dart';
@@ -229,7 +229,7 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
       body: _loading
           ? const AppSkeletonList(rows: 4)
           : _request == null
-              ? AppEmptyView(
+              ? AppEmptyState(
                   title: 'مفيش طلب هنا',
                   message: 'الطلب ده مش موجود أو مش بتاعك.',
                   actionLabel: 'رجوع لطلباتي',

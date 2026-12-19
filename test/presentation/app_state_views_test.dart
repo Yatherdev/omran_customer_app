@@ -5,7 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omran/core/app_failure.dart';
-import 'package:omran/widgets/app_state_views.dart';
+import 'package:omran/widgets/feedback.dart';
 
 Widget host(Widget child) => MaterialApp(home: Scaffold(body: child));
 
@@ -31,7 +31,7 @@ void main() {
       var tapped = 0;
       await tester.pumpWidget(
         host(
-          AppEmptyView(
+          AppEmptyState(
             title: 'مفيش إشعارات',
             message: 'أول ما يحصل جديد هتلاقيه هنا',
             actionLabel: 'تحديث',
@@ -49,7 +49,7 @@ void main() {
   group('فشل التحميل', () {
     testWidgets('بتعرض «حصلت مشكلة» والرسالة والكود', (tester) async {
       await tester.pumpWidget(
-        host(AppErrorView(failure: slotFull, onRetry: () {})),
+        host(AppErrorState(failure: slotFull, onRetry: () {})),
       );
       expect(find.text('حصلت مشكلة'), findsOneWidget);
       expect(find.text('الميعاد ده اتملى. اختار ميعاد تاني.'), findsOneWidget);
@@ -60,7 +60,7 @@ void main() {
     testWidgets('الزرار بينادي onRetry', (tester) async {
       var retried = 0;
       await tester.pumpWidget(
-        host(AppErrorView(failure: slotFull, onRetry: () => retried++)),
+        host(AppErrorState(failure: slotFull, onRetry: () => retried++)),
       );
       await tester.tap(find.text('جرّب تاني'));
       expect(retried, 1);
@@ -74,7 +74,7 @@ void main() {
         retryable: false,
       );
       await tester.pumpWidget(
-        host(AppErrorView(failure: failure, onRetry: () {})),
+        host(AppErrorState(failure: failure, onRetry: () {})),
       );
       expect(find.text('جرّب تاني'), findsNothing);
       expect(find.text('كود: PERM'), findsOneWidget);
@@ -83,7 +83,7 @@ void main() {
     testWidgets('من غير failure بتعرض العنوان والرسالة اليدويين', (tester) async {
       await tester.pumpWidget(
         host(
-          const AppErrorView(
+          const AppErrorState(
             title: 'مش قادرين نحمّل طلباتك',
             message: 'جرّب تاني بعد شوية',
             onRetry: null,
@@ -92,45 +92,6 @@ void main() {
       );
       expect(find.text('مش قادرين نحمّل طلباتك'), findsOneWidget);
       expect(find.text('جرّب تاني بعد شوية'), findsOneWidget);
-    });
-  });
-
-  group('مفيش نت', () {
-    testWidgets('بتعرض رسالة الشبكة وزرار المحاولة', (tester) async {
-      var retried = 0;
-      await tester.pumpWidget(
-        host(AppOfflineView(onRetry: () => retried++)),
-      );
-      expect(find.text('مفيش اتصال بالإنترنت'), findsOneWidget);
-      await tester.tap(find.text('جرّب تاني'));
-      expect(retried, 1);
-    });
-  });
-
-  group('الويدجت الموزّع', () {
-    testWidgets('بيختار الشكل الصح لكل حالة', (tester) async {
-      await tester.pumpWidget(
-        host(const AppStateView(state: AppViewState.loading)),
-      );
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
-
-      await tester.pumpWidget(
-        host(const AppStateView(state: AppViewState.empty, title: 'فاضي')),
-      );
-      expect(find.text('فاضي'), findsOneWidget);
-
-      await tester.pumpWidget(
-        host(const AppStateView(
-          state: AppViewState.error,
-          failure: slotFull,
-        )),
-      );
-      expect(find.text('كود: SLOT-FULL'), findsOneWidget);
-
-      await tester.pumpWidget(
-        host(const AppStateView(state: AppViewState.offline)),
-      );
-      expect(find.text('مفيش اتصال بالإنترنت'), findsOneWidget);
     });
   });
 

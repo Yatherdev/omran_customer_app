@@ -6,7 +6,7 @@ import '../../../core/formatters.dart';
 import '../../../core/kit/app_icons.dart';
 import '../../../core/theme/theme.dart';
 import '../../../data/warranty_repository.dart';
-import '../../../widgets/app_state_views.dart';
+import '../../../widgets/feedback.dart';
 import '../../../widgets/app_skeleton.dart';
 import '../glass/glass_kit.dart';
 
@@ -24,12 +24,12 @@ class WarrantiesScreen extends ConsumerWidget {
           padding: EdgeInsets.all(AppSpace.screenPadding),
           child: AppSkeletonList(rows: 3),
         ),
-        error: (_, __) => AppErrorView(
+        error: (_, __) => AppErrorState(
           title: 'مش قادرين نحمّل الضمانات',
           onRetry: () => ref.invalidate(myWarrantiesProvider),
         ),
         data: (items) => items.isEmpty
-            ? const AppEmptyView(
+            ? const AppEmptyState(
                 title: 'مفيش ضمانات مسجلة',
                 message: 'لما تستلم طلب، ضمان كل قسم بيتسجل هنا لوحده.',
                 iconPaths: OmranIcons.check,

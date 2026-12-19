@@ -7,7 +7,7 @@ import 'dart:ui' as ui;
 
 import '../../../core/workshop_info.dart';
 import '../../../widgets/app_toast.dart';
-import '../../../widgets/app_state_views.dart';
+import '../../../widgets/feedback.dart';
 import '../../../core/app_error_reporter.dart';
 import '../quote_doc/quote_document.dart';
 import 'payment_data.dart';
@@ -68,7 +68,7 @@ class TransferInstructionsScreen extends ConsumerWidget {
       return Scaffold(
         backgroundColor: AppColors.page,
         appBar: _bar(),
-        body: const AppLoadingView(fontFamily: 'IBMPlexSansArabic'),
+        body: const AppLoadingView(),
       );
     }
 
@@ -77,7 +77,7 @@ class TransferInstructionsScreen extends ConsumerWidget {
       return Scaffold(
         backgroundColor: AppColors.page,
         appBar: _bar(),
-        body: AppErrorView(
+        body: AppErrorState(
           failure: AppErrorReporter.instance.report(
             screen: 'transfer_screen',
             operation: 'load_deposit_payment',
@@ -85,7 +85,6 @@ class TransferInstructionsScreen extends ConsumerWidget {
             stack: payment.stackTrace,
           ),
           onRetry: () => ref.invalidate(depositPaymentProvider(requestId)),
-          fontFamily: 'IBMPlexSansArabic',
         ),
       );
     }
@@ -95,12 +94,11 @@ class TransferInstructionsScreen extends ConsumerWidget {
       return Scaffold(
         backgroundColor: AppColors.page,
         appBar: _bar(),
-        body: AppEmptyView(
+        body: AppEmptyState(
           title: 'مفيش دفعة مستحقة',
           message: 'مفيش مبلغ مطلوب على الطلب ده دلوقتي. '
               'أي دفعة جديدة هتظهر في صفحة دفعات الطلب.',
           icon: Icons.payments_outlined,
-          fontFamily: 'IBMPlexSansArabic',
           actionLabel: 'دفعات الطلب',
           onAction: () =>
               context.pushReplacement('/request/$requestId/payments'),
@@ -121,7 +119,6 @@ class TransferInstructionsScreen extends ConsumerWidget {
               children: [
                 Text('المطلوب تحويله',
                     style: TextStyle(
-                        fontFamily: 'IBMPlexSansArabic',
                         fontSize: context.sizes.f(12),
                         color: AppColors.quietText)),
                 const SizedBox(height: 4),
@@ -149,7 +146,6 @@ class TransferInstructionsScreen extends ConsumerWidget {
                 const SizedBox(height: 8),
                 Text('الدفعة الأولى عند الاعتماد',
                     style: TextStyle(
-                        fontFamily: 'IBMPlexSansArabic',
                         fontSize: context.sizes.f(12),
                         color: AppColors.quieterText)),
               ],
@@ -197,7 +193,6 @@ class TransferInstructionsScreen extends ConsumerWidget {
                                 _ => 'ارفع صورة التحويل عشان نراجعها',
                               },
                               style: TextStyle(
-                                fontFamily: 'IBMPlexSansArabic',
                                 fontSize: context.sizes.f(12),
                                 height: 1.6,
                                 color: AppColors.heading,
@@ -216,8 +211,7 @@ class TransferInstructionsScreen extends ConsumerWidget {
             PaymentCard(
               child: Text(
                 'تفاصيل التحويل مش متاحة حالياً. كلمنا وهنبعتلك الرقم على طول.',
-                style: TextStyle(
-                    fontFamily: 'IBMPlexSansArabic', fontSize: context.sizes.f(12), color: AppColors.quietText),
+                style: TextStyle( fontSize: context.sizes.f(12), color: AppColors.quietText),
               ),
             ),
           ] else ...[
@@ -229,7 +223,6 @@ class TransferInstructionsScreen extends ConsumerWidget {
                   Text(
                     _isVodafone ? 'رقم المحفظة' : 'عنوان إنستاباي',
                     style: TextStyle(
-                        fontFamily: 'IBMPlexSansArabic',
                         fontSize: context.sizes.f(12),
                         color: AppColors.quietText),
                   ),
@@ -260,7 +253,6 @@ class TransferInstructionsScreen extends ConsumerWidget {
                         },
                         child: Text('نسخ',
                             style: TextStyle(
-                                fontFamily: 'IBMPlexSansArabic',
                                 fontSize: context.sizes.f(12),
                                 color: AppColors.primary)),
                       ),
@@ -270,7 +262,6 @@ class TransferInstructionsScreen extends ConsumerWidget {
                     const SizedBox(height: 6),
                     Text('اكتب رقم الطلب في خانة الملاحظات',
                         style: TextStyle(
-                            fontFamily: 'IBMPlexSansArabic',
                             fontSize: context.sizes.f(12),
                             color: AppColors.quietText)),
                   ],
@@ -306,7 +297,6 @@ class TransferInstructionsScreen extends ConsumerWidget {
                   ),
                   child: Text('رفعت التحويل',
                       style: TextStyle(
-                          fontFamily: 'IBMPlexSansArabic',
                           fontSize: context.sizes.f(15),
                           fontWeight: FontWeight.w700,
                           color: AppColors.onDarkSoft)),
@@ -320,7 +310,6 @@ class TransferInstructionsScreen extends ConsumerWidget {
                   ),
                   child: Text('اسألنا على واتساب',
                       style: TextStyle(
-                          fontFamily: 'IBMPlexSansArabic',
                           fontSize: context.sizes.f(12),
                           color: AppColors.primary)),
                 ),

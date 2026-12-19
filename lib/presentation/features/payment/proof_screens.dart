@@ -10,7 +10,7 @@ import 'dart:ui' as ui;
 import '../../../core/workshop_info.dart';
 import 'payment_data.dart';
 import '../../../core/formatters.dart';
-import '../../../widgets/app_state_views.dart';
+import '../../../widgets/feedback.dart';
 import '../../../core/app_error_reporter.dart';
 import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';
@@ -137,13 +137,11 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
                         SizedBox(height: 8),
                         Text('اضغط وارفع صورة التحويل',
                             style: TextStyle(
-                                fontFamily: 'IBMPlexSansArabic',
                                 fontSize: context.sizes.f(12),
                                 color: AppColors.heading)),
                         SizedBox(height: 4),
                         Text('تقدر ترفع صورة واحدة',
                             style: TextStyle(
-                                fontFamily: 'IBMPlexSansArabic',
                                 fontSize: context.sizes.f(12),
                                 color: AppColors.quietText)),
                       ],
@@ -193,8 +191,7 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
           ),
           const SizedBox(height: 16),
           Text('رقم عملية التحويل (اختياري)',
-              style: TextStyle(
-                  fontFamily: 'IBMPlexSansArabic', fontSize: context.sizes.f(12), color: AppColors.quietText)),
+              style: TextStyle( fontSize: context.sizes.f(12), color: AppColors.quietText)),
           const SizedBox(height: 6),
           TextField(
             controller: _refController,
@@ -218,8 +215,7 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
           if (_error != null) ...[
             const SizedBox(height: 8),
             Text(_error!,
-                style: TextStyle(
-                    fontFamily: 'IBMPlexSansArabic', fontSize: context.sizes.f(12), color: AppColors.deepError)),
+                style: TextStyle( fontSize: context.sizes.f(12), color: AppColors.deepError)),
           ],
           const SizedBox(height: 24),
         ],
@@ -251,7 +247,6 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
                           strokeWidth: 2, color: AppColors.onDarkSoft))
                   : Text('ابعت الإثبات',
                       style: TextStyle(
-                          fontFamily: 'IBMPlexSansArabic',
                           fontSize: context.sizes.f(15),
                           fontWeight: FontWeight.w700,
                           color: AppColors.onDarkSoft)),
@@ -297,7 +292,7 @@ class ProofReviewScreen extends ConsumerWidget {
           automaticallyImplyLeading: false,
           title: const Text('إرسال التحويل'),
         ),
-        body: const AppLoadingView(fontFamily: 'IBMPlexSansArabic'),
+        body: const AppLoadingView(),
       );
     }
 
@@ -310,7 +305,7 @@ class ProofReviewScreen extends ConsumerWidget {
           automaticallyImplyLeading: false,
           title: const Text('إرسال التحويل'),
         ),
-        body: AppErrorView(
+        body: AppErrorState(
           failure: AppErrorReporter.instance.report(
             screen: 'proof_review_screen',
             operation: 'load_deposit_payment',
@@ -318,7 +313,6 @@ class ProofReviewScreen extends ConsumerWidget {
             stack: paymentAsync.stackTrace,
           ),
           onRetry: () => ref.invalidate(depositPaymentProvider(requestId)),
-          fontFamily: 'IBMPlexSansArabic',
         ),
       );
     }
@@ -332,12 +326,11 @@ class ProofReviewScreen extends ConsumerWidget {
           automaticallyImplyLeading: false,
           title: const Text('إرسال التحويل'),
         ),
-        body: AppEmptyView(
+        body: AppEmptyState(
           title: 'مفيش تحويل مسجل',
           message: 'مفيش دفعة مربوطة بالطلب ده دلوقتي. '
               'افتح صفحة دفعات الطلب وشوف المطلوب منك.',
           icon: Icons.receipt_long_outlined,
-          fontFamily: 'IBMPlexSansArabic',
           actionLabel: 'دفعات الطلب',
           onAction: () =>
               context.pushReplacement('/request/$requestId/payments'),
@@ -381,7 +374,6 @@ class ProofReviewScreen extends ConsumerWidget {
                 'غالبًا خلال ${hours.isEmpty ? 24 : hours} ساعة',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                    fontFamily: 'IBMPlexSansArabic',
                     fontSize: context.sizes.f(12),
                     height: 1.7,
                     color: AppColors.quietText),
@@ -424,7 +416,6 @@ class ProofReviewScreen extends ConsumerWidget {
                   ),
                   child: Text('رجوع للطلب',
                       style: TextStyle(
-                          fontFamily: 'IBMPlexSansArabic',
                           fontSize: context.sizes.f(14),
                           fontWeight: FontWeight.w700,
                           color: AppColors.onDarkSoft)),
@@ -439,7 +430,6 @@ class ProofReviewScreen extends ConsumerWidget {
                   ),
                   child: Text('كلّمنا على واتساب',
                       style: TextStyle(
-                          fontFamily: 'IBMPlexSansArabic',
                           fontSize: context.sizes.f(12),
                           color: AppColors.primary)),
                 ),
@@ -465,8 +455,7 @@ class _SummaryRow extends StatelessWidget {
       child: Row(
         children: [
           Text(label,
-              style: TextStyle(
-                  fontFamily: 'IBMPlexSansArabic', fontSize: context.sizes.f(12), color: AppColors.quietText)),
+              style: TextStyle( fontSize: context.sizes.f(12), color: AppColors.quietText)),
           const Spacer(),
           Directionality(
             textDirection: ui.TextDirection.ltr,

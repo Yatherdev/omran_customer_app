@@ -15,7 +15,7 @@ import '../../../widgets/app_banner.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_card.dart';
 import '../../../widgets/app_chip.dart';
-import '../../../widgets/app_state_views.dart';
+import '../../../widgets/feedback.dart';
 import '../../../widgets/app_flow_scaffold.dart';
 import 'full_furnishing_journey.dart';
 import 'journey_controller.dart';
@@ -238,7 +238,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
       body: _loading
           ? const AppSkeletonList(rows: 5)
           : _request == null
-              ? AppEmptyView(
+              ? AppEmptyState(
                   title: 'مفيش طلب لسه',
                   message: 'ابدأ بصورة، وبعدها الملخص بيتكوّن لوحده.',
                   actionLabel: 'ابدأ من الصور',

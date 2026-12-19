@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
 
-import '../widgets/app_button.dart';
+import '../core/app_failure.dart';
+import '../core/kit/app_icons.dart';
+import 'app_button.dart';
 import '../core/theme/theme.dart';
 
-/// Empty state with icon, title, optional message and action.
+/// Empty state with icon, optional message and action.
 class AppEmptyState extends StatelessWidget {
   const AppEmptyState({
     super.key,
     required this.title,
     this.message,
     this.icon = Icons.inbox_outlined,
+    this.iconPaths,
     this.actionLabel,
     this.onAction,
   });
@@ -17,6 +20,9 @@ class AppEmptyState extends StatelessWidget {
   final String title;
   final String? message;
   final IconData icon;
+
+  /// SVG path set from `OmranIcons`. Takes precedence over [icon] when set.
+  final String? iconPaths;
   final String? actionLabel;
   final VoidCallback? onAction;
 
@@ -28,7 +34,10 @@ class AppEmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 48, color: AppColors.oak400),
+            if (iconPaths != null)
+              AppIcon(iconPaths!, size: 48, color: AppColors.oak400)
+            else
+              Icon(icon, size: 48, color: AppColors.oak400),
             const SizedBox(height: AppSpace.x3),
             Text(title, style: AppText.of(context).section, textAlign: TextAlign.center),
             if (message != null) ...[
@@ -50,52 +59,168 @@ class AppEmptyState extends StatelessWidget {
   }
 }
 
-/// Error state with retry.
+/// Error state with retry. Pass a [failure] when the screen has one: its
+/// message is shown, and its short code goes under it for support. A failure
+/// that cannot be retried shows no button.
 class AppErrorState extends StatelessWidget {
   const AppErrorState({
     super.key,
     this.title = 'حصلت مشكلة',
-    this.message = 'جرّب تاني كمان شوية',
+    this.message,
     this.onRetry,
+    this.failure,
   });
 
   final String title;
-  final String message;
+  final String? message;
   final VoidCallback? onRetry;
+  final AppFailure? failure;
 
   @override
   Widget build(BuildContext context) {
-    return AppEmptyState(
-      title: title,
-      message: message,
-      icon: Icons.cloud_off_outlined,
-      actionLabel: onRetry == null ? null : 'جرّب تاني',
-      onAction: onRetry,
+    final f = failure;
+    final body = message ?? f?.message ?? 'جرّب تاني كمان شوية';
+    final code = f?.code ?? '';
+    final canRetry = onRetry != null && (f?.retryable ?? true);
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpace.x6),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              (f?.isOffline ?? false)
+                  ? Icons.wifi_off_outlined
+                  : Icons.cloud_off_outlined,
+              size: 48,
+              color: AppColors.oak400,
+            ),
+            const SizedBox(height: AppSpace.x3),
+            Text(title, style: AppText.of(context).section, textAlign: TextAlign.center),
+            const SizedBox(height: AppSpace.x2),
+            Text(body, style: AppText.of(context).body, textAlign: TextAlign.center),
+            if (code.isNotEmpty) ...[
+              const SizedBox(height: AppSpace.x2),
+              Text(
+                'كود: $code',
+                textAlign: TextAlign.center,
+                style: AppText.of(context).tiny.copyWith(color: AppColors.faint),
+              ),
+            ],
+            if (canRetry) ...[
+              const SizedBox(height: AppSpace.x4),
+              AppButton(
+                label: 'جرّب تاني',
+                onPressed: onRetry,
+                expand: false,
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }
 
-/// Skeleton block for loading lists.
-class AppSkeleton extends StatelessWidget {
-  const AppSkeleton({
-    super.key,
-    this.width,
-    this.height = 16,
-    this.radius = AppRadius.tile,
-  });
+/// Loading state: a spinner in the middle of the screen.
+class AppLoadingView extends StatelessWidget {
+  const AppLoadingView({super.key, this.label});
 
-  final double? width;
-  final double height;
-  final double radius;
+  final String? label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpace.x6),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(
+              width: 26,
+              height: 26,
+              child: CircularProgressIndicator(
+                strokeWidth: 2.2,
+                valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
+              ),
+            ),
+            if (label != null) ...[
+              const SizedBox(height: AppSpace.x3),
+              Text(
+                label!,
+                textAlign: TextAlign.center,
+                style: AppText.of(context).caption.copyWith(color: AppColors.muted),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A small failure inside a card: the screen still has working content.
+class AppInlineError extends StatelessWidget {
+  const AppInlineError({super.key, required this.failure, this.onRetry});
+
+  final AppFailure failure;
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: width,
-      height: height,
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpace.x3,
+        vertical: AppSpace.x3,
+      ),
       decoration: BoxDecoration(
-        color: AppColors.oak200,
-        borderRadius: BorderRadius.circular(radius),
+        color: AppColors.dangerBg,
+        borderRadius: BorderRadius.circular(AppRadius.banner),
+        border: Border.all(color: AppColors.dangerBorder),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            failure.isOffline ? Icons.wifi_off_outlined : Icons.error_outline,
+            size: 18,
+            color: AppColors.danger,
+          ),
+          const SizedBox(width: AppSpace.x2),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  failure.message,
+                  style: AppText.of(context).caption.copyWith(color: AppColors.danger),
+                ),
+                if (failure.code.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(
+                      'كود: ${failure.code}',
+                      style: AppText.of(context).tiny.copyWith(color: AppColors.danger),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          if (onRetry != null && failure.retryable)
+            TextButton(
+              onPressed: onRetry,
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpace.x2),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: Text(
+                'جرّب تاني',
+                style: AppText.of(context).bodyMedium.copyWith(color: AppColors.danger),
+              ),
+            ),
+        ],
       ),
     );
   }

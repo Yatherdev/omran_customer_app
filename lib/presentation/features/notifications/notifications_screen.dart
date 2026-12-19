@@ -6,7 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../data/account_repository.dart';
 import '../../../data/realtime_db_tick.dart';
 import '../../../widgets/app_card.dart';
-import '../../../widgets/app_state_views.dart';
+import '../../../widgets/feedback.dart';
 import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';
 
@@ -96,13 +96,13 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
       ),
       body: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, __) => AppErrorView(
+        error: (_, __) => AppErrorState(
           title: 'مش قادرين نحمّل الإشعارات',
           onRetry: () => ref.invalidate(myNotificationsProvider),
         ),
         data: (rows) {
           if (rows.isEmpty) {
-            return const AppEmptyView(
+            return const AppEmptyState(
               title: 'مفيش إشعارات',
               message: 'أول ما يحصل جديد على طلبك هتلاقيه هنا',
             );
