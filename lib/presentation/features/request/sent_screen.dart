@@ -76,7 +76,7 @@ class _SentScreenState extends ConsumerState<SentScreen> {
     final raw = _request?['submitted_at'] as String?;
     final parsed = raw == null ? null : DateTime.tryParse(raw);
     if (parsed == null) return '';
-    return DateFormat('d MMMM y', 'ar').format(parsed);
+    return toArabicDigits(DateFormat('d MMMM y', 'ar').format(parsed));
   }
 
   @override
@@ -94,39 +94,38 @@ class _SentScreenState extends ConsumerState<SentScreen> {
             builder: (context, constraints) {
               return SingleChildScrollView(
                 child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minHeight: constraints.maxHeight,
-                  ),
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
                   child: _loading
                       ? const AppSkeletonList(rows: 3)
                       : _error != null
-                          ? Center(
-                              child: Padding(
-                                padding: const EdgeInsets.all(24),
-                                child: AppBanner(
-                                  message: _error!,
-                                  tone: AppBannerTone.danger,
-                                  iconPaths: OmranIcons.alert,
-                                ),
-                              ),
-                            )
-                          : Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Padding(
-                                  padding:
-                                      const EdgeInsets.symmetric(horizontal: 26),
-                                  child: const _Header(),
-                                ),
-                                const SizedBox(height: 76),
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 26,
-                                  ),
-                                  child: Center(child: _ticket()),
-                                ),
-                              ],
+                      ? Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: AppBanner(
+                              message: _error!,
+                              tone: AppBannerTone.danger,
+                              iconPaths: OmranIcons.alert,
                             ),
+                          ),
+                        )
+                      : Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 26,
+                              ),
+                              child: const _Header(),
+                            ),
+                            const SizedBox(height: 76),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 26,
+                              ),
+                              child: Center(child: _ticket()),
+                            ),
+                          ],
+                        ),
                 ),
               );
             },
@@ -248,7 +247,7 @@ class _SentScreenState extends ConsumerState<SentScreen> {
                         ops.expectedResponseHours == null
                             ? null
                             : 'خلال '
-                                '${workHoursPhrase(ops.expectedResponseHours!)}',
+                                  '${workHoursPhrase(ops.expectedResponseHours!)}',
                       ),
                       const SizedBox(height: 17),
                       _nextStep(
@@ -256,7 +255,7 @@ class _SentScreenState extends ConsumerState<SentScreen> {
                         ops.quoteValidDays == null
                             ? 'بعد المراجعة'
                             : 'بعد المراجعة، ويبقى ساري '
-                                '${daysPhrase(ops.quoteValidDays!)}',
+                                  '${daysPhrase(ops.quoteValidDays!)}',
                       ),
                     ],
                   ),
@@ -436,16 +435,8 @@ class _TicketCut extends StatelessWidget {
               painter: _DashedLinePainter(color: AppColors.borderDashed),
             ),
           ),
-          PositionedDirectional(
-            start: -8,
-            top: -8,
-            child: _cutCircle(),
-          ),
-          PositionedDirectional(
-            end: -8,
-            top: -8,
-            child: _cutCircle(),
-          ),
+          PositionedDirectional(start: -8, top: -8, child: _cutCircle()),
+          PositionedDirectional(end: -8, top: -8, child: _cutCircle()),
         ],
       ),
     );

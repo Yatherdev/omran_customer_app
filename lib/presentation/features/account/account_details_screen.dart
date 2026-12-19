@@ -1,3 +1,4 @@
+import '../../../core/formatters.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -121,7 +122,9 @@ class _AccountDetailsScreenState extends ConsumerState<AccountDetailsScreen> {
       _error = null;
     });
     try {
-      await ref.read(authRepositoryProvider).saveAccountDetails(
+      await ref
+          .read(authRepositoryProvider)
+          .saveAccountDetails(
             fullName: _name.text.trim(),
             phone: _phone.text.trim(),
             area: _area.text.trim(),
@@ -141,8 +144,9 @@ class _AccountDetailsScreenState extends ConsumerState<AccountDetailsScreen> {
         _saving = false;
       });
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('تم الحفظ')));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('تم الحفظ')));
       }
     } catch (e) {
       logError('account_details_screen._save', e);
@@ -157,7 +161,7 @@ class _AccountDetailsScreenState extends ConsumerState<AccountDetailsScreen> {
   Widget build(BuildContext context) {
     final birthLabel = _birthDate == null
         ? 'اختار تاريخ الميلاد'
-        : DateFormat('d MMMM y', 'ar').format(_birthDate!);
+        : toArabicDigits(DateFormat('d MMMM y', 'ar').format(_birthDate!));
 
     return AccountScaffold(
       title: 'بياناتي',
@@ -212,7 +216,10 @@ class _AccountDetailsScreenState extends ConsumerState<AccountDetailsScreen> {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('تاريخ الميلاد', style: AppText.of(context).bodyMedium),
+                          Text(
+                            'تاريخ الميلاد',
+                            style: AppText.of(context).bodyMedium,
+                          ),
                           const SizedBox(height: AppSpace.x1),
                           InkWell(
                             onTap: _pickBirthDate,
@@ -224,8 +231,9 @@ class _AccountDetailsScreenState extends ConsumerState<AccountDetailsScreen> {
                               ),
                               decoration: BoxDecoration(
                                 border: Border.all(color: AppColors.hairline),
-                                borderRadius:
-                                    BorderRadius.circular(AppRadius.control),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.control,
+                                ),
                               ),
                               child: Text(
                                 birthLabel,
@@ -243,8 +251,9 @@ class _AccountDetailsScreenState extends ConsumerState<AccountDetailsScreen> {
                         const SizedBox(height: AppSpace.x2),
                         Text(
                           _error!,
-                          style: AppText.of(context).caption
-                              .copyWith(color: AppColors.clay700),
+                          style: AppText.of(
+                            context,
+                          ).caption.copyWith(color: AppColors.clay700),
                         ),
                       ],
                     ],
@@ -255,4 +264,3 @@ class _AccountDetailsScreenState extends ConsumerState<AccountDetailsScreen> {
     );
   }
 }
-

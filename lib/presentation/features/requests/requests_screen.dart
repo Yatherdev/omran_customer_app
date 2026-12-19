@@ -1,3 +1,4 @@
+import '../../../core/formatters.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -296,7 +297,9 @@ class _OrderRow extends StatelessWidget {
                   Text(
                     createdAt == null
                         ? ''
-                        : DateFormat('d MMM yyyy', 'ar').format(createdAt),
+                        : toArabicDigits(
+                            DateFormat('d MMM yyyy', 'ar').format(createdAt),
+                          ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
