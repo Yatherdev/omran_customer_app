@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/app_error_reporter.dart';
 import '../../../data/account_repository.dart';
 import '../../../data/auth_repository.dart';
 import '../../../data/catalog_repository.dart';
@@ -90,7 +91,13 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
               .where((s) => s.isNotEmpty)
               .join('، ');
         }
-      } catch (_) {
+      } catch (e) {
+        // العنوان مش أساسي للمراجعة، بس فشل قراءته لازم يبان في السجل.
+        AppErrorReporter.instance.report(
+          screen: 'summary_screen',
+          operation: 'load_default_address',
+          error: e,
+        );
         address = null;
       }
       if (!mounted) return;
