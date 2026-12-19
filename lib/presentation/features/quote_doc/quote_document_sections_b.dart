@@ -275,8 +275,8 @@ class _Footer extends StatelessWidget {
   Widget build(BuildContext context) {
     final d = data;
     final phones = [
-      if (d.companyPhone1.isNotEmpty) toArabicDigits(d.companyPhone1),
-      if (d.companyPhone2.isNotEmpty) toArabicDigits(d.companyPhone2),
+      if (d.companyPhone1.isNotEmpty) ltrIsolate(d.companyPhone1),
+      if (d.companyPhone2.isNotEmpty) ltrIsolate(d.companyPhone2),
     ].join(' / ');
     // Same separators as the approved sheet: «—» after the name, «·» before
     // the phone block.

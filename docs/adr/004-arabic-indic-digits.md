@@ -8,9 +8,11 @@ Every number the customer sees is written with Arabic-Indic digits (٤٢٠، ٧�
 
 Two exceptions:
 
-**A field the customer types into.** Its value stays in Latin digits (01023456789) because the keyboard produces Latin digits, and a value that flips to Arabic-Indic would confuse the person editing it. Read-only text is Arabic-Indic, including the same value shown elsewhere: the phone on «بياناتي» is Latin inside the input, and ٠١٠ ٢٣٤٥ ٦٧٨٩ on the membership card.
+**A field the customer types into.** Its value stays in Latin digits (01023456789) because the keyboard produces Latin digits, and a value that flips to Arabic-Indic would confuse the person editing it. Read-only text is Arabic-Indic; phone numbers are the second exception below, so they stay Latin everywhere.
 
-**A phone or wallet number the customer transfers to or dials** (owner, Dec 19, 2026). The Vodafone Cash wallet number on the transfer screen is written in Latin digits, left to right (`01507116315`), never Arabic-Indic and never reordered by the RTL paragraph. The customer reads it digit by digit against another app, or copies it, so Arabic-Indic digits there cost him a mistake in a money transfer. The same applies to any phone number shown for dialing or copying. Money amounts, dates, counters and document numbers stay Arabic-Indic.
+**A phone or wallet number the customer reads, dials or copies** (owner, Dec 19, 2026). Every phone or wallet number shown to the customer is written in Latin digits and isolated left to right: the Vodafone Cash wallet on the transfer screen (`01507116315`), the company phones in the quote sheet footer and the PDF, the receipt footer, and the phone on the membership card (`010 2345 6789`). The customer reads these digit by digit against another app or copies them, so Arabic-Indic digits there cost him a mistake in a money transfer or a call to the wrong number.
+
+Money amounts, dates, counters and document numbers stay Arabic-Indic.
 
 ## Consequences
 - All number formatting goes through `core/formatters.dart` (`arDigits`, `formatEgp`, `formatDateAr`, `formatTimeAr`, `formatCountAr`); no screen formats a number by itself.
