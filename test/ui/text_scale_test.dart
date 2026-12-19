@@ -5,6 +5,7 @@
 //
 // شغّله بـ: flutter test test/ui/text_scale_test.dart
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omran/core/theme/theme.dart';
 import 'package:omran/widgets/app_card.dart';
@@ -15,7 +16,8 @@ import 'package:omran/widgets/app_header.dart';
 const _maxScale = 1.3;
 
 Widget _wrap(Widget child, {double scale = _maxScale}) {
-  return MaterialApp(
+  return ProviderScope(
+    child: MaterialApp(
     theme: buildAppTheme(
       const Sizes(width: 412, height: 844, scale: 1, textScale: 1),
     ),
@@ -28,6 +30,7 @@ Widget _wrap(Widget child, {double scale = _maxScale}) {
         textDirection: TextDirection.rtl,
         child: Scaffold(body: child),
       ),
+    ),
     ),
   );
 }

@@ -1,22 +1,34 @@
 // اختبار مؤشر الأوفلاين: العلامة بتتولّع لما طلب يفشل بسبب الشبكة،
-// والشريط في الهيدر بيظهر معاها، وبيختفي أول ما طلب يرجّع رد.
+// والشريط في الهيدر بيظهر معاها، وبيختفي أول ما طلب يرجّع رد، ودوسه
+// بيجرّب اتصال تاني.
 //
 // شغّله بـ: flutter test test/core/offline_status_test.dart
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omran/core/offline_status.dart';
 import 'package:omran/core/theme/theme.dart';
+import 'package:omran/data/auth_repository.dart';
 import 'package:omran/widgets/app_header.dart';
 
 const _stripText = 'مفيش اتصال — جرّب تاني';
 
 Widget _wrap(Widget child) {
-  return MaterialApp(
-    theme: buildAppTheme(
-      const Sizes(width: 412, height: 844, scale: 1, textScale: 1),
-    ),
-    home: Scaffold(
-      body: Directionality(textDirection: TextDirection.rtl, child: child),
+  return ProviderScope(
+    // مفيش عميل سوبابيز في الاختبار: زرار «جرّب تاني» بياخد الخطأ بهدوء.
+    overrides: [
+      supabaseClientProvider.overrideWith((ref) => throw StateError('offline')),
+    ],
+    child: MaterialApp(
+      theme: buildAppTheme(
+        const Sizes(width: 412, height: 844, scale: 1, textScale: 1),
+      ),
+      home: Scaffold(
+        body: Directionality(
+          textDirection: TextDirection.rtl,
+          child: child,
+        ),
+      ),
     ),
   );
 }
@@ -35,6 +47,20 @@ void main() {
     OfflineStatus.instance.markOnline();
     await tester.pump();
     expect(find.text(_stripText), findsNothing);
+  });
+
+  testWidgets('الشريط زرار: دوسه بيجرّب اتصال ومابيكسرش الشاشة',
+      (tester) async {
+    OfflineStatus.instance.markOffline();
+    await tester.pumpWidget(_wrap(const AppHeader(title: 'طلباتي')));
+    await tester.pump();
+
+    await tester.tap(find.text(_stripText));
+    await tester.pumpAndSettle();
+
+    // المحاولة فشلت (مفيش شبكة في الاختبار) فالشريط فاضل، والشاشة سليمة.
+    expect(tester.takeException(), isNull);
+    expect(find.text(_stripText), findsOneWidget);
   });
 
   test('العلامة بتتبلّغ مرة واحدة لما تتغيّر', () {
