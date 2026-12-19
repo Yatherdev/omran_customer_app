@@ -15,7 +15,7 @@ import '../../../data/models.dart';
 import '../../../core/kit/app_icons.dart';
 import '../../../widgets/app_banner.dart';
 import '../../../widgets/app_button.dart';
-import '../../../widgets/app_state_views.dart';
+import '../../../widgets/feedback.dart';
 import '../../../widgets/app_flow_body.dart';
 import '../../../widgets/app_hero.dart';
 import '../../../widgets/app_note_card.dart';
@@ -170,7 +170,7 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
               // الحالة الفاضية للحالة الحقيقية بس: التحميل نجح ومفيش صور.
               // لو التحميل فشل، البانر فوق هو اللي بيقول الخطأ.
               ? (_error == null
-                  ? AppEmptyView(
+                  ? AppEmptyState(
                       title: 'مفيش صور لسه',
                       message:
                           'ارجع للصور وارفع صورة واحدة على الأقل، وبعدها تكتب ملاحظتك عليها.',

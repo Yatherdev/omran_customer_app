@@ -12,7 +12,7 @@ import '../../../widgets/app_card.dart';
 import '../../../widgets/hero_carousel.dart';
 import '../../../widgets/hero_logo_badge.dart';
 import '../../../widgets/open_order_button.dart';
-import '../../../widgets/app_state_views.dart';
+import '../../../widgets/feedback.dart';
 import '../../../widgets/app_banner.dart';
 import '../../../widgets/app_section_card.dart';
 import '../../../widgets/app_send_photo_card.dart';
@@ -156,8 +156,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           if (requestsAsync.isLoading && !requestsAsync.hasValue)
             const _CurrentRequestSkeleton()
           else if (requestsAsync.hasError)
-            AppInlineError(
-              failure: failureFrom(
+            AppInlineError(failure: failureFrom(
                 requestsAsync.error!,
                 operation: 'fetch_my_requests',
               ),

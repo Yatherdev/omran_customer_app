@@ -16,7 +16,7 @@ import '../../../core/kit/app_glyphs.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/workshop_info.dart';
 import '../../../data/receipt_repository.dart';
-import '../../../widgets/app_state_views.dart';
+import '../../../widgets/feedback.dart';
 import '../../../widgets/app_skeleton.dart';
 import '../../../widgets/app_toast.dart';
 import '../glass/glass_kit.dart';
@@ -87,7 +87,7 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
           padding: EdgeInsets.all(AppSpace.screenPadding),
           child: AppSkeletonList(rows: 3),
         ),
-        error: (_, __) => AppErrorView(
+        error: (_, __) => AppErrorState(
           title: 'مش قادرين نحمّل الإيصال',
           onRetry: () => ref.invalidate(receiptProvider(widget.paymentId)),
         ),
