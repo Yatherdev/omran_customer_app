@@ -12,12 +12,15 @@ import 'package:omran/core/theme/theme.dart';
 import 'package:omran/data/finance_repository.dart';
 import 'package:omran/data/ops_config.dart';
 import 'package:omran/data/receipt_repository.dart';
+import 'package:omran/data/payment_repository.dart';
 import 'package:omran/data/request_repository.dart';
 import 'package:omran/data/warranty_repository.dart';
 import 'package:omran/presentation/features/account/warranties_screen.dart';
 import 'package:omran/presentation/features/finance/finance_screen.dart';
 import 'package:omran/presentation/features/payment/payment_data.dart';
 import 'package:omran/presentation/features/payment/proof_screens.dart';
+import 'package:omran/presentation/features/quote_doc/quote_document.dart';
+import 'package:omran/presentation/features/quote_doc/quote_view_screen.dart';
 import 'package:omran/presentation/features/payment/receipt_screen.dart';
 import 'package:omran/presentation/features/request/sent_screen.dart';
 
@@ -132,7 +135,100 @@ const _bigPayment = OrderPayment(
   state: 'due',
 );
 
+/// عرض سعر كامل زي اللي بيوصل للعميل بعد المراجعة.
+QuoteViewData _quoteView() {
+  const doc = QuoteDocumentData(
+    offerNumber: 'OM-001033-Q1',
+    roomName: 'الصالة',
+    issuedAt: null,
+    validUntil: '2026-12-29',
+    expired: false,
+    clientName: 'أحمد ياسر',
+    clientPhone: '01000000000',
+    clientAddress: 'القاهرة',
+    executionPeriod: '٤ أسابيع',
+    warranty: '١٢ شهر',
+    payments: '',
+    pricingConfidence: 'confirmed',
+    items: <QuoteDocLine>[
+      QuoteDocLine(
+        title: 'كنبة ٣ مقاعد',
+        basisLine: 'قماش + خشب زان',
+        amount: 24000,
+      ),
+      QuoteDocLine(title: 'طاولة سفرة', basisLine: 'خشب زان', amount: 18000),
+    ],
+    materials: <QuoteDocMaterial>[
+      QuoteDocMaterial(name: 'قماش كتان', code: 'AL-07', kind: 'أقمشة'),
+    ],
+    total: 62000,
+    depositPercent: 30,
+    depositEgp: 18600,
+    balanceEgp: 43400,
+    vatNote: 'الأسعار مش شاملة ضريبة القيمة المضافة.',
+    terms: <String>['الدفع على ٣ دفعات', 'التنفيذ يبدأ بعد الاعتماد'],
+    exclusions: 'النقل خارج القاهرة',
+    history: <QuoteDocHistoryRow>[
+      QuoteDocHistoryRow(
+        offerNumber: 'OM-001033-Q1',
+        status: 'sent',
+        isCurrent: true,
+      ),
+    ],
+    versionStatus: 'sent',
+    companyName: 'عمران',
+    companyAddress: 'القاهرة',
+    companyPhone1: '01064319430',
+    companyPhone2: '01065757773',
+    issuerName: 'م. عمر',
+    payFirstPercent: 30,
+    payMakingPercent: 40,
+    payDeliveryPercent: 30,
+    payFirstEgp: 18600,
+    payMakingEgp: 24800,
+    payDeliveryEgp: 18600,
+  );
+  const snapshot = QuoteSnapshot(
+    offerId: 'o1',
+    requestId: 'r1',
+    orderNumber: 'OM-001033',
+    offerNumber: 'OM-001033-Q1',
+    issuedAt: null,
+    validUntil: '2026-12-29',
+    expired: false,
+    clientName: 'أحمد ياسر',
+    clientPhone: '01000000000',
+    category: 'أثاث كامل',
+    subtotal: 62000,
+    transport: 0,
+    installation: 0,
+    total: 62000,
+    items: <QuoteDocItem>[
+      QuoteDocItem(
+        title: 'كنبة ٣ مقاعد',
+        spec: 'قماش + خشب زان',
+        quantity: 1,
+        lineTotal: 24000,
+      ),
+    ],
+    depositPercent: 30,
+    depositEgp: 18600,
+    balanceEgp: 43400,
+    termsAr: 'الدفع على ٣ دفعات',
+    status: 'sent',
+    versionStatus: 'sent',
+    payFirstPercent: 30,
+    payMakingPercent: 40,
+    payDeliveryPercent: 30,
+    payFirstEgp: 18600,
+    payMakingEgp: 24800,
+    payDeliveryEgp: 18600,
+  );
+  return const QuoteViewData(doc: doc, snapshot: snapshot, index: 1, count: 1);
+}
+
 List<Override> _overrides({PaymentReceipt receipt = _receipt}) => <Override>[
+  quoteViewProvider('v1').overrideWith((ref) async => _quoteView()),
   orderPaymentProvider('p1').overrideWith((ref) async => _bigPayment),
   orderNumberProvider('r1').overrideWith((ref) async => 'OM-001033'),
   financeProvider.overrideWith((ref) async => _finance),
@@ -218,6 +314,20 @@ void main() {
         scale: 1.3,
       );
       expect(tester.takeException(), isNull);
+    });
+  }
+
+  for (final size in const [Size(390, 844), Size(360, 640), Size(320, 568)]) {
+    testWidgets('عرض السعر ${size.width.toInt()}', (tester) async {
+      await pump(
+        tester,
+        const QuoteViewScreen(versionId: 'v1'),
+        size: size,
+        scale: 1.3,
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.text('عرض السعر'), findsWidgets);
+      expect(find.textContaining('كنبة ٣ مقاعد'), findsWidgets);
     });
   }
 
