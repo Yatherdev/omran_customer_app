@@ -8,11 +8,13 @@ import '../../../data/realtime_db_tick.dart';
 import '../../../widgets/app_card.dart';
 import '../../../widgets/feedback.dart';
 import '../../../core/error_log.dart';
+import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
 
 /// إشعارات المستخدم الحالي (RLS: صفوفه بس).
-final myNotificationsProvider =
-    FutureProvider<List<Map<String, dynamic>>>((ref) async {
+final myNotificationsProvider = FutureProvider<List<Map<String, dynamic>>>((
+  ref,
+) async {
   ref.watch(realtimeDbTickProvider);
   return ref.watch(accountRepositoryProvider).fetchNotifications();
 });
@@ -113,83 +115,94 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
               await ref.read(myNotificationsProvider.future);
             },
             child: ListView.separated(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(AppSpace.screenPadding),
-            itemCount: rows.length,
-            separatorBuilder: (_, __) =>
-                const SizedBox(height: AppSpace.x2),
-            itemBuilder: (_, i) {
-              final n = rows[i];
-              final payload = (n['payload'] as Map?) ?? const {};
-              final isNew = n['read_at'] == null;
-              final requestId = payload['request_id'] as String?;
-              final convId = payload['conversation_id'] as String?;
-              final type = n['type'] as String? ?? '';
-              final id = _notifId(n);
-              return InkWell(
-                onTap: () async {
-                  if (id != null) await _markRead(ref, [id]);
-                  if (!context.mounted) return;
-                  // إشعار التسليم بيفتح شاشة الاستلام والتقييم والضمان.
-                  if (requestId != null && type == 'delivery_recorded') {
-                    context.push('/request/$requestId/delivery');
-                    return;
-                  }
-                  // إشعار العرض بيفتح شاشة العرض نفسها، مش الطلب.
-                  if (requestId != null && type.startsWith('payment')) {
-                    context.push('/request/$requestId/payments');
-                    return;
-                  }
-                  if (requestId != null && type.startsWith('quote')) {
-                    context.push('/request/$requestId/quote-ready');
-                  } else if (requestId != null) {
-                    context.push('/request/$requestId');
-                  } else if (convId != null) {
-                    context.push('/chat/$convId');
-                  }
-                },
-                child: AppCard(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        margin: const EdgeInsets.only(top: 6, left: 8),
-                        width: 8,
-                        height: 8,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: isNew
-                              ? AppColors.primary
-                              : Colors.transparent,
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(AppSpace.screenPadding),
+              itemCount: rows.length,
+              separatorBuilder: (_, __) => const SizedBox(height: AppSpace.x2),
+              itemBuilder: (_, i) {
+                final n = rows[i];
+                final payload = (n['payload'] as Map?) ?? const {};
+                final isNew = n['read_at'] == null;
+                final requestId = payload['request_id'] as String?;
+                final convId = payload['conversation_id'] as String?;
+                final type = n['type'] as String? ?? '';
+                final id = _notifId(n);
+                return InkWell(
+                  onTap: () async {
+                    if (id != null) await _markRead(ref, [id]);
+                    if (!context.mounted) return;
+                    // إشعار التسليم بيفتح شاشة الاستلام والتقييم والضمان.
+                    if (requestId != null && type == 'delivery_recorded') {
+                      context.push('/request/$requestId/delivery');
+                      return;
+                    }
+                    // إشعار العرض بيفتح شاشة العرض نفسها، مش الطلب.
+                    if (requestId != null && type.startsWith('payment')) {
+                      context.push('/request/$requestId/payments');
+                      return;
+                    }
+                    if (requestId != null && type.startsWith('quote')) {
+                      context.push('/request/$requestId/quote-ready');
+                    } else if (requestId != null) {
+                      context.push('/request/$requestId');
+                    } else if (convId != null) {
+                      context.push('/chat/$convId');
+                    }
+                  },
+                  child: AppCard(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          margin: const EdgeInsets.only(top: 6, left: 8),
+                          width: 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: isNew
+                                ? AppColors.primary
+                                : Colors.transparent,
+                          ),
                         ),
-                      ),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              payload['title_ar'] as String? ??
-                                  'تحديث على طلبك',
-                              style: AppType.of(context).bodyStrong,
-                            ),
-                            if ((payload['body_ar'] as String?)
-                                    ?.isNotEmpty ??
-                                false) ...[
-                              const SizedBox(height: 4),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
                               Text(
-                                payload['body_ar'] as String,
-                                style: AppType.of(context).caption
-                                    .copyWith(color: AppColors.ink2),
+                                payload['title_ar'] as String? ??
+                                    'تحديث على طلبك',
+                                style: AppType.of(context).bodyStrong,
                               ),
+                              if ((payload['body_ar'] as String?)?.isNotEmpty ??
+                                  false) ...[
+                                const SizedBox(height: 4),
+                                Text(
+                                  payload['body_ar'] as String,
+                                  style: AppType.of(
+                                    context,
+                                  ).caption.copyWith(color: AppColors.ink2),
+                                ),
+                              ],
+                              // امتى: «من ٣ ساعات»، «امبارح»، وبعد أسبوع التاريخ.
+                              if (formatSinceAr(n['created_at'] as String?)
+                                  case final String since
+                                  when since.isNotEmpty) ...[
+                                const SizedBox(height: 6),
+                                Text(
+                                  since,
+                                  style: AppType.of(
+                                    context,
+                                  ).caption.copyWith(color: AppColors.muted),
+                                ),
+                              ],
                             ],
-                          ],
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              );
-            },
+                );
+              },
             ),
           );
         },

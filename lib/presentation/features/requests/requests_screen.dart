@@ -294,12 +294,18 @@ class _OrderRow extends StatelessWidget {
                     ),
                   ),
                   SizedBox(height: _RequestsScreenState._nameToDateGap * k),
+                  // رقم الطلب جنب التاريخ: العميل بيكلّم الورشة بيه، وموجود
+                  // في كل مستند تاني، فلازم يبان من غير ما يفتح الطلب.
                   Text(
-                    createdAt == null
-                        ? ''
-                        : toArabicDigits(
-                            DateFormat('d MMM yyyy', 'ar').format(createdAt),
-                          ),
+                    [
+                      if ((request['order_number'] as String?)?.trim()
+                          case final String no when no.isNotEmpty)
+                        ltrIsolate(no),
+                      if (createdAt != null)
+                        toArabicDigits(
+                          DateFormat('d MMM yyyy', 'ar').format(createdAt),
+                        ),
+                    ].join(' · '),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
