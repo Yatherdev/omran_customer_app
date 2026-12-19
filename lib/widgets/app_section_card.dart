@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../core/kit/app_icons.dart';
 import '../core/theme/theme.dart';
+import 'selectable_card.dart';
 
 /// One card in the section grid: 1.5px border, radius 14, white; the chosen one
 /// takes a walnut border and #F7F2EB fill. Icon square 30 at the top-start,
@@ -30,44 +31,31 @@ class AppSectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: selected ? AppColors.accentSoft : AppColors.paper,
-      borderRadius: BorderRadius.circular(AppRadius.noteCard),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.noteCard),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 10),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadius.noteCard),
-            border: Border.all(
-              color: selected ? AppColors.primary : AppColors.inputBorder,
-              width: 1.5,
-            ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
+    return SelectableCard(
+      selected: selected,
+      onTap: onTap,
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  AppSectionIcon(icon),
-                  const Spacer(),
-                  if (badge != null) _OrderBadge(badge!),
-                ],
-              ),
-              const SizedBox(height: 6),
-              Text(title, style: AppType.of(context).sectionCardTitle),
-              const SizedBox(height: 1),
-              Text(
-                caption,
-                style: AppType.of(context).sectionCardCaption,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
+              AppSectionIcon(icon),
+              const Spacer(),
+              if (badge != null) _OrderBadge(badge!),
             ],
           ),
-        ),
+          const SizedBox(height: 6),
+          Text(title, style: AppType.of(context).sectionCardTitle),
+          const SizedBox(height: 1),
+          Text(
+            caption,
+            style: AppType.of(context).sectionCardCaption,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
       ),
     );
   }
@@ -76,7 +64,11 @@ class AppSectionCard extends StatelessWidget {
 /// The 2-column section grid. Scrolls with the body; the footer stays fixed
 /// underneath, so this grid must never sit in an unbounded Column.
 class AppSectionGrid extends StatelessWidget {
-  const AppSectionGrid({super.key, required this.children, this.wideIndexes = const <int>{}});
+  const AppSectionGrid({
+    super.key,
+    required this.children,
+    this.wideIndexes = const <int>{},
+  });
 
   final List<Widget> children;
 
@@ -103,7 +95,9 @@ class AppSectionGrid extends StatelessWidget {
             children: [
               Expanded(child: children[i]),
               const SizedBox(width: 8),
-              Expanded(child: hasPair ? children[i + 1] : const SizedBox.shrink()),
+              Expanded(
+                child: hasPair ? children[i + 1] : const SizedBox.shrink(),
+              ),
             ],
           ),
         ),
