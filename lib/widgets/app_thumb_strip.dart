@@ -40,7 +40,10 @@ class AppThumb extends StatelessWidget {
     } else {
       image = const AppHatchFill();
     }
-    return GestureDetector(
+    return Semantics(
+      button: onTap != null,
+      label: 'صورة رقم ${arDigits(number)}',
+      child: GestureDetector(
       onTap: onTap,
       onLongPress: onLongPress,
       child: Container(
@@ -84,6 +87,7 @@ class AppThumb extends StatelessWidget {
           ],
         ),
       ),
+      ),
     );
   }
 }
@@ -96,7 +100,10 @@ class AppAddThumb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(
+      button: true,
+      label: 'ضيف صورة',
+      child: GestureDetector(
       onTap: onTap,
       child: CustomPaint(
         painter: const _DashedRRect(color: AppColors.dashed, radius: AppRadius.thumb, strokeWidth: 1.5),
@@ -109,6 +116,7 @@ class AppAddThumb extends StatelessWidget {
           ),
           child: const Icon(Icons.add, size: 16, color: AppColors.primary),
         ),
+      ),
       ),
     );
   }
