@@ -294,7 +294,7 @@ class AccountHubScreen extends ConsumerWidget {
                 } catch (e) {
                   logError('account_hub_screen._confirmDelete', e);
                   if (ctx.mounted) {
-                    setDlg(() => serverReason = 'حصلت مشكلة، جرّب تاني');
+                    setDlg(() => serverReason = 'حصلت مشكلة، جرّب تاني.');
                   }
                 }
               },

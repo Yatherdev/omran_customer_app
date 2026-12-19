@@ -92,7 +92,7 @@ class _WorkshopVisitScreenState extends ConsumerState<WorkshopVisitScreen> {
               ? 'السلوت ده اتملى. اختار ميعاد تاني.'
               : text.contains('slot_not_free')
                   ? 'الميعاد ده مش متاح. اختار ميعاد تاني.'
-                  : 'الحجز مانفعش، جرّب تاني.';
+                  : 'مش قادرين نحجز الميعاد، جرّب تاني.';
         });
       }
     }

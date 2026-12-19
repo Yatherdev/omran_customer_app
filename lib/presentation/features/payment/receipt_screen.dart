@@ -70,7 +70,7 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
       );
     } catch (e) {
       logError('receipt_screen._export', e);
-      if (mounted) showAppToast(context, 'تعذر إنشاء الإيصال، جرّب تاني');
+      if (mounted) showAppToast(context, 'مش قادرين نجهّز الإيصال، جرّب تاني.');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -234,7 +234,7 @@ class _ReceiptSheet extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.baseline,
                           textBaseline: TextBaseline.alphabetic,
                           children: [
-                            Text(moneyAr(receipt.amountEgp),
+                            Text(formatNumberAr(receipt.amountEgp),
                                 style: text.glassAmount),
                             SizedBox(width: s.d(6)),
                             Text('ج.م', style: text.glassHeroUnit),
@@ -243,8 +243,8 @@ class _ReceiptSheet extends StatelessWidget {
                       ),
                       SizedBox(height: s.d(7)),
                       Text(
-                        'من إجمالي ${moneyAr(receipt.orderTotalEgp)} ج.م • '
-                        'متبقي ${moneyAr(receipt.orderRemainingEgp)} ج.م',
+                        'من إجمالي ${formatNumberAr(receipt.orderTotalEgp)} ج.م • '
+                        'متبقي ${formatNumberAr(receipt.orderRemainingEgp)} ج.م',
                         style: text.glassKvLabel,
                       ),
                     ],

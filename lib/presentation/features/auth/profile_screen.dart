@@ -103,7 +103,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     } catch (e) {
       logError('profile_screen._save', e);
       if (mounted) {
-        showAuthToast(context, 'حصلت مشكلة، جرّب تاني');
+        showAuthToast(context, 'حصلت مشكلة، جرّب تاني.');
       }
     } finally {
       if (mounted) setState(() => _loading = false);

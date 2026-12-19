@@ -337,7 +337,7 @@ class _ReviewFooterState extends ConsumerState<_ReviewFooter> {
       ref.invalidate(_reviewProvider(widget.requestId));
     } catch (e) {
       logError('order_review_screen._ReviewFooter._send', e);
-      if (mounted) showAppToast(context, 'حصلت مشكلة، جرّب تاني');
+      if (mounted) showAppToast(context, 'حصلت مشكلة، جرّب تاني.');
     } finally {
       if (mounted) setState(() => _sending = false);
     }

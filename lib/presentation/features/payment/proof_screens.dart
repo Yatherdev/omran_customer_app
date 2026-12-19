@@ -58,9 +58,9 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
           e.code.contains('permission');
       setState(() => _error = denied
           ? 'التطبيق محتاج إذن الصور. افتح إعدادات الموبايل واسمح بيه.'
-          : 'مش قادرين نفتح صور الموبايل، جرّب تاني');
+          : 'مش قادرين نفتح صور الموبايل، جرّب تاني.');
     } catch (e) {
-      if (mounted) setState(() => _error = 'مش قادرين نفتح صور الموبايل، جرّب تاني');
+      if (mounted) setState(() => _error = 'مش قادرين نفتح صور الموبايل، جرّب تاني.');
     }
   }
 
@@ -97,7 +97,7 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
       if (mounted) {
         setState(() {
           _busy = false;
-          _error = 'تعذر رفع الصورة، جرّب تاني';
+          _error = 'مش قادرين نرفع الصورة، جرّب تاني.';
         });
       }
     }

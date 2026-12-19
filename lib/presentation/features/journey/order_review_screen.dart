@@ -80,7 +80,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
       ref.invalidate(_reviewProvider(widget.requestId));
     } catch (e) {
       logError('order_review_screen._respond', e);
-      if (mounted) showAppToast(context, 'حصلت مشكلة، جرّب تاني');
+      if (mounted) showAppToast(context, 'حصلت مشكلة، جرّب تاني.');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -104,7 +104,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
         context,
         text.contains('change_pending')
             ? 'فيه طلب تعديل لسه مستني ردك'
-            : 'مانفعش، جرّب تاني.',
+            : 'حصلت مشكلة، جرّب تاني.',
       );
     } finally {
       if (mounted) setState(() => _busy = false);

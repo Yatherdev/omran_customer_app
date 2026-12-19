@@ -71,7 +71,7 @@ class UpdateRequiredScreen extends StatelessWidget {
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: AppSpace.x4),
-                AppButton(label: 'حدّثت؟ جرّب تاني', onPressed: onRetry),
+                AppButton(label: 'جرّب تاني', onPressed: onRetry),
               ],
             ),
           ),

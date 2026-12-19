@@ -28,6 +28,7 @@ class JourneyAppBar extends StatelessWidget implements PreferredSizeWidget {
       leading: Padding(
         padding: const EdgeInsetsDirectional.only(start: 12),
         child: IconButton(
+          tooltip: 'رجوع',
           onPressed: () => Navigator.of(context).maybePop(),
           icon: const Icon(Icons.chevron_right,
               size: 22, color: AppColors.primary),

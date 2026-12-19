@@ -95,7 +95,7 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
     if (!state.loaded) {
       setState(() {
         _loading = false;
-        _error = 'مش قادرين نحمّل صورك، جرّب تاني';
+        _error = 'مش قادرين نحمّل صورك، جرّب تاني.';
       });
       return;
     }
@@ -159,10 +159,10 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
           e.code.contains('permission');
       setState(() => _error = denied
           ? 'التطبيق محتاج إذن الكاميرا والصور. افتح إعدادات الموبايل واسمح بيهم.'
-          : 'مش قادرين نفتح الكاميرا، جرّب تاني');
+          : 'مش قادرين نفتح الكاميرا، جرّب تاني.');
     } catch (e) {
       logError('room_camera_screen._pick', e);
-      if (mounted) setState(() => _error = 'مش قادرين نفتح الكاميرا، جرّب تاني');
+      if (mounted) setState(() => _error = 'مش قادرين نفتح الكاميرا، جرّب تاني.');
     }
   }
 
@@ -229,7 +229,7 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
       context.push('/request/${widget.requestId}/room/${widget.index}/photo-notes');
     } catch (e) {
       logError('room_camera_screen._next', e);
-      if (mounted) setState(() => _error = 'الصورة ماحفظتش، جرّب تاني');
+      if (mounted) setState(() => _error = 'مش قادرين نحفظ الصورة، جرّب تاني.');
     } finally {
       if (mounted) setState(() => _busy = false);
     }

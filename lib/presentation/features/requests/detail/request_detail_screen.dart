@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/formatters.dart';
 import '../../../../core/app_error_reporter.dart';
-import '../../../../core/app_failure.dart';
 import '../../../../core/request_cancel.dart';
 import '../../../../data/catalog_repository.dart';
 import '../../../../data/models.dart';
@@ -41,7 +40,6 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
   bool _offline = false;
   bool _busy = false;
   String? _error;
-  AppFailure? _failure;
 
   @override
   void initState() {
@@ -84,8 +82,8 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
       });
     } catch (e) {
       // الخطأ بيتسجل بمكانه (الشاشة + العملية + الكود) والعميل بيشوف
-      // رسالة عربية + كود مختصر بس.
-      final failure = AppErrorReporter.instance.report(
+      // الرسالة العربية بس.
+      AppErrorReporter.instance.report(
         screen: 'request_detail_screen',
         operation: 'load_request',
         error: e,
@@ -93,8 +91,7 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
       if (mounted) {
         setState(() {
           _loading = false;
-          _failure = failure;
-          _error = 'مش قادرين نحمّل طلبك';
+          _error = 'مش قادرين نحمّل طلبك، جرّب تاني.';
         });
       }
     }
@@ -212,16 +209,14 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
           : _error == null
               ? null
               : AppBanner(
-                  message: _failure == null
-                      ? _error!
-                      : '${_error!} · كود: ${_failure!.code}',
+                  // الكود للسجل بس؛ العميل مش هيعرف يعمل بيه حاجة.
+                  message: _error!,
                   tone: AppBannerTone.danger,
                   icon: Icons.error_outline,
                   actionLabel: 'جرّب تاني',
                   onAction: () {
                     setState(() {
                       _error = null;
-                      _failure = null;
                     });
                     _load();
                   },

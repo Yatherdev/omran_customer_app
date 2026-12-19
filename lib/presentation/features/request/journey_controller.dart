@@ -418,7 +418,7 @@ class JourneyController extends FamilyNotifier<JourneyState, String> {
       state = state.copyWith(
         loaded: true,
         save: JourneySave.failed,
-        error: 'مش قادرين نقرا الطلب، جرّب تاني',
+        error: 'مش قادرين نقرا الطلب، جرّب تاني.',
       );
     } finally {
       _loading = false;

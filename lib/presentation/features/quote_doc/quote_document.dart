@@ -32,11 +32,8 @@ const bool kShowMaterialCodes = true;
 String quoteNumAr(num? n, {int decimals = 0}) =>
     formatNumberAr(n, decimals: decimals);
 
-/// 62000 -> «٦٢٬٠٠٠ ج.م». The ONLY place the currency is appended.
-String quoteMoneyAr(num? n) {
-  if (n == null) return '—';
-  return '${quoteNumAr(n)} ج.م';
-}
+/// 62000 -> «٦٢٬٠٠٠ ج.م». Same formatter the rest of the app uses.
+String quoteMoneyAr(num? n) => formatEgp(n).isEmpty ? '—' : formatEgp(n);
 
 /// «٪٤٠»
 String quotePercentAr(num? n) => n == null ? '—' : '٪${quoteNumAr(n)}';

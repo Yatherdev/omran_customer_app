@@ -500,18 +500,6 @@ class GlassPillButton extends StatelessWidget {
   }
 }
 
-/// «٨٤,٥٠٠» — أرقام عربي بفواصل، من غير ج.م.
-String moneyAr(num? value) {
-  if (value == null) return '';
-  final raw = value.round().toString();
-  final out = StringBuffer();
-  for (var i = 0; i < raw.length; i++) {
-    if (i > 0 && (raw.length - i) % 3 == 0) out.write(',');
-    out.write(raw[i]);
-  }
-  return toArabicDigits(out.toString());
-}
-
 /// «٦٠٪»
 String percentAr(double ratio) =>
     '${toArabicDigits((ratio.clamp(0.0, 1.0) * 100).round().toString())}٪';

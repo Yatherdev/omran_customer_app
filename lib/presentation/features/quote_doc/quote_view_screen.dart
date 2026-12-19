@@ -109,6 +109,7 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
         title: const Text('عرض السعر'),
         centerTitle: true,
         leading: IconButton(
+          tooltip: 'اقفل',
           icon: const Icon(Icons.close, size: 20),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
@@ -536,7 +537,7 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
       );
     } catch (e) {
       logError('quote_view_screen._exportPdf', e);
-      if (mounted) showAppToast(context, 'تعذر إنشاء الـ PDF، جرّب تاني');
+      if (mounted) showAppToast(context, 'مش قادرين نجهّز ملف الـ PDF، جرّب تاني.');
     } finally {
       if (mounted) setState(() => _busy = false);
     }

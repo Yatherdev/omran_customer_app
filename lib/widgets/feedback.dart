@@ -79,7 +79,7 @@ class AppErrorState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final f = failure;
-    final body = message ?? f?.message ?? 'جرّب تاني كمان شوية';
+    final body = message ?? f?.message ?? 'جرّب تاني كمان شوية.';
     final code = f?.code ?? '';
     final canRetry = onRetry != null && (f?.retryable ?? true);
     return Center(

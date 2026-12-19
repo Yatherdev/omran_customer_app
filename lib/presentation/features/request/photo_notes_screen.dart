@@ -82,7 +82,7 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
     if (!state.loaded || widget.index >= state.rooms.length) {
       setState(() {
         _loading = false;
-        _error = 'مش قادرين نحمّل ملاحظاتك، جرّب تاني';
+        _error = 'مش قادرين نحمّل ملاحظاتك، جرّب تاني.';
       });
       return;
     }
@@ -113,7 +113,7 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
       _error = null;
       // الصور موجودة والتوقيع كله فشل: البانر بيقول للعميل يجرّب تاني.
       if (mine.isNotEmpty && urls.isEmpty) {
-        _error = 'مش قادرين نحمّل صورك، جرّب تاني';
+        _error = 'مش قادرين نحمّل صورك، جرّب تاني.';
       }
     });
   }

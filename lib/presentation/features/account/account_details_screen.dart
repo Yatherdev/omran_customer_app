@@ -148,7 +148,7 @@ class _AccountDetailsScreenState extends ConsumerState<AccountDetailsScreen> {
       logError('account_details_screen._save', e);
       setState(() {
         _saving = false;
-        _error = 'حصلت مشكلة، جرّب تاني';
+        _error = 'حصلت مشكلة، جرّب تاني.';
       });
     }
   }

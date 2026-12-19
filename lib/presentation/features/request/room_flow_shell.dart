@@ -181,7 +181,7 @@ class _SaveLine extends StatelessWidget {
         child: Align(
           alignment: AlignmentDirectional.centerStart,
           child: Text(
-            failed ? 'مش قادرين نحفظ دلوقتي · جرّب تاني' : 'بيتحفظ…',
+            failed ? 'مش قادرين نحفظ دلوقتي، جرّب تاني.' : 'بيتحفظ…',
             style: TextStyle(
               fontSize: context.sizes.f(11),
               color: failed ? AppColors.heading : AppColors.faint,

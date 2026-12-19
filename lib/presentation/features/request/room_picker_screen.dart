@@ -189,7 +189,7 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
       logError('room_picker_screen._next', e);
       if (mounted) {
         setState(() {
-          _error = 'الاختيار ماحفظش، جرّب تاني';
+          _error = 'مش قادرين نحفظ الاختيار، جرّب تاني.';
           _saving = false;
         });
       }

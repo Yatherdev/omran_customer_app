@@ -98,7 +98,7 @@ class _RoomSizeScreenState extends ConsumerState<RoomSizeScreen> {
     if (!state.loaded) {
       setState(() {
         _loading = false;
-        _error = 'مش قادرين نقرا الطلب، جرّب تاني';
+        _error = 'مش قادرين نقرا الطلب، جرّب تاني.';
       });
       return;
     }

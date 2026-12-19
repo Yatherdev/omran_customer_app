@@ -165,7 +165,7 @@ Future<RoomLoad> loadRoom(
       requestId: requestId,
       rooms: const <Map<String, dynamic>>[],
       index: index,
-      error: 'مش قادرين نحمّل طلبك، جرّب تاني',
+      error: 'مش قادرين نحمّل طلبك، جرّب تاني.',
     );
   }
   return roomLoadFromRequest(request, requestId, index);

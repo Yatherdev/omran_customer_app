@@ -112,7 +112,7 @@ class _AnnotatedPhoto extends ConsumerWidget {
       logError('expert_notes_screen._reply', e);
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('حصلت مشكلة، جرّب تاني')),
+          const SnackBar(content: Text('حصلت مشكلة، جرّب تاني.')),
         );
       }
     }

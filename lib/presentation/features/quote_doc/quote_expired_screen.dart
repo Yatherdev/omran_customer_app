@@ -42,7 +42,7 @@ class _QuoteExpiredScreenState extends ConsumerState<QuoteExpiredScreen> {
       if (!mounted) return;
       setState(() => _busy = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('الطلب مانفعش، جرّب تاني.')),
+        const SnackBar(content: Text('حصلت مشكلة، جرّب تاني.')),
       );
     }
   }

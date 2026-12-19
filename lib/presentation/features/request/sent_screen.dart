@@ -51,7 +51,7 @@ class _SentScreenState extends ConsumerState<SentScreen> {
       if (mounted) {
         setState(() {
           _loading = false;
-          _error = 'مش قادرين نحمّل رقم طلبك، جرّب تاني';
+          _error = 'مش قادرين نحمّل رقم طلبك، جرّب تاني.';
         });
       }
     }

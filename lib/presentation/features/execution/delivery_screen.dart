@@ -68,7 +68,7 @@ class _DeliveryScreenState extends ConsumerState<DeliveryScreen> {
       logError('delivery_screen._submit', e);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('حصلت مشكلة، جرّب تاني')),
+          const SnackBar(content: Text('حصلت مشكلة، جرّب تاني.')),
         );
       }
     } finally {
@@ -148,6 +148,7 @@ class _DeliveryScreenState extends ConsumerState<DeliveryScreen> {
                       children: [
                         for (var i = 1; i <= 5; i++)
                           IconButton(
+                            tooltip: 'تقييم $i من ٥',
                             onPressed: () =>
                                 setState(() => _rating = _rating == i ? 0 : i),
                             icon: Icon(
