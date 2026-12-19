@@ -55,7 +55,7 @@ class AppErrorState extends StatelessWidget {
   const AppErrorState({
     super.key,
     this.title = 'حصلت مشكلة',
-    this.message = 'جرب تاني كمان شوية',
+    this.message = 'جرّب تاني كمان شوية',
     this.onRetry,
   });
 

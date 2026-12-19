@@ -146,11 +146,8 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
       ),
       body: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(
-          child: TextButton(
-            onPressed: () => ref.invalidate(quoteViewProvider(widget.versionId)),
-            child: const Text('جرّب تاني'),
-          ),
+        error: (e, _) => QuoteErrorView(
+          onRetry: () => ref.invalidate(quoteViewProvider(widget.versionId)),
         ),
         data: (data) => Column(
           children: [

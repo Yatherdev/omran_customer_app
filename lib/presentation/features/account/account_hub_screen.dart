@@ -11,6 +11,7 @@ import '../../../core/auth_strings.dart';
 import '../../../core/formatters.dart';
 import '../../../core/kit/app_icons.dart';
 import '../../../widgets/app_bell_button.dart';
+import '../../../widgets/feedback.dart';
 import 'account_scaffold.dart';
 import 'membership_card.dart';
 import '../../../core/error_log.dart';
@@ -30,11 +31,9 @@ class AccountHubScreen extends ConsumerWidget {
       body: SafeArea(
         child: profile.when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (_, __) => Center(
-            child: TextButton(
-              onPressed: () => ref.invalidate(profileProvider),
-              child: const Text('جرّب تاني'),
-            ),
+          error: (_, __) => AppErrorState(
+            title: 'مش قادرين نحمّل حسابك',
+            onRetry: () => ref.invalidate(profileProvider),
           ),
           data: (p) {
             if (p == null) {
