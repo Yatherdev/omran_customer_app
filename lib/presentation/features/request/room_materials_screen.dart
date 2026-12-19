@@ -78,7 +78,7 @@ class _RoomMaterialsScreenState extends ConsumerState<RoomMaterialsScreen> {
     await _ctl.flush();
     if (!mounted) return;
     try {
-      final repo = ref.read(requestRepositoryProvider);
+      final repo = ref.read(materialsStoreProvider);
       final catalog = await repo.fetchMaterialCatalog();
       if (!mounted) return;
       // مفيش خامات متاحة: الخطوة مالهاش معنى دلوقتي — بنعديها بهدوء.
@@ -162,7 +162,7 @@ class _RoomMaterialsScreenState extends ConsumerState<RoomMaterialsScreen> {
     });
     try {
       await ref
-          .read(requestRepositoryProvider)
+          .read(materialsStoreProvider)
           .saveMaterialChoice(
             widget.requestId,
             widget.index,
