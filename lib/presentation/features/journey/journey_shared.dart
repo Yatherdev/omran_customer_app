@@ -140,17 +140,21 @@ class StagePhotoRail extends StatelessWidget {
         for (var i = 0; i < urls.length && i < 3; i++) ...[
           if (i > 0) const SizedBox(width: 6),
           Expanded(
-            child: GestureDetector(
-              onTap: onTap == null ? null : () => onTap!(i),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: Container(
-                  height: single ? 128 : 92,
-                  decoration: BoxDecoration(
-                    border: Border.all(color: AppColors.hairline),
-                    color: AppColors.cardTop,
+            child: Semantics(
+              button: onTap != null,
+              label: 'افتح الصورة ${i + 1}',
+              child: GestureDetector(
+                onTap: onTap == null ? null : () => onTap!(i),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Container(
+                    height: single ? 128 : 92,
+                    decoration: BoxDecoration(
+                      border: Border.all(color: AppColors.hairline),
+                      color: AppColors.cardTop,
+                    ),
+                    child: AppImage(url: urls[i]),
                   ),
-                  child: AppImage(url: urls[i]),
                 ),
               ),
             ),
