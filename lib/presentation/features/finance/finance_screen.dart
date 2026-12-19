@@ -7,7 +7,7 @@ import '../../../core/kit/app_glyphs.dart';
 import '../../../core/kit/app_icons.dart';
 import '../../../core/theme/theme.dart';
 import '../../../data/finance_repository.dart';
-import '../../../widgets/app_empty_state.dart';
+import '../../../widgets/app_state_views.dart';
 import '../../../widgets/app_skeleton.dart';
 import '../glass/glass_kit.dart';
 
@@ -25,12 +25,12 @@ class FinanceScreen extends ConsumerWidget {
           padding: EdgeInsets.all(AppSpace.screenPadding),
           child: AppSkeletonList(rows: 3),
         ),
-        error: (_, __) => AppErrorState(
+        error: (_, __) => AppErrorView(
           title: 'مش قادرين نحمّل حسابك',
           onRetry: () => ref.invalidate(financeProvider),
         ),
         data: (snapshot) => snapshot.isEmpty
-            ? const AppEmptyState(
+            ? const AppEmptyView(
                 title: 'مفيش حسابات لسه',
                 message: 'لما يبدأ طلب، هتلاقي دفعاتك ومتبقيها هنا.',
                 iconPaths: OmranIcons.money,
