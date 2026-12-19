@@ -400,7 +400,7 @@ class _SentScreenState extends ConsumerState<SentScreen> {
       borderRadius: radius,
       child: InkWell(
         borderRadius: radius,
-        onTap: () => context.push('/request/${widget.requestId}/tracking'),
+        onTap: () => context.push('/request/${widget.requestId}'),
         child: SizedBox(
           height: 54,
           child: Center(
