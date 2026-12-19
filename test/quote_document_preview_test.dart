@@ -121,4 +121,64 @@ void main() {
     await _settle(tester);
     await expectLater(find.byType(QuoteDocument), matchesGoldenFile('quote_sheet_approved.png'));
   });
+
+  test('خلية الدفعات: النسب بس، مش نص الشروط', () {
+    expect(quotePaymentSplitAr(first: 40, making: 30, delivery: 30),
+        '٪٤٠/٪٣٠/٪٣٠');
+    // مفيش تقسيم تلاتي: نسبة المقدم لوحدها.
+    expect(quotePaymentSplitAr(deposit: 25), '٪٢٥');
+    // ولا حاجة معروفة: سطر فاضي، والشاشة بتحط «—».
+    expect(quotePaymentSplitAr(), '');
+  });
+
+  testWidgets('المستند مابيحطش نص الشروط في خلية الدفعات', (tester) async {
+    await _loadFonts();
+    final data = QuoteDocumentData.fromApi(
+      <String, dynamic>{
+        'offer_number': '26/009',
+        'room_name': 'سفرة',
+        'client_name': 'عميل',
+        'client_phone': '01000000000',
+        'total': 50000,
+        'deposit_percent': 40,
+        'deposit_egp': 20000,
+        'balance_egp': 30000,
+        'pay_first_percent': 40,
+        'pay_making_percent': 30,
+        'pay_delivery_percent': 30,
+        'pay_first_egp': 20000,
+        'pay_making_egp': 15000,
+        'pay_delivery_egp': 15000,
+        // النص الكامل — مكانه شيت الاعتماد، وممنوع يدخل خلية.
+        'terms_ar': '١. نطاق العرض: يشمل البنود والكميات والمقاسات والخامات.',
+        'terms': <String>['العرض ساري للمدة المكتوبة في رأس العرض.'],
+        'items': <dynamic>[],
+        'materials': <dynamic>[],
+        'company': <String, dynamic>{'name': 'عمران', 'phone1': '01000000000'},
+        'version_status': 'sent',
+      },
+      const <dynamic>[],
+    );
+    expect(data.payments, '٪٤٠/٪٣٠/٪٣٠');
+
+    for (final width in <double>[390, 360, 320]) {
+      await tester.binding.setSurfaceSize(Size(width, 1600));
+      await tester.pumpWidget(MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: MediaQuery(
+            data: MediaQueryData(size: Size(width, 1600)),
+            child: SingleChildScrollView(
+              child: SizedBox(width: width, child: QuoteDocument(data: data)),
+            ),
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: 'عرض $width');
+      expect(find.textContaining('نطاق العرض'), findsNothing);
+      expect(find.text('٪٤٠/٪٣٠/٪٣٠'), findsOneWidget);
+    }
+  });
 }
