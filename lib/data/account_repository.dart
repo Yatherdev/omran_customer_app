@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 
@@ -148,10 +149,18 @@ class AccountRepository {
   ///
   /// الشكوى مش مربوطة بطلب، فمسار request-media كان بيخلي سياسة الـRLS
   /// تحوّل كلمة «complaints» لـuuid وترمي 22P02. الـbucket ده مساره بيبدأ
-  /// بـ<uid>/ والسياسة بتقارن نص بنص.
+  /// بـ`<uid>/` والسياسة بتقارن نص بنص.
+  /// الـbucket اللي صور الشكاوى بتترفع فيه.
+  static const String complaintPhotoBucket = 'complaint-media';
+
+  /// مسار صورة شكوى: لازم يبدأ بـ<uid>/ عشان سياسة الـbucket تقبله.
+  @visibleForTesting
+  static String complaintPhotoPath(String uid) =>
+      '$uid/${const Uuid().v4()}.jpg';
+
   Future<String> uploadComplaintPhoto(List<int> bytes) async {
-    final path = '$_uid/${const Uuid().v4()}.jpg';
-    await _client.storage.from('complaint-media').uploadBinary(
+    final path = complaintPhotoPath(_uid);
+    await _client.storage.from(complaintPhotoBucket).uploadBinary(
           path,
           Uint8List.fromList(bytes),
           fileOptions: const FileOptions(contentType: 'image/jpeg'),
