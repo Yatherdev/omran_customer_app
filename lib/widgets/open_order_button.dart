@@ -242,6 +242,7 @@ class _OpenOrderButtonState extends State<OpenOrderButton>
                                   style: widget.labelStyle,
                                   maxLines: 1,
                                   softWrap: false,
+                                  overflow: TextOverflow.ellipsis,
                                   textAlign: TextAlign.center,
                                   // خلي الصندوق يلزق في الحروف بدل ما ياخد مسافة زيادة فوقها،
                                   // وبعدها السنترة بتبقى مظبوطة بالعين مش بالحساب.

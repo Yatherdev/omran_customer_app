@@ -181,6 +181,7 @@ class _RoomsStripState extends State<_RoomsStrip> {
                     widget.rooms[i],
                     maxLines: 1,
                     softWrap: false,
+                    overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: labelSize,

@@ -45,6 +45,7 @@ class JourneyAppBar extends StatelessWidget implements PreferredSizeWidget {
           Text(title,
               maxLines: 1,
               softWrap: false,
+              overflow: TextOverflow.ellipsis,
               style: AppText.of(context).bodyMedium.copyWith(
                   fontWeight: FontWeight.w700, color: AppColors.heading)),
           if (subtitle != null)
