@@ -196,12 +196,17 @@ class RequestRepository {
     String requestId,
     List<Map<String, dynamic>> rooms, {
     String? categoryId,
-    List<String>? removedRoomIds,
+    List<String> removedRoomKeys = const <String>[],
   }) async {
     // نداء واحد: الدالة بتكتب requests.rooms + request_rooms +
     // request_field_values في ترانزاكشن واحدة وترجّع الصف المحفوظ.
-    // p_removed_room_ids: الأوض اللي العميل شالها صريحًا. من غيرها الدالة
-    // بتحذف أي أوضة مش في الحمولة (السلوك القديم).
+    //
+    // p_removed_room_ids بتتبعت دايمًا: الأوض اللي العميل شالها بإيده بس
+    // هي اللي بتتمسح. لو مبعتناهاش الدالة بتحذف أي أوضة مش في الحمولة،
+    // وأي حفظ ناقص بيضيّع أوض.
+    final removedIds = removedRoomKeys.isEmpty
+        ? const <String>[]
+        : await _removedRoomIds(requestId, rooms);
     await _client.rpc<void>(
       'save_journey_rooms',
       params: {
@@ -209,9 +214,35 @@ class RequestRepository {
         'p_rooms': rooms,
         'p_category_id':
             categoryId == null || categoryId.isEmpty ? null : categoryId,
-        if (removedRoomIds != null) 'p_removed_room_ids': removedRoomIds,
+        'p_removed_room_ids': removedIds,
       },
     );
+  }
+
+  /// صفوف الأوض المحفوظة اللي بقت مش في الحمولة بعد شيل العميل.
+  /// الربط بنفس قاعدة السيرفر: القسم + رقم تكراره في الحمولة.
+  Future<List<String>> _removedRoomIds(
+    String requestId,
+    List<Map<String, dynamic>> rooms,
+  ) async {
+    final rows = await _client
+        .from('request_rooms')
+        .select('id, category_id, room_key')
+        .eq('request_id', requestId);
+    final kept = <String>{};
+    final seen = <String, int>{};
+    for (final room in rooms) {
+      final cid = (room['category_id'] as String?)?.trim() ?? '';
+      if (cid.isEmpty) continue;
+      final n = seen[cid] ?? 0;
+      seen[cid] = n + 1;
+      kept.add('$cid|${n == 0 ? '' : '$cid#$n'}');
+    }
+    return <String>[
+      for (final row in rows)
+        if (!kept.contains('${row['category_id']}|${row['room_key']}'))
+          row['id'] as String,
+    ];
   }
 
   /// ملاحظة أوضة واحدة على صفها في request_rooms (الستاف بيقرا من هناك).

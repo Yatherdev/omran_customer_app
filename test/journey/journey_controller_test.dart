@@ -16,6 +16,7 @@ class FakeStore implements JourneyStore {
   final List<List<Map<String, dynamic>>> roomSaves =
       <List<Map<String, dynamic>>>[];
   final List<Map<String, dynamic>> projectSaves = <Map<String, dynamic>>[];
+  final List<List<String>> removedSaves = <List<String>>[];
   final Map<String, String?> noteSaves = <String, String?>{};
 
   bool fail = false;
@@ -35,11 +36,13 @@ class FakeStore implements JourneyStore {
     String requestId,
     List<Map<String, dynamic>> rooms, {
     String? categoryId,
+    List<String> removedRoomKeys = const <String>[],
   }) async {
     if (failWith != null) throw StateError(failWith!);
     if (fail) throw StateError('offline');
     saves++;
     roomSaves.add(rooms);
+    removedSaves.add(removedRoomKeys);
   }
 
   @override
@@ -183,10 +186,12 @@ void main() {
       expect(c.state.rooms.map((r) => r.roomKey), <String>['bedroom', 'dining']);
     });
 
-    test('العميل شال أوضة بنفسه: بتتشال', () async {
+    test('العميل شال أوضة بنفسه: بتتشال وبتتبعت للسيرفر', () async {
       final c = await boot();
       c.removeRoom('bedroom');
       expect(c.state.rooms, isEmpty);
+      await c.flush();
+      expect(store.removedSaves.last, <String>['bedroom']);
     });
 
     test('نفس الأوضة مرتين مابتتكررش', () async {

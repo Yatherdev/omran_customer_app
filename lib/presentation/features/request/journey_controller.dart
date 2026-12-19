@@ -31,6 +31,7 @@ abstract class JourneyStore {
     String requestId,
     List<Map<String, dynamic>> rooms, {
     String? categoryId,
+    List<String> removedRoomKeys = const <String>[],
   });
 
   Future<void> saveProject(
@@ -62,8 +63,14 @@ class RepositoryJourneyStore implements JourneyStore {
     String requestId,
     List<Map<String, dynamic>> rooms, {
     String? categoryId,
+    List<String> removedRoomKeys = const <String>[],
   }) =>
-      _repo.saveJourneyRooms(requestId, rooms, categoryId: categoryId);
+      _repo.saveJourneyRooms(
+        requestId,
+        rooms,
+        categoryId: categoryId,
+        removedRoomKeys: removedRoomKeys,
+      );
 
   @override
   Future<void> saveProject(
@@ -451,6 +458,10 @@ class JourneyController extends FamilyNotifier<JourneyState, String> {
     );
   }
 
+  /// الأوض اللي العميل شالها بإيده — السيرفر بيمسح دي بس.
+  /// أوضة مش موجودة في الحمولة لسبب تاني بتفضل محفوظة.
+  final Set<String> _removedKeys = <String>{};
+
   /// بتشيل أوضة بقرار صريح من العميل بس.
   void removeRoom(String roomKey) {
     final rooms = <RoomDraft>[
@@ -458,6 +469,7 @@ class JourneyController extends FamilyNotifier<JourneyState, String> {
         if (r.roomKey != roomKey) r,
     ];
     if (rooms.length == state.rooms.length) return;
+    _removedKeys.add(roomKey);
     _update(state.copyWith(rooms: rooms), rooms: true);
   }
 
@@ -642,12 +654,15 @@ class JourneyController extends FamilyNotifier<JourneyState, String> {
     state = state.copyWith(save: JourneySave.saving, clearError: true);
     try {
       if (roomsDirty) {
+        final removed = _removedKeys.toList();
         await _store.saveRooms(
           arg,
           <Map<String, dynamic>>[for (final r in snapshot.rooms) r.toJson()],
           categoryId:
               snapshot.categoryId.isEmpty ? null : snapshot.categoryId,
+          removedRoomKeys: removed,
         );
+        _removedKeys.removeAll(removed);
       }
       if (projectDirty) {
         await _store.saveProject(
