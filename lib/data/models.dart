@@ -510,7 +510,6 @@ class Delivery {
   const Delivery({
     required this.id,
     required this.deliveredAt,
-    this.signaturePath,
     this.rating,
     this.review,
     this.warrantyMonths,
@@ -520,7 +519,6 @@ class Delivery {
 
   final String id;
   final String deliveredAt;
-  final String? signaturePath;
   final int? rating;
   final String? review;
   final int? warrantyMonths;
@@ -530,7 +528,6 @@ class Delivery {
   factory Delivery.fromJson(Map<String, dynamic> j) => Delivery(
         id: j['id'] as String,
         deliveredAt: j['delivered_at'] as String? ?? '',
-        signaturePath: j['signature_path'] as String?,
         rating: j['rating'] as int?,
         review: j['review'] as String?,
         warrantyMonths: j['warranty_months'] as int?,
