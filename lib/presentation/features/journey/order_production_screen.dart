@@ -7,6 +7,7 @@ import '../../../data/catalog_repository.dart';
 import '../../../data/chat_repository.dart';
 import '../../../data/journey_repository.dart';
 import '../../../widgets/app_button.dart';
+import '../../../widgets/app_image.dart';
 import '../../../widgets/app_card.dart';
 import '../../../widgets/feedback.dart';
 import '../../../widgets/live_refresh.dart';
@@ -240,15 +241,7 @@ class _StageBlock extends ConsumerWidget {
                 for (final url in urls)
                   ClipRRect(
                     borderRadius: BorderRadius.circular(10),
-                    child: Image.network(
-                      url,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Container(
-                        color: AppColors.rowLine,
-                        child: const Icon(Icons.image_outlined,
-                            size: 18, color: AppColors.muted),
-                      ),
-                    ),
+                    child: AppImage(url: url),
                   ),
               ],
             ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/theme.dart';
+import '../../../widgets/app_image.dart';
 
 
 /// Shared pieces for the order journey screens. Each exists once.
@@ -149,8 +150,7 @@ class StagePhotoRail extends StatelessWidget {
                     border: Border.all(color: AppColors.hairline),
                     color: AppColors.cardTop,
                   ),
-                  child: Image.network(urls[i], fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => const SizedBox()),
+                  child: AppImage(url: urls[i]),
                 ),
               ),
             ),

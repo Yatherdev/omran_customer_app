@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'app_field.dart';
+import 'app_image.dart';
 import 'app_thumb_strip.dart';
 import '../core/theme/theme.dart';
 import '../core/formatters.dart';
@@ -48,7 +49,7 @@ class AppNoteCard extends StatelessWidget {
                   if (file != null)
                     Image.file(file!, fit: BoxFit.cover)
                   else if (imageUrl != null)
-                    Image.network(imageUrl!, fit: BoxFit.cover)
+                    AppImage(url: imageUrl!)
                   else
                     const AppHatchFill(),
                   Positioned(

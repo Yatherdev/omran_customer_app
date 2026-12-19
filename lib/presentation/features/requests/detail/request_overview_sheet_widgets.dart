@@ -437,12 +437,7 @@ class _Thumb extends StatelessWidget {
           borderRadius: radius,
           child: url.isEmpty
               ? const ColoredBox(color: AppColors.paperAlt)
-              : Image.network(
-                  url,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) =>
-                      const ColoredBox(color: AppColors.paperAlt),
-                ),
+              : AppImage(url: url),
         ),
       ),
     );

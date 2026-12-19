@@ -16,54 +16,61 @@ class AppBellButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final unread = ref.watch(unreadNotificationsProvider).valueOrNull ?? 0;
-    return SizedBox(
-      width: 48,
-      height: 48,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Positioned.fill(
-            child: Material(
-              color: AppColors.surface,
-              shape: const CircleBorder(
-                side: BorderSide(color: AppColors.hairline),
-              ),
-              child: InkWell(
-                customBorder: const CircleBorder(),
-                onTap: () => context.push('/notifications'),
-                child: const Center(
-                  child: Icon(
-                    Icons.notifications_none,
-                    size: 22,
-                    color: AppColors.heading,
+    return Semantics(
+      button: true,
+      label: unread == 0 ? 'الإشعارات' : 'الإشعارات، $unread غير مقروء',
+      child: SizedBox(
+        width: 48,
+        height: 48,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned.fill(
+              child: Material(
+                color: AppColors.surface,
+                shape: const CircleBorder(
+                  side: BorderSide(color: AppColors.hairline),
+                ),
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: () => context.push('/notifications'),
+                  child: const Center(
+                    child: Icon(
+                      Icons.notifications_none,
+                      size: 22,
+                      color: AppColors.heading,
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-          if (unread > 0)
-            PositionedDirectional(
-              top: -2,
-              end: -2,
-              child: Container(
-                constraints: const BoxConstraints(minWidth: 20),
-                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                decoration: BoxDecoration(
-                  color: AppColors.brandOrange,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Text(
-                  formatCountAr(unread),
-                  textAlign: TextAlign.center,
-                  style: AppText.of(context).tiny.copyWith(
-                    color: AppColors.white,
-                    fontWeight: FontWeight.w700,
-                    height: 1.5,
+            if (unread > 0)
+              PositionedDirectional(
+                top: -2,
+                end: -2,
+                child: Container(
+                  constraints: const BoxConstraints(minWidth: 20),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 5,
+                    vertical: 1,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.brandOrange,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    formatCountAr(unread),
+                    textAlign: TextAlign.center,
+                    style: AppText.of(context).tiny.copyWith(
+                      color: AppColors.white,
+                      fontWeight: FontWeight.w700,
+                      height: 1.5,
+                    ),
                   ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -16,6 +16,7 @@ import '../../../../data/request_repository.dart';
 import '../../../../core/kit/app_icons.dart';
 import '../../../../core/kit/app_sections.dart';
 import '../../../../widgets/app_banner.dart';
+import '../../../../widgets/app_image.dart';
 import '../../../../widgets/app_button.dart';
 import '../../request/section_content.dart';
 import '../../../../core/error_log.dart';
