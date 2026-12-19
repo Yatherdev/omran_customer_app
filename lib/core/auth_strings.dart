@@ -5,7 +5,6 @@ abstract final class AuthStrings {
   // login
   static const loginTitle = 'مرحبًا بعودتك!';
   static const tabEmail = 'إيميل';
-  static const tabSoon = 'قريبًا';
   static const fieldEmail = 'الإيميل';
   static const fieldEmailHint = 'إيميلك';
   static const fieldPassword = 'الباسورد';

@@ -316,11 +316,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) =>
             ShareScreen(requestId: state.pathParameters['id']!),
       ),
-      GoRoute(
-        path: '/request/:id/tracking',
-        builder: (_, state) =>
-            RequestDetailScreen(requestId: state.pathParameters['id']!),
-      ),
       // Request detail (status, rejection reason, resubmit).
       GoRoute(
         path: '/request/:id',
