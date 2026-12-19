@@ -21,8 +21,8 @@ abstract final class AppColors {
   static const Color heading = Color(0xFF2A1D14);
   static const Color body = Color(0xFF4E4034);
   static const Color muted = Color(0xFF655548);
-  static const Color fieldLabel = Color(0xFF6E6155);
-  static const Color faint = Color(0xFF74665A);
+  static const Color fieldLabel = Color(0xFF7A6B5E);
+  static const Color faint = Color(0xFF8A7C6F);
   static const Color disabledText = Color(0xFFA79A8C);
   static const Color onPrimary = Color(0xFFFFFFFF);
   static const Color onAccent = Color(0xFFF6EEE0);
