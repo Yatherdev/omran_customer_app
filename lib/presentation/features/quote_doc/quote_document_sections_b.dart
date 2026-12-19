@@ -343,6 +343,7 @@ class _Footer extends StatelessWidget {
               line,
               maxLines: 1,
               softWrap: false,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontFamily: 'IBMPlexSansArabic',
                 fontSize: context.sizes.f(7.2),
