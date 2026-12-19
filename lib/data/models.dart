@@ -156,26 +156,6 @@ class CatalogColor {
   );
 }
 
-class MaterialChoice {
-  const MaterialChoice({
-    required this.id,
-    required this.requestId,
-    this.requestPhotoId,
-    required this.manufacturerId,
-    required this.colorId,
-    this.note,
-    this.sampleRequested = false,
-  });
-
-  final String id;
-  final String requestId;
-  final String? requestPhotoId;
-  final String manufacturerId;
-  final String colorId;
-  final String? note;
-  final bool sampleRequested;
-}
-
 class RequestPhoto {
   const RequestPhoto({
     required this.id,

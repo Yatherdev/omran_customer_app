@@ -183,7 +183,7 @@ class _SaveLine extends StatelessWidget {
           child: Text(
             failed ? 'مش قادرين نحفظ دلوقتي · جرّب تاني' : 'بيتحفظ…',
             style: TextStyle(
-              fontSize: 11,
+              fontSize: context.sizes.f(11),
               color: failed ? AppColors.heading : AppColors.faint,
             ),
           ),
