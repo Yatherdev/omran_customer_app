@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'auth_repository.dart';
+import '../core/payment_names.dart';
 import 'realtime_db_tick.dart';
 
 /// إيصال دفعة واحدة: كل البيانات جاية من get_payment_receipt.
@@ -64,12 +65,7 @@ class PaymentReceipt {
   final String companyAddress;
   final String companyPhone;
 
-  String get kindAr => switch (kind) {
-        'deposit' => 'الدفعة الأولى',
-        'making' => 'دفعة التصنيع',
-        'delivery' => 'دفعة التسليم',
-        _ => 'دفعة',
-      };
+  String get kindAr => paymentKindTitle(kind);
 
   String get methodAr => switch (method) {
         'vodafone_cash' => 'فودافون كاش',

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'auth_repository.dart';
+import '../core/payment_names.dart';
 import 'realtime_db_tick.dart';
 
 /// قراءة واحدة لكل الصفحة المالية. مفيش أي حساب في الواجهة: كل رقم
@@ -148,12 +149,7 @@ class FinancePaymentRow {
   final bool hasReceipt;
   final String? receiptNo;
 
-  String get titleAr => switch (kind) {
-        'deposit' => 'الدفعة الأولى',
-        'making' => 'دفعة التصنيع',
-        'delivery' => 'دفعة التسليم',
-        _ => 'دفعة',
-      };
+  String get titleAr => paymentKindTitle(kind);
 
   factory FinancePaymentRow.fromJson(Map<String, dynamic> j) => FinancePaymentRow(
         paymentId: j['payment_id'] as String? ?? '',
