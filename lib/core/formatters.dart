@@ -36,6 +36,30 @@ String formatTimeAr(String? iso) {
 
 String formatCountAr(num? n) => n == null ? '' : arDigits('$n');
 
+/// «دلوقتي» / «من ٣ ساعات» / «امبارح» / «من ٣ أيام» / التاريخ بعد أسبوع.
+String formatSinceAr(String? iso) {
+  final then = DateTime.tryParse(iso ?? '')?.toLocal();
+  if (then == null) return '';
+  final diff = DateTime.now().difference(then);
+  if (diff.inMinutes < 1) return 'دلوقتي';
+  if (diff.inHours < 1) {
+    return _agoAr(diff.inMinutes, 'دقيقة', 'دقيقتين', 'دقايق');
+  }
+  if (diff.inHours < 24) {
+    return _agoAr(diff.inHours, 'ساعة', 'ساعتين', 'ساعات');
+  }
+  if (diff.inDays == 1) return 'امبارح';
+  if (diff.inDays < 7) return _agoAr(diff.inDays, 'يوم', 'يومين', 'أيام');
+  return formatDateAr(iso);
+}
+
+/// «من ٣ ساعات» بصيغة العدد اللي تناسب العربي.
+String _agoAr(int n, String one, String two, String many) {
+  if (n == 1) return 'من $one';
+  if (n == 2) return 'من $two';
+  return 'من ${arDigits('$n')} $many';
+}
+
 /// First 6 chars of the request id, uppercased — the human order ref
 /// shown in headers. نص خام: العزل بيحصل وقت العرض بـ[ltrIsolate]، عشان
 /// النص اللي بيتشارك أو يتنسخ ما ياخدش رموز تحكم مخفية.
