@@ -141,7 +141,7 @@ class _OfflineStripState extends ConsumerState<_OfflineStrip> {
                     const AppIcon(OmranIcons.alert, size: 12, color: AppColors.danger),
                   const SizedBox(width: AppSpace.x2),
                   Text(
-                    _busy ? 'بنجرّب نتصل…' : 'مفيش اتصال — جرّب تاني',
+                    _busy ? 'بنجرّب نتصل…' : 'مفيش اتصال بالإنترنت. اتأكد من الشبكة وجرّب تاني.',
                     textAlign: TextAlign.center,
                     style:
                         AppType.of(context).tiny.copyWith(color: AppColors.danger),

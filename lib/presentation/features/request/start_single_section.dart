@@ -51,7 +51,7 @@ Future<String?> startSingleSection({
           code: 'CATEGORY-404',
         ),
       );
-      return 'القسم «$name» مش متاح دلوقتي، جرّب تاني بعد شوية';
+      return 'القسم «$name» مش متاح دلوقتي، جرّب تاني بعد شوية.';
     }
     final categoryId = category.id;
     final room = PickedRoom(
@@ -83,12 +83,12 @@ Future<String?> startSingleSection({
     return null;
   } catch (e) {
     logError('start_single_section', e);
-    // الخطأ بيتسجل بمكانه، والكود بيظهر جوه نص البانر عشان الدعم يلاقيه.
-    final failure = AppErrorReporter.instance.report(
+    // الخطأ بيتسجل بمكانه في اللوج، والعميل بيشوف الرسالة بس.
+    AppErrorReporter.instance.report(
       screen: screen,
       operation: 'start_single_section',
       error: e,
     );
-    return 'مش قادرين نبدأ الطلب، جرّب تاني · كود: ${failure.code}';
+    return 'مش قادرين نبدأ الطلب، جرّب تاني.';
   }
 }

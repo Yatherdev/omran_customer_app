@@ -73,7 +73,7 @@ class _RoomNotesScreenState extends ConsumerState<RoomNotesScreen> {
     if (!state.loaded) {
       setState(() {
         _loading = false;
-        _error = 'مش قادرين نقرا الطلب، جرّب تاني';
+        _error = 'مش قادرين نقرا الطلب، جرّب تاني.';
       });
       return;
     }

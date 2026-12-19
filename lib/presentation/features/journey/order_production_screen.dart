@@ -63,7 +63,7 @@ class OrderProductionScreen extends ConsumerWidget {
       logError('order_production_screen._openChat', e);
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('مش قادرين نفتح المحادثة، جرّب تاني')),
+        const SnackBar(content: Text('مش قادرين نفتح المحادثة، جرّب تاني.')),
       );
     }
   }

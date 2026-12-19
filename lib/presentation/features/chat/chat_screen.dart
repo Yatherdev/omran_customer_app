@@ -194,7 +194,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
       logError('chat_screen._send', e);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('الرسالة مترسلتش، جرّب تاني')),
+          const SnackBar(content: Text('مش قادرين نبعت الرسالة، جرّب تاني.')),
         );
       }
     } finally {
@@ -224,7 +224,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
       logError('chat_screen._pickImage', e);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('مقدرناش نفتح الصور، جرّب تاني')),
+          const SnackBar(content: Text('مش قادرين نفتح الصور، جرّب تاني.')),
         );
       }
     }
@@ -240,7 +240,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
       logError('chat_screen._pickFile', e);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('مقدرناش نفتح الملفات، جرّب تاني')),
+          const SnackBar(content: Text('مش قادرين نفتح الملفات، جرّب تاني.')),
         );
       }
     }
@@ -263,7 +263,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
       logError('chat_screen._sendFile', e);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('الملف مترفعش، جرّب تاني')),
+          const SnackBar(content: Text('مش قادرين نرفع الملف، جرّب تاني.')),
         );
       }
     } finally {
@@ -568,6 +568,7 @@ class _RatingBar extends StatelessWidget {
             children: [
               for (var i = 1; i <= 5; i++)
                 IconButton(
+                  tooltip: 'تقييم الرد',
                   onPressed: () => onRate(i),
                   icon: const Icon(
                     Icons.star_outline,

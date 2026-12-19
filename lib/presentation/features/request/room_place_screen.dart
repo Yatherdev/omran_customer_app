@@ -145,7 +145,7 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
       if (mounted) {
         setState(() {
           _busy = false;
-          _error = 'الصورة ماحفظتش، جرّب تاني';
+          _error = 'مش قادرين نحفظ الصورة، جرّب تاني.';
         });
       }
     }

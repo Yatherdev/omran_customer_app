@@ -36,6 +36,7 @@ class AccountScaffold extends StatelessWidget {
                 children: [
                   // RTL: back chevron sits at the right edge, pointing right.
                   IconButton(
+                    tooltip: 'رجوع',
                     onPressed: () => Navigator.maybePop(context),
                     icon: const Icon(
                       Icons.chevron_right,

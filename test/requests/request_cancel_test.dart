@@ -70,7 +70,7 @@ void main() {
     test('أي خطأ تاني', () {
       expect(
         cancelErrorMessage(Exception('timeout')),
-        'الإلغاء ماحصلش، جرّب تاني.',
+        'مش قادرين نلغي، جرّب تاني.',
       );
     });
   });

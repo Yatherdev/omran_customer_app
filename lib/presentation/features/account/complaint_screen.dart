@@ -131,7 +131,7 @@ class _ComplaintScreenState extends ConsumerState<ComplaintScreen> {
       logError('complaint_screen._submit', e);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('حصلت مشكلة، جرّب تاني')),
+          const SnackBar(content: Text('حصلت مشكلة، جرّب تاني.')),
         );
       }
     } finally {
@@ -337,7 +337,7 @@ class _MyComplaintsState extends ConsumerState<_MyComplaints> {
       logError('complaint_screen._respond', e);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('حصلت مشكلة، جرّب تاني')),
+          const SnackBar(content: Text('حصلت مشكلة، جرّب تاني.')),
         );
       }
     } finally {

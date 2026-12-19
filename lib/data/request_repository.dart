@@ -312,7 +312,7 @@ class SubmitRequestException implements Exception {
     }
     return const SubmitRequestException(
       'unknown',
-      'الإرسال مانفعش. اتأكد من النت وجرّب تاني.',
+      'مش قادرين نبعت، اتأكد من النت وجرّب تاني.',
     );
   }
 

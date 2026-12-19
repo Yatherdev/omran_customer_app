@@ -102,7 +102,7 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
       if (mounted) {
         setState(() {
           _loading = false;
-          _error = 'مش قادرين نحمّل طلبك، جرّب تاني';
+          _error = 'مش قادرين نحمّل طلبك، جرّب تاني.';
         });
       }
     }
@@ -293,7 +293,7 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
       await Share.shareXFiles([XFile(file.path)], text: 'طلب رقم $_orderNumber');
     } catch (e) {
       logError('share_screen._download', e);
-      if (mounted) setState(() => _error = 'مش قادرين نجهّز الورقة، جرّب تاني');
+      if (mounted) setState(() => _error = 'مش قادرين نجهّز الورقة، جرّب تاني.');
     } finally {
       if (mounted) setState(() => _generating = false);
     }

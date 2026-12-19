@@ -288,7 +288,7 @@ class _AddressSheetState extends ConsumerState<_AddressSheet> {
       logError('addresses_screen._save', e);
       setState(() {
         _saving = false;
-        _error = 'حصلت مشكلة، جرّب تاني';
+        _error = 'حصلت مشكلة، جرّب تاني.';
       });
     }
   }

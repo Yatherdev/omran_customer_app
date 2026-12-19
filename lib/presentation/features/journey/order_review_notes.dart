@@ -261,7 +261,7 @@ class _RoomNoteState extends ConsumerState<_RoomNote> {
       if (mounted) setState(() => _editing = false);
     } catch (e) {
       logError('order_review_screen._RoomNote._save', e);
-      if (mounted) showAppToast(context, 'حصلت مشكلة، جرّب تاني');
+      if (mounted) showAppToast(context, 'حصلت مشكلة، جرّب تاني.');
     } finally {
       if (mounted) setState(() => _saving = false);
     }

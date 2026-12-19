@@ -11,7 +11,7 @@ import 'package:omran/core/theme/theme.dart';
 import 'package:omran/data/auth_repository.dart';
 import 'package:omran/widgets/app_header.dart';
 
-const _stripText = 'مفيش اتصال — جرّب تاني';
+const _stripText = 'مفيش اتصال بالإنترنت. اتأكد من الشبكة وجرّب تاني.';
 
 Widget _wrap(Widget child) {
   return ProviderScope(

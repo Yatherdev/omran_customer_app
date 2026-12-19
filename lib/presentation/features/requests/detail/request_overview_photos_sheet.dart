@@ -434,7 +434,7 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('حصلت مشكلة — جرّب تاني')));
+        ).showSnackBar(const SnackBar(content: Text('حصلت مشكلة، جرّب تاني.')));
       }
     }
   }
@@ -524,7 +524,7 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
       logError('request_overview._addPhotos', e);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('مش قادرين نرفع الصور — جرّب تاني')),
+          const SnackBar(content: Text('مش قادرين نرفع الصور، جرّب تاني.')),
         );
       }
     } finally {
@@ -563,7 +563,7 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
       logError('request_overview._deleteCurrent', e);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('مش قادرين نمسح الصورة — جرّب تاني')),
+          const SnackBar(content: Text('مش قادرين نمسح الصورة، جرّب تاني.')),
         );
       }
     } finally {

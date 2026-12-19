@@ -91,7 +91,7 @@ class _OrderContractScreenState extends ConsumerState<OrderContractScreen> {
       if (mounted) showAppToast(context, 'تم توقيع العقد');
     } catch (e) {
       logError('order_contract_screen._sign', e);
-      if (mounted) showAppToast(context, 'حصلت مشكلة، جرّب تاني');
+      if (mounted) showAppToast(context, 'حصلت مشكلة، جرّب تاني.');
     } finally {
       if (mounted) setState(() => _busy = false);
     }

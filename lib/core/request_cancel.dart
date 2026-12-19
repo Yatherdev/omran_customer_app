@@ -49,5 +49,5 @@ String cancelErrorMessage(Object error) {
   if (text.contains('request_not_found')) {
     return 'الطلب مش موجود.';
   }
-  return 'الإلغاء ماحصلش، جرّب تاني.';
+  return 'مش قادرين نلغي، جرّب تاني.';
 }

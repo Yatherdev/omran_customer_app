@@ -127,7 +127,7 @@ class _FinanceBody extends StatelessWidget {
             (value: toArabicDigits('${snapshot.requests.length}'), label: 'طلبات'),
             (value: toArabicDigits('${snapshot.paymentsCount}'), label: 'دفعات'),
             (value: toArabicDigits('${snapshot.receiptsCount}'), label: 'إيصالات'),
-            (value: moneyAr(snapshot.dueNowEgp), label: 'مستحق دلوقتي'),
+            (value: formatNumberAr(snapshot.dueNowEgp), label: 'مستحق دلوقتي'),
           ],
         ),
       ],
@@ -181,7 +181,7 @@ class _Hero extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
-              Text(moneyAr(snapshot.contractedEgp), style: text.glassHeroNumber),
+              Text(formatNumberAr(snapshot.contractedEgp), style: text.glassHeroNumber),
               SizedBox(width: s.d(7)),
               Text('ج.م', style: text.glassHeroUnit),
             ],
@@ -189,13 +189,13 @@ class _Hero extends StatelessWidget {
           SizedBox(height: s.d(20)),
           Row(
             children: [
-              _Figure(value: moneyAr(snapshot.paidEgp), label: 'المدفوع'),
+              _Figure(value: formatNumberAr(snapshot.paidEgp), label: 'المدفوع'),
               _Figure(
-                  value: moneyAr(snapshot.remainingEgp),
+                  value: formatNumberAr(snapshot.remainingEgp),
                   label: 'المتبقي',
                   divider: true),
               _Figure(
-                value: moneyAr(snapshot.dueNowEgp),
+                value: formatNumberAr(snapshot.dueNowEgp),
                 label: 'مستحق دلوقتي',
                 color: AppColors.glassWarmBright,
                 divider: true,
@@ -303,11 +303,11 @@ class _RequestRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text(moneyAr(row.totalEgp), style: text.glassRowAmount),
+                  Text(formatNumberAr(row.totalEgp), style: text.glassRowAmount),
                   SizedBox(height: s.d(3)),
                   Text(
                     row.remainingEgp > 0
-                        ? 'متبقي ${moneyAr(row.remainingEgp)}'
+                        ? 'متبقي ${formatNumberAr(row.remainingEgp)}'
                         : 'مدفوع بالكامل',
                     style: text.glassRowAmountSub,
                   ),
@@ -379,7 +379,7 @@ class _PaymentRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text(moneyAr(row.amountEgp),
+                  Text(formatNumberAr(row.amountEgp),
                       style: text.glassRowAmount
                           .copyWith(color: AppColors.accent)),
                   SizedBox(height: s.d(3)),
