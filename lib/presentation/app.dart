@@ -48,8 +48,6 @@ import 'features/payment/payment_due_screen.dart';
 import 'features/payment/receipt_screen.dart';
 import 'features/payment/proof_screens.dart';
 import 'features/payment/transfer_screen.dart';
-import 'features/payment/visit_confirmed_screen.dart';
-import 'features/payment/visit_screen.dart';
 import 'features/journey/order_contract_screen.dart';
 import 'features/journey/order_production_screen.dart';
 import 'features/journey/order_review_screen.dart';
@@ -446,21 +444,6 @@ final routerProvider = Provider<GoRouter>((ref) {
           paymentId: state.uri.queryParameters['payment'] ?? '',
         ),
       ),
-      GoRoute(
-        path: '/visit/:requestId',
-        builder: (_, state) =>
-            WorkshopVisitScreen(requestId: state.pathParameters['requestId']!),
-      ),
-      GoRoute(
-        path: '/visit/:requestId/done',
-        builder: (_, state) => VisitConfirmedScreen(
-          requestId: state.pathParameters['requestId']!,
-          bookingId: state.uri.queryParameters['id'] ?? '',
-          dateIso: state.uri.queryParameters['date'] ?? '',
-          timeHHmm: state.uri.queryParameters['time'] ?? '',
-        ),
-      ),
-      // Chat (conversations list is the bottom-bar tab).
       GoRoute(
         path: '/chat/:conversationId',
         builder: (_, state) =>

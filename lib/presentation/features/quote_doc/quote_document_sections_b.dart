@@ -20,9 +20,9 @@ class _HistoryLine extends StatelessWidget {
       '$label${parts.join('  ·  ')}',
       textAlign: TextAlign.right,
       style: TextStyle(
-        fontFamily: 'IBMPlexSansArabic',
-        fontSize: context.sizes.f(9.5),
-        height: 1.6,
+        fontFamily: AppText.sans,
+        fontSize: context.sizes.f(8.44),
+        height: 1.504,
         color: AppColors.quietText,
       ),
     );
@@ -53,7 +53,7 @@ class _SignatureRow extends StatelessWidget {
             size: 108,
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 7.52),
         Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
@@ -63,11 +63,11 @@ class _SignatureRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   SizedBox(
-                    height: 22,
+                    height: 20.68,
                     child: CustomPaint(painter: _SignatureSquiggle()),
                   ),
-                  Container(height: 1, color: AppColors.quietText),
-                  const SizedBox(height: 4),
+                  Container(height: 0.94, color: AppColors.quietText),
+                  const SizedBox(height: 3.01),
                   Row(
                     children: [
                       Expanded(
@@ -75,8 +75,8 @@ class _SignatureRow extends StatelessWidget {
                           'عن عمران — التوقيع',
                           maxLines: 1,
                           style: TextStyle(
-                            fontFamily: 'IBMPlexSansArabic',
-                            fontSize: context.sizes.f(9),
+                            fontFamily: AppText.sans,
+                            fontSize: context.sizes.f(8),
                             color: AppColors.quietText,
                           ),
                         ),
@@ -85,8 +85,8 @@ class _SignatureRow extends StatelessWidget {
                         Text(
                           quoteDateAr(data.issuedAt),
                           style: TextStyle(
-                            fontFamily: 'IBMPlexSansArabic',
-                            fontSize: context.sizes.f(9),
+                            fontFamily: AppText.sans,
+                            fontSize: context.sizes.f(8),
                             color: AppColors.quietText,
                           ),
                         ),
@@ -102,9 +102,9 @@ class _SignatureRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const SizedBox(height: 22),
-                  Container(height: 1, color: AppColors.quietText),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 16.54),
+                  Container(height: 0.94, color: AppColors.quietText),
+                  const SizedBox(height: 3.01),
                   Row(
                     children: [
                       Expanded(
@@ -112,8 +112,8 @@ class _SignatureRow extends StatelessWidget {
                           'توقيع العميل — الموافقة',
                           maxLines: 1,
                           style: TextStyle(
-                            fontFamily: 'IBMPlexSansArabic',
-                            fontSize: context.sizes.f(9),
+                            fontFamily: AppText.sans,
+                            fontSize: context.sizes.f(8),
                             color: AppColors.quietText,
                           ),
                         ),
@@ -121,8 +121,8 @@ class _SignatureRow extends StatelessWidget {
                       Text(
                         'التاريخ',
                         style: TextStyle(
-                          fontFamily: 'IBMPlexSansArabic',
-                          fontSize: context.sizes.f(9),
+                          fontFamily: AppText.sans,
+                          fontSize: context.sizes.f(8),
                           color: AppColors.quietText,
                         ),
                       ),
@@ -237,7 +237,7 @@ class _StampPainter extends CustomPainter {
     final tp = TextPainter(textDirection: TextDirection.rtl);
 
     void centre(String text, double fontSize, FontWeight weight, double dy,
-        {String family = 'IBMPlexSansArabic'}) {
+        {String family = AppText.sans}) {
       tp.text = TextSpan(
         text: text,
         style: TextStyle(
@@ -277,7 +277,7 @@ class _StampPainter extends CustomPainter {
       tp.text = TextSpan(
         text: ch,
         style: TextStyle(
-          fontFamily: 'IBMPlexSansArabic',
+          fontFamily: AppText.sans,
           fontSize: fontSize,
           color: color,
         ),
@@ -329,7 +329,7 @@ class _Footer extends StatelessWidget {
       children: [
         Image.asset(
           'assets/brand/omran-lockup-dark@2x.png',
-          height: 13,
+          height: 12.22,
           fit: BoxFit.contain,
         ),
         const SizedBox(width: 6),
@@ -345,8 +345,8 @@ class _Footer extends StatelessWidget {
               softWrap: false,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontFamily: 'IBMPlexSansArabic',
-                fontSize: context.sizes.f(7.2),
+                fontFamily: AppText.sans,
+                fontSize: context.sizes.f(6.4),
                 color: AppColors.quietText,
               ),
             ),
@@ -357,8 +357,8 @@ class _Footer extends StatelessWidget {
           'صفحة ${toArabicDigits('${d.pageNumber}')} من ${toArabicDigits('${d.pageCount}')}',
           maxLines: 1,
           style: TextStyle(
-            fontFamily: 'IBMPlexSansArabic',
-            fontSize: context.sizes.f(7.2),
+            fontFamily: AppText.sans,
+            fontSize: context.sizes.f(6.4),
             color: AppColors.quietText,
           ),
         ),

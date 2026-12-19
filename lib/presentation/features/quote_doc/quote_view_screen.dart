@@ -128,7 +128,7 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
                   child: Text(
                     '${quoteNumAr(async.value!.index)} من ${quoteNumAr(async.value!.count)}',
                     style: TextStyle(
-                      fontFamily: 'IBMPlexSansArabic',
+                      fontFamily: AppText.sans,
                       fontSize: context.sizes.f(11),
                       color: AppColors.onDarkSoft,
                     ),
@@ -183,7 +183,7 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
                 child: Text(
                   'فيه نسخة أحدث — اضغط تشوفها',
                   style: TextStyle(
-                    fontFamily: 'IBMPlexSansArabic',
+                    fontFamily: AppText.sans,
                     fontSize: context.sizes.f(11),
                     fontWeight: FontWeight.w700,
                     color: AppColors.heading,
@@ -210,22 +210,26 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
             Text(
               'عرض ${quoteOfferNoAr(d.offerNumber)}',
               style: TextStyle(
-                fontFamily: 'IBMPlexSansArabic',
+                fontFamily: AppText.sans,
                 fontSize: context.sizes.f(11),
                 fontWeight: FontWeight.w700,
                 color: AppColors.heading,
               ),
             ),
           ),
-          const Spacer(),
-          Text(
-            d.validUntil == null
-                ? '—'
-                : 'الصلاحية حتى ${quoteDateFromIsoAr(d.validUntil)}',
-            style: TextStyle(
-              fontFamily: 'IBMPlexSansArabic',
-              fontSize: context.sizes.f(11),
-              color: d.isExpired ? AppColors.deepError : AppColors.quietText,
+          const SizedBox(width: 8),
+          // مرن: على ٣٢٠ الشاشة التاريخ بينزل سطر بدل ما يعمل overflow.
+          Flexible(
+            child: Text(
+              d.validUntil == null
+                  ? '—'
+                  : 'الصلاحية حتى ${quoteDateFromIsoAr(d.validUntil)}',
+              textAlign: TextAlign.end,
+              style: TextStyle(
+                fontFamily: AppText.sans,
+                fontSize: context.sizes.f(11),
+                color: d.isExpired ? AppColors.deepError : AppColors.quietText,
+              ),
             ),
           ),
         ],
@@ -297,7 +301,7 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
                       child: Text(
                         'فيه ${quoteNumAr(data.count)} عروض لك — ده العرض رقم ${quoteNumAr(data.index)}',
                         style: TextStyle(
-                          fontFamily: 'IBMPlexSansArabic',
+                          fontFamily: AppText.sans,
                           fontSize: context.sizes.f(13),
                           fontWeight: FontWeight.w700,
                           color: AppColors.heading,
@@ -312,7 +316,7 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
                     ? 'الموافقة على رقم ${quoteNumAr(data.index)} تُلغي ${others.join(' و')} · مفيش اعتماد بعد انتهاء الصلاحية'
                     : 'مفيش اعتماد بعد انتهاء الصلاحية',
                 style: TextStyle(
-                  fontFamily: 'IBMPlexSansArabic',
+                  fontFamily: AppText.sans,
                   fontSize: context.sizes.f(11),
                   height: 1.7,
                   color: AppColors.quietText,
@@ -321,7 +325,7 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
               Text(
                 'الاعتماد بختم وتاريخ واسمك · مفيش تعديل بعد الإرسال',
                 style: TextStyle(
-                  fontFamily: 'IBMPlexSansArabic',
+                  fontFamily: AppText.sans,
                   fontSize: context.sizes.f(11),
                   height: 1.7,
                   color: AppColors.quietText,
@@ -332,7 +336,7 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
                 Text(
                   note,
                   style: TextStyle(
-                    fontFamily: 'IBMPlexSansArabic',
+                    fontFamily: AppText.sans,
                     fontSize: context.sizes.f(11.5),
                     fontWeight: FontWeight.w700,
                     color: noteColor,
@@ -359,7 +363,7 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
                           ? 'العرض انتهى — اطلب عرض محدّث'
                           : 'مش مناسب؟ اطلب تعديل',
                       style: TextStyle(
-                        fontFamily: 'IBMPlexSansArabic',
+                        fontFamily: AppText.sans,
                         fontSize: context.sizes.f(11.5),
                         fontWeight: FontWeight.w700,
                         color: AppColors.accent,
@@ -608,7 +612,7 @@ class _Button extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontFamily: 'IBMPlexSansArabic',
+                    fontFamily: AppText.sans,
                     fontSize: context.sizes.f(12.5),
                     fontWeight: FontWeight.w700,
                     color: fg,

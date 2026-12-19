@@ -78,7 +78,7 @@ class QuoteRow extends StatelessWidget {
               child: Text(
                 label,
                 style: TextStyle(
-                  fontFamily: 'IBMPlexSansArabic',
+                  fontFamily: AppText.sans,
                   fontSize: labelSize,
                   color: AppColors.quietText,
                 ),
@@ -89,7 +89,7 @@ class QuoteRow extends StatelessWidget {
               value,
               textAlign: TextAlign.left,
               style: TextStyle(
-                fontFamily: 'IBMPlexSansArabic',
+                fontFamily: AppText.sans,
                 fontSize: valueSize,
                 fontWeight: valueWeight,
                 color: valueColor ?? AppColors.heading,
@@ -127,7 +127,7 @@ class QuoteAmountBlock extends StatelessWidget {
         Text(
           label,
           style: TextStyle(
-            fontFamily: 'IBMPlexSansArabic',
+            fontFamily: AppText.sans,
             fontSize: context.sizes.f(10),
             color: AppColors.quietText,
           ),
@@ -140,7 +140,7 @@ class QuoteAmountBlock extends StatelessWidget {
             Text(
               quoteNumAr(amount),
               style: TextStyle(
-                fontFamily: 'IBMPlexSansArabic',
+                fontFamily: AppText.sans,
                 fontSize: amountSize,
                 fontWeight: FontWeight.w700,
                 height: 1.1,
@@ -151,7 +151,7 @@ class QuoteAmountBlock extends StatelessWidget {
             Text(
               'ج.م',
               style: TextStyle(
-                fontFamily: 'IBMPlexSansArabic',
+                fontFamily: AppText.sans,
                 fontSize: currencySize,
                 color: AppColors.quietText,
               ),
@@ -226,7 +226,7 @@ class QuoteChip extends StatelessWidget {
           Text(
             label,
             style: TextStyle(
-              fontFamily: 'IBMPlexSansArabic',
+              fontFamily: AppText.sans,
               fontSize: context.sizes.f(9.5),
               fontWeight: FontWeight.w700,
               color: fg,
@@ -276,7 +276,7 @@ class QuotePrimaryButton extends StatelessWidget {
                 : Text(
                     label,
                     style: TextStyle(
-                      fontFamily: 'IBMPlexSansArabic',
+                      fontFamily: AppText.sans,
                       fontSize: context.sizes.f(15),
                       fontWeight: FontWeight.w700,
                       color: enabled ? AppColors.onDarkSoft : AppColors.quieterText,
@@ -311,7 +311,7 @@ class QuoteGhostButton extends StatelessWidget {
           child: Text(
             label,
             style: TextStyle(
-              fontFamily: 'IBMPlexSansArabic',
+              fontFamily: AppText.sans,
               fontSize: context.sizes.f(12.5),
               fontWeight: FontWeight.w700,
               color: AppColors.accent,
@@ -339,7 +339,7 @@ class QuoteTextLink extends StatelessWidget {
         child: Text(
           label,
           style: TextStyle(
-            fontFamily: 'IBMPlexSansArabic',
+            fontFamily: AppText.sans,
             fontSize: context.sizes.f(11.5),
             fontWeight: FontWeight.w700,
             color: AppColors.accent,
@@ -378,7 +378,7 @@ class QuoteNoteBar extends StatelessWidget {
             child: Text(
               text,
               style: TextStyle(
-                fontFamily: 'IBMPlexSansArabic',
+                fontFamily: AppText.sans,
                 fontSize: context.sizes.f(10.5),
                 height: 1.6,
                 color: AppColors.warning,
@@ -418,7 +418,7 @@ class QuoteSteps extends StatelessWidget {
                     child: Text(
                       quoteNumAr(i + 1),
                       style: TextStyle(
-                        fontFamily: 'IBMPlexSansArabic',
+                        fontFamily: AppText.sans,
                         fontSize: context.sizes.f(9.5),
                         fontWeight: FontWeight.w700,
                         color: AppColors.onDarkSoft,
@@ -433,7 +433,7 @@ class QuoteSteps extends StatelessWidget {
                     child: Text(
                       items[i],
                       style: TextStyle(
-                        fontFamily: 'IBMPlexSansArabic',
+                        fontFamily: AppText.sans,
                         fontSize: context.sizes.f(11.5),
                         height: 1.6,
                         color: AppColors.body,
@@ -481,7 +481,7 @@ class QuoteErrorView extends StatelessWidget {
               'مش قادرين نحمّل العرض دلوقتي',
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontFamily: 'IBMPlexSansArabic',
+                fontFamily: AppText.sans,
                 fontSize: context.sizes.f(14),
                 fontWeight: FontWeight.w700,
                 color: AppColors.heading,
@@ -562,7 +562,7 @@ class QuotePaymentStages extends StatelessWidget {
                       Text(
                         rows[i].label,
                         style: TextStyle(
-                          fontFamily: 'IBMPlexSansArabic',
+                          fontFamily: AppText.sans,
                           fontSize: context.sizes.f(11.5),
                           fontWeight: FontWeight.w700,
                           color: AppColors.heading,
@@ -586,7 +586,7 @@ class QuotePaymentStages extends StatelessWidget {
                     Text(
                       quoteMoneyAr(rows[i].amount),
                       style: TextStyle(
-                        fontFamily: 'IBMPlexSansArabic',
+                        fontFamily: AppText.sans,
                         fontSize: context.sizes.f(13),
                         fontWeight: FontWeight.w700,
                         color: AppColors.primary,
@@ -596,7 +596,7 @@ class QuotePaymentStages extends StatelessWidget {
                     Text(
                       quotePercentAr(rows[i].percent),
                       style: TextStyle(
-                        fontFamily: 'IBMPlexSansArabic',
+                        fontFamily: AppText.sans,
                         fontSize: context.sizes.f(9.5),
                         color: AppColors.quietText,
                       ),

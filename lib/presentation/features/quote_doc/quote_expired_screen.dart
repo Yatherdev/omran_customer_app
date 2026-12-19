@@ -111,7 +111,7 @@ class _QuoteExpiredScreenState extends ConsumerState<QuoteExpiredScreen> {
                 'العرض ده انتهى',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: 'IBMPlexSansArabic',
+                  fontFamily: AppText.sans,
                   fontSize: context.sizes.f(23),
                   fontWeight: FontWeight.w700,
                   color: AppColors.heading,
@@ -123,7 +123,7 @@ class _QuoteExpiredScreenState extends ConsumerState<QuoteExpiredScreen> {
                 'مع أسعار الخامات، فمش بنقدر نأكده زي ما هو.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: 'IBMPlexSansArabic',
+                  fontFamily: AppText.sans,
                   fontSize: context.sizes.f(11.5),
                   height: 1.8,
                   color: AppColors.quietText,
@@ -144,7 +144,7 @@ class _QuoteExpiredScreenState extends ConsumerState<QuoteExpiredScreen> {
                         Text(
                           'عرض ${quoteOfferNoAr(d.offerNumber)}',
                           style: TextStyle(
-                            fontFamily: 'IBMPlexSansArabic',
+                            fontFamily: AppText.sans,
                             fontSize: context.sizes.f(13),
                             fontWeight: FontWeight.w700,
                             color: AppColors.heading,
@@ -182,7 +182,7 @@ class _QuoteExpiredScreenState extends ConsumerState<QuoteExpiredScreen> {
                     Text(
                       'تقدر تعمل إيه',
                       style: TextStyle(
-                        fontFamily: 'IBMPlexSansArabic',
+                        fontFamily: AppText.sans,
                         fontSize: context.sizes.f(10.5),
                         color: AppColors.quietText,
                       ),
@@ -192,7 +192,7 @@ class _QuoteExpiredScreenState extends ConsumerState<QuoteExpiredScreen> {
                       'اطلب عرض محدّث، هيراجعوا الأسعار وهيبعتلك نفس البنود '
                       'بسعر اليوم في عرض جديد.',
                       style: TextStyle(
-                        fontFamily: 'IBMPlexSansArabic',
+                        fontFamily: AppText.sans,
                         fontSize: context.sizes.f(11.5),
                         height: 1.8,
                         color: AppColors.body,
@@ -217,7 +217,7 @@ class _QuoteExpiredScreenState extends ConsumerState<QuoteExpiredScreen> {
                 'طلبك نفسه لسه موجود، مفيش حاجة اتلغت.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: 'IBMPlexSansArabic',
+                  fontFamily: AppText.sans,
                   fontSize: context.sizes.f(10.5),
                   color: AppColors.quieterText,
                 ),

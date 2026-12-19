@@ -100,7 +100,7 @@ class _QuoteArrivalScreenState extends ConsumerState<QuoteArrivalScreen> {
                   Text(
                     'عرض سعر جديد',
                     style: TextStyle(
-                      fontFamily: 'IBMPlexSansArabic',
+                      fontFamily: AppText.sans,
                       fontSize: context.sizes.f(10.5),
                       letterSpacing: 1.1,
                       color: AppColors.quietText,
@@ -110,7 +110,7 @@ class _QuoteArrivalScreenState extends ConsumerState<QuoteArrivalScreen> {
                   Text(
                     'عرضك جاهز للمراجعة',
                     style: TextStyle(
-                      fontFamily: 'IBMPlexSansArabic',
+                      fontFamily: AppText.sans,
                       fontSize: context.sizes.f(23),
                       height: 1.25,
                       fontWeight: FontWeight.w700,
@@ -122,7 +122,7 @@ class _QuoteArrivalScreenState extends ConsumerState<QuoteArrivalScreen> {
                     'فريق عمران راجع طلبك وحسب السعر. بص على البنود '
                     'والمواصفات، ولو كل حاجة تمام أكده عشان نبدأ التنفيذ.',
                     style: TextStyle(
-                      fontFamily: 'IBMPlexSansArabic',
+                      fontFamily: AppText.sans,
                       fontSize: context.sizes.f(11.5),
                       height: 1.75,
                       color: AppColors.quietText,
@@ -149,7 +149,7 @@ class _QuoteArrivalScreenState extends ConsumerState<QuoteArrivalScreen> {
                             Text(
                               'عرض ${quoteOfferNoAr(d.offerNumber)}',
                               style: TextStyle(
-                                fontFamily: 'IBMPlexSansArabic',
+                                fontFamily: AppText.sans,
                                 fontSize: context.sizes.f(13),
                                 fontWeight: FontWeight.w700,
                                 color: AppColors.heading,
@@ -230,7 +230,7 @@ class _QuoteArrivalScreenState extends ConsumerState<QuoteArrivalScreen> {
                         Text(
                           'تقدر تعمل إيه هنا',
                           style: TextStyle(
-                            fontFamily: 'IBMPlexSansArabic',
+                            fontFamily: AppText.sans,
                             fontSize: context.sizes.f(10.5),
                             color: AppColors.quietText,
                           ),
@@ -313,7 +313,7 @@ class _ActionHint extends StatelessWidget {
             child: Text(
               text,
               style: TextStyle(
-                fontFamily: 'IBMPlexSansArabic',
+                fontFamily: AppText.sans,
                 fontSize: context.sizes.f(11.5),
                 height: 1.6,
                 color: AppColors.body,
