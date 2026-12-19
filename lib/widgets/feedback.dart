@@ -225,25 +225,3 @@ class AppInlineError extends StatelessWidget {
     );
   }
 }
-
-/// Offline banner shown at the top when the device is offline.
-class AppOfflineBanner extends StatelessWidget {
-  const AppOfflineBanner({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      color: AppColors.orangeChipBg,
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpace.x4,
-        vertical: AppSpace.x2,
-      ),
-      child: Text(
-        'مفيش اتصال بالإنترنت. هنعرض آخر بيانات محفوظة.',
-        style: AppText.of(context).caption.copyWith(color: AppColors.orangeChipText),
-        textAlign: TextAlign.center,
-      ),
-    );
-  }
-}
