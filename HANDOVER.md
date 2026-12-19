@@ -45,7 +45,7 @@
 | شاشات (`*_screen.dart`) | ٤٨ |
 | ملفات تست | ٤٦ (٢٩٨ تست بيمرّوا) |
 | Goldens | ١٣ |
-| ميجريشنات | ١٢٦ ملف SQL |
+| ميجريشنات | ١٢٩ ملف SQL |
 | دوال في `public` (غير الداخلية) | ١٠٨ |
 
 ### فين الحقيقة
@@ -93,7 +93,7 @@ python tools/db.py supabase/migrations/<file>.sql
 | الرحلة من الأحداث | `20261217000001` – `20261220000001` (٥) | `save_journey_rooms` بترانزاكشن واحدة، بيانات «حسابي المالي/ضماناتي/الإيصال»، القسم بيتحدد على السيرفر، الرحلة من الأحداث مش من `requests.status`، العنوان والطراز وفتح الأبواب |
 | المرحلة صفر: حذف الميت | `20261221000001` – `00004` (٤) | حذف جداول بلا تبعيات، فك الـFKs القديمة، إعادة كتابة الدالتين اللي بتقرأ منها، حذف الجداول القديمة. **بالترتيب ده تحديدًا** |
 | المرحلة ١/٢/٤ | `20261222000001` – `00011` (١١) | إعادة تطبيق أعمدة المراجعة، `functions_consolidated` (تعريف واحد لكل دالة متعددة التعريفات)، المسار الحرج للرحلة ورقم الطلب التلقائي، الفلوس والعقود (مدة الضمان، صلاحية العرض، موافقة الشروط، تقريب الدفعات، الضريبة)، وحدات الموظف، إخفاء ملاحظة الموظف، أعلام إيقاف الكتالوج، حلقات الستاف الناقصة، اعتماد الكتالوج والاختيار على أوضة، مدى الضمان، إقرار ردود المراجعة |
-| آخر إصلاحات المراجعة | `20261222000012` – `00020` (٩) | إشعار الموظف برد العميل، bucket مستقل لصور الشكاوى، سحب `anon` من ثلاث دوال، `request_expert_names` لصاحب الطلب، `respond_to_change` بتنفيذ واحد، إشعار واحد لكل قرار تعديل، تقليص سطح `anon`، وإرجاع `get_auth_flags` لـ`anon` عشان أعلام الدخول تتقري قبل تسجيل الدخول، و`username` للموظفين مع `staff_login_email` |
+| آخر إصلاحات المراجعة | `20261222000012` – `00023` (١٢) | إشعار الموظف برد العميل، bucket مستقل لصور الشكاوى، سحب `anon` من ثلاث دوال، `request_expert_names` لصاحب الطلب، `respond_to_change` بتنفيذ واحد، إشعار واحد لكل قرار تعديل، تقليص سطح `anon`، وإرجاع `get_auth_flags` لـ`anon` عشان أعلام الدخول تتقري قبل تسجيل الدخول، و`username` للموظفين مع `staff_login_email`، قراءة مصفوفة الصلاحيات من القاعدة، هوامش العرض في دالة واحدة، وضمان الوحدات وسقف الاسترداد |
 
 ملاحظتان على الترتيب:
 
@@ -105,7 +105,7 @@ python tools/db.py supabase/migrations/<file>.sql
 | المجموعة | أمثلة | الحماية |
 |---|---|---|
 | العميل (authenticated) | `submit_request`, `submit_order`, `get_quote`, `quote_respond`, `sign_contract`, `submit_payment_proof`, `get_order_journey`, `get_order_contract`, `get_order_receipt`, `get_my_finance`, `get_my_warranties`, `my_complaints`, `my_due_payments`, `save_journey_rooms`, `respond_to_change`, `send_chat_message`, `request_expert_names`, `delete_my_account` | الملكية جوه الدالة: `can_view_request(id)` أو `owns_request(id)` أو `auth.uid()` |
-| الموظف | `staff_save_quote`, `staff_send_quote`, `staff_get_quote`, `staff_record_delivery`, `staff_review_payment_proof`, `staff_list_tasks`, `staff_update_complaint`, `staff_unit_rooms` | `is_staff()` أو `has_permission(...)` جوه الدالة |
+| الموظف | `staff_save_quote`, `staff_send_quote`, `staff_get_quote`, `staff_record_delivery`, `staff_review_payment_proof`, `staff_list_tasks`, `staff_update_complaint`, `staff_unit_rooms`, `staff_quote_margins`, `staff_my_permissions`, `staff_permission_matrix` | `is_staff()` أو `has_permission(...)` جوه الدالة |
 | المالك بس | `admin_create_staff`, `admin_update_staff` | صف نشط في `staff_roles` بدور `owner` + `staff_members.is_active` |
 | قبل الدخول (`anon`) | `request_password_reset`, `get_auth_flags`, `staff_login_email` | التلاتة بيتنادوا قبل وجود جلسة: إعادة تعيين كلمة السر، أعلام طرق الدخول اللي شاشة الدخول بتقراها، وتحويل `username` الموظف لإيميله عند الدخول. أي دالة تانية لـ`anon` = خطأ (ميجريشن `20261222000018`) |
 | داخلية / تريجر | `handle_new_user`, `touch_updated_at`, `set_order_number`, `_transition_request_status`, `guard_*`, `enforce_color_approval`, `can_view_request`, `has_role`, `is_staff` | مش بتتنادى من التطبيق؛ بتشتغل من تريجر أو من دالة تانية |
@@ -202,7 +202,8 @@ python tools/db.py supabase/migrations/<file>.sql     # محتاج SUPABASE_DB_P
 10. **رقم إصدار ميجريشن مكرر** `20261208000036`. يتصلح عند أول reset على بيئة جديدة (التفاصيل في `supabase/migrations/README.md`).
 11. **`request_expert_names`**: صلاحية الملكية متأكدة من قراءة التعريف (`can_view_request`) ومن الـgrants، لكن مش متجرّبة بـJWT حقيقي لعدم توفر حساب عميل في بيئة الاختبار.
 12. **`ios/` و`web/` موجودين** بس مش مبنيين ولا متجربين. المنتج Android.
-13. **حساب الهوامش والأرباح في تطبيق الموظفين بـDart** مش في القاعدة (من مراجعة سابقة؛ الريبو التاني مش متاح هنا للتأكد). يعني أرقام الربح مش مضمونة من ناحية السيرفر.
+13. **هوامش العرض بقت في القاعدة** (`staff_quote_margins`)، وتطبيق الموظفين لسه بيحسبها في الدارت (٣ استعلامات + قسمة) لحد ما يتحوّل للدالة. الربط عند وكيل الموظفين.
+14. **`role_permissions` فاضي لدورين**: `carpenter` و`workshop_worker` مالهمش ولا صلاحية. الشغل الحالي شغال لأن دوال `staff_*` بتتحقق بـ`is_staff()` مش بالصلاحية، لكن أي واجهة بتقرا الصلاحيات هتخليهم من غير أي زر. محتاج قرار: إيه اللي المفروض يقدروا يعملوه.
 
 ### قرارات محتاجة المالك
 
