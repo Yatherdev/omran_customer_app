@@ -31,10 +31,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   bool _passwordTouched = false;
   String? _socialLoading; // 'google' | 'facebook'
 
-  String? _emailErrorFor(String v) {
-    final e = v.trim();
-    return e.isEmpty ? AuthStrings.vEmailEmpty : null;
-  }
 
   String? _passwordErrorFor(String v) =>
       v.isEmpty ? AuthStrings.vPasswordEmpty : null;
@@ -48,7 +44,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   bool _validate() {
     _emailTouched = _passwordTouched = true;
-    _emailError = _emailErrorFor(_email.text);
+    _emailError = emailFieldError(_email.text);
     _passwordError = _passwordErrorFor(_password.text);
     setState(() {});
     return _emailError == null && _passwordError == null;
@@ -152,14 +148,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             textInputAction: TextInputAction.next,
             onChanged: (v) {
               _emailOk = v.trim().isNotEmpty;
-              if (_emailTouched) _emailError = _emailErrorFor(v);
+              if (_emailTouched) _emailError = emailFieldError(v);
               setState(() {});
             },
             onFocusChange: (hasFocus) {
               if (hasFocus) return;
               setState(() {
                 _emailTouched = true;
-                _emailError = _emailErrorFor(_email.text);
+                _emailError = emailFieldError(_email.text);
               });
             },
           ),
