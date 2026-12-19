@@ -39,7 +39,6 @@ class _RoomFlowShellState extends ConsumerState<RoomFlowShell> {
     'photo-notes': JourneyPlan.photoNotesKey,
     'place': JourneyPlan.placeKey,
     'questions': JourneyPlan.questionsKey,
-    'materials': JourneyPlan.materialsKey,
     'size': JourneyPlan.sizeKey,
     'notes': JourneyPlan.roomNotesKey,
   };
