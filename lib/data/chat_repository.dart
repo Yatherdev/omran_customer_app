@@ -10,6 +10,19 @@ import 'models.dart';
 
 /// محادثة واحدة لكل طلب.
 ///
+/// صفوف `request_expert_names` → خريطة requestId → اسم الخبير.
+/// الدالة بترجّع مفتاح `request_id` (مش `assigned_expert_id`).
+Map<String, String> expertNamesFromRows(List<dynamic> rows) {
+  final out = <String, String>{};
+  for (final r in rows) {
+    final row = r as Map;
+    final name = (row['expert_name'] as String?)?.trim() ?? '';
+    final id = row['request_id'] as String?;
+    if (id != null && name.isNotEmpty) out[id] = name;
+  }
+  return out;
+}
+
 /// الشات مش قايمة أشخاص: العميل بيفتح محادثة الطلب نفسه، والخبير المسؤول عن
 /// الطلب هو اللي بيرد جواها. الصف ده بيجمع اللي شاشة المحادثات بتحتاجه في
 /// قراءتين بس (طلبات + محادثات)، عشان الصفحة ما تعملش رحلة لكل صف لوحده.
@@ -155,15 +168,11 @@ class ChatRepository implements ChatApi {
     if (expertIds.isNotEmpty) {
       final rows = await _client.rpc<List<dynamic>>(
         'request_expert_names',
-        params: {'p_request_ids': expertIds.toList()},
+        params: {
+          'p_request_ids': [for (final r in requests) r['id'] as String],
+        },
       );
-      for (final r in rows) {
-        final row = r as Map;
-        final name = (row['expert_name'] as String?)?.trim() ?? '';
-        if (name.isNotEmpty) {
-          expertNames[row['request_id'] as String] = name;
-        }
-      }
+      expertNames.addAll(expertNamesFromRows(rows));
     }
 
     return [
@@ -175,7 +184,7 @@ class ChatRepository implements ChatApi {
           requestStatus: r['status'] as String? ?? '',
           conversationId: convByRequest[r['id']]?['id'] as String?,
           conversationStatus: convByRequest[r['id']]?['status'] as String?,
-          expertName: expertNames[r['assigned_expert_id'] as String?],
+          expertName: expertNames[r['id']],
         ),
     ];
   }
@@ -183,20 +192,13 @@ class ChatRepository implements ChatApi {
   /// اسم الخبير المسؤول عن الطلب، أو null لو لسه محدش اتعيّن.
   @override
   Future<String?> fetchExpertName(String requestId) async {
-    final row = await _client
-        .from('requests')
-        .select('assigned_expert_id')
-        .eq('id', requestId)
-        .maybeSingle();
-    final id = row?['assigned_expert_id'] as String?;
-    if (id == null) return null;
-    final profile = await _client
-        .from('profiles')
-        .select('full_name')
-        .eq('id', id)
-        .maybeSingle();
-    final name = (profile?['full_name'] as String?)?.trim() ?? '';
-    return name.isEmpty ? null : name;
+    final rows = await _client.rpc<List<dynamic>>(
+      'request_expert_names',
+      params: {
+        'p_request_ids': [requestId],
+      },
+    );
+    return expertNamesFromRows(rows).values.firstOrNull;
   }
 
   @override

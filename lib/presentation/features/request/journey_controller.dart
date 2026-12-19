@@ -630,6 +630,10 @@ class JourneyController extends FamilyNotifier<JourneyState, String> {
 
   /// حفظ فوري. بيرجع true لو الحفظ نجح — بس **مش** شرط للخروج:
   /// البيانات بتفضل في الذاكرة وإعادة المحاولة بتكمل لوحدها.
+  /// آخر رسالة خطأ من الحفظ — للشاشات اللي عايزة تقولها للعميل من غير ما
+  /// تقرا state (اللي هو protected).
+  String? get lastError => state.error;
+
   Future<bool> flush() async {
     _timer?.cancel();
     if (!state.loaded) return true;

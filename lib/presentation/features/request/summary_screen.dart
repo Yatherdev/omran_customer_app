@@ -193,8 +193,8 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
           ref.read(journeyControllerProvider(widget.requestId).notifier);
       final saved = await ctl.flush();
       if (!saved) {
-        final message = ctl.state.error ??
-            'مش قادرين نحفظ آخر تعديلاتك. جرّب تاني.';
+        final message =
+            ctl.lastError ?? 'مش قادرين نحفظ آخر تعديلاتك. جرّب تاني.';
         if (!mounted) return;
         setState(() {
           _submitting = false;
