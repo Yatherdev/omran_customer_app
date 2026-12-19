@@ -125,6 +125,17 @@ const Map<String, KnownCode> kProjectCodes = <String, KnownCode>{
   'request_already_submitted': KnownCode('REQ-SENT', 'الطلب ده اتبعت خلاص.', AppFailureKind.conflict),
   'category_required': KnownCode('REQ-CAT', 'اختار نوع الطلب الأول.', AppFailureKind.validation, retryable: true),
   'rooms_required': KnownCode('REQ-ROOMS', 'الطلب محتاج أوضة واحدة على الأقل.', AppFailureKind.validation, retryable: true),
+  'category_required_for_room':
+      KnownCode('REQ-CAT-ROOM', 'الأوضة دي محتاجة قسم. اختار القسم تاني.', AppFailureKind.validation),
+  // الطلب اتقفل بعد الإرسال: إعادة المحاولة مش هتحل حاجة.
+  'request_locked':
+      KnownCode('REQ-LOCK', 'الطلب اتقفل بعد الإرسال. أي تعديل يبقى طلب تغيير من الفريق.', AppFailureKind.conflict),
+  'not_signed_in':
+      KnownCode('AUTH', 'سجل دخولك تاني عشان نكمل.', AppFailureKind.auth),
+  'receipt_not_issued':
+      KnownCode('RECEIPT', 'الإيصال لسه ما اتصدرش. استنى لحظة وجرّب تاني.', AppFailureKind.conflict),
+  'warranty_months_out_of_range':
+      KnownCode('WARRANTY', 'مدة الضمان لازم تكون من ٦ إلى ٦٠ شهر.', AppFailureKind.validation),
   'work_type_required': KnownCode('REQ-TYPE', 'اختار نوع الشغل الأول.', AppFailureKind.validation, retryable: true),
   'photo_not_found': KnownCode('PHOTO-404', 'الصورة دي مش موجودة.', AppFailureKind.notFound),
   'draft_exists': KnownCode('REQ-DRAFT', 'فيه مسودة قايمة بالفعل للطلب ده.', AppFailureKind.conflict),

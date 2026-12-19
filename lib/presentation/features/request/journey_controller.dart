@@ -688,9 +688,21 @@ class JourneyController extends FamilyNotifier<JourneyState, String> {
       final text = e.toString();
       if (text.contains('category_required')) {
         // السيرفر مالقاش القسم: إعادة المحاولة مش هتحل حاجة، بنقول للعميل.
+        _retry?.cancel();
         state = state.copyWith(
           save: JourneySave.failed,
           error: 'مش قادرين نحدد قسم الأوضة دي · كلّمنا وقولنا القسم اللي اخترته',
+        );
+        return false;
+      }
+      if (text.contains('request_locked') ||
+          text.contains('request_already_submitted')) {
+        // الطلب اتقفل بعد الإرسال: كل محاولة حفظ هترجع بنفس الرفض، فمفيش
+        // مؤقت إعادة محاولة — بنقول للعميل إن التعديل بقى طلب تغيير.
+        _retry?.cancel();
+        state = state.copyWith(
+          save: JourneySave.failed,
+          error: 'الطلب اتقفل بعد الإرسال · أي تعديل يبقى طلب تغيير من الفريق',
         );
         return false;
       }

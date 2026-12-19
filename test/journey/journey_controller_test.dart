@@ -296,6 +296,18 @@ void main() {
       expect(c.state.error, contains('قسم'));
     });
 
+    test('الطلب اتقفل بعد الإرسال: رسالة واضحة ومفيش إعادة محاولة',
+        () async {
+      final c = await boot();
+      store.failWith = 'request_locked';
+      c.setRoomNotes(0, 'أي حاجة');
+      expect(await c.flush(), isFalse);
+      expect(c.state.save, JourneySave.failed);
+      expect(c.state.error, contains('اتقفل'));
+      expect(await c.flush(), isFalse);
+      expect(c.state.save, JourneySave.failed);
+    });
+
     test('الشاشة بتبعت اسم الأوضة دايمًا — القسم مش شرط من العميل', () async {
       await boot();
       final payload =
