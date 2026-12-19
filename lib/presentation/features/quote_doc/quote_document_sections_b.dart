@@ -207,16 +207,6 @@ class QuoteStamp extends StatelessWidget {
         alignment: Alignment.center,
         children: [
           Image.asset(seal, width: size, height: size, fit: BoxFit.contain),
-          // الصورة فيها رقم وتاريخ تصميم مطبوعين في وسطها، فبنغطي الوسط
-          // بدايرة بلون الورق ونكتب فوقها القيم الحقيقية.
-          Container(
-            width: size * 0.60,
-            height: size * 0.60,
-            decoration: const BoxDecoration(
-              color: AppColors.surface,
-              shape: BoxShape.circle,
-            ),
-          ),
           SizedBox(
             width: size * 0.54,
             child: Column(
