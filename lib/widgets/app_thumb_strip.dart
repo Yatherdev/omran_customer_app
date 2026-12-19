@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'app_image.dart';
 import '../core/theme/theme.dart';
+import 'dashed_border.dart';
 import '../core/formatters.dart';
 
 /// 58x58 numbered photo thumbnail used on the upload screen.
@@ -106,7 +107,13 @@ class AppAddThumb extends StatelessWidget {
       child: GestureDetector(
       onTap: onTap,
       child: CustomPaint(
-        painter: const _DashedRRect(color: AppColors.dashed, radius: AppRadius.thumb, strokeWidth: 1.5),
+        painter: const DashedBorderPainter(
+          color: AppColors.dashed,
+          radius: AppRadius.thumb,
+          strokeWidth: 1.5,
+          dash: 5,
+          gap: 3,
+        ),
         child: Container(
           width: AppSize.thumb,
           height: AppSize.thumb,
@@ -170,37 +177,4 @@ class _HatchPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-class _DashedRRect extends CustomPainter {
-  const _DashedRRect({required this.color, required this.radius, required this.strokeWidth});
-
-  final Color color;
-  final double radius;
-  final double strokeWidth;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = strokeWidth;
-    final rrect = RRect.fromRectAndRadius(
-      Rect.fromLTWH(strokeWidth / 2, strokeWidth / 2, size.width - strokeWidth, size.height - strokeWidth),
-      Radius.circular(radius),
-    );
-    final path = Path()..addRRect(rrect);
-    for (final metric in path.computeMetrics()) {
-      var d = 0.0;
-      while (d < metric.length) {
-        final next = d + 5;
-        canvas.drawPath(metric.extractPath(d, next.clamp(0.0, metric.length)), paint);
-        d = next + 3;
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _DashedRRect old) =>
-      old.color != color || old.radius != radius || old.strokeWidth != strokeWidth;
 }

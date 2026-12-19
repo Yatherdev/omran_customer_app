@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../core/kit/app_icons.dart';
 import '../core/theme/theme.dart';
+import 'dashed_border.dart';
 
 /// Dashed upload area. 1.5px dashed #C9BEB2, radius 16, fill #FCFBF9,
 /// padding 16/12, centred column with a 7px gap.
@@ -24,10 +25,12 @@ class AppDropZone extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CustomPaint(
-      painter: _DashedBorderPainter(
+      painter: const DashedBorderPainter(
         color: AppColors.dashed,
         radius: AppRadius.card,
         strokeWidth: 1.5,
+        dash: 6,
+        gap: 4,
       ),
       child: Material(
         color: AppColors.paperAlt,
@@ -51,42 +54,4 @@ class AppDropZone extends StatelessWidget {
       ),
     );
   }
-}
-
-class _DashedBorderPainter extends CustomPainter {
-  const _DashedBorderPainter({required this.color, required this.radius, required this.strokeWidth});
-
-  final Color color;
-  final double radius;
-  final double strokeWidth;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = strokeWidth;
-    final rrect = RRect.fromRectAndRadius(
-      Rect.fromLTWH(strokeWidth / 2, strokeWidth / 2, size.width - strokeWidth, size.height - strokeWidth),
-      Radius.circular(radius),
-    );
-    const dash = 6.0;
-    const gap = 4.0;
-    final path = Path()..addRRect(rrect);
-    for (final metric in path.computeMetrics()) {
-      var distance = 0.0;
-      while (distance < metric.length) {
-        final next = distance + dash;
-        canvas.drawPath(
-          metric.extractPath(distance, next.clamp(0.0, metric.length)),
-          paint,
-        );
-        distance = next + gap;
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _DashedBorderPainter old) =>
-      old.color != color || old.radius != radius || old.strokeWidth != strokeWidth;
 }
