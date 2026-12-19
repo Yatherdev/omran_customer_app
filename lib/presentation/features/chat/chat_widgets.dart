@@ -7,6 +7,7 @@ import '../../../core/formatters.dart';
 import '../../../data/chat_repository.dart';
 import '../../../data/models.dart';
 import '../../../core/theme/theme.dart';
+import '../../../widgets/app_image.dart';
 
 /// وسم حالة المحادثة: النص واللون في مكان واحد.
 (String, Color) chatStatusLabel(String? status) => switch (status) {
@@ -242,24 +243,14 @@ class _AttachmentBubble extends ConsumerWidget {
         context: context,
         builder: (_) => Dialog(
           backgroundColor: AppColors.page,
-          child: InteractiveViewer(child: Image.network(url)),
+          child: InteractiveViewer(child: AppImage(url: url)),
         ),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(10),
         child: AspectRatio(
           aspectRatio: 4 / 3,
-          child: Image.network(
-            url,
-            fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => Container(
-              color: AppColors.inputFill,
-              child: const Center(
-                child: Icon(Icons.broken_image_outlined,
-                    color: AppColors.oak400),
-              ),
-            ),
-          ),
+          child: AppImage(url: url),
         ),
       ),
     );

@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'app_image.dart';
 import '../core/theme/theme.dart';
 import '../core/formatters.dart';
 
@@ -35,11 +36,7 @@ class AppThumb extends StatelessWidget {
     } else if (imageUrl != null) {
       // cacheWidth: الصورة بتتفكّ بمقاس العرض (٧٢px) مش بحجمها الكامل —
       // من غيرها كل thumbnail بيفكّ ١٩٢٠px عشان يعرض مربع صغير.
-      image = Image.network(imageUrl!,
-          fit: BoxFit.cover,
-          width: AppSize.thumb,
-          height: AppSize.thumb,
-          cacheWidth: 150);
+      image = AppImage(url: imageUrl!, memCacheWidth: 150);
     } else {
       image = const AppHatchFill();
     }

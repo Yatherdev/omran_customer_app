@@ -638,6 +638,13 @@ class _OmranCustomerAppState extends ConsumerState<OmranCustomerApp> {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
+      // تكبير خط النظام بيتطبق فوق مقاسات التصميم، والارتفاعات الثابتة
+      // (الهيدر، الشرايط، الكروت) مابتستحملش تكبير كبير. بنسمح لحد ١.٣
+      // وبعدها بنثبّت: اللي محتاج نص أكبر بيكبره، والشاشة ماتتكسرش.
+      builder: (context, child) => MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.3,
+        child: child!,
+      ),
     );
   }
 }

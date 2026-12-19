@@ -187,12 +187,7 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
                                   if (url.isEmpty)
                                     const ColoredBox(color: AppColors.paperAlt)
                                   else
-                                    Image.network(
-                                      url,
-                                      fit: BoxFit.cover,
-                                      errorBuilder: (_, __, ___) =>
-                                          const ColoredBox(color: AppColors.paperAlt),
-                                    ),
+                                    AppImage(url: url),
                                   if (photos.length > 1)
                                     PositionedDirectional(
                                       start: 12,
