@@ -46,4 +46,4 @@ jobs:
       - name: Test
         run: tools/check.sh test
       - name: Build APK (dev)
-        run: flutter build apk --debug --flavor dev --dart-define-from-file=env/dev.ci.json
+        run: flutter build apk --debug --flavor dev --dart-define-from-file=env/dev.ci.json --verbose
