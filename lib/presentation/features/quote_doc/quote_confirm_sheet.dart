@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../data/payment_repository.dart';
 import 'quote_document.dart';
 import 'quote_shared.dart';
+import '../../../core/app_failure.dart';
 import '../../../core/theme/theme.dart';
 
 
@@ -73,19 +74,10 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
     }
   }
 
-  String _mapError(Object e) {
-    final msg = e.toString();
-    if (msg.contains('offer_expired')) return 'العرض انتهت صلاحيته';
-    if (msg.contains('pay_split_missing')) {
-      return 'العرض لسه مش متقسم دفعات. كلّم الفريق.';
-    }
-    if (msg.contains('pay_split_not_100')) {
-      return 'نسب الدفعات مش مظبوطة. كلّم الفريق.';
-    }
-    if (msg.contains('already')) return 'الطلب اتأكد قبل كده';
-    if (msg.contains('terms_required')) return 'لازم توافق على الشروط';
-    return 'حصلت مشكلة، جرّب تاني';
-  }
+  /// رسالة الخطأ من الخريطة المشتركة، فكل كود بيرفع من السيرفر بيطلع برسالته
+  /// العربية بدل «حصلت مشكلة».
+  String _mapError(Object e) =>
+      failureFrom(e, operation: 'submit_order').message;
 
   @override
   Widget build(BuildContext context) {
