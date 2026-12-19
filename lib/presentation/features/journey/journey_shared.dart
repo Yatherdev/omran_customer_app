@@ -30,7 +30,7 @@ class JourneyAppBar extends StatelessWidget implements PreferredSizeWidget {
         child: IconButton(
           tooltip: 'رجوع',
           onPressed: () => Navigator.of(context).maybePop(),
-          icon: const Icon(Icons.chevron_right,
+          icon: const Icon(Icons.chevron_left,
               size: 22, color: AppColors.primary),
           style: IconButton.styleFrom(
             backgroundColor: AppColors.surface,

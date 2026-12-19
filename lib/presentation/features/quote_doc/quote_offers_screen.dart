@@ -275,7 +275,7 @@ class _OfferRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 6),
-            const Icon(Icons.chevron_left, size: 16, color: AppColors.accent),
+            const Icon(Icons.chevron_right, size: 16, color: AppColors.accent),
           ],
         ),
       ),

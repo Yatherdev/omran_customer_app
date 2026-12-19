@@ -196,8 +196,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       style: AppText.of(context).body,
                     ),
                     const SizedBox(width: AppSpace.x1),
+                    // RTL: chevron_right بيرسم «<» ناحية الشمال، يعني في
+                    // اتجاه التقدّم جوه سكشن «المزيد».
                     const Icon(
-                      Icons.chevron_left,
+                      Icons.chevron_right,
                       size: 16,
                       color: AppColors.body,
                     ),

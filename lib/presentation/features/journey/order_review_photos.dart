@@ -104,7 +104,7 @@ class _RoomPhotosState extends ConsumerState<_RoomPhotos> {
                       bottom: 0,
                       child: Center(
                         child: _RailArrow(
-                          icon: Icons.chevron_left,
+                          icon: Icons.chevron_right,
                           label: 'الصورة اللي بعدها',
                           onTap: () => _go(_index + 1),
                         ),
@@ -117,7 +117,7 @@ class _RoomPhotosState extends ConsumerState<_RoomPhotos> {
                       bottom: 0,
                       child: Center(
                         child: _RailArrow(
-                          icon: Icons.chevron_right,
+                          icon: Icons.chevron_left,
                           label: 'الصورة اللي قبلها',
                           onTap: () => _go(_index - 1),
                         ),
