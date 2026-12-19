@@ -149,16 +149,20 @@ class ChatRepository implements ChatApi {
         if (r['assigned_expert_id'] != null)
           r['assigned_expert_id'] as String,
     };
+    // اسم الخبير مش من profiles مباشرة: RLS بتسمح للعميل يقرا بروفايله هو بس.
+    // الدالة بترجّع الاسم لصاحب الطلب (أو الستاف) بعد ما تتحقق من الطلب.
     final expertNames = <String, String>{};
     if (expertIds.isNotEmpty) {
-      final profileRows = await _client
-          .from('profiles')
-          .select('id, full_name')
-          .inFilter('id', expertIds.toList());
-      for (final p in profileRows as List) {
-        final row = p as Map;
-        final name = (row['full_name'] as String?)?.trim() ?? '';
-        if (name.isNotEmpty) expertNames[row['id'] as String] = name;
+      final rows = await _client.rpc<List<dynamic>>(
+        'request_expert_names',
+        params: {'p_request_ids': expertIds.toList()},
+      );
+      for (final r in rows) {
+        final row = r as Map;
+        final name = (row['expert_name'] as String?)?.trim() ?? '';
+        if (name.isNotEmpty) {
+          expertNames[row['request_id'] as String] = name;
+        }
       }
     }
 
