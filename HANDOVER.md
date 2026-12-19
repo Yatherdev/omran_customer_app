@@ -45,7 +45,7 @@
 | شاشات (`*_screen.dart`) | ٤٨ |
 | ملفات تست | ٤٢ (٢٨٨ تست بيمرّوا) |
 | Goldens | ١٣ |
-| ميجريشنات | ١٢٣ ملف SQL |
+| ميجريشنات | ١٢٤ ملف SQL |
 | دوال في `public` (غير الداخلية) | ١٠٨ |
 
 ### فين الحقيقة
@@ -93,7 +93,7 @@ python tools/db.py supabase/migrations/<file>.sql
 | الرحلة من الأحداث | `20261217000001` – `20261220000001` (٥) | `save_journey_rooms` بترانزاكشن واحدة، بيانات «حسابي المالي/ضماناتي/الإيصال»، القسم بيتحدد على السيرفر، الرحلة من الأحداث مش من `requests.status`، العنوان والطراز وفتح الأبواب |
 | المرحلة صفر: حذف الميت | `20261221000001` – `00004` (٤) | حذف جداول بلا تبعيات، فك الـFKs القديمة، إعادة كتابة الدالتين اللي بتقرأ منها، حذف الجداول القديمة. **بالترتيب ده تحديدًا** |
 | المرحلة ١/٢/٤ | `20261222000001` – `00011` (١١) | إعادة تطبيق أعمدة المراجعة، `functions_consolidated` (تعريف واحد لكل دالة متعددة التعريفات)، المسار الحرج للرحلة ورقم الطلب التلقائي، الفلوس والعقود (مدة الضمان، صلاحية العرض، موافقة الشروط، تقريب الدفعات، الضريبة)، وحدات الموظف، إخفاء ملاحظة الموظف، أعلام إيقاف الكتالوج، حلقات الستاف الناقصة، اعتماد الكتالوج والاختيار على أوضة، مدى الضمان، إقرار ردود المراجعة |
-| آخر إصلاحات المراجعة | `20261222000012` – `00017` (٦) | إشعار الموظف برد العميل، bucket مستقل لصور الشكاوى، سحب `anon` من ثلاث دوال، `request_expert_names` لصاحب الطلب، `respond_to_change` بتنفيذ واحد، إشعار واحد لكل قرار تعديل |
+| آخر إصلاحات المراجعة | `20261222000012` – `00018` (٧) | إشعار الموظف برد العميل، bucket مستقل لصور الشكاوى، سحب `anon` من ثلاث دوال، `request_expert_names` لصاحب الطلب، `respond_to_change` بتنفيذ واحد، إشعار واحد لكل قرار تعديل، وتقليص سطح `anon` لـ`request_password_reset` بس |
 
 ملاحظتان على الترتيب:
 
@@ -107,7 +107,7 @@ python tools/db.py supabase/migrations/<file>.sql
 | العميل (authenticated) | `submit_request`, `submit_order`, `get_quote`, `quote_respond`, `sign_contract`, `submit_payment_proof`, `get_order_journey`, `get_order_contract`, `get_order_receipt`, `get_my_finance`, `get_my_warranties`, `my_complaints`, `my_due_payments`, `save_journey_rooms`, `respond_to_change`, `send_chat_message`, `request_expert_names`, `delete_my_account` | الملكية جوه الدالة: `can_view_request(id)` أو `owns_request(id)` أو `auth.uid()` |
 | الموظف | `staff_save_quote`, `staff_send_quote`, `staff_get_quote`, `staff_record_delivery`, `staff_review_payment_proof`, `staff_list_tasks`, `staff_update_complaint`, `staff_unit_rooms` | `is_staff()` أو `has_permission(...)` جوه الدالة |
 | المالك بس | `admin_create_staff`, `admin_update_staff` | صف نشط في `staff_roles` بدور `owner` + `staff_members.is_active` |
-| قبل الدخول (`anon`) | `request_password_reset` | مقصودة. باقي الـgrants أوسع من اللازم — شوف §٤ |
+| قبل الدخول (`anon`) | `request_password_reset` بس | الدالة الوحيدة اللي عليها EXECUTE لـ`anon` من غير التريجرات (ميجريشن `20261222000018`) |
 | داخلية / تريجر | `handle_new_user`, `touch_updated_at`, `set_order_number`, `_transition_request_status`, `guard_*`, `enforce_color_approval`, `can_view_request`, `has_role`, `is_staff` | مش بتتنادى من التطبيق؛ بتشتغل من تريجر أو من دالة تانية |
 
 كل استدعاءات الدوال من التطبيق في `lib/data/`؛ مفيش استدعاء SQL مباشر من الواجهة.
@@ -188,7 +188,9 @@ python tools/db.py supabase/migrations/<file>.sql     # محتاج SUPABASE_DB_P
 
 بصراحة، من غير تجميل:
 
-1. **`anon` عنده EXECUTE على ٢٩ دالة** (متوسط). اللي فيها خطر بيتحقق جوه (`has_role`, `auth.uid`, أو trigger function مش بتتنادى مباشرة)، لكن السطح أوسع من اللازم. التوصية: `revoke execute ... from anon` على كل حاجة ما عدا `request_password_reset`.
+1. **سطح `anon` اتقلّص** (`20261222000018`). قبل الميجريشن كان ٢١ دالة عادية (غير التريجرات) عليها EXECUTE لـ`anon` عن طريق grant صريح + PUBLIC، منها `submit_request`, `reject_request`, `request_verification`, `ensure_request_conversation`, `add_photo_annotation`, `send_photo_annotations`، و`_notify` والمساعدات اللي بتبدأ بـ`_`. اتسحب كله، واللي فاضل لـ`anon` هي `request_password_reset` بس (شاشة «نسيت كلمة السر» بتشتغل قبل الدخول). دوال التريجر سيبتها زي ما هي: مش ممكن تتنادى مباشرة أصلًا، وفيها `handle_new_user` اللي مسار التسجيل بيعتمد على صلاحية PUBLIC بتاعتها.
+   التحقق بعد التطبيق (تنفيذ حقيقي على مشروع الـdev): `anon` بقى ياخد `42501 permission denied` على `submit_request` و`has_role` و`get_auth_flags`، و`request_password_reset` لسه بيرجّع `{"ok": true}`؛ تسجيل حساب جديد نجح واتعمل له صف في `profiles` (يعني التريجر شغال)؛ وجلسة `authenticated` حقيقية نفّذت `get_auth_flags`, `get_public_config`, `get_my_finance`, `my_complaints`, `my_due_payments`, `request_expert_names` وقراءة `requests` بـRLS — كلها `200`، و`submit_request` وصل لمنطقه (`request_not_found`) مش لرفض صلاحية.
+   الفاضل من البند: **`get_auth_flags` لسه مقفولة عن `anon`** (اتقفلت في `20261222000014`). شاشتا الدخول والتسجيل بتقراها قبل تسجيل الدخول وبتقع على `AuthFlags.fallback` (phone=false, email=true, google=false, facebook=false)، بينما القيم في `app_config` هي phone=false, email=true, google=true, facebook=true. يعني أزرار Google وFacebook مخفية دلوقتي. فتحها لـ`anon` سطر واحد، بس معناه إن الزرّين يظهروا قبل ما نتأكد إن الـOAuth متظبط في المشروع — قرار للمالك.
 2. **`respond_to_change` ليها نسختين** (منخفض). النسخة القديمة (٢ أرغيومنت) مسيبة كـwrapper عمدًا، لأن تطبيق الموظفين مش متاح للتأكد إنه مش بيناديها. لو اتأكد إنها مش مستخدمة، تتشال في ميجريشن.
 3. **تصنيف الشكوى نص عربي حر** (منخفض). `complaints.kind` عمود `text` بلا `check` ولا enum، والقيم هي ليبلات الواجهة نفسها (`'الطلب متأخر'`, `'المنتج فيه عيب'`, …). تغيير ليبل بيكسر تقارير قديمة.
 4. **تغطية الـgoldens ناقصة** (متوسط). ١٣ golden مقابل ٤٨ شاشة. الشاشات القديمة متغطية بتستات widget بس، فأي تغيير في الليّاوت مش محروس.
@@ -204,7 +206,7 @@ python tools/db.py supabase/migrations/<file>.sql     # محتاج SUPABASE_DB_P
 
 ### قرارات محتاجة المالك
 
-- تقليص صلاحيات `anon` (بند ١) — آمن تقنيًا، لكن محتاج تأكيد إن مفيش client تاني بيعتمد على الـgrants دي.
+- فتح `get_auth_flags` لـ`anon` (بند ١) — بيخلي أزرار الدخول تتبع `app_config` قبل تسجيل الدخول، ومحتاج تأكيد إن Google/Facebook متظبطين فعلًا في المشروع قبل ما تظهر.
 - شيل wrapper `respond_to_change` (بند ٢) — محتاج تأكيد من صاحب ريبو الموظفين.
 - تطبيق `dart format` على الريبو كله مرة واحدة (بند ٦) — diff كبير، أحسن في فرع لوحده.
 - عمود كود الخامة في مستند العرض (بند ٨).
