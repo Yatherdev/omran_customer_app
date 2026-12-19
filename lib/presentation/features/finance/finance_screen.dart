@@ -68,7 +68,9 @@ class _FinanceBody extends StatelessWidget {
               label: 'ادفع',
               onTap: () {
                 final due = snapshot.firstDue;
-                if (due != null) context.push('/request/${due.requestId}/payments');
+                if (due != null) {
+                  context.push('/request/${due.requestId}/payments');
+                }
               },
             ),
             SizedBox(width: s.d(11)),
@@ -102,7 +104,8 @@ class _FinanceBody extends StatelessWidget {
           child: Column(
             children: [
               for (var i = 0; i < snapshot.requests.length; i++) ...[
-                if (i > 0) Divider(height: 1, thickness: 1, color: AppColors.glassLine),
+                if (i > 0)
+                  Divider(height: 1, thickness: 1, color: AppColors.glassLine),
                 _RequestRow(row: snapshot.requests[i]),
               ],
             ],
@@ -115,7 +118,8 @@ class _FinanceBody extends StatelessWidget {
           child: Column(
             children: [
               for (var i = 0; i < snapshot.recentPayments.length; i++) ...[
-                if (i > 0) Divider(height: 1, thickness: 1, color: AppColors.glassLine),
+                if (i > 0)
+                  Divider(height: 1, thickness: 1, color: AppColors.glassLine),
                 _PaymentRow(row: snapshot.recentPayments[i]),
               ],
             ],
@@ -124,9 +128,18 @@ class _FinanceBody extends StatelessWidget {
         gap,
         GlassStatStrip(
           items: [
-            (value: toArabicDigits('${snapshot.requests.length}'), label: 'طلبات'),
-            (value: toArabicDigits('${snapshot.paymentsCount}'), label: 'دفعات'),
-            (value: toArabicDigits('${snapshot.receiptsCount}'), label: 'إيصالات'),
+            (
+              value: toArabicDigits('${snapshot.requests.length}'),
+              label: 'طلبات',
+            ),
+            (
+              value: toArabicDigits('${snapshot.paymentsCount}'),
+              label: 'دفعات',
+            ),
+            (
+              value: toArabicDigits('${snapshot.receiptsCount}'),
+              label: 'إيصالات',
+            ),
             (value: formatNumberAr(snapshot.dueNowEgp), label: 'مستحق دلوقتي'),
           ],
         ),
@@ -136,17 +149,28 @@ class _FinanceBody extends StatelessWidget {
 
   /// شهر آخر حركة — شيب الكارت البطل.
   String? _activityMonth(FinanceSnapshot snapshot) {
-    final dates = snapshot.recentPayments
-        .map((p) => p.paidAt)
-        .whereType<String>()
-        .toList()
-      ..sort();
+    final dates =
+        snapshot.recentPayments
+            .map((p) => p.paidAt)
+            .whereType<String>()
+            .toList()
+          ..sort();
     if (dates.isEmpty) return null;
     final date = DateTime.tryParse(dates.last);
     if (date == null) return null;
     const months = [
-      'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
-      'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
+      'يناير',
+      'فبراير',
+      'مارس',
+      'أبريل',
+      'مايو',
+      'يونيو',
+      'يوليو',
+      'أغسطس',
+      'سبتمبر',
+      'أكتوبر',
+      'نوفمبر',
+      'ديسمبر',
     ];
     return '${months[date.month - 1]} ${toArabicDigits('${date.year}')}';
   }
@@ -177,23 +201,35 @@ class _Hero extends StatelessWidget {
             ],
           ),
           SizedBox(height: s.d(10)),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(formatNumberAr(snapshot.contractedEgp), style: text.glassHeroNumber),
-              SizedBox(width: s.d(7)),
-              Text('ج.م', style: text.glassHeroUnit),
-            ],
+          // المبالغ الكبيرة بتصغّر بدل ما تعدّي بره الشاشة.
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Text(
+                  formatNumberAr(snapshot.contractedEgp),
+                  style: text.glassHeroNumber,
+                ),
+                SizedBox(width: s.d(7)),
+                Text('ج.م', style: text.glassHeroUnit),
+              ],
+            ),
           ),
           SizedBox(height: s.d(20)),
           Row(
             children: [
-              _Figure(value: formatNumberAr(snapshot.paidEgp), label: 'المدفوع'),
               _Figure(
-                  value: formatNumberAr(snapshot.remainingEgp),
-                  label: 'المتبقي',
-                  divider: true),
+                value: formatNumberAr(snapshot.paidEgp),
+                label: 'المدفوع',
+              ),
+              _Figure(
+                value: formatNumberAr(snapshot.remainingEgp),
+                label: 'المتبقي',
+                divider: true,
+              ),
               _Figure(
                 value: formatNumberAr(snapshot.dueNowEgp),
                 label: 'مستحق دلوقتي',
@@ -246,15 +282,16 @@ class _Figure extends StatelessWidget {
           border: divider
               ? BorderDirectional(
                   start: BorderSide(
-                      color: AppColors.glassLineFaint, width: s.d(1)),
+                    color: AppColors.glassLineFaint,
+                    width: s.d(1),
+                  ),
                 )
               : null,
         ),
         padding: EdgeInsetsDirectional.only(top: s.d(4)),
         child: Column(
           children: [
-            Text(value,
-                style: text.glassFigureValue.copyWith(color: color)),
+            Text(value, style: text.glassFigureValue.copyWith(color: color)),
             SizedBox(height: s.d(4)),
             Text(label, style: text.glassFigureLabel),
           ],
@@ -263,6 +300,7 @@ class _Figure extends StatelessWidget {
     );
   }
 }
+
 class _RequestRow extends StatelessWidget {
   const _RequestRow({required this.row});
 
@@ -276,7 +314,8 @@ class _RequestRow extends StatelessWidget {
       onTap: () => context.push('/request/${row.requestId}'),
       child: Padding(
         padding: EdgeInsetsDirectional.symmetric(
-            vertical: s.d(AppSpace.glassRowPadV)),
+          vertical: s.d(AppSpace.glassRowPadV),
+        ),
         child: Row(
           children: [
             GlassIconSquare(glyph: AppGlyph.svg(_furnitureIcon(row.titleAr))),
@@ -285,15 +324,19 @@ class _RequestRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(row.titleAr,
-                      style: text.glassRowTitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis),
+                  Text(
+                    row.titleAr,
+                    style: text.glassRowTitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                   SizedBox(height: s.d(3)),
-                  Text(row.orderNumber,
-                      style: text.glassRowSub,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis),
+                  Text(
+                    row.orderNumber,
+                    style: text.glassRowSub,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ],
               ),
             ),
@@ -303,7 +346,10 @@ class _RequestRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text(formatNumberAr(row.totalEgp), style: text.glassRowAmount),
+                  Text(
+                    formatNumberAr(row.totalEgp),
+                    style: text.glassRowAmount,
+                  ),
                   SizedBox(height: s.d(3)),
                   Text(
                     row.remainingEgp > 0
@@ -324,7 +370,9 @@ class _RequestRow extends StatelessWidget {
 /// أيقونة القسم من طقم عمران.
 String _furnitureIcon(String title) {
   if (title.contains('مطبخ')) return OmranIcons.kitchen;
-  if (title.contains('سفرة') || title.contains('أنتريه') || title.contains('صالون')) {
+  if (title.contains('سفرة') ||
+      title.contains('أنتريه') ||
+      title.contains('صالون')) {
     return OmranIcons.sofa;
   }
   if (title.contains('سرير') ||
@@ -350,7 +398,8 @@ class _PaymentRow extends StatelessWidget {
       onTap: () => context.push('/payment/${row.paymentId}/receipt'),
       child: Padding(
         padding: EdgeInsetsDirectional.symmetric(
-            vertical: s.d(AppSpace.glassRowPadV)),
+          vertical: s.d(AppSpace.glassRowPadV),
+        ),
         child: Row(
           children: [
             const GlassIconSquare(glyph: AppGlyph.lucide(AppGlyphs.download)),
@@ -359,13 +408,17 @@ class _PaymentRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(row.titleAr,
-                      style: text.glassRowTitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis),
+                  Text(
+                    row.titleAr,
+                    style: text.glassRowTitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                   SizedBox(height: s.d(3)),
                   Text(
-                    date.isEmpty ? row.orderNumber : '$date • ${row.orderNumber}',
+                    date.isEmpty
+                        ? row.orderNumber
+                        : '$date • ${row.orderNumber}',
                     style: text.glassRowSub,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -379,9 +432,12 @@ class _PaymentRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text(formatNumberAr(row.amountEgp),
-                      style: text.glassRowAmount
-                          .copyWith(color: AppColors.accent)),
+                  Text(
+                    formatNumberAr(row.amountEgp),
+                    style: text.glassRowAmount.copyWith(
+                      color: AppColors.accent,
+                    ),
+                  ),
                   SizedBox(height: s.d(3)),
                   Text(
                     row.receiptNo == null ? 'إيصال' : 'إيصال ${row.receiptNo}',

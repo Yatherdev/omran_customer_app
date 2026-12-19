@@ -105,8 +105,10 @@ class FactRow extends StatelessWidget {
                 bottom: BorderSide(color: AppColors.rowLine)),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
+            flex: 3,
             child: Text(value,
                 textAlign: TextAlign.left,
                 maxLines: 2,
@@ -119,7 +121,16 @@ class FactRow extends StatelessWidget {
                   color: valueColor ?? AppColors.heading,
                 )),
           ),
-          Text(label, style: AppText.of(context).caption.copyWith(color: AppColors.muted)),
+          const SizedBox(width: AppSpace.x2),
+          // الليبل بيلف بدل ما يزنق القيمة في عمود ضيق.
+          Flexible(
+            flex: 2,
+            child: Text(label,
+                textAlign: TextAlign.end,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: AppText.of(context).caption.copyWith(color: AppColors.muted)),
+          ),
         ],
       ),
     );
