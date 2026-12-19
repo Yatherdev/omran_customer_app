@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | الريبو | `Yatherdev/omran_customer_app` — فرع `main` بس |
-| آخر كوميت وقت الكتابة | `b4200b3` |
+| آخر كوميت في الـ`main` قبل تسليم الملف | `69cfc58` |
 | Flutter / Dart | 3.35.7 / 3.9.2 |
 | الباك اند | مشروع Supabase واحد: `clmrgubicedylcdreqpc` (eu-west-1) |
 | تاريخ الكتابة | ١٩ ديسمبر ٢٠٢٦ |
