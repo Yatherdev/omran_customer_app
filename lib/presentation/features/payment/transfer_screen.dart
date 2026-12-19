@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'dart:ui' as ui;
 
+import '../../../core/formatters.dart';
 import '../../../core/workshop_info.dart';
 import '../../../widgets/app_toast.dart';
 import '../../../widgets/feedback.dart';
@@ -42,9 +43,11 @@ class TransferInstructionsScreen extends ConsumerWidget {
     final amount = pay?.amountEgp ?? 0;
     final cfgNumber =
         configValue(config, _isVodafone ? 'vodafone_number' : 'instapay_address');
+    // الرقم اللي العميل بيقراه بأرقام عربي زي باقي التطبيق، حتى لو جاي من
+    // app_config بأرقام لاتينية. النسخ والاتصال بيفضلوا لاتيني.
     final display = cfgNumber.isEmpty
         ? (_isVodafone ? WorkshopInfo.vodafoneCash : WorkshopInfo.instapay)
-        : cfgNumber;
+        : arDigits(cfgNumber);
     final copy = cfgNumber.isEmpty
         ? (_isVodafone ? WorkshopInfo.vodafoneCashDial : WorkshopInfo.instapayDial)
         : cfgNumber;
