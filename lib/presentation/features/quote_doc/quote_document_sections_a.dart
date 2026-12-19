@@ -529,6 +529,25 @@ class _Totals extends StatelessWidget {
     );
   }
 
+
+/// Noto بيحط فراغ واسع حوالين الأقواس وعلامة النسبة، فبنقرّب الحروف في الجزء
+/// اللي بين الأقواس بس — النص نفسه زي التصميم بالحرف.
+InlineSpan _percentLabelSpan(String label, TextStyle style) {
+  final match = RegExp(r'\([^)]*٪\)').firstMatch(label);
+  if (match == null) return TextSpan(text: label, style: style);
+  final before = label.substring(0, match.start);
+  final group = label.substring(match.start, match.end);
+  final after = label.substring(match.end);
+  return TextSpan(
+    style: style,
+    children: <InlineSpan>[
+      if (before.isNotEmpty) TextSpan(text: before),
+      TextSpan(text: group, style: style.copyWith(letterSpacing: -0.8)),
+      if (after.isNotEmpty) TextSpan(text: after),
+    ],
+  );
+}
+
   Widget _line(
     BuildContext context, {
     required String label,
@@ -546,15 +565,17 @@ class _Totals extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text(
-              label,
-              textAlign: TextAlign.right,
-              style: TextStyle(
-                fontFamily: AppText.sans,
-                fontSize: loud ? 12 : 10,
-                fontWeight: loud ? FontWeight.w700 : FontWeight.w400,
-                color: AppColors.heading,
+            child: Text.rich(
+              _percentLabelSpan(
+                label,
+                TextStyle(
+                  fontFamily: AppText.sans,
+                  fontSize: loud ? 12 : 10,
+                  fontWeight: loud ? FontWeight.w700 : FontWeight.w400,
+                  color: AppColors.heading,
+                ),
               ),
+              textAlign: TextAlign.right,
             ),
           ),
           // من غير فرض اتجاه: المبلغ بيترسم في سياق عربي زي باقي الشاشات.
