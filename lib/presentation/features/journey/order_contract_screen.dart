@@ -192,11 +192,14 @@ class _ContractBody extends StatelessWidget {
                     bg: signed ? AppColors.successTint : AppColors.cardTop,
                   ),
                   const Spacer(),
-                  Text(
-                    'عقد رقم ${c['number'] ?? ''} · $issued',
-                    style: AppText.of(
-                      context,
-                    ).tiny.copyWith(color: AppColors.disabledText),
+                  Flexible(
+                    child: Text(
+                      'عقد رقم ${c['number'] ?? ''} · $issued',
+                      textAlign: TextAlign.end,
+                      style: AppText.of(
+                        context,
+                      ).tiny.copyWith(color: AppColors.disabledText),
+                    ),
                   ),
                 ],
               ),
