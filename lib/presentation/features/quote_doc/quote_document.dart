@@ -34,6 +34,25 @@ String quoteMoneyAr(num? n) => formatEgp(n).isEmpty ? '—' : formatEgp(n);
 /// «٪٤٠»
 String quotePercentAr(num? n) => n == null ? '—' : '٪${quoteNumAr(n)}';
 
+/// خلية «الدفعات» في مستند العرض: النسب بس — «٪٤٠/٪٣٠/٪٣٠» في سطر واحد.
+///
+/// قبل كده كانت بتاخد نص الشروط الكامل (`quote_terms_ar`) وتتقص في خلية
+/// بسطرين، فالعميل كان بيشوف أول جملة من الشروط مقطوعة في جدول البيانات.
+/// النص الكامل مكانه شيت الاعتماد، والستة بنود في بلوك «الشروط والأحكام».
+String quotePaymentSplitAr({
+  int? first,
+  int? making,
+  int? delivery,
+  int? deposit,
+}) {
+  final split = <int>[?first, ?making, ?delivery];
+  if (split.length == 3 && split.every((p) => p > 0)) {
+    return split.map((p) => quotePercentAr(p)).join('/');
+  }
+  if (deposit != null && deposit > 0) return quotePercentAr(deposit);
+  return '';
+}
+
 /// 2026-12-16 -> «١٦ ديسمبر ٢٠٢٦» — نفس صيغة التاريخ في باقي التطبيق.
 String quoteDateAr(DateTime? d) {
   if (d == null) return '—';
@@ -285,7 +304,12 @@ class QuoteDocumentData {
       clientAddress: (quote['address'] as String? ?? '').trim(),
       executionPeriod: (quote['execution_period'] as String? ?? '').trim(),
       warranty: (quote['warranty_terms'] as String? ?? '').trim(),
-      payments: (quote['terms_ar'] as String? ?? '').trim(),
+      payments: quotePaymentSplitAr(
+        first: (quote['pay_first_percent'] as num?)?.toInt(),
+        making: (quote['pay_making_percent'] as num?)?.toInt(),
+        delivery: (quote['pay_delivery_percent'] as num?)?.toInt(),
+        deposit: (quote['deposit_percent'] as num?)?.toInt(),
+      ),
       pricingConfidence: quote['pricing_confidence'] as String?,
       items: [
         for (final i in rawItems)
