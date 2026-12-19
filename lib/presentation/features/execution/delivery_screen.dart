@@ -1,3 +1,4 @@
+import '../../../core/formatters.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -13,12 +14,13 @@ import '../../../data/realtime_db_tick.dart';
 import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';
 
-final _deliveryProvider = FutureProvider.family<Delivery?, String>(
-  (ref, requestId) {
-    ref.watch(realtimeDbTickProvider);
-    return ref.watch(deliveryRepositoryProvider).fetchDelivery(requestId);
-  },
-);
+final _deliveryProvider = FutureProvider.family<Delivery?, String>((
+  ref,
+  requestId,
+) {
+  ref.watch(realtimeDbTickProvider);
+  return ref.watch(deliveryRepositoryProvider).fetchDelivery(requestId);
+});
 
 /// التسليم والتركيب والضمان: confirm receipt, star rating +
 /// review, warranty card, maintenance/complaint entry point.
@@ -53,23 +55,25 @@ class _DeliveryScreenState extends ConsumerState<DeliveryScreen> {
   Future<void> _submit() async {
     setState(() => _saving = true);
     try {
-      await ref.read(deliveryRepositoryProvider).submitDelivery(
+      await ref
+          .read(deliveryRepositoryProvider)
+          .submitDelivery(
             requestId: widget.requestId,
             rating: _rating == 0 ? null : _rating,
             review: _review.text.trim().isEmpty ? null : _review.text.trim(),
           );
       ref.invalidate(_deliveryProvider(widget.requestId));
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('شكراً - قيّمنا تجربتك')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('شكراً - قيّمنا تجربتك')));
       }
     } catch (e) {
       logError('delivery_screen._submit', e);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('حصلت مشكلة، جرّب تاني.')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('حصلت مشكلة، جرّب تاني.')));
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -104,7 +108,8 @@ class _DeliveryScreenState extends ConsumerState<DeliveryScreen> {
             );
           }
           final warrantyEnd = d.warrantyEnd;
-          final warrantyActive = warrantyEnd != null &&
+          final warrantyActive =
+              warrantyEnd != null &&
               DateTime.tryParse(warrantyEnd)?.isAfter(DateTime.now()) == true;
 
           return ListView(
@@ -117,8 +122,10 @@ class _DeliveryScreenState extends ConsumerState<DeliveryScreen> {
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.local_shipping_outlined,
-                            color: AppColors.sage700),
+                        const Icon(
+                          Icons.local_shipping_outlined,
+                          color: AppColors.sage700,
+                        ),
                         const SizedBox(width: AppSpace.x2),
                         Text('الاستلام', style: AppText.of(context).section),
                       ],
@@ -126,9 +133,9 @@ class _DeliveryScreenState extends ConsumerState<DeliveryScreen> {
                     const SizedBox(height: AppSpace.x2),
                     Text(
                       d.deliveredAt.isNotEmpty
-                          ? 'تم الاستلام ${DateFormat('d MMMM y', 'ar').format(DateTime.parse(d.deliveredAt).toLocal())}'
+                          ? 'تم الاستلام ${toArabicDigits(DateFormat('d MMMM y', 'ar').format(DateTime.parse(d.deliveredAt).toLocal()))}'
                           : 'الورشة هي اللي بتسجّل التسليم. أول ما يتسجّل هتشوف '
-                              'تفاصيله هنا وتقدر تقيّم التجربة.',
+                                'تفاصيله هنا وتقدر تقيّم التجربة.',
                       style: AppText.of(context).body,
                     ),
                   ],
@@ -152,9 +159,7 @@ class _DeliveryScreenState extends ConsumerState<DeliveryScreen> {
                             onPressed: () =>
                                 setState(() => _rating = _rating == i ? 0 : i),
                             icon: Icon(
-                              i <= _rating
-                                  ? Icons.star
-                                  : Icons.star_border,
+                              i <= _rating ? Icons.star : Icons.star_border,
                               color: AppColors.accentGold,
                               size: 32,
                             ),
@@ -187,10 +192,15 @@ class _DeliveryScreenState extends ConsumerState<DeliveryScreen> {
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.verified_outlined,
-                            color: AppColors.sage700),
+                        const Icon(
+                          Icons.verified_outlined,
+                          color: AppColors.sage700,
+                        ),
                         const SizedBox(width: AppSpace.x2),
-                        Text('بطاقة الضمان', style: AppText.of(context).section),
+                        Text(
+                          'بطاقة الضمان',
+                          style: AppText.of(context).section,
+                        ),
                       ],
                     ),
                     const SizedBox(height: AppSpace.x2),
@@ -198,8 +208,8 @@ class _DeliveryScreenState extends ConsumerState<DeliveryScreen> {
                       warrantyEnd == null
                           ? 'الضمان بيبدأ من تاريخ الاستلام الموقع.'
                           : warrantyActive
-                              ? 'سارية لحد ${DateFormat('d MMMM y', 'ar').format(DateTime.parse(warrantyEnd))}'
-                              : 'انتهت في ${DateFormat('d MMMM y', 'ar').format(DateTime.parse(warrantyEnd))}',
+                          ? 'سارية لحد ${toArabicDigits(DateFormat('d MMMM y', 'ar').format(DateTime.parse(warrantyEnd)))}'
+                          : 'انتهت في ${toArabicDigits(DateFormat('d MMMM y', 'ar').format(DateTime.parse(warrantyEnd)))}',
                       style: AppText.of(context).body.copyWith(
                         color: warrantyActive
                             ? AppColors.sage800
@@ -231,7 +241,10 @@ class _DeliveryScreenState extends ConsumerState<DeliveryScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('مشكلة بعد التسليم؟', style: AppText.of(context).section),
+                    Text(
+                      'مشكلة بعد التسليم؟',
+                      style: AppText.of(context).section,
+                    ),
                     const SizedBox(height: AppSpace.x2),
                     Text(
                       'ارفع صورة للمشكلة من صفحة الشكاوى وهنرب عليك في خلال ساعات العمل.',
@@ -239,9 +252,8 @@ class _DeliveryScreenState extends ConsumerState<DeliveryScreen> {
                     ),
                     const SizedBox(height: AppSpace.x3),
                     OutlinedButton.icon(
-                      onPressed: () => context.push(
-                        '/account/complaint?kind=صيانة',
-                      ),
+                      onPressed: () =>
+                          context.push('/account/complaint?kind=صيانة'),
                       icon: const Icon(Icons.build_outlined),
                       label: const Text('طلب صيانة أو شكوى'),
                       style: OutlinedButton.styleFrom(
