@@ -17,12 +17,9 @@ part 'quote_document_sections_b.dart';
 // Nothing in this file computes money. Every number arrives from the database
 // (get_quote / get_quote_history). The only arithmetic allowed is formatting.
 
-// prepared switch, not applied
-//
-// Ahmed has not decided whether the Latin material codes (AL-07, GR-04 …) stay
-// on the document. Flip this to false and the «الكود» column disappears from
-// الخامات المستخدمة, leaving الخامة and النوع. Nothing else changes.
-// Left at true so the render matches the approved sheet until he answers.
+// الكود اللاتيني للمادة (AL-07، GR-04 …) ظاهر في الورقة زي النسخة المعتمدة.
+// لو اتقرر شيله: false بيشيل عمود «الكود» من الخامات المستخدمة ويسيب
+// الخامة والنوع، ومش بيتغير أي حاجة تانية.
 const bool kShowMaterialCodes = true;
 
 // numbers, Arabic-Indic, formatted once
