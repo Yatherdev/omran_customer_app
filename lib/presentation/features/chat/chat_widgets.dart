@@ -238,19 +238,23 @@ class _AttachmentBubble extends ConsumerWidget {
       );
 
   Widget _image(BuildContext context, String url) {
-    return GestureDetector(
-      onTap: () => showDialog<void>(
-        context: context,
-        builder: (_) => Dialog(
-          backgroundColor: AppColors.page,
-          child: InteractiveViewer(child: AppImage(url: url)),
+    return Semantics(
+      button: true,
+      label: 'افتح الصورة',
+      child: GestureDetector(
+        onTap: () => showDialog<void>(
+          context: context,
+          builder: (_) => Dialog(
+            backgroundColor: AppColors.page,
+            child: InteractiveViewer(child: AppImage(url: url)),
+          ),
         ),
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(10),
-        child: AspectRatio(
-          aspectRatio: 4 / 3,
-          child: AppImage(url: url),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(10),
+          child: AspectRatio(
+            aspectRatio: 4 / 3,
+            child: AppImage(url: url),
+          ),
         ),
       ),
     );
