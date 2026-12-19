@@ -226,14 +226,20 @@ class _ReceiptSheet extends StatelessWidget {
                     children: [
                       Text('المبلغ المدفوع', style: text.glassKvLabel),
                       SizedBox(height: s.d(6)),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.baseline,
-                        textBaseline: TextBaseline.alphabetic,
-                        children: [
-                          Text(moneyAr(receipt.amountEgp), style: text.glassAmount),
-                          SizedBox(width: s.d(6)),
-                          Text('ج.م', style: text.glassHeroUnit),
-                        ],
+                      // المبالغ الكبيرة بتصغّر بدل ما تعدّي بره الكارت.
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
+                          children: [
+                            Text(moneyAr(receipt.amountEgp),
+                                style: text.glassAmount),
+                            SizedBox(width: s.d(6)),
+                            Text('ج.م', style: text.glassHeroUnit),
+                          ],
+                        ),
                       ),
                       SizedBox(height: s.d(7)),
                       Text(
