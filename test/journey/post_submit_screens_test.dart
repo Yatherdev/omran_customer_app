@@ -18,6 +18,7 @@ import 'package:omran/presentation/features/account/warranties_screen.dart';
 import 'package:omran/presentation/features/finance/finance_screen.dart';
 import 'package:omran/presentation/features/payment/payment_data.dart';
 import 'package:omran/presentation/features/payment/proof_screens.dart';
+import 'package:omran/presentation/features/quote_doc/quote_confirm_sheet.dart';
 import 'package:omran/presentation/features/quote_doc/quote_document.dart';
 import 'package:omran/presentation/features/quote_doc/quote_view_screen.dart';
 import 'package:omran/presentation/features/payment/receipt_screen.dart';
@@ -40,6 +41,12 @@ Future<void> _loadFonts() async {
 }
 
 /// مستودع طلبات بيرجّع صف واحد جاهز، من غير شبكة.
+/// مستودع دفعات مش بينده شبكة: الشيت بيتعرض بس، مش بيتأكد.
+class _FakePayments implements PaymentRepository {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 class _FakeRequests implements RequestRepository {
   _FakeRequests(this.row);
 
@@ -327,6 +334,37 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.text('عرض السعر'), findsWidgets);
       expect(find.textContaining('كنبة ٣ مقاعد'), findsWidgets);
+    });
+  }
+
+  // الشيت زي ما بيتفتح فعلاً: modal bottom sheet على الشاشة.
+  for (final size in const [Size(390, 844), Size(360, 640), Size(320, 568)]) {
+    testWidgets('شيت الاعتماد ${size.width.toInt()}', (tester) async {
+      await pump(
+        tester,
+        Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showModalBottomSheet<void>(
+                context: context,
+                isScrollControlled: true,
+                backgroundColor: Colors.transparent,
+                builder: (_) => QuoteConfirmSheet(
+                  snapshot: _quoteView().snapshot,
+                  repository: _FakePayments(),
+                ),
+              ),
+              child: const Text('افتح'),
+            ),
+          ),
+        ),
+        size: size,
+        scale: 1.3,
+      );
+      await tester.tap(find.text('افتح'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.textContaining('فودافون كاش'), findsWidgets);
     });
   }
 

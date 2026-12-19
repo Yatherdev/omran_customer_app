@@ -7,7 +7,6 @@ import 'quote_shared.dart';
 import '../../../core/app_failure.dart';
 import '../../../core/theme/theme.dart';
 
-
 class QuoteConfirmSheet extends ConsumerStatefulWidget {
   const QuoteConfirmSheet({
     super.key,
@@ -31,7 +30,12 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
   static const _methods = [
     ('vodafone_cash', 'فودافون كاش', 'تحويل فوري من المحفظة', true),
     ('instapay', 'إنستاباي', 'من حسابك البنكي', false),
-    ('cash_at_workshop', 'كاش في الورشة', 'بعد المعاينة والاتفاق النهائي', false),
+    (
+      'cash_at_workshop',
+      'كاش في الورشة',
+      'بعد المعاينة والاتفاق النهائي',
+      false,
+    ),
   ];
 
   Future<void> _submit() async {
@@ -48,9 +52,11 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
     }
     if (!s.splitIsValid) {
       final missing = 100 - s.splitTotal;
-      setState(() => _error = missing > 0
-          ? 'النسب لازم تجمع ١٠٠٪، الناقص ${quoteNumAr(missing)}٪. كلّم الفريق.'
-          : 'النسب تعدّت ١٠٠٪. كلّم الفريق.');
+      setState(
+        () => _error = missing > 0
+            ? 'النسب لازم تجمع ١٠٠٪، الناقص ${quoteNumAr(missing)}٪. كلّم الفريق.'
+            : 'النسب تعدّت ١٠٠٪. كلّم الفريق.',
+      );
       return;
     }
     setState(() {
@@ -92,234 +98,243 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 26),
       child: SafeArea(
         top: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SizedBox(height: 10),
-            Container(
-              width: 38,
-              height: 3,
-              decoration: BoxDecoration(
-                color: AppColors.quietLine,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: Semantics(
-                button: true,
-                label: 'اقفل',
-                child: GestureDetector(
-                  onTap: _busy ? null : () => Navigator.of(context).pop(),
-                  child: Container(
-                    width: 28,
-                    height: 28,
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      border: Border.all(color: AppColors.hairline),
-                      borderRadius: BorderRadius.circular(9),
-                    ),
-                    child:
-                        const Icon(Icons.close, size: 14, color: AppColors.primary),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    'تأكيد الطلب',
-                    style: TextStyle(
-                      fontFamily: 'IBMPlexSansArabic',
-                      fontSize: context.sizes.f(20),
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.heading,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    'هتدفع الدفعة الأولى دلوقتي عشان نبدأ التنفيذ.',
-                    style: TextStyle(
-                      fontFamily: 'IBMPlexSansArabic',
-                      fontSize: context.sizes.f(11),
-                      height: 1.6,
-                      color: AppColors.quietText,
-                    ),
-                  ),
-                  const SizedBox(height: 22),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
-                    children: [
-                      Text(
-                        quoteNumAr(deposit),
-                        style: TextStyle(
-                          fontFamily: 'Amiri',
-                          fontSize: context.sizes.f(33),
-                          letterSpacing: -0.5,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.primary,
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        'ج.م',
-                        style: TextStyle(
-                          fontFamily: 'Amiri',
-                          fontSize: context.sizes.f(11),
-                          color: AppColors.quietText,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'الدفعة الأولى من ${quoteNumAr(3)} دفعات · من إجمالي '
-                    '${quoteMoneyAr(total)}',
-                    style: TextStyle(
-                      fontFamily: 'IBMPlexSansArabic',
-                      fontSize: context.sizes.f(9),
-                      color: AppColors.quietText,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (s.hasSplit) ...[
-              const SizedBox(height: 14),
+        // على تليفون صغير وبخط مكبّر الشيت بيطول عن الشاشة، فبيتزحلق
+        // بدل ما زرار التأكيد يتقطع.
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: 10),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
+                width: 38,
+                height: 3,
                 decoration: BoxDecoration(
-                  color: AppColors.cardTop,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.hairline),
-                ),
-                child: QuotePaymentStages(
-                  firstPercent: s.payFirstPercent,
-                  firstAmount: s.payFirstEgp ?? deposit,
-                  makingPercent: s.payMakingPercent,
-                  makingAmount: s.payMakingEgp,
-                  deliveryPercent: s.payDeliveryPercent,
-                  deliveryAmount: s.payDeliveryEgp,
-                  dueNow: 1,
+                  color: AppColors.quietLine,
+                  borderRadius: BorderRadius.circular(2),
                 ),
               ),
-              const SizedBox(height: 12),
-            ] else
               const SizedBox(height: 16),
-            for (final (id, title, sub, fastest) in _methods) ...[
-              _MethodRow(
-                id: id,
-                title: title,
-                subtitle: sub,
-                fastest: fastest,
-                selected: _method == id,
-                onTap: _busy ? null : () => setState(() => _method = id),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Semantics(
+                  button: true,
+                  label: 'اقفل',
+                  child: GestureDetector(
+                    onTap: _busy ? null : () => Navigator.of(context).pop(),
+                    child: Container(
+                      width: 28,
+                      height: 28,
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        border: Border.all(color: AppColors.hairline),
+                        borderRadius: BorderRadius.circular(9),
+                      ),
+                      child: const Icon(
+                        Icons.close,
+                        size: 14,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                  ),
+                ),
               ),
               const SizedBox(height: 8),
-            ],
-            const SizedBox(height: 6),
-            InkWell(
-              onTap: _busy ? null : () => setState(() => _terms = !_terms),
-              borderRadius: BorderRadius.circular(8),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: Row(
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Icon(
-                      _terms
-                          ? Icons.check_box
-                          : Icons.check_box_outline_blank,
-                      size: 18,
-                      color: _terms ? AppColors.primary : AppColors.quieterText,
+                    Text(
+                      'تأكيد الطلب',
+                      style: TextStyle(
+                        fontFamily: 'IBMPlexSansArabic',
+                        fontSize: context.sizes.f(20),
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.heading,
+                      ),
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'أوافق على شروط التنفيذ والاستبدال',
-                        style: TextStyle(
-                          fontFamily: 'IBMPlexSansArabic',
-                          fontSize: context.sizes.f(11.5),
-                          color: AppColors.body,
+                    const SizedBox(height: 12),
+                    Text(
+                      'هتدفع الدفعة الأولى دلوقتي عشان نبدأ التنفيذ.',
+                      style: TextStyle(
+                        fontFamily: 'IBMPlexSansArabic',
+                        fontSize: context.sizes.f(11),
+                        height: 1.6,
+                        color: AppColors.quietText,
+                      ),
+                    ),
+                    const SizedBox(height: 22),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
+                      children: [
+                        Text(
+                          quoteNumAr(deposit),
+                          style: TextStyle(
+                            fontFamily: 'Amiri',
+                            fontSize: context.sizes.f(33),
+                            letterSpacing: -0.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.primary,
+                          ),
                         ),
+                        const SizedBox(width: 4),
+                        Text(
+                          'ج.م',
+                          style: TextStyle(
+                            fontFamily: 'Amiri',
+                            fontSize: context.sizes.f(11),
+                            color: AppColors.quietText,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'الدفعة الأولى من ${quoteNumAr(3)} دفعات · من إجمالي '
+                      '${quoteMoneyAr(total)}',
+                      style: TextStyle(
+                        fontFamily: 'IBMPlexSansArabic',
+                        fontSize: context.sizes.f(9),
+                        color: AppColors.quietText,
                       ),
                     ),
                   ],
                 ),
               ),
-            ),
-            const SizedBox(height: 6),
-            SizedBox(
-              width: double.infinity,
-              height: 50,
-              child: Material(
-                color: _busy ? AppColors.sheetBorder : AppColors.primary,
-                borderRadius: BorderRadius.circular(14),
-                child: InkWell(
-                  onTap: _busy ? null : _submit,
-                  borderRadius: BorderRadius.circular(14),
-                  child: Center(
-                    child: _busy
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: AppColors.onDarkSoft,
-                            ),
-                          )
-                        : Text(
-                            'ادفع الدفعة الأولى وابدأ التنفيذ',
-                            style: TextStyle(
-                              fontFamily: 'IBMPlexSansArabic',
-                              fontSize: context.sizes.f(17),
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.onDarkSoft,
-                            ),
+              if (s.hasSplit) ...[
+                const SizedBox(height: 14),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  decoration: BoxDecoration(
+                    color: AppColors.cardTop,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppColors.hairline),
+                  ),
+                  child: QuotePaymentStages(
+                    firstPercent: s.payFirstPercent,
+                    firstAmount: s.payFirstEgp ?? deposit,
+                    makingPercent: s.payMakingPercent,
+                    makingAmount: s.payMakingEgp,
+                    deliveryPercent: s.payDeliveryPercent,
+                    deliveryAmount: s.payDeliveryEgp,
+                    dueNow: 1,
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ] else
+                const SizedBox(height: 16),
+              for (final (id, title, sub, fastest) in _methods) ...[
+                _MethodRow(
+                  id: id,
+                  title: title,
+                  subtitle: sub,
+                  fastest: fastest,
+                  selected: _method == id,
+                  onTap: _busy ? null : () => setState(() => _method = id),
+                ),
+                const SizedBox(height: 8),
+              ],
+              const SizedBox(height: 6),
+              InkWell(
+                onTap: _busy ? null : () => setState(() => _terms = !_terms),
+                borderRadius: BorderRadius.circular(8),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Row(
+                    children: [
+                      Icon(
+                        _terms
+                            ? Icons.check_box
+                            : Icons.check_box_outline_blank,
+                        size: 18,
+                        color: _terms
+                            ? AppColors.primary
+                            : AppColors.quieterText,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'أوافق على شروط التنفيذ والاستبدال',
+                          style: TextStyle(
+                            fontFamily: 'IBMPlexSansArabic',
+                            fontSize: context.sizes.f(11.5),
+                            color: AppColors.body,
                           ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-            ),
-            if (_error != null) ...[
-              const SizedBox(height: 8),
-              Text(
-                _error!,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontFamily: 'IBMPlexSansArabic',
-                  fontSize: context.sizes.f(9.5),
-                  color: AppColors.deepError,
+              const SizedBox(height: 6),
+              SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: Material(
+                  color: _busy ? AppColors.sheetBorder : AppColors.primary,
+                  borderRadius: BorderRadius.circular(14),
+                  child: InkWell(
+                    onTap: _busy ? null : _submit,
+                    borderRadius: BorderRadius.circular(14),
+                    child: Center(
+                      child: _busy
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: AppColors.onDarkSoft,
+                              ),
+                            )
+                          : Text(
+                              'ادفع الدفعة الأولى وابدأ التنفيذ',
+                              style: TextStyle(
+                                fontFamily: 'IBMPlexSansArabic',
+                                fontSize: context.sizes.f(17),
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.onDarkSoft,
+                              ),
+                            ),
+                    ),
+                  ),
                 ),
+              ),
+              if (_error != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  _error!,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: 'IBMPlexSansArabic',
+                    fontSize: context.sizes.f(9.5),
+                    color: AppColors.deepError,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 10),
+              Text.rich(
+                TextSpan(
+                  style: TextStyle(
+                    fontFamily: 'IBMPlexSansArabic',
+                    fontSize: context.sizes.f(9.5),
+                    height: 1.5,
+                    color: AppColors.quietText,
+                  ),
+                  children: [
+                    TextSpan(text: 'بالتأكيد أنت موافق على شروط التنفيذ و'),
+                    TextSpan(
+                      text: 'الاستبدال.',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    TextSpan(text: '\nهيوصلك إيصال الدفع على الواتساب فورًا.'),
+                  ],
+                ),
+                textAlign: TextAlign.center,
               ),
             ],
-            const SizedBox(height: 10),
-            Text.rich(
-              TextSpan(
-                style: TextStyle(
-                  fontFamily: 'IBMPlexSansArabic',
-                  fontSize: context.sizes.f(9.5),
-                  height: 1.5,
-                  color: AppColors.quietText,
-                ),
-                children: [
-                  TextSpan(text: 'بالتأكيد أنت موافق على شروط التنفيذ و'),
-                  TextSpan(
-                    text: 'الاستبدال.',
-                    style: TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  TextSpan(text: '\nهيوصلك إيصال الدفع على الواتساب فورًا.'),
-                ],
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ],
+          ),
         ),
       ),
     );
