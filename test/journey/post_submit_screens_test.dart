@@ -75,6 +75,26 @@ const _contract = <String, dynamic>{
     'total_egp': 62000,
     'signed_at': null,
     'terms': 'الدفع على ٣ دفعات. الاستبدال خلال ١٤ يوم.',
+    'payments': <Map<String, dynamic>>[
+      <String, dynamic>{
+        'kind': 'deposit',
+        'amount_egp': 18600,
+        'state': 'paid',
+        'due_now': false,
+      },
+      <String, dynamic>{
+        'kind': 'making',
+        'amount_egp': 24800,
+        'state': 'due',
+        'due_now': true,
+      },
+      <String, dynamic>{
+        'kind': 'delivery',
+        'amount_egp': 18600,
+        'state': 'due',
+        'due_now': false,
+      },
+    ],
   },
 };
 
