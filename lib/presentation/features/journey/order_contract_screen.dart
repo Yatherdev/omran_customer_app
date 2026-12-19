@@ -44,7 +44,7 @@ String _paymentState(Map<String, dynamic> p) {
     case 'unknown':
       return 'اتأكد من صفحة الدفعات';
     default:
-      return p['due_now'] == true ? 'مستحقة' : 'لسه مش مستحقة';
+      return p['due_now'] == true ? 'مستحقة' : 'مش مستحقة';
   }
 }
 
