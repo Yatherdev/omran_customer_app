@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../core/env.dart';
 import '../core/error_log.dart';
 
 /// Single place that talks to Supabase Auth and the profiles table.
@@ -25,33 +24,6 @@ class AuthRepository {
       _client.auth.currentUser?.emailConfirmedAt != null;
 
   bool get isSignedIn => _client.auth.currentSession != null;
-
-  /// Sends the SMS OTP. [phone] must be E.164, e.g. +201012345678.
-  /// Dev bypass: the whitelisted number skips SMS entirely.
-  Future<void> sendOtp(String phone) async {
-    if (_isDevBypass(phone)) return;
-    return _client.auth.signInWithOtp(phone: phone);
-  }
-
-  Future<AuthResponse> verifyOtp(String phone, String token) async {
-    if (_isDevBypass(phone)) {
-      if (token != Env.devBypassPassword) {
-        throw const AuthException('الكود غير صحيح');
-      }
-      return _client.auth.signInWithPassword(
-        email: Env.devBypassEmail,
-        password: token,
-      );
-    }
-    return _client.auth.verifyOTP(
-      type: OtpType.sms,
-      phone: phone,
-      token: token,
-    );
-  }
-
-  bool _isDevBypass(String phone) =>
-      Env.devBypassEnabled && phone == Env.devBypassPhone;
 
   /// Email + password sign-in (alternative to phone OTP).
   Future<AuthResponse> signInWithEmail(String email, String password) =>
@@ -106,14 +78,17 @@ class AuthRepository {
     required OtpType type,
     required String tokenHash,
   }) async {
+    // العلم بيتظبط قبل التحقق: تغيير الجلسة بيوصل للراوتر قبل ما الدالة
+    // ترجع، ولو اتأخر كان الراوتر ودّى العميل للرئيسية بدل شاشة الباسورد.
+    if (type == OtpType.recovery) recoverySessionActive = true;
     try {
       await _client.auth.verifyOTP(
         type: type,
         tokenHash: tokenHash,
       );
-      if (type == OtpType.recovery) recoverySessionActive = true;
       return true;
     } catch (e) {
+      if (type == OtpType.recovery) recoverySessionActive = false;
       logError('auth_repository.verifyEmailLink', e);
       return false;
     }
@@ -125,6 +100,21 @@ class AuthRepository {
         .updateUser(UserAttributes(password: newPassword));
     recoverySessionActive = false;
     return res;
+  }
+
+  /// تغيير كلمة السر من جوه الحساب. الباسورد الحالي بيتأكد بإعادة تسجيل
+  /// دخول بنفس الحساب قبل ما الجديد يتحفظ - عشان حد ماسك تليفون مفتوح
+  /// ما يغيّرش الباسورد من غير ما يعرف القديم.
+  Future<void> changePassword({
+    required String email,
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    await _client.auth.signInWithPassword(
+      email: email,
+      password: currentPassword,
+    );
+    await _client.auth.updateUser(UserAttributes(password: newPassword));
   }
 
   /// Sign out every session except this device after a reset.
@@ -139,18 +129,25 @@ class AuthRepository {
         authScreenLaunchMode: LaunchMode.externalApplication,
       );
 
-  /// بياناتي: request an OTP on a NEW phone number. The number is only
-  /// saved after [confirmPhoneChange] verifies the code.
-  Future<void> requestPhoneChange(String phone) =>
-      _client.auth.updateUser(UserAttributes(phone: phone));
+  /// true لو الجلسة الحالية جاية من مزوّد خارجي (جوجل) مش إيميل وباسورد.
+  bool get isSocialSession {
+    final user = _client.auth.currentUser;
+    if (user == null) return false;
+    final provider = user.appMetadata['provider'];
+    return provider is String && provider != 'email';
+  }
 
-  /// بياناتي: verify the phone-change OTP.
-  Future<void> confirmPhoneChange(String phone, String token) =>
-      _client.auth.verifyOTP(
-        type: OtpType.phoneChange,
-        phone: phone,
-        token: token,
-      );
+  /// الاسم اللي المزوّد الخارجي رجّعه مع الجلسة (جوجل). null لو مفيش جلسة
+  /// أو الجلسة إيميل. بيتستخدم في «كمّل حسابك» عشان الخانة تيجي مليانة.
+  String? get providerDisplayName {
+    final meta = _client.auth.currentUser?.userMetadata;
+    if (meta == null) return null;
+    for (final key in const <String>['full_name', 'name']) {
+      final value = meta[key];
+      if (value is String && value.trim().isNotEmpty) return value.trim();
+    }
+    return null;
+  }
 
   Future<void> signOut() => _client.auth.signOut();
 

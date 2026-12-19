@@ -8,9 +8,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/formatters.dart';
-import '../../../data/payment_repository.dart';
+import '../../../data/journey_repository.dart';
 import '../quote_doc/quote_document.dart';
-import '../quote_doc/quote_palette.dart';
 import 'payment_data.dart';
 import '../../../core/theme/theme.dart';
 
@@ -22,15 +21,16 @@ class PaymentDueScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(orderPaymentsProvider(requestId));
+    final journeyAsync = ref.watch(orderJourneyProvider(requestId));
     return Scaffold(
-      backgroundColor: Q.page,
+      backgroundColor: AppColors.page,
       appBar: AppBar(
-        backgroundColor: Q.sheet,
-        foregroundColor: Q.ink,
+        backgroundColor: AppColors.surface,
+        foregroundColor: AppColors.heading,
         title: Text(
           'الدفعات',
           style: TextStyle(
-            fontFamily: Q.plex,
+            fontFamily: 'IBMPlexSansArabic',
             fontSize: context.sizes.f(16),
             fontWeight: FontWeight.w700,
           ),
@@ -39,7 +39,7 @@ class PaymentDueScreen extends ConsumerWidget {
       ),
       body: async.when(
         loading: () => const Center(
-          child: CircularProgressIndicator(strokeWidth: 2, color: Q.primary),
+          child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary),
         ),
         error: (_, __) => Center(
           child: TextButton(
@@ -47,54 +47,79 @@ class PaymentDueScreen extends ConsumerWidget {
             child: const Text('حصلت مشكلة، جرّب تاني'),
           ),
         ),
-        data: (rows) => _body(context, ref, rows),
+        data: (rows) => _body(
+            context,
+            ref,
+            rows,
+            Map<String, dynamic>.from(
+                (journeyAsync.valueOrNull?['cost'] as Map?) ?? const {}),
+          ),
       ),
     );
   }
 
-  Widget _body(BuildContext context, WidgetRef ref, List<OrderPaymentRow> rows) {
+  Widget _body(BuildContext context, WidgetRef ref, List<OrderPaymentRow> rows,
+      Map<String, dynamic> cost) {
     final due = rows.where((r) => r.dueNow).toList();
     final next = due.isEmpty ? null : due.first;
+    num egpOf(String key) => (cost[key] as num?) ?? 0;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 18, 16, 24),
       children: [
+        // إجمالي / مدفوع / متبقي من نفس snapshot بتاع get_order_journey.
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.sheetBorder),
+          ),
+          child: Row(
+            children: [
+              _Total(label: 'الإجمالي', value: egpOf('total_egp')),
+              _Total(label: 'المدفوع', value: egpOf('paid_egp')),
+              _Total(label: 'المتبقي', value: egpOf('remaining_egp')),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
         if (next != null) ...[
           Text(
             'مستحقة عليك دلوقتي',
             style: TextStyle(
-              fontFamily: Q.plex,
+              fontFamily: 'IBMPlexSansArabic',
               fontSize: context.sizes.f(10.5),
               fontWeight: FontWeight.w700,
-              color: Q.gold,
+              color: AppColors.labelSection,
             ),
           ),
           const SizedBox(height: 7),
           Text(
             next.titleAr,
             style: TextStyle(
-              fontFamily: Q.plex,
+              fontFamily: 'IBMPlexSansArabic',
               fontSize: context.sizes.f(23),
               fontWeight: FontWeight.w700,
-              color: Q.ink,
+              color: AppColors.heading,
             ),
           ),
           const SizedBox(height: 8),
           Text(
             '${next.subtitleAr} · ${quotePercentAr(next.percent)} من إجمالي العرض',
             style: TextStyle(
-              fontFamily: Q.plex,
+              fontFamily: 'IBMPlexSansArabic',
               fontSize: context.sizes.f(11.5),
               height: 1.7,
-              color: Q.label,
+              color: AppColors.quietText,
             ),
           ),
           const SizedBox(height: 14),
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Q.sheet,
+              color: AppColors.surface,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: Q.sheetBorder),
+              border: Border.all(color: AppColors.sheetBorder),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -102,19 +127,19 @@ class PaymentDueScreen extends ConsumerWidget {
                 Text(
                   'المطلوب',
                   style: TextStyle(
-                    fontFamily: Q.plex,
+                    fontFamily: 'IBMPlexSansArabic',
                     fontSize: context.sizes.f(10),
-                    color: Q.label,
+                    color: AppColors.quietText,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   formatEgp(next.amountEgp),
                   style: TextStyle(
-                    fontFamily: Q.plex,
+                    fontFamily: 'IBMPlexSansArabic',
                     fontSize: context.sizes.f(27),
                     fontWeight: FontWeight.w700,
-                    color: Q.primary,
+                    color: AppColors.primary,
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -142,10 +167,10 @@ class PaymentDueScreen extends ConsumerWidget {
         Text(
           'كل الدفعات',
           style: TextStyle(
-            fontFamily: Q.plex,
+            fontFamily: 'IBMPlexSansArabic',
             fontSize: context.sizes.f(10.5),
             fontWeight: FontWeight.w700,
-            color: Q.label,
+            color: AppColors.quietText,
           ),
         ),
         const SizedBox(height: 8),
@@ -167,13 +192,48 @@ class PaymentDueScreen extends ConsumerWidget {
               'لسه مفيش دفعات على الطلب ده.',
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontFamily: Q.plex,
+                fontFamily: 'IBMPlexSansArabic',
                 fontSize: context.sizes.f(11.5),
-                color: Q.quiet,
+                color: AppColors.quieterText,
               ),
             ),
           ),
       ],
+    );
+  }
+}
+
+class _Total extends StatelessWidget {
+  const _Total({required this.label, required this.value});
+
+  final String label;
+  final num value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Column(
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              fontFamily: 'IBMPlexSansArabic',
+              fontSize: context.sizes.f(10),
+              color: AppColors.quieterText,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            formatEgp(value.toDouble()),
+            style: TextStyle(
+              fontFamily: 'IBMPlexSansArabic',
+              fontSize: context.sizes.f(13),
+              fontWeight: FontWeight.w700,
+              color: AppColors.heading,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -190,7 +250,7 @@ class _PrimaryAction extends StatelessWidget {
       height: 48,
       width: double.infinity,
       child: Material(
-        color: Q.primary,
+        color: AppColors.primary,
         borderRadius: BorderRadius.circular(12),
         child: InkWell(
           onTap: onTap,
@@ -199,10 +259,10 @@ class _PrimaryAction extends StatelessWidget {
             child: Text(
               label,
               style: TextStyle(
-                fontFamily: Q.plex,
+                fontFamily: 'IBMPlexSansArabic',
                 fontSize: context.sizes.f(14),
                 fontWeight: FontWeight.w700,
-                color: Q.btnText,
+                color: AppColors.onDarkSoft,
               ),
             ),
           ),
@@ -221,17 +281,17 @@ class _PaymentTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (bg, fg) = switch (row.state) {
-      'paid' => (Q.okBg, Q.ok),
-      'rejected' => (Q.failBg, Q.fail),
-      'under_review' => (Q.warnBg, Q.warnFg),
-      _ => (Q.tile, Q.label),
+      'paid' => (AppColors.successTint, AppColors.deepSuccess),
+      'rejected' => (AppColors.errorTint, AppColors.deepError),
+      'under_review' => (AppColors.warningTint, AppColors.warning),
+      _ => (AppColors.cardTop, AppColors.quietText),
     };
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Q.sheet,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Q.sheetBorder),
+        border: Border.all(color: AppColors.sheetBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -245,19 +305,19 @@ class _PaymentTile extends StatelessWidget {
                     Text(
                       row.titleAr,
                       style: TextStyle(
-                        fontFamily: Q.plex,
+                        fontFamily: 'IBMPlexSansArabic',
                         fontSize: context.sizes.f(14),
                         fontWeight: FontWeight.w700,
-                        color: Q.ink,
+                        color: AppColors.heading,
                       ),
                     ),
                     const SizedBox(height: 3),
                     Text(
                       '${row.subtitleAr} · ${quotePercentAr(row.percent)}',
                       style: TextStyle(
-                        fontFamily: Q.plex,
+                        fontFamily: 'IBMPlexSansArabic',
                         fontSize: context.sizes.f(10),
-                        color: Q.quiet,
+                        color: AppColors.quieterText,
                       ),
                     ),
                   ],
@@ -273,7 +333,7 @@ class _PaymentTile extends StatelessWidget {
                 child: Text(
                   row.stateAr,
                   style: TextStyle(
-                    fontFamily: Q.plex,
+                    fontFamily: 'IBMPlexSansArabic',
                     fontSize: context.sizes.f(9.5),
                     fontWeight: FontWeight.w700,
                     color: fg,
@@ -288,10 +348,10 @@ class _PaymentTile extends StatelessWidget {
               Text(
                 formatEgp(row.amountEgp),
                 style: TextStyle(
-                  fontFamily: Q.plex,
+                  fontFamily: 'IBMPlexSansArabic',
                   fontSize: context.sizes.f(15),
                   fontWeight: FontWeight.w700,
-                  color: Q.primary,
+                  color: AppColors.primary,
                 ),
               ),
               const Spacer(),
@@ -310,16 +370,16 @@ class _PaymentTile extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: Q.failBg,
+                color: AppColors.errorTint,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
                 'الورشة رفضت الإثبات: ${row.rejectReason}',
                 style: TextStyle(
-                  fontFamily: Q.plex,
+                  fontFamily: 'IBMPlexSansArabic',
                   fontSize: context.sizes.f(10.5),
                   height: 1.6,
-                  color: Q.fail,
+                  color: AppColors.deepError,
                 ),
               ),
             ),

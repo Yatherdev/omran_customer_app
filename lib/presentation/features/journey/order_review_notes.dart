@@ -22,7 +22,7 @@ class _ReviewerCard extends StatelessWidget {
             child: Text(
               name.characters.first,
               style: AppText.of(context).caption.copyWith(
-                  color: const Color(0xFFF6EEE0),
+                  color: AppColors.onAccent,
                   fontWeight: FontWeight.w700),
             ),
           ),
@@ -322,7 +322,7 @@ class _RoomNoteState extends ConsumerState<_RoomNote> {
                 AppButton(
                   label: 'احفظ الملاحظة',
                   expand: false,
-                  isLoading: _saving,
+                  loading: _saving,
                   onPressed: _controller.text.trim().isEmpty
                       ? null
                       : _save,

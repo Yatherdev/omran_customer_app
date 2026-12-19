@@ -1,177 +1,152 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
-import '../../../data/account_repository.dart';
-import '../../../widgets/feedback.dart';
-import 'account_scaffold.dart';
-import '../../../data/realtime_db_tick.dart';
+import '../../../core/formatters.dart';
+import '../../../core/kit/app_icons.dart';
 import '../../../core/theme/theme.dart';
+import '../../../data/warranty_repository.dart';
+import '../../../widgets/app_empty_state.dart';
+import '../../../widgets/app_skeleton.dart';
+import '../glass/glass_kit.dart';
 
-/// ضماناتي: الضمانات السارية والمنتهية لكل طلب.
-
+/// ضماناتي: كارت واحد، صف لكل ضمان، الحالة باللون.
 class WarrantiesScreen extends ConsumerWidget {
   const WarrantiesScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final warranties = ref.watch(_warrantiesProvider);
-    return AccountScaffold(
+    final async = ref.watch(myWarrantiesProvider);
+    return GlassScaffold(
       title: 'ضماناتي',
-      child: warranties.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+      child: async.when(
+        loading: () => const Padding(
+          padding: EdgeInsets.all(AppSpace.screenPadding),
+          child: AppSkeletonList(rows: 3),
+        ),
         error: (_, __) => AppErrorState(
           title: 'مش قادرين نحمّل الضمانات',
-          onRetry: () => ref.invalidate(_warrantiesProvider),
+          onRetry: () => ref.invalidate(myWarrantiesProvider),
         ),
-        data: (items) {
-          if (items.isEmpty) {
-            return AccountEmptyState(
-              icon: Icons.verified_outlined,
-              title: 'مفيش ضمانات مسجلة',
-              message: 'لما تشتري منتج بضمان، الضمان هيتسجل هنا لوحده.',
-              actionLabel: 'شوف طلباتي',
-              onAction: () => context.go('/requests'),
-              footer:
-                  'الضمان بيمشي من تاريخ الشراء. لو خلص، تقدر تطلب صيانة مدفوعة من نفس الزرار.',
-            );
-          }
-          return ListView(
-            padding: const EdgeInsets.all(AppSpace.screenPadding),
+        data: (items) => items.isEmpty
+            ? const AppEmptyState(
+                title: 'مفيش ضمانات مسجلة',
+                message: 'لما تستلم طلب، ضمان كل قسم بيتسجل هنا لوحده.',
+                iconPaths: OmranIcons.check,
+              )
+            : _WarrantyList(items: items),
+      ),
+    );
+  }
+}
+
+class _WarrantyList extends StatelessWidget {
+  const _WarrantyList({required this.items});
+
+  final List<SectionWarranty> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Sizes.of(context);
+    final active = items.where((w) => w.isActive).length;
+    return ListView(
+      padding: EdgeInsetsDirectional.fromSTEB(
+        s.d(AppSpace.glassPadH),
+        s.d(10),
+        s.d(AppSpace.glassPadH),
+        s.d(40),
+      ),
+      children: [
+        Padding(
+          padding: EdgeInsetsDirectional.symmetric(horizontal: s.d(6)),
+          child: Text(
+            '${toArabicDigits('${items.length}')} ضمانات، '
+            '${toArabicDigits('$active')} سارية',
+            style: AppText.of(context).glassSummary,
+          ),
+        ),
+        SizedBox(height: s.d(AppSpace.glassGapSmall)),
+        GlassCard(
+          radius: AppRadius.glassWarranty,
+          fill: AppColors.glassCardSoft,
+          shadows: AppShadow.glassWarranty,
+          padding: EdgeInsetsDirectional.symmetric(
+              horizontal: s.d(AppSpace.glassPadH), vertical: s.d(2)),
+          child: Column(
             children: [
-              for (final w in items) ...[
-                AccountCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            width: 40,
-                            height: 40,
-                            decoration: BoxDecoration(
-                              color: AppColors.sage100,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: const Icon(
-                              Icons.verified_outlined,
-                              color: AppColors.sage700,
-                            ),
-                          ),
-                          const SizedBox(width: AppSpace.x3),
-                          Expanded(
-                            child: Text(
-                              w.productName,
-                              style: AppText.of(context).section,
-                            ),
-                          ),
-                          _StatusChip(active: w.isActive),
-                        ],
-                      ),
-                      const SizedBox(height: AppSpace.x3),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _InfoBox(
-                              label: 'تاريخ الشراء',
-                              value: _fmt(w.purchasedAt),
-                            ),
-                          ),
-                          const SizedBox(width: AppSpace.x2),
-                          Expanded(
-                            child: _InfoBox(
-                              label: 'تاريخ الانتهاء',
-                              value: _fmt(w.expiresAt),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: AppSpace.x3),
-                      SizedBox(
-                        width: double.infinity,
-                        child: OutlinedButton(
-                          onPressed: () =>
-                              context.push('/account/complaint?kind=صيانة'),
-                          child: const Text('طلب صيانة'),
-                        ),
-                      ),
-                    ],
+              for (var i = 0; i < items.length; i++) ...[
+                if (i > 0)
+                  Divider(height: 1, thickness: 1, color: AppColors.glassLine),
+                _WarrantyRow(item: items[i]),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _WarrantyRow extends StatelessWidget {
+  const _WarrantyRow({required this.item});
+
+  final SectionWarranty item;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Sizes.of(context);
+    final text = AppText.of(context);
+    final tone = item.isActive ? AppColors.success : AppColors.error;
+    final days = item.isActive ? item.daysLeft.clamp(0, 100000) : 0;
+    return InkWell(
+      onTap: () => context.push('/account/complaint?kind=صيانة'),
+      child: Padding(
+        padding: EdgeInsetsDirectional.symmetric(
+            vertical: s.d(AppSpace.glassRowPadVTight)),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: s.d(7),
+                  height: s.d(7),
+                  decoration: BoxDecoration(color: tone, shape: BoxShape.circle),
+                ),
+                SizedBox(width: s.d(8)),
+                Text(item.titleAr, style: text.glassWarrantyTitle),
+                const Spacer(),
+                Text('فاضل ${toArabicDigits('$days')} يوم',
+                    style: text.glassWarrantyLeft.copyWith(color: tone)),
+              ],
+            ),
+            SizedBox(height: s.d(10)),
+            Row(
+              children: [
+                Text(item.orderNumber, style: text.glassWarrantyNo),
+                SizedBox(width: s.d(12)),
+                Expanded(
+                  child: ThinBar(
+                    value: _remainingShare(item),
+                    color: tone,
+                    height: AppSize.glassBarThin,
+                    track: AppColors.glassTrackSoft,
                   ),
                 ),
-                const SizedBox(height: AppSpace.x3),
               ],
-              Text(
-                'الضمان بيمشي من تاريخ الشراء. لو خلص، تقدر تطلب صيانة مدفوعة من نفس الزرار.',
-                style: AppText.of(context).caption,
-                textAlign: TextAlign.center,
-              ),
-            ],
-          );
-        },
-      ),
-    );
-  }
-
-  static String _fmt(String? iso) {
-    final d = DateTime.tryParse(iso ?? '');
-    return d == null ? '-' : DateFormat('d MMM y', 'ar').format(d);
-  }
-}
-
-final _warrantiesProvider = FutureProvider(
-  (ref) {
-    ref.watch(realtimeDbTickProvider);
-    return ref.watch(accountRepositoryProvider).fetchWarranties();
-  },
-);
-
-class _StatusChip extends StatelessWidget {
-  const _StatusChip({required this.active});
-
-  final bool active;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: active ? AppColors.sage100 : AppColors.clay100,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        active ? 'سارية' : 'منتهية',
-        style: AppText.of(context).caption.copyWith(
-          color: active ? AppColors.sage700 : AppColors.clay700,
+            ),
+          ],
         ),
       ),
     );
   }
-}
 
-class _InfoBox extends StatelessWidget {
-  const _InfoBox({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpace.x3),
-      decoration: BoxDecoration(
-        color: AppColors.oak100,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label, style: AppText.of(context).caption),
-          const SizedBox(height: 2),
-          Text(value, style: AppText.of(context).bodyMedium),
-        ],
-      ),
-    );
+  /// نسبة المدة الفاضلة من إجمالي مدة الضمان.
+  double _remainingShare(SectionWarranty item) {
+    final start = DateTime.tryParse(item.startsOn);
+    final end = DateTime.tryParse(item.endsOn);
+    if (start == null || end == null) return item.isActive ? 1 : 0;
+    final total = end.difference(start).inDays;
+    if (total <= 0) return item.isActive ? 1 : 0;
+    return (item.daysLeft / total).clamp(0.0, 1.0);
   }
 }
-

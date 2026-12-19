@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../data/account_repository.dart';
+import '../../../data/auth_repository.dart';
 import '../../../data/catalog_repository.dart';
 import '../../../data/models.dart';
 import '../../../data/request_repository.dart';
@@ -16,6 +18,7 @@ import '../../../widgets/app_chip.dart';
 import '../../../widgets/app_empty_state.dart';
 import '../../../widgets/app_flow_scaffold.dart';
 import 'full_furnishing_journey.dart';
+import 'journey_controller.dart';
 import 'journey_steps.dart';
 import 'section_content.dart';
 import '../../../widgets/app_section_label.dart';
@@ -44,6 +47,9 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
   bool _submitting = false;
   bool _offline = false;
   String? _error;
+  /// عنوان التسليم اللي هيستخدمه submit_request: الافتراضي من
+  /// customer_addresses، ولو مفيش area البروفايل.
+  String? _address;
 
   @override
   void initState() {
@@ -57,9 +63,37 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
       final request = await repo.fetchRequest(widget.requestId);
       final photos = await repo.fetchPhotos(widget.requestId);
       final fieldRows = await repo.fetchFieldValues(widget.requestId);
-      final urls = <String, String>{};
-      for (final p in photos) {
-        urls[p.id] = await ref.read(catalogRepositoryProvider).signedUrl('request-media', p.storagePath);
+      // التوقيع بالتوازي: صورة واحدة بتفشل متسقطش الشاشة — بتتخطى
+      // وباقي الصور بتظهر بلينكاتها.
+      final catalog = ref.read(catalogRepositoryProvider);
+      final signed = await Future.wait(<Future<MapEntry<String, String>?>>[
+        for (final p in photos)
+          catalog
+              .signedUrl('request-media', p.storagePath)
+              .then<MapEntry<String, String>?>(
+                (url) => MapEntry<String, String>(p.id, url),
+              )
+              .catchError((_) => null),
+      ]);
+      final urls = <String, String>{
+        for (final e in signed)
+          if (e != null) e.key: e.value,
+      };
+      // العنوان المحفوظ للتسليم — فشله ميكسرش الملخص.
+      String? address;
+      try {
+        final addresses =
+            await ref.read(accountRepositoryProvider).fetchAddresses();
+        final a = addresses.where((x) => x.isDefault).firstOrNull ??
+            (addresses.isEmpty ? null : addresses.first);
+        if (a != null) {
+          address = [a.city, a.street, a.landmark ?? '']
+              .map((s) => s.trim())
+              .where((s) => s.isNotEmpty)
+              .join('، ');
+        }
+      } catch (_) {
+        address = null;
       }
       if (!mounted) return;
       setState(() {
@@ -69,6 +103,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
         _urls
           ..clear()
           ..addAll(urls);
+        _address = address;
         _loading = false;
         _offline = false;
       });
@@ -84,7 +119,8 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
   }
 
   String get _section {
-    final c = _request?['categories'] as Map<String, dynamic>?;
+    final raw = _request?['categories'];
+    final c = raw is Map ? Map<String, dynamic>.from(raw) : null;
     return (c?['name_ar'] as String?) ?? 'طلبك';
   }
 
@@ -140,49 +176,10 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
     return last < 0 || last >= _rooms.length ? 0 : last;
   }
 
-  /// {n} of {m}: photos, notes, place, each required field, level, needs.
-  ({int done, int total}) get _readiness {
-    // المقاسات في طلب الأوضة الواحدة في request_field_values، وفي الفرش
-    // الكامل جوه كل أوضة — العدّاد بيقرا الاتنين.
-    final fields = _fields;
-    final rooms = _rooms;
-    final total = 2 +
-        (rooms.isEmpty ? fields.length : _roomFieldCount(rooms)) +
-        2;
-    var done = 0;
-    if (_photos.isNotEmpty) done++;
-    if (_notes > 0) done++;
-    if (rooms.isEmpty) {
-      done += fields.values.where((v) => (v as Map)['value_cm'] != null).length;
-    } else {
-      for (final room in rooms) {
-        final rf = (room['fields'] as Map?) ?? const <String, dynamic>{};
-        done += rf.values.where((v) => v is Map && v['value_cm'] != null).length;
-      }
-    }
-    // جاهزية المكان بقت على الأوضة (request_rooms / حمولة الأوضة). قيمة
-    // الطلب القديمة لسه بتتحسب للطلبات اللي اتكتبت قبل الميجريشن.
-    final requestReady = _request?['place_ready'] as String?;
-    final anyRoomReady = rooms.any((room) {
-      final v = room['place_ready'];
-      return v is String && v.isNotEmpty;
-    });
-    if (requestReady != null || anyRoomReady) done++;
-    // المستوى بيتكتب على الطلب في وضع الأوضة الواحدة، وجوه الأوضة في الفرش.
-    if ((_request?['level'] as String?) != null ||
-        (rooms.isNotEmpty && rooms.first['level'] != null)) {
-      done++;
-    }
-    return (done: done, total: total);
-  }
-
-  int _roomFieldCount(List<Map<String, dynamic>> rooms) {
-    var n = 0;
-    for (final room in rooms) {
-      n += ((room['fields'] as Map?) ?? const <String, dynamic>{}).length;
-    }
-    return n;
-  }
+  /// «X من Y جاهزة»: من الكنترولر، اللي بيعد اللي اتحفظ فعلًا
+  /// (صور + مكان + إجابات + مقاسات لكل أوضة، والأولويات على الطلب).
+  ({int done, int total}) get _readiness =>
+      ref.read(journeyControllerProvider(widget.requestId)).readiness;
 
   Future<void> _submit() async {
     setState(() {
@@ -212,12 +209,13 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
   /// الصور، عشان الشريط يمشي من أول خطوة وميرجعش لورا.
   void _startSingle() {
     ref.read(fullFurnishingProvider.notifier).state =
-        const FullFurnishingState(mode: OrderJourneyMode.single);
+        const FullFurnishingState();
     context.go('/request/new/rooms');
   }
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(journeyControllerProvider(widget.requestId));
     final ready = _readiness;
     final plan = journeyPlanOf(ref, widget.requestId);
     return AppFlowScaffold(
@@ -321,6 +319,42 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                       onEdit: () => _edit('notes'),
                     ),
                     const SizedBox(height: AppSpace.x4),
+                    // «هيتبعت على» + تغيير: submit_request بيكتب
+                    // area_text من العنوان الافتراضي المحفوظ.
+                    Builder(builder: (context) {
+                      final profileArea = (ref
+                                  .watch(profileProvider)
+                                  .valueOrNull?['area'] as String?)
+                              ?.trim() ??
+                          '';
+                      final shown = (_address?.isNotEmpty == true
+                              ? _address!
+                              : profileArea)
+                          .trim();
+                      if (shown.isEmpty) return const SizedBox.shrink();
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'هيتبعت على: $shown',
+                            style: AppType.of(context)
+                                .caption
+                                .copyWith(color: AppColors.ink2),
+                          ),
+                          Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: TextButton(
+                              onPressed: () async {
+                                await context.push('/account/addresses');
+                                if (context.mounted) _load();
+                              },
+                              child: const Text('تغيير'),
+                            ),
+                          ),
+                          const SizedBox(height: AppSpace.x2),
+                        ],
+                      );
+                    }),
                     const AppBanner(
                       message: 'مفيش سعر هنا. العرض بيطلع بعد المراجعة الفنية، ببنود واضحة وإجمالي واحد.',
                       tone: AppBannerTone.info,

@@ -69,7 +69,7 @@ class _RoomsSheetState extends State<_RoomsSheet> {
       builder: (context, scroll) {
         return Container(
           decoration: const BoxDecoration(
-            color: _cSheet,
+            color: AppColors.ground,
             borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
           ),
           child: ListView(
@@ -107,9 +107,9 @@ class _RoomsSheetState extends State<_RoomsSheet> {
                   vertical: 14,
                 ),
                 decoration: BoxDecoration(
-                  color: _cCream,
+                  color: AppColors.paperAlt,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: _cSoftLine),
+                  border: Border.all(color: AppColors.divider),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -117,19 +117,19 @@ class _RoomsSheetState extends State<_RoomsSheet> {
                     Text(
                       'أوضة ${_twoDigits(_tab + 1)}',
                       style: TextStyle(
-                        fontSize: _s(context, 2.4, 8.5, 10),
+                        fontSize: context.sizes.f(2.4 * Sizes.designWidth / 100).clamp(8.5, 10),
                         fontWeight: FontWeight.w700,
-                        color: _cOrange,
+                        color: AppColors.orange,
                       ),
                     ),
                     const SizedBox(height: 3),
                     Text(
                       activeName,
                       style: TextStyle(
-                        fontSize: _s(context, 4.9, 15, 20),
+                        fontSize: context.sizes.f(4.9 * Sizes.designWidth / 100).clamp(15, 20),
                         height: 1.25,
                         fontWeight: FontWeight.w700,
-                        color: _cInk,
+                        color: AppColors.ink,
                       ),
                     ),
                     const SizedBox(height: 10),

@@ -9,7 +9,6 @@ class AppHeader extends StatelessWidget {
     super.key,
     required this.title,
     this.subtitle,
-    this.roomLabel,
     this.actionLabel,
     this.onAction,
     this.onBack,
@@ -20,19 +19,14 @@ class AppHeader extends StatelessWidget {
   /// «الخطوة التالتة من خمس · الأسئلة»
   final String? subtitle;
 
-  /// «الغرفة التانية من تلاتة · المطبخ». في طلبات الفرش الكامل بس.
-  final String? roomLabel;
-
   final String? actionLabel;
   final VoidCallback? onAction;
   final VoidCallback? onBack;
 
-  static const _heightWithRoom = 66.0;
-
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: roomLabel == null ? AppSize.header : _heightWithRoom,
+      height: AppSize.header,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.screenPadding),
         child: Row(
@@ -53,10 +47,6 @@ class AppHeader extends StatelessWidget {
                   if (subtitle != null)
                     Text(subtitle!,
                         style: AppType.of(context).headerSub, overflow: TextOverflow.ellipsis),
-                  if (roomLabel != null)
-                    Text(roomLabel!,
-                        style: AppType.of(context).tiny.copyWith(color: AppColors.ink3),
-                        overflow: TextOverflow.ellipsis),
                 ],
               ),
             ),

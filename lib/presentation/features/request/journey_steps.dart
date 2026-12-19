@@ -45,12 +45,9 @@ class JourneyStop {
 /// كل خطوات الطلب بالترتيب، لأي وضع ولأي عدد أوض.
 class JourneyPlan {
   const JourneyPlan({
-    required this.mode,
     required this.roomCount,
     this.simple = false,
   });
-
-  final OrderJourneyMode mode;
 
   /// عدد الأوض المختارة. أقل من واحد بيتعامل كواحد.
   final int roomCount;
@@ -58,8 +55,6 @@ class JourneyPlan {
   /// قسم «أخرى»: الكارت بيوعد بـ«صورة وملاحظات»، فالرحلة بتبقى صور +
   /// ملاحظات + مراجعة بس — من غير مكان ولا أسئلة ولا مقاسات ولا ميزانية.
   final bool simple;
-
-  bool get isSingle => mode == OrderJourneyMode.single;
 
   /// اسم القسم اللي ليه المسار القصير.
   static const String otherSectionName = 'أخرى';
@@ -78,7 +73,6 @@ class JourneyPlan {
   static const String sizeKey = 'size';
   static const String roomNotesKey = 'room-notes';
   static const String budgetKey = 'budget';
-  static const String notesKey = 'notes';
   static const String reviewKey = 'review';
 
   /// أسماء خطوات الأوضة الستة، بالترتيب.
@@ -112,7 +106,6 @@ class JourneyPlan {
     sizeKey,
     roomNotesKey,
     budgetKey,
-    notesKey,
     reviewKey,
   ];
 
@@ -134,11 +127,6 @@ class JourneyPlan {
     JourneyStop(
       key: budgetKey,
       label: 'الأولويات والميزانية',
-      phase: JourneyPhase.project,
-    ),
-    JourneyStop(
-      key: notesKey,
-      label: 'ملاحظاتك',
       phase: JourneyPhase.project,
     ),
     JourneyStop(
@@ -181,7 +169,7 @@ class JourneyPlan {
       : <JourneyStop>[
           JourneyStop(
             key: roomsKey,
-            label: isSingle ? 'اختيار الأوضة' : 'اختيار الأوض',
+            label: 'اختيار الأوضة',
             phase: JourneyPhase.roomPick,
           ),
           for (var r = 0; r < rooms; r++) ...roomStops(r),
@@ -189,9 +177,32 @@ class JourneyPlan {
         ];
 
   /// الشريط اللي بيتعرض تحت الهيدر: اسم لكل خطوة في الطلب كله.
+  /// الأسماء دي للهيدر (عنوان الخطوة اللي أنت فيها) — مش للرسم.
   OrderSteps get bar => OrderSteps(<String>[
         for (final stop in stops) stop.label,
       ]);
+
+  /// الشريط المرسوم: قطعة لكل أوضة + «الأولويات» + «المراجعة».
+  /// العدد بيفضل عدد الأوض + ٢ مهما كان عدد الخطوات، فالقطع تفضل مقروءة.
+  OrderSteps get segments => simple
+      ? OrderSteps(<String>[for (final stop in stops) stop.label])
+      : OrderSteps(<String>[
+          for (var r = 0; r < rooms; r++) 'أوضة ${r + 1}',
+          projectStops[0].label,
+          projectStops[1].label,
+        ]);
+
+  /// رقم القطعة المرسومة (يبدأ من ١) للخطوة رقم [step] (برضه من ١).
+  int segmentOf(int step) {
+    if (simple) return step;
+    final list = stops;
+    if (list.isEmpty) return 1;
+    final stop = list[(step - 1).clamp(0, list.length - 1)];
+    if (stop.key == projectStops[0].key) return rooms + 1;
+    if (stop.key == projectStops[1].key) return rooms + 2;
+    // اختيار الأوضة وأي خطوة جوه أوضة بتقع على قطعة الأوضة بتاعتها.
+    return ((stop.isRoom ? stop.roomIndex : null) ?? 0) + 1;
+  }
 
   /// رقم الخطوة (يبدأ من ١) لمفتاح وشاشة أوضة معينة.
   /// مش لاقي الخطوة؟ بنرجع آخر خطوة بدل رقم غلط على الشاشة.
@@ -226,10 +237,8 @@ class JourneyPlan {
 final journeyPlanProvider = FutureProvider.family<JourneyPlan, String>(
   (ref, requestId) async {
     final request = await ref.watch(roomRequestProvider(requestId).future);
-    final mode = modeOf(request, ref.read(fullFurnishingProvider).mode);
     final rooms = roomsOf(request).length;
     return JourneyPlan(
-      mode: mode,
       roomCount: rooms < 1 ? 1 : rooms,
       simple: isSimpleRequest(request),
     );
@@ -255,7 +264,6 @@ JourneyPlan journeyPlanOf(WidgetRef ref, String? requestId) {
   final state = ref.watch(fullFurnishingProvider);
   final picked = state.picked;
   return JourneyPlan(
-    mode: state.mode,
     roomCount: picked.isEmpty ? 1 : picked.length,
     simple: picked.length == 1 &&
         JourneyPlan.isSimpleSection(picked.first.nameAr),
@@ -264,8 +272,7 @@ JourneyPlan journeyPlanOf(WidgetRef ref, String? requestId) {
 
 /// نفس الخطة من غير ما نستنى الطلب — للشاشات اللي مش خطوة في الرحلة
 /// (زي متابعة الطلب أو مشاركة الطلب) واللي الشريط فيها مخفي أصلاً.
-const JourneyPlan emptyJourneyPlan =
-    JourneyPlan(mode: OrderJourneyMode.single, roomCount: 1);
+const JourneyPlan emptyJourneyPlan = JourneyPlan(roomCount: 1);
 
 /// أول خطوة ناقصة في الطلب — المكان اللي العميل بيرجعله لو قفل التطبيق
 /// أو فتح المسودة من «طلباتي». دالة صافية على الطلب المحفوظ، فبتتختبر.
@@ -312,8 +319,6 @@ String resumeLeafFor(Map<String, dynamic> request) {
   final hasPriorities = priorities is List && priorities.isNotEmpty;
   final band = request['budget_band'];
   if (!hasPriorities && (band == null || band == 'undecided')) return 'budget';
-  final notes = (request['notes'] as String?)?.trim() ?? '';
-  if (notes.isEmpty) return 'notes';
   return 'review';
 }
 

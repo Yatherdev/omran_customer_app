@@ -124,6 +124,66 @@ final class AppText {
 
   TextStyle get authToast =>
       _style(size: 12.5, weight: FontWeight.w400, color: AppColors.white);
+
+  // ---- Glass language. Sizes are the design values from the approved screens. ----
+  TextStyle get glassHeroNumber => _style(
+      size: 46, weight: FontWeight.w800, color: AppColors.primary,
+      family: kufi, height: 1.18, letterSpacing: -1.2);
+  TextStyle get glassHeroUnit =>
+      _style(size: 12, weight: FontWeight.w700, color: AppColors.glassGold);
+  TextStyle get glassLabel =>
+      _style(size: 11, weight: FontWeight.w400, color: AppColors.glassLabel);
+  TextStyle get glassFigureValue => _style(
+      size: 19, weight: FontWeight.w700, color: AppColors.primary, letterSpacing: -0.2);
+  TextStyle get glassFigureLabel =>
+      _style(size: 9, weight: FontWeight.w400, color: AppColors.glassMeta);
+  TextStyle get glassPercent =>
+      _style(size: 11, weight: FontWeight.w700, color: AppColors.glassWarm);
+  TextStyle get glassChip =>
+      _style(size: 9.5, weight: FontWeight.w700, color: AppColors.glassWarm);
+  TextStyle get glassOkChip =>
+      _style(size: 9.5, weight: FontWeight.w700, color: AppColors.success);
+  TextStyle get glassQuickLabel =>
+      _style(size: 10, weight: FontWeight.w700, color: AppColors.glassQuickLabel);
+  TextStyle get glassSectionLink =>
+      _style(size: 11, weight: FontWeight.w700, color: AppColors.glassLink);
+  TextStyle get glassRowTitle =>
+      _style(size: 14.5, weight: FontWeight.w700, color: AppColors.glassInk);
+  TextStyle get glassRowSub =>
+      _style(size: 10, weight: FontWeight.w400, color: AppColors.glassFaint);
+  TextStyle get glassRowAmount => _style(
+      size: 17, weight: FontWeight.w700, color: AppColors.glassInk, letterSpacing: -0.2);
+  TextStyle get glassRowAmountSub =>
+      _style(size: 9, weight: FontWeight.w500, color: AppColors.glassFaint);
+  TextStyle get glassStatValue => _style(
+      size: 18, weight: FontWeight.w700, color: AppColors.primary, letterSpacing: -0.2);
+  TextStyle get glassStatLabel =>
+      _style(size: 9.5, weight: FontWeight.w400, color: AppColors.glassFaint);
+  TextStyle get glassSummary =>
+      _style(size: 11, weight: FontWeight.w400, color: AppColors.glassLabel);
+  TextStyle get glassWarrantyTitle =>
+      _style(size: 14, weight: FontWeight.w700, color: AppColors.glassInk);
+  TextStyle get glassWarrantyLeft =>
+      _style(size: 13, weight: FontWeight.w700, color: AppColors.glassInk);
+  TextStyle get glassWarrantyNo => _style(
+      size: 9.5, weight: FontWeight.w400, color: AppColors.glassMeta, letterSpacing: 0.3);
+  TextStyle get glassCompany =>
+      _style(size: 15, weight: FontWeight.w700, color: AppColors.glassInk);
+  TextStyle get glassCompanyMeta => _style(
+      size: 10, weight: FontWeight.w400, color: AppColors.glassSoft, height: 1.85);
+  TextStyle get glassReceiptNo =>
+      _style(size: 10.5, weight: FontWeight.w400, color: AppColors.glassSoft);
+  TextStyle get glassKvLabel =>
+      _style(size: 10.5, weight: FontWeight.w400, color: AppColors.glassFaint);
+  TextStyle get glassKvValue =>
+      _style(size: 12, weight: FontWeight.w700, color: AppColors.glassInk);
+  TextStyle get glassAmount => _style(
+      size: 40, weight: FontWeight.w800, color: AppColors.primary,
+      family: kufi, height: 1.2, letterSpacing: -1);
+  TextStyle get glassNote => _style(
+      size: 9.5, weight: FontWeight.w400, color: AppColors.glassMeta, height: 1.7);
+  TextStyle get glassButton =>
+      _style(size: 14, weight: FontWeight.w700, color: AppColors.glassButtonInk);
 }
 
 /// The dense scale used by the card and row kit. It runs one step smaller than

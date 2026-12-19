@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../data/quote_repository.dart';
 import 'quote_document.dart';
-import 'quote_palette.dart';
 import 'quote_shared.dart';
 import 'quote_view_screen.dart';
 import '../../../core/theme/theme.dart';
@@ -67,14 +66,14 @@ class _QuoteArrivalScreenState extends ConsumerState<QuoteArrivalScreen> {
   Widget build(BuildContext context) {
     final versionId = _versionId;
     return Scaffold(
-      backgroundColor: Q.page,
+      backgroundColor: AppColors.page,
       appBar: AppBar(
-        backgroundColor: Q.sheet,
-        foregroundColor: Q.ink,
+        backgroundColor: AppColors.surface,
+        foregroundColor: AppColors.heading,
         title: Text(
           'عرض السعر',
           style: TextStyle(
-            fontFamily: Q.plex,
+            fontFamily: 'IBMPlexSansArabic',
             fontSize: context.sizes.f(16),
             fontWeight: FontWeight.w700,
           ),
@@ -108,21 +107,21 @@ class _QuoteArrivalScreenState extends ConsumerState<QuoteArrivalScreen> {
                   Text(
                     'عرض سعر جديد',
                     style: TextStyle(
-                      fontFamily: Q.plex,
+                      fontFamily: 'IBMPlexSansArabic',
                       fontSize: context.sizes.f(10.5),
                       letterSpacing: 1.1,
-                      color: Q.label,
+                      color: AppColors.quietText,
                     ),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     'عرضك جاهز للمراجعة',
                     style: TextStyle(
-                      fontFamily: Q.plex,
+                      fontFamily: 'IBMPlexSansArabic',
                       fontSize: context.sizes.f(23),
                       height: 1.25,
                       fontWeight: FontWeight.w700,
-                      color: Q.ink,
+                      color: AppColors.heading,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -130,10 +129,10 @@ class _QuoteArrivalScreenState extends ConsumerState<QuoteArrivalScreen> {
                     'فريق عمران راجع طلبك وحسب السعر. بص على البنود '
                     'والمواصفات، ولو كل حاجة تمام أكده عشان نبدأ التنفيذ.',
                     style: TextStyle(
-                      fontFamily: Q.plex,
+                      fontFamily: 'IBMPlexSansArabic',
                       fontSize: context.sizes.f(11.5),
                       height: 1.75,
-                      color: Q.label,
+                      color: AppColors.quietText,
                     ),
                   ),
                   const SizedBox(height: 14),
@@ -157,10 +156,10 @@ class _QuoteArrivalScreenState extends ConsumerState<QuoteArrivalScreen> {
                             Text(
                               'عرض ${quoteOfferNoAr(d.offerNumber)}',
                               style: TextStyle(
-                                fontFamily: Q.plex,
+                                fontFamily: 'IBMPlexSansArabic',
                                 fontSize: context.sizes.f(13),
                                 fontWeight: FontWeight.w700,
-                                color: Q.ink,
+                                color: AppColors.heading,
                               ),
                             ),
                           ],
@@ -169,7 +168,7 @@ class _QuoteArrivalScreenState extends ConsumerState<QuoteArrivalScreen> {
                         const Divider(
                           height: 1,
                           thickness: 1,
-                          color: Q.rowLine,
+                          color: AppColors.rowLine,
                         ),
                         const SizedBox(height: 10),
                         QuoteRow(
@@ -208,7 +207,7 @@ class _QuoteArrivalScreenState extends ConsumerState<QuoteArrivalScreen> {
                         const Divider(
                           height: 1,
                           thickness: 1,
-                          color: Q.rowLine,
+                          color: AppColors.rowLine,
                         ),
                         const SizedBox(height: 4),
                         if (d.hasSplit)
@@ -238,9 +237,9 @@ class _QuoteArrivalScreenState extends ConsumerState<QuoteArrivalScreen> {
                         Text(
                           'تقدر تعمل إيه هنا',
                           style: TextStyle(
-                            fontFamily: Q.plex,
+                            fontFamily: 'IBMPlexSansArabic',
                             fontSize: context.sizes.f(10.5),
-                            color: Q.label,
+                            color: AppColors.quietText,
                           ),
                         ),
                         SizedBox(height: 10),
@@ -266,8 +265,8 @@ class _QuoteArrivalScreenState extends ConsumerState<QuoteArrivalScreen> {
             Container(
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
               decoration: const BoxDecoration(
-                color: Q.page,
-                border: Border(top: BorderSide(color: Q.barLine)),
+                color: AppColors.page,
+                border: Border(top: BorderSide(color: AppColors.hairline)),
               ),
               child: SafeArea(
                 top: false,
@@ -315,16 +314,16 @@ class _ActionHint extends StatelessWidget {
       padding: EdgeInsets.only(bottom: last ? 0 : 10),
       child: Row(
         children: [
-          Icon(icon, size: 15, color: Q.copper),
+          Icon(icon, size: 15, color: AppColors.accent),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               text,
               style: TextStyle(
-                fontFamily: Q.plex,
+                fontFamily: 'IBMPlexSansArabic',
                 fontSize: context.sizes.f(11.5),
                 height: 1.6,
-                color: Q.money,
+                color: AppColors.body,
               ),
             ),
           ),

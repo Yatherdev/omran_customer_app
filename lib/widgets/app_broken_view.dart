@@ -9,6 +9,7 @@
 //
 // الملف ده مش بيعتمد على Theme ولا MediaQuery ولا أي حاجة ممكن تكون مش
 // موجودة وقت الخطأ، عشان يشتغل حتى لو الشجرة نفسها واقعة.
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../core/app_error_reporter.dart';
@@ -56,6 +57,7 @@ class AppBrokenView extends StatelessWidget {
         message: 'حصلت مشكلة في الشاشة دي.',
         code: 'UNK',
         operation: 'build',
+        technical: technical,
       );
     } else {
       _lastBuildTechnical = technical;
@@ -119,6 +121,24 @@ class AppBrokenView extends StatelessWidget {
                           'كود: $shownCode',
                           textAlign: TextAlign.center,
                           style: AppType.of(context).tiny.copyWith(color: AppColors.ink3),
+                        ),
+                      ],
+                      // فيDebug بس: نص الخطأ الحقيقي تحت الكود عشان أي كراش
+                      // يتشخّص من على الجهاز. في release مبتظهرش.
+                      if (kDebugMode &&
+                          (failure?.technical ?? '').isNotEmpty) ...[
+                        SizedBox(height: AppSpace.x2),
+                        Directionality(
+                          textDirection: TextDirection.ltr,
+                          child: Text(
+                            failure!.technical,
+                            textAlign: TextAlign.center,
+                            maxLines: 6,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppType.of(context).tiny.copyWith(
+                              color: AppColors.danger,
+                            ),
+                          ),
                         ),
                       ],
                       SizedBox(height: tight ? AppSpace.x2 : AppSpace.x4),

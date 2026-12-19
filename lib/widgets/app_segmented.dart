@@ -34,7 +34,7 @@ class AppSegmented extends StatelessWidget {
                   color: on ? AppColors.paper : Colors.transparent,
                   borderRadius: BorderRadius.circular(9),
                   boxShadow: on
-                      ? const [BoxShadow(color: Color(0x142A1D14), blurRadius: 2, offset: Offset(0, 1))]
+                      ? const [BoxShadow(color: AppColors.shadowSegmented, blurRadius: 2, offset: Offset(0, 1))]
                       : null,
                 ),
                 child: Text(

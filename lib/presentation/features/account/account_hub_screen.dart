@@ -7,7 +7,9 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../data/account_repository.dart';
 import '../../../data/auth_repository.dart';
 import '../../../data/realtime_db_tick.dart';
+import '../../../core/auth_strings.dart';
 import '../../../core/formatters.dart';
+import '../../../core/kit/app_icons.dart';
 import '../../../widgets/app_bell_button.dart';
 import 'account_scaffold.dart';
 import 'membership_card.dart';
@@ -96,11 +98,22 @@ class AccountHubScreen extends ConsumerWidget {
                     value: language,
                     onTap: () => context.push('/account/language'),
                   ),
+                  AccountRow(
+                    icon: Icons.lock_outline,
+                    label: AuthStrings.passwordLabel,
+                    onTap: () => context.push('/account/password'),
+                  ),
                 ]),
                 const SizedBox(height: AppSpace.x4),
 
                 const AccountSectionLabel('محتواي', icon: Icons.auto_awesome_outlined),
                 AccountGroup(rows: [
+                  AccountRow(
+                    icon: Icons.account_balance_wallet_outlined,
+                    iconPaths: OmranIcons.money,
+                    label: 'حسابي المالي',
+                    onTap: () => context.push('/account/finance'),
+                  ),
                   const _WarrantyRow(),
                 ]),
                 const SizedBox(height: AppSpace.x4),

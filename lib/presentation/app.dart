@@ -16,8 +16,10 @@ import 'features/account/about_legal_screens.dart';
 import 'features/account/complaint_screen.dart';
 import 'features/account/warranties_screen.dart';
 import 'features/account/account_details_screen.dart';
+import 'features/account/change_password_screen.dart';
 import 'features/account/addresses_screen.dart';
 import 'features/account/language_screen.dart';
+import 'features/finance/finance_screen.dart';
 import 'features/auth/profile_screen.dart';
 import 'features/auth_v2/confirm_screen.dart';
 import 'features/auth_v2/forgot_screen.dart';
@@ -27,8 +29,6 @@ import 'features/auth_v2/success_screen.dart';
 import 'features/auth_v2/signup_screen.dart';
 import 'features/home/home_shell.dart';
 import 'features/notifications/notifications_screen.dart';
-import 'features/request/full_furnishing_journey.dart';
-import 'features/request/notes_screen.dart';
 import 'features/request/order_budget_screen.dart';
 import 'features/request/room_camera_screen.dart';
 import 'features/request/room_flow_shell.dart';
@@ -45,13 +45,13 @@ import 'features/chat/conversations_screen.dart';
 import 'features/execution/delivery_screen.dart';
 import 'features/expert_notes/expert_notes_screen.dart';
 import 'features/payment/payment_due_screen.dart';
+import 'features/payment/receipt_screen.dart';
 import 'features/payment/proof_screens.dart';
 import 'features/payment/transfer_screen.dart';
 import 'features/payment/visit_confirmed_screen.dart';
 import 'features/payment/visit_screen.dart';
 import 'features/journey/order_contract_screen.dart';
 import 'features/journey/order_production_screen.dart';
-import 'features/journey/order_receipt_screen.dart';
 import 'features/journey/order_review_screen.dart';
 import 'features/quote_doc/quote_approved_screen.dart';
 import 'features/quote_doc/quote_arrival_screen.dart';
@@ -91,6 +91,31 @@ final routerProvider = Provider<GoRouter>((ref) {
     loggedIn = authRepo.isSignedIn;
     notifier.value++;
   });
+  // البروفايل الناقص (اسم/تليفون/عنوان) بيودّي /profile من الراوتر نفسه —
+  // مصدر واحد للقاعدة، مش تبقى متكررة في كل شاشة.
+  var profileReady = false;
+  var profileComplete = false;
+  ref.listen(profileProvider, (_, next) {
+    next.when(
+      data: (p) {
+        profileReady = true;
+        final name = (p?['full_name'] as String?)?.trim() ?? '';
+        final phone = (p?['phone'] as String?)?.trim() ?? '';
+        final area = (p?['area'] as String?)?.trim() ?? '';
+        profileComplete =
+            name.isNotEmpty && phone.isNotEmpty && area.isNotEmpty;
+        notifier.value++;
+      },
+      error: (_, __) {
+        // فشل الجلب ميمنعش العميل: نسيبه يعدّي عشان مايدخلش في لوب
+        // تحويل، والشاشة نفسها بتعرض الخطأ.
+        profileReady = true;
+        profileComplete = true;
+        notifier.value++;
+      },
+      loading: () {},
+    );
+  }, fireImmediately: true);
   ref.onDispose(() {
     sub.cancel();
     notifier.dispose();
@@ -116,6 +141,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       final loc = state.matchedLocation;
       // The splash gates itself and navigates to '/' when done.
       if (loc == '/splash') return null;
+      // رابط استعادة كلمة السر: بعد التحقق من الرابط بنودّي العميل على
+      // شاشة الباسورد الجديد مرة واحدة، بدل ما الجلسة الجديدة تودّيه للرئيسية.
+      if (loggedIn &&
+          AuthRepository.recoverySessionActive &&
+          AppRecovery.pendingLocation == '/auth/reset') {
+        AppRecovery.takePendingLocation();
+        if (loc != '/auth/reset') return '/auth/reset';
+      }
       final onAuthFlow = loc.startsWith('/auth/');
       // Legal pages are static copy; the signup terms line links to them
       // before a session exists.
@@ -126,7 +159,14 @@ final routerProvider = Provider<GoRouter>((ref) {
           onAuthFlow &&
           !(loc == '/auth/reset' && AuthRepository.recoverySessionActive) &&
           loc != '/auth/success') {
-        return '/home';
+        return profileReady && !profileComplete ? '/profile' : '/home';
+      }
+      // بروفايل ناقص = ممنوع أي مكان تاني غير شاشة إكمال البيانات.
+      if (loggedIn &&
+          profileReady &&
+          !profileComplete &&
+          loc != '/profile') {
+        return '/profile';
       }
       return null;
     },
@@ -171,8 +211,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       // Static 'new' segment must win over ':id' — declared first.
       GoRoute(
         path: '/request/new/rooms',
-        builder: (_, __) =>
-            const RoomPickerScreen(mode: OrderJourneyMode.single),
+        builder: (_, __) => const RoomPickerScreen(),
       ),
       // المسار القديم لملاحظات الصور: بقى خطوة لكل أوضة، فالقديم
       // بيتحوّل على أوضة ٠ عشان أي لينك قديم أو deep link ما يقعش.
@@ -181,22 +220,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         redirect: (_, state) =>
             '/request/${state.pathParameters['id']}/room/0/photo-notes',
       ),
-      GoRoute(
-        path: '/request/:id/notes',
-        builder: (_, state) =>
-            NotesScreen(requestId: state.pathParameters['id']!),
-      ),
       // نفس شاشة اختيار الأوض، بس بمعرّف الطلب من المسار، عشان ترجّع
       // الاختيار المحفوظ من الطلب نفسه، مش من ذاكرة التطبيق.
       GoRoute(
         path: '/request/:id/rooms',
         builder: (_, state) =>
             RoomPickerScreen(requestId: state.pathParameters['id']),
-      ),
-      GoRoute(
-        path: '/full-furnishing',
-        builder: (_, __) =>
-            const RoomPickerScreen(mode: OrderJourneyMode.full),
       ),
       // أقسام الطلب المفرد: كل كارت بيبدأ طلب single بالقسم المختار.
       GoRoute(
@@ -378,11 +407,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       // Order journey screens.
       GoRoute(
-        path: '/order/:id/receipt',
-        builder: (_, state) =>
-            OrderReceiptScreen(requestId: state.pathParameters['id']!),
-      ),
-      GoRoute(
         path: '/order/:id/review',
         builder: (_, state) =>
             OrderReviewScreen(requestId: state.pathParameters['id']!),
@@ -453,6 +477,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, __) => const AccountDetailsScreen(),
       ),
       GoRoute(
+        path: '/account/password',
+        builder: (_, __) => const ChangePasswordScreen(),
+      ),
+      GoRoute(
         path: '/account/addresses',
         builder: (_, __) => const AddressesScreen(),
       ),
@@ -463,6 +491,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/account/warranties',
         builder: (_, __) => const WarrantiesScreen(),
+      ),
+      GoRoute(
+        path: '/account/finance',
+        builder: (_, __) => const FinanceScreen(),
+      ),
+      GoRoute(
+        path: '/payment/:paymentId/receipt',
+        builder: (_, state) =>
+            ReceiptScreen(paymentId: state.pathParameters['paymentId']!),
       ),
       GoRoute(
         path: '/account/complaint',

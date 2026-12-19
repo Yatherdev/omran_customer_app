@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../data/catalog_repository.dart';
-import '../../../data/models.dart';
 import '../../../data/request_repository.dart';
 import '../../../core/kit/app_icons.dart';
 import '../../../widgets/app_banner.dart';
@@ -18,7 +17,7 @@ import '../../../widgets/app_level_card.dart';
 import '../../../widgets/app_section_label.dart';
 import '../../../widgets/app_skeleton.dart';
 import '../../../widgets/app_thumb_strip.dart';
-import 'full_furnishing_journey.dart';
+import 'journey_controller.dart';
 import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';
 
@@ -43,19 +42,24 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
   final ImagePicker _picker = ImagePicker();
   final Map<String, String> _urls = <String, String>{};
 
-  RoomLoad? _load;
-  bool _hasPhoto = false;
   bool _loading = true;
   bool _busy = false;
   String? _error;
+
+  // المكان والصورة من الكنترولر — الشاشة مابتمسكش بيانات طلب.
+  JourneyState get _journey =>
+      ref.read(journeyControllerProvider(widget.requestId ?? 'new'));
+  JourneyController get _ctl =>
+      ref.read(journeyControllerProvider(widget.requestId ?? 'new').notifier);
+  RoomDraft get _room => _journey.room(widget.index);
+  bool get _hasPhoto => _room.placePhotoId != null;
 
   /// رقم الطلب — null قبل إنشاء المسودة.
   String? _requestId;
 
   /// جاهزية مكان الأوضة دي: ready | finishing | under_construction |
-  /// design_only. بتتكتب على الأوضة نفسها (request_rooms)، مش على الطلب —
-  /// فأوضة «لسه بيتشطب» مابتلغي «جاهز» بتاعة أوضة تانية في الفرش الكامل.
-  String? _ready;
+  /// design_only. بتتكتب على الأوضة نفسها، مش على الطلب.
+  String? get _ready => _room.placeReady.isEmpty ? null : _room.placeReady;
 
   /// الاختيارات الأربعة اللي في البريف، بنفس صيغة التصميم (كارت لكل اختيار).
   static const _readyOptions = <(String, String)>[
@@ -73,140 +77,43 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
   }
 
   Future<void> _read() async {
-    final id = _requestId;
-    if (id == null) {
-      setState(() => _loading = false);
-      return;
-    }
-    final request = await ref.read(roomRequestProvider(id).future);
-    if (!mounted) return;
-    // الجاهزية على الأوضة. لو الأوضة دي لسه مش متسجلة (مسودة المفرد قبل
-    // اختيار الأوضة) بنقرا قيمة الطلب القديمة كاحتياطي.
-    final savedRooms = roomsOf(request);
-    final savedReady = widget.index < savedRooms.length
-        ? savedRooms[widget.index]['place_ready']
-        : request?['place_ready'];
-    if (savedReady is String && placeReadyValues.contains(savedReady)) {
-      _ready = savedReady;
-    }
-    // مزامنة الذاكرة مع الطلب: الوضع ورقم الطلب بيتحفظوا عشان
-    // room_picker ميعملش مسودة جديدة بعد إعادة تشغيل التطبيق.
-    final mode = modeOf(request, ref.read(fullFurnishingProvider).mode);
-    if (request != null) {
-      ref.read(fullFurnishingProvider.notifier).state =
-          FullFurnishingState(
-        requestId: id,
-        picked: ref.read(fullFurnishingProvider).picked,
-        mode: mode,
-      );
-    }
-    // في وضع الأوضة الواحدة الصورة دي بتيجي قبل اختيار الأوضة —
-    // فمفيش requests.rooms لسه، وده مش خطأ: بنقرا الصور على طول.
-    if (roomsOf(request).isEmpty) {
-      List<RequestPhoto> photos = <RequestPhoto>[];
-      try {
-        photos = await ref
-            .read(requestRepositoryProvider)
-            .fetchPhotos(id);
-      } catch (e) {
-        logError('room_place_screen._read', e);
-        photos = <RequestPhoto>[];
-      }
-      final mine = <RequestPhoto>[
-        for (final p in photos)
-          if (p.roomIndex == widget.index && p.kind == 'place') p,
-      ];
-      if (!mounted) return;
+    if (_requestId == null) {
       setState(() {
-        _load = null;
-        _hasPhoto = mine.isNotEmpty;
         _loading = false;
-        _error = null;
-      });
-      final catalog = ref.read(catalogRepositoryProvider);
-      for (final photo in mine) {
-        if (_urls.containsKey(photo.id)) continue;
-        final url = await catalog.signedUrl('request-media', photo.storagePath);
-        if (!mounted) return;
-        setState(() => _urls[photo.id] = url);
-      }
-      return;
-    }
-    final load = roomLoadFromRequest(request, id, widget.index);
-    if (!mounted) return;
-    if (!load.ok) {
-      setState(() {
-        _load = load;
-        _loading = false;
-        _error = load.error;
+        _error = 'الطلب مش موجود، ابدأ من اختيار الأوضة';
       });
       return;
     }
-    final photoId = load.room['place_photo_id'];
+    await _ctl.load();
+    if (!mounted) return;
+    final state = _journey;
+    if (!state.loaded || widget.index >= state.rooms.length) {
+      setState(() {
+        _loading = false;
+        _error = 'الأوضة مش موجودة، ابدأ من اختيار الأوضة';
+      });
+      return;
+    }
     setState(() {
-      _load = load;
-      _hasPhoto = photoId is String && photoId.isNotEmpty;
       _loading = false;
       _error = null;
     });
-    final photos = await ref
-        .read(requestRepositoryProvider)
-        .fetchPhotos(id);
-    final mine = photos
-        .where((p) => p.id == photoId || p.roomIndex == widget.index && p.kind == 'place')
-        .toList();
-    if (mine.isEmpty) return;
+    final photoId = _room.placePhotoId;
+    if (photoId == null) return;
     final catalog = ref.read(catalogRepositoryProvider);
-    for (final photo in mine) {
-      if (_urls.containsKey(photo.id)) continue;
-      final url = await catalog.signedUrl('request-media', photo.storagePath);
+    for (final p in _journey.photos) {
+      if (p.id != photoId || _urls.containsKey(p.id)) continue;
+      final url = await catalog.signedUrl('request-media', p.storagePath);
       if (!mounted) return;
-      setState(() => _urls[photo.id] = url);
+      setState(() => _urls[p.id] = url);
     }
   }
 
   Future<void> _setReady(String value) async {
-    final id = _requestId;
-    final previous = _ready;
-    setState(() {
-      _ready = value;
-      _error = null;
-    });
-    if (id == null) return;
-    final repo = ref.read(requestRepositoryProvider);
-    try {
-      final load = _load;
-      if (load != null && load.ok) {
-        // الكتابة على الأوضة: الحمولة (requests.rooms) وصف الأوضة
-        // (request_rooms) في نفس النداء — مفيش مكان بيتكتب لوحده.
-        final room = Map<String, dynamic>.from(load.room);
-        room['place_ready'] = value;
-        await saveRoom(repo, id, widget.index, room);
-        if (!mounted) return;
-        setState(() => _load = RoomLoad(
-              requestId: load.requestId,
-              rooms: <Map<String, dynamic>>[
-                for (var i = 0; i < load.rooms.length; i++)
-                  i == load.index ? room : load.rooms[i],
-              ],
-              index: load.index,
-            ));
-        ref.invalidate(roomRequestProvider(id));
-      } else {
-        // مفيش أوضة لسه: القيمة بتتكتب على الطلب لحد ما الأوضة تتسجل،
-        // وبعدها بتتنقل مع الحمولة في saveJourneyRooms.
-        await repo.savePlaceReady(id, value);
-      }
-    } catch (e) {
-      logError('room_place_screen._setReady', e);
-      // الحفظ فشل: الاختيار بيرجع زي ما كان، والعميل بيشوف إنه محتاج
-      // يحاول تاني — مش شريحة مختارة على قيمة مش متسجلة.
-      if (!mounted) return;
-      setState(() {
-        _ready = previous;
-        _error = 'الاختيار ماحفظش، جرّب تاني';
-      });
-    }
+    // الجاهزية على الأوضة في الكنترولر، وهو اللي بيحفظ.
+    _ctl.setPlaceReady(widget.index, value);
+    setState(() => _error = null);
+    await _ctl.flush();
   }
 
   Future<void> _pick(ImageSource source) async {
@@ -227,18 +134,12 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
         kind: 'place',
         roomIndex: widget.index,
       );
-      final load = _load;
-      if (load != null && load.ok) {
-        final room = Map<String, dynamic>.from(load.room);
-        room['place_photo_id'] = id;
-        await saveRoom(repo, requestId, widget.index, room);
-        ref.invalidate(roomRequestProvider(requestId));
-      }
+      // الصورة بتتربط بالأوضة في الكنترولر، والحفظ عليه.
+      _ctl.setPlacePhoto(widget.index, id);
+      await _ctl.flush();
+      await _ctl.reload();
       if (!mounted) return;
-      setState(() {
-        _hasPhoto = true;
-        _busy = false;
-      });
+      setState(() => _busy = false);
     } catch (e) {
       logError('room_place_screen._pick', e);
       if (mounted) {
@@ -250,43 +151,28 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
     }
   }
 
-  /// وضع الأوضة الواحدة: الأوضة بتتختار قبل الكاميرا، فلو الطلب فيه أوضة
-  /// خلاص بنكمّل على أسئلتها. اختيار الأوضة بيفضل للطلبات القديمة اللي
-  /// اتبدت من الكاميرا (مسودة من غير أوض).
-  /// وضع الفرش بيكمّل على أسئلة الأوضة.
+  /// الترتيب بقى: أوضة الأول، وبعدها صور. فالأوضة موجودة دايمًا هنا.
   Future<void> _goNext() async {
-    final id = _requestId;
-    // الوضع من الطلب المحفوظ — الذاكرة احتياطي لو مفيش طلب لسه.
-    final mode = id == null
-        ? ref.read(fullFurnishingProvider).mode
-        : await ref.read(journeyModeProvider(id).future);
-    if (!mounted) return;
-    if (mode == OrderJourneyMode.single) {
-      final request =
-          id == null ? null : await ref.read(roomRequestProvider(id).future);
-      if (!mounted) return;
-      if (roomsOf(request).isNotEmpty) {
-        context.push('/request/$id/room/${widget.index}/questions');
-        return;
-      }
-      // معرّف الطلب الحقيقي، مش 'new' — الاختيار بيترجع من الطلب نفسه.
-      context.push('/request/${id ?? 'new'}/rooms');
+    if (_requestId == null) {
+      context.pushReplacement('/request/new/rooms');
       return;
     }
-    if (id == null) return;
-    setState(() => _busy = true);
-    await ref.read(roomRequestProvider(id).future);
+    if (_journey.rooms.isEmpty || widget.index >= _journey.rooms.length) {
+      setState(() => _error = 'الأوضة مش موجودة، ابدأ من اختيار الأوضة');
+      return;
+    }
+    await _ctl.flush();
     if (!mounted) return;
-    setState(() => _busy = false);
-    context.push(
-      '/request/$id/room/${widget.index}/questions',
-    );
+    context.push('/request/$_requestId/room/${widget.index}/questions');
   }
 
   void _next() => _goNext();
 
   @override
   Widget build(BuildContext context) {
+    // اشتراك في الكنترولر: أي تغيير في الطلب بيرسم الشاشة تاني.
+    ref.watch(journeyControllerProvider(widget.requestId ?? 'new'));
+
     // أي فشل قراءة بيظهر في البانر فوق المحتوى — مفيش صفحة خطأ
     // بتستبدل الخطوة، ومحتوى الاختيار بيفضل معروض.
     return AppFlowBody(

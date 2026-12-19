@@ -7,11 +7,11 @@ class _SheetHandle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Container(
-        width: _s(context, 9.4, 30, 40),
+        width: context.sizes.d(9.4 * Sizes.designWidth / 100).clamp(30, 40),
         height: 4,
         margin: const EdgeInsets.only(top: 10, bottom: 4),
         decoration: BoxDecoration(
-          color: _cHandle,
+          color: AppColors.border2,
           borderRadius: BorderRadius.circular(2),
         ),
       ),
@@ -44,19 +44,19 @@ class _SheetHeader extends StatelessWidget {
                 Text(
                   title,
                   style: TextStyle(
-                    fontSize: _s(context, 4, 13.5, 16.5),
+                    fontSize: context.sizes.f(4 * Sizes.designWidth / 100).clamp(13.5, 16.5),
                     height: 1.2,
                     fontWeight: FontWeight.w700,
-                    color: _cInk,
+                    color: AppColors.ink,
                   ),
                 ),
                 const SizedBox(height: 3),
                 Text(
                   subtitle,
                   style: TextStyle(
-                    fontSize: _s(context, 2.4, 8.5, 10),
+                    fontSize: context.sizes.f(2.4 * Sizes.designWidth / 100).clamp(8.5, 10),
                     height: 1.2,
-                    color: _cSub,
+                    color: AppColors.ink2,
                   ),
                 ),
               ],
@@ -65,13 +65,13 @@ class _SheetHeader extends StatelessWidget {
           GestureDetector(
             onTap: onClose,
             child: Container(
-              width: _s(context, 8.4, 26, 32),
-              height: _s(context, 8.4, 26, 32),
+              width: context.sizes.d(8.4 * Sizes.designWidth / 100).clamp(26, 32),
+              height: context.sizes.d(8.4 * Sizes.designWidth / 100).clamp(26, 32),
               decoration: const BoxDecoration(
-                color: _cClose,
+                color: AppColors.paper,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.close, size: 16, color: _cBrown),
+              child: const Icon(Icons.close, size: 16, color: AppColors.primary),
             ),
           ),
         ],
@@ -238,7 +238,7 @@ class _FieldsGrid extends StatelessWidget {
           Container(
             padding: const EdgeInsets.only(top: 9, bottom: 10),
             decoration: const BoxDecoration(
-              border: Border(bottom: BorderSide(color: _cRowLine)),
+              border: Border(bottom: BorderSide(color: AppColors.divider)),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -263,20 +263,20 @@ class _FieldsGrid extends StatelessWidget {
         Text(
           spec.label,
           style: TextStyle(
-            fontSize: _s(context, 2.4, 8.5, 10),
+            fontSize: context.sizes.f(2.4 * Sizes.designWidth / 100).clamp(8.5, 10),
             height: 1.2,
             fontWeight: FontWeight.w500,
-            color: _cSub,
+            color: AppColors.ink2,
           ),
         ),
         const SizedBox(height: 4),
         Text(
           spec.value,
           style: TextStyle(
-            fontSize: _s(context, 3.1, 10.5, 13),
+            fontSize: context.sizes.f(3.1 * Sizes.designWidth / 100).clamp(10.5, 13),
             height: 1.55,
             fontWeight: empty ? FontWeight.w400 : FontWeight.w500,
-            color: empty ? _cFaint : _cInk,
+            color: empty ? AppColors.ink3 : AppColors.ink,
           ),
         ),
       ],
@@ -294,9 +294,9 @@ class _SheetNote extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
       decoration: BoxDecoration(
-        color: _cStrip,
-        borderRadius: BorderRadius.circular(_s(context, 3, 9, 13)),
-        border: Border.all(color: _cLine),
+        color: AppColors.accentSoft,
+        borderRadius: BorderRadius.circular(context.sizes.d(3 * Sizes.designWidth / 100).clamp(9, 13)),
+        border: Border.all(color: AppColors.border2),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -305,18 +305,18 @@ class _SheetNote extends StatelessWidget {
           Text(
             'ملاحظتك',
             style: TextStyle(
-              fontSize: _s(context, 2.4, 8.5, 10),
+              fontSize: context.sizes.f(2.4 * Sizes.designWidth / 100).clamp(8.5, 10),
               fontWeight: FontWeight.w700,
-              color: _cOrange,
+              color: AppColors.orange,
             ),
           ),
           const SizedBox(height: 5),
           Text(
             text,
             style: TextStyle(
-              fontSize: _s(context, 3, 10, 12.5),
+              fontSize: context.sizes.f(3 * Sizes.designWidth / 100).clamp(10, 12.5),
               height: 1.7,
-              color: _cInk,
+              color: AppColors.ink,
             ),
           ),
         ],
@@ -332,7 +332,7 @@ class _SheetCloseButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(_s(context, 3.4, 10, 14));
+    final radius = BorderRadius.circular(context.sizes.d(3.4 * Sizes.designWidth / 100).clamp(10, 14));
     return Material(
       color: AppColors.paper,
       borderRadius: radius,
@@ -340,18 +340,18 @@ class _SheetCloseButton extends StatelessWidget {
         borderRadius: radius,
         onTap: onTap,
         child: Container(
-          height: _s(context, 11.4, 40, 46),
+          height: context.sizes.d(11.4 * Sizes.designWidth / 100).clamp(40, 46),
           alignment: Alignment.center,
           decoration: BoxDecoration(
             borderRadius: radius,
-            border: Border.all(color: _cCardLine),
+            border: Border.all(color: AppColors.border2),
           ),
           child: Text(
             'اقفل',
             style: TextStyle(
-              fontSize: _s(context, 3.2, 11, 13.5),
+              fontSize: context.sizes.f(3.2 * Sizes.designWidth / 100).clamp(11, 13.5),
               fontWeight: FontWeight.w700,
-              color: _cBrown,
+              color: AppColors.primary,
             ),
           ),
         ),
@@ -375,28 +375,28 @@ class _SheetAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(_s(context, 3.4, 10, 14));
+    final radius = BorderRadius.circular(context.sizes.d(3.4 * Sizes.designWidth / 100).clamp(10, 14));
     return Opacity(
       opacity: enabled ? 1 : 0.5,
       child: Material(
-        color: filled ? _cInk : AppColors.paper,
+        color: filled ? AppColors.ink : AppColors.paper,
         borderRadius: radius,
         child: InkWell(
           borderRadius: radius,
           onTap: enabled ? onTap : null,
           child: Container(
-            height: _s(context, 11, 38, 46),
+            height: context.sizes.d(11 * Sizes.designWidth / 100).clamp(38, 46),
             alignment: Alignment.center,
             decoration: BoxDecoration(
               borderRadius: radius,
-              border: filled ? null : Border.all(color: _cCardLine),
+              border: filled ? null : Border.all(color: AppColors.border2),
             ),
             child: Text(
               label,
               style: TextStyle(
-                fontSize: _s(context, 3.1, 10.5, 13),
+                fontSize: context.sizes.f(3.1 * Sizes.designWidth / 100).clamp(10.5, 13),
                 fontWeight: FontWeight.w700,
-                color: filled ? _cStrip : _cOrange,
+                color: filled ? AppColors.accentSoft : AppColors.orange,
               ),
             ),
           ),
@@ -419,8 +419,8 @@ class _Thumb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final size = _s(context, 9.8, 32, 42);
-    final radius = BorderRadius.circular(_s(context, 2.6, 9, 13));
+    final size = context.sizes.d(9.8 * Sizes.designWidth / 100).clamp(32, 42).toDouble();
+    final radius = BorderRadius.circular(context.sizes.d(2.6 * Sizes.designWidth / 100).clamp(9, 13));
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -429,19 +429,19 @@ class _Thumb extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: radius,
           border: Border.all(
-            color: selected ? _cOrange : Colors.transparent,
+            color: selected ? AppColors.orange : Colors.transparent,
             width: 2,
           ),
         ),
         child: ClipRRect(
           borderRadius: radius,
           child: url.isEmpty
-              ? const ColoredBox(color: _cPhotoBg)
+              ? const ColoredBox(color: AppColors.paperAlt)
               : Image.network(
                   url,
                   fit: BoxFit.cover,
                   errorBuilder: (_, __, ___) =>
-                      const ColoredBox(color: _cPhotoBg),
+                      const ColoredBox(color: AppColors.paperAlt),
                 ),
         ),
       ),
@@ -456,15 +456,15 @@ class _AddThumb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final size = _s(context, 9.8, 32, 42);
+    final size = context.sizes.d(9.8 * Sizes.designWidth / 100).clamp(32, 42).toDouble();
     return GestureDetector(
       onTap: onTap,
       child: Container(
         width: size,
         height: size,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(_s(context, 2.6, 9, 13)),
-          border: Border.all(color: _cThumbLine, width: 1.5),
+          borderRadius: BorderRadius.circular(context.sizes.d(2.6 * Sizes.designWidth / 100).clamp(9, 13)),
+          border: Border.all(color: AppColors.border2, width: 1.5),
         ),
         child: const CustomPaint(painter: _DashedBorderPainter()),
       ),
@@ -478,7 +478,7 @@ class _DashedBorderPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = _cThumbLine
+      ..color = AppColors.border2
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5;
     final rrect = RRect.fromRectAndRadius(

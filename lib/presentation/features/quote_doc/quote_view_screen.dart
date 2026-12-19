@@ -14,10 +14,9 @@ import 'package:share_plus/share_plus.dart';
 import '../../../core/error_log.dart';
 import '../../../data/payment_repository.dart';
 import '../../../data/quote_repository.dart';
-import '../../../widgets/overlays.dart';
+import '../../../widgets/app_toast.dart';
 import 'quote_confirm_sheet.dart';
 import 'quote_document.dart';
-import 'quote_palette.dart';
 import 'quote_shared.dart';
 import '../../../core/theme/theme.dart';
 
@@ -102,15 +101,15 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
   Widget build(BuildContext context) {
     final async = ref.watch(quoteViewProvider(widget.versionId));
     return Scaffold(
-      backgroundColor: Q.page,
+      backgroundColor: AppColors.page,
       appBar: AppBar(
-        backgroundColor: Q.primary,
-        foregroundColor: Q.btnText,
+        backgroundColor: AppColors.primary,
+        foregroundColor: AppColors.onDarkSoft,
         elevation: 0,
         title: Text(
           'عرض السعر',
           style: TextStyle(
-            fontFamily: Q.plex,
+            fontFamily: 'IBMPlexSansArabic',
             fontSize: context.sizes.f(16),
             fontWeight: FontWeight.w700,
           ),
@@ -129,15 +128,15 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    border: Border.all(color: Q.btnLine),
+                    border: Border.all(color: AppColors.quietLine),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
                     '${quoteNumAr(async.value!.index)} من ${quoteNumAr(async.value!.count)}',
                     style: TextStyle(
-                      fontFamily: Q.plex,
+                      fontFamily: 'IBMPlexSansArabic',
                       fontSize: context.sizes.f(11),
-                      color: Q.btnText,
+                      color: AppColors.onDarkSoft,
                     ),
                   ),
                 ),
@@ -178,7 +177,7 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
   /// سطر بيقول للعميل إن فيه نسخة أحدث، ويفتحه على مقارنة النسخ.
   Widget _newerVersionBanner(QuoteViewData data) {
     return Material(
-      color: Q.tile,
+      color: AppColors.cardTop,
       child: InkWell(
         onTap: () => context.push(
           '/request/${data.snapshot.requestId}/versions',
@@ -187,20 +186,20 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
           child: Row(
             children: [
-              const Icon(Icons.info_outline, size: 14, color: Q.copper),
+              const Icon(Icons.info_outline, size: 14, color: AppColors.accent),
               const SizedBox(width: 7),
               Expanded(
                 child: Text(
                   'فيه نسخة أحدث — اضغط تشوفها',
                   style: TextStyle(
-                    fontFamily: Q.plex,
+                    fontFamily: 'IBMPlexSansArabic',
                     fontSize: context.sizes.f(11),
                     fontWeight: FontWeight.w700,
-                    color: Q.ink,
+                    color: AppColors.heading,
                   ),
                 ),
               ),
-              const Icon(Icons.chevron_left, size: 16, color: Q.copper),
+              const Icon(Icons.chevron_left, size: 16, color: AppColors.accent),
             ],
           ),
         ),
@@ -212,18 +211,18 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
   Widget _validityStrip(QuoteViewData data) {
     final d = data.doc;
     return Container(
-      color: Q.tile,
+      color: AppColors.cardTop,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
       child: Row(
         children: [
-          Q.ltr(
+          Directionality(textDirection: TextDirection.ltr, child:
             Text(
               'عرض ${quoteOfferNoAr(d.offerNumber)}',
               style: TextStyle(
-                fontFamily: Q.plex,
+                fontFamily: 'IBMPlexSansArabic',
                 fontSize: context.sizes.f(11),
                 fontWeight: FontWeight.w700,
-                color: Q.ink,
+                color: AppColors.heading,
               ),
             ),
           ),
@@ -233,9 +232,9 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
                 ? '—'
                 : 'الصلاحية حتى ${quoteDateFromIsoAr(d.validUntil)}',
             style: TextStyle(
-              fontFamily: Q.plex,
+              fontFamily: 'IBMPlexSansArabic',
               fontSize: context.sizes.f(11),
-              color: d.isExpired ? Q.fail : Q.label,
+              color: d.isExpired ? AppColors.deepError : AppColors.quietText,
             ),
           ),
         ],
@@ -248,7 +247,7 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
     const designWidth = 358.0;
     return Container(
       decoration: BoxDecoration(
-        border: Border.all(color: Q.sheetBorder),
+        border: Border.all(color: AppColors.sheetBorder),
       ),
       child: FittedBox(
         fit: BoxFit.fitWidth,
@@ -271,18 +270,18 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
     ];
 
     final (String? note, Color noteColor) = switch (d) {
-      _ when d.isApproved => ('العرض ده معتمد.', Q.ok),
-      _ when d.isCancelled => ('العرض ده ملغي. شوف العروض التانية في الطلب.', Q.fail),
-      _ when d.isExpired => ('انتهت صلاحية العرض. اطلب عرض جديد.', Q.fail),
-      _ => (null, Q.label),
+      _ when d.isApproved => ('العرض ده معتمد.', AppColors.deepSuccess),
+      _ when d.isCancelled => ('العرض ده ملغي. شوف العروض التانية في الطلب.', AppColors.deepError),
+      _ when d.isExpired => ('انتهت صلاحية العرض. اطلب عرض جديد.', AppColors.deepError),
+      _ => (null, AppColors.quietText),
     };
 
     final canApprove = !d.isApproved && !d.isCancelled && !d.isExpired;
 
     return Container(
       decoration: const BoxDecoration(
-        color: Q.sheet,
-        border: Border(top: BorderSide(color: Q.barLine)),
+        color: AppColors.surface,
+        border: Border(top: BorderSide(color: AppColors.hairline)),
       ),
       child: SafeArea(
         top: false,
@@ -298,7 +297,7 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
                       width: 6,
                       height: 6,
                       decoration: const BoxDecoration(
-                        color: Q.orange,
+                        color: AppColors.brandOrange,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -307,10 +306,10 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
                       child: Text(
                         'فيه ${quoteNumAr(data.count)} عروض لك — ده العرض رقم ${quoteNumAr(data.index)}',
                         style: TextStyle(
-                          fontFamily: Q.plex,
+                          fontFamily: 'IBMPlexSansArabic',
                           fontSize: context.sizes.f(13),
                           fontWeight: FontWeight.w700,
-                          color: Q.ink,
+                          color: AppColors.heading,
                         ),
                       ),
                     ),
@@ -322,19 +321,19 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
                     ? 'الموافقة على رقم ${quoteNumAr(data.index)} تُلغي ${others.join(' و')} · مفيش اعتماد بعد انتهاء الصلاحية'
                     : 'مفيش اعتماد بعد انتهاء الصلاحية',
                 style: TextStyle(
-                  fontFamily: Q.plex,
+                  fontFamily: 'IBMPlexSansArabic',
                   fontSize: context.sizes.f(11),
                   height: 1.7,
-                  color: Q.label,
+                  color: AppColors.quietText,
                 ),
               ),
               Text(
                 'الاعتماد بختم وتاريخ واسمك · مفيش تعديل بعد الإرسال',
                 style: TextStyle(
-                  fontFamily: Q.plex,
+                  fontFamily: 'IBMPlexSansArabic',
                   fontSize: context.sizes.f(11),
                   height: 1.7,
-                  color: Q.label,
+                  color: AppColors.quietText,
                 ),
               ),
               if (note != null) ...[
@@ -342,7 +341,7 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
                 Text(
                   note,
                   style: TextStyle(
-                    fontFamily: Q.plex,
+                    fontFamily: 'IBMPlexSansArabic',
                     fontSize: context.sizes.f(11.5),
                     fontWeight: FontWeight.w700,
                     color: noteColor,
@@ -369,10 +368,10 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
                           ? 'العرض انتهى — اطلب عرض محدّث'
                           : 'مش مناسب؟ اطلب تعديل',
                       style: TextStyle(
-                        fontFamily: Q.plex,
+                        fontFamily: 'IBMPlexSansArabic',
                         fontSize: context.sizes.f(11.5),
                         fontWeight: FontWeight.w700,
-                        color: Q.copper,
+                        color: AppColors.accent,
                       ),
                     ),
                   ),
@@ -460,7 +459,7 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
               // red/yellow error style and the PDF prints yellow double
               // underlines under the whole document.
               child: Material(
-                color: Q.sheet,
+                color: AppColors.surface,
                 child: Builder(
                   builder: (ctx) => RepaintBoundary(
                     key: _exportKey,
@@ -586,11 +585,11 @@ class _Button extends StatelessWidget {
   Widget build(BuildContext context) {
     final enabled = onTap != null;
     final bg = filled
-        ? (enabled ? Q.primary : Q.tile)
-        : (enabled ? Q.sheet : Q.tile);
+        ? (enabled ? AppColors.primary : AppColors.cardTop)
+        : (enabled ? AppColors.surface : AppColors.cardTop);
     final fg = filled
-        ? (enabled ? Q.btnText : Q.quiet)
-        : (enabled ? Q.ink : Q.quiet);
+        ? (enabled ? AppColors.onDarkSoft : AppColors.quieterText)
+        : (enabled ? AppColors.heading : AppColors.quieterText);
     return Material(
       color: bg,
       borderRadius: BorderRadius.circular(9),
@@ -602,7 +601,7 @@ class _Button extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(9),
-            border: filled ? null : Border.all(color: Q.btnLine),
+            border: filled ? null : Border.all(color: AppColors.quietLine),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 10),
           child: Row(
@@ -618,7 +617,7 @@ class _Button extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontFamily: Q.plex,
+                    fontFamily: 'IBMPlexSansArabic',
                     fontSize: context.sizes.f(12.5),
                     fontWeight: FontWeight.w700,
                     color: fg,
