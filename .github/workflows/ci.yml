@@ -54,3 +54,12 @@ jobs:
         run: tools/check.sh test
       - name: Build APK (dev)
         run: flutter build apk --debug --flavor dev --dart-define-from-file=env/dev.ci.json
+      # الـAPK بيترفع كـartifact عشان حد من غير Android SDK (أو من غير
+      # ما يبني بنفسه) ينزّله ويجرّب التطبيق على تليفونه.
+      - name: Upload dev APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: omran-customer-dev-apk
+          path: build/app/outputs/flutter-apk/app-dev-debug.apk
+          if-no-files-found: error
+          retention-days: 30
