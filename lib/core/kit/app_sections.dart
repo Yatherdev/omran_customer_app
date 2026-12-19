@@ -13,6 +13,7 @@ class OmranSection {
     required this.title,
     required this.caption,
     required this.icon,
+    required this.image,
     required this.fieldCount,
     required this.questionCount,
     this.captionOverride,
@@ -27,6 +28,9 @@ class OmranSection {
   /// wanted instead of a count.
   final String caption;
   final String icon;
+
+  /// رسمة الأثاث اللي على كارت القسم — من التصميم المعتمد، مش أيقونة مسطحة.
+  final String image;
 
   /// How many measurement fields this section asks for, and how many questions.
   /// These two numbers are the section's own data: the card caption is derived
@@ -68,6 +72,7 @@ const omranSections = <OmranSection>[
     fieldCount: 4,
     questionCount: 3,
     icon: OmranIcons.kitchen,
+    image: 'assets/sections/kitchen.png',
   ),
   OmranSection(
     id: 'dressing',
@@ -76,6 +81,7 @@ const omranSections = <OmranSection>[
     fieldCount: 3,
     questionCount: 2,
     icon: OmranIcons.bed,
+    image: 'assets/sections/closet.png',
   ),
   OmranSection(
     id: 'bedroom',
@@ -84,6 +90,7 @@ const omranSections = <OmranSection>[
     fieldCount: 2,
     questionCount: 1,
     icon: OmranIcons.bed,
+    image: 'assets/sections/bedroom.png',
   ),
   OmranSection(
     id: 'kids',
@@ -92,6 +99,7 @@ const omranSections = <OmranSection>[
     fieldCount: 3,
     questionCount: 3,
     icon: OmranIcons.bed,
+    image: 'assets/sections/bedroom.png',
   ),
   OmranSection(
     id: 'sofa',
@@ -100,6 +108,7 @@ const omranSections = <OmranSection>[
     fieldCount: 3,
     questionCount: 2,
     icon: OmranIcons.sofa,
+    image: 'assets/sections/sofa.png',
   ),
   OmranSection(
     id: 'dining',
@@ -108,6 +117,7 @@ const omranSections = <OmranSection>[
     fieldCount: 3,
     questionCount: 2,
     icon: OmranIcons.chair,
+    image: 'assets/sections/dining.png',
   ),
   OmranSection(
     id: 'tv',
@@ -116,6 +126,7 @@ const omranSections = <OmranSection>[
     fieldCount: 3,
     questionCount: 3,
     icon: OmranIcons.tv,
+    image: 'assets/sections/tv-unit.png',
   ),
   // «أخرى» زي أي قسم بالظبط (قرار أحمد): مقاسات وأسئلة وميزانية، مش مسار
   // «صورة وملاحظات». الكابشن بيتحسب من نفس الأرقام اللي المسار بيسألها:
@@ -127,5 +138,6 @@ const omranSections = <OmranSection>[
     fieldCount: 3,
     questionCount: 2,
     icon: OmranIcons.plus,
+    image: 'assets/sections/special_design.png',
   ),
 ];

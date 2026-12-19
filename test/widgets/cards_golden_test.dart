@@ -2,7 +2,6 @@
 // (مختار/مش مختار)، عشان توحيد الهيكل ما يغيّرش ولا بكسل.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:omran/core/kit/app_icons.dart';
 import 'package:omran/core/theme/theme.dart';
 import 'package:omran/widgets/app_level_card.dart';
 import 'package:omran/widgets/app_section_card.dart';
@@ -39,14 +38,16 @@ void main() {
     await tester.pumpWidget(_host(Row(children: const [
       Expanded(
         child: AppSectionCard(
-            title: 'مطبخ', caption: 'أنا عايز مطبخ', icon: OmranIcons.camera),
+            title: 'مطبخ',
+            caption: 'أنا عايز مطبخ',
+            image: 'assets/sections/kitchen.png'),
       ),
       SizedBox(width: 8),
       Expanded(
         child: AppSectionCard(
             title: 'أوضة نوم',
             caption: 'غرفة رئيسية',
-            icon: OmranIcons.image,
+            image: 'assets/sections/bedroom.png',
             selected: true,
             badge: '١'),
       ),

@@ -605,7 +605,7 @@ class _HomeSectionsGridState extends ConsumerState<_HomeSectionsGrid> {
               AppSectionCard(
                 title: s.title,
                 caption: s.caption,
-                icon: s.icon,
+                image: s.image,
                 onTap: _starting == null ? () => _start(s) : null,
               ),
           ],

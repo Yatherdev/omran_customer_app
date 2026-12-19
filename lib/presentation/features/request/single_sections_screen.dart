@@ -64,7 +64,7 @@ class _SingleSectionsScreenState extends ConsumerState<SingleSectionsScreen> {
           AppSectionCard(
             title: s.title,
             caption: s.caption,
-            icon: s.icon,
+            image: s.image,
             onTap: _starting == null ? () => _start(s) : null,
           ),
     ];

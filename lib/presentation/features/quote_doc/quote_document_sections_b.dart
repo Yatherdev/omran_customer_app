@@ -289,7 +289,7 @@ class _Footer extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Image.asset(
-          'assets/brand/omran-lockup-dark@2x.png',
+          'assets/brand/omran-lockup-dark.png',
           height: 12.22,
           fit: BoxFit.contain,
         ),
