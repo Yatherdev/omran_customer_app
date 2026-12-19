@@ -38,13 +38,10 @@ String quoteMoneyAr(num? n) => formatEgp(n).isEmpty ? '—' : formatEgp(n);
 /// «٪٤٠»
 String quotePercentAr(num? n) => n == null ? '—' : '٪${quoteNumAr(n)}';
 
-/// 2026-12-16 -> «٢٦ / ١٢ / ١٦» (yy / mm / dd, as the approved sheet prints).
+/// 2026-12-16 -> «١٦ ديسمبر ٢٠٢٦» — نفس صيغة التاريخ في باقي التطبيق.
 String quoteDateAr(DateTime? d) {
   if (d == null) return '—';
-  final yy = (d.year % 100).toString().padLeft(2, '0');
-  final mm = d.month.toString().padLeft(2, '0');
-  final dd = d.day.toString().padLeft(2, '0');
-  return toArabicDigits('$yy / $mm / $dd');
+  return formatDateAr(d.toIso8601String());
 }
 
 String quoteDateFromIsoAr(String? iso) {
@@ -53,14 +50,14 @@ String quoteDateFromIsoAr(String? iso) {
 }
 
 /// «٢٦ / ٠٠١» — the offer number as the database issued it.
+/// رقم العرض زي ما الداتابيز أصدرته — لاتيني ومعزول.
+///
+/// الأرقام العربي-هندية للقيم اللي العميل بيقراها (فلوس، تواريخ، أعداد)،
+/// لكن المعرّفات بتفضل لاتيني: العميل بيقولها للتشغيل والتيم، وخلط حروف
+/// لاتيني مع أرقام عربي بيلخبط شكلها في السطر.
 String quoteOfferNoAr(String raw) {
   if (raw.isEmpty) return '—';
-  // Issued numbers look like «26/001»; the sheet prints «٢٦ / ٠٠١».
-  final parts = raw.split('/');
-  if (parts.length == 2) {
-    return toArabicDigits('${parts[0].trim()} / ${parts[1].trim()}');
-  }
-  return toArabicDigits(raw);
+  return ltrIsolate(raw.trim());
 }
 
 // the data model

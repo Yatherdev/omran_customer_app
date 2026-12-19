@@ -46,6 +46,17 @@ Future<void> _loadFonts() async {
     loader.addFont(Future.value(ByteData.view(bytes.buffer)));
     await loader.load();
   }
+  // أيقونات Material في اللقطات: من غيرها بتطلع مربعات فاضية.
+  final iconFont = File(
+    '/home/sandbox/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+  );
+  if (iconFont.existsSync()) {
+    final loader = FontLoader('MaterialIcons');
+    loader.addFont(
+      Future.value(ByteData.view(iconFont.readAsBytesSync().buffer)),
+    );
+    await loader.load();
+  }
 }
 
 /// مستودع طلبات بيرجّع صف واحد جاهز، من غير شبكة.
@@ -384,7 +395,7 @@ void main() {
     await pump(tester, const SentScreen(requestId: 'r1'));
     expect(tester.takeException(), isNull);
     expect(find.text('استلمنا طلبك'), findsOneWidget);
-    expect(find.text('OM-001033'), findsWidgets);
+    expect(find.textContaining('OM-001033'), findsWidgets);
     expect(find.text('أثاث كامل'), findsWidgets);
   });
 

@@ -188,7 +188,7 @@ class _ReceiptSheet extends StatelessWidget {
                           Text('إيصال دفع', style: text.section),
                           SizedBox(height: s.d(5)),
                           Text(
-                            'رقم الإيصال ${receipt.receiptNo} • طلب ${receipt.orderNumber}',
+                            'رقم الإيصال ${ltrIsolate(receipt.receiptNo)} • طلب ${ltrIsolate(receipt.orderNumber)}',
                             style: text.glassReceiptNo,
                           ),
                         ],

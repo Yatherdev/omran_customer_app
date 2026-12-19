@@ -397,7 +397,7 @@ class ProofReviewScreen extends ConsumerWidget {
                     _SummaryRow(
                         label: 'رقم الطلب',
                         value: (orderNumber ?? '').isEmpty
-                            ? orderRef(requestId)
+                            ? ltrIsolate(orderRef(requestId))
                             : orderNumber!),
                   ],
                 ),

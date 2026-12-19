@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/config_numbers.dart';
+import '../../../core/formatters.dart';
 import '../../../data/ops_config.dart';
 import '../../../data/request_repository.dart';
 import '../../../core/kit/app_icons.dart';
@@ -184,7 +185,7 @@ class _SentScreenState extends ConsumerState<SentScreen> {
                         Directionality(
                           textDirection: ui.TextDirection.ltr,
                           child: Text(
-                            _orderNumber!,
+                            ltrIsolate(_orderNumber!),
                             style: TextStyle(
                               fontSize: context.sizes.f(25),
                               fontWeight: FontWeight.w500,

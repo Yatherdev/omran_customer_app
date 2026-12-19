@@ -385,7 +385,7 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
             children: [
               Expanded(
                 child: Text(
-                  'طلب رقم ${widget.orderNumber}',
+                  'طلب رقم ${ltrIsolate(widget.orderNumber)}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(

@@ -194,7 +194,7 @@ class _ContractBody extends StatelessWidget {
                   const Spacer(),
                   Flexible(
                     child: Text(
-                      'عقد رقم ${c['number'] ?? ''} · $issued',
+                      'عقد رقم ${ltrIsolate('${c['number'] ?? ''}')} · $issued',
                       textAlign: TextAlign.end,
                       style: AppText.of(
                         context,
@@ -288,7 +288,7 @@ class _ContractBody extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('٣ بنود بتهمك', style: AppText.of(context).section),
+                    Text('٣ بنود مهمة ليك', style: AppText.of(context).section),
                     const SizedBox(height: AppSpace.x2),
                     _term(context, 'السعر شامل الخامات والتشطيب والتركيب'),
                     _term(context, 'الإنتاج بيبدأ بعد استلام الدفعة الأولى'),

@@ -174,7 +174,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
         appBar: JourneyAppBar(
           title: 'المراجعة الفنية',
           subtitle: subtitle,
-          reference: 'طلب رقم ${orderRef(widget.requestId)}',
+          reference: 'طلب رقم ${ltrIsolate(orderRef(widget.requestId))}',
         ),
         body: snap.when(
           loading: () => const Center(child: CircularProgressIndicator()),
