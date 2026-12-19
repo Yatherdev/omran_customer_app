@@ -112,6 +112,37 @@ void main() {
     expect(find.textContaining('الصورة مش واضحة'), findsOneWidget);
   });
 
+  testWidgets('صفحة المدفوعات: الاسترداد بيظهر بالمبلغ والسبب', (tester) async {
+    final rows = [
+      _pay(id: 'p1', kind: 'deposit', amount: 19280, state: 'paid'),
+    ];
+    const refunds = [
+      OrderRefundRow(
+        id: 'r1',
+        paymentKind: 'deposit',
+        amountEgp: 2000,
+        reason: 'إلغاء بند من الطلب',
+        createdAt: null,
+      ),
+    ];
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          orderPaymentsProvider('req-1').overrideWith((ref) async => rows),
+          requestRefundsProvider('req-1').overrideWith((ref) async => refunds),
+        ],
+        child: const MaterialApp(
+          home: PaymentDueScreen(requestId: 'req-1'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('استردادات'), 120);
+    expect(find.text('استردادات'), findsOneWidget);
+    expect(find.text('استرداد · الدفعة الأولى'), findsOneWidget);
+    expect(find.text('إلغاء بند من الطلب'), findsOneWidget);
+  });
+
   testWidgets('قايمة العروض: عرض واحد بيفتح العرض على طول', (tester) async {
     final router = GoRouter(
       initialLocation: '/offers',
