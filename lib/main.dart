@@ -11,6 +11,7 @@ import 'core/app_error_reporter.dart';
 import 'core/app_failure.dart';
 import 'core/app_recovery.dart';
 import 'core/env.dart';
+import 'core/offline_status.dart';
 import 'data/auth_repository.dart';
 import 'presentation/app.dart';
 import 'widgets/app_broken_view.dart';
@@ -72,6 +73,9 @@ Future<void> _start() async {
       await Supabase.initialize(
         url: Env.supabaseUrl,
         publishableKey: Env.supabaseAnonKey,
+        // كل طلب بيمشي من هنا، فالعلامة «مفيش اتصال» بتتولّع وتطفي على
+        // الطلبات نفسها مش على مؤقت.
+        httpClient: OfflineAwareClient(),
       );
       _supabaseReady = true;
     }
