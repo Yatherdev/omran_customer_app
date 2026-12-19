@@ -105,8 +105,8 @@ class _RoomNotesScreenState extends ConsumerState<RoomNotesScreen> {
         '/request/${widget.requestId}/room/${widget.index + 1}/camera',
       );
     } else {
-      // بعد آخر أوضة: الأولويات والميزانية، وبعدها الملاحظات والموعد،
-      // وبعدهم المراجعة.
+      // بعد آخر أوضة: الأولويات والميزانية، وبعدها المراجعة. المواعيد
+      // اتشالت من الرحلة (fd4ceee)، فمفيش خطوة ميعاد هنا.
       context.push('/request/${widget.requestId}/budget');
     }
   }
