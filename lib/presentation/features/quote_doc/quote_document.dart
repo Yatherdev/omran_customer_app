@@ -358,9 +358,25 @@ class QuoteDocumentData {
 // screen shows AND what the PDF export rasterises.
 
 class QuoteDocument extends StatelessWidget {
-  const QuoteDocument({super.key, required this.data});
+  const QuoteDocument({
+    super.key,
+    required this.data,
+    this.totalsKey,
+    this.materialsKey,
+    this.tailKey,
+  });
 
   final QuoteDocumentData data;
+
+  /// مفتاح اختياري على بلوك «إجمالي الوحدة + الدفعات»، بيستخدمه تصدير الـPDF
+  /// عشان البلوك ما يتقطعش بين صفحتين.
+  final Key? totalsKey;
+
+  /// نفس الفكرة لجدول الخامات: ما يتقطعش بين صفحتين.
+  final Key? materialsKey;
+
+  /// بلوك التوقيع والفوتر: بيتحط في آخر صفحة عند حدها السفلي.
+  final Key? tailKey;
 
   @override
   Widget build(BuildContext context) {
@@ -391,10 +407,13 @@ class QuoteDocument extends StatelessWidget {
           _Items(items: d.items, total: d.total),
           if (d.materials.isNotEmpty) ...[
             const SizedBox(height: 7.52),
-            _Materials(materials: d.materials),
+            KeyedSubtree(
+              key: materialsKey,
+              child: _Materials(materials: d.materials),
+            ),
           ],
           const SizedBox(height: 7.52),
-          _Totals(data: d),
+          KeyedSubtree(key: totalsKey, child: _Totals(data: d)),
           if (d.vatNote.isNotEmpty) ...[
             const SizedBox(height: 6.02),
             Text(
@@ -423,11 +442,19 @@ class QuoteDocument extends StatelessWidget {
             _HistoryLine(data: d),
           ],
           const SizedBox(height: 10.53),
-          _SignatureRow(data: d),
-          const SizedBox(height: 9.02),
-          Container(height: 0.94, color: AppColors.sheetBorder),
-          const SizedBox(height: 7.52),
-          _Footer(data: d),
+          KeyedSubtree(
+            key: tailKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _SignatureRow(data: d),
+                const SizedBox(height: 9.02),
+                Container(height: 0.94, color: AppColors.sheetBorder),
+                const SizedBox(height: 7.52),
+                _Footer(data: d),
+              ],
+            ),
+          ),
         ],
       ),
       ),

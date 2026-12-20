@@ -7,8 +7,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:pdf/pdf.dart';
-import 'package:pdf/widgets.dart' as pw;
 import 'package:share_plus/share_plus.dart';
 
 import '../../../core/error_log.dart';
@@ -16,6 +14,7 @@ import '../../../data/payment_repository.dart';
 import '../../../data/quote_repository.dart';
 import 'quote_confirm_sheet.dart';
 import 'quote_document.dart';
+import 'quote_pdf_pages.dart';
 import 'quote_shared.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_dialogs.dart';
@@ -95,6 +94,9 @@ class QuoteViewScreen extends ConsumerStatefulWidget {
 
 class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
   final _exportKey = GlobalKey();
+  final _totalsKey = GlobalKey();
+  final _materialsKey = GlobalKey();
+  final _tailKey = GlobalKey();
   bool _busy = false;
 
   @override
@@ -427,7 +429,10 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
 
   // export
 
-  Future<ui.Image> _renderSheet(QuoteDocumentData doc, double pixelRatio) async {
+  /// الصورة المرسومة للوثيقة + البلوكات اللي ما يصحش تتقطع بين صفحتين،
+  /// وبلوك التوقيع اللي بيتحط في آخر صفحة.
+  Future<(ui.Image, List<PdfKeepBand>, PdfKeepBand?)> _renderSheet(
+      QuoteDocumentData doc, double pixelRatio) async {
     final entry = OverlayEntry(
       builder: (_) => Positioned(
         left: -10000,
@@ -461,8 +466,13 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
                     // عرض محتوى A4 (٥٩٥ − هامشين ٢٠مم): الرسم بيطلع بعرض
                     // الصفحة مش بعرض الموبايل، فمفيش نص بيتقص.
                     child: SizedBox(
-                      width: _pdfContentWidth,
-                      child: QuoteDocument(data: doc),
+                      width: kQuotePdfContentWidth,
+                      child: QuoteDocument(
+                        data: doc,
+                        totalsKey: _totalsKey,
+                        materialsKey: _materialsKey,
+                        tailKey: _tailKey,
+                      ),
                     ),
                   ),
                 ),
@@ -479,91 +489,39 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
       final boundary =
           _exportKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
       final ratio = math.min(pixelRatio, 16384 / boundary.size.height);
-      return boundary.toImage(pixelRatio: ratio);
+      final image = await boundary.toImage(pixelRatio: ratio);
+      // مكان البلوكات اللي لازم تفضل مع بعض، بالنسبة للصورة.
+      PdfKeepBand? bandOf(GlobalKey k) {
+        final box = k.currentContext?.findRenderObject();
+        if (box is! RenderBox || !box.hasSize) return null;
+        final top = box.localToGlobal(Offset.zero, ancestor: boundary).dy;
+        return (top: top * ratio, bottom: (top + box.size.height) * ratio);
+      }
+
+      return (
+        image,
+        <PdfKeepBand>[
+          if (bandOf(_materialsKey) case final b?) b,
+          if (bandOf(_totalsKey) case final b?) b,
+        ],
+        bandOf(_tailKey),
+      );
     } finally {
       entry.remove();
     }
   }
 
-  /// عرض محتوى صفحة A4 بعد هوامش ٢٠مم (٥٩٥٫٢٨ − ٢×٥٦٫٧).
-  static const double _pdfContentWidth = 482;
-
-  /// ارتفاع محتوى A4 بعد نفس الهوامش.
-  static const double _pdfContentHeight = 728;
-
   Future<void> _exportPdf(QuoteDocumentData doc) async {
     if (_busy) return;
     setState(() => _busy = true);
     try {
-      final image = await _renderSheet(doc, 2.0);
-      final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+      final (image, bands, tail) = await _renderSheet(doc, 2.0);
+      final bytes = await quotePdfFromSheet(
+        image,
+        keepTogether: bands,
+        tail: tail,
+      );
       image.dispose();
-      if (byteData == null) throw StateError('encode failed');
-
-      final codec =
-          await ui.instantiateImageCodec(byteData.buffer.asUint8List());
-      final frame = await codec.getNextFrame();
-      final src = frame.image;
-
-      // كل صفحة: هوامش ٢٠مم حقيقية، والمحتوى بيتقطع على ارتفاع المحتوى بس.
-      const marginPt = 56.7;
-      final scale = _pdfContentWidth / src.width;
-      final bandSrcH = _pdfContentHeight / scale;
-      final totalH = src.height.toDouble();
-
-      // نقط القطع: أقرب سطر فاضي حوالين حد الصفحة، عشان مفيش سطر نص يتقطع
-      // بين صفحتين.
-      final raw = await src.toByteData(format: ui.ImageByteFormat.rawRgba);
-      final px = raw!.buffer.asUint8List();
-      final w = src.width;
-      bool blankRow(int row) {
-        final base = row * w * 4;
-        for (var x = 0; x < w; x += 3) {
-          final i = base + x * 4;
-          if (px[i] < 200 || px[i + 1] < 200 || px[i + 2] < 200) return false;
-        }
-        return true;
-      }
-
-      double cutFrom(double start, double want) {
-        final end = math.min(start + want, totalH);
-        for (var d = 0; d < 60; d++) {
-          for (final cand in <double>[end - d, end + d]) {
-            final r = cand.round();
-            if (r > start + 40 && r < totalH && blankRow(r)) return cand;
-          }
-        }
-        return end;
-      }
-
-      final doc0 = pw.Document();
-      var y = 0.0;
-      while (y < totalH) {
-        final cut = cutFrom(y, bandSrcH);
-        final h = math.min(cut - y, totalH - y);
-        final band = await _cutBand(src, y.toInt(), h.ceil());
-        final bandPng = await band.toByteData(format: ui.ImageByteFormat.png);
-        band.dispose();
-        if (bandPng == null) throw StateError('band encode failed');
-        doc0.addPage(
-          pw.Page(
-            pageFormat: PdfPageFormat.a4,
-            margin: const pw.EdgeInsets.all(marginPt),
-            build: (_) => pw.Image(
-              pw.MemoryImage(bandPng.buffer.asUint8List()),
-              width: _pdfContentWidth,
-              fit: pw.BoxFit.fitWidth,
-              alignment: pw.Alignment.topCenter,
-            ),
-          ),
-        );
-        // آخر شريط رفيع بيتضم للصفحة اللي قبله بدل صفحة زيادة.
-        if (totalH - cut < 80) break;
-        y = cut;
-      }
-      src.dispose();
-
-      final bytes = await doc0.save();
       final dir = await getTemporaryDirectory();
       final safe = quoteOfferNoAr(doc.offerNumber)
           .replaceAll(RegExp(r'[^0-9A-Za-z-]'), '');
@@ -578,19 +536,6 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
-  }
-
-  Future<ui.Image> _cutBand(ui.Image src, int top, int height) async {
-    final recorder = ui.PictureRecorder();
-    final canvas = Canvas(recorder);
-    canvas.drawImageRect(
-      src,
-      Rect.fromLTWH(0, top.toDouble(), src.width.toDouble(), height.toDouble()),
-      Rect.fromLTWH(0, 0, src.width.toDouble(), height.toDouble()),
-      Paint(),
-    );
-    final picture = recorder.endRecording();
-    return picture.toImage(src.width, height);
   }
 }
 

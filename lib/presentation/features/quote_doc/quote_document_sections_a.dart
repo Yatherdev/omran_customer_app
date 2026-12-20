@@ -288,7 +288,9 @@ class _OfferData extends StatelessWidget {
                           note,
                           style: TextStyle(
                             fontFamily: AppText.sans,
-                            fontSize: context.sizes.f(8),
+                            // نفس مقاس القيمة بالظبط؛ الفرق لون ووزن بس.
+                            fontSize: context.sizes.f(_kDocValue),
+                            fontWeight: FontWeight.w400,
                             color: AppColors.warm,
                           ),
                         ),
