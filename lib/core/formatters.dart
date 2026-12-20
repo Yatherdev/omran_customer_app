@@ -98,9 +98,12 @@ String formatNumberAr(num? n, {int decimals = 0}) {
 
 /// Arabic-Indic digits + thousands separator + ج.م.
 /// Money on every customer screen is Arabic — same as dates and counts.
+///
+/// المسافة بين الرقم والوحدة مسافة غير قابلة للكسر: «ج.م» ما بتنزلش سطر
+/// تحت المبلغ في أي شاشة.
 String formatEgp(num? amount) {
   if (amount == null) return '';
-  return '${formatNumberAr(amount.round())} ج.م';
+  return '${formatNumberAr(amount.round())}\u00A0ج.م';
 }
 
 /// LTR isolate marks so dimension strings like 300x260x60 never reverse.

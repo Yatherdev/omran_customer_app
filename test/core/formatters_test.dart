@@ -23,8 +23,8 @@ void main() {
   });
 
   test('المبلغ بأرقام عربي وبفواصل، والفاضي بيرجع فاضي', () {
-    expect(formatEgp(19280), '١٩٬٢٨٠ ج.م');
-    expect(formatEgp(500), '٥٠٠ ج.م');
+    expect(formatEgp(19280), '١٩٬٢٨٠\u00A0ج.م');
+    expect(formatEgp(500), '٥٠٠\u00A0ج.م');
     expect(formatEgp(null), '');
   });
 
