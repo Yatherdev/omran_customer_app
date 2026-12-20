@@ -83,6 +83,43 @@ final quoteViewProvider =
   );
 });
 
+/// كل عروض الطلب — نسخة حالية لكل عرض، بترتيب العرض اللي العميل بيشوفه.
+/// السحب بين العروض بيتبني على القايمة دي.
+final quoteOffersProvider = FutureProvider.family<List<QuoteHistoryRow>, String>(
+    (ref, versionId) async {
+  var history = const <dynamic>[];
+  try {
+    final view =
+        await ref.watch(quoteRepositoryProvider).fetchQuoteView(versionId);
+    history = view.history;
+  } catch (e) {
+    // السجل مش حرج: لو فشل بنعرض العرض اللي اتفتح لوحده.
+    logError('quote_view_screen.offers', e);
+  }
+  final rows = <QuoteHistoryRow>[
+    for (final h in history)
+      QuoteHistoryRow.fromJson(Map<String, dynamic>.from(h as Map)),
+  ];
+  final offers = offersOf(rows);
+  if (offers.isNotEmpty) return offers;
+  // مفيش سجل (عرض واحد أو داتا قديمة): العرض اللي اتفتح هو الصفحة الوحيدة.
+  return <QuoteHistoryRow>[
+    QuoteHistoryRow(
+      quoteId: '',
+      versionId: versionId,
+      offerNumber: '',
+      roomName: '',
+      versionNo: 1,
+      status: '',
+      issuedAt: null,
+      validUntil: null,
+      total: 0,
+      isCurrent: true,
+      cancelledReason: null,
+    ),
+  ];
+});
+
 class QuoteViewScreen extends ConsumerStatefulWidget {
   const QuoteViewScreen({super.key, required this.versionId});
 
@@ -98,163 +135,158 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
   final _materialsKey = GlobalKey();
   bool _busy = false;
 
+  /// السحب بين العروض: صفحة لكل عرض، والبداية على العرض اللي اتفتح.
+  PageController? _pages;
+  int _page = 0;
+
+  /// نسخة العرض المعروض دلوقتي — الاعتماد والتصدير بيشتغلوا عليها.
+  String _version = '';
+
+  @override
+  void dispose() {
+    _pages?.dispose();
+    super.dispose();
+  }
+
+  /// العرض المعتمد بيفضل لوحده على الشاشة. باقي العروض بتختفي من العرض بس
+  /// وبتفضل في الداتا كسجل — مفيش حذف.
+  List<QuoteHistoryRow> _visible(List<QuoteHistoryRow> rows) {
+    final approved = <QuoteHistoryRow>[
+      for (final row in rows)
+        if (row.status == 'accepted') row,
+    ];
+    return approved.isEmpty ? rows : approved;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final async = ref.watch(quoteViewProvider(widget.versionId));
+    final offersAsync = ref.watch(quoteOffersProvider(widget.versionId));
     return Scaffold(
       backgroundColor: AppColors.page,
-      appBar: AppBar(
-        backgroundColor: AppColors.primary,
-        foregroundColor: AppColors.onDarkSoft,
-        elevation: 0,
-        title: const Text('عرض السعر'),
-        centerTitle: true,
-        leading: IconButton(
-          tooltip: 'اقفل',
-          icon: const Icon(Icons.close, size: 20),
-          onPressed: () => Navigator.of(context).maybePop(),
-        ),
-        actions: [
-          if (async.hasValue && async.value!.count > 1)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(end: 12),
-              child: Center(
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: AppColors.quietLine),
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  child: Text(
-                    '${quoteNumAr(async.value!.index)} من ${quoteNumAr(async.value!.count)}',
-                    style: TextStyle(
-                      fontFamily: AppText.sans,
-                      fontSize: context.sizes.f(11),
-                      color: AppColors.onDarkSoft,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-      body: async.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => QuoteErrorView(
-          onRetry: () => ref.invalidate(quoteViewProvider(widget.versionId)),
-        ),
-        data: (data) => Column(
+      body: SafeArea(
+        bottom: false,
+        child: Column(
           children: [
-            _validityStrip(data),
-            if (data.doc.history.any((h) => !h.isCurrent) &&
-                !data.doc.isApproved)
-              _newerVersionBanner(data),
-            Expanded(
-              child: LayoutBuilder(
-                builder: (ctx, c) => SingleChildScrollView(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                  child: _fitWidth(data.doc, c.maxWidth - 24),
-                ),
-              ),
-            ),
-            _actionPanel(data),
+            _lightHeader(context, offersAsync),
+            Expanded(child: _body(offersAsync)),
           ],
         ),
       ),
     );
   }
 
-  /// سطر بيقول للعميل إن فيه نسخة أحدث، ويفتحه على مقارنة النسخ.
-  Widget _newerVersionBanner(QuoteViewData data) {
-    return Material(
-      color: AppColors.cardTop,
-      child: InkWell(
-        onTap: () => context.push(
-          '/request/${data.snapshot.requestId}/versions',
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-          child: Row(
-            children: [
-              const Icon(Icons.info_outline, size: 14, color: AppColors.accent),
-              const SizedBox(width: 7),
-              Expanded(
-                child: Text(
-                  'فيه نسخة أحدث — اضغط تشوفها',
-                  style: TextStyle(
-                    fontFamily: AppText.sans,
-                    fontSize: context.sizes.f(11),
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.heading,
-                  ),
-                ),
-              ),
-              const Icon(Icons.chevron_right, size: 16, color: AppColors.accent),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// The strip under the app bar: offer number + valid-until.
-  Widget _validityStrip(QuoteViewData data) {
-    final d = data.doc;
-    return Container(
-      color: AppColors.cardTop,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+  /// هيدر فاتح: «عرض السعر» بالبني وقافل X جنبه — من غير أي شريط غامق.
+  Widget _lightHeader(BuildContext context, AsyncValue<List<QuoteHistoryRow>> offers) {
+    final rows = offers.hasValue ? _visible(offers.value!) : const <QuoteHistoryRow>[];
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 8, 6, 4),
       child: Row(
         children: [
-          Directionality(textDirection: TextDirection.ltr, child:
-            Text(
-              'عرض ${quoteSealNoAr(d.offerNumber, d.issuedAt)}',
+          IconButton(
+            tooltip: 'اقفل',
+            icon: const Icon(Icons.close, size: 22, color: AppColors.heading),
+            onPressed: () => Navigator.of(context).maybePop(),
+          ),
+          const SizedBox(width: 2),
+          Expanded(
+            child: Text(
+              'عرض السعر',
               style: TextStyle(
                 fontFamily: AppText.sans,
-                fontSize: context.sizes.f(11),
+                fontSize: context.sizes.f(17),
                 fontWeight: FontWeight.w700,
                 color: AppColors.heading,
               ),
             ),
           ),
-          const SizedBox(width: 8),
-          // مرن: على ٣٢٠ الشاشة التاريخ بينزل سطر بدل ما يعمل overflow.
-          Flexible(
-            child: Text(
-              d.validUntil == null
-                  ? '—'
-                  : 'الصلاحية حتى ${quoteDateFromIsoAr(d.validUntil)}',
-              textAlign: TextAlign.end,
-              style: TextStyle(
-                fontFamily: AppText.sans,
-                fontSize: context.sizes.f(11),
-                color: d.isExpired ? AppColors.deepError : AppColors.quietText,
+          if (rows.length > 1)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 8),
+              child: Text(
+                '${quoteNumAr(_page + 1)} من ${quoteNumAr(rows.length)}',
+                style: TextStyle(
+                  fontFamily: AppText.sans,
+                  fontSize: context.sizes.f(11),
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.quietText,
+                ),
               ),
             ),
-          ),
         ],
       ),
     );
   }
 
-  /// The A4 sheet, scaled to the phone's width. Same widget, same pixels.
-  Widget _fitWidth(QuoteDocumentData doc, double maxWidth) {
-    const designWidth = 358.0;
-    return Container(
-      decoration: BoxDecoration(
-        border: Border.all(color: AppColors.sheetBorder),
-      ),
-      child: FittedBox(
-        fit: BoxFit.fitWidth,
-        alignment: Alignment.topCenter,
-        child: SizedBox(
-          width: designWidth,
-          child: QuoteDocument(data: doc),
+  Widget _body(AsyncValue<List<QuoteHistoryRow>> offersAsync) {
+    return offersAsync.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (e, _) => QuoteErrorView(
+          onRetry: () => ref.invalidate(quoteOffersProvider(widget.versionId)),
         ),
+        data: (all) {
+          final rows = _visible(all);
+          final start =
+              math.max(0, rows.indexWhere((r) => r.versionId == widget.versionId));
+          _pages ??= PageController(initialPage: start);
+          if (_page >= rows.length) _page = rows.length - 1;
+          if (_page < 0) _page = 0;
+          _version = rows[_page].versionId;
+          final current = ref.watch(quoteViewProvider(_version));
+          return Column(
+            children: [
+              Expanded(
+                child: PageView.builder(
+                  controller: _pages,
+                  itemCount: rows.length,
+                  onPageChanged: (i) => setState(() => _page = i),
+                  itemBuilder: (_, i) => _QuotePage(
+                    versionId: rows[i].versionId,
+                    number: i + 1,
+                    total: rows.length,
+                  ),
+                ),
+              ),
+              if (rows.length > 1) _pagesDots(rows.length),
+              current.when(
+                loading: () => const SizedBox(height: 96),
+                error: (e, _) => const SizedBox(height: 96),
+                data: (data) => _actionPanel(data),
+              ),
+            ],
+          );
+        },
+    );
+  }
+
+  /// نقط صغيرة تحت الورقة بتوري العميل هو في أنهي عرض.
+  Widget _pagesDots(int count) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8, top: 2),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          for (var i = 0; i < count; i++)
+            Container(
+              width: 6,
+              height: 6,
+              margin: const EdgeInsets.symmetric(horizontal: 3),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: i == _page
+                    ? AppColors.brandOrange
+                    : AppColors.quietLine,
+              ),
+            ),
+        ],
       ),
     );
   }
+
+  /// The strip under the app bar: offer number + valid-until.
+
+
+  /// The A4 sheet, scaled to the phone's width. Same widget, same pixels.
+
 
   // actions
 
@@ -351,8 +383,8 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
                   child: TextButton(
                     onPressed: () => context.push(
                       d.isExpired
-                          ? '/quote/${widget.versionId}/expired'
-                          : '/quote/${widget.versionId}/change',
+                          ? '/quote/$_version/expired'
+                          : '/quote/$_version/change',
                     ),
                     style: TextButton.styleFrom(
                       padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -381,7 +413,7 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
                     child: _Button(
                       // عرض واحد: مفيش رقم. أكتر من عرض: «اعتماد العرض ١ من ٢».
                       label: data.count > 1
-                          ? 'اعتماد العرض ${quoteNumAr(data.index + 1)} من ${quoteNumAr(data.count)}'
+                          ? 'اعتماد العرض ${quoteNumAr(data.index)} من ${quoteNumAr(data.count)}'
                           : 'اعتماد العرض',
                       filled: true,
                       onTap: canApprove ? () => _openConfirm(data) : null,
@@ -420,11 +452,12 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
       ),
     );
     if (result == null || !mounted) return;
-    ref.invalidate(quoteViewProvider(widget.versionId));
+    ref.invalidate(quoteOffersProvider(widget.versionId));
+    ref.invalidate(quoteViewProvider(_version));
     // الموافقة بتعدّي على شاشة «تم اعتماد عرضك» الأول، وهي اللي بتكمّل
     // على شاشة طريقة الدفع.
     context.pushReplacement(
-      '/quote/${widget.versionId}/approved',
+      '/quote/$_version/approved',
       extra: result,
     );
   }
@@ -550,6 +583,116 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+}
+
+
+/// شريط العرض: رقم العرض والصلاحية — مشترك بين الصفحة والبانل.
+Widget _validityStripOf(BuildContext context, QuoteViewData data) {
+    final d = data.doc;
+    return Container(
+      color: AppColors.cardTop,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+      child: Row(
+        children: [
+          Directionality(textDirection: TextDirection.ltr, child:
+            Text(
+              'عرض ${quoteSealNoAr(d.offerNumber, d.issuedAt)}',
+              style: TextStyle(
+                fontFamily: AppText.sans,
+                fontSize: context.sizes.f(11),
+                fontWeight: FontWeight.w700,
+                color: AppColors.heading,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          // مرن: على ٣٢٠ الشاشة التاريخ بينزل سطر بدل ما يعمل overflow.
+          Flexible(
+            child: Text(
+              d.validUntil == null
+                  ? '—'
+                  : 'الصلاحية حتى ${quoteDateFromIsoAr(d.validUntil)}',
+              textAlign: TextAlign.end,
+              style: TextStyle(
+                fontFamily: AppText.sans,
+                fontSize: context.sizes.f(11),
+                color: d.isExpired ? AppColors.deepError : AppColors.quietText,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+/// الورقة A4 مصغّرة على عرض الموبايل — نفس الودجت ونفس البكسلات.
+Widget _sheetBox(QuoteDocumentData doc, double maxWidth) {
+    const designWidth = 358.0;
+    return Container(
+      decoration: BoxDecoration(
+        border: Border.all(color: AppColors.sheetBorder),
+      ),
+      child: FittedBox(
+        fit: BoxFit.fitWidth,
+        alignment: Alignment.topCenter,
+        child: SizedBox(
+          width: designWidth,
+          child: QuoteDocument(data: doc),
+        ),
+      ),
+    );
+  }
+
+/// صفحة عرض واحدة جوّه السحب: عنوان العرض، شريط الصلاحية، والورقة.
+class _QuotePage extends ConsumerWidget {
+  const _QuotePage({
+    required this.versionId,
+    required this.number,
+    required this.total,
+  });
+
+  final String versionId;
+  final int number;
+  final int total;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final async = ref.watch(quoteViewProvider(versionId));
+    return async.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (e, _) => QuoteErrorView(
+        onRetry: () => ref.invalidate(quoteViewProvider(versionId)),
+      ),
+      data: (data) => Column(
+        children: [
+          Container(
+            width: double.infinity,
+            color: AppColors.cardTop,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            child: Text(
+              'عرض سعر ${quoteNumAr(number)}',
+              style: TextStyle(
+                fontFamily: AppText.sans,
+                fontSize: context.sizes.f(12.5),
+                fontWeight: FontWeight.w700,
+                color: AppColors.heading,
+              ),
+            ),
+          ),
+          _validityStripOf(context, data),
+          Expanded(
+            child: LayoutBuilder(
+              builder: (ctx, c) => SingleChildScrollView(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                child: _sheetBox(data.doc, c.maxWidth - 24),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 
