@@ -47,14 +47,18 @@ class PaymentsEntryRow extends StatelessWidget {
                   ),
                 ),
               ),
-              if (due != null)
+              // القيمة في آخر الصف جنب السهم، والعنوان لوحده على اليمين.
+              if (due != null) ...[
                 Text(
                   formatEgp(due!.totalEgp),
+                  maxLines: 1,
                   style: TextStyle(
                     fontSize: context.sizes.f(2.9 * Sizes.designWidth / 100).clamp(10, 12),
                     color: AppColors.warm,
                   ),
                 ),
+                const SizedBox(width: 8),
+              ],
               const Icon(Icons.chevron_right, size: 18, color: AppColors.faint),
             ],
           ),
