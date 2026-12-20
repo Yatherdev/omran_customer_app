@@ -157,7 +157,7 @@ class OmranSectionRule extends StatelessWidget {
           style: AppText.of(context).caption.copyWith(
                 color: AppColors.labelSection,
                 fontWeight: FontWeight.w700,
-                fontSize: 12.5,
+                fontSize: AppFont.caption,
               ),
         ),
         const SizedBox(width: AppSpace.x2),
@@ -287,7 +287,7 @@ class OmranNextStepRow extends StatelessWidget {
               text,
               style: AppText.of(context).caption.copyWith(
                     color: AppColors.body,
-                    fontSize: 12.5,
+                    fontSize: AppFont.caption,
                     height: 1.5,
                   ),
             ),
@@ -339,7 +339,7 @@ class OmranGhostButton extends StatelessWidget {
                   style: AppText.of(context).caption.copyWith(
                         color: AppColors.primary,
                         fontWeight: FontWeight.w700,
-                        fontSize: 13,
+                        fontSize: AppFont.body,
                       ),
                 ),
               ],

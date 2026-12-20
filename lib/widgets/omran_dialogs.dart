@@ -161,7 +161,7 @@ class OmranDialog extends StatelessWidget {
                 Text(
                   message!,
                   style: text.caption
-                      .copyWith(fontSize: 12.5, color: AppColors.muted, height: 1.7),
+                      .copyWith(fontSize: AppFont.caption, color: AppColors.muted, height: 1.7),
                 ),
               ],
               if (child != null) ...[
@@ -182,7 +182,7 @@ class OmranDialog extends StatelessWidget {
                   child: Text(
                     note!,
                     style: text.caption.copyWith(
-                        fontSize: 11.5, color: t.ink, height: 1.6),
+                        fontSize: AppFont.caption, color: t.ink, height: 1.6),
                   ),
                 ),
               ],
@@ -446,7 +446,7 @@ void showOmranToast(
                   message,
                   style: AppText.of(context)
                       .caption
-                      .copyWith(color: AppColors.onAccent, fontSize: 12.5),
+                      .copyWith(color: AppColors.onAccent, fontSize: AppFont.caption),
                 ),
               ),
               if (actionLabel != null) ...[
@@ -537,7 +537,7 @@ class OmranBanner extends StatelessWidget {
               message,
               style: AppText.of(context)
                   .caption
-                  .copyWith(fontSize: 12, color: fg, height: 1.6),
+                  .copyWith(fontSize: AppFont.caption, color: fg, height: 1.6),
             ),
           ),
           if (actionLabel != null) ...[

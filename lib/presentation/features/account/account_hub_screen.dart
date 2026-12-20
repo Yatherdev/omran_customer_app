@@ -215,7 +215,10 @@ class AccountHubScreen extends ConsumerWidget {
       message: 'هتخرج من حسابك على الجهاز ده. بياناتك وطلباتك هتفضل محفوظة، وتقدر ترجع تسجل دخول في أي وقت.',
       confirmLabel: 'تسجيل الخروج',
       cancelLabel: 'إلغاء',
-      tone: OmranDialogTone.danger,
+      // الخروج مش إجراء تدميري: البيانات محفوظة، فأيقونة خروج ونغمة تأكيد،
+      // والأحمر مسيب للحذف وإلغاء الطلب.
+      tone: OmranDialogTone.confirm,
+      icon: Icons.logout_rounded,
     );
     if (ok == true) {
       await ref.read(authRepositoryProvider).signOut();
