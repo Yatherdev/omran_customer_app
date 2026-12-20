@@ -113,7 +113,14 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
         color: AppColors.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 26),
+      // الحشو السفلي بيزيد بمقدار شريط التنقل، فالنصوص تحت الزرار ما
+      // بتتقصش وراه.
+      padding: EdgeInsets.fromLTRB(
+        20,
+        0,
+        20,
+        26 + MediaQuery.viewPaddingOf(context).bottom,
+      ),
       child: SafeArea(
         top: false,
         // على تليفون صغير وبخط مكبّر الشيت بيطول عن الشاشة، فبيتزحلق

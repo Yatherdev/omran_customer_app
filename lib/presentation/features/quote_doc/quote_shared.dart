@@ -526,19 +526,19 @@ class QuotePaymentStages extends StatelessWidget {
     final rows = <({int no, String label, int? percent, double? amount})>[
       (
         no: 1,
-        label: 'الدفعة الأولى · عند الاعتماد',
+        label: 'الدفعة الأولى — عند الاعتماد',
         percent: firstPercent,
         amount: firstAmount,
       ),
       (
         no: 2,
-        label: 'الدفعة الثانية · وقت التصنيع',
+        label: 'الدفعة الثانية — وقت التصنيع',
         percent: makingPercent,
         amount: makingAmount,
       ),
       (
         no: 3,
-        label: 'الدفعة الثالثة · عند التسليم',
+        label: 'الدفعة الثالثة — عند التسليم',
         percent: deliveryPercent,
         amount: deliveryAmount,
       ),

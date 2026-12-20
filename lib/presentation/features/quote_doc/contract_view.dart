@@ -56,8 +56,17 @@ class ContractView extends StatelessWidget {
                   children: [
                     Text('البنود', style: AppText.of(context).section),
                     const SizedBox(height: AppSpace.s6),
-                    for (var i = 0; i < terms.length; i++)
-                      _TermRow(index: '${i + 1}', text: terms[i]),
+                    if (terms.isEmpty)
+                      Text(
+                        'مفيش بنود متسجلة على العقد ده لسه. الورشة بتضيفها '
+                        'مع العقد، وهتظهر هنا أول ما تتسجل.',
+                        style: AppText.of(context)
+                            .caption
+                            .copyWith(color: AppColors.muted, height: 1.7),
+                      )
+                    else
+                      for (var i = 0; i < terms.length; i++)
+                        _TermRow(index: '${i + 1}', text: terms[i]),
                   ],
                 ),
               ),

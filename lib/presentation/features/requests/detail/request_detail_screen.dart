@@ -79,6 +79,8 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
           ..addAll(urls);
         _loading = false;
         _offline = false;
+        // نجاح التحميل بيمسح أي بانر خطأ قديم.
+        _error = null;
       });
     } catch (e) {
       // الخطأ بيتسجل بمكانه (الشاشة + العملية + الكود) والعميل بيشوف
@@ -91,7 +93,9 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
       if (mounted) {
         setState(() {
           _loading = false;
-          _error = 'مش قادرين نحمّل طلبك، جرّب تاني.';
+          // البانر بيظهر بس لما مفيش حاجة معروضة. لو الطلب متحمّل قبل كده
+          // وفشل تحديث في الخلفية، العميل بيكمل على اللي في إيده.
+          if (_request == null) _error = 'مش قادرين نحمّل طلبك، جرّب تاني.';
         });
       }
     }
