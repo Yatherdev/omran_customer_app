@@ -192,9 +192,9 @@ class OmranKeyValueRow extends StatelessWidget {
             child: Text(
               value,
               textAlign: TextAlign.end,
-              style: AppText.of(context).bodyMedium.copyWith(
+              style: AppText.of(context).caption.copyWith(
                     color: AppColors.heading,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w400,
                   ),
             ),
           ),

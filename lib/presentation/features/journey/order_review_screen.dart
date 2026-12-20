@@ -344,7 +344,7 @@ class _ReviewBody extends StatelessWidget {
                 const SizedBox(height: AppSpace.x1),
                 const OmranKeyValueRow(
                   label: 'المراجعة',
-                  value: 'راجعها الخبير قبل التصنيع',
+                  value: 'بيتم قبل التصنيع',
                 ),
               ],
             ),

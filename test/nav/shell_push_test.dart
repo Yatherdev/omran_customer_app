@@ -154,7 +154,7 @@ void main() {
         .where((f) => f.path.endsWith('.dart'))) {
       final src = f.readAsStringSync();
       for (final tab in tabs) {
-        if (RegExp("push(Once)?\\([^)]*'" + tab + "'").hasMatch(src)) {
+        if (RegExp("push(Once)?\\([^)]*'$tab'").hasMatch(src)) {
           hits.add('${f.path} → $tab');
         }
       }
