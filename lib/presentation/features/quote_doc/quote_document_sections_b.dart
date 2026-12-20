@@ -290,12 +290,7 @@ class _Footer extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Image.asset(
-          'assets/brand/omran-lockup-dark.png',
-          height: 12.22,
-          fit: BoxFit.contain,
-        ),
-        const SizedBox(width: 6),
+        // اللوجو في الترويسة بس؛ الفوتر: العنوان والتليفون ورقم الصفحة.
         Expanded(
           // One line, always: the small print scales down to the width it has
           // instead of wrapping, exactly as the sheet prints it.
