@@ -5,11 +5,16 @@ import '../../../../widgets/app_image.dart';
 
 /// صورة واحدة في شيت الطلب.
 class OmranSheetPhoto {
-  const OmranSheetPhoto({required this.url, this.index});
+  const OmranSheetPhoto({required this.url, this.index, this.note = ''});
   final String url;
 
   /// الرقم الصغير على الصورة (ترتيب العميل). null = من غير رقم.
   final int? index;
+
+  /// ملاحظة العميل على الصورة دي. فاضية = مفيش ملاحظة.
+  final String note;
+
+  bool get hasNote => note.trim().isNotEmpty;
 }
 
 /// «صور طلبك» — شيت من تحت، على السلم.
@@ -24,6 +29,10 @@ class PhotoSheetView extends StatelessWidget {
     this.hint = 'اسحب لتقلّب · واضغط على الصورة الصغيرة للانتقال',
     this.limitLine,
     this.onOpen,
+    this.selectedIndex,
+    this.onNote,
+    this.noteLabel = 'ملاحظة على الصورة',
+    this.noteHint = 'اكتب اللي عايز الخبير ياخد باله منه في الصورة دي',
   });
 
   final List<OmranSheetPhoto> photos;
@@ -34,6 +43,12 @@ class PhotoSheetView extends StatelessWidget {
   final String hint;
   final String? limitLine;
   final ValueChanged<int>? onOpen;
+
+  /// الصورة المختارة اللي بتتكتب لها الملاحظة. null = مفيش اختيار.
+  final int? selectedIndex;
+  final void Function(int index, String note)? onNote;
+  final String noteLabel;
+  final String noteHint;
 
   @override
   Widget build(BuildContext context) {
@@ -90,6 +105,21 @@ class PhotoSheetView extends StatelessWidget {
                         fit: StackFit.expand,
                         children: [
                           AppImage(url: p.url),
+                          if (p.hasNote)
+                            PositionedDirectional(
+                              bottom: 4,
+                              start: 4,
+                              child: Container(
+                                width: 18,
+                                height: 18,
+                                decoration: const BoxDecoration(
+                                  color: AppColors.primary,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(Icons.sticky_note_2_rounded,
+                                    size: 11, color: AppColors.onAccent),
+                              ),
+                            ),
                           if (p.index != null)
                             PositionedDirectional(
                               top: 4,
@@ -104,10 +134,9 @@ class PhotoSheetView extends StatelessWidget {
                                 ),
                                 child: Text(
                                   '${p.index}',
-                                  style: AppText.of(context).tiny.copyWith(
-                                        color: AppColors.onAccent,
-                                        fontSize: AppFont.chip,
-                                      ),
+                                  style: AppText.of(context)
+                                      .tiny
+                                      .copyWith(color: AppColors.onAccent),
                                 ),
                               ),
                             ),
@@ -117,6 +146,48 @@ class PhotoSheetView extends StatelessWidget {
                   );
                 },
               ),
+              if (selectedIndex != null && onNote != null) ...[
+                const SizedBox(height: AppSpace.s12),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    '$noteLabel ${selectedIndex! + 1}',
+                    style: AppText.of(context).section,
+                  ),
+                ),
+                const SizedBox(height: AppSpace.s6),
+                TextFormField(
+                  key: ValueKey<int>(selectedIndex!),
+                  initialValue: photos[selectedIndex!].note,
+                  onChanged: (v) => onNote!(selectedIndex!, v),
+                  maxLines: 2,
+                  minLines: 1,
+                  style: AppText.of(context)
+                      .body
+                      .copyWith(color: AppColors.heading),
+                  decoration: InputDecoration(
+                    hintText: noteHint,
+                    hintStyle: AppText.of(context).caption,
+                    filled: true,
+                    fillColor: AppColors.inputFill,
+                    contentPadding: const EdgeInsets.symmetric(
+                        horizontal: AppSpace.s12, vertical: AppSpace.s10),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.control),
+                      borderSide: const BorderSide(color: AppColors.inputBorder),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.control),
+                      borderSide: const BorderSide(color: AppColors.inputBorder),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.control),
+                      borderSide: const BorderSide(
+                          color: AppColors.primary, width: AppBorder.focus),
+                    ),
+                  ),
+                ),
+              ],
               const SizedBox(height: AppSpace.s8),
               Align(
                 alignment: AlignmentDirectional.centerStart,

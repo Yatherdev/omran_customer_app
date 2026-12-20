@@ -22,12 +22,10 @@ class _PhotosSheet extends ConsumerStatefulWidget {
 }
 
 class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
-  static const double _photosChromeH = 282;
-
   final _picker = ImagePicker();
   late List<RequestPhoto> _photos;
   final Map<String, String> _urls = <String, String>{};
-  int _tab = 0;
+  final int _tab = 0;
   int _page = 0;
   bool _busy = false;
 
@@ -37,8 +35,6 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
     _photos = widget.photos;
     _urls.addAll(widget.urls);
   }
-
-  bool get _multi => widget.rooms.length > 1;
 
   /// الفهارس المعروضة في التابات: أوض الطلب + أي أوضة زيادة فيها صور.
   List<int> get _tabIndexes {
@@ -77,218 +73,60 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
   @override
   Widget build(BuildContext context) {
     final screenH = MediaQuery.sizeOf(context).height;
-    final sheetH = screenH * 0.82;
-    final isSingle = widget.rooms.isEmpty;
-    final chrome = _photosChromeH - (isSingle ? 24 : 0);
-    final photoH = (sheetH - chrome).clamp(200.0, screenH * 0.62);
     final photos = _activePhotos;
-    final current = photos.isEmpty
-        ? null
-        : photos[_page.clamp(0, photos.length - 1)];
-    final totalAll = _photos.length;
-    final roomCount = widget.rooms.isEmpty
-        ? 1
-        : _photos.map((p) => p.roomIndex).toSet().length;
-
-    return DraggableScrollableSheet(
-      initialChildSize: 0.82,
-      maxChildSize: 0.95,
-      minChildSize: 0.5,
-      builder: (context, scroll) {
-        return Container(
-          decoration: const BoxDecoration(
-            color: AppColors.ground,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-          ),
-          child: ListView(
-            controller: scroll,
-            padding: EdgeInsets.zero,
-            children: [
-              _SheetHandle(),
-              _SheetHeader(
-                title: 'صور طلبك',
-                subtitle: widget.rooms.isEmpty
-                    ? '${_photoCountWord(totalAll)} · قسم واحد'
-                    : '${arDigits(totalAll)} صور في ${arDigits(roomCount)} أوض',
-                onClose: () => Navigator.of(context).pop(),
-              ),
-              if (widget.requestId != null)
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: TextButton.icon(
-                    onPressed: () => context.push(
-                      '/request/${widget.requestId}/expert-notes',
-                    ),
+    final id = widget.requestId;
+    return SizedBox(
+      height: screenH * 0.82,
+      child: Column(
+        children: [
+          // الشريط العلوي: قفل الشيت وملاحظات الخبير — الاتنين كانوا في
+          // الشيت القديم وبيفضلوا زي ما هما.
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(
+              AppSpace.s8,
+              AppSpace.s6,
+              AppSpace.s8,
+              0,
+            ),
+            child: Row(
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.close_rounded,
+                      color: AppColors.heading),
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
+                if (id != null)
+                  TextButton.icon(
+                    onPressed: () =>
+                        context.push('/request/$id/expert-notes'),
                     icon: const Icon(Icons.sticky_note_2_outlined, size: 18),
                     label: const Text('ملاحظات الخبير على صورك'),
-                    style: TextButton.styleFrom(
-                      foregroundColor: AppColors.primary,
-                    ),
+                    style:
+                        TextButton.styleFrom(foregroundColor: AppColors.primary),
                   ),
-                ),
-              if (_multi) ...[
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(top: _roomsSubGap),
-                  child: _RoomsStrip(
-                    rooms: <String>[for (final i in _tabIndexes) _roomLabel(i)],
-                    selected: _tab,
-                    onSelected: (i) => setState(() {
-                      _tab = i;
-                      _page = 0;
-                    }),
-                  ),
-                ),
-                const SizedBox(height: _roomsStripBottomGap),
-              ] else if (_roomLabel(_activeIndex).isNotEmpty) ...[
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(
-                    top: _roomsSubGap,
-                    start: 20,
-                    end: 20,
-                  ),
-                  child: Text(
-                    _roomLabel(_activeIndex),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: context.sizes.f(3.1 * Sizes.designWidth / 100).clamp(10.5, 13),
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 10),
               ],
-              // الصورة الكبيرة.
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(16),
-                  child: Container(
-                    height: photoH,
-                    color: AppColors.paperAlt,
-                    child: photos.isEmpty
-                        ? const Center(
-                            child: Text(
-                              'مفيش صور في الأوضة دي',
-                              style: TextStyle(color: AppColors.ink2),
-                            ),
-                          )
-                        : PageView.builder(
-                            itemCount: photos.length,
-                            onPageChanged: (i) => setState(() => _page = i),
-                            itemBuilder: (context, i) {
-                              final url = _urls[photos[i].id] ?? '';
-                              return Stack(
-                                fit: StackFit.expand,
-                                children: [
-                                  if (url.isEmpty)
-                                    const ColoredBox(color: AppColors.paperAlt)
-                                  else
-                                    AppImage(url: url),
-                                  if (photos.length > 1)
-                                    PositionedDirectional(
-                                      start: 12,
-                                      bottom: 12,
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 12,
-                                          vertical: 5,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: AppColors.ink.withValues(
-                                            alpha: 0.55,
-                                          ),
-                                          borderRadius: BorderRadius.circular(
-                                            999,
-                                          ),
-                                        ),
-                                        child: Text(
-                                          '${arDigits(_page + 1)} من ${arDigits(photos.length)}',
-                                          style: TextStyle(
-                                            fontSize: context.sizes.f(2.4 * Sizes.designWidth / 100).clamp(8, 10),
-                                            fontWeight: FontWeight.w700,
-                                            color: Colors.white,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                ],
-                              );
-                            },
-                          ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              // شريط المصغرات + مربع الإضافة.
-              SizedBox(
-                height: context.sizes.d(9.8 * Sizes.designWidth / 100).clamp(32, 42),
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  children: [
-                    for (var i = 0; i < photos.length; i++) ...[
-                      _Thumb(
-                        url: _urls[photos[i].id] ?? '',
-                        selected: i == _page,
-                        onTap: () => setState(() => _page = i),
-                      ),
-                      const SizedBox(width: 8),
-                    ],
-                    _AddThumb(onTap: _busy ? null : _addPhotos),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 14),
-              // الزرارين.
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Row(
-                  children: [
-                    if (current != null)
-                      Expanded(
-                        child: _SheetAction(
-                          label: 'احذف الصورة',
-                          filled: false,
-                          enabled: !_busy,
-                          onTap: _deleteCurrent,
-                        ),
-                      ),
-                    if (current != null) const SizedBox(width: 10),
-                    Expanded(
-                      child: _SheetAction(
-                        label: 'أضف صور',
-                        filled: true,
-                        enabled: !_busy,
-                        onTap: _addPhotos,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 8),
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20),
-                child: Text(
-                  'اسحب لتقلّب · واضغط على الصورة الصغيرة للانتقال',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: context.sizes.f(10), color: AppColors.ink3),
-                ),
-              ),
-              const SizedBox(height: 16),
-            ],
+            ),
           ),
-        );
-      },
+          Expanded(
+            child: PhotoSheetView(
+              photos: [
+                for (var i = 0; i < photos.length; i++)
+                  OmranSheetPhoto(
+                    url: _urls[photos[i].id] ?? '',
+                    index: i + 1,
+                    note: photos[i].note ?? '',
+                  ),
+              ],
+              countLine: '${arDigits(photos.length)} صور',
+              onAdd: _addPhotos,
+              onDelete: _deleteCurrent,
+              onOpen: (i) => setState(() => _page = i),
+              selectedIndex: photos.isEmpty ? null : _page,
+            ),
+          ),
+        ],
+      ),
     );
-  }
-
-  String _photoCountWord(int n) {
-    if (n == 1) return 'صورة واحدة';
-    if (n == 2) return 'صورتان';
-    if (n <= 10) return '${arDigits(n)} صور';
-    return '${arDigits(n)} صورة';
   }
 
   Future<void> _refresh() async {

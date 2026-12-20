@@ -15,7 +15,6 @@ import '../../../../data/models.dart';
 import '../../../../data/request_repository.dart';
 import '../../../../core/kit/app_icons.dart';
 import '../../../../core/kit/app_sections.dart';
-import '../../../../widgets/app_image.dart';
 import '../../../../widgets/app_button.dart';
 import '../../request/section_content.dart';
 import '../../../../core/error_log.dart';
@@ -24,6 +23,7 @@ import '../../../features/payment/payment_data.dart';
 import 'payments_entry_row.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../widgets/omran_dialogs.dart';
+import 'photo_sheet_view.dart';
 
 part 'request_overview_cards.dart';
 part 'request_overview_rooms_sheet.dart';
