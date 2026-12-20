@@ -1,5 +1,6 @@
 // إشعارات العميل: أحدثها فوق، والضغطة بتعلّم المقروء وتفتح الطلب أو المحادثة.
 import 'package:flutter/material.dart';
+import '../../../widgets/omran_back_button.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -87,6 +88,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
         .toList();
     return Scaffold(
       appBar: AppBar(
+        leading: const OmranBackButton(),
+        leadingWidth: 56,
         title: const Text('الإشعارات'),
         actions: [
           if (unread.isNotEmpty)

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/theme.dart';
+import '../../../widgets/omran_back_button.dart';
 import '../../../widgets/app_image.dart';
 
 
@@ -35,20 +36,9 @@ class JourneyAppBar extends StatelessWidget implements PreferredSizeWidget {
       centerTitle: !stacked,
       titleSpacing: stacked ? 0 : NavigationToolbar.kMiddleSpacing,
       leadingWidth: 56,
-      leading: Padding(
-        padding: const EdgeInsetsDirectional.only(start: 12),
-        child: IconButton(
-          tooltip: 'رجوع',
-          onPressed: () => Navigator.of(context).maybePop(),
-          icon: const Icon(Icons.chevron_left,
-              size: 22, color: AppColors.primary),
-          style: IconButton.styleFrom(
-            backgroundColor: AppColors.surface,
-            side: const BorderSide(color: AppColors.hairline),
-            shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10)),
-          ),
-        ),
+      leading: const Padding(
+        padding: EdgeInsetsDirectional.only(start: 12),
+        child: OmranBackButton(),
       ),
       title: stacked
           ? Column(

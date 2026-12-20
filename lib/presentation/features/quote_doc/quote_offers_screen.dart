@@ -3,6 +3,7 @@
 // القرار: عروض منفصلة، كل أوضة عرض لوحدها، والقايمة جوه الطلب مش برّه.
 // طلب فيه أكتر من عرض بيفتح هنا، والاعتماد بيتم لكل عرض لوحده.
 import 'package:flutter/material.dart';
+import '../../../widgets/omran_back_button.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -21,6 +22,8 @@ class QuoteOffersScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.page,
       appBar: AppBar(
+        leading: const OmranBackButton(),
+        leadingWidth: 56,
         backgroundColor: AppColors.surface,
         foregroundColor: AppColors.heading,
         title: const Text('عروض السعر'),

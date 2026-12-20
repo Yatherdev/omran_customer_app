@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../widgets/omran_back_button.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/error_log.dart';
@@ -36,7 +37,9 @@ class ExpertNotesScreen extends ConsumerWidget {
     final notes = ref.watch(_notesProvider(requestId));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('ملاحظات الخبير')),
+      appBar: AppBar(
+        leading: const OmranBackButton(),
+        leadingWidth: 56,title: const Text('ملاحظات الخبير')),
       body: notes.when(
         loading: () => const ExpertNotesView(
           groups: <OmranPhotoNotes>[],

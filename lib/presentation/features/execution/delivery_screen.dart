@@ -1,4 +1,5 @@
 import '../../../core/formatters.dart';
+import '../../../widgets/omran_back_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -85,7 +86,9 @@ class _DeliveryScreenState extends ConsumerState<DeliveryScreen> {
     final delivery = ref.watch(_deliveryProvider(widget.requestId));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('الاستلام والضمان')),
+      appBar: AppBar(
+        leading: const OmranBackButton(),
+        leadingWidth: 56,title: const Text('الاستلام والضمان')),
       body: delivery.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, __) => AppErrorState(

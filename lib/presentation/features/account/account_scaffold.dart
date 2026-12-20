@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../core/kit/app_icons.dart';
 import '../../../core/theme/theme.dart';
+import '../../../widgets/omran_back_button.dart';
 
 
 /// Hairline divider color for account pages.
@@ -35,14 +36,7 @@ class AccountScaffold extends StatelessWidget {
               child: Row(
                 children: [
                   // RTL: back chevron sits at the right edge, pointing right.
-                  IconButton(
-                    tooltip: 'رجوع',
-                    onPressed: () => Navigator.maybePop(context),
-                    icon: const Icon(
-                      Icons.chevron_left,
-                      color: AppColors.textBrown,
-                    ),
-                  ),
+                  const OmranBackButton(),
                   Expanded(child: Text(title, style: AppText.of(context).title)),
                 ],
               ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../widgets/omran_back_button.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -56,7 +57,9 @@ class _QuoteDocResolverState extends ConsumerState<QuoteDocResolver> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('عرض السعر')),
+      appBar: AppBar(
+        leading: const OmranBackButton(),
+        leadingWidth: 56,title: const Text('عرض السعر')),
       body: Center(
         child: _error == null
             ? const CircularProgressIndicator()

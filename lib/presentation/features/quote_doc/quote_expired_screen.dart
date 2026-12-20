@@ -2,6 +2,7 @@
 // قبل كده الشاشة كانت بتقول «انتهت صلاحية العرض. اطلب عرض جديد» في سطر
 // جوه لوحة الأزرار، والزرار نفسه مقفول: مفيش حاجة العميل يعملها.
 import 'package:flutter/material.dart';
+import '../../../widgets/omran_back_button.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -74,6 +75,8 @@ class _QuoteExpiredScreenState extends ConsumerState<QuoteExpiredScreen> {
     return Scaffold(
       backgroundColor: AppColors.page,
       appBar: AppBar(
+        leading: const OmranBackButton(),
+        leadingWidth: 56,
         backgroundColor: AppColors.surface,
         foregroundColor: AppColors.heading,
         title: const Text('عرض السعر'),

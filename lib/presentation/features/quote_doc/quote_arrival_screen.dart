@@ -1,6 +1,7 @@
 // وصل عرض سعر جديد — الشاشة اللي بتفتح من إشعار «عرض السعر جاهز».
 // قبل كده الإشعار كان بيفتح الطلب، والعميل كان لازم يدور على العرض بنفسه.
 import 'package:flutter/material.dart';
+import '../../../widgets/omran_back_button.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -75,6 +76,8 @@ class _QuoteArrivalScreenState extends ConsumerState<QuoteArrivalScreen> {
     return Scaffold(
       backgroundColor: AppColors.page,
       appBar: AppBar(
+        leading: const OmranBackButton(),
+        leadingWidth: 56,
         backgroundColor: AppColors.surface,
         foregroundColor: AppColors.heading,
         title: const Text('عرض السعر'),

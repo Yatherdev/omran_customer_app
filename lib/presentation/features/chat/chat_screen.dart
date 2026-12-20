@@ -18,6 +18,7 @@ import '../../../data/ops_config.dart';
 import '../../../data/realtime_db_tick.dart';
 import '../../../data/request_repository.dart';
 import '../../../widgets/feedback.dart';
+import '../../../widgets/omran_back_button.dart';
 import '../../../widgets/omran_kit.dart';
 import 'chat_view.dart';
 import 'chat_widgets.dart';
@@ -503,10 +504,7 @@ class ChatHeader extends ConsumerWidget {
       ),
       child: Row(
         children: [
-          ChatCircleButton(
-            icon: Icons.chevron_left,
-            onTap: () => Navigator.maybePop(context),
-          ),
+          const OmranBackButton(),
           Expanded(
             child: Column(
               children: [

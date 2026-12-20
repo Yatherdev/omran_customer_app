@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../widgets/omran_back_button.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -109,6 +110,8 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
     return Scaffold(
       backgroundColor: AppColors.page,
       appBar: AppBar(
+        leading: const OmranBackButton(),
+        leadingWidth: 56,
         backgroundColor: AppColors.surface,
         title: const Text('ارفع صورة التحويل'),
         iconTheme: const IconThemeData(color: AppColors.heading),
@@ -288,6 +291,8 @@ class ProofReviewScreen extends ConsumerWidget {
       return Scaffold(
         backgroundColor: AppColors.page,
         appBar: AppBar(
+        leading: const OmranBackButton(),
+        leadingWidth: 56,
           backgroundColor: AppColors.surface,
           automaticallyImplyLeading: false,
           title: const Text('إرسال التحويل'),
@@ -301,6 +306,8 @@ class ProofReviewScreen extends ConsumerWidget {
       return Scaffold(
         backgroundColor: AppColors.page,
         appBar: AppBar(
+        leading: const OmranBackButton(),
+        leadingWidth: 56,
           backgroundColor: AppColors.surface,
           automaticallyImplyLeading: false,
           title: const Text('إرسال التحويل'),
@@ -322,6 +329,8 @@ class ProofReviewScreen extends ConsumerWidget {
       return Scaffold(
         backgroundColor: AppColors.page,
         appBar: AppBar(
+        leading: const OmranBackButton(),
+        leadingWidth: 56,
           backgroundColor: AppColors.surface,
           automaticallyImplyLeading: false,
           title: const Text('إرسال التحويل'),
@@ -341,6 +350,8 @@ class ProofReviewScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.page,
       appBar: AppBar(
+        leading: const OmranBackButton(),
+        leadingWidth: 56,
         backgroundColor: AppColors.surface,
         automaticallyImplyLeading: false,
         title: const Text('إرسال التحويل'),
