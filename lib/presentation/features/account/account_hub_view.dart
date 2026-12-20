@@ -87,18 +87,18 @@ class AccountHubView extends StatelessWidget {
         // التصميم المعتمد. الجرس (لو موجود) على الناحية التانية.
         Row(
           children: [
+            if (onBack != null) OmranBackButton(onTap: onBack!),
             Expanded(
               child: Align(
                 alignment: AlignmentDirectional.centerEnd,
                 child: bell ?? const SizedBox.shrink(),
               ),
             ),
-            if (onBack != null) OmranBackButton(onTap: onBack!),
           ],
         ),
         const SizedBox(height: AppSpace.s8),
         Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('حسابي', style: AppText.of(context).title),
             const SizedBox(height: 2),
