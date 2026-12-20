@@ -18,6 +18,7 @@ import 'quote_pdf_pages.dart';
 import 'quote_shared.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_dialogs.dart';
+import '../../../widgets/app_refresh.dart';
 
 // S1: عرض السعر — the customer's quote screen.
 //
@@ -615,7 +616,12 @@ class _QuotePage extends ConsumerWidget {
       data: (data) {
         final multi = total > 1;
         return LayoutBuilder(
-          builder: (ctx, c) => SingleChildScrollView(
+          builder: (ctx, c) => AppRefresh(
+            // السحب من أول المحتوى بيحدّث العرض من غير ما يقفل الشيت.
+            onRefresh: () => refreshAll(ref, <FutureProvider<dynamic>>[
+              quoteViewProvider(versionId),
+            ]),
+            child: SingleChildScrollView(
             // تحت: مسافة على أرضية الصفحة عشان ختم الشركة والتوقيع يبانوا
             // كاملين لما العميل يوصل لآخر الورقة، والنقط تفضل بره الورقة.
             padding: EdgeInsets.fromLTRB(12, multi ? 22 : 12, 12, 24),
@@ -633,6 +639,7 @@ class _QuotePage extends ConsumerWidget {
                     child: Center(child: _offerChip(context, number)),
                   ),
               ],
+            ),
             ),
           ),
         );
