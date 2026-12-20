@@ -397,11 +397,16 @@ class QuoteDocument extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _Header(data: d),
-          const SizedBox(height: 9.02),
+          // خط فاصل بعرض الورقة، ومسافة متساوية فوقه وتحته.
+          const SizedBox(height: 8),
           Container(height: 0.94, color: AppColors.primary),
-          const SizedBox(height: 7.52),
+          const SizedBox(height: 8),
+          if (d.validUntil != null) ...[
+            _ValidUntilLine(data: d),
+            const SizedBox(height: 8),
+          ],
           _SectionLabel(text: 'بيانات العرض'),
-          const SizedBox(height: 6.02),
+          const SizedBox(height: 4),
           _OfferData(data: d),
           const SizedBox(height: 9.02),
           const _SectionLabel(text: 'البنود'),

@@ -1,6 +1,9 @@
 part of 'quote_document.dart';
 
 // letterhead
+//
+// ترويسة مستند: اللوجو واسم الشركة على اليمين، وعنوان المستند ورقمه
+// وتاريخه على الشمال. كل المسافات مضاعفات ٤.
 
 class _Header extends StatelessWidget {
   const _Header({required this.data});
@@ -12,128 +15,97 @@ class _Header extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // اللوجو واسم الشركة على اليمين، والعمود بيتاخد مساحته بحد أقصى
-        // عشان ما يتراكبش مع عنوان «عرض سعر» على الشمال.
-        Expanded(
-          child: Column(
+        // اليمين: اللوجو، وتحته سطر واحد باسم الشركة.
+        Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
           children: [
             Image.asset(
               'assets/brand/omran-lockup-dark.png',
-              height: 28.2,
+              height: 30,
               fit: BoxFit.contain,
             ),
-            const SizedBox(height: 3.01),
+            const SizedBox(height: 4),
             Text(
-              data.companyName.isEmpty ? '—' : data.companyName,
+              'عمران للأثاث والتصنيع',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontFamily: AppText.sans,
-                fontSize: context.sizes.f(9),
-                fontWeight: FontWeight.w600,
-                color: AppColors.heading,
-              ),
-            ),
-            const SizedBox(height: 0.75),
-            Text(
-              'تصنيع وتوريد وتركيب الأثاث',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontFamily: AppText.sans,
-                fontSize: context.sizes.f(9),
+                fontSize: context.sizes.f(8.5),
                 color: AppColors.quietText,
               ),
             ),
           ],
         ),
-        ),
-        const SizedBox(width: 10),
-        // Title on the left. Flexible عشان على ٣٢٠ الشاشة تنضغط بدل ما تعمل
-        // overflow بعد ما الخط بقى أعرض.
-        Flexible(
+        const SizedBox(width: 12),
+        // الشمال: عنوان المستند، وتحته رقم العرض والتاريخ سطر لكل واحد.
+        Expanded(
           child: Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Text(
-              'عرض سعر',
-              style: TextStyle(
-                fontFamily: AppText.sans,
-                fontSize: context.sizes.f(22),
-                fontWeight: FontWeight.w700,
-                height: 1.034,
-                color: AppColors.heading,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'عرض سعر',
+                style: TextStyle(
+                  fontFamily: AppText.sans,
+                  fontSize: context.sizes.f(22),
+                  fontWeight: FontWeight.w700,
+                  height: 1.034,
+                  color: AppColors.primary,
+                ),
               ),
-            ),
-              const SizedBox(height: 7.52),
-              _MetaTable(data: data),
+              const SizedBox(height: 8),
+              Text(
+                'رقم العرض ${quoteOfferNoAr(data.offerNumber)}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: _metaStyle(context),
+              ),
+              if (data.issuedAt != null) ...[
+                const SizedBox(height: 4),
+                Text(
+                  'التاريخ ${quoteDateAr(data.issuedAt)}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: _metaStyle(context),
+                ),
+              ],
             ],
           ),
         ),
       ],
     );
   }
+
+  TextStyle _metaStyle(BuildContext context) => TextStyle(
+        fontFamily: AppText.sans,
+        fontSize: context.sizes.f(9),
+        color: AppColors.quietText,
+      );
 }
 
-// رقم العرض / التاريخ / الصلاحية
+// سطر الصلاحية: تحت خط الترويسة، على اليمين، قبل «بيانات العرض».
 
-class _MetaTable extends StatelessWidget {
-  const _MetaTable({required this.data});
+class _ValidUntilLine extends StatelessWidget {
+  const _ValidUntilLine({required this.data});
 
   final QuoteDocumentData data;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        _row(context, 'رقم العرض', quoteOfferNoAr(data.offerNumber)),
-        // السطر بيتشال بدل ما يتطبع «—» لما مفيش تاريخ.
-        if (data.issuedAt != null)
-          _row(context, 'التاريخ', quoteDateAr(data.issuedAt)),
-        if (data.validUntil != null)
-          _row(
-            context,
-            'الصلاحية',
-            'حتى ${ltrIsolate(quoteDateFromIsoAr(data.validUntil))}',
-          ),
-      ],
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Text(
+        'الصلاحية حتى ${ltrIsolate(quoteDateFromIsoAr(data.validUntil!))}',
+        style: TextStyle(
+          fontFamily: AppText.sans,
+          fontSize: context.sizes.f(9),
+          color: AppColors.quietText,
+        ),
+      ),
     );
   }
-
-  Widget _row(BuildContext context, String label, String value) => Padding(
-    padding: const EdgeInsets.only(bottom: 3),
-    child: Row(
-      children: [
-        SizedBox(
-          width: 62,
-          child: Text(
-            label,
-            style: TextStyle(
-              fontFamily: AppText.sans,
-              fontSize: context.sizes.f(9),
-              color: AppColors.quietText,
-            ),
-          ),
-        ),
-        const SizedBox(width: 8),
-        // القيمة مرنة: على ٣٢٠ الشاشة بتنضغط بدل ما تعمل overflow.
-        Flexible(
-          child: Text(
-            value,
-            style: TextStyle(
-              fontFamily: AppText.sans,
-              fontSize: context.sizes.f(9),
-              fontWeight: FontWeight.w600,
-              color: AppColors.heading,
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
 }
 
 // section label with its rule
