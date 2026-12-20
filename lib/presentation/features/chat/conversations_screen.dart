@@ -8,6 +8,7 @@ import '../../../core/kit/app_icons.dart';
 import '../../../core/kit/app_sections.dart';
 import '../../navigation/app_nav.dart';
 import '../../../widgets/app_bell_button.dart';
+import '../../../widgets/omran_surfaces.dart';
 import '../../../widgets/feedback.dart';
 import '../../../widgets/live_refresh.dart';
 import '../requests/requests_screen.dart' show requestStatusLabel;
@@ -139,7 +140,7 @@ class ConversationsBody extends ConsumerWidget {
   }
 }
 
-/// وسم القسم: كلمة على اليمين وجنبها شرطة برتقالية قصيرة.
+/// وسم القسم: شرطة برتقالية، الكلمة، وخط رفيع بيكمّل السطر (اتجاه «طبقات»).
 class ThreadSectionLabel extends StatelessWidget {
   const ThreadSectionLabel(this.text, {super.key});
 
@@ -147,31 +148,15 @@ class ThreadSectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.end,
-      children: [
-        Container(
-          width: 3,
-          height: 14,
-          decoration: BoxDecoration(
-            color: AppColors.brandOrange,
-            borderRadius: BorderRadius.circular(2),
-          ),
-        ),
-        const SizedBox(width: AppSpace.x1 + 2),
-        Text(
-          text,
-          style: AppText.of(context).bodyMedium.copyWith(
-            color: AppColors.labelSection,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ],
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2),
+      child: OmranSectionRule(text),
     );
   }
 }
 
-/// صف طلب: أيقونة القسم، اسم الطلب، «طلب WD-1042 · الحالة»، وسهم.
+/// صف طلب على اتجاه «طبقات»: كارت أبيض بظل خفيف، مربع أيقونة القسم،
+/// اسم الطلب، «طلب WD-1042» + شريحة الحالة، وسهم.
 class OrderThreadRow extends ConsumerWidget {
   const OrderThreadRow({super.key, required this.thread});
 
@@ -180,98 +165,82 @@ class OrderThreadRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final status = _threadStatusLabel(thread.requestStatus);
-    final statusColor = _statusColor(thread.requestStatus);
+    final tone = _statusTone(thread.requestStatus);
     final icon = _sectionIcon(thread.title);
 
-    return Material(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(20),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => openRequestChat(
-          context,
-          ref,
-          thread.requestId,
-          screen: 'conversations_screen',
-        ),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.hairline),
+    return OmranSurface(
+      padding: const EdgeInsets.all(AppSpace.x3),
+      onTap: () => openRequestChat(
+        context,
+        ref,
+        thread.requestId,
+        screen: 'conversations_screen',
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 46,
+            height: 46,
+            decoration: BoxDecoration(
+              color: AppColors.inputFill,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: AppColors.iconSquareBorder),
+            ),
+            child: Center(
+              child: AppIcon(icon, size: 22, color: AppColors.textBrown),
+            ),
           ),
-          padding: const EdgeInsets.all(AppSpace.x3),
-          child: Row(
-            children: [
-              Container(
-                width: 46,
-                height: 46,
-                decoration: BoxDecoration(
-                  color: AppColors.inputFill,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.iconSquareBorder),
+          const SizedBox(width: AppSpace.x3),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  thread.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.of(context).section,
                 ),
-                child: Center(
-                  child: AppIcon(icon, size: 22, color: AppColors.textBrown),
-                ),
-              ),
-              const SizedBox(width: AppSpace.x3),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                const SizedBox(height: 3),
+                Row(
                   children: [
-                    Text(
-                      thread.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.of(context).section,
-                    ),
-                    const SizedBox(height: 2),
-                    Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(
-                            text: thread.orderNumber.isEmpty
-                                ? 'طلب'
-                                : 'طلب ${ltrIsolate(thread.orderNumber)} · ',
-                            style: AppText.of(context).caption.copyWith(
-                              color: AppColors.muted,
-                            ),
-                          ),
-                          TextSpan(
-                            text: status,
-                            style: AppText.of(context).caption.copyWith(
-                              color: statusColor,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    if ((thread.expertName ?? '').trim().isNotEmpty) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        'الخبير ${thread.expertName!.trim()}',
+                    Flexible(
+                      child: Text(
+                        thread.orderNumber.isEmpty
+                            ? 'طلب'
+                            : 'طلب ${ltrIsolate(thread.orderNumber)}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppText.of(context).caption.copyWith(
-                          color: AppColors.muted,
-                        ),
+                        style: AppText.of(context)
+                            .caption
+                            .copyWith(color: AppColors.muted),
                       ),
-                    ],
+                    ),
+                    const SizedBox(width: 6),
+                    OmranStatusPill(label: status, tone: tone),
                   ],
                 ),
-              ),
-              const SizedBox(width: AppSpace.x2),
-              const Icon(
-                Icons.chevron_right,
-                size: 20,
-                color: AppColors.oak400,
-              ),
-            ],
+                if ((thread.expertName ?? '').trim().isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    'الخبير ${thread.expertName!.trim()}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.of(context)
+                        .caption
+                        .copyWith(color: AppColors.muted),
+                  ),
+                ],
+              ],
+            ),
           ),
-        ),
+          const SizedBox(width: AppSpace.x2),
+          const Icon(
+            Icons.chevron_right,
+            size: 20,
+            color: AppColors.oak400,
+          ),
+        ],
       ),
     );
   }
@@ -283,12 +252,12 @@ String _threadStatusLabel(String status) => switch (status) {
       _ => requestStatusLabel(status),
     };
 
-Color _statusColor(String status) => switch (status) {
-      'awaiting_customer' => AppColors.brandOrange,
-      'delivered' || 'closed' => AppColors.success,
-      'cancelled' => AppColors.error,
-      'quoted' || 'negotiating' || 'contracted' => AppColors.accent,
-      _ => AppColors.muted,
+OmranPillTone _statusTone(String status) => switch (status) {
+      'awaiting_customer' => OmranPillTone.warm,
+      'delivered' || 'closed' => OmranPillTone.success,
+      'cancelled' => OmranPillTone.danger,
+      'quoted' || 'negotiating' || 'contracted' => OmranPillTone.warm,
+      _ => OmranPillTone.quiet,
     };
 
 /// أيقونة القسم اللي الطلب تابع له، ومن غير مطابقة أيقونة البيت.
@@ -299,77 +268,67 @@ String _sectionIcon(String title) {
   return OmranIcons.house;
 }
 
-/// كارت «كلمنا من غير طلب» في أول تاب الرسائل: بيفتح محادثة عامة مع الفريق،
-/// من غير ما يبقى وراها طلب.
+/// كارت «كلمنا من غير طلب»: كارت كريمي بحد دافي بيميّزه عن كروت الطلبات،
+/// مربع أيقونة أبيض، والكلام، وسهم — بيفتح محادثة عامة مع الفريق.
 class GeneralChatCard extends ConsumerWidget {
   const GeneralChatCard({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Material(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(20),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => openGeneralChat(
-          context,
-          ref,
-          screen: 'conversations_screen',
-        ),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.hairline),
-          ),
-          padding: const EdgeInsets.all(AppSpace.x3),
-          child: Row(
-            children: [
-              Container(
-                width: 46,
-                height: 46,
-                decoration: BoxDecoration(
-                  color: AppColors.inputFill,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.iconSquareBorder),
-                ),
-                child: const Center(
-                  child: Icon(
-                    Icons.chat_bubble_outline,
-                    size: 20,
-                    color: AppColors.primary,
-                  ),
-                ),
-              ),
-              const SizedBox(width: AppSpace.x3),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'كلمنا من غير طلب',
-                      style: AppText.of(context).bodyMedium.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.heading,
-                          ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'سؤال عن الأسعار أو الخامات',
-                      style: AppText.of(context)
-                          .caption
-                          .copyWith(color: AppColors.muted),
-                    ),
-                  ],
-                ),
-              ),
-              const Icon(
-                Icons.chevron_left,
+    return OmranSurface(
+      fillColor: AppColors.accentSoft,
+      borderColor: AppColors.warmBorder,
+      onTap: () => openGeneralChat(
+        context,
+        ref,
+        screen: 'conversations_screen',
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 46,
+            height: 46,
+            decoration: BoxDecoration(
+              color: AppColors.paper,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: AppColors.warmBorder),
+            ),
+            child: const Center(
+              child: Icon(
+                Icons.chat_bubble_outline,
                 size: 20,
-                color: AppColors.quieterText,
+                color: AppColors.brandOrange,
               ),
-            ],
+            ),
           ),
-        ),
+          const SizedBox(width: AppSpace.x3),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'كلمنا من غير طلب',
+                  style: AppText.of(context).bodyMedium.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.heading,
+                      ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'سؤال عن الأسعار أو الخامات',
+                  style: AppText.of(context)
+                      .caption
+                      .copyWith(color: AppColors.muted),
+                ),
+              ],
+            ),
+          ),
+          const Icon(
+            Icons.chevron_left,
+            size: 20,
+            color: AppColors.quieterText,
+          ),
+        ],
       ),
     );
   }

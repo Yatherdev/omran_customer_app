@@ -16,6 +16,7 @@ import '../../../widgets/app_field.dart';
 import '../../../widgets/feedback.dart';
 import '../../../widgets/live_refresh.dart';
 import '../../../widgets/app_toast.dart';
+import '../../../widgets/omran_surfaces.dart';
 import 'journey_shared.dart';
 import '../../../core/theme/theme.dart';
 
@@ -270,16 +271,38 @@ class _ReviewBody extends StatelessWidget {
       }
     }
 
-    // NO REVIEW YET
+    // NO REVIEW YET — حالة الانتظار على اتجاه «طبقات»: كارت الحالة، خط
+    // الخطوات، ملخص اللي وصلنا، وبعده اللي جاي. مفيش أي رقم مخترع.
     if (review == null) {
+      var photos = 0;
+      for (final r in rooms) {
+        photos += ((r['photos'] as List?) ?? const []).length;
+      }
+      final section = AppText.of(context).section;
+      final caption = AppText.of(context).caption;
       return ListView(
         padding: const EdgeInsets.all(AppSpace.screenPadding),
         children: [
-          AppCard(
+          OmranSurface(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('الورشة لسه بتراجع طلبك', style: AppText.of(context).section),
+                Row(
+                  children: [
+                    const OmranStatusPill(
+                      label: 'قيد المراجعة',
+                      tone: OmranPillTone.warm,
+                    ),
+                    const Spacer(),
+                    const Icon(
+                      Icons.schedule,
+                      size: 16,
+                      color: AppColors.brass,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpace.x2),
+                Text('الورشة لسه بتراجع طلبك', style: section),
                 const SizedBox(height: AppSpace.x2),
                 Text(
                   _waitingLine(),
@@ -288,6 +311,72 @@ class _ReviewBody extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+          const SizedBox(height: AppSpace.x3),
+          const OmranSurface(
+            child: OmranWaitStepper(
+              doneLabel: 'استلمنا طلبك',
+              currentLabel: 'المراجعة الفنية',
+              nextLabel: 'عرض السعر',
+            ),
+          ),
+          const SizedBox(height: AppSpace.x3),
+          OmranSurface(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('إيه اللي وصلنا منك',
+                    style: section.copyWith(fontSize: 14.5)),
+                const SizedBox(height: AppSpace.x2),
+                Row(
+                  children: [
+                    OmranStatTile(
+                      value: formatCountAr(rooms.length),
+                      label: rooms.length <= 1 ? 'قطعة' : 'قطع',
+                    ),
+                    const SizedBox(width: 7),
+                    OmranStatTile(
+                      value: formatCountAr(photos),
+                      label: 'صور',
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpace.x1),
+                const OmranKeyValueRow(
+                  label: 'المراجعة',
+                  value: 'راجعها الخبير قبل التصنيع',
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpace.x3),
+          OmranSurface(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('إيه اللي جاي', style: section.copyWith(fontSize: 14.5)),
+                const SizedBox(height: AppSpace.x2),
+                const OmranNextStepRow(
+                  index: '١',
+                  text: 'الخبير بيراجع صورك ومقاساتك وملاحظاتك.',
+                ),
+                const OmranNextStepRow(
+                  index: '٢',
+                  text: 'لو محتاج توضيح، هيبعتلك سؤال هنا في نفس الشاشة.',
+                ),
+                const OmranNextStepRow(
+                  index: '٣',
+                  text: 'بعدها بيوصلك عرض السعر ببنود واضحة وإجمالي واحد.',
+                  last: true,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpace.x3),
+          Text(
+            'هيوصلك إشعار أول ما المراجعة تخلص.',
+            textAlign: TextAlign.center,
+            style: caption.copyWith(color: AppColors.faint),
           ),
         ],
       );
