@@ -7,7 +7,10 @@ import '../../../core/workshop_info.dart';
 import '../../../core/formatters.dart';
 import 'account_scaffold.dart';
 import 'about_view.dart';
+import 'legal_shared.dart';
 import 'legal_view.dart';
+import 'privacy_view.dart';
+import 'terms_view.dart';
 
 /// عن عمران والشاشات القانونية (سياسة الاستبدال / الشروط / الخصوصية).
 
@@ -51,10 +54,25 @@ class LegalScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // الودجت واحد للتلات صفحات: نفس الكود، والوثيقة بس هي اللي بتختلف.
-    return AccountScaffold(
-      title: title,
-      child: OmranLegalView(doc: doc),
-    );
+    // الخصوصية والشروط على شكل صفحة القراية الجديد، وسياسة الاستبدال
+    // لسه على الودجت القديم.
+    final sections = [
+      for (final s in doc.sections)
+        OmranLegalSection(title: s.title, lines: s.lines),
+    ];
+    final Widget body = switch (title) {
+      'سياسة الخصوصية' => PrivacyView(
+          sections: sections,
+          updatedLabel: kLegalLastUpdated,
+          versionLabel: 'الإصدار ١',
+        ),
+      'الشروط والأحكام' => TermsView(
+          sections: sections,
+          updatedLabel: kLegalLastUpdated,
+          versionLabel: 'الإصدار ١',
+        ),
+      _ => OmranLegalView(doc: doc),
+    };
+    return AccountScaffold(title: title, child: body);
   }
 }
