@@ -22,6 +22,7 @@ class AppFlowScaffold extends StatelessWidget {
     this.banner,
     this.busy = false,
     this.showProgress = true,
+    this.scrollableBody = true,
   });
 
   final String title;
@@ -47,6 +48,9 @@ class AppFlowScaffold extends StatelessWidget {
   /// false في الصفحات اللي مش خطوة في فلو (زي متابعة الطلب).
   final bool showProgress;
 
+  /// false: الجسم بياخد المساحة بنفسه (فيو فيه Expanded).
+  final bool scrollableBody;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -65,6 +69,7 @@ class AppFlowScaffold extends StatelessWidget {
               AppProgressSteps(steps: steps, current: step),
             Expanded(
               child: AppFlowBody(
+                scrollable: scrollableBody,
                 banner: banner,
                 busy: busy,
                 body: body,

@@ -103,8 +103,8 @@ void main() {
 
     // أوضة واحدة بس، وهي الأخيرة اللي اختارها.
     expect(rooms.map((r) => r.nameAr), <String>['المطبخ']);
-    // ورقم الاختيار ظاهر على كارت واحد بس.
-    expect(find.text('١'), findsOneWidget);
+    // والصف المختار بيتلوّن، مش بيتحط عليه رقم.
+    expect(find.text('١'), findsNothing);
   });
 
   testWidgets('الضغط على الأوضة المختارة بيشيلها', (tester) async {

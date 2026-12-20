@@ -11,6 +11,7 @@ class AppFlowBody extends StatelessWidget {
     this.secondary,
     this.banner,
     this.busy = false,
+    this.scrollable = true,
   });
 
   final Widget body;
@@ -20,6 +21,10 @@ class AppFlowBody extends StatelessWidget {
   /// شريط فوق المحتوى: أوفلاين، خطأ، أو تنبيه.
   final Widget? banner;
   final bool busy;
+
+  /// false: الجسم بياخد المساحة بنفسه (فيوهات فيها Expanded/قائمة داخلية)،
+  /// فمش بنحطه جوه سكرول.
+  final bool scrollable;
 
   @override
   Widget build(BuildContext context) {
@@ -36,15 +41,17 @@ class AppFlowBody extends StatelessWidget {
             child: banner,
           ),
         Expanded(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpace.screenPadding,
-              AppSpace.x2,
-              AppSpace.screenPadding,
-              AppSpace.x6,
-            ),
-            children: [body],
-          ),
+          child: scrollable
+              ? ListView(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpace.screenPadding,
+                    AppSpace.x2,
+                    AppSpace.screenPadding,
+                    AppSpace.x6,
+                  ),
+                  children: [body],
+                )
+              : body,
         ),
         if (busy)
           const Padding(

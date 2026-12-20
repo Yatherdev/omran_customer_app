@@ -405,7 +405,11 @@ void main() {
 
     await tester.tap(find.text('المطبخ'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(AppButton).first);
+    // خطوة الأوض بقت فيو بزرار جوه نفسه، مش AppButton.
+    final roomsNext = find.byType(AppButton).evaluate().isNotEmpty
+        ? find.byType(AppButton).first
+        : find.byType(FilledButton).first;
+    await tester.tap(roomsNext);
     await tester.pumpAndSettle();
     expect(find.byType(RoomCameraScreen), findsOneWidget);
 

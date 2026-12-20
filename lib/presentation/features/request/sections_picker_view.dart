@@ -20,20 +20,31 @@ class OmranSectionChoice {
   final String? iconPaths;
 }
 
-/// «أقسام الطلب المفرد» على السلم: سطر تعريفي + كارت أقسام + زرار واحد.
+/// «أقسام الطلب» على السلم: سطر تعريفي + كارت أقسام بيتختار منه أكتر من
+/// أوضة + عدّاد الاختيار + زرار واحد.
 class SectionsPickerView extends StatelessWidget {
   const SectionsPickerView({
     super.key,
     required this.intro,
     required this.sections,
-    required this.onPick,
-    this.actionLabel = 'اختار قسم',
+    required this.selectedIds,
+    required this.onToggle,
+    required this.onDone,
+    this.actionLabel = 'كمّل للأسئلة',
   });
 
   final String intro;
   final List<OmranSectionChoice> sections;
-  final ValueChanged<OmranSectionChoice> onPick;
+
+  /// الأوض اللي اتاختارت لحد دلوقتي.
+  final Set<String> selectedIds;
+
+  /// ضغطة على قسم: بتضيفه أو بتشيله.
+  final ValueChanged<OmranSectionChoice> onToggle;
+  final VoidCallback onDone;
   final String actionLabel;
+
+
 
   @override
   Widget build(BuildContext context) {
@@ -55,12 +66,22 @@ class SectionsPickerView extends StatelessWidget {
               const SizedBox(height: AppSpace.s12),
               OmranGroupCard(children: [
                 for (final s in sections)
-                  OmranListRow(
-                    label: s.title,
-                    meta: s.caption,
-                    icon: s.icon,
-                    iconPaths: s.iconPaths,
-                    onTap: () => onPick(s),
+                  // اختيار واحد بس: الصف المختار بيتلوّن، والباقي سهم عادي
+                  // بيختار وينقل.
+                  Container(
+                    decoration: BoxDecoration(
+                      color: selectedIds.contains(s.id)
+                          ? AppColors.accentSoft
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(AppRadius.row),
+                    ),
+                    child: OmranListRow(
+                      label: s.title,
+                      meta: s.caption,
+                      icon: s.icon,
+                      iconPaths: s.iconPaths,
+                      onTap: () => onToggle(s),
+                    ),
                   ),
               ]),
             ],
@@ -77,11 +98,14 @@ class SectionsPickerView extends StatelessWidget {
             color: AppColors.page,
             border: Border(top: BorderSide(color: AppColors.hairline)),
           ),
-          child: SizedBox(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
             height: AppSize.button,
             width: double.infinity,
             child: FilledButton(
-              onPressed: sections.isEmpty ? null : () => onPick(sections.first),
+              onPressed: selectedIds.isEmpty ? null : onDone,
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: AppColors.onAccent,
@@ -93,6 +117,8 @@ class SectionsPickerView extends StatelessWidget {
                       .button
                       .copyWith(color: AppColors.onAccent)),
             ),
+          ),
+            ],
           ),
         ),
       ],

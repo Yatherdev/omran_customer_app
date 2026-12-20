@@ -13,8 +13,6 @@ import '../../../core/kit/app_icons.dart';
 import '../../../core/kit/app_sections.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_flow_scaffold.dart';
-import '../../../widgets/app_hero.dart';
-import '../../../widgets/app_section_card.dart';
 import 'section_content.dart';
 import '../../../widgets/app_skeleton.dart';
 import 'full_furnishing_journey.dart';
@@ -22,9 +20,8 @@ import 'journey_controller.dart';
 import 'room_category.dart';
 import 'journey_steps.dart';
 import '../../../core/error_log.dart';
-import '../../../core/theme/theme.dart';
-import '../../../core/formatters.dart';
 import '../../../widgets/omran_dialogs.dart';
+import 'sections_picker_view.dart';
 
 final _categoriesProvider = FutureProvider<List<Category>>(
   (ref) => ref.watch(catalogRepositoryProvider).fetchCategories(),
@@ -94,9 +91,6 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
     setState(() => _restoring = false);
   }
 
-  int _orderOf(String nameAr) =>
-      _picked.indexWhere((e) => e.nameAr.trim() == nameAr.trim()) + 1;
-
   /// الاختيار بينقل: الضغط على أوضة تانية بيختارها مكان اللي قبلها،
   /// والضغط على المختارة بيشيلها.
   void _toggle(String nameAr) {
@@ -125,25 +119,7 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
 
   // الشرح تحت اسم الأوضة هو وصف القسم بكلام العميل (s.caption)،
   // مش تعداد حقول.
-  /// العدد بالكلام، زي ما التصميم المعتمد بيقرا. الرقم من اللستة، مش مكتوب بإيد.
-  String _countLabel(int n) {
-    switch (n) {
-      case 1:
-        return 'أوضة واحدة';
-      case 2:
-        return 'أوضتين';
-      case 3:
-        return 'تلات أوض';
-      case 4:
-        return 'أربع أوض';
-      case 5:
-        return 'خمس أوض';
-      case 6:
-        return 'ست أوض';
-      default:
-        return 'أوض';
-    }
-  }
+
 
   Future<void> _next(List<Category> rows) async {
     setState(() {
@@ -230,24 +206,7 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
     }
   }
 
-  /// كروت الأوض: كل أقسام الكِت. أوضة النوم والدريسنج أقسام منفصلة أصلاً.
-  List<Widget> _cards() {
-    final cards = <Widget>[];
-    for (final s in omranSections) {
-      final name = s.title.trim();
-      cards.add(
-        AppSectionCard(
-          title: s.title,
-          caption: s.caption,
-          icon: s.icon,
-          selected: _orderOf(name) > 0,
-          badge: _orderOf(name) > 0 ? arDigits(_orderOf(name)) : null,
-          onTap: () => _toggle(name),
-        ),
-      );
-    }
-    return cards;
-  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -276,7 +235,6 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
     // قبل كده كان بيتحفظ جوّه «كمّل» بس، فأول اختيار كان دايمًا من غير قسم
     // والسيرفر كان يرفض الحفظ.
     if (rows.isNotEmpty) _cats = rows;
-    final cards = _cards();
     final plan = journeyPlanOf(ref, _requestId);
     final step = plan.stepOf(JourneyPlan.roomsKey);
     return AppFlowScaffold(
@@ -284,6 +242,7 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
       steps: plan.bar,
       step: step,
       onBack: () => goBack(context),
+      scrollableBody: false,
       busy: _saving || _restoring,
           banner: _error == null
               ? null
@@ -292,25 +251,24 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
                   tone: OmranBannerTone.danger,
                   iconPaths: OmranIcons.alert,
                 ),
-          body: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              AppHero(
-                title: 'اختار الأوضة',
-                message:
-                    'اختار الأوضة اللي عايز تعملها. بعدها بنسأل أسئلتها ومقاساتها.',
-              ),
-              const SizedBox(height: AppSpace.x4),
-              AppSectionGrid(children: cards),
+          body: SectionsPickerView(
+            intro: 'اختار الأوضة اللي عايز تعملها. بعدها بنسأل أسئلتها '
+                'ومقاساتها.',
+            sections: [
+              for (final s in omranSections)
+                OmranSectionChoice(
+                  id: s.title.trim(),
+                  title: s.title,
+                  caption: s.caption,
+                  iconPaths: s.icon,
+                ),
             ],
-          ),
-          primary: AppButton(
-            label: _picked.isEmpty
-                ? 'اختار أوضة'
-                : 'كمّل لتصوير الأوض · ${_countLabel(_picked.length)}',
-            onPressed: _picked.isEmpty || _saving || _restoring
-                ? null
-                : () => _next(rows),
+            selectedIds: {
+              for (final room in _journey.rooms) room.nameAr.trim(),
+            },
+            onToggle: (choice) => _toggle(choice.title.trim()),
+            onDone: () => _next(rows),
+            actionLabel: 'كمّل لتصوير الأوض',
           ),
           secondary: AppButtonSecondary(
             label: 'رجوع للرئيسية',
