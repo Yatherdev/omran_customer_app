@@ -164,7 +164,11 @@ class _SectionLabel extends StatelessWidget {
   }
 }
 
-// بيانات العرض: الوحدة / الاسم / الموبايل / العنوان + 3 خانات
+// مقاسات بلوك بيانات العرض (وحدات تصميم، بتتحوّل بـsizes.f وقت الرسم).
+const double _kDocHead = 9.5;
+const double _kDocValue = 9.8;
+
+// بيانات العرض: عمودين — العميل يمين والعرض شمال.
 
 class _OfferData extends StatelessWidget {
   const _OfferData({required this.data});
@@ -219,7 +223,7 @@ class _OfferData extends StatelessWidget {
           t,
           style: TextStyle(
             fontFamily: AppText.sans,
-            fontSize: context.sizes.f(9.5),
+            fontSize: context.sizes.f(_kDocHead),
             fontWeight: FontWeight.w700,
             color: AppColors.heading,
           ),
@@ -295,7 +299,7 @@ class _OfferData extends StatelessWidget {
                           textAlign: TextAlign.end,
                           style: TextStyle(
                             fontFamily: AppText.sans,
-                            fontSize: context.sizes.f(9.8),
+                            fontSize: context.sizes.f(_kDocValue),
                             fontWeight: FontWeight.w700,
                             height: 1.3,
                             color: AppColors.heading,
