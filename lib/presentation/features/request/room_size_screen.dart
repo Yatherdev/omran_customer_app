@@ -5,20 +5,16 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/formatters.dart';
 import '../../../core/nav_guard.dart';
 import '../../../core/kit/app_icons.dart';
 import '../../../widgets/app_button.dart';
-import '../../../widgets/app_field.dart';
-import '../../../widgets/app_flow_body.dart';
-import '../../../widgets/app_hero.dart';
-import '../../../widgets/app_section_label.dart';
-import '../../../widgets/app_segmented.dart';
 import '../../../widgets/app_skeleton.dart';
-import 'full_furnishing_journey.dart';
 import 'journey_controller.dart';
 import 'section_content.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_dialogs.dart';
+import 'room_size_view.dart';
 
 class RoomSizeScreen extends ConsumerStatefulWidget {
   const RoomSizeScreen({
@@ -135,6 +131,45 @@ class _RoomSizeScreenState extends ConsumerState<RoomSizeScreen> {
     });
   }
 
+  OmranMeasureSource _sourceOf(String key) {
+    final s = _source(key);
+    return switch (s) {
+      FieldSource.measured => OmranMeasureSource.measured,
+      FieldSource.estimated => OmranMeasureSource.estimated,
+      FieldSource.unknown => OmranMeasureSource.missing,
+    };
+  }
+
+  FieldSource _fieldSource(OmranMeasureSource s) => switch (s) {
+        OmranMeasureSource.measured => FieldSource.measured,
+        OmranMeasureSource.estimated => FieldSource.estimated,
+        OmranMeasureSource.missing => FieldSource.unknown,
+      };
+
+  /// «عمران يقيس»: الحقول بتتقفل والطلب بيتسجل إن المقاس عند الورشة.
+  void _measureByOmran() {
+    setState(() => _defaultSource = FieldSource.unknown);
+    for (final f in _defs) {
+      _ctl.setField(widget.index, f.key, null, FieldSource.unknown.name);
+    }
+  }
+
+  /// المساحة التقريبية من الطول × العرض، بترجع null لو ناقص رقم.
+  String? get _areaLabel {
+    final l = num.tryParse(_latin(_controller('room_length').text));
+    final w = num.tryParse(_latin(_controller('room_width').text));
+    if (l == null || w == null || l <= 0 || w <= 0) return null;
+    final m2 = (l * w) / 10000;
+    final text = m2.toStringAsFixed(1).replaceAll('.', '٫');
+    return '${toArabicDigits(text)} م²';
+  }
+
+  String? _planLabel(String key) {
+    final v = num.tryParse(_latin(_controller(key).text));
+    if (v == null || v <= 0) return null;
+    return '${toArabicDigits(v.toString())} سم';
+  }
+
   /// نفس قاعدة الشاشة المفردة: رقم بين ١٠ و٢٠٠٠، أو سيبها فاضية.
   String? _validate(String text) {
     if (text.trim().isEmpty) return null;
@@ -172,10 +207,19 @@ class _RoomSizeScreenState extends ConsumerState<RoomSizeScreen> {
     // الخطوة. لو مفيش أوضة اتقرّت أصلاً، مكان الحقول سطر خطأ
     // مختصر + «جرّب تاني» جوه نفس الإطار.
     final ready = _journey.loaded && widget.index < _journey.rooms.length;
-    return AppFlowBody(
-      banner: _error == null
-          ? null
-          : OmranBanner(
+    // الفيو بياخد باقي الشاشة بنفسه (قائمة + زرار تحت)، فبنحطه في
+    // العمود مباشرة بدل سكرول الشاشة القديم.
+    return Column(
+      children: [
+        if (_error != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.screenPadding,
+              0,
+              AppSpace.screenPadding,
+              AppSpace.blockGap,
+            ),
+            child: OmranBanner(
               message: _error!,
               tone: OmranBannerTone.danger,
               iconPaths: OmranIcons.alert,
@@ -185,85 +229,60 @@ class _RoomSizeScreenState extends ConsumerState<RoomSizeScreen> {
                 _read();
               },
             ),
-      body: _loading
-          ? const AppSkeletonList(rows: 4)
-          : !ready
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      _error ?? 'مش قادرين نقرأ الأوضة',
-                      style: AppType.of(context).caption
-                          .copyWith(color: AppColors.danger),
-                    ),
-                    const SizedBox(height: AppSpace.x2),
-                    AppButtonSecondary(
-                      label: 'جرّب تاني',
-                      onPressed: _read,
-                    ),
-                  ],
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    AppHero(
-                      title: 'مقاسات $_roomName',
-                      message:
-                          'الحقول اللي بتخص الأوضة دي بس، وكل رقم بيقول جاي منين: مقيس ولا تقديري.',
-                    ),
-                    const SizedBox(height: AppSpace.x4),
-                    AppSegmented(
-                      labels: const <String>[
-                        'عندي المقاسات',
-                        'تقديري',
-                        'عمران يقيس'
-                      ],
-                      selectedIndex: switch (_defaultSource) {
-                        FieldSource.measured => 0,
-                        FieldSource.estimated => 1,
-                        FieldSource.unknown => 2,
-                      },
-                      onChanged: (i) => setState(() {
-                        _defaultSource = switch (i) {
-                          0 => FieldSource.measured,
-                          1 => FieldSource.estimated,
-                          _ => FieldSource.unknown,
-                        };
-                      }),
-                    ),
-                    const SizedBox(height: AppSpace.x4),
-                    for (final f in _defs)
-                      Padding(
-                        padding:
-                            const EdgeInsets.only(bottom: AppSpace.blockGap),
-                        child: AppMeasurementRow(
-                          label: f.label,
-                          hint: f.hint,
-                          controller: _controller(f.key),
-                          source: _source(f.key),
-                          optional: !f.required,
-                          onSourceChanged: (s) =>
-                              _ctl.setField(
-                                widget.index,
-                                f.key,
-                                num.tryParse(_latin(_controller(f.key).text)),
-                                s.name,
-                              ),
-                        ),
+          ),
+        Expanded(
+          child: _loading
+              ? const AppSkeletonList(rows: 4)
+              : !ready
+                  ? Padding(
+                      padding: const EdgeInsets.all(AppSpace.screenPadding),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            _error ?? 'مش قادرين نقرأ الأوضة',
+                            style: AppType.of(context)
+                                .caption
+                                .copyWith(color: AppColors.danger),
+                          ),
+                          const SizedBox(height: AppSpace.x2),
+                          AppButtonSecondary(
+                            label: 'جرّب تاني',
+                            onPressed: _read,
+                          ),
+                        ],
                       ),
-                    const AppSectionLabel('الوحدة: سم'),
-                  ],
-                ),
-      primary: AppButton(
-        label: 'كمّل لملاحظات $_roomName',
-        onPressed: _loading || _journey.save == JourneySave.saving
-            ? null
-            : _next,
-      ),
-      secondary: AppButtonSecondary(
-        label: 'رجوع',
-        onPressed: () => goBack(context),
-      ),
+                    )
+                  : RoomSizeView(
+                      intro: 'الحقول اللي بتخص الأوضة دي بس، وكل رقم بيقول '
+                          'جاي منين: مقيس ولا تقديري.',
+                      fields: [
+                        for (final f in _defs)
+                          OmranSizeField(
+                            id: f.key,
+                            label: f.label,
+                            controller: _controller(f.key),
+                            source: _sourceOf(f.key),
+                          ),
+                      ],
+                      onValueChanged: (field, _) => _writeField(field.id),
+                      onSourceChanged: (field, source) => _ctl.setField(
+                        widget.index,
+                        field.id,
+                        num.tryParse(_latin(_controller(field.id).text)),
+                        _fieldSource(source).name,
+                      ),
+                      onMeasureByOmran: _measureByOmran,
+                      measureByOmran: _defaultSource == FieldSource.unknown,
+                      onDone: _next,
+                      doneLabel: 'كمّل لملاحظات $_roomName',
+                      areaLabel: _areaLabel,
+                      areaNote: 'بتحسب من الطول × العرض',
+                      planLengthLabel: _planLabel('room_length'),
+                      planWidthLabel: _planLabel('room_width'),
+                    ),
+        ),
+      ],
     );
   }
 }

@@ -304,10 +304,14 @@ void main() {
     }
 
     Future<void> tapPrimary(String where) async {
-      final button = find.byType(AppButton);
-      expect(button, findsWidgets, reason: 'مفيش زرار أساسي في $where');
-      await tester.ensureVisible(button.first);
-      await tester.tap(button.first);
+      // الزرار الأساسي بقى جوه الفيو نفسه في شاشة المقاسات، فبندوّر على
+      // AppButton الأول وبعدين على FilledButton.
+      final appButton = find.byType(AppButton);
+      final target = appButton.evaluate().isNotEmpty
+          ? appButton.first
+          : find.byType(FilledButton).first;
+      await tester.ensureVisible(target);
+      await tester.tap(target);
       await tester.pumpAndSettle();
       drain(where);
       // مفيش بانر خطأ بعد أي خطوة.
