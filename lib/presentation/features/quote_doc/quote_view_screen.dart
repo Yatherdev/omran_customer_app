@@ -587,45 +587,6 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
 }
 
 
-/// شريط العرض: رقم العرض والصلاحية — مشترك بين الصفحة والبانل.
-Widget _validityStripOf(BuildContext context, QuoteViewData data) {
-    final d = data.doc;
-    return Container(
-      color: AppColors.cardTop,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-      child: Row(
-        children: [
-          Directionality(textDirection: TextDirection.ltr, child:
-            Text(
-              'عرض ${quoteSealNoAr(d.offerNumber, d.issuedAt)}',
-              style: TextStyle(
-                fontFamily: AppText.sans,
-                fontSize: context.sizes.f(11),
-                fontWeight: FontWeight.w700,
-                color: AppColors.heading,
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          // مرن: على ٣٢٠ الشاشة التاريخ بينزل سطر بدل ما يعمل overflow.
-          Flexible(
-            child: Text(
-              d.validUntil == null
-                  ? '—'
-                  : 'الصلاحية حتى ${quoteDateFromIsoAr(d.validUntil)}',
-              textAlign: TextAlign.end,
-              style: TextStyle(
-                fontFamily: AppText.sans,
-                fontSize: context.sizes.f(11),
-                color: d.isExpired ? AppColors.deepError : AppColors.quietText,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
 /// الورقة A4 مصغّرة على عرض الموبايل — نفس الودجت ونفس البكسلات.
 Widget _sheetBox(QuoteDocumentData doc, double maxWidth) {
     const designWidth = 358.0;
@@ -644,7 +605,8 @@ Widget _sheetBox(QuoteDocumentData doc, double maxWidth) {
     );
   }
 
-/// صفحة عرض واحدة جوّه السحب: عنوان العرض، شريط الصلاحية، والورقة.
+/// صفحة عرض واحدة جوّه السحب: الورقة، وشريحة صغيرة فوق حدها العلوي
+/// برقم العرض لما يبقى فيه أكتر من عرض.
 class _QuotePage extends ConsumerWidget {
   const _QuotePage({
     required this.versionId,
@@ -664,33 +626,48 @@ class _QuotePage extends ConsumerWidget {
       error: (e, _) => QuoteErrorView(
         onRetry: () => ref.invalidate(quoteViewProvider(versionId)),
       ),
-      data: (data) => Column(
-        children: [
-          Container(
-            width: double.infinity,
-            color: AppColors.cardTop,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            child: Text(
-              'عرض سعر ${quoteNumAr(number)}',
-              style: TextStyle(
-                fontFamily: AppText.sans,
-                fontSize: context.sizes.f(12.5),
-                fontWeight: FontWeight.w700,
-                color: AppColors.heading,
-              ),
+      data: (data) {
+        final multi = total > 1;
+        return LayoutBuilder(
+          builder: (ctx, c) => SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(12, multi ? 22 : 12, 12, 10),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                _sheetBox(data.doc, c.maxWidth - 24),
+                // الشريحة ملزوقة في حد الورقة من فوق، نصها فوق الحد ونصها
+                // جوّه — مش سطر في الصفحة.
+                if (multi)
+                  Positioned(
+                    top: -11,
+                    left: 0,
+                    right: 0,
+                    child: Center(child: _offerChip(context, number)),
+                  ),
+              ],
             ),
           ),
-          _validityStripOf(context, data),
-          Expanded(
-            child: LayoutBuilder(
-              builder: (ctx, c) => SingleChildScrollView(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                child: _sheetBox(data.doc, c.maxWidth - 24),
-              ),
-            ),
-          ),
-        ],
+        );
+      },
+    );
+  }
+
+  Widget _offerChip(BuildContext context, int number) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: AppColors.sheetBorder),
+      ),
+      child: Text(
+        'عرض سعر ${quoteNumAr(number)}',
+        style: TextStyle(
+          fontFamily: AppText.sans,
+          fontSize: context.sizes.f(10.5),
+          fontWeight: FontWeight.w700,
+          color: AppColors.heading,
+        ),
       ),
     );
   }
