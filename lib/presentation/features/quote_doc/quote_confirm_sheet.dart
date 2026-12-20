@@ -200,24 +200,20 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                           quoteNumAr(deposit),
                           maxLines: 1,
                           softWrap: false,
-                          style: TextStyle(
-                            fontFamily: AppText.sans,
-                            fontSize: context.sizes.f(30),
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.primary,
-                          ),
+                          // نفس خط الأرقام اللي في باقي التطبيق.
+                          style: AppText.of(context)
+                              .display
+                              .copyWith(color: AppColors.primary),
                         ),
-                        const SizedBox(width: 4),
+                        const SizedBox(width: 5),
                         Text(
                           'ج.م',
                           maxLines: 1,
                           softWrap: false,
-                          style: TextStyle(
-                            fontFamily: AppText.sans,
-                            fontSize: context.sizes.f(12),
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.quietText,
-                          ),
+                          // الوحدة بحجم مقروء، مش لازقة صغيرة.
+                          style: AppText.of(context)
+                              .title
+                              .copyWith(color: AppColors.quietText),
                         ),
                       ],
                     ),

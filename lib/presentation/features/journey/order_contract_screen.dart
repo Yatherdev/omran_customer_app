@@ -26,13 +26,9 @@ final _contractProvider = FutureProvider.family<Map<String, dynamic>, String>((
   return ref.watch(journeyRepositoryProvider).contract(id);
 });
 
-/// اسم الدفعة ووقتها — نفس اللي شاشة الدفعات بتقوله.
-String _paymentTitle(Map<String, dynamic> p) {
-  final kind = p['kind'] as String? ?? '';
-  final stage = paymentKindStage(kind);
-  final title = paymentKindTitle(kind);
-  return stage.isEmpty ? title : '$title — $stage';
-}
+/// اسم الدفعة — والشرط بيقعد سطر تحته، مش على نفس السطر.
+String _paymentTitle(Map<String, dynamic> p) =>
+    paymentKindTitle(p['kind'] as String? ?? '');
 
 
 String _paymentState(Map<String, dynamic> p) {
@@ -231,8 +227,11 @@ class _ContractBody extends StatelessWidget {
       for (final it in raw.whereType<Map<dynamic, dynamic>>())
         OmranContractLine(
           title: (it['title'] as String? ?? '').trim(),
+          // الكمية الصحيحة تطلع «١» مش «١٫٠».
           qty: (it['qty'] as num?) != null && (it['qty'] as num) > 0
-              ? formatCountAr(it['qty'] as num)
+              ? ((it['qty'] as num) == (it['qty'] as num).roundToDouble()
+                  ? formatNumberAr(it['qty'] as num)
+                  : formatNumberAr(it['qty'] as num, decimals: 1))
               : null,
           amount: (it['amount'] as num?) != null && (it['amount'] as num) > 0
               ? formatEgp(it['amount'] as num)
@@ -249,7 +248,9 @@ class _ContractBody extends StatelessWidget {
         if ((p['amount_egp'] as num?) != null && (p['amount_egp'] as num) > 0)
           OmranContractPayment(
             title: _paymentTitle(Map<String, dynamic>.from(p)),
-            note: null,
+            note: paymentKindStage(p['kind'] as String? ?? '').isEmpty
+                ? null
+                : paymentKindStage(p['kind'] as String? ?? ''),
             amount: formatEgp(p['amount_egp'] as num),
             percent: (p['percent'] as num?) != null
                 ? quotePercentAr(p['percent'] as num)

@@ -190,7 +190,10 @@ class ContractSignView extends StatelessWidget {
                             const SizedBox(width: AppSpace.s7),
                             Expanded(
                               child: Text(
-                                deliveryLabel!,
+                                // مفيش تاريخ؟ «—» بدل سطر فاضي.
+                                deliveryLabel!.trim().isEmpty
+                                    ? '—'
+                                    : deliveryLabel!,
                                 style: AppText.of(context).caption.copyWith(
                                       color: AppColors.heading,
                                       fontWeight: FontWeight.w600,
@@ -418,11 +421,25 @@ class _PartyRow extends StatelessWidget {
             child: Text(label, style: AppText.of(context).tiny),
           ),
           Expanded(
-            child: Text(
-              meta == null ? value : '$value · ${omranIsolate(meta!)}',
-              style: AppText.of(context)
-                  .bodyMedium
-                  .copyWith(color: AppColors.heading),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  value,
+                  style: AppText.of(context)
+                      .bodyMedium
+                      .copyWith(color: AppColors.heading),
+                ),
+                // الموبايل سطر تحت الاسم، مش ملزوق بنقطة في نص السطر.
+                if (meta != null && meta!.trim().isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(
+                      omranIsolate(meta!),
+                      style: AppText.of(context).tiny,
+                    ),
+                  ),
+              ],
             ),
           ),
           const SizedBox(width: AppSpace.s6),
