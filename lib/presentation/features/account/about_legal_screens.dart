@@ -5,7 +5,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import '../../../core/legal/legal_doc.dart';
 import '../../../core/workshop_info.dart';
 import 'account_scaffold.dart';
-import '../../../core/theme/theme.dart';
+import 'about_view.dart';
 import 'legal_view.dart';
 
 /// عن عمران والشاشات القانونية (سياسة الاستبدال / الشروط / الخصوصية).
@@ -17,74 +17,17 @@ class AboutScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return AccountScaffold(
       title: 'عن عمران',
-      child: ListView(
-        padding: const EdgeInsets.all(AppSpace.screenPadding),
-        children: [
-          AccountCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('عمران', style: AppText.of(context).brandDisplay),
-                const SizedBox(height: AppSpace.x3),
-                Text(
-                  'صوّر اللي عاجبك، والخبير يحسبهالك بند بند — من الاختيار للتركيب والتوصيل.',
-                  style: AppText.of(context).body.copyWith(color: AppColors.textBrown),
-                ),
-                const SizedBox(height: AppSpace.x2),
-                Text(
-                  'من عمران للأثاث والتصنيع',
-                  style: AppText.of(context).caption,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpace.x4),
-          const AccountSectionLabel('التطبيق'),
-          AccountGroup(rows: [
-            AccountRow(
-              icon: Icons.info_outline,
-              label: 'الإصدار',
-              trailing: FutureBuilder<PackageInfo>(
-                future: PackageInfo.fromPlatform(),
-                builder: (_, snap) => Text(
-                  snap.data?.version ?? '١.٠.٠',
-                  style: AppText.of(context).caption,
-                ),
-              ),
-              onTap: null,
-            ),
-            AccountRow(
-              icon: Icons.privacy_tip_outlined,
-              label: 'سياسة الخصوصية',
-              onTap: () => context.push('/account/legal/privacy'),
-            ),
-          ]),
-          const SizedBox(height: AppSpace.x4),
-          const AccountSectionLabel('بيانات الشركة'),
-          AccountCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(WorkshopInfo.name, style: AppText.of(context).section),
-                const SizedBox(height: AppSpace.x2),
-                Text('العنوان', style: AppText.of(context).caption),
-                const SizedBox(height: 4),
-                Text(WorkshopInfo.address, style: AppText.of(context).body),
-                const SizedBox(height: AppSpace.x2),
-                Text('مواعيد العمل', style: AppText.of(context).caption),
-                const SizedBox(height: 4),
-                Text(WorkshopInfo.hours, style: AppText.of(context).body),
-                const SizedBox(height: AppSpace.x2),
-                Text('أرقام التواصل', style: AppText.of(context).caption),
-                const SizedBox(height: 4),
-                Text(
-                  '${WorkshopInfo.phone1} و ${WorkshopInfo.phone2}',
-                  style: AppText.of(context).body,
-                ),
-              ],
-            ),
-          ),
-        ],
+      child: FutureBuilder<PackageInfo>(
+        future: PackageInfo.fromPlatform(),
+        builder: (context, snap) => AboutOmranView(
+          address: WorkshopInfo.address,
+          phones: '${WorkshopInfo.phone1} و ${WorkshopInfo.phone2}',
+          hours: WorkshopInfo.hours,
+          version: snap.data?.version ?? '١.٠.٠',
+          onPrivacy: () => context.push('/account/legal/privacy'),
+          onTerms: () => context.push('/account/legal/terms'),
+          onReplacement: () => context.push('/account/legal/replacement'),
+        ),
       ),
     );
   }
