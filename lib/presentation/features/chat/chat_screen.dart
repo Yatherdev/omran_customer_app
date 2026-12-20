@@ -91,6 +91,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _subscribe();
+    // «بيكتب الآن»: بنتابع الكونتroller نفسه عشان الفيو يفضل زي ما هو.
+    _input.addListener(_onTyping);
     // «اتسلّمت» بتتسجل بمجرد ما الشاشة تفتح، و«اتقرت» بعد ما الرسايل توصل
     // فعلاً (في build تحت) — عشان رسالة ما تتعلّمش مقروءة قبل ما يشوفها.
     unawaited(_markDelivered());
@@ -163,11 +165,26 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _typingDebounce?.cancel();
+    _input.removeListener(_onTyping);
     _msgChannel?.unsubscribe();
     _typingChannel?.unsubscribe();
     _input.dispose();
     _scroll.dispose();
     super.dispose();
+  }
+
+  /// presence للموظفين: بيقول إن العميل بيكتب. بيتصفّر بعد ٣ ثواني سكون،
+  /// وبيرجع false على طول لو الخانة فضيت.
+  void _onTyping() {
+    if (_input.text.trim().isEmpty) {
+      _typingChannel?.track({'typing': false, 'uid': _uid});
+      return;
+    }
+    _typingChannel?.track({'typing': true, 'uid': _uid});
+    _typingDebounce?.cancel();
+    _typingDebounce = Timer(const Duration(seconds: 3), () {
+      _typingChannel?.track({'typing': false, 'uid': _uid});
+    });
   }
 
   Future<void> _send() async {
