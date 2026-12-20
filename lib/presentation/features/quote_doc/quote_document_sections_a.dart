@@ -139,10 +139,9 @@ class _MetaTable extends StatelessWidget {
 // section label with its rule
 
 class _SectionLabel extends StatelessWidget {
-  const _SectionLabel({required this.text, this.badge});
+  const _SectionLabel({required this.text});
 
   final String text;
-  final String? badge;
 
   @override
   Widget build(BuildContext context) {
@@ -160,24 +159,6 @@ class _SectionLabel extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         Expanded(child: Container(height: 0.94, color: AppColors.rowLine)),
-        if (badge != null && badge!.isNotEmpty) ...[
-          const SizedBox(width: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-            decoration: BoxDecoration(
-              border: Border.all(color: AppColors.dashedLine),
-              borderRadius: BorderRadius.circular(3),
-            ),
-            child: Text(
-              badge!,
-              style: TextStyle(
-                fontFamily: AppText.sans,
-                fontSize: context.sizes.f(8.44),
-                color: AppColors.heading,
-              ),
-            ),
-          ),
-        ],
       ],
     );
   }
@@ -192,90 +173,142 @@ class _OfferData extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        border: Border.all(color: AppColors.sheetBorder),
-      ),
-      child: Column(
-        children: [
-          Row(
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // اليمين: بيانات العميل.
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _cell(context, 'الوحدة', data.roomName),
-              _cell(context, 'الاسم', data.clientName),
-              _cell(context, 'الموبايل', data.clientPhone, ltr: true),
-              _cell(context, 'العنوان', data.clientAddress),
+              _head(context, 'بيانات العميل'),
+              _line(context, 'الاسم', data.clientName),
+              _line(context, 'الموبايل',
+                  data.clientPhone.isEmpty
+                      ? ''
+                      : toArabicDigits(data.clientPhone),
+                  ltr: true),
+              _line(context, 'العنوان', data.clientAddress),
             ],
           ),
-          Container(height: 0.94, color: AppColors.sheetBorder),
-          Row(
+        ),
+        const SizedBox(width: 24),
+        // الشمال: بيانات العرض.
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _cell(context, 'مدة التنفيذ', data.executionPeriod, flex: 2),
-              _cell(context, 'الضمان', data.warranty),
-              _cell(context, 'الدفعات', data.payments, compact: true),
+              _head(context, 'بيانات العرض'),
+              _line(context, 'الوحدة', data.roomName,
+                  note: data.pricingConfidence == 'estimate'
+                      ? 'تسعير تقديري'
+                      : null),
+              _line(context, 'مدة التنفيذ', data.executionPeriod),
+              _line(context, 'الضمان', data.warranty),
+              _line(context, 'الدفعات', data.payments),
             ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _head(BuildContext context, String t) => Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Text(
+          t,
+          style: TextStyle(
+            fontFamily: AppText.sans,
+            fontSize: context.sizes.f(9.5),
+            fontWeight: FontWeight.w700,
+            color: AppColors.heading,
+          ),
+        ),
+      );
+
+  /// سطر: الليبل صغير رمادي على اليمين، والقيمة غامقة على الشمال،
+  /// وفاصل رفيع تحت السطر بس — مفيش مربعات ولا خلفيات.
+  Widget _line(
+    BuildContext context,
+    String label,
+    String value, {
+    bool ltr = false,
+    String? note,
+  }) {
+    final v = value.trim();
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      decoration: const BoxDecoration(
+        border: Border(
+            bottom: BorderSide(color: AppColors.sheetBorder, width: 0.4)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        children: [
+          // الليبل بياخد أقصى عرض محدود عشان ما يزنقش القيمة.
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 70),
+            child: Text(
+              label,
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontFamily: AppText.sans,
+                fontSize: context.sizes.f(8.44),
+                color: AppColors.quietText,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: v.isEmpty
+                ? Text(
+                    '—',
+                    textAlign: TextAlign.end,
+                    style: TextStyle(
+                      fontFamily: AppText.sans,
+                      fontSize: context.sizes.f(9.34),
+                      color: AppColors.quietText,
+                    ),
+                  )
+                : Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      if (note != null) ...[
+                        Text(
+                          note,
+                          style: TextStyle(
+                            fontFamily: AppText.sans,
+                            fontSize: context.sizes.f(8),
+                            color: AppColors.warm,
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                      ],
+                      Flexible(
+                        child: Text(
+                          ltr ? ltrIsolate(v) : v,
+                          textAlign: TextAlign.end,
+                          style: TextStyle(
+                            fontFamily: AppText.sans,
+                            fontSize: context.sizes.f(9.8),
+                            fontWeight: FontWeight.w700,
+                            height: 1.3,
+                            color: AppColors.heading,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
           ),
         ],
       ),
     );
   }
-
-  Widget _cell(
-    BuildContext context,
-    String label,
-    String value, {
-    bool ltr = false,
-    int flex = 1,
-    bool compact = false,
-  }) => Expanded(
-    flex: flex,
-    child: Container(
-      padding: EdgeInsets.symmetric(horizontal: compact ? 3 : 7, vertical: 6),
-      decoration: const BoxDecoration(
-        border: Border(left: BorderSide(color: AppColors.sheetBorder)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: TextStyle(
-              fontFamily: AppText.sans,
-              fontSize: context.sizes.f(8),
-              color: AppColors.quietText,
-            ),
-          ),
-          const SizedBox(height: 2.26),
-          if (ltr)
-            Directionality(
-              textDirection: TextDirection.ltr,
-              child: Text(
-                value.isEmpty ? '—' : toArabicDigits(value),
-                style: TextStyle(
-                  fontFamily: AppText.sans,
-                  fontSize: context.sizes.f(9.34),
-                  fontWeight: FontWeight.w600,
-                  height: 1.316,
-                  color: AppColors.heading,
-                ),
-              ),
-            )
-          else
-            Text(
-              value.isEmpty ? '—' : value,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontFamily: AppText.sans,
-                fontSize: compact ? 9.5 : 10.5,
-                fontWeight: FontWeight.w600,
-                height: 1.316,
-                color: AppColors.heading,
-              ),
-            ),
-        ],
-      ),
-    ),
-  );
 }
 
 // البنود: الاسم يمين، البيان في الوسط باهت، السعر شمال

@@ -118,6 +118,23 @@ class ContractSignView extends StatelessWidget {
                 customerPhone: customerPhone,
               ),
               const SizedBox(height: AppSpace.s12),
+              if (lines.isEmpty)
+                _Card(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('ملخص الطلب', style: AppText.of(context).section),
+                      const SizedBox(height: AppSpace.s8),
+                      Text(
+                        'لسه مفيش بنود متسجلة على الطلب ده. الورشة بتضيف البنود '
+                        'مع عرض السعر، وهتظهر هنا أول ما يتسجل.',
+                        style: AppText.of(context)
+                            .caption
+                            .copyWith(color: AppColors.muted, height: 1.7),
+                      ),
+                    ],
+                  ),
+                ),
               if (lines.isNotEmpty)
                 _Card(
                   child: Column(

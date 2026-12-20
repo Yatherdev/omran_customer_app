@@ -386,7 +386,7 @@ class QuoteDocument extends StatelessWidget {
           const SizedBox(height: 6.02),
           _OfferData(data: d),
           const SizedBox(height: 9.02),
-          _SectionLabel(text: 'البنود', badge: d.confidenceAr),
+          const _SectionLabel(text: 'البنود'),
           const SizedBox(height: 4.51),
           _Items(items: d.items, total: d.total),
           if (d.materials.isNotEmpty) ...[
