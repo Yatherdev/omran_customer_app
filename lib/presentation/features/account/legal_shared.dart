@@ -382,7 +382,8 @@ class _Index extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const Icon(Icons.south_rounded,
+                  // سهم الصف زي أي صف بيفتح حاجة: بيشاور للشمال في RTL.
+                  const Icon(Icons.chevron_right,
                       size: AppIconSize.xs, color: AppColors.faint),
                 ],
               ),
