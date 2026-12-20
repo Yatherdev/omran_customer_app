@@ -88,8 +88,12 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
         .toList();
     return Scaffold(
       appBar: AppBar(
-        leading: const OmranBackButton(),
+        leading: const Padding(
+          padding: EdgeInsetsDirectional.only(start: 12),
+          child: OmranBackButton(),
+        ),
         leadingWidth: 56,
+        toolbarHeight: 48,
         title: const Text('الإشعارات'),
         actions: [
           if (unread.isNotEmpty)

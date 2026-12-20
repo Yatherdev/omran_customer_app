@@ -110,8 +110,12 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
     return Scaffold(
       backgroundColor: AppColors.page,
       appBar: AppBar(
-        leading: const OmranBackButton(),
+        leading: const Padding(
+          padding: EdgeInsetsDirectional.only(start: 12),
+          child: OmranBackButton(),
+        ),
         leadingWidth: 56,
+        toolbarHeight: 48,
         backgroundColor: AppColors.surface,
         title: const Text('ارفع صورة التحويل'),
         iconTheme: const IconThemeData(color: AppColors.heading),
@@ -291,8 +295,12 @@ class ProofReviewScreen extends ConsumerWidget {
       return Scaffold(
         backgroundColor: AppColors.page,
         appBar: AppBar(
-        leading: const OmranBackButton(),
+        leading: const Padding(
+          padding: EdgeInsetsDirectional.only(start: 12),
+          child: OmranBackButton(),
+        ),
         leadingWidth: 56,
+        toolbarHeight: 48,
           backgroundColor: AppColors.surface,
           automaticallyImplyLeading: false,
           title: const Text('إرسال التحويل'),
@@ -306,8 +314,12 @@ class ProofReviewScreen extends ConsumerWidget {
       return Scaffold(
         backgroundColor: AppColors.page,
         appBar: AppBar(
-        leading: const OmranBackButton(),
+        leading: const Padding(
+          padding: EdgeInsetsDirectional.only(start: 12),
+          child: OmranBackButton(),
+        ),
         leadingWidth: 56,
+        toolbarHeight: 48,
           backgroundColor: AppColors.surface,
           automaticallyImplyLeading: false,
           title: const Text('إرسال التحويل'),
@@ -329,8 +341,12 @@ class ProofReviewScreen extends ConsumerWidget {
       return Scaffold(
         backgroundColor: AppColors.page,
         appBar: AppBar(
-        leading: const OmranBackButton(),
+        leading: const Padding(
+          padding: EdgeInsetsDirectional.only(start: 12),
+          child: OmranBackButton(),
+        ),
         leadingWidth: 56,
+        toolbarHeight: 48,
           backgroundColor: AppColors.surface,
           automaticallyImplyLeading: false,
           title: const Text('إرسال التحويل'),
@@ -350,8 +366,12 @@ class ProofReviewScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.page,
       appBar: AppBar(
-        leading: const OmranBackButton(),
+        leading: const Padding(
+          padding: EdgeInsetsDirectional.only(start: 12),
+          child: OmranBackButton(),
+        ),
         leadingWidth: 56,
+        toolbarHeight: 48,
         backgroundColor: AppColors.surface,
         automaticallyImplyLeading: false,
         title: const Text('إرسال التحويل'),

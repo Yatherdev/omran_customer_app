@@ -38,8 +38,12 @@ class ExpertNotesScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        leading: const OmranBackButton(),
-        leadingWidth: 56,title: const Text('ملاحظات الخبير')),
+        leading: const Padding(
+          padding: EdgeInsetsDirectional.only(start: 12),
+          child: OmranBackButton(),
+        ),
+        leadingWidth: 56,
+        toolbarHeight: 48,title: const Text('ملاحظات الخبير')),
       body: notes.when(
         loading: () => const ExpertNotesView(
           groups: <OmranPhotoNotes>[],

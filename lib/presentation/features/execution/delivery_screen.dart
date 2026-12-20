@@ -87,8 +87,12 @@ class _DeliveryScreenState extends ConsumerState<DeliveryScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        leading: const OmranBackButton(),
-        leadingWidth: 56,title: const Text('الاستلام والضمان')),
+        leading: const Padding(
+          padding: EdgeInsetsDirectional.only(start: 12),
+          child: OmranBackButton(),
+        ),
+        leadingWidth: 56,
+        toolbarHeight: 48,title: const Text('الاستلام والضمان')),
       body: delivery.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, __) => AppErrorState(

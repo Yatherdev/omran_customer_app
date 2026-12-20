@@ -22,8 +22,12 @@ class QuoteOffersScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.page,
       appBar: AppBar(
-        leading: const OmranBackButton(),
+        leading: const Padding(
+          padding: EdgeInsetsDirectional.only(start: 12),
+          child: OmranBackButton(),
+        ),
         leadingWidth: 56,
+        toolbarHeight: 48,
         backgroundColor: AppColors.surface,
         foregroundColor: AppColors.heading,
         title: const Text('عروض السعر'),

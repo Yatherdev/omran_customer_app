@@ -58,8 +58,12 @@ class _QuoteDocResolverState extends ConsumerState<QuoteDocResolver> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        leading: const OmranBackButton(),
-        leadingWidth: 56,title: const Text('عرض السعر')),
+        leading: const Padding(
+          padding: EdgeInsetsDirectional.only(start: 12),
+          child: OmranBackButton(),
+        ),
+        leadingWidth: 56,
+        toolbarHeight: 48,title: const Text('عرض السعر')),
       body: Center(
         child: _error == null
             ? const CircularProgressIndicator()
