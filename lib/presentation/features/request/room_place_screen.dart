@@ -84,13 +84,15 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
       });
       return;
     }
-    await _ctl.load();
+    await _ctl.ensureRead();
     if (!mounted) return;
     final state = _journey;
     if (!state.loaded || widget.index >= state.rooms.length) {
       setState(() {
         _loading = false;
-        _error = 'الأوضة مش موجودة، ابدأ من اختيار الأوضة';
+        _error = state.readFailed
+            ? state.error!
+            : 'الأوضة مش موجودة، ابدأ من اختيار الأوضة';
       });
       return;
     }

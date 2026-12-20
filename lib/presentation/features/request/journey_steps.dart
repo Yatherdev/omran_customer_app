@@ -184,36 +184,18 @@ class JourneyPlan {
         for (final stop in stops) stop.label,
       ]);
 
-  /// سطر الهيدر: «الخطوة التانية من تلاتة · ملاحظات الصور».
-  /// الرقم بيتحسب على قطع الشريط المرسوم مش على عدد الخطوات الداخلية، عشان
-  /// الرقم اللي العميل بيقراه يطابق اللي شايفه تحت الهيدر.
-  String subtitleAt(int step) {
-    final s = segmentOf(step);
-    return 'الخطوة ${arOrdinal(s)} من ${arCount(segments.total)} · '
-        '${bar.nameAt(step)}';
-  }
+  /// سطر الهيدر: «الخطوة التانية من تسعة · ملاحظات الصور».
+  /// الرقم والعدد من نفس القايمة اللي الشريط بيرسمها، فالعميل بيقرا
+  /// نفس الرقم اللي شايفه تحت الهيدر من أول شاشة لآخرها.
+  String subtitleAt(int step) => bar.subtitle(step);
 
-  /// الشريط المرسوم: قطعة لكل أوضة + «الأولويات» + «المراجعة».
-  /// العدد بيفضل عدد الأوض + ٢ مهما كان عدد الخطوات، فالقطع تفضل مقروءة.
-  OrderSteps get segments => simple
-      ? OrderSteps(<String>[for (final stop in stops) stop.label])
-      : OrderSteps(<String>[
-          for (var r = 0; r < rooms; r++) 'أوضة ${r + 1}',
-          projectStops[0].label,
-          projectStops[1].label,
-        ]);
+  /// الشريط المرسوم: نفس قايمة الخطوات بالظبط — مفيش قايمة تانية للرسم.
+  /// (كان في قايمة مختصرة «أوضة ١ + الأولويات + المراجعة» فالشاشة كانت
+  /// بتقول «من تلاتة» وبعدها «من تسعة» في نفس الرحلة.)
+  OrderSteps get segments => bar;
 
   /// رقم القطعة المرسومة (يبدأ من ١) للخطوة رقم [step] (برضه من ١).
-  int segmentOf(int step) {
-    if (simple) return step;
-    final list = stops;
-    if (list.isEmpty) return 1;
-    final stop = list[(step - 1).clamp(0, list.length - 1)];
-    if (stop.key == projectStops[0].key) return rooms + 1;
-    if (stop.key == projectStops[1].key) return rooms + 2;
-    // اختيار الأوضة وأي خطوة جوه أوضة بتقع على قطعة الأوضة بتاعتها.
-    return ((stop.isRoom ? stop.roomIndex : null) ?? 0) + 1;
-  }
+  int segmentOf(int step) => bar.clampStep(step);
 
   /// رقم الخطوة (يبدأ من ١) لمفتاح وشاشة أوضة معينة.
   /// مش لاقي الخطوة؟ بنرجع آخر خطوة بدل رقم غلط على الشاشة.

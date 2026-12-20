@@ -125,13 +125,13 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
   }
 
   Future<void> _read() async {
-    await _ctl.load();
+    await _ctl.ensureRead();
     if (!mounted) return;
     final state = _journey;
-    if (!state.loaded) {
+    if (!state.loaded || state.readFailed) {
       setState(() {
         _loading = false;
-        _error = 'مش قادرين نقرا الطلب، جرّب تاني.';
+        _error = state.error ?? 'مش قادرين نقرا الطلب، جرّب تاني.';
       });
       return;
     }

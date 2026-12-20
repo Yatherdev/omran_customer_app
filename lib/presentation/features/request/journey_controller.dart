@@ -286,6 +286,7 @@ class JourneyState {
     this.save = JourneySave.idle,
     this.error,
     this.loaded = false,
+    this.readFailed = false,
   });
 
   final String requestId;
@@ -296,6 +297,11 @@ class JourneyState {
   final JourneySave save;
   final String? error;
   final bool loaded;
+
+  /// القراءة من السيرفر فشلت (مش الأوض ناقصة): الشاشة بتقول السبب الحقيقي
+  /// بدل «الأوضة مش موجودة، ابدأ من اختيار الأوضة»، و«جرّب تاني» بيقرا تاني
+  /// فعلًا بدل ما يقرا الحالة اللي فشلت.
+  final bool readFailed;
 
   /// أوضة بالرقم. الفهرس برّه المدى بيرجع أوضة فاضية بدل ما يرمي.
   RoomDraft room(int index) => index >= 0 && index < rooms.length
@@ -341,6 +347,7 @@ class JourneyState {
     JourneySave? save,
     String? error,
     bool? loaded,
+    bool? readFailed,
     bool clearError = false,
   }) =>
       JourneyState(
@@ -352,6 +359,7 @@ class JourneyState {
         save: save ?? this.save,
         error: clearError ? null : (error ?? this.error),
         loaded: loaded ?? this.loaded,
+        readFailed: readFailed ?? this.readFailed,
       );
 }
 
@@ -370,7 +378,10 @@ class JourneyController extends FamilyNotifier<JourneyState, String> {
   Timer? _retry;
   bool _saving = false;
   bool _again = false;
-  bool _loading = false;
+
+  /// القراءة الشغّالة دلوقتي. كل اللي بيستنى القراءة بيستنى نفس الـFuture —
+  /// مش بيرجع على طول ويشوف الحالة لسه فاضية فيفتكر إن الطلب مش موجود.
+  Future<void>? _reading;
   bool _roomsDirty = false;
   bool _projectDirty = false;
   final Set<String> _photoNotesDirty = <String>{};
@@ -392,44 +403,80 @@ class JourneyController extends FamilyNotifier<JourneyState, String> {
   /// الطلب لسه ما اتعملش: الاختيار بيعيش في الحالة، ومفيش شبكة.
   bool get _noDraft => arg.isEmpty || arg == 'new';
 
-  Future<void> load() async {
-    if (_loading || state.loaded) return;
+  Future<void> load() {
+    final running = _reading;
+    if (running != null) return running;
+    if (state.loaded) return Future<void>.value();
+    return _read();
+  }
+
+  /// قراءة تانية من السيرفر — بعد رفع صور مثلًا، عشان الشاشة تشوفها.
+  Future<void> reload() => _read();
+
+  /// اللي الشاشات بتناديه قبل ما ترسم: بتستنى القراءة، ولو كانت فشلت
+  /// بتحاول تاني — عشان «جرّب تاني» يقرا تاني فعلًا.
+  Future<void> ensureRead() async {
+    if (state.readFailed) return reload();
+    await load();
+  }
+
+  /// القراءة نفسها. لو فيه قراءة شغّالة بترجّعها بدل ما تبدأ واحدة تانية،
+  /// فاللي بينتظرها بيستنى قراءة حقيقية.
+  Future<void> _read() {
+    final running = _reading;
+    if (running != null) return running;
+    final read = _fetch().whenComplete(() => _reading = null);
+    _reading = read;
+    return read;
+  }
+
+  Future<void> _fetch() async {
     if (_noDraft) {
       // اختيار أوض قبل وجود مسودة — مفيش حاجة تتقري.
       state = state.copyWith(loaded: true);
       return;
     }
-    _loading = true;
+    state = state.copyWith(loaded: false);
     try {
       final request = await _store.fetchRequest(arg);
       final photos = await _store.fetchPhotos(arg);
-      final rooms = <RoomDraft>[
+      final saved = <RoomDraft>[
         for (final row in roomsOf(request)) RoomDraft.fromJson(row),
       ];
+      // الأوض اللي العميل اختارها قبل ما القراءة ترجع لسه مش على السيرفر.
+      // مسحها من الحالة معناه إن العميل يرجع خطوة لورا («الأوضة مش موجودة»)،
+      // فبتفضل في مكانها وبتتحفظ بعد القراءة.
+      final pending = <RoomDraft>[
+        for (final room in state.rooms)
+          if (room.roomKey.isNotEmpty &&
+              !saved.any((s) => s.roomKey == room.roomKey))
+            room,
+      ];
+      final rooms = <RoomDraft>[...saved, ...pending];
+      if (pending.isNotEmpty) _roomsDirty = true;
       state = JourneyState(
         requestId: arg,
         rooms: rooms,
-        project: ProjectDraft.fromRequest(request),
+        project:
+            _projectDirty ? state.project : ProjectDraft.fromRequest(request),
         photos: photos,
         categoryId: _categoryOf(request, rooms),
+        // الحفظ اللي كان شغّال بيخلص على الحالة الجديدة، فمش بنسيب
+        // «بيتحفظ…» معلّقة لو القراءة رجعت وهو شغّال.
+        save: state.save == JourneySave.saving
+            ? JourneySave.pending
+            : state.save,
         loaded: true,
+        readFailed: false,
       );
+      if (pending.isNotEmpty) _schedule();
     } catch (e) {
       state = state.copyWith(
         loaded: true,
-        save: JourneySave.failed,
+        readFailed: true,
         error: 'مش قادرين نقرا الطلب، جرّب تاني.',
       );
-    } finally {
-      _loading = false;
     }
-  }
-
-  /// قراءة تانية من السيرفر — بعد رفع صور مثلًا، عشان الشاشة تشوفها.
-  Future<void> reload() async {
-    if (_loading) return;
-    state = state.copyWith(loaded: false);
-    await load();
   }
 
   String _categoryOf(Map<String, dynamic>? request, List<RoomDraft> rooms) {
@@ -636,12 +683,19 @@ class JourneyController extends FamilyNotifier<JourneyState, String> {
 
   Future<bool> flush() async {
     _timer?.cancel();
-    if (!state.loaded) return true;
     if (_noDraft) {
       // مفيش مسودة: الاختيار محفوظ في الحالة وبس، ويتحفظ وقت «كمّل».
       state = state.copyWith(save: JourneySave.idle, clearError: true);
       return true;
     }
+    // الكتابة قبل القراءة بتمسح اللي على السيرفر: بنستنى القراءة الأول.
+    if (state.readFailed) {
+      await reload();
+      if (state.readFailed) return false;
+    } else {
+      await load();
+    }
+    if (!state.loaded) return true;
     if (_saving) {
       // فيه حفظ شغّال: بنسجّل إن فيه نسخة أحدث تتكتب بعده.
       _again = true;

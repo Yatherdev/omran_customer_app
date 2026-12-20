@@ -76,13 +76,15 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
   }
 
   Future<void> _load() async {
-    await _ctl.load();
+    await _ctl.ensureRead();
     if (!mounted) return;
     final state = _journey;
     if (!state.loaded || widget.index >= state.rooms.length) {
       setState(() {
         _loading = false;
-        _error = 'مش قادرين نحمّل ملاحظاتك، جرّب تاني.';
+        _error = state.readFailed
+            ? state.error!
+            : 'مش قادرين نحمّل ملاحظاتك، جرّب تاني.';
       });
       return;
     }
