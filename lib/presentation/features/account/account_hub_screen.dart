@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -10,6 +11,7 @@ import '../../../data/realtime_db_tick.dart';
 import '../../../core/auth_strings.dart';
 import '../../../core/kit/app_icons.dart';
 import '../../../widgets/app_bell_button.dart';
+import '../../../widgets/app_toast.dart';
 import '../../../widgets/feedback.dart';
 import 'account_scaffold.dart';
 import 'membership_card.dart';
@@ -202,7 +204,7 @@ class AccountHubScreen extends ConsumerWidget {
       phone = null;
     }
     if (phone == null || phone.isEmpty) {
-      phone = WorkshopInfo.phone1Dial;
+      phone = whatsapp ? WorkshopInfo.whatsappDial : WorkshopInfo.phone1Dial;
     }
     if (!context.mounted) return;
     await _launchPhone(context, phone, whatsapp: whatsapp);
@@ -338,16 +340,79 @@ Future<void> _launchPhone(
   String phone, {
   required bool whatsapp,
 }) async {
-  final digits = phone.replaceAll(RegExp('[^0-9]'), '');
-  final Uri uri;
-  if (whatsapp) {
-    final msg = Uri.encodeComponent('عايز أستفسر عن طلب');
-    uri = Uri.parse('https://wa.me/$digits?text=$msg');
-  } else {
-    uri = Uri.parse('tel:$digits');
+  if (!whatsapp) {
+    final dial = phone.replaceAll(RegExp('[^0-9]'), '');
+    await _tryLaunch(Uri.parse('tel:$dial'));
+    return;
   }
+  // واتساب: الرقم بالكود الدولي (20…) هو اللي بيفتح المحادثة على طول.
+  // wa.me لوحده بيفتح المتصفح أو شيت «إرسال إلى…» بدل المحادثة.
+  final intl = _intlDigits(phone);
+  final text = Uri.encodeComponent('عايز أستفسر عن طلب');
+  if (await _tryLaunch(Uri.parse('whatsapp://send?phone=$intl&text=$text'))) {
+    return;
+  }
+  if (await _tryLaunch(Uri.parse('https://wa.me/$intl?text=$text'))) return;
   if (!context.mounted) return;
-  await launchUrl(uri, mode: LaunchMode.externalApplication);
+  // واتساب مش متاح على الجهاز: بديل واضح بدل رسالة خطأ.
+  await showModalBottomSheet<void>(
+    context: context,
+    backgroundColor: AppColors.surface,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.card)),
+    ),
+    builder: (ctx) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(AppSpace.x4),
+            child: Text(
+              'واتساب مش متاح على الجهاز. تقدر تتصل بينا أو تنسخ الرقم.',
+              textAlign: TextAlign.center,
+              style: AppText.of(ctx).bodyMedium,
+            ),
+          ),
+          ListTile(
+            leading: const Icon(Icons.call_outlined),
+            title: const Text('اتصل بينا'),
+            onTap: () {
+              Navigator.pop(ctx);
+              _tryLaunch(Uri.parse('tel:$intl'));
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.copy_all_outlined),
+            title: const Text('انسخ الرقم'),
+            onTap: () {
+              Clipboard.setData(ClipboardData(text: '+$intl'));
+              Navigator.pop(ctx);
+              showAppToast(ctx, 'الرقم اتنسخ');
+            },
+          ),
+          const SizedBox(height: AppSpace.x2),
+        ],
+      ),
+    ),
+  );
+}
+
+/// أرقام واتساب بالكود الدولي: 01507116315 → 201507116315،
+/// و+201507116315 تفضل زي ما هي.
+String _intlDigits(String phone) {
+  var digits = phone.replaceAll(RegExp('[^0-9]'), '');
+  if (digits.startsWith('00')) digits = digits.substring(2);
+  if (digits.startsWith('0')) digits = '20${digits.substring(1)}';
+  return digits;
+}
+
+Future<bool> _tryLaunch(Uri uri) async {
+  try {
+    return await launchUrl(uri, mode: LaunchMode.externalApplication);
+  } catch (e) {
+    logError('account_hub_screen._launchPhone', e);
+    return false;
+  }
 }
 
 

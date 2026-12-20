@@ -39,6 +39,10 @@ class ComplaintScreen extends ConsumerStatefulWidget {
 }
 
 class _ComplaintScreenState extends ConsumerState<ComplaintScreen> {
+  /// قايمة «شكاويك» بتتحدّث فورًا بعد أي إرسال أو رد.
+  final GlobalKey<_MyComplaintsState> _complaintsKey =
+      GlobalKey<_MyComplaintsState>();
+
   final _picker = ImagePicker();
   final _order = TextEditingController();
   final _desc = TextEditingController();
@@ -121,11 +125,22 @@ class _ComplaintScreenState extends ConsumerState<ComplaintScreen> {
           actions: [
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('ابعت الشكوى'),
+              child: const Text('تمام'),
             ),
           ],
         ),
       );
+      if (!mounted) return;
+      // الفورم بيتصفّر بعد الإرسال، والقايمة تحت بتتحدّث فورًا بالشكوى
+      // الجديدة وحالتها.
+      setState(() {
+        _kind = null;
+        _order.clear();
+        _desc.clear();
+        _photoPaths.clear();
+        _photoPreviews.clear();
+      });
+      await _complaintsKey.currentState?.reload();
       if (ok == true && mounted) context.pop();
     } catch (e) {
       logError('complaint_screen._submit', e);
@@ -292,7 +307,7 @@ class _ComplaintScreenState extends ConsumerState<ComplaintScreen> {
           const SizedBox(height: AppSpace.x2),
           Text('تقدر ترفع لحد ٣ صور', style: AppText.of(context).caption),
           const SizedBox(height: AppSpace.x6),
-          const _MyComplaints(),
+          _MyComplaints(key: _complaintsKey),
         ],
       ),
     );
@@ -301,7 +316,7 @@ class _ComplaintScreenState extends ConsumerState<ComplaintScreen> {
 
 /// My complaints list with status + confirm/reopen for resolved ones.
 class _MyComplaints extends ConsumerStatefulWidget {
-  const _MyComplaints();
+  const _MyComplaints({super.key});
 
   @override
   ConsumerState<_MyComplaints> createState() => _MyComplaintsState();
@@ -317,6 +332,9 @@ class _MyComplaintsState extends ConsumerState<_MyComplaints> {
     super.initState();
     _load();
   }
+
+  /// بتتنادى من الشاشة بعد الإرسال — القايمة تتحدّث من غير ما تتقفل.
+  Future<void> reload() => _load();
 
   Future<void> _load() async {
     try {
