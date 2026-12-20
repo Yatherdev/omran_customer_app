@@ -7,8 +7,8 @@ abstract final class WorkshopInfo {
       'من ٩ صباحًا حتى ٨ مساءً، من السبت إلى الخميس، والجمعة أجازة';
 
   /// الأرقام زي ما تظهر للعميل (أرقام عربية).
-  static const String phone1 = '٠١٥٠٧١١٦٣١٥';
-  static const String phone2 = '٠١٠٦٥٧٥٧٧٧٣';
+  static const String phone1 = '01507116315';
+  static const String phone2 = '01065757773';
 
   /// نفس الأرقام بأرقام لاتينية، للاتصال والواتساب فقط
   /// (رابط tel: و wa.me مش بيفهم الأرقام العربية).
@@ -17,8 +17,8 @@ abstract final class WorkshopInfo {
   static const String whatsappDial = '201507116315';
 
   /// فودافون كاش وإنستاباي.
-  static const String vodafoneCash = '٠١٥٠٧١١٦٣١٥';
+  static const String vodafoneCash = '01507116315';
   static const String vodafoneCashDial = '01507116315';
-  static const String instapay = '٠١٥٠٧١١٦٣١٥';
+  static const String instapay = '01507116315';
   static const String instapayDial = '01507116315';
 }
