@@ -12,8 +12,10 @@ class _Header extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Logo + company on the right, as the approved sheet prints it.
-        Column(
+        // اللوجو واسم الشركة على اليمين، والعمود بيتاخد مساحته بحد أقصى
+        // عشان ما يتراكبش مع عنوان «عرض سعر» على الشمال.
+        Expanded(
+          child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Image.asset(
@@ -24,6 +26,8 @@ class _Header extends StatelessWidget {
             const SizedBox(height: 3.01),
             Text(
               data.companyName.isEmpty ? '—' : data.companyName,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontFamily: AppText.sans,
                 fontSize: context.sizes.f(9.34),
@@ -34,6 +38,8 @@ class _Header extends StatelessWidget {
             const SizedBox(height: 0.75),
             Text(
               'تصنيع وتوريد وتركيب الأثاث',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontFamily: AppText.sans,
                 fontSize: context.sizes.f(8.44),
@@ -41,6 +47,7 @@ class _Header extends StatelessWidget {
               ),
             ),
           ],
+        ),
         ),
         const SizedBox(width: 10),
         // Title on the left. Flexible عشان على ٣٢٠ الشاشة تنضغط بدل ما تعمل
@@ -612,13 +619,15 @@ class _Terms extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SizedBox(
-                  width: 12,
+                  width: 14,
                   child: Text(
+                    // أرقام عربي-هندية، وبنفس مقاس نص البند عشان تبان
+                    // أرقام عربية مش لاتينية على المقاس الصغير.
                     toArabicDigits('${i + 1}'),
                     style: TextStyle(
                       fontFamily: AppText.sans,
-                      fontSize: context.sizes.f(8.44),
-                      fontWeight: FontWeight.w600,
+                      fontSize: context.sizes.f(9.5),
+                      fontWeight: FontWeight.w700,
                       color: AppColors.brandOrange,
                     ),
                   ),
