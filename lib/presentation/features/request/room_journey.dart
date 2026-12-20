@@ -1,6 +1,6 @@
-// حالة رحلة «فرش أثاث كامل».
+// حالة رحلة الطلب: رقم الطلب والأوضة اللي عليها الشغل.
 // الاختيار والإجابات الحقيقية محفوظين في الطلب نفسه (requests.rooms)؛
-// اللي هنا بس رقم الطلب والاختيار اللي على الشاشة.
+// اللي هنا بس القراءة والتحويل لصف أوضة.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -156,7 +156,7 @@ Future<RoomLoad> loadRoom(
   try {
     request = await repo.fetchRequest(requestId);
   } catch (e) {
-    logError('full_furnishing_journey.loadRoom', e);
+    logError('room_journey.loadRoom', e);
     return RoomLoad(
       requestId: requestId,
       rooms: const <Map<String, dynamic>>[],

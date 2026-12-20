@@ -1,10 +1,9 @@
-// اختبار الرحلة: بيمشي الطلب في الوضعين ويتأكد من الترتيب والعدد
-// وإن كل أوضة إجاباتها في مكانها.
+// اختبار الرحلة: ترتيب الخطوات وعددها (٩)، والرجوع للمسودة من حيث وقفت.
 // الاختبار ده بيقع قبل ما العميل يشوف العيب.
 //
 // شغّله بـ: flutter test test/journey/journey_plan_test.dart
 import 'package:flutter_test/flutter_test.dart';
-import 'package:omran/presentation/features/request/full_furnishing_journey.dart';
+import 'package:omran/presentation/features/request/room_journey.dart';
 import 'package:omran/presentation/features/request/journey_steps.dart';
 
 /// أسماء خطوات الأوضة الستة، نفس الأسماء في الوضعين.
@@ -24,12 +23,12 @@ const _projectLabels = <String>[
 ];
 
 void main() {
-  group('طلب مفرد: تسع خطوات بالترتيب المعتمد', () {
-    const plan = JourneyPlan(roomCount: 1);
+  group('الرحلة: تسع خطوات بالترتيب المعتمد', () {
+    const plan = JourneyPlan();
 
     test('أسماء الخطوات وترتيبها', () {
-      expect(plan.stops.map((s) => s.label).toList(), <String>[
-        'اختيار الأوضة',
+      expect(JourneyPlan.stops.map((s) => s.label).toList(), <String>[
+        'اختيار النوع',
         'الصور',
         'ملاحظات الصور',
         'المكان',
@@ -55,13 +54,13 @@ void main() {
     });
 
     test('الكاميرا بتيجي بعد اختيار الأوضة على طول', () {
-      expect(plan.stops.first.key, JourneyPlan.roomsKey);
+      expect(JourneyPlan.stops.first.key, JourneyPlan.roomsKey);
       expect(plan.nextOf(JourneyPlan.roomsKey)!.key, JourneyPlan.designKey);
       expect(plan.stepOf(JourneyPlan.designKey), 2);
     });
 
     test('ملاحظات الصور خطوة في الأوضة الواحدة، مش خطوة على الطلب', () {
-      final stop = plan.stops[2];
+      final stop = JourneyPlan.stops[2];
       expect(stop.key, JourneyPlan.photoNotesKey);
       expect(stop.phase, JourneyPhase.room);
       expect(stop.roomIndex, 0);
@@ -69,8 +68,8 @@ void main() {
     });
 
     test('الميزانية والمراجعة مش خطوات أوضة', () {
-      expect(plan.stops[7].isRoom, isFalse);
-      expect(plan.stops[8].isRoom, isFalse);
+      expect(JourneyPlan.stops[7].isRoom, isFalse);
+      expect(JourneyPlan.stops[8].isRoom, isFalse);
       expect(plan.bar.nameAt(8), 'الأولويات والميزانية');
       expect(plan.bar.subtitle(8), contains('الأولويات والميزانية'));
     });
@@ -82,99 +81,17 @@ void main() {
       expect(plan.nextOf(JourneyPlan.reviewKey), isNull);
     });
 
-    test('نفس أسماء الأوضة والخطوات الأخيرة زي الفرش الكامل', () {
+    test('أسماء خطوات الأوضة والخطوات الأخيرة', () {
       final roomLabels = <String>[
-        for (final s in plan.stops)
+        for (final s in JourneyPlan.stops)
           if (s.isRoom) s.label,
       ];
       final projectLabels = <String>[
-        for (final s in plan.stops)
+        for (final s in JourneyPlan.stops)
           if (!s.isRoom && s.phase == JourneyPhase.project) s.label,
       ];
       expect(roomLabels, _roomLabels);
       expect(projectLabels, _projectLabels);
-    });
-  });
-
-  group('فرش أثاث كامل: شريط واحد على الطلب كله', () {
-    const plan = JourneyPlan(roomCount: 3);
-
-    test('العدد = ١ + ٦ لكل أوضة + ٢', () {
-      expect(plan.bar.total, 1 + 3 * 6 + 2);
-      expect(plan.stops.first.key, JourneyPlan.roomsKey);
-      expect(plan.stops.first.label, 'اختيار الأوضة');
-      expect(plan.stops.last.key, JourneyPlan.reviewKey);
-    });
-
-    test('ست خطوات لكل أوضة بالترتيب، وملاحظات الصور في كل أوضة', () {
-      final roomStops = <JourneyStop>[
-        for (final s in plan.stops)
-          if (s.isRoom) s,
-      ];
-      expect(roomStops.length, 18);
-      for (var r = 0; r < 3; r++) {
-        final mine = roomStops.where((s) => s.roomIndex == r).toList();
-        expect(mine.map((s) => s.label).toList(), _roomLabels);
-        expect(mine.map((s) => s.key).toList(), JourneyPlan.roomStepKeys);
-        expect(mine.where((s) => s.key == JourneyPlan.photoNotesKey).length, 1);
-        expect(mine.first.roomStep, 1);
-        expect(mine.last.roomStep, 6);
-      }
-    });
-
-    test('الشريط بيمشي للأمام ومش بيرجع لأول أوضة', () {
-      expect(plan.stepOf(JourneyPlan.designKey, room: 0), 2);
-      expect(plan.stepOf(JourneyPlan.photoNotesKey, room: 0), 3);
-      expect(plan.stepOf(JourneyPlan.roomNotesKey, room: 0), 7);
-      expect(plan.stepOf(JourneyPlan.designKey, room: 1), 8);
-      expect(plan.stepOf(JourneyPlan.photoNotesKey, room: 1), 9);
-      expect(plan.stepOf(JourneyPlan.designKey, room: 2), 14);
-      expect(plan.stepOf(JourneyPlan.roomNotesKey, room: 2), 19);
-      expect(plan.stepOf(JourneyPlan.budgetKey), 20);
-      expect(plan.stepOf(JourneyPlan.reviewKey), 21);
-      // كل خطوة بعد اللي قبلها — مفيش رجوع لورا في نفس الطلب.
-      var last = 0;
-      for (var r = 0; r < 3; r++) {
-        for (final key in JourneyPlan.roomStepKeys) {
-          final step = plan.stepOf(key, room: r);
-          expect(step, greaterThan(last));
-          last = step;
-        }
-      }
-    });
-
-    test('أوضة واحدة في وضع الفرش = المفرد بالحرف', () {
-      const one = JourneyPlan(roomCount: 1);
-      const single = JourneyPlan(roomCount: 1);
-      expect(one.bar.total, 9);
-      expect(
-        one.stops.map((s) => s.key).toList(),
-        single.stops.map((s) => s.key).toList(),
-      );
-      expect(
-        <String>[for (final s in one.stops) if (s.isRoom) s.label],
-        _roomLabels,
-      );
-      expect(
-        <String>[
-          for (final s in one.stops)
-            if (s.phase == JourneyPhase.project) s.label,
-        ],
-        _projectLabels,
-      );
-    });
-
-    test('عدد أوض صفر بيتعامل كأوضة واحدة', () {
-      const none = JourneyPlan(roomCount: 0);
-      expect(none.rooms, 1);
-      expect(none.bar.total, 9);
-    });
-
-    test('أي عدد أوض بيحترم المعادلة', () {
-      for (var n = 1; n <= 6; n++) {
-        final plan = JourneyPlan(roomCount: n);
-        expect(plan.bar.total, 1 + 6 * n + 2);
-      }
     });
   });
 

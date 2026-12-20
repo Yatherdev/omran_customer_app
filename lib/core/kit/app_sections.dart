@@ -1,8 +1,6 @@
 // The sections the customer sees, in screen order.
-// «فرش أثاث كامل» stays in this list (the home card and the room picker read
-// its title/caption from here) but showInGrid = false keeps it off the
-// section screen. Retired database rows stay hidden via
-// customer_visible = false — never delete them, never list them here.
+// Retired database rows stay hidden via customer_visible = false — never
+// delete them, never list them here.
 
 import '../formatters.dart';
 import 'app_icons.dart';
@@ -16,8 +14,6 @@ class OmranSection {
     required this.fieldCount,
     required this.questionCount,
     this.captionOverride,
-    this.wide = false,
-    this.showInGrid = true,
   });
 
   final String id;
@@ -36,12 +32,6 @@ class OmranSection {
 
   /// Set only where a count is wrong: a list of rooms, or a photo-only flow.
   final String? captionOverride;
-
-  final bool wide;
-
-  /// False for entries that live outside the section grid: «فرش أثاث كامل»
-  /// enters through the home card and the room picker, never a grid tile.
-  final bool showInGrid;
 
   static String _plural(int n, String one, String two, String many) {
     if (n == 1) return one;

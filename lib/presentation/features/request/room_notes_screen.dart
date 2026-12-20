@@ -16,7 +16,7 @@ import '../../../core/nav_guard.dart';
 import '../../../core/kit/app_icons.dart';
 import '../../../widgets/app_skeleton.dart';
 import '../../../widgets/app_thumb_strip.dart';
-import 'full_furnishing_journey.dart';
+import 'room_journey.dart';
 import 'journey_controller.dart';
 import 'journey_steps.dart';
 import '../../../core/theme/theme.dart';
@@ -119,11 +119,10 @@ class _RoomNotesScreenState extends ConsumerState<RoomNotesScreen> {
     // الخطوة. لو مفيش أوضة اتقرّت أصلاً، مكان المحتوى سطر خطأ
     // مختصر + «جرّب تاني» جوه نفس الإطار.
     final ready = _journey.loaded && widget.index < _journey.rooms.length;
-    final plan = journeyPlanOf(ref, widget.requestId);
-    // الخطة لسه مش معروفة: الزرار بيقول «كمّل» بدل اسم خطوة مخمّن.
-    final nextName = plan == null
-        ? ''
-        : plan.nextLabelOf(JourneyPlan.roomNotesKey, room: widget.index);
+    final nextName = journeyPlan.nextLabelOf(
+      JourneyPlan.roomNotesKey,
+      room: widget.index,
+    );
     return AppFlowBody(
       banner: _error == null
           ? null

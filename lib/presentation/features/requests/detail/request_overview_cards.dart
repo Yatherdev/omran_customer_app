@@ -384,9 +384,8 @@ class _CellsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // المفرد = أوضة واحدة (صف أوضة واحد). rooms.isEmpty كانت بتتحسب مفرد،
-    // وبعد ما المفرد بقى له صف أوضة بقى بيتعامل كأنه فرش كامل ويعرض «١»
-    // بدل اسم الأوضة.
+    // الأوضة الواحدة بتتعرض باسمها مش برقم. rooms.isEmpty كانت بتتحسب
+    // أوضة واحدة، وكانت بتعرض «١» بدل الاسم.
     final isSingle = rooms.length <= 1;
     final showPhotos = photoCount > 0;
 

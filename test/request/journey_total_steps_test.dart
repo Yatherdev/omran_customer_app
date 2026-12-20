@@ -223,24 +223,16 @@ String _routeFor(JourneyStop stop) {
 }
 
 void main() {
-  test('عدد خطوات كل مسار محسوب من نوع الطلب', () {
-    // أوضة واحدة: اختيار الأوضة + ٦ خطوات الأوضة + الأولويات + المراجعة.
-    expect(const JourneyPlan(roomCount: 1).stops, hasLength(9));
-    // فرش كامل: نفس السلسلة لكل أوضة مختارة.
-    expect(const JourneyPlan(roomCount: 2).stops, hasLength(15));
-    expect(const JourneyPlan(roomCount: 3).stops, hasLength(21));
-    // «أخرى»: صور + ملاحظاتك + المراجعة.
-    expect(const JourneyPlan(roomCount: 1, simple: true).stops, hasLength(3));
+  test('الرحلة ٩ خطوات، لكل طلب ولكل قسم', () {
+    // اختيار النوع + ٦ خطوات الأوضة + الأولويات والميزانية + المراجعة.
+    expect(JourneyPlan.stops, hasLength(9));
+    expect(journeyPlan.bar.total, 9);
   });
 
   final paths = <String, List<Map<String, dynamic>>>{
-    'أوضة واحدة': <Map<String, dynamic>>[_room('kitchen', 'المطبخ')],
-    'فرش كامل (٣ أوض)': <Map<String, dynamic>>[
-      _room('kitchen', 'المطبخ'),
-      _room('bedroom', 'غرفة النوم'),
-      _room('dining', 'سفرة'),
-    ],
+    'المطبخ': <Map<String, dynamic>>[_room('kitchen', 'المطبخ')],
     'أخرى': <Map<String, dynamic>>[_room('other', 'أخرى')],
+    'دريسنج': <Map<String, dynamic>>[_room('dressing', 'دريسنج')],
   };
 
   for (final entry in paths.entries) {
@@ -278,11 +270,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // الخطة الواحدة اللي الشاشات كلها بتقراها.
-      final container = ProviderScope.containerOf(
-        tester.element(find.byType(MaterialApp)),
-      );
-      final plan = container.read(journeyPlanProvider('r1'));
-      expect(plan, isNotNull, reason: 'الخطة لازم تكون معروفة بعد القراءة');
+      const plan = journeyPlan;
+      expect(plan.bar.total, 9);
 
       void drain(String where) {
         Object? e;
@@ -293,8 +282,8 @@ void main() {
         }
       }
 
-      for (var i = 0; i < plan!.stops.length; i++) {
-        final stop = plan.stops[i];
+      for (var i = 0; i < JourneyPlan.stops.length; i++) {
+        final stop = JourneyPlan.stops[i];
         final step = i + 1;
         final route = _routeFor(stop);
         final label = '${entry.key} · $route';

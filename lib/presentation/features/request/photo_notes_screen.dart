@@ -1,4 +1,4 @@
-// خطوة «ملاحظات الصور»: خطوة لكل أوضة في الوضعين (أوضة واحدة / فرش كامل).
+// خطوة «ملاحظات الصور»: خطوة لكل أوضة.
 //
 // الصور اللي على الشاشة صور الأوضة دي بس (room_index = index)، وكل ملاحظة
 // بتتحفظ على صورتها عشان المسعّر يقرا الملاحظة مع الصورة نفسها.
@@ -150,10 +150,10 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
     ref.watch(journeyControllerProvider(widget.requestId));
 
     // الزرار بيقول اللي بعده فعلًا، من نفس خطة الرحلة (مش نص ثابت).
-    final plan = journeyPlanOf(ref, widget.requestId);
-    final nextLabel = plan == null
-        ? ''
-        : plan.nextLabelOf(JourneyPlan.photoNotesKey, room: widget.index);
+    final nextLabel = journeyPlan.nextLabelOf(
+      JourneyPlan.photoNotesKey,
+      room: widget.index,
+    );
     return AppFlowBody(
       banner: _error == null
           ? null

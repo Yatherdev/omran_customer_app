@@ -20,7 +20,7 @@ import '../../../core/nav_guard.dart';
 import '../../../core/kit/app_icons.dart';
 import '../../../widgets/app_skeleton.dart';
 import '../../../widgets/app_thumb_strip.dart';
-import 'full_furnishing_journey.dart';
+import 'room_journey.dart';
 import 'journey_controller.dart';
 import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';

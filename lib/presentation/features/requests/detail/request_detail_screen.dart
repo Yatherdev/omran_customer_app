@@ -16,7 +16,6 @@ import '../../../../widgets/app_confirm_dialog.dart';
 import '../../../../widgets/feedback.dart';
 import '../../../../widgets/app_flow_scaffold.dart';
 import '../../../../widgets/app_skeleton.dart';
-import '../../request/journey_controller.dart';
 import '../../request/journey_steps.dart';
 import 'request_overview.dart';
 import '../../../../core/error_log.dart';
@@ -198,19 +197,6 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
     }
   }
 
-  /// «كمّل طلبك»: بنقرا الطلب في الكنترولر الأول، فالخطة (عدد الخطوات)
-  /// بتبقى معروفة قبل ما الشاشة تفتح — مفيش رقم مخمّن يتغيّر بعدها.
-  Future<void> _resume() async {
-    final request = _request;
-    if (request == null) return;
-    final id = request['id'];
-    if (id is String && id.isNotEmpty) {
-      await ref.read(journeyControllerProvider(id).notifier).ensureRead();
-    }
-    if (!mounted) return;
-    context.push(resumeRouteFor(request));
-  }
-
   @override
   Widget build(BuildContext context) {
     // لايف: أي تغيير في طلبات/عروض/دفعات/مراحل بيعيد تحميل الشاشة في
@@ -219,7 +205,7 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
     final entries = _entries(context);
     return AppFlowScaffold(
       title: 'متابعة الطلب',
-      steps: emptyJourneyPlan.bar,
+      steps: journeyPlan.bar,
       step: 1,
       showProgress: false,
       onBack: () => context.go('/requests'),
@@ -260,7 +246,7 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
                     if (_request?['draft'] == true) ...[
                       AppButton(
                         label: 'كمّل طلبك من حيث ما وقفت',
-                        onPressed: _resume,
+                        onPressed: () => context.push(resumeRouteFor(_request!)),
                       ),
                       const SizedBox(height: AppSpace.x4),
                     ],

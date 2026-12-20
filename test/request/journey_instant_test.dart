@@ -16,7 +16,6 @@ import 'package:omran/data/catalog_repository.dart';
 import 'package:omran/data/models.dart';
 import 'package:omran/data/request_repository.dart';
 import 'package:omran/presentation/features/request/journey_controller.dart';
-import 'package:omran/presentation/features/request/journey_steps.dart';
 import 'package:omran/presentation/features/request/room_questions_screen.dart';
 
 /// مخزن بطيء: الحفظ بيعلّق — أي مؤشر مربوط بالحفظ لازم يبان لو موجود.
@@ -120,9 +119,6 @@ void main() {
           requestRepositoryProvider.overrideWith((ref) => _Repo()),
           catalogRepositoryProvider.overrideWith((ref) => _Cat()),
           accountRepositoryProvider.overrideWith((ref) => _Acc()),
-          journeyPlanProvider('r1').overrideWith(
-            (ref) => const JourneyPlan(roomCount: 1),
-          ),
         ],
         child: MaterialApp.router(
           theme: buildAppTheme(

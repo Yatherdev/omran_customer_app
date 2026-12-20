@@ -14,7 +14,7 @@ import '../../../widgets/app_hero.dart';
 import '../../../widgets/app_section_label.dart';
 import '../../../widgets/app_segmented.dart';
 import '../../../widgets/app_skeleton.dart';
-import 'full_furnishing_journey.dart';
+import 'room_journey.dart';
 import 'journey_controller.dart';
 import 'section_content.dart';
 import '../../../core/theme/theme.dart';

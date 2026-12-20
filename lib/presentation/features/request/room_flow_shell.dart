@@ -9,10 +9,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/app_error_reporter.dart';
-import '../../../widgets/app_skeleton.dart';
 import '../../../widgets/app_header.dart';
 import '../../../widgets/app_step_bar.dart';
-import 'full_furnishing_journey.dart';
+import 'room_journey.dart';
 import 'journey_controller.dart';
 import 'journey_steps.dart';
 import '../../navigation/app_nav.dart';
@@ -118,22 +117,7 @@ class _RoomFlowShellState extends ConsumerState<RoomFlowShell> {
 
   @override
   Widget build(BuildContext context) {
-    final plan = journeyPlanOf(ref, _requestId.isEmpty ? null : _requestId);
-    // الخطة لسه مش معروفة (الطلب بيتقري): مفيش شريط ولا رقم خطوة مخمّن،
-    // والشريط بيظهر بالعدد الصح من أول مرة.
-    if (plan == null) {
-      return Scaffold(
-        backgroundColor: AppColors.ground,
-        body: SafeArea(
-          child: Column(
-            children: [
-              AppHeader(title: '', onBack: _back),
-              const Expanded(child: AppSkeletonList(rows: 4)),
-            ],
-          ),
-        ),
-      );
-    }
+    final plan = journeyPlan;
     final segments = widget.state.uri.pathSegments;
     final leaf = segments.isEmpty ? '' : segments.last;
     final key = _keyOfLeaf[leaf];

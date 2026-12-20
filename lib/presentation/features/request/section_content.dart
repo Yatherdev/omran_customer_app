@@ -36,9 +36,8 @@ class BudgetBand {
 /// Built from dimensionsFor() so the room flow and the single-section flow
 /// can never drift apart.
 final Map<String, List<RoomFieldDef>> kFieldsBySection = {
-  // «فرش أثاث كامل» stays in the map: its fields are the generic room
-  // measurements any picked room falls back to (see fieldsForRoom).
-  // «أخرى» بيمشي نفس المسار الكامل، فبقى ليه حقول زي أي قسم.
+  // «أخرى» بيمشي نفس مسار أي قسم، وحقوله هي المقاسات العامة اللي أي أوضة
+  // مش معروفة بترجع لها (شوف fieldsForRoom).
   for (final entry in sectionCategoryName.entries)
     entry.value: [
         for (final f in dimensionsFor(entry.key))
@@ -163,10 +162,10 @@ const List<String> kDoorOptions = <String>[
 /// نفسه، فمفيش أوضتين بيتكتبوا على بعض.
 String roomKeyFor(String nameAr) => kRoomKeys[nameAr] ?? nameAr;
 
-/// مقاسات عامة لأي أوضة الكِت مالوش حقول ليها. دي حقول قسم «فرش أثاث كامل»
-/// نفسه من الكِت: حوائط، سقف، عمق. مفيش أي حقل مخترع عن شغل الأوضة.
+/// مقاسات عامة لأي أوضة الكِت مالوش حقول ليها. دي حقول قسم «أخرى» من
+/// الكِت: حوائط، سقف، عمق. مفيش أي حقل مخترع عن شغل الأوضة.
 List<RoomFieldDef> _genericRoomFields() =>
-    kFieldsBySection['فرش أثاث كامل'] ?? const <RoomFieldDef>[];
+    kFieldsBySection['أخرى'] ?? const <RoomFieldDef>[];
 
 /// شرح الكارت تحت اسم القسم — مكان واحد للاتنين (اختيار الأوض والأقسام).
 /// «أخرى» بيوعد بمسار قصير (صور وملاحظات)، فالكارت بيقول كده بدل عدد حقول

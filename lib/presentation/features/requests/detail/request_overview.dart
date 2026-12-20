@@ -288,8 +288,8 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
     final band = _bandLabel;
     final range = _rangeLabel;
     final hasBudget = band != null || range != null;
-    // خانة «الأوض» بتظهر دايماً: بالعدد في الفرش الكامل وباسم
-    // الأوضة في المفرد — فالكارت نفسه بيظهر دايماً.
+    // خانة «الأوض» بتظهر دايماً: باسم الأوضة لو واحدة وبالعدد لو أكتر —
+    // فالكارت نفسه بيظهر دايماً.
     final hasCells = true;
     final requestId = _requestId;
     final reviewData = requestId == null

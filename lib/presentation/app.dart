@@ -36,7 +36,6 @@ import 'features/request/room_picker_screen.dart';
 import 'features/request/room_place_screen.dart';
 import 'features/request/room_questions_screen.dart';
 import 'features/request/room_size_screen.dart';
-import 'features/request/single_sections_screen.dart';
 import 'features/request/summary_screen.dart';
 import 'features/system/system_screens.dart';
 import 'features/chat/chat_screen.dart';
@@ -221,11 +220,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/request/:id/rooms',
         builder: (_, state) =>
             RoomPickerScreen(requestId: state.pathParameters['id']),
-      ),
-      // أقسام الطلب المفرد: كل كارت بيبدأ طلب single بالقسم المختار.
-      GoRoute(
-        path: '/sections',
-        builder: (_, __) => const SingleSectionsScreen(),
       ),
       ShellRoute(
         builder: (context, state, child) =>

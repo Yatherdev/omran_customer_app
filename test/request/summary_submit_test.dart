@@ -13,7 +13,6 @@ import 'package:omran/data/catalog_repository.dart';
 import 'package:omran/data/models.dart';
 import 'package:omran/data/request_repository.dart';
 import 'package:omran/presentation/features/request/journey_controller.dart';
-import 'package:omran/presentation/features/request/journey_steps.dart';
 import 'package:omran/presentation/features/request/summary_screen.dart';
 
 const _requestRow = <String, dynamic>{
@@ -137,9 +136,6 @@ Widget _host({
     catalogRepositoryProvider.overrideWith((ref) => _FakeCatalog()),
     accountRepositoryProvider.overrideWith((ref) => _FakeAccount()),
     journeyControllerProvider.overrideWith(() => controller),
-    journeyPlanProvider('r1').overrideWith(
-      (ref) => const JourneyPlan(roomCount: 1),
-    ),
   ],
   child: MaterialApp.router(
     theme: buildAppTheme(

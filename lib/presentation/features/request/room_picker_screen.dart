@@ -1,7 +1,6 @@
-// شاشة اختيار الأوض — الشاشة الوحيدة اللي بتختار أوضة، في الوضعين.
+// شاشة اختيار النوع: أول خطوة في الرحلة، واختيار واحد بس.
 //
-// وضع الطلب (أوضة واحدة / فرش كامل) بيتقرا من الطلب المحفوظ نفسه،
-// والاختيار المحفوظ بيترجع من الطلب مش من ذاكرة التطبيق.
+// الاختيار المحفوظ بيرجع من الطلب نفسه، مش من ذاكرة التطبيق.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -14,11 +13,10 @@ import '../../../core/kit/app_sections.dart';
 import '../../../widgets/app_flow_scaffold.dart';
 import 'section_content.dart';
 import '../../../widgets/app_skeleton.dart';
-import 'full_furnishing_journey.dart';
+import 'room_journey.dart';
 import 'journey_controller.dart';
 import 'room_category.dart';
 import 'journey_steps.dart';
-import 'order_steps.dart';
 import '../../../core/error_log.dart';
 import '../../../widgets/omran_dialogs.dart';
 import 'sections_picker_view.dart';
@@ -213,15 +211,14 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
     // الاشتراك هنا هو اللي بيخلي علامة الاختيار والترقيم يظهروا فورًا.
     ref.watch(journeyControllerProvider(_key));
     final async = ref.watch(_categoriesProvider);
-    final plan = journeyPlanOf(ref, _requestId);
-    final step = plan?.stepOf(JourneyPlan.roomsKey) ?? 1;
+    final plan = journeyPlan;
+    final step = plan.stepOf(JourneyPlan.roomsKey);
     return async.when(
       loading: () => AppFlowScaffold(
         title: 'أقسام الطلب',
-        steps: plan?.bar ?? const OrderSteps(<String>[]),
+        steps: plan.bar,
         step: step,
-        showProgress: plan != null,
-        onBack: () => goBack(context),
+          onBack: () => goBack(context),
         body: const AppSkeletonList(rows: 4),
       ),
       // فشل تحميل الكتالوج مش بيوقف الشاشة: الكروت من القائمة المحلية،
@@ -236,13 +233,12 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
     // قبل كده كان بيتحفظ جوّه «كمّل» بس، فأول اختيار كان دايمًا من غير قسم
     // والسيرفر كان يرفض الحفظ.
     if (rows.isNotEmpty) _cats = rows;
-    final plan = journeyPlanOf(ref, _requestId);
-    final step = plan?.stepOf(JourneyPlan.roomsKey) ?? 1;
+    final plan = journeyPlan;
+    final step = plan.stepOf(JourneyPlan.roomsKey);
     return AppFlowScaffold(
       title: 'أقسام الطلب',
-      steps: plan?.bar ?? const OrderSteps(<String>[]),
+      steps: plan.bar,
       step: step,
-      showProgress: plan != null,
       onBack: () => goBack(context),
       scrollableBody: false,
       busy: _saving || _restoring,

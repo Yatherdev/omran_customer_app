@@ -4,7 +4,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omran/data/models.dart';
-import 'package:omran/presentation/features/request/full_furnishing_journey.dart'
+import 'package:omran/presentation/features/request/room_journey.dart'
     show PickedRoom;
 import 'package:omran/presentation/features/request/journey_controller.dart';
 import 'package:omran/presentation/features/request/journey_steps.dart';
@@ -356,10 +356,10 @@ void main() {
     test('بيعد خطوات الشريط، والخطوة بتتحسب لما يكون فيها محتوى', () async {
       await boot();
       final s = container.read(journeyControllerProvider('r1'));
-      const plan = JourneyPlan(roomCount: 1);
+      const plan = JourneyPlan();
       final p = journeyProgress(s, plan);
       // نفس عدد خطوات الشريط.
-      expect(p.total, plan.stops.length);
+      expect(p.total, JourneyPlan.stops.length);
       // الفيكستشر فيه: أوضة بقسمها، صور، مكان، أسئلة، مقاسات، ملاحظات،
       // أولويات وميزانية = ٦ خطوات. الناقص: ملاحظات الصور، والمراجعة
       // (مبتتحسبش غير بعد الإرسال).

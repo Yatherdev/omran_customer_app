@@ -18,7 +18,6 @@ import '../../../widgets/feedback.dart';
 import '../../../widgets/app_flow_scaffold.dart';
 import 'journey_controller.dart';
 import 'journey_steps.dart';
-import 'order_steps.dart';
 import 'section_content.dart';
 import '../../../widgets/app_section_label.dart';
 import '../../../widgets/app_skeleton.dart';
@@ -164,12 +163,8 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
   /// (صور + مكان + إجابات + مقاسات لكل أوضة، والأولويات على الطلب).
   /// العدّاد بنفس عدد خطوات الشريط: خطوة بخطوة، والخطوة بتتحسب جاهزة
   /// بس لما يكون فيها محتوى فعلًا.
-  ({int done, int total}) get _readiness {
-    final plan = journeyPlanOf(ref, widget.requestId);
-    // لسه بيتقري: مفيش عدّاد مخمّن.
-    if (plan == null) return (done: 0, total: 0);
-    return journeyProgress(_draft, plan);
-  }
+  ({int done, int total}) get _readiness =>
+      journeyProgress(_draft, journeyPlan);
 
   Future<void> _submit() async {
     setState(() {
@@ -272,12 +267,11 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
   Widget build(BuildContext context) {
     ref.watch(journeyControllerProvider(widget.requestId));
     final ready = _readiness;
-    final plan = journeyPlanOf(ref, widget.requestId);
+    final plan = journeyPlan;
     return AppFlowScaffold(
       title: 'راجع طلبك',
-      steps: plan?.bar ?? const OrderSteps(<String>[]),
-      step: plan?.stepOf(JourneyPlan.reviewKey) ?? 1,
-      showProgress: plan != null,
+      steps: plan.bar,
+      step: plan.stepOf(JourneyPlan.reviewKey),
       onBack: () => context.pop(),
       busy: _submitting,
       banner: _offline
@@ -427,7 +421,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
     );
   }
 
-  /// سطر الميزانية لطلبات الفرش الكامل: الشريحة أو المبلغ اللي العميل كتبه.
+  /// سطر الميزانية: الشريحة أو المبلغ اللي العميل كتبه.
   String _budgetSummary() {
     final parts = <String>[];
     final project = _draft.project;

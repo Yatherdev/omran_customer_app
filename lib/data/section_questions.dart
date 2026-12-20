@@ -38,13 +38,12 @@ const List<({String id, String label, String caption})> doorSwingOptions = [
 const Set<String> sectionsWithDoors = {'دريسنج', 'وحدة تليفزيون'};
 
 /// True when the needs screen runs for this section. The kit skips it for
-/// وحدة تليفزيون and has no list for فرش أثاث كامل or أخرى.
+/// وحدة تليفزيون and has no list for أخرى.
 bool sectionHasNeeds(String sectionTitle) => needsBySection.containsKey(sectionTitle);
 
 /// Section id → categories.name_ar. The theme lists English ids; the database
 /// stores Arabic names. This map is the only place they meet.
 const Map<String, String> sectionCategoryName = {
-  'full_furnishing': 'فرش أثاث كامل',
   'kitchen': 'المطبخ',
   'dressing': 'دريسنج',
   'bedroom': 'أوضة نوم',

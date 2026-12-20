@@ -17,7 +17,6 @@ import '../../../widgets/app_level_card.dart';
 import '../../../widgets/app_section_label.dart';
 import 'journey_controller.dart';
 import 'journey_steps.dart';
-import 'order_steps.dart';
 import 'section_content.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_dialogs.dart';
@@ -113,13 +112,12 @@ class _OrderBudgetScreenState extends ConsumerState<OrderBudgetScreen> {
     // اشتراك في الكنترولر: أي تغيير في الطلب بيرسم الشاشة تاني.
     ref.watch(journeyControllerProvider(widget.requestId));
 
-    final plan = journeyPlanOf(ref, widget.requestId);
+    final plan = journeyPlan;
     return AppFlowScaffold(
       title: 'الأولويات والميزانية',
       // العدد من الخطة الواحدة؛ ولو الطلب لسه بيتقري مفيش شريط مخمّن.
-      steps: plan?.bar ?? const OrderSteps(<String>[]),
-      step: plan?.stepOf(JourneyPlan.budgetKey) ?? 1,
-      showProgress: plan != null,
+      steps: plan.bar,
+      step: plan.stepOf(JourneyPlan.budgetKey),
       onBack: _back,
       busy: _loading,
       banner: _error == null

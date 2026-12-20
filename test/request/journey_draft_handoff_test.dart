@@ -7,7 +7,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omran/data/models.dart';
-import 'package:omran/presentation/features/request/full_furnishing_journey.dart';
+import 'package:omran/presentation/features/request/room_journey.dart';
 import 'package:omran/presentation/features/request/journey_controller.dart';
 
 /// مخزن وهمي: القراءة بتستنى [gate]، والحفظ بيتسجل.

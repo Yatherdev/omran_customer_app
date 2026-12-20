@@ -78,30 +78,16 @@ class AppSectionCard extends StatelessWidget {
 /// The 2-column section grid. Scrolls with the body; the footer stays fixed
 /// underneath, so this grid must never sit in an unbounded Column.
 class AppSectionGrid extends StatelessWidget {
-  const AppSectionGrid({
-    super.key,
-    required this.children,
-    this.wideIndexes = const <int>{},
-  });
+  const AppSectionGrid({super.key, required this.children});
 
   final List<Widget> children;
-
-  /// Indexes that take the full width, e.g. «فرش أثاث كامل» which is a room
-  /// list rather than one more room type. With seven sections it also keeps the
-  /// last row from ending in a lonely half-empty card.
-  final Set<int> wideIndexes;
 
   @override
   Widget build(BuildContext context) {
     final rows = <Widget>[];
     var i = 0;
     while (i < children.length) {
-      if (wideIndexes.contains(i)) {
-        rows.add(children[i]);
-        i += 1;
-        continue;
-      }
-      final hasPair = i + 1 < children.length && !wideIndexes.contains(i + 1);
+      final hasPair = i + 1 < children.length;
       rows.add(
         IntrinsicHeight(
           child: Row(

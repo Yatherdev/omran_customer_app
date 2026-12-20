@@ -1,6 +1,5 @@
-// بداية طلب مفرد لقسم واحد، من شاشة كل الأقسام ومن شبكة الأقسام اللي على
-// الرئيسية. الكود ده كان جوه SingleSectionsScreen، واتنقل هنا عشان المكانين
-// يستخدموه من غير تكرار.
+// بداية طلب لقسم واحد من شبكة الأقسام اللي على الرئيسية: مسودة بالقسم +
+// أوضة واحدة محفوظة، وبعدها رحلة التسعة خطوات.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,8 +12,7 @@ import '../../../core/kit/app_sections.dart';
 import '../../../data/catalog_repository.dart';
 import '../../../data/models.dart';
 import '../../../data/request_repository.dart';
-import 'full_furnishing_journey.dart';
-import 'journey_controller.dart';
+import 'room_journey.dart';
 import 'section_content.dart';
 
 /// بيبدأ طلب مفرد بالقسم [section]: مسودة بالقسم + أوضة واحدة محفوظة في
@@ -22,14 +20,11 @@ import 'section_content.dart';
 /// لو المشي تمام.
 ///
 /// [screen] اسم الشاشة اللي بدأت الطلب، بيتسجل مع أي خطأ عشان نعرف مصدره.
-/// [openRoomPicker] true بس من شاشة كل الأقسام: هناك الاختيار بيفتح
-/// شاشة الأوضة زي ما كان، ومن شبكة الرئيسية بندخل الكاميرا على طول.
 Future<String?> startSingleSection({
   required BuildContext context,
   required WidgetRef ref,
   required OmranSection section,
   required String screen,
-  bool openRoomPicker = false,
 }) async {
   try {
     final name = section.title.trim();
@@ -69,14 +64,7 @@ Future<String?> startSingleSection({
       <Map<String, dynamic>>[emptyRoom(room)],
       categoryId: categoryId,
     );
-    // الخطة بتتقرا من الكنترولر قبل ما الشاشة تفتح، فالشريط بيظهر بعدد
-    // الخطوات الصح من أول لحظة — مش برقم مخمّن يتغيّر بعد ثانية.
-    await ref.read(journeyControllerProvider(id).notifier).ensureRead();
     if (!context.mounted) return null;
-    if (openRoomPicker) {
-      pushOnce(context, '/request/$id/rooms');
-      return null;
-    }
     // الأوضة اتحفظت في الطلب فوق، فبندخل على الكاميرا على طول - مفيش خطوة
     // اختيار أوضة تانية مهما كان القسم.
     pushOnce(context, '/request/$id/room/0/camera');

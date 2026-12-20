@@ -325,8 +325,8 @@ void main() {
     // ١ · اختيار الأوضة.
     await tester.tap(find.text('المطبخ'));
     await tester.pumpAndSettle();
-    drain('اختيار الأوضة');
-    await tapPrimary('اختيار الأوضة');
+    drain('اختيار النوع');
+    await tapPrimary('اختيار النوع');
 
     expect(find.byType(RoomCameraScreen), findsOneWidget);
     expect(db.rooms, hasLength(1));
