@@ -2,8 +2,8 @@ part of 'quote_document.dart';
 
 // letterhead
 //
-// ترويسة مستند: اللوجو واسم الشركة على اليمين، وعنوان المستند ورقمه
-// وتاريخه على الشمال. كل المسافات مضاعفات ٤.
+// ترويسة مستند: اللوجو واسم الشركة على اليمين ورقم العرض والتاريخ على الشمال،
+// وتحتها «عرض سعر» في نص الورقة بين خطين رفيعين. المسافات مضاعفات ٤.
 
 class _Header extends StatelessWidget {
   const _Header({required this.data});
@@ -12,67 +12,91 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // اليمين: اللوجو، وتحته سطر واحد باسم الشركة.
-        Column(
+        Row(
           crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
           children: [
-            Image.asset(
-              'assets/brand/omran-lockup-dark.png',
-              height: 30,
-              fit: BoxFit.contain,
+            // اليمين: اللوجو، وتحته سطر واحد باسم الشركة.
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Image.asset(
+                  'assets/brand/omran-lockup-dark.png',
+                  height: 30,
+                  fit: BoxFit.contain,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  data.companyName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: AppText.sans,
+                    fontSize: context.sizes.f(8.5),
+                    color: AppColors.quietText,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 4),
-            Text(
-              'عمران للأثاث والتصنيع',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontFamily: AppText.sans,
-                fontSize: context.sizes.f(8.5),
-                color: AppColors.quietText,
+            const SizedBox(width: 12),
+            // الشمال: رقم العرض والتاريخ، سطر لكل واحد.
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'رقم العرض ${quoteOfferNoAr(data.offerNumber)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: _metaStyle(context),
+                  ),
+                  if (data.issuedAt != null) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      'التاريخ ${quoteDateAr(data.issuedAt)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: _metaStyle(context),
+                    ),
+                  ],
+                  if (data.validUntil != null) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      'الصلاحية حتى '
+                      '${ltrIsolate(quoteDateFromIsoAr(data.validUntil!))}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: _metaStyle(context),
+                    ),
+                  ],
+                ],
               ),
             ),
           ],
         ),
-        const SizedBox(width: 12),
-        // الشمال: عنوان المستند، وتحته رقم العرض والتاريخ سطر لكل واحد.
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'عرض سعر',
-                style: TextStyle(
-                  fontFamily: AppText.sans,
-                  fontSize: context.sizes.f(22),
-                  fontWeight: FontWeight.w700,
-                  height: 1.034,
-                  color: AppColors.primary,
-                ),
+        const SizedBox(height: 12),
+        // عنوان المستند في النص، وخط رفيع على كل جنب على منتصف ارتفاعه.
+        Row(
+          children: [
+            const Expanded(child: _TitleRule()),
+            const SizedBox(width: 12),
+            Text(
+              'عرض سعر',
+              style: TextStyle(
+                fontFamily: AppText.sans,
+                fontSize: context.sizes.f(19),
+                fontWeight: FontWeight.w700,
+                height: 1.0,
+                color: AppColors.primary,
               ),
-              const SizedBox(height: 8),
-              Text(
-                'رقم العرض ${quoteOfferNoAr(data.offerNumber)}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: _metaStyle(context),
-              ),
-              if (data.issuedAt != null) ...[
-                const SizedBox(height: 4),
-                Text(
-                  'التاريخ ${quoteDateAr(data.issuedAt)}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: _metaStyle(context),
-                ),
-              ],
-            ],
-          ),
+            ),
+            const SizedBox(width: 12),
+            const Expanded(child: _TitleRule()),
+          ],
         ),
       ],
     );
@@ -85,26 +109,13 @@ class _Header extends StatelessWidget {
       );
 }
 
-// سطر الصلاحية: تحت خط الترويسة، على اليمين، قبل «بيانات العرض».
-
-class _ValidUntilLine extends StatelessWidget {
-  const _ValidUntilLine({required this.data});
-
-  final QuoteDocumentData data;
+/// الخط الرفيع اللي على جنب عنوان المستند.
+class _TitleRule extends StatelessWidget {
+  const _TitleRule();
 
   @override
   Widget build(BuildContext context) {
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: Text(
-        'الصلاحية حتى ${ltrIsolate(quoteDateFromIsoAr(data.validUntil!))}',
-        style: TextStyle(
-          fontFamily: AppText.sans,
-          fontSize: context.sizes.f(9),
-          color: AppColors.quietText,
-        ),
-      ),
-    );
+    return Container(height: 0.94, color: AppColors.rowLine);
   }
 }
 

@@ -405,10 +405,6 @@ class QuoteDocument extends StatelessWidget {
           const SizedBox(height: 8),
           Container(height: 0.94, color: AppColors.primary),
           const SizedBox(height: 8),
-          if (d.validUntil != null) ...[
-            _ValidUntilLine(data: d),
-            const SizedBox(height: 8),
-          ],
           _OfferData(data: d),
           const SizedBox(height: 9.02),
           const _SectionLabel(text: 'البنود'),
