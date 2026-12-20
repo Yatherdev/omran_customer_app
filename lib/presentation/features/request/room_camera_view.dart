@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/theme.dart';
 import '../../../widgets/app_image.dart';
-import '../../../widgets/omran_kit.dart';
 
 /// «صور التصميم»: مربع رفع، شبكة صور بمربع إضافة، وشريط رفع.
 class RoomCameraView extends StatelessWidget {

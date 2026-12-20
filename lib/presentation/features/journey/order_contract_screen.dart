@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../core/formatters.dart';
 import '../../../core/workshop_info.dart';
@@ -10,12 +9,14 @@ import '../../../widgets/app_button.dart';
 import '../../../widgets/app_card.dart';
 import '../../../widgets/feedback.dart';
 import '../../../widgets/live_refresh.dart';
-import 'contract_payments.dart';
 import 'journey_shared.dart';
 import '../../../data/realtime_db_tick.dart';
 import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_dialogs.dart';
+import 'contract_sign_view.dart';
+import '../../../widgets/omran_surfaces.dart';
+import '../quote_doc/quote_document.dart';
 
 final _contractProvider = FutureProvider.family<Map<String, dynamic>, String>((
   ref,
@@ -33,68 +34,6 @@ String _paymentTitle(Map<String, dynamic> p) {
   return stage.isEmpty ? title : '$title · $stage';
 }
 
-/// صفوف «تفاصيل العقد»: كل صف بيظهر بس لو له قيمة حقيقية.
-/// صفر مش قيمة: مفيش «٠ ج.م» ولا «يوم» من غير رقم.
-List<Widget> _factRows(Map<dynamic, dynamic> c) {
-  final rows = <(String, String, bool)>[];
-
-  final product = (c['product_line'] as String? ?? '').trim();
-  if (product.isNotEmpty) rows.add(('المنتج', product, false));
-
-  final total = c['total_egp'] as num?;
-  if (total != null && total > 0) rows.add(('الإجمالي', formatEgp(total), true));
-
-  for (final p in contractPaymentRows(c)) {
-    final amount = p['amount_egp'] as num?;
-    if (amount == null || amount <= 0) continue;
-    final state = p['state'] == null ? '' : _paymentState(p);
-    rows.add((
-      _paymentTitle(p),
-      state.isEmpty ? formatEgp(amount) : '${formatEgp(amount)} · $state',
-      state == 'مدفوعة',
-    ));
-  }
-
-  final lead = c['lead_days'] as num?;
-  if (lead != null && lead > 0) {
-    rows.add(('مدة التنفيذ', '${formatCountAr(lead)} يوم عمل', false));
-  }
-
-  final offerNumber = (c['offer_number'] as String? ?? '').trim();
-  if (offerNumber.isNotEmpty) {
-    rows.add(('رقم العرض', ltrIsolate(offerNumber), false));
-  }
-
-  final delivery = formatDateAr(c['delivery_date'] as String?);
-  if (delivery.isNotEmpty) rows.add(('التسليم المتوقع', delivery, false));
-
-  final warranty = c['warranty_months'] as num?;
-  final warrantyText = (c['warranty_text'] as String? ?? '').trim();
-  if (warranty != null && warranty > 0) {
-    rows.add(('الضمان', '${formatCountAr(warranty)} شهر على التصنيع', false));
-  } else if (warrantyText.isNotEmpty) {
-    // الضمان مكتوب نص في العرض («٣ سنوات») — بنعرضه زي ما هو.
-    rows.add(('الضمان', warrantyText, false));
-  }
-
-  final repl = c['replacement_days'] as num?;
-  if (repl != null && repl > 0) {
-    rows.add(('الاستبدال', '${formatCountAr(repl)} يوم', false));
-  }
-
-  return <Widget>[
-    for (var i = 0; i < rows.length; i++)
-      FactRow(
-        label: rows[i].$1,
-        value: rows[i].$2,
-        amount: rows[i].$3,
-        valueColor: rows[i].$3 && rows[i].$1 != 'الإجمالي'
-            ? AppColors.heading
-            : null,
-        last: i == rows.length - 1,
-      ),
-  ];
-}
 
 String _paymentState(Map<String, dynamic> p) {
   switch (p['state'] as String?) {
@@ -171,10 +110,8 @@ class _OrderContractScreenState extends ConsumerState<OrderContractScreen> {
       ],
       onEvent: () => ref.invalidate(_contractProvider(widget.requestId)),
       child: Scaffold(
-        appBar: JourneyAppBar(
-          title: 'توقيع العقد',
-          reference: snap.value?['contract']?['number'] as String?,
-        ),
+        // رقم العقد بيظهر مرة واحدة جوه كارت العقد، مش في الهيدر كمان.
+        appBar: const JourneyAppBar(title: 'توقيع العقد'),
         body: snap.when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (_, __) => AppErrorState(
@@ -242,305 +179,115 @@ class _ContractBody extends StatelessWidget {
     }
 
     final signed = c['signed_at'] != null;
-    final issued = formatDateAr(c['issued_at'] as String?);
 
-    return Column(
-      children: [
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.all(AppSpace.screenPadding),
-            children: [
-              Row(
-                children: [
-                  JourneyChip(
-                    label: signed ? 'اتوقّع' : 'جاهز للتوقيع',
-                    fg: signed ? AppColors.success : AppColors.accent,
-                    bg: signed ? AppColors.successTint : AppColors.cardTop,
-                  ),
-                  const Spacer(),
-                  // رقم العقد فوق والتاريخ تحته: مفيش فاصل معلّق في آخر
-                  // السطر، والتاريخ ما بيتقسمش.
-                  // رقم العقد ظاهر مرة واحدة في الهيدر، فاللي هنا التاريخ بس.
-                  if (issued.isNotEmpty)
-                    Flexible(
-                      child: Text(
-                        issued,
-                        textAlign: TextAlign.end,
-                        style: AppText.of(
-                          context,
-                        ).tiny.copyWith(color: AppColors.disabledText),
-                      ),
-                    ),
-                ],
-              ),
-              const SizedBox(height: AppSpace.x3),
-              // parties
-              AppCard(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 13,
-                  vertical: 4,
-                ),
-                child: Column(
-                  children: [
-                    _PartyRow(
-                      name: workshopName.isEmpty
-                          ? WorkshopInfo.name
-                          : workshopName,
-                      sub: 'الورشة',
-                      pill: 'الطرف الأول',
-                    ),
-                    _PartyRow(
-                      name: data['customer_name'] as String? ?? '',
-                      sub: 'العميل · ${data['customer_phone'] ?? ''}',
-                      pill: 'الطرف التاني',
-                      last: true,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: AppSpace.x3),
-              // facts
-              AppCard(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 13,
-                  vertical: 2,
-                ),
-                child: Column(
-                  children: [
-                    // اللي مش في البيانات مايظهرش: مفيش صف فاضي ولا «٠ ج.م».
-                    ..._factRows(c),
-                  ],
-                ),
-              ),
-              const SizedBox(height: AppSpace.x3),
-              // terms
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 13,
-                  vertical: 11,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.cardTop,
-                  border: Border.all(color: AppColors.rowLine),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('٣ بنود مهمة ليك', style: AppText.of(context).section),
-                    const SizedBox(height: AppSpace.x2),
-                    _term(context, 'السعر شامل الخامات والتشطيب والتركيب'),
-                    _term(context, 'الإنتاج بيبدأ بعد استلام الدفعة الأولى'),
-                    _term(
-                      context,
-                      'لو فيه عيب في التصنيع بنستبدل أو نصلح مجانًا',
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: AppSpace.x3),
-              SignatureTarget(
-                signedName: signed ? c['signature_name'] as String? : null,
-                signedLine: signed
-                    ? '${formatDateAr(c['signed_at'] as String?)} · ${c['signature_device'] ?? ''}'
-                    : null,
-                onTap: onSign,
-              ),
-              const SizedBox(height: AppSpace.x3),
-              AppCard(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 13,
-                  vertical: 11,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('بعد التوقيع', style: AppText.of(context).section),
-                    const SizedBox(height: AppSpace.x2),
-                    _step(
-                      context,
-                      '١',
-                      'إيصال الدفعة الأولى هيوصلك على واتساب',
-                    ),
-                    _step(context, '٢', 'طلبك هيدخل جدول الورشة'),
-                    _step(context, '٣', 'هتتابع كل مرحلة بالصور والتواريخ'),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-        JourneyActionBar(
-          children: [
-            if (signed)
-              Expanded(
-                flex: 3,
-                child: AppButton(
-                  label: 'الإنتاج والتسليم',
-                  onPressed: () => context.push('/order/$requestId/production'),
-                ),
-              )
-            else ...[
-              Expanded(
-                flex: 3,
-                child: AppButton(
-                  label: 'توقيع العقد',
-                  loading: busy,
-                  onPressed: onSign,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: AppButtonSecondary(
-                  label: 'اقرأ العقد',
-                  onPressed: () => _showTerms(context, c['terms']),
-                ),
-              ),
-            ],
-          ],
-        ),
+    return ContractSignView(
+      number: (c['number'] as String? ?? '').trim().isEmpty
+          ? '${data['order_number'] ?? ''}'
+          : c['number'] as String,
+      workshopName: workshopName,
+      customerName: data['customer_name'] as String? ?? '',
+      customerPhone: data['customer_phone'] as String?,
+      issuedLabel: formatDateAr(c['issued_at'] as String?),
+      deliveryLabel: formatDateAr(c['delivery_date'] as String?),
+      quoteRef: c['offer_number'] as String?,
+      lines: _lines(c),
+      total: formatEgp(c['total_egp'] as num?),
+      payments: _paymentRows(c),
+      stats: _stats(c),
+      afterSign: const [
+        OmranAfterStep(title: 'إيصال الدفعة الأولى هيوصلك على واتساب'),
+        OmranAfterStep(title: 'طلبك هيدخل جدول الورشة'),
+        OmranAfterStep(title: 'هتتابع كل مرحلة بالصور والتواريخ'),
       ],
+      signed: signed,
+      signedName: signed ? c['signature_name'] as String? : null,
+      signedLine: signed
+          ? '${formatDateAr(c['signed_at'] as String?)} · ${c['signature_device'] ?? ''}'
+          : null,
+      busy: busy,
+      onRead: () => _showTerms(context, c['terms']),
+      onSign: onSign,
     );
   }
 
-  Widget _term(BuildContext context, String t) => Padding(
-    padding: const EdgeInsets.only(bottom: 4),
-    child: Text(
-      '· $t',
-      style: AppText.of(
-        context,
-      ).caption.copyWith(color: AppColors.muted, height: 1.85),
-    ),
-  );
-
-  Widget _step(BuildContext context, String n, String t) => Padding(
-    padding: const EdgeInsets.only(bottom: 5),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          n,
-          style: AppText.of(
-            context,
-          ).tiny.copyWith(fontWeight: FontWeight.w700, color: AppColors.accent),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            t,
-            style: AppText.of(
-              context,
-            ).caption.copyWith(color: AppColors.muted, height: 1.6),
-          ),
-        ),
-      ],
-    ),
-  );
-
+  /// «اقرأ العقد»: نص الشروط زي ما هو من العقد، أو رسالة لو مش موجود.
   void _showTerms(BuildContext context, dynamic terms) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      builder: (ctx) => DraggableScrollableSheet(
-        expand: false,
-        builder: (_, controller) => Column(
-          children: [
-            const SizedBox(height: 8),
-            Container(
-              width: 36,
-              height: 4,
-              decoration: BoxDecoration(
-                color: AppColors.hairline,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text('بنود العقد', style: AppText.of(context).section),
-            ),
-            Expanded(
-              child: ListView(
-                controller: controller,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                children: [
-                  Text(
-                    terms as String? ?? '—',
-                    style: AppText.of(
-                      context,
-                    ).bodyMedium.copyWith(color: AppColors.body, height: 1.8),
-                  ),
-                  const SizedBox(height: 24),
-                ],
-              ),
-            ),
-          ],
+    final text = (terms as String? ?? '').trim();
+    showOmranResult(
+      context,
+      title: 'شروط العقد',
+      message: text.isEmpty
+          ? 'الشروط متسجلة في العقد اللي فوق. أي استفسار كلّم الورشة.'
+          : text,
+      tone: OmranDialogTone.confirm,
+      buttonLabel: 'تمام',
+    );
+  }
+
+  /// بنود الملخص من بنود العرض — اللي ملهوش مبلغ أو كمية بيتشال.
+  List<OmranContractLine> _lines(Map<dynamic, dynamic> c) {
+    final raw = (c['lines'] as List?) ?? const [];
+    return <OmranContractLine>[
+      for (final it in raw.whereType<Map<dynamic, dynamic>>())
+        OmranContractLine(
+          title: (it['title'] as String? ?? '').trim(),
+          qty: (it['qty'] as num?) != null && (it['qty'] as num) > 0
+              ? formatCountAr(it['qty'] as num)
+              : null,
+          amount: (it['amount'] as num?) != null && (it['amount'] as num) > 0
+              ? formatEgp(it['amount'] as num)
+              : null,
         ),
-      ),
-    );
+    ].where((l) => l.title.isNotEmpty).toList();
   }
+
+  /// صفوف الدفعات: المبلغ والنسبة والحالة من الرد، واللي ملهوش مبلغ بيتشال.
+  List<OmranContractPayment> _paymentRows(Map<dynamic, dynamic> c) {
+    final raw = (c['payments'] as List?) ?? const [];
+    return <OmranContractPayment>[
+      for (final p in raw.whereType<Map<dynamic, dynamic>>())
+        if ((p['amount_egp'] as num?) != null && (p['amount_egp'] as num) > 0)
+          OmranContractPayment(
+            title: _paymentTitle(Map<String, dynamic>.from(p)),
+            note: null,
+            amount: formatEgp(p['amount_egp'] as num),
+            percent: (p['percent'] as num?) != null
+                ? quotePercentAr(p['percent'] as num)
+                : null,
+            state: p['state'] == null ? 'لسه' : _paymentState(Map<String, dynamic>.from(p)),
+            tone: _paymentState(Map<String, dynamic>.from(p)) == 'مدفوعة'
+                ? OmranPillTone.success
+                : OmranPillTone.warm,
+          ),
+    ];
+  }
+
+  /// خانات الأرقام: مدة التنفيذ والضمان والاستبدال — اللي مش في البيانات بيتشال.
+  List<OmranContractStat> _stats(Map<dynamic, dynamic> c) {
+    final out = <OmranContractStat>[];
+    final lead = c['lead_days'] as num?;
+    if (lead != null && lead > 0) {
+      out.add(OmranContractStat(
+          value: formatCountAr(lead), label: 'يوم تنفيذ'));
+    }
+    final w = c['warranty_months'] as num?;
+    final wt = (c['warranty_text'] as String? ?? '').trim();
+    if (w != null && w > 0) {
+      out.add(OmranContractStat(
+          value: formatCountAr(w), label: 'شهر ضمان'));
+    } else if (wt.isNotEmpty) {
+      out.add(OmranContractStat(value: wt, label: 'ضمان'));
+    }
+    final r = c['replacement_days'] as num?;
+    if (r != null && r > 0) {
+      out.add(OmranContractStat(
+          value: formatCountAr(r), label: 'يوم استبدال'));
+    }
+    return out;
+  }
+
 }
 
-class _PartyRow extends StatelessWidget {
-  const _PartyRow({
-    required this.name,
-    required this.sub,
-    required this.pill,
-    this.last = false,
-  });
-  final String name;
-  final String sub;
-  final String pill;
-  final bool last;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      decoration: BoxDecoration(
-        border: last
-            ? null
-            : const Border(bottom: BorderSide(color: AppColors.rowLine)),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  name,
-                  style: AppText.of(context).caption.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.heading,
-                  ),
-                ),
-                Text(
-                  sub,
-                  style: AppText.of(
-                    context,
-                  ).tiny.copyWith(color: AppColors.disabledText),
-                ),
-              ],
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-            decoration: BoxDecoration(
-              color: AppColors.cardTop,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppColors.hairline),
-            ),
-            child: Text(
-              pill,
-              style: AppText.of(context).tiny.copyWith(color: AppColors.muted),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
 
 class _SignSheet extends StatefulWidget {
   const _SignSheet({required this.initialName});
