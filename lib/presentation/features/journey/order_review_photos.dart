@@ -378,7 +378,14 @@ class _ReviewFooterState extends ConsumerState<_ReviewFooter> {
                   expand: false,
                   onPressed: () {
                     final id = widget.conversationId;
-                    context.push(id != null ? '/chat/$id' : '/chat');
+                    // محادثة بعينها = صفحة (push). تاب المحادثات نفسه = تبديل
+                    // تاب (go): الـpush لمسار تاب بيحط الـshell مرتين في
+                    // الستاك بنفس المفتاح وبيوقع الـNavigator.
+                    if (id != null) {
+                      context.push('/chat/$id');
+                    } else {
+                      context.go('/chat');
+                    }
                   },
                 ),
                 const SizedBox(width: 8),

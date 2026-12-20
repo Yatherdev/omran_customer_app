@@ -77,13 +77,13 @@ class _FinanceBody extends StatelessWidget {
             GlassQuickAction(
               glyph: const AppGlyph.svg(OmranIcons.list),
               label: 'الدفعات',
-              onTap: () => context.push('/requests'),
+              onTap: () => context.go('/requests'),
             ),
             SizedBox(width: s.d(11)),
             GlassQuickAction(
               glyph: const AppGlyph.lucide(AppGlyphs.receipt),
               label: 'الإيصالات',
-              onTap: () => context.push('/requests'),
+              onTap: () => context.go('/requests'),
             ),
             SizedBox(width: s.d(11)),
             GlassQuickAction(
@@ -97,7 +97,7 @@ class _FinanceBody extends StatelessWidget {
         GlassSectionHeader(
           title: 'طلباتي',
           link: 'عرض الكل',
-          onLink: () => context.push('/requests'),
+          onLink: () => context.go('/requests'),
         ),
         SizedBox(height: s.d(AppSpace.glassGapSmall)),
         GlassCard(
