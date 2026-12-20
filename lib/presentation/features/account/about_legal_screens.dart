@@ -6,6 +6,7 @@ import '../../../core/legal/legal_doc.dart';
 import '../../../core/workshop_info.dart';
 import 'account_scaffold.dart';
 import '../../../core/theme/theme.dart';
+import 'legal_view.dart';
 
 /// عن عمران والشاشات القانونية (سياسة الاستبدال / الشروط / الخصوصية).
 
@@ -103,49 +104,10 @@ class LegalScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // الودجت واحد للتلات صفحات: نفس الكود، والوثيقة بس هي اللي بتختلف.
     return AccountScaffold(
       title: title,
-      child: ListView(
-        padding: const EdgeInsets.all(AppSpace.screenPadding),
-        children: [
-          if (doc.intro.isNotEmpty) ...[
-            AccountCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (var i = 0; i < doc.intro.length; i++) ...[
-                    if (i > 0) const SizedBox(height: AppSpace.x2),
-                    Text(doc.intro[i], style: AppText.of(context).body),
-                  ],
-                ],
-              ),
-            ),
-            const SizedBox(height: AppSpace.x3),
-          ],
-          for (final section in doc.sections) ...[
-            AccountCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(section.title, style: AppText.of(context).section),
-                  const SizedBox(height: AppSpace.x2),
-                  for (var i = 0; i < section.lines.length; i++) ...[
-                    if (i > 0) const SizedBox(height: 6),
-                    Text(section.lines[i], style: AppText.of(context).body),
-                  ],
-                ],
-              ),
-            ),
-            const SizedBox(height: AppSpace.x3),
-          ],
-          const SizedBox(height: AppSpace.x2),
-          Text(
-            kLegalLastUpdated,
-            style: AppText.of(context).caption,
-            textAlign: TextAlign.center,
-          ),
-        ],
-      ),
+      child: OmranLegalView(doc: doc),
     );
   }
 }
