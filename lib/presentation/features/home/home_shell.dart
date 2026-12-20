@@ -23,6 +23,7 @@ import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_dialogs.dart';
 import '../requests/requests_screen.dart'
     show myRequestsProvider, requestStatusLabel;
+import '../../../widgets/app_refresh.dart';
 
 /// Signed-in shell with the customer bottom bar.
 class HomeShell extends ConsumerWidget {
@@ -123,7 +124,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
 
     return SafeArea(
-      child: ListView(
+      child: AppRefresh(
+        onRefresh: () => refreshAll(ref, <FutureProvider<dynamic>>[
+          myRequestsProvider,
+        ]),
+        child: ListView(
         padding: const EdgeInsets.all(AppSpace.screenPadding),
         children: [
           Row(
@@ -219,6 +224,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
           const SizedBox(height: AppSpace.x2),
         ],
+        ),
       ),
     );
   }

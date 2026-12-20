@@ -20,6 +20,7 @@ import '../../../widgets/omran_dialogs.dart';
 import 'contract_sign_view.dart';
 import '../../../widgets/omran_surfaces.dart';
 import '../quote_doc/quote_document.dart';
+import '../../../widgets/app_refresh.dart';
 
 final _contractProvider = FutureProvider.family<Map<String, dynamic>, String>((
   ref,
@@ -131,7 +132,11 @@ class _OrderContractScreenState extends ConsumerState<OrderContractScreen> {
       child: Scaffold(
         // رقم العقد بيظهر مرة واحدة جوه كارت العقد، مش في الهيدر كمان.
         appBar: const JourneyAppBar(title: 'توقيع العقد'),
-        body: snap.when(
+        body: AppRefresh(
+          onRefresh: () => refreshAll(ref, <FutureProvider<dynamic>>[
+            _contractProvider(widget.requestId),
+          ]),
+          child: snap.when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (_, __) => AppErrorState(
             title: 'مش قادرين نحمّل العقد',
@@ -146,6 +151,7 @@ class _OrderContractScreenState extends ConsumerState<OrderContractScreen> {
             busy: _busy,
             onSign: () => _sign(d),
           ),
+        ),
         ),
       ),
     );

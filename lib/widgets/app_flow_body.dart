@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/theme/theme.dart';
+import 'app_refresh.dart';
 
 /// جسم الشاشة جوه الـshell: المحتوى اللي بيسكرول والفوتر.
 /// الهيدر والشريطين مش هنا — الـshell هو اللي بيرسمهم وبيقعد ثابت.
@@ -12,6 +13,7 @@ class AppFlowBody extends StatelessWidget {
     this.banner,
     this.busy = false,
     this.scrollable = true,
+    this.onRefresh,
   });
 
   final Widget body;
@@ -25,6 +27,20 @@ class AppFlowBody extends StatelessWidget {
   /// false: الجسم بياخد المساحة بنفسه (فيوهات فيها Expanded/قائمة داخلية)،
   /// فمش بنحطه جوه سكرول.
   final bool scrollable;
+
+  /// السحب لتحت لتحديث داتا الشاشة. null = الشاشة مش بتقرا داتا متغيرة.
+  final Future<void> Function()? onRefresh;
+
+  Widget get _list => ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpace.screenPadding,
+          AppSpace.x2,
+          AppSpace.screenPadding,
+          AppSpace.x6,
+        ),
+        children: [body],
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -42,15 +58,9 @@ class AppFlowBody extends StatelessWidget {
           ),
         Expanded(
           child: scrollable
-              ? ListView(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpace.screenPadding,
-                    AppSpace.x2,
-                    AppSpace.screenPadding,
-                    AppSpace.x6,
-                  ),
-                  children: [body],
-                )
+              ? (onRefresh == null
+                  ? _list
+                  : AppRefresh(onRefresh: onRefresh!, child: _list))
               : body,
         ),
         if (busy)

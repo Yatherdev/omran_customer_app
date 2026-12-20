@@ -205,6 +205,7 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
     final entries = _entries(context);
     return AppFlowScaffold(
       title: 'متابعة الطلب',
+      onRefresh: _load,
       steps: journeyPlan.bar,
       step: 1,
       showProgress: false,

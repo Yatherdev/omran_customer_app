@@ -13,6 +13,7 @@ import '../../../widgets/feedback.dart';
 import '../../../widgets/live_refresh.dart';
 import '../requests/requests_screen.dart' show requestStatusLabel;
 import '../../../core/theme/theme.dart';
+import '../../../widgets/app_refresh.dart';
 
 /// محادثة واحدة لكل طلب — مش لكل شخص.
 final orderThreadsProvider = FutureProvider<List<OrderThread>>((ref) {
@@ -62,13 +63,10 @@ class ConversationsBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return RefreshIndicator(
-      color: AppColors.primary,
-      backgroundColor: AppColors.surface,
-      onRefresh: () async {
-        ref.invalidate(orderThreadsProvider);
-        await ref.read(orderThreadsProvider.future);
-      },
+    return AppRefresh(
+      onRefresh: () => refreshAll(ref, <FutureProvider<dynamic>>[
+        orderThreadsProvider,
+      ]),
       child: ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(

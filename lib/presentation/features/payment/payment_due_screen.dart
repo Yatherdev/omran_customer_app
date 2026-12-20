@@ -15,6 +15,7 @@ import '../quote_doc/quote_document.dart';
 import 'payment_data.dart';
 import 'workshop_visit_dialog.dart';
 import '../../../core/theme/theme.dart';
+import '../../../widgets/app_refresh.dart';
 
 class PaymentDueScreen extends ConsumerWidget {
   const PaymentDueScreen({super.key, required this.requestId});
@@ -41,7 +42,11 @@ class PaymentDueScreen extends ConsumerWidget {
         title: const Text('الدفعات'),
         centerTitle: true,
       ),
-      body: async.when(
+      body: AppRefresh(
+        onRefresh: () => refreshAll(ref, <FutureProvider<dynamic>>[
+          myDuePaymentsProvider,
+        ]),
+        child: async.when(
         loading: () => const Center(
           child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary),
         ),
@@ -57,6 +62,7 @@ class PaymentDueScreen extends ConsumerWidget {
             Map<String, dynamic>.from(
                 (journeyAsync.valueOrNull?['cost'] as Map?) ?? const {}),
           ),
+        ),
       ),
     );
   }

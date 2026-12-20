@@ -11,6 +11,7 @@ import '../../../widgets/feedback.dart';
 import '../../../core/error_log.dart';
 import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
+import '../../../widgets/app_refresh.dart';
 
 /// إشعارات المستخدم الحالي (RLS: صفوفه بس).
 final myNotificationsProvider = FutureProvider<List<Map<String, dynamic>>>((
@@ -116,11 +117,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
               message: 'أول ما يحصل جديد على طلبك هتلاقيه هنا',
             );
           }
-          return RefreshIndicator(
-            onRefresh: () async {
-              ref.invalidate(myNotificationsProvider);
-              await ref.read(myNotificationsProvider.future);
-            },
+          return AppRefresh(
+            onRefresh: () => refreshAll(ref, <FutureProvider<dynamic>>[
+              myNotificationsProvider,
+            ]),
             child: ListView.separated(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(AppSpace.screenPadding),

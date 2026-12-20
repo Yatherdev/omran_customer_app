@@ -10,6 +10,7 @@ import '../../../widgets/feedback.dart';
 import '../../../core/theme/theme.dart';
 import 'requests_view.dart';
 import '../../../widgets/omran_surfaces.dart';
+import '../../../widgets/app_refresh.dart';
 
 /// Arabic label for a request status, shared by the detail screen.
 String requestStatusLabel(String dbValue) => switch (dbValue) {
@@ -95,8 +96,10 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
                   ),
                 )
                 .toList();
-            return RefreshIndicator(
-              onRefresh: () async => ref.invalidate(myRequestsProvider),
+            return AppRefresh(
+              onRefresh: () => refreshAll(ref, <FutureProvider<dynamic>>[
+                myRequestsProvider,
+              ]),
               child: RequestsView(
                 tabIndex: _tab.index,
                 onTab: (i) => setState(() => _tab = _RequestsTab.values[i]),

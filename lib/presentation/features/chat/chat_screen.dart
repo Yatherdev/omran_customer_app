@@ -24,6 +24,7 @@ import 'chat_view.dart';
 import 'chat_widgets.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_dialogs.dart';
+import '../../../widgets/app_refresh.dart';
 
 final _messagesProvider =
     FutureProvider.autoDispose.family<List<ChatMessage>, String>(
@@ -421,13 +422,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                           : null,
                     ));
                   }
-                  return RefreshIndicator(
-                    color: AppColors.primary,
-                    backgroundColor: AppColors.surface,
+                  return AppRefresh(
                     onRefresh: () async {
-                      ref.invalidate(_messagesProvider(widget.conversationId));
-                      await ref
-                          .read(_messagesProvider(widget.conversationId).future);
+                      final p = _messagesProvider(widget.conversationId);
+                      ref.invalidate(p);
+                      try {
+                        await ref.read(p.future);
+                      } catch (_) {
+                        // الرسائل القديمة بتفضل معروضة.
+                      }
                     },
                     child: ChatView(
                       messages: messages,

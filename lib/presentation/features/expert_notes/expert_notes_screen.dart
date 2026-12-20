@@ -11,6 +11,7 @@ import '../../../widgets/feedback.dart';
 import '../../../data/realtime_db_tick.dart';
 import '../../../widgets/omran_dialogs.dart';
 import 'expert_notes_view.dart';
+import '../../../widgets/app_refresh.dart';
 
 final _notesProvider = FutureProvider.family<
     List<({RequestPhoto photo, List<PhotoAnnotation> notes})>, String>(
@@ -44,7 +45,11 @@ class ExpertNotesScreen extends ConsumerWidget {
         ),
         leadingWidth: 56,
         toolbarHeight: 48,title: const Text('ملاحظات الخبير')),
-      body: notes.when(
+      body: AppRefresh(
+        onRefresh: () => refreshAll(ref, <FutureProvider<dynamic>>[
+          _notesProvider(requestId),
+        ]),
+        child: notes.when(
         loading: () => const ExpertNotesView(
           groups: <OmranPhotoNotes>[],
           loading: true,
@@ -91,6 +96,7 @@ class ExpertNotesScreen extends ConsumerWidget {
             onReply: (group, note) => _replyTo(context, ref, items, note),
           );
         },
+        ),
       ),
     );
   }

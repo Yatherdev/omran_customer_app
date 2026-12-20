@@ -23,6 +23,7 @@ class AppFlowScaffold extends StatelessWidget {
     this.busy = false,
     this.showProgress = true,
     this.scrollableBody = true,
+    this.onRefresh,
   });
 
   final String title;
@@ -51,6 +52,9 @@ class AppFlowScaffold extends StatelessWidget {
   /// false: الجسم بياخد المساحة بنفسه (فيو فيه Expanded).
   final bool scrollableBody;
 
+  /// السحب لتحت لتحديث داتا الشاشة من السيرفر.
+  final Future<void> Function()? onRefresh;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -70,6 +74,7 @@ class AppFlowScaffold extends StatelessWidget {
             Expanded(
               child: AppFlowBody(
                 scrollable: scrollableBody,
+                onRefresh: onRefresh,
                 banner: banner,
                 busy: busy,
                 body: body,

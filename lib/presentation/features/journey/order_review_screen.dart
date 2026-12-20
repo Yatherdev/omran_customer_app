@@ -21,6 +21,7 @@ import 'journey_shared.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_dialogs.dart';
 import '../../../widgets/app_photo_viewer.dart';
+import '../../../widgets/app_refresh.dart';
 
 part 'order_review_notes.dart';
 part 'order_review_photos.dart';
@@ -143,7 +144,11 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
           title: 'المراجعة الفنية',
           reference: 'طلب رقم ${ltrIsolate(orderRef(widget.requestId))}',
         ),
-        body: snap.when(
+        body: AppRefresh(
+          onRefresh: () => refreshAll(ref, <FutureProvider<dynamic>>[
+            _reviewProvider(widget.requestId),
+          ]),
+          child: snap.when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (_, __) => AppErrorState(
               title: 'مش قادرين نحمّل المراجعة',
@@ -159,6 +164,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
             turnaroundHours:
                 ref.watch(opsConfigProvider).valueOrNull?.quoteTurnaroundHours,
           ),
+        ),
         ),
       ),
     );
