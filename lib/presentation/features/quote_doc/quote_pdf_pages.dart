@@ -2,6 +2,8 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/painting.dart';
+import 'package:flutter/widgets.dart' show TextStyle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
@@ -14,33 +16,103 @@ const double kQuotePdfContentHeight = 728;
 /// هامش الصفحة في الـPDF بالـpt (٢٠مم).
 const double kQuotePdfMarginPt = 56.7;
 
+/// المسافة بين آخر بلوك والفوتر، بالبكسل في صورة الورقة.
+const double _kPageGapPx = 10;
+
 /// بلوك جوه صورة الوثيقة، بإحداثيات البكسل: من فوق لتحت.
 typedef PdfKeepBand = ({double top, double bottom});
 
 /// بيبني ملف الـPDF من صورة الوثيقة المرسومة.
 ///
-/// الصفحات بتتقطع عند أقرب سطر فاضي قبل حد الصفحة، وما بتتقطعش جوه أي بلوك
-/// في [keepTogether]: البلوك اللي مش داخل بينتقل كله للصفحة اللي بعدها.
+/// الصفحة بتتركب من تلات حتت: الترويسة اللي بتتكرر، بلوكات المحتوى، والفوتر
+/// اللي بيتكرر مع رقم الصفحة. القطع بين البلوكات بس — مفيش بلوك بيتقطع نصين،
+/// ومفيش بلوك بينزل لوحده في صفحة فاضية لو ينفع ياخد اللي قبله معاه.
+///
+/// [headBottom] و[footTop] إحداثيات بكسل في [src]: نهاية الترويسة وبداية
+/// الفوتر. [cuts] بدايات البلوكات بينهم.
 Future<Uint8List> quotePdfFromSheet(
   ui.Image src, {
-  List<PdfKeepBand> keepTogether = const <PdfKeepBand>[],
+  required double headBottom,
+  required double footTop,
+  List<double> cuts = const <double>[],
+  required TextStyle footerStyle,
 }) async {
-  final bands = await quotePdfBands(src, keepTogether: keepTogether);
+  final scale = kQuotePdfContentWidth / src.width;
+  final totalH = src.height.toDouble();
+  final footTopPx = math.min(footTop, totalH);
+  final headH = headBottom;
+  final footH = totalH - footTopPx;
+
+  // حدود البلوكات: الترويسة، بعدين كل بلوك لحد الفوتر.
+  final bounds = <double>[headBottom];
+  for (final c in cuts) {
+    if (c > bounds.last + 1 && c < footTopPx - 1) bounds.add(c);
+  }
+  bounds.add(footTopPx);
+
+  final blocks = <PdfKeepBand>[
+    for (var i = 0; i < bounds.length - 1; i++)
+      (top: bounds[i], bottom: bounds[i + 1]),
+  ];
+
+  final pageContentPx = kQuotePdfContentHeight / scale;
+  final available = pageContentPx - headH - footH - _kPageGapPx;
+  if (available <= 20) throw StateError('page too small');
+
+  final pages = _packPages(blocks, available);
+
+  final header = await _cut(src, 0, headH.ceil());
+  final headerPng = await _png(header);
+  final footerBase = await _cut(src, footTopPx.toInt(), footH.ceil());
+  final ratio = src.width / kQuotePdfContentWidth;
+
   final doc = pw.Document();
-  for (final b in bands) {
-    final band = await _cutBand(src, b.top.toInt(), (b.bottom - b.top).ceil());
-    final png = await band.toByteData(format: ui.ImageByteFormat.png);
-    band.dispose();
-    if (png == null) throw StateError('band encode failed');
+  final gapPt = _kPageGapPx * scale;
+  for (var i = 0; i < pages.length; i++) {
+    final pageBlocks = pages[i];
+    final images = <pw.Widget>[];
+    var usedPt = headH * scale + footH * scale;
+    for (final b in pageBlocks) {
+      final img = await _cut(src, b.top.toInt(), (b.bottom - b.top).ceil());
+      final png = await _png(img);
+      final hPt = (b.bottom - b.top) * scale;
+      usedPt += hPt;
+      images.add(
+        pw.Image(
+          pw.MemoryImage(png),
+          width: kQuotePdfContentWidth,
+          height: hPt,
+          fit: pw.BoxFit.fill,
+        ),
+      );
+    }
+    final spacer = math.max(0.0, kQuotePdfContentHeight - usedPt - gapPt);
+    final footerPng = await _png(
+      await quotePdfFooterWithPage(footerBase, i + 1, pages.length,
+          ratio: ratio, style: footerStyle),
+    );
     doc.addPage(
       pw.Page(
         pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.all(kQuotePdfMarginPt),
-        build: (_) => pw.Image(
-          pw.MemoryImage(png.buffer.asUint8List()),
-          width: kQuotePdfContentWidth,
-          fit: pw.BoxFit.fitWidth,
-          alignment: pw.Alignment.topCenter,
+        build: (_) => pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+          children: [
+            pw.Image(
+              pw.MemoryImage(headerPng),
+              width: kQuotePdfContentWidth,
+              height: headH * scale,
+              fit: pw.BoxFit.fill,
+            ),
+            ...images,
+            pw.SizedBox(height: spacer),
+            pw.Image(
+              pw.MemoryImage(footerPng),
+              width: kQuotePdfContentWidth,
+              height: footH * scale,
+              fit: pw.BoxFit.fill,
+            ),
+          ],
         ),
       ),
     );
@@ -48,82 +120,90 @@ Future<Uint8List> quotePdfFromSheet(
   return doc.save();
 }
 
-/// شرايط الصفحات، ومنها عدد الصفحات: الوثيقة بتترسم مرة واحدة، فلازم نعرف
-/// هتتقسم كام صفحة قبل ما نحط رقم الصفحة في الفوتر.
-Future<List<PdfKeepBand>> quotePdfBands(
-  ui.Image src, {
-  List<PdfKeepBand> keepTogether = const <PdfKeepBand>[],
-}) async {
-  final scale = kQuotePdfContentWidth / src.width;
-  final bandSrcH = kQuotePdfContentHeight / scale;
-  final totalH = src.height.toDouble();
-  final w = src.width;
-
-  final raw = await src.toByteData(format: ui.ImageByteFormat.rawRgba);
-  if (raw == null) throw StateError('sheet decode failed');
-  final px = raw.buffer.asUint8List();
-
-  bool blankRow(int row) {
-    if (row < 0 || row >= src.height) return false;
-    final base = row * w * 4;
-    for (var x = 0; x < w; x += 3) {
-      final i = base + x * 4;
-      if (px[i] < 200 || px[i + 1] < 200 || px[i + 2] < 200) return false;
+/// توزيع البلوكات على الصفحات.
+///
+/// آخر صفحة ما تبقاش شبه فاضية: لو طلع فيها بلوك واحد بس واللي قبله فيه أكتر
+/// من واحد، بننزّل معاه آخر بلوك من اللي قبله.
+List<List<PdfKeepBand>> _packPages(
+  List<PdfKeepBand> blocks,
+  double available,
+) {
+  final pages = <List<PdfKeepBand>>[];
+  var current = <PdfKeepBand>[];
+  var used = 0.0;
+  for (final b in blocks) {
+    final h = b.bottom - b.top;
+    if (current.isNotEmpty && used + h > available) {
+      pages.add(current);
+      current = <PdfKeepBand>[];
+      used = 0;
     }
-    return true;
+    current.add(b);
+    used += h;
   }
+  if (current.isNotEmpty) pages.add(current);
 
-  bool allBlank(double from, double to) {
-    // آخر صف في الصورة ممكن يكون حرف مضاد للتعرّج مش محتوى.
-    final last = math.min(to.floor(), src.height - 2);
-    for (var r = from.ceil(); r < last; r++) {
-      if (!blankRow(r)) return false;
-    }
-    return true;
+  if (pages.length > 1 && pages.last.length == 1 && pages[pages.length - 2].length > 1) {
+    final prev = pages[pages.length - 2];
+    pages.last.insert(0, prev.removeLast());
   }
-
-  bool insideBand(double y) =>
-      keepTogether.any((b) => y > b.top + 1 && y < b.bottom - 1);
-
-  /// أقرب سطر فاضي قبل حد الصفحة. بنتحرك لفوق بس: أي قطع بعد الحد بيخلّي
-  /// الشريط أطول من الصفحة فيتقطع تاني من غير ما حد ياخد باله.
-  double cutFrom(double start) {
-    final end = math.min(start + bandSrcH, totalH);
-    for (var d = 0; d < 300; d++) {
-      final cand = end - d;
-      if (cand <= start + 40) break;
-      if (cand >= totalH) continue;
-      if (insideBand(cand)) continue;
-      if (blankRow(cand.round())) return cand;
-    }
-    // مفيش سطر فاضي: لو الحد بيقطع بلوك محمي، ننقله كله للي بعدها.
-    for (final b in keepTogether) {
-      if (end > b.top && end < b.bottom && b.top - start > 40) return b.top;
-    }
-    return end;
-  }
-
-  final bands = <PdfKeepBand>[];
-  var y = 0.0;
-  while (y < totalH) {
-    final cut = cutFrom(y);
-    bands.add((top: y, bottom: cut));
-    // آخر شريط رفيع فاضي بيتضم للصفحة اللي قبله بدل صفحة زيادة.
-    if (totalH - cut < 80 && allBlank(cut, totalH)) break;
-    y = cut;
-  }
-  return bands;
+  return pages;
 }
 
-Future<ui.Image> _cutBand(ui.Image src, int top, int height) async {
+Future<ui.Image> _cut(ui.Image src, int top, int height) async {
+  final t = math.max(0, math.min(top, src.height - 1));
+  final h = math.max(1, math.min(height, src.height - t));
   final recorder = ui.PictureRecorder();
   final canvas = ui.Canvas(recorder);
   canvas.drawImageRect(
     src,
-    ui.Rect.fromLTWH(0, top.toDouble(), src.width.toDouble(), height.toDouble()),
-    ui.Rect.fromLTWH(0, 0, src.width.toDouble(), height.toDouble()),
+    ui.Rect.fromLTWH(0, t.toDouble(), src.width.toDouble(), h.toDouble()),
+    ui.Rect.fromLTWH(0, 0, src.width.toDouble(), h.toDouble()),
     ui.Paint(),
   );
   final picture = recorder.endRecording();
-  return picture.toImage(src.width, height);
+  return picture.toImage(src.width, h);
 }
+
+Future<Uint8List> _png(ui.Image image) async {
+  final data = await image.toByteData(format: ui.ImageByteFormat.png);
+  image.dispose();
+  if (data == null) throw StateError('band encode failed');
+  return data.buffer.asUint8List();
+}
+
+/// رقم الصفحة بيتحط في فوتر كل صفحة بنفس خط المستند.
+///
+/// (بيترسم على صورة الفوتر بدل ما يتحط نص في الـPDF، عشان ما نحتاجش نحمّل
+/// خط عربي جوه الـPDF.)
+Future<ui.Image> quotePdfFooterWithPage(
+  ui.Image footer,
+  int page,
+  int total, {
+  required double ratio,
+  required TextStyle style,
+}) async {
+  final recorder = ui.PictureRecorder();
+  final canvas = ui.Canvas(recorder);
+  canvas.drawImage(footer, ui.Offset.zero, ui.Paint());
+  final tp = TextPainter(
+    text: TextSpan(
+      text: 'صفحة ${_ar(page)} من ${_ar(total)}',
+      style: style.copyWith(fontSize: style.fontSize! * ratio),
+    ),
+    textDirection: ui.TextDirection.rtl,
+  )..layout();
+  // على اليمين: اللوجو ساكن على الشمال في الفوتر، فالناحية اليمين فاضية.
+  tp.paint(
+    canvas,
+    ui.Offset(footer.width - 20 * ratio - tp.width, (footer.height - tp.height) / 2),
+  );
+  final picture = recorder.endRecording();
+  return picture.toImage(footer.width, footer.height);
+}
+
+String _ar(int n) => n
+    .toString()
+    .split('')
+    .map((c) => const ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'][int.parse(c)])
+    .join();

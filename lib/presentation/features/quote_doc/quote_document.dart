@@ -367,6 +367,12 @@ class QuoteDocument extends StatelessWidget {
     required this.data,
     this.totalsKey,
     this.materialsKey,
+    this.headKey,
+    this.dataKey,
+    this.itemsKey,
+    this.termsKey,
+    this.signKey,
+    this.footKey,
     this.pageNumber,
     this.pageCount,
   });
@@ -379,6 +385,15 @@ class QuoteDocument extends StatelessWidget {
 
   /// نفس الفكرة لجدول الخامات: ما يتقطعش بين صفحتين.
   final Key? materialsKey;
+
+  /// مفاتيح بلوكات الورقة — تصدير الـPDF بيقيس بيها حدود كل بلوك عشان
+  /// الصفحات تتقطع بين البلوكات مش في نصها.
+  final Key? headKey;
+  final Key? dataKey;
+  final Key? itemsKey;
+  final Key? termsKey;
+  final Key? signKey;
+  final Key? footKey;
 
   /// رقم الصفحة وعددها في الـPDF، بيتحددوا بعد ما نعرف الوثيقة هتتقسم كام.
   final int? pageNumber;
@@ -400,16 +415,32 @@ class QuoteDocument extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _Header(data: d),
-          // خط فاصل بعرض الورقة، ومسافة متساوية فوقه وتحته.
+          KeyedSubtree(
+            key: headKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _Header(data: d),
+                // خط فاصل بعرض الورقة، ومسافة متساوية فوقه وتحته.
+                const SizedBox(height: 8),
+                Container(height: 0.94, color: AppColors.primary),
+              ],
+            ),
+          ),
           const SizedBox(height: 8),
-          Container(height: 0.94, color: AppColors.primary),
-          const SizedBox(height: 8),
-          _OfferData(data: d),
+          KeyedSubtree(key: dataKey, child: _OfferData(data: d)),
           const SizedBox(height: 9.02),
-          const _SectionLabel(text: 'البنود'),
-          const SizedBox(height: 4.51),
-          _Items(items: d.items, total: d.total),
+          KeyedSubtree(
+            key: itemsKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const _SectionLabel(text: 'البنود'),
+                const SizedBox(height: 4.51),
+                _Items(items: d.items, total: d.total),
+              ],
+            ),
+          ),
           if (d.materials.isNotEmpty) ...[
             const SizedBox(height: 7.52),
             KeyedSubtree(
@@ -434,24 +465,40 @@ class QuoteDocument extends StatelessWidget {
           ],
           if (d.terms.isNotEmpty) ...[
             const SizedBox(height: 9.02),
-            _SectionLabel(text: 'الشروط والأحكام'),
-            const SizedBox(height: 5.26),
-            _Terms(terms: d.terms),
-          ],
-          if (d.exclusions.isNotEmpty) ...[
-            const SizedBox(height: 7.52),
-            _Excluded(text: d.exclusions),
+            KeyedSubtree(
+              key: termsKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const _SectionLabel(text: 'الشروط والأحكام'),
+                  const SizedBox(height: 5.26),
+                  _Terms(terms: d.terms),
+                  if (d.exclusions.isNotEmpty) ...[
+                    const SizedBox(height: 7.52),
+                    _Excluded(text: d.exclusions),
+                  ],
+                ],
+              ),
+            ),
           ],
           if (d.history.length > 1) ...[
             const SizedBox(height: 6.02),
             _HistoryLine(data: d),
           ],
           const SizedBox(height: 10.53),
-          _SignatureRow(data: d),
-          const SizedBox(height: 9.02),
-          Container(height: 0.94, color: AppColors.sheetBorder),
-          const SizedBox(height: 7.52),
-          _Footer(data: d, pageNumber: pageNumber, pageCount: pageCount),
+          KeyedSubtree(key: signKey, child: _SignatureRow(data: d)),
+          KeyedSubtree(
+            key: footKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SizedBox(height: 9.02),
+                Container(height: 0.94, color: AppColors.sheetBorder),
+                const SizedBox(height: 7.52),
+                _Footer(data: d, pageNumber: pageNumber, pageCount: pageCount),
+              ],
+            ),
+          ),
         ],
       ),
       ),

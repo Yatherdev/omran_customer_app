@@ -131,8 +131,14 @@ class QuoteViewScreen extends ConsumerStatefulWidget {
 
 class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
   final _exportKey = GlobalKey();
+  final _headKey = GlobalKey();
+  final _dataKey = GlobalKey();
+  final _itemsKey = GlobalKey();
   final _totalsKey = GlobalKey();
   final _materialsKey = GlobalKey();
+  final _termsKey = GlobalKey();
+  final _signKey = GlobalKey();
+  final _footKey = GlobalKey();
   bool _busy = false;
 
   /// السحب بين العروض: صفحة لكل عرض، والبداية على العرض اللي اتفتح.
@@ -433,12 +439,10 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
 
   /// الصورة المرسومة للوثيقة + البلوكات اللي ما يصحش تتقطع بين صفحتين،
   /// وبلوك التوقيع اللي بيتحط في آخر صفحة.
-  Future<(ui.Image, List<PdfKeepBand>)> _renderSheet(
+  Future<(ui.Image, double, double, List<double>)> _renderSheet(
     QuoteDocumentData doc,
-    double pixelRatio, {
-    int? pageNumber,
-    int? pageCount,
-  }) async {
+    double pixelRatio,
+  ) async {
     final entry = OverlayEntry(
       builder: (_) => Positioned(
         left: -10000,
@@ -475,10 +479,14 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
                       width: kQuotePdfContentWidth,
                       child: QuoteDocument(
                         data: doc,
-                        totalsKey: _totalsKey,
+                        headKey: _headKey,
+                        dataKey: _dataKey,
+                        itemsKey: _itemsKey,
                         materialsKey: _materialsKey,
-                        pageNumber: pageNumber,
-                        pageCount: pageCount,
+                        totalsKey: _totalsKey,
+                        termsKey: _termsKey,
+                        signKey: _signKey,
+                        footKey: _footKey,
                       ),
                     ),
                   ),
@@ -497,21 +505,36 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
           _exportKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
       final ratio = math.min(pixelRatio, 16384 / boundary.size.height);
       final image = await boundary.toImage(pixelRatio: ratio);
-      // مكان البلوكات اللي لازم تفضل مع بعض، بالنسبة للصورة.
-      PdfKeepBand? bandOf(GlobalKey k) {
+
+      double? topOf(GlobalKey k) {
+        final box = k.currentContext?.findRenderObject();
+        if (box is! RenderBox || !box.hasSize) return null;
+        return box.localToGlobal(Offset.zero, ancestor: boundary).dy * ratio;
+      }
+
+      double? bottomOf(GlobalKey k) {
         final box = k.currentContext?.findRenderObject();
         if (box is! RenderBox || !box.hasSize) return null;
         final top = box.localToGlobal(Offset.zero, ancestor: boundary).dy;
-        return (top: top * ratio, bottom: (top + box.size.height) * ratio);
+        return (top + box.size.height) * ratio;
       }
 
-      return (
-        image,
-        <PdfKeepBand>[
-          if (bandOf(_materialsKey) case final b?) b,
-          if (bandOf(_totalsKey) case final b?) b,
-        ],
-      );
+      final headBottom = bottomOf(_headKey) ?? 0;
+      final footTop = topOf(_footKey) ?? image.height.toDouble();
+      // بدايات البلوكات: الصفحات بتتقطع بينهم، مش في نص أي بلوك.
+      final cuts = <double>[
+        for (final k in <GlobalKey>[
+          _dataKey,
+          _itemsKey,
+          _materialsKey,
+          _totalsKey,
+          _termsKey,
+          _signKey,
+        ])
+          if (topOf(k) case final t?) t,
+      ]..sort();
+
+      return (image, headBottom, footTop, cuts);
     } finally {
       entry.remove();
     }
@@ -521,20 +544,14 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
     if (_busy) return;
     setState(() => _busy = true);
     try {
-      // عدد الصفحات مش معروف غير بعد الرسم، فبنرسم مرة نحسب بيها، وبعدين
-      // نرسم تاني بالأرقام الصح.
-      var (image, bands) = await _renderSheet(doc, 2.0);
-      final pages = bands.length;
-      image.dispose();
-      final second = await _renderSheet(
-        doc,
-        2.0,
-        pageNumber: pages,
-        pageCount: pages,
+      final (image, headBottom, footTop, cuts) = await _renderSheet(doc, 2.0);
+      final bytes = await quotePdfFromSheet(
+        image,
+        headBottom: headBottom,
+        footTop: footTop,
+        cuts: cuts,
+        footerStyle: AppPrint.of(context).meta,
       );
-      image = second.$1;
-      bands = second.$2;
-      final bytes = await quotePdfFromSheet(image, keepTogether: bands);
       image.dispose();
       final dir = await getTemporaryDirectory();
       final safe = quoteOfferNoAr(doc.offerNumber)
@@ -546,31 +563,30 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
       );
     } catch (e) {
       logError('quote_view_screen._exportPdf', e);
-      if (mounted) showOmranToast(context, 'مش قادرين نجهّز ملف الـ PDF، جرّب تاني.');
+      if (mounted) showOmranToast(context, 'مش قادرين نجهّز ملف الـPDF، جرّب تاني.');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 }
 
-
 /// الورقة A4 مصغّرة على عرض الموبايل — نفس الودجت ونفس البكسلات.
 Widget _sheetBox(QuoteDocumentData doc, double maxWidth) {
-    const designWidth = 358.0;
-    return Container(
-      decoration: BoxDecoration(
-        border: Border.all(color: AppColors.sheetBorder),
+  const designWidth = 358.0;
+  return Container(
+    decoration: BoxDecoration(
+      border: Border.all(color: AppColors.sheetBorder),
+    ),
+    child: FittedBox(
+      fit: BoxFit.fitWidth,
+      alignment: Alignment.topCenter,
+      child: SizedBox(
+        width: designWidth,
+        child: QuoteDocument(data: doc),
       ),
-      child: FittedBox(
-        fit: BoxFit.fitWidth,
-        alignment: Alignment.topCenter,
-        child: SizedBox(
-          width: designWidth,
-          child: QuoteDocument(data: doc),
-        ),
-      ),
-    );
-  }
+    ),
+  );
+}
 
 /// صفحة عرض واحدة جوّه السحب: الورقة، وشريحة صغيرة فوق حدها العلوي
 /// برقم العرض لما يبقى فيه أكتر من عرض.

@@ -316,15 +316,18 @@ class _Footer extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 6),
-        Text(
-          'صفحة ${toArabicDigits('${pageNumber ?? d.pageNumber}')} من ${toArabicDigits('${pageCount ?? d.pageCount}')}',
-          maxLines: 1,
-          style: TextStyle(
-            fontFamily: AppText.sans,
-            fontSize: context.sizes.f(8),
-            color: AppColors.quietText,
+        // رقم الصفحة بيتحط في الـPDF لكل صفحة لوحدها؛ الورقة على الشاشة
+        // ورقة واحدة، فمفيش رقم هنا.
+        if (pageNumber != null)
+          Text(
+            'صفحة ${toArabicDigits('$pageNumber')} من ${toArabicDigits('${pageCount ?? pageNumber}')}',
+            maxLines: 1,
+            style: TextStyle(
+              fontFamily: AppText.sans,
+              fontSize: context.sizes.f(8),
+              color: AppColors.quietText,
+            ),
           ),
-        ),
       ],
     );
   }
