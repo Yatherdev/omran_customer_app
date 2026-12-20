@@ -54,6 +54,32 @@ class CatalogRepository {
         .createSignedUrl(path, 3600);
     return res;
   }
+
+  /// نفس [signedUrl] لمجموعة مسارات مرة واحدة: النداءات بتمشي مع بعض
+  /// (Future.wait) مش واحد ورا التاني، فشاشة فيها ٨ صور مابتدفعش ٨ رحلات
+  /// شبكة متسلسلة قبل ما ترسم. الصورة اللي تفشل بتاخد '' زي الأول.
+  Future<Map<String, String>> signedUrls(
+    String bucket,
+    Iterable<String> paths,
+  ) async {
+    final wanted = <String>[
+      for (final p in paths)
+        if (p.isNotEmpty) p,
+    ];
+    final out = <String, String>{};
+    await Future.wait(<Future<void>>[
+      for (final path in wanted)
+        () async {
+          try {
+            out[path] = await signedUrl(bucket, path);
+          } catch (e) {
+            logError('catalog_repository.signedUrls', e);
+            out[path] = '';
+          }
+        }(),
+    ]);
+    return out;
+  }
 }
 
 final catalogRepositoryProvider = Provider<CatalogRepository>(

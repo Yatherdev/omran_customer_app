@@ -115,7 +115,8 @@ class _OrderContractScreenState extends ConsumerState<OrderContractScreen> {
       return 'مش قادرين نوصل للسيرفر. اتأكد من النت وجرّب تاني.';
     }
     if (e is AuthException) return 'الجلسة انتهت. سجّل دخول تاني.';
-    return 'التوقيع مافيش: $raw';
+    // النص الخام بيتسجل في اللوج (فوق) ومش بيوصل للعميل.
+    return 'مش قادرين نوقّع العقد دلوقتي. جرّب تاني، ولو فضلت المشكلة كلّمنا.';
   }
 
   @override

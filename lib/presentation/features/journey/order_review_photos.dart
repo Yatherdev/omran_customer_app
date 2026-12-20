@@ -84,9 +84,11 @@ class _RoomPhotosState extends ConsumerState<_RoomPhotos> {
                               if (px == null || py == null) {
                                 return const SizedBox.shrink();
                               }
+                              // نفس حساب شاشة ملاحظات الخبير: pin_math
+                              // بتظبط النسبة الغلط على حد الصورة.
                               return Positioned(
-                                left: px * c.maxWidth - 13,
-                                top: py * c.maxHeight - 13,
+                                left: pinLeft(px, c.maxWidth, 26),
+                                top: pinTop(py, c.maxHeight, 26),
                                 child: _Pin(number: k + 1),
                               );
                             }),

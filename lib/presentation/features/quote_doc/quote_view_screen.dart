@@ -543,8 +543,10 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
   Future<void> _exportPdf(QuoteDocumentData doc) async {
     if (_busy) return;
     setState(() => _busy = true);
+    ui.Image? sheet;
     try {
       final (image, headBottom, footTop, cuts) = await _renderSheet(doc, 2.0);
+      sheet = image;
       final bytes = await quotePdfFromSheet(
         image,
         headBottom: headBottom,
@@ -552,7 +554,6 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
         cuts: cuts,
         footerStyle: AppPrint.of(context).meta,
       );
-      image.dispose();
       final dir = await getTemporaryDirectory();
       final safe = quoteOfferNoAr(doc.offerNumber)
           .replaceAll(RegExp(r'[^0-9A-Za-z-]'), '');
@@ -565,6 +566,8 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
       logError('quote_view_screen._exportPdf', e);
       if (mounted) showOmranToast(context, 'مش قادرين نجهّز ملف الـPDF، جرّب تاني.');
     } finally {
+      // الصورة بتتحرر في كل الحالات، مش بعد النجاح بس.
+      sheet?.dispose();
       if (mounted) setState(() => _busy = false);
     }
   }

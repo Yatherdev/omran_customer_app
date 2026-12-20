@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/pin_math.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/app_image.dart';
 
@@ -234,8 +235,20 @@ class _PinnedPhoto extends StatelessWidget {
                 // من الشمال مباشرة: PositionedDirectional بتبدّل start مع
                 // اتجاه النص، فالدبوس كان بيطلع في المكان المعكوس في RTL.
                 Positioned(
-                  top: pin.dy.clamp(0.03, 0.92) * box.maxHeight - 14,
-                  left: pin.dx.clamp(0.03, 0.94) * box.maxWidth - 14,
+                  top: pinTop(
+                    pin.dy,
+                    box.maxHeight,
+                    28,
+                    minFraction: 0.03,
+                    maxFraction: 0.92,
+                  ),
+                  left: pinLeft(
+                    pin.dx,
+                    box.maxWidth,
+                    28,
+                    minFraction: 0.03,
+                    maxFraction: 0.94,
+                  ),
                   child: _PinDot(
                     number: pin.number,
                     selected: group.selectedNote != null &&

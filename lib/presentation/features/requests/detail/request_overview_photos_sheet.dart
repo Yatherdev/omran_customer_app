@@ -156,18 +156,20 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
 
   Future<void> _ensureLocalUrls(List<RequestPhoto> photos) async {
     final repo = ref.read(catalogRepositoryProvider);
-    var changed = false;
-    for (final p in photos) {
-      if (_urls.containsKey(p.id)) continue;
-      try {
-        _urls[p.id] = await repo.signedUrl('request-media', p.storagePath);
-      } catch (e) {
-        logError('request_overview._ensureLocalUrls', e);
-        _urls[p.id] = '';
+    final missing = <RequestPhoto>[
+      for (final p in photos)
+        if (!_urls.containsKey(p.id)) p,
+    ];
+    if (missing.isEmpty) return;
+    final signed = await repo.signedUrls('request-media', <String>[
+      for (final p in missing) p.storagePath,
+    ]);
+    if (!mounted) return;
+    setState(() {
+      for (final p in missing) {
+        _urls[p.id] = signed[p.storagePath] ?? '';
       }
-      changed = true;
-    }
-    if (changed && mounted) setState(() {});
+    });
   }
 
   Future<void> _addPhotos() async {

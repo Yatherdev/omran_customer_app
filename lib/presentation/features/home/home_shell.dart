@@ -18,6 +18,7 @@ import '../../../widgets/app_send_photo_card.dart';
 import '../../../widgets/app_skeleton.dart';
 import '../notifications/notifications_screen.dart';
 import '../request/full_furnishing_journey.dart';
+import '../request/journey_controller.dart';
 import '../request/start_single_section.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_dialogs.dart';
@@ -69,6 +70,10 @@ String _greeting() {
 void _startSingle(BuildContext context, WidgetRef ref) {
   ref.read(fullFurnishingProvider.notifier).state =
       const FullFurnishingState();
+  // اختيار الأوض قبل وجود المسودة عايش على مفتاح «new» في الكنترولر،
+  // والكنترولر مش autoDispose فبيفضل في الذاكرة طول الجلسة. من غير
+  // التصفير ده طلب جديد بيبدأ وأوضة من محاولة قديمة لسه مختارة.
+  ref.invalidate(journeyControllerProvider('new'));
   context.push('/request/new/rooms');
 }
 

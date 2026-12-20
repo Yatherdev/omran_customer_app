@@ -200,6 +200,7 @@ class RoomDraft {
     String? nameAr,
     String? placeReady,
     String? placePhotoId,
+    bool clearPlacePhoto = false,
     List<String>? photoIds,
     List<String>? needs,
     String? style,
@@ -215,7 +216,8 @@ class RoomDraft {
         categoryId: categoryId ?? this.categoryId,
         nameAr: nameAr ?? this.nameAr,
         placeReady: placeReady ?? this.placeReady,
-        placePhotoId: placePhotoId ?? this.placePhotoId,
+        placePhotoId:
+            clearPlacePhoto ? placePhotoId : (placePhotoId ?? this.placePhotoId),
         photoIds: photoIds ?? this.photoIds,
         needs: needs ?? this.needs,
         style: style ?? this.style,
@@ -583,8 +585,11 @@ class JourneyController extends FamilyNotifier<JourneyState, String> {
   void setPlaceReady(int index, String value) =>
       _patchRoom(index, (room) => room.copyWith(placeReady: value));
 
-  void setPlacePhoto(int index, String? photoId) =>
-      _patchRoom(index, (room) => room.copyWith(placePhotoId: photoId));
+  /// null = شيل صورة المكان (مش «سيب اللي كان»).
+  void setPlacePhoto(int index, String? photoId) => _patchRoom(
+        index,
+        (room) => room.copyWith(placePhotoId: photoId, clearPlacePhoto: true),
+      );
 
   // --- الأسئلة -----------------------------------------------------------
 

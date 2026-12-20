@@ -17,7 +17,6 @@ import '../../../../core/kit/app_icons.dart';
 import '../../../../core/kit/app_sections.dart';
 import '../../../../widgets/app_button.dart';
 import '../../request/section_content.dart';
-import '../../../../core/error_log.dart';
 import '../../../../core/formatters.dart';
 import '../../../features/payment/payment_data.dart';
 import 'payments_entry_row.dart';
@@ -99,16 +98,20 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
 
   Future<void> _ensureUrls(List<RequestPhoto> photos) async {
     final repo = ref.read(catalogRepositoryProvider);
-    for (final p in photos) {
-      if (_urls.containsKey(p.id)) continue;
-      try {
-        _urls[p.id] = await repo.signedUrl('request-media', p.storagePath);
-      } catch (e) {
-        logError('request_overview._ensureUrls', e);
-        _urls[p.id] = '';
+    final missing = <RequestPhoto>[
+      for (final p in photos)
+        if (!_urls.containsKey(p.id)) p,
+    ];
+    if (missing.isEmpty) return;
+    final signed = await repo.signedUrls('request-media', <String>[
+      for (final p in missing) p.storagePath,
+    ]);
+    if (!mounted) return;
+    setState(() {
+      for (final p in missing) {
+        _urls[p.id] = signed[p.storagePath] ?? '';
       }
-    }
-    if (mounted) setState(() {});
+    });
   }
 
   /// الشيتات بترجع القايمة الجديدة بعد أي إضافة/حذف.

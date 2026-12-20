@@ -94,7 +94,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             phone: phone,
             area: area,
           );
-      ref.invalidate(profileProvider);
+      // الراوتر بيقفل /profile لحد ما name+phone+area يوصلوا في
+      // profileProvider. لو نقلنا قبل ما القراءة ترجع، الـredirect لسه شايف
+      // البروفايل ناقص ويرجّع العميل لنفس الشاشة (ضغطتين بدل واحدة).
+      try {
+        await ref.refresh(profileProvider.future);
+      } catch (e) {
+        // فشل القراءة ميمنعش: الـredirect نفسه بيسيب العميل يعدّي لو
+        // البروفايل مش مقروء.
+        logError('profile_screen._save.refresh', e);
+      }
       if (!mounted) return;
       // اللي داخل بجوجل بيكمّل بياناته الأول وبعدها بيشوف شاشة الترحيب،
       // واللي داخل بإيميل بيمشي على الرئيسية زي ما هو.

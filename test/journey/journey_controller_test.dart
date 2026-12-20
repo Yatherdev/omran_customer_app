@@ -367,4 +367,39 @@ void main() {
       expect(p.done, lessThan(p.total));
     });
   });
+
+  group('الميزانية', () {
+    test('المبلغ اللي بيتكتب بيتحفظ', () async {
+      final c = await boot();
+      c.setBudget(band: 'mid', min: 50000, max: 80000);
+      await c.flush();
+      expect(store.projectSaves.last['budget_min'], 50000);
+      expect(store.projectSaves.last['budget_max'], 80000);
+      expect(store.projectSaves.last['budget_band'], 'mid');
+    });
+
+    test('مسح الخانات بيمسح المحفوظ مش بيسيبه', () async {
+      final c = await boot();
+      c.setBudget(band: 'mid', min: 50000, max: 80000);
+      await c.flush();
+      // العميل مسح «من / إلى» ورجع لشريحة تانية.
+      c.setBudget(band: 'undecided', min: null, max: null);
+      await c.flush();
+      expect(store.projectSaves.last['budget_min'], isNull);
+      expect(store.projectSaves.last['budget_max'], isNull);
+      expect(store.projectSaves.last['budget_band'], 'undecided');
+    });
+  });
+
+  group('صورة المكان', () {
+    test('بينفع تتشال بعد ما اتحفظت', () async {
+      final c = await boot();
+      c.setPlacePhoto(0, 'ph1');
+      await c.flush();
+      expect(store.roomSaves.last.first['place_photo_id'], 'ph1');
+      c.setPlacePhoto(0, null);
+      await c.flush();
+      expect(store.roomSaves.last.first.containsKey('place_photo_id'), isFalse);
+    });
+  });
 }

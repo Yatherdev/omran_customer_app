@@ -59,7 +59,7 @@ Future<Uint8List> quotePdfFromSheet(
   final available = pageContentPx - headH - footH - _kPageGapPx;
   if (available <= 20) throw StateError('page too small');
 
-  final pages = _packPages(blocks, available);
+  final pages = packPdfPages(blocks, available);
 
   final header = await _cut(src, 0, headH.ceil());
   final headerPng = await _png(header);
@@ -123,8 +123,10 @@ Future<Uint8List> quotePdfFromSheet(
 /// توزيع البلوكات على الصفحات.
 ///
 /// آخر صفحة ما تبقاش شبه فاضية: لو طلع فيها بلوك واحد بس واللي قبله فيه أكتر
-/// من واحد، بننزّل معاه آخر بلوك من اللي قبله.
-List<List<PdfKeepBand>> _packPages(
+/// من واحد، بننزّل معاه آخر بلوك من اللي قبله — بشرط إن الاتنين يركبوا في
+/// ارتفاع الصفحة. من غير الشرط ده الصفحة كانت بتطلع أطول من الورقة والمحتوى
+/// بيتقص في الـPDF.
+List<List<PdfKeepBand>> packPdfPages(
   List<PdfKeepBand> blocks,
   double available,
 ) {
@@ -145,7 +147,12 @@ List<List<PdfKeepBand>> _packPages(
 
   if (pages.length > 1 && pages.last.length == 1 && pages[pages.length - 2].length > 1) {
     final prev = pages[pages.length - 2];
-    pages.last.insert(0, prev.removeLast());
+    final moved = prev.last;
+    final movedH = moved.bottom - moved.top;
+    final lastH = pages.last.first.bottom - pages.last.first.top;
+    if (lastH + movedH <= available) {
+      pages.last.insert(0, prev.removeLast());
+    }
   }
   return pages;
 }

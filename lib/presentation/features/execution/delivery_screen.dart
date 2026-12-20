@@ -118,12 +118,13 @@ class _DeliveryScreenState extends ConsumerState<DeliveryScreen> {
           final warrantyActive =
               warrantyEnd != null &&
               DateTime.tryParse(warrantyEnd)?.isAfter(DateTime.now()) == true;
-          final deliveredAt = d.deliveredAt.isNotEmpty
-              ? toArabicDigits(
-                  DateFormat('d MMMM y', 'ar')
-                      .format(DateTime.parse(d.deliveredAt).toLocal()),
-                )
-              : '';
+          // tryParse: نص مش ISO مايكسرش الشاشة، بنعرض اللي منعرفه بس.
+          final deliveredAtDate = DateTime.tryParse(d.deliveredAt)?.toLocal();
+          final deliveredAt = deliveredAtDate == null
+              ? ''
+              : toArabicDigits(
+                  DateFormat('d MMMM y', 'ar').format(deliveredAtDate),
+                );
 
           return DeliveryView(
             delivered: d.deliveredAt.isNotEmpty,
@@ -141,10 +142,7 @@ class _DeliveryScreenState extends ConsumerState<DeliveryScreen> {
               if (warrantyEnd != null)
                 OmranKvLine(
                   label: warrantyActive ? 'سارية لحد' : 'انتهت في',
-                  value: toArabicDigits(
-                    DateFormat('d MMMM y', 'ar')
-                        .format(DateTime.parse(warrantyEnd)),
-                  ),
+                  value: _dateAr(warrantyEnd),
                   last: true,
                 ),
             ],
@@ -165,4 +163,11 @@ class _DeliveryScreenState extends ConsumerState<DeliveryScreen> {
       ),
     );
   }
+}
+
+/// تاريخ من نص الداتابيز، بأرقام عربي. النص الغلط بيرجع فاضي بدل ما يرمي.
+String _dateAr(String? iso) {
+  final date = DateTime.tryParse(iso ?? '')?.toLocal();
+  if (date == null) return '';
+  return toArabicDigits(DateFormat('d MMMM y', 'ar').format(date));
 }

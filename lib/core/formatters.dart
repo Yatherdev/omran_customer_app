@@ -72,10 +72,14 @@ const String kThousandsSep = '٬';
 const String kDecimalSep = '٫';
 
 String _groupAr(String intPart) {
+  // الإشارة والسالب: الأرقام بس هي اللي بتتجمع، عشان -100 ما تطلعش «-٬١٠٠».
+  final negative = intPart.startsWith('-');
+  final digits = negative ? intPart.substring(1) : intPart;
   final buf = StringBuffer();
-  for (var i = 0; i < intPart.length; i++) {
-    if (i > 0 && (intPart.length - i) % 3 == 0) buf.write(kThousandsSep);
-    buf.write(intPart[i]);
+  if (negative) buf.write('-');
+  for (var i = 0; i < digits.length; i++) {
+    if (i > 0 && (digits.length - i) % 3 == 0) buf.write(kThousandsSep);
+    buf.write(digits[i]);
   }
   return buf.toString();
 }

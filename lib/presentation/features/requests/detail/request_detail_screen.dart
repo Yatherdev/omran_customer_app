@@ -58,10 +58,14 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
         final repo = ref.read(requestRepositoryProvider);
         photos = await repo.fetchPhotos(widget.requestId);
         fieldRows = await repo.fetchFieldValues(widget.requestId);
+        // كل الصور في نداء واحد متوازي، مش صورة ورا صورة.
+        final signed = await ref
+            .read(catalogRepositoryProvider)
+            .signedUrls('request-media', <String>[
+          for (final p in photos) p.storagePath,
+        ]);
         for (final p in photos) {
-          urls[p.id] = await ref
-              .read(catalogRepositoryProvider)
-              .signedUrl('request-media', p.storagePath);
+          urls[p.id] = signed[p.storagePath] ?? '';
         }
       } catch (e) {
         logError('request_detail_screen._load', e);
@@ -116,6 +120,9 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
         'awaiting_customer' => 'نحتاج توضيح بسيط',
         'quoted' => 'عرض السعر جاهز',
         'negotiating' => 'تحت التفاوض',
+        'verification_requested' => 'قيد التحقق',
+        'awaiting_contract' => 'مستني التعاقد',
+        'rejected' => 'محتاج تعديل',
         'contracted' => 'اتعاقدنا',
         'in_production' => 'في التصنيع',
         'ready_for_delivery' => 'جاهز للتسليم',

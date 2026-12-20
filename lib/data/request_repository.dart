@@ -52,7 +52,8 @@ class RequestRepository {
     return _client
         .from('requests')
         .select('id, status, draft, category_id, work_type, work_subtype, '
-            'rejection_reason, created_at, categories(name_ar)')
+            'rejection_reason, created_at, order_number, '
+            'categories(name_ar)')
         .eq('customer_id', userId)
         .order('created_at', ascending: false);
   }
