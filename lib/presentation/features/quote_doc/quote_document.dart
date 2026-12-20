@@ -368,7 +368,7 @@ class QuoteDocument extends StatelessWidget {
     return DefaultTextStyle(
       style: TextStyle(
         fontFamily: AppText.sans,
-        fontSize: context.sizes.f(8.88),
+        fontSize: context.sizes.f(9),
         color: AppColors.heading,
         decoration: TextDecoration.none,
       ),
@@ -402,7 +402,7 @@ class QuoteDocument extends StatelessWidget {
               textAlign: TextAlign.right,
               style: TextStyle(
                 fontFamily: AppText.sans,
-                fontSize: context.sizes.f(8.44),
+                fontSize: context.sizes.f(9),
                 height: 1.504,
                 color: AppColors.quieterText,
               ),

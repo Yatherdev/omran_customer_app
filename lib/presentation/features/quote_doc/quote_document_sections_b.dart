@@ -21,7 +21,7 @@ class _HistoryLine extends StatelessWidget {
       textAlign: TextAlign.right,
       style: TextStyle(
         fontFamily: AppText.sans,
-        fontSize: context.sizes.f(8.44),
+        fontSize: context.sizes.f(9),
         height: 1.504,
         color: AppColors.quietText,
       ),
@@ -41,19 +41,9 @@ class _SignatureRow extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // The stamp sits above the signature row, centred on the gap between
-        // the two cells, exactly as the sheet places it.
-        Center(
-          child: QuoteStamp(
-            kind: data.isApproved
-                ? QuoteStampKind.approved
-                : QuoteStampKind.quotation,
-            offerNumber: data.offerNumber,
-            issuedAt: data.issuedAt,
-            size: 108,
-          ),
-        ),
-        const SizedBox(height: 7.52),
+        // الختم اتشال: كان بيقعد في مساحة فاضية كبيرة في آخر الصفحة
+        // ومكرر مع الترويسة. التوقيعات لوحدها كفاية.
+
         Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
@@ -307,22 +297,14 @@ class _Footer extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontFamily: AppText.sans,
-                fontSize: context.sizes.f(6.4),
+                fontSize: context.sizes.f(8),
                 color: AppColors.quietText,
               ),
             ),
           ),
         ),
-        const SizedBox(width: 6),
-        Text(
-          'صفحة ${toArabicDigits('${d.pageNumber}')} من ${toArabicDigits('${d.pageCount}')}',
-          maxLines: 1,
-          style: TextStyle(
-            fontFamily: AppText.sans,
-            fontSize: context.sizes.f(6.4),
-            color: AppColors.quietText,
-          ),
-        ),
+        // رقم الصفحة اتشال: الـPDF بيقسم الصفحات لوحده، و«١ من ١»
+        // في وثيقة من صفحتين غلط. سطر التواصل كفاية.
       ],
     );
   }

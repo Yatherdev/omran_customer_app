@@ -30,7 +30,7 @@ class _Header extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontFamily: AppText.sans,
-                fontSize: context.sizes.f(9.34),
+                fontSize: context.sizes.f(9),
                 fontWeight: FontWeight.w600,
                 color: AppColors.heading,
               ),
@@ -42,7 +42,7 @@ class _Header extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontFamily: AppText.sans,
-                fontSize: context.sizes.f(8.44),
+                fontSize: context.sizes.f(9),
                 color: AppColors.quietText,
               ),
             ),
@@ -60,7 +60,7 @@ class _Header extends StatelessWidget {
               'عرض سعر',
               style: TextStyle(
                 fontFamily: AppText.sans,
-                fontSize: context.sizes.f(21.33),
+                fontSize: context.sizes.f(22),
                 fontWeight: FontWeight.w700,
                 height: 1.034,
                 color: AppColors.heading,
@@ -113,7 +113,7 @@ class _MetaTable extends StatelessWidget {
             label,
             style: TextStyle(
               fontFamily: AppText.sans,
-              fontSize: context.sizes.f(8.88),
+              fontSize: context.sizes.f(9),
               color: AppColors.quietText,
             ),
           ),
@@ -125,7 +125,7 @@ class _MetaTable extends StatelessWidget {
             value,
             style: TextStyle(
               fontFamily: AppText.sans,
-              fontSize: context.sizes.f(9.34),
+              fontSize: context.sizes.f(9),
               fontWeight: FontWeight.w600,
               color: AppColors.heading,
             ),
@@ -151,7 +151,7 @@ class _SectionLabel extends StatelessWidget {
           text,
           style: TextStyle(
             fontFamily: AppText.sans,
-            fontSize: context.sizes.f(9.77),
+            fontSize: context.sizes.f(10.5),
             fontWeight: FontWeight.w600,
             height: 1.222,
             color: AppColors.heading,
@@ -165,8 +165,8 @@ class _SectionLabel extends StatelessWidget {
 }
 
 // مقاسات بلوك بيانات العرض (وحدات تصميم، بتتحوّل بـsizes.f وقت الرسم).
-const double _kDocHead = 9.5;
-const double _kDocValue = 9.8;
+const double _kDocHead = 13;
+const double _kDocValue = 10.5;
 
 // بيانات العرض: عمودين — العميل يمين والعرض شمال.
 
@@ -260,7 +260,8 @@ class _OfferData extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontFamily: AppText.sans,
-                fontSize: context.sizes.f(8.44),
+                fontSize: context.sizes.f(_kDocValue),
+                fontWeight: FontWeight.w400,
                 color: AppColors.quietText,
               ),
             ),
@@ -273,7 +274,7 @@ class _OfferData extends StatelessWidget {
                     textAlign: TextAlign.end,
                     style: TextStyle(
                       fontFamily: AppText.sans,
-                      fontSize: context.sizes.f(9.34),
+                      fontSize: context.sizes.f(9),
                       color: AppColors.quietText,
                     ),
                   )
@@ -373,7 +374,7 @@ class _Items extends StatelessWidget {
               textAlign: TextAlign.right,
               style: TextStyle(
                 fontFamily: AppText.sans,
-                fontSize: context.sizes.f(10.67),
+                fontSize: context.sizes.f(9),
                 height: 1.269,
                 fontWeight: FontWeight.w600,
                 color: AppColors.heading,
@@ -389,7 +390,7 @@ class _Items extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontFamily: AppText.sans,
-                fontSize: context.sizes.f(8.44),
+                fontSize: context.sizes.f(9),
                 height: 1.316,
                 color: AppColors.quietText,
               ),
@@ -404,7 +405,7 @@ class _Items extends StatelessWidget {
                 textAlign: TextAlign.left,
                 style: TextStyle(
                   fontFamily: AppText.sans,
-                  fontSize: context.sizes.f(11.55),
+                  fontSize: context.sizes.f(10.5),
                   fontWeight: FontWeight.w400,
                   color: AppColors.heading,
                 ),
@@ -434,7 +435,7 @@ class _Materials extends StatelessWidget {
             'الخامات المستخدمة',
             style: TextStyle(
               fontFamily: AppText.sans,
-              fontSize: context.sizes.f(8.44),
+              fontSize: context.sizes.f(9),
               color: AppColors.quietText,
             ),
           ),
@@ -503,14 +504,14 @@ class _Materials extends StatelessWidget {
 
 TextStyle _mHead(BuildContext context) => TextStyle(
   fontFamily: AppText.sans,
-  fontSize: context.sizes.f(8.44),
+  fontSize: context.sizes.f(9),
   fontWeight: FontWeight.w600,
   color: AppColors.quietText,
 );
 
 TextStyle _mBody(BuildContext context) => TextStyle(
   fontFamily: AppText.sans,
-  fontSize: context.sizes.f(8.88),
+  fontSize: context.sizes.f(9),
   color: AppColors.heading,
 );
 
@@ -663,7 +664,7 @@ class _Terms extends StatelessWidget {
                     toArabicDigits('${i + 1}'),
                     style: TextStyle(
                       fontFamily: AppText.sans,
-                      fontSize: context.sizes.f(9.5),
+                      fontSize: context.sizes.f(9),
                       fontWeight: FontWeight.w700,
                       color: AppColors.brandOrange,
                     ),
@@ -675,7 +676,7 @@ class _Terms extends StatelessWidget {
                     textAlign: TextAlign.right,
                     style: TextStyle(
                       fontFamily: AppText.sans,
-                      fontSize: context.sizes.f(8.44),
+                      fontSize: context.sizes.f(9),
                       height: 1.504,
                       color: AppColors.quieterText,
                     ),
@@ -703,7 +704,7 @@ class _Excluded extends StatelessWidget {
           'غير مشمول: ',
           style: TextStyle(
             fontFamily: AppText.sans,
-            fontSize: context.sizes.f(8.44),
+            fontSize: context.sizes.f(9),
             fontWeight: FontWeight.w600,
             height: 1.504,
             color: AppColors.heading,
@@ -715,7 +716,7 @@ class _Excluded extends StatelessWidget {
             textAlign: TextAlign.right,
             style: TextStyle(
               fontFamily: AppText.sans,
-              fontSize: context.sizes.f(8.44),
+              fontSize: context.sizes.f(9),
               height: 1.457,
               color: AppColors.quieterText,
             ),
