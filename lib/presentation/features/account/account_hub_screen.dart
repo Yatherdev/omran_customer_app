@@ -73,6 +73,7 @@ class AccountHubScreen extends ConsumerWidget {
               onSupport: () => context.push('/account/complaint'),
               onLogout: () => _confirmLogout(context, ref),
               onDelete: () => _confirmDelete(context, ref),
+              onBack: () => context.canPop() ? context.pop() : context.go('/'),
             );
           },
         ),

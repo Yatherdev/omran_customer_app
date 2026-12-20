@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/theme.dart';
+import '../../../widgets/omran_back_button.dart';
 import '../../../widgets/omran_kit.dart';
 
 /// جسم «حسابي» زي التصميم المعتمد: أفاتار في النص، الاسم والرقم تحته،
@@ -33,6 +34,7 @@ class AccountHubView extends StatelessWidget {
     required this.onDelete,
     this.warrantyActive = false,
     this.bell,
+    this.onBack,
   });
 
   final String name;
@@ -62,6 +64,9 @@ class AccountHubView extends StatelessWidget {
   final bool warrantyActive;
   final Widget? bell;
 
+  /// زرار الرجوع الدايرة اللي فوق يمين. لو null مكانه بيفضل محجوز.
+  final VoidCallback? onBack;
+
   /// أول حرف من الاسم — اللي جوه الأفاتار.
   String get _initial {
     final n = name.trim();
@@ -78,24 +83,29 @@ class AccountHubView extends StatelessWidget {
         AppSpace.s24,
       ),
       children: [
+        // زرار الرجوع فوق على اليمين، وتحته العنوان والسطر الصغير — زي
+        // التصميم المعتمد. الجرس (لو موجود) على الناحية التانية.
         Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (bell != null) bell!,
-            if (bell != null) const SizedBox(width: AppSpace.s12),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text('حسابي', style: AppText.of(context).title),
-                  const SizedBox(height: 2),
-                  Text('عضوية عمران',
-                      style: AppText.of(context)
-                          .caption
-                          .copyWith(color: AppColors.muted)),
-                ],
+              child: Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: bell ?? const SizedBox.shrink(),
               ),
             ),
+            if (onBack != null) OmranBackButton(onTap: onBack!),
+          ],
+        ),
+        const SizedBox(height: AppSpace.s8),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Text('حسابي', style: AppText.of(context).title),
+            const SizedBox(height: 2),
+            Text('عضوية عمران',
+                style: AppText.of(context)
+                    .caption
+                    .copyWith(color: AppColors.muted)),
           ],
         ),
         const SizedBox(height: AppSpace.s16),
@@ -316,7 +326,8 @@ class _Row extends StatelessWidget {
                       AppText.of(context).caption.copyWith(color: AppColors.muted)),
               const SizedBox(width: AppSpace.s8),
             ],
-            Icon(Icons.chevron_left,
+            // في RTL الأيقونة دي بتتقلب، فبتطلع سهم على الشمال زي المرجع.
+            Icon(Icons.chevron_right,
                 size: AppIconSize.base, color: AppColors.faint),
           ],
         ),
