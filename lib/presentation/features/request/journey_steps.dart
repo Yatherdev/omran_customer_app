@@ -277,16 +277,12 @@ bool _stopDone(JourneyState state, JourneyStop stop) {
   }
 }
 
-/// خطة الرحلة للطلب ده، مقروءة من الطلب المحفوظ (وضع + عدد أوض).
-final journeyPlanProvider = FutureProvider.family<JourneyPlan, String>(
-  (ref, requestId) async {
-    final request = await ref.watch(roomRequestProvider(requestId).future);
-    final rooms = roomsOf(request).length;
-    return JourneyPlan(
-      roomCount: rooms < 1 ? 1 : rooms,
-      simple: isSimpleRequest(request),
-    );
-  },
+/// خطة الرحلة للطلب ده: القيمة الواحدة اللي الكنترولر حسبها وخزّنها.
+/// مفيش حساب تاني في أي شاشة، ومفيش قراءة تانية للطلب عشان العدد.
+final journeyPlanProvider = Provider.family<JourneyPlan?, String>(
+  (ref, requestId) => ref.watch(
+    journeyControllerProvider(requestId).select((s) => s.plan),
+  ),
 );
 
 /// «أخرى»: طلب من أوضة واحدة اسمها «أخرى» → المسار القصير.
@@ -298,20 +294,15 @@ bool isSimpleRequest(Map<String, dynamic>? request) {
   return name is String && JourneyPlan.isSimpleSection(name);
 }
 
-/// خطة الرحلة للعرض في شاشة: من الطلب المحفوظ لو اتقرا، وإلا من الذاكرة.
-/// بتتحط في build عشان rebuild يتبع تغيّر الطلب أو الذاكرة.
-JourneyPlan journeyPlanOf(WidgetRef ref, String? requestId) {
-  if (requestId != null && requestId.isNotEmpty && requestId != 'new') {
-    final plan = ref.watch(journeyPlanProvider(requestId)).valueOrNull;
-    if (plan != null) return plan;
-  }
-  final state = ref.watch(fullFurnishingProvider);
-  final picked = state.picked;
-  return JourneyPlan(
-    roomCount: picked.isEmpty ? 1 : picked.length,
-    simple: picked.length == 1 &&
-        JourneyPlan.isSimpleSection(picked.first.nameAr),
-  );
+/// خطة الرحلة للعرض في شاشة — نفس القيمة اللي كل الشاشات التانية بتقراها.
+///
+/// null معناها إن الطلب لسه بيتقري، فالعدد الكلي مش معروف: الشاشة بتستنى
+/// ومابترسمش شريط برقم مخمّن. الاحتياطي القديم كان بيقرا اختيار آخر محاولة
+/// من الذاكرة، فالشريط كان يقول «من تلاتة» في الصور و«من تسعة» في المكان
+/// في نفس الطلب.
+JourneyPlan? journeyPlanOf(WidgetRef ref, String? requestId) {
+  final id = requestId?.trim() ?? '';
+  return ref.watch(journeyPlanProvider(id.isEmpty ? 'new' : id));
 }
 
 /// نفس الخطة من غير ما نستنى الطلب — للشاشات اللي مش خطوة في الرحلة

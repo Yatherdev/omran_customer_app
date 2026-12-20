@@ -17,7 +17,6 @@ import '../../../widgets/app_section_card.dart';
 import '../../../widgets/app_send_photo_card.dart';
 import '../../../widgets/app_skeleton.dart';
 import '../notifications/notifications_screen.dart';
-import '../request/full_furnishing_journey.dart';
 import '../request/journey_controller.dart';
 import '../request/start_single_section.dart';
 import '../../../core/theme/theme.dart';
@@ -68,8 +67,6 @@ String _greeting() {
 /// «ابدأ طلب جديد»: نفس رحلة الفرش الكامل، بس لوضع الأوضة الواحدة.
 /// الاختيار الأول وبعدين الكاميرا على طول.
 void _startSingle(BuildContext context, WidgetRef ref) {
-  ref.read(fullFurnishingProvider.notifier).state =
-      const FullFurnishingState();
   // اختيار الأوض قبل وجود المسودة عايش على مفتاح «new» في الكنترولر،
   // والكنترولر مش autoDispose فبيفضل في الذاكرة طول الجلسة. من غير
   // التصفير ده طلب جديد بيبدأ وأوضة من محاولة قديمة لسه مختارة.

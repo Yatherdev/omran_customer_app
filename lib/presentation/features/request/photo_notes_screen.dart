@@ -150,8 +150,10 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
     ref.watch(journeyControllerProvider(widget.requestId));
 
     // الزرار بيقول اللي بعده فعلًا، من نفس خطة الرحلة (مش نص ثابت).
-    final nextLabel = journeyPlanOf(ref, widget.requestId)
-        .nextLabelOf(JourneyPlan.photoNotesKey, room: widget.index);
+    final plan = journeyPlanOf(ref, widget.requestId);
+    final nextLabel = plan == null
+        ? ''
+        : plan.nextLabelOf(JourneyPlan.photoNotesKey, room: widget.index);
     return AppFlowBody(
       banner: _error == null
           ? null

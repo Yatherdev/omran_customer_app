@@ -121,7 +121,7 @@ void main() {
           catalogRepositoryProvider.overrideWith((ref) => _Cat()),
           accountRepositoryProvider.overrideWith((ref) => _Acc()),
           journeyPlanProvider('r1').overrideWith(
-            (ref) async => const JourneyPlan(roomCount: 1),
+            (ref) => const JourneyPlan(roomCount: 1),
           ),
         ],
         child: MaterialApp.router(

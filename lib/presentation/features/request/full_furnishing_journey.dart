@@ -35,10 +35,6 @@ class FullFurnishingState {
   final List<PickedRoom> picked;
 }
 
-/// رقم الطلب والاختيار، في مكان واحد يقراه كل شاشة في الرحلة.
-final fullFurnishingProvider =
-    StateProvider<FullFurnishingState>((ref) => const FullFurnishingState());
-
 /// أوض الطلب المحفوظ، بالترتيب اللي العميل اختارها بيه.
 /// بترجع لستة فاضية لو الطلب لسه ما اتحفظش، مش null.
 List<Map<String, dynamic>> roomsOf(Map<String, dynamic>? request) {

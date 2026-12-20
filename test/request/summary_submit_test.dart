@@ -138,7 +138,7 @@ Widget _host({
     accountRepositoryProvider.overrideWith((ref) => _FakeAccount()),
     journeyControllerProvider.overrideWith(() => controller),
     journeyPlanProvider('r1').overrideWith(
-      (ref) async => const JourneyPlan(roomCount: 1),
+      (ref) => const JourneyPlan(roomCount: 1),
     ),
   ],
   child: MaterialApp.router(

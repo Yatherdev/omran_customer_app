@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/app_error_reporter.dart';
+import '../../../widgets/app_skeleton.dart';
 import '../../../widgets/app_header.dart';
 import '../../../widgets/app_step_bar.dart';
 import 'full_furnishing_journey.dart';
@@ -90,11 +91,15 @@ class _RoomFlowShellState extends ConsumerState<RoomFlowShell> {
 
   Future<void> _load() async {
     _requestId = _requestIdOf(widget.state);
-    // قراءة واحدة مشتركة: الشِل بيجهّزها، والشاشات بتستنى نفس النتيجة.
+    // قراءة واحدة مشتركة: الشِل بيجهّزها من الكنترولر نفسه اللي الشاشات
+    // بتقرا منه، فمفيش قراءة تانية للطلب ولا خطة محسوبة في مكان تاني.
     // فشل القراءة مش بيكسر الشِل: الشاشة اللي جواه بتعرض حالتها، والخطأ
     // بيتسجل بمكانه عشان نعرف الطلب اللي وقع.
+    if (_requestId.isEmpty) return;
     try {
-      await ref.read(roomRequestProvider(_requestId).future);
+      await ref
+          .read(journeyControllerProvider(_requestId).notifier)
+          .ensureRead();
     } catch (e) {
       AppErrorReporter.instance.report(
         screen: 'room_flow_shell',
@@ -114,6 +119,21 @@ class _RoomFlowShellState extends ConsumerState<RoomFlowShell> {
   @override
   Widget build(BuildContext context) {
     final plan = journeyPlanOf(ref, _requestId.isEmpty ? null : _requestId);
+    // الخطة لسه مش معروفة (الطلب بيتقري): مفيش شريط ولا رقم خطوة مخمّن،
+    // والشريط بيظهر بالعدد الصح من أول مرة.
+    if (plan == null) {
+      return Scaffold(
+        backgroundColor: AppColors.ground,
+        body: SafeArea(
+          child: Column(
+            children: [
+              AppHeader(title: '', onBack: _back),
+              const Expanded(child: AppSkeletonList(rows: 4)),
+            ],
+          ),
+        ),
+      );
+    }
     final segments = widget.state.uri.pathSegments;
     final leaf = segments.isEmpty ? '' : segments.last;
     final key = _keyOfLeaf[leaf];

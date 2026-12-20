@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../data/models.dart';
 import '../../../data/request_repository.dart';
 import 'full_furnishing_journey.dart' show PickedRoom, roomsOf;
+import 'journey_steps.dart' show JourneyPlan;
 
 /// حالة الحفظ اللي الشاشات بتعرضها في الهيدر.
 enum JourneySave { idle, pending, saving, saved, failed }
@@ -295,6 +296,7 @@ class JourneyState {
     this.error,
     this.loaded = false,
     this.readFailed = false,
+    this.plan,
   });
 
   final String requestId;
@@ -310,6 +312,13 @@ class JourneyState {
   /// بدل «الأوضة مش موجودة، ابدأ من اختيار الأوضة»، و«جرّب تاني» بيقرا تاني
   /// فعلًا بدل ما يقرا الحالة اللي فشلت.
   final bool readFailed;
+
+  /// خطة الرحلة لهذا الطلب: العدد الكلي للخطوات وأسماء الخطوات.
+  ///
+  /// بتتحسب مرة واحدة في الكنترولر من نوع الطلب (أوضة واحدة / فرش كامل /
+  /// «أخرى») وبتتخزن هنا، وكل الشاشات بتقرا نفس القيمة. null معناها إن
+  /// الطلب لسه بيتقري، فالعدد مش معروف — ومابنخمّنش عدد ونغيّره بعدين.
+  final JourneyPlan? plan;
 
   /// أوضة بالرقم. الفهرس برّه المدى بيرجع أوضة فاضية بدل ما يرمي.
   RoomDraft room(int index) => index >= 0 && index < rooms.length
@@ -330,6 +339,7 @@ class JourneyState {
     String? error,
     bool? loaded,
     bool? readFailed,
+    JourneyPlan? plan,
     bool clearError = false,
   }) =>
       JourneyState(
@@ -342,6 +352,7 @@ class JourneyState {
         error: clearError ? null : (error ?? this.error),
         loaded: loaded ?? this.loaded,
         readFailed: readFailed ?? this.readFailed,
+        plan: plan ?? this.plan,
       );
 }
 
@@ -370,14 +381,37 @@ class JourneyController extends FamilyNotifier<JourneyState, String> {
 
   JourneyStore get _store => ref.read(journeyStoreProvider);
 
+  /// خطة الرحلة لطلب: العدد الكلي للخطوات محسوب في مكان واحد هنا.
+  JourneyPlan? get plan => _plan;
+
+  JourneyPlan? _plan;
+
+  /// الخطة بتتحدد من نوع الطلب وبس: أوضة واحدة، فرش كامل بعدد أوض، أو
+  /// قسم «أخرى». الشاشات مبتحسبش العدد بنفسها، فمستحيل شاشتين يقولوا
+  /// رقمين مختلفين في نفس الطلب.
+  ///
+  /// قبل ما الطلب يتقري العدد مش معروف، فبيفضل null بدل تخمين من ذاكرة
+  /// محاولة قديمة — ده كان سبب إن الشريط يقول «من تلاتة» في الصور
+  /// و«من تسعة» في المكان في نفس الرحلة.
+  void _setPlan(List<RoomDraft> rooms) {
+    _plan = JourneyPlan(
+      roomCount: rooms.isEmpty ? 1 : rooms.length,
+      simple: rooms.length == 1 &&
+          JourneyPlan.isSimpleSection(rooms.first.nameAr),
+    );
+  }
+
   @override
   JourneyState build(String requestId) {
     ref.onDispose(() {
       _timer?.cancel();
       _retry?.cancel();
     });
+    // طلب جديد: مفيش مسودة تتقري، والرحلة بتبدأ بأوضة واحدة. الطلب
+    // المحفوظ: الخطة بتتحسب بعد القراءة (شوف _fetch).
+    if (_noDraft) _setPlan(const <RoomDraft>[]);
     Future<void>.microtask(load);
-    return JourneyState(requestId: requestId);
+    return JourneyState(requestId: requestId, plan: _plan);
   }
 
   // --- قراءة -------------------------------------------------------------
@@ -437,9 +471,11 @@ class JourneyController extends FamilyNotifier<JourneyState, String> {
       ];
       final rooms = <RoomDraft>[...saved, ...pending];
       if (pending.isNotEmpty) _roomsDirty = true;
+      _setPlan(rooms);
       state = JourneyState(
         requestId: arg,
         rooms: rooms,
+        plan: _plan,
         project:
             _projectDirty ? state.project : ProjectDraft.fromRequest(request),
         photos: photos,
@@ -477,9 +513,11 @@ class JourneyController extends FamilyNotifier<JourneyState, String> {
   void pickRoom(PickedRoom room) {
     if (state.rooms.any((r) => r.roomKey == room.roomKey)) return;
     final rooms = <RoomDraft>[...state.rooms, RoomDraft.fromPicked(room)];
+    _setPlan(rooms);
     _update(
       state.copyWith(
         rooms: rooms,
+        plan: _plan,
         categoryId: state.categoryId.isEmpty
             ? room.categoryId
             : state.categoryId,
@@ -500,7 +538,8 @@ class JourneyController extends FamilyNotifier<JourneyState, String> {
     ];
     if (rooms.length == state.rooms.length) return;
     _removedKeys.add(roomKey);
-    _update(state.copyWith(rooms: rooms), rooms: true);
+    _setPlan(rooms);
+    _update(state.copyWith(rooms: rooms, plan: _plan), rooms: true);
   }
 
   void _patchRoom(int index, RoomDraft Function(RoomDraft) change) {

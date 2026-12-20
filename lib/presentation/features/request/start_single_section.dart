@@ -14,6 +14,7 @@ import '../../../data/catalog_repository.dart';
 import '../../../data/models.dart';
 import '../../../data/request_repository.dart';
 import 'full_furnishing_journey.dart';
+import 'journey_controller.dart';
 import 'section_content.dart';
 
 /// بيبدأ طلب مفرد بالقسم [section]: مسودة بالقسم + أوضة واحدة محفوظة في
@@ -68,10 +69,9 @@ Future<String?> startSingleSection({
       <Map<String, dynamic>>[emptyRoom(room)],
       categoryId: categoryId,
     );
-    ref.read(fullFurnishingProvider.notifier).state = FullFurnishingState(
-      requestId: id,
-      picked: <PickedRoom>[room],
-    );
+    // الخطة بتتقرا من الكنترولر قبل ما الشاشة تفتح، فالشريط بيظهر بعدد
+    // الخطوات الصح من أول لحظة — مش برقم مخمّن يتغيّر بعد ثانية.
+    await ref.read(journeyControllerProvider(id).notifier).ensureRead();
     if (!context.mounted) return null;
     if (openRoomPicker) {
       pushOnce(context, '/request/$id/rooms');

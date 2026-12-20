@@ -16,9 +16,9 @@ import '../../../widgets/app_card.dart';
 import '../../../widgets/app_chip.dart';
 import '../../../widgets/feedback.dart';
 import '../../../widgets/app_flow_scaffold.dart';
-import 'full_furnishing_journey.dart';
 import 'journey_controller.dart';
 import 'journey_steps.dart';
+import 'order_steps.dart';
 import 'section_content.dart';
 import '../../../widgets/app_section_label.dart';
 import '../../../widgets/app_skeleton.dart';
@@ -164,8 +164,12 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
   /// (صور + مكان + إجابات + مقاسات لكل أوضة، والأولويات على الطلب).
   /// العدّاد بنفس عدد خطوات الشريط: خطوة بخطوة، والخطوة بتتحسب جاهزة
   /// بس لما يكون فيها محتوى فعلًا.
-  ({int done, int total}) get _readiness =>
-      journeyProgress(_draft, journeyPlanOf(ref, widget.requestId));
+  ({int done, int total}) get _readiness {
+    final plan = journeyPlanOf(ref, widget.requestId);
+    // لسه بيتقري: مفيش عدّاد مخمّن.
+    if (plan == null) return (done: 0, total: 0);
+    return journeyProgress(_draft, plan);
+  }
 
   Future<void> _submit() async {
     setState(() {
@@ -260,8 +264,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
   /// مفيش طلب لسه: نفس مدخل «ابدأ طلب جديد»، اختيار الأوضة الأول وبعدها
   /// الصور، عشان الشريط يمشي من أول خطوة وميرجعش لورا.
   void _startSingle() {
-    ref.read(fullFurnishingProvider.notifier).state =
-        const FullFurnishingState();
+    ref.invalidate(journeyControllerProvider('new'));
     context.go('/request/new/rooms');
   }
 
@@ -272,8 +275,9 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
     final plan = journeyPlanOf(ref, widget.requestId);
     return AppFlowScaffold(
       title: 'راجع طلبك',
-      steps: plan.bar,
-      step: plan.stepOf(JourneyPlan.reviewKey),
+      steps: plan?.bar ?? const OrderSteps(<String>[]),
+      step: plan?.stepOf(JourneyPlan.reviewKey) ?? 1,
+      showProgress: plan != null,
       onBack: () => context.pop(),
       busy: _submitting,
       banner: _offline

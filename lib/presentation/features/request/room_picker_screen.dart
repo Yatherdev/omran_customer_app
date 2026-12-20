@@ -18,6 +18,7 @@ import 'full_furnishing_journey.dart';
 import 'journey_controller.dart';
 import 'room_category.dart';
 import 'journey_steps.dart';
+import 'order_steps.dart';
 import '../../../core/error_log.dart';
 import '../../../widgets/omran_dialogs.dart';
 import 'sections_picker_view.dart';
@@ -213,12 +214,13 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
     ref.watch(journeyControllerProvider(_key));
     final async = ref.watch(_categoriesProvider);
     final plan = journeyPlanOf(ref, _requestId);
-    final step = plan.stepOf(JourneyPlan.roomsKey);
+    final step = plan?.stepOf(JourneyPlan.roomsKey) ?? 1;
     return async.when(
       loading: () => AppFlowScaffold(
         title: 'أقسام الطلب',
-        steps: plan.bar,
+        steps: plan?.bar ?? const OrderSteps(<String>[]),
         step: step,
+        showProgress: plan != null,
         onBack: () => goBack(context),
         body: const AppSkeletonList(rows: 4),
       ),
@@ -235,11 +237,12 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
     // والسيرفر كان يرفض الحفظ.
     if (rows.isNotEmpty) _cats = rows;
     final plan = journeyPlanOf(ref, _requestId);
-    final step = plan.stepOf(JourneyPlan.roomsKey);
+    final step = plan?.stepOf(JourneyPlan.roomsKey) ?? 1;
     return AppFlowScaffold(
       title: 'أقسام الطلب',
-      steps: plan.bar,
+      steps: plan?.bar ?? const OrderSteps(<String>[]),
       step: step,
+      showProgress: plan != null,
       onBack: () => goBack(context),
       scrollableBody: false,
       busy: _saving || _restoring,

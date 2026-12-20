@@ -17,6 +17,7 @@ import '../../../widgets/app_level_card.dart';
 import '../../../widgets/app_section_label.dart';
 import 'journey_controller.dart';
 import 'journey_steps.dart';
+import 'order_steps.dart';
 import 'section_content.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_dialogs.dart';
@@ -115,8 +116,10 @@ class _OrderBudgetScreenState extends ConsumerState<OrderBudgetScreen> {
     final plan = journeyPlanOf(ref, widget.requestId);
     return AppFlowScaffold(
       title: 'الأولويات والميزانية',
-      steps: plan.bar,
-      step: plan.stepOf(JourneyPlan.budgetKey),
+      // العدد من الخطة الواحدة؛ ولو الطلب لسه بيتقري مفيش شريط مخمّن.
+      steps: plan?.bar ?? const OrderSteps(<String>[]),
+      step: plan?.stepOf(JourneyPlan.budgetKey) ?? 1,
+      showProgress: plan != null,
       onBack: _back,
       busy: _loading,
       banner: _error == null
