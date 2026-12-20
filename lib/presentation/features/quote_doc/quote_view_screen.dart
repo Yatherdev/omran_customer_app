@@ -379,7 +379,10 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
                   Expanded(
                     flex: 3,
                     child: _Button(
-                      label: 'اعتماد العرض رقم ${quoteNumAr(data.index)}',
+                      // عرض واحد: مفيش رقم. أكتر من عرض: «اعتماد العرض ١ من ٢».
+                      label: data.count > 1
+                          ? 'اعتماد العرض ${quoteNumAr(data.index + 1)} من ${quoteNumAr(data.count)}'
+                          : 'اعتماد العرض',
                       filled: true,
                       onTap: canApprove ? () => _openConfirm(data) : null,
                     ),
