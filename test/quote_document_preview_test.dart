@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omran/presentation/features/quote_doc/quote_document.dart';
+import 'package:omran/core/formatters.dart';
 
 Future<void> _loadFonts() async {
   final specs = <List<String>>[
@@ -124,9 +125,9 @@ void main() {
 
   test('خلية الدفعات: النسب بس، مش نص الشروط', () {
     expect(quotePaymentSplitAr(first: 40, making: 30, delivery: 30),
-        '٪٤٠/٪٣٠/٪٣٠');
+        ltrIsolate('٪٤٠/٪٣٠/٪٣٠'));
     // مفيش تقسيم تلاتي: نسبة المقدم لوحدها.
-    expect(quotePaymentSplitAr(deposit: 25), '٪٢٥');
+    expect(quotePaymentSplitAr(deposit: 25), ltrIsolate('٪٢٥'));
     // ولا حاجة معروفة: سطر فاضي، والشاشة بتحط «—».
     expect(quotePaymentSplitAr(), '');
   });
@@ -159,7 +160,7 @@ void main() {
       },
       const <dynamic>[],
     );
-    expect(data.payments, '٪٤٠/٪٣٠/٪٣٠');
+    expect(data.payments, ltrIsolate('٪٤٠/٪٣٠/٪٣٠'));
 
     for (final width in <double>[390, 360, 320]) {
       await tester.binding.setSurfaceSize(Size(width, 1600));
@@ -178,7 +179,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull, reason: 'عرض $width');
       expect(find.textContaining('نطاق العرض'), findsNothing);
-      expect(find.text('٪٤٠/٪٣٠/٪٣٠'), findsOneWidget);
+      expect(find.text(ltrIsolate('٪٤٠/٪٣٠/٪٣٠')), findsOneWidget);
     }
   });
 }

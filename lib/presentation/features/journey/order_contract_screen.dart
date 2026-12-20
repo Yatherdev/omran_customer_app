@@ -47,11 +47,11 @@ List<Widget> _factRows(Map<dynamic, dynamic> c) {
   for (final p in contractPaymentRows(c)) {
     final amount = p['amount_egp'] as num?;
     if (amount == null || amount <= 0) continue;
-    final state = _paymentState(p);
+    final state = p['state'] == null ? '' : _paymentState(p);
     rows.add((
       _paymentTitle(p),
-      '${formatEgp(amount)} · $state',
-      _paymentState(p) == 'مدفوعة',
+      state.isEmpty ? formatEgp(amount) : '${formatEgp(amount)} · $state',
+      state == 'مدفوعة',
     ));
   }
 
@@ -60,12 +60,21 @@ List<Widget> _factRows(Map<dynamic, dynamic> c) {
     rows.add(('مدة التنفيذ', '${formatCountAr(lead)} يوم عمل', false));
   }
 
+  final offerNumber = (c['offer_number'] as String? ?? '').trim();
+  if (offerNumber.isNotEmpty) {
+    rows.add(('رقم العرض', ltrIsolate(offerNumber), false));
+  }
+
   final delivery = formatDateAr(c['delivery_date'] as String?);
   if (delivery.isNotEmpty) rows.add(('التسليم المتوقع', delivery, false));
 
   final warranty = c['warranty_months'] as num?;
+  final warrantyText = (c['warranty_text'] as String? ?? '').trim();
   if (warranty != null && warranty > 0) {
     rows.add(('الضمان', '${formatCountAr(warranty)} شهر على التصنيع', false));
+  } else if (warrantyText.isNotEmpty) {
+    // الضمان مكتوب نص في العرض («٣ سنوات») — بنعرضه زي ما هو.
+    rows.add(('الضمان', warrantyText, false));
   }
 
   final repl = c['replacement_days'] as num?;
@@ -207,7 +216,7 @@ class _ContractBody extends StatelessWidget {
 
     // عقد لسه متكوّنش: الدالة بترجّع غلاف بالرقم وباقي الحقول فاضية. الشاشة
     // بتعرض «لسه بيتجهّز» بدل صفوف فاضية أو «٠ ج.م».
-    final ready = c != null && c['id'] != null && (c['total_egp'] as num?) != null;
+    final ready = c != null && (c['total_egp'] as num?) != null;
 
     if (!ready) {
       return ListView(

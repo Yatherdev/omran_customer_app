@@ -46,10 +46,12 @@ String quotePaymentSplitAr({
   int? deposit,
 }) {
   final split = <int>[?first, ?making, ?delivery];
+  // العزل لازم: «٪٤٠/٪٣٠/٪٣٠» في سطر عربي بيترسم بالعكس (٣٠/٣٠/٤٠) لأن
+  // الشرطة المايلة محايدة في الـbidi. بالعزل الترتيب بيفضل زي ما اتكتب.
   if (split.length == 3 && split.every((p) => p > 0)) {
-    return split.map((p) => quotePercentAr(p)).join('/');
+    return ltrIsolate(split.map((p) => quotePercentAr(p)).join('/'));
   }
-  if (deposit != null && deposit > 0) return quotePercentAr(deposit);
+  if (deposit != null && deposit > 0) return ltrIsolate(quotePercentAr(deposit));
   return '';
 }
 
