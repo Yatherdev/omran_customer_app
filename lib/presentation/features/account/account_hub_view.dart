@@ -3,10 +3,11 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_kit.dart';
 
-/// جسم «حسابي» على السلم. الشاشة بتحسب البيانات وبتبعتها هنا، والملاحة
-/// بتفضل في الشاشة عبر الكولباكات.
+/// جسم «حسابي» زي التصميم المعتمد: أفاتار في النص، الاسم والرقم تحته،
+/// وعنوان رمادي صغير فوق كل كارت أبيض.
 ///
-/// ملاحظة: قسم «العناوين» مش موجود هنا عن قصد — اتشال من التطبيق في e76c85c.
+/// ملاحظة: قسم «العناوين» مش موجود هنا عن قصد — اتشال من التطبيق في e76c85c
+/// ومفيش شاشة وراه.
 class AccountHubView extends StatelessWidget {
   const AccountHubView({
     super.key,
@@ -61,6 +62,12 @@ class AccountHubView extends StatelessWidget {
   final bool warrantyActive;
   final Widget? bell;
 
+  /// أول حرف من الاسم — اللي جوه الأفاتار.
+  String get _initial {
+    final n = name.trim();
+    return n.isEmpty ? '؟' : n.characters.first.toUpperCase();
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListView(
@@ -72,6 +79,7 @@ class AccountHubView extends StatelessWidget {
       ),
       children: [
         Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (bell != null) bell!,
             if (bell != null) const SizedBox(width: AppSpace.s12),
@@ -92,24 +100,55 @@ class AccountHubView extends StatelessWidget {
         ),
         const SizedBox(height: AppSpace.s16),
 
-        // كارت العضوية: نفس الودجت المعتمد، بيتغير مكانه بس.
-        _MembershipCard(name: name, phone: phone, onTap: onDetails),
-        const SizedBox(height: AppSpace.s16),
-
-        const OmranGroupLabel('بياناتي'),
-        OmranGroupCard(children: [
-          OmranListRow(
-            icon: Icons.person_outline,
-            label: 'بياناتي',
-            onTap: onDetails,
+        // الأفاتار والاسم والرقم في النص.
+        Center(
+          child: Container(
+            width: 76,
+            height: 76,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              shape: BoxShape.circle,
+              border: Border.all(color: AppColors.hairline),
+            ),
+            child: Text(
+              _initial,
+              style: AppText.of(context)
+                  .display
+                  .copyWith(color: AppColors.heading),
+            ),
           ),
-          OmranListRow(
+        ),
+        const SizedBox(height: AppSpace.s12),
+        Center(
+          child: Text(
+            name.isEmpty ? 'حسابي' : name,
+            textAlign: TextAlign.center,
+            style: AppText.of(context)
+                .section
+                .copyWith(color: AppColors.heading),
+          ),
+        ),
+        const SizedBox(height: AppSpace.s4),
+        Center(
+          child: Text(
+            omranLtr(phone),
+            textAlign: TextAlign.center,
+            style: AppText.of(context).caption.copyWith(color: AppColors.muted),
+          ),
+        ),
+        const SizedBox(height: AppSpace.s20),
+
+        const _SectionLabel('بياناتي'),
+        _Card(children: [
+          _Row(icon: Icons.person_outline, label: 'بياناتي', onTap: onDetails),
+          _Row(
             icon: Icons.language_outlined,
             label: 'اللغة',
             meta: language,
             onTap: onLanguage,
           ),
-          OmranListRow(
+          _Row(
             icon: Icons.lock_outline,
             label: 'كلمة المرور',
             onTap: onPassword,
@@ -117,62 +156,56 @@ class AccountHubView extends StatelessWidget {
         ]),
         const SizedBox(height: AppSpace.s16),
 
-        const OmranGroupLabel('محتواي'),
-        OmranGroupCard(children: [
-          OmranListRow(
-            iconPaths: OmranKitIcons.money,
+        const _SectionLabel('محتواي'),
+        _Card(children: [
+          _Row(
+            icon: Icons.account_balance_wallet_outlined,
             label: 'حسابي المالي',
             onTap: onFinance,
           ),
-          OmranListRow(
+          _Row(
             icon: Icons.verified_outlined,
-            label: 'الضمانات',
-            meta: warrantyActive ? 'سارية' : null,
+            label: 'ضماناتي',
             onTap: onWarranties,
           ),
         ]),
         const SizedBox(height: AppSpace.s16),
 
-        const OmranGroupLabel('الدعم'),
-        OmranGroupCard(children: [
-          OmranListRow(
-            icon: Icons.chat_outlined,
+        const _SectionLabel('الدعم'),
+        _Card(children: [
+          _Row(
+            icon: Icons.chat_bubble_outline,
             label: 'واتساب',
-            meta: omranLtr(whatsappNumber),
-            chevron: false,
             onTap: onWhatsapp,
           ),
-          OmranListRow(
-            icon: Icons.call_outlined,
-            label: 'اتصل بينا',
-            meta: omranLtr(phone),
-            chevron: false,
-            onTap: onCall,
-          ),
+          _Row(icon: Icons.call_outlined, label: 'اتصل بينا', onTap: onCall),
           if (phone2.trim().isNotEmpty)
-            OmranListRow(
+            _Row(
               icon: Icons.call_outlined,
               label: 'اتصل بينا — الرقم التاني',
-              meta: omranLtr(phone2),
-              chevron: false,
               onTap: onCallSecond,
             ),
-          OmranListRow(
-            icon: Icons.chat_bubble_outline,
-            label: 'الشكوى',
+          _Row(
+            icon: Icons.flag_outlined,
+            label: 'شكوى',
             onTap: onComplaint,
           ),
-          OmranListRow(
+        ]),
+        const SizedBox(height: AppSpace.s16),
+
+        const _SectionLabel('عن التطبيق'),
+        _Card(children: [
+          _Row(
             icon: Icons.info_outline,
             label: 'عن عمران',
             onTap: onAbout,
           ),
-          OmranListRow(
+          _Row(
             icon: Icons.assignment_return_outlined,
             label: 'سياسة الاستبدال',
             onTap: onReplacement,
           ),
-          OmranListRow(
+          _Row(
             icon: Icons.description_outlined,
             label: 'الشروط والأحكام',
             onTap: onTerms,
@@ -180,13 +213,14 @@ class AccountHubView extends StatelessWidget {
         ]),
         const SizedBox(height: AppSpace.s16),
 
-        OmranGroupCard(children: [
-          OmranListRow(
+        _Card(children: [
+          _Row(
             icon: Icons.logout_rounded,
             label: 'تسجيل الخروج',
+            danger: true,
             onTap: onLogout,
           ),
-          OmranListRow(
+          _Row(
             icon: Icons.delete_outline_rounded,
             label: 'حذف الحساب',
             danger: true,
@@ -198,42 +232,92 @@ class AccountHubView extends StatelessWidget {
   }
 }
 
-/// كارت العضوية على السلم: اسم ١٦/٧٠٠ ورقم ١٠/٤٠٠، بنفس تدرّج الثيم.
-class _MembershipCard extends StatelessWidget {
-  const _MembershipCard(
-      {required this.name, required this.phone, required this.onTap});
+/// العنوان الرمادي الصغير اللي فوق كل كارت.
+class _SectionLabel extends StatelessWidget {
+  const _SectionLabel(this.text);
 
-  final String name;
-  final String phone;
-  final VoidCallback onTap;
+  final String text;
 
   @override
   Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(
+          start: AppSpace.s4, bottom: AppSpace.s8),
+      child: Text(text,
+          textAlign: TextAlign.start,
+          style: AppText.of(context).caption.copyWith(color: AppColors.muted)),
+    );
+  }
+}
+
+/// الكارت الأبيض اللي شايل الصفوف، بفواصل بينها.
+class _Card extends StatelessWidget {
+  const _Card({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        border: Border.all(color: AppColors.hairline),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s14),
+      child: Column(
+        children: [
+          for (var i = 0; i < children.length; i++) ...[
+            if (i > 0) const Divider(height: 1, color: AppColors.dividerSoft),
+            children[i],
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// صف واحد: أيقونة يمين، الليبل، والسهم شمال.
+class _Row extends StatelessWidget {
+  const _Row({
+    required this.icon,
+    required this.label,
+    this.meta,
+    this.danger = false,
+    this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final String? meta;
+  final bool danger;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = danger ? AppColors.error : AppColors.heading;
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(AppRadius.card),
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(AppSpace.s14),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(AppRadius.card),
-          gradient: const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [AppColors.membershipCardTop, AppColors.membershipCardBottom],
-          ),
-          border: Border.all(color: AppColors.hairline),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.s12),
+        child: Row(
           children: [
-            Text(name.isEmpty ? 'حسابي' : name,
-                style: AppText.of(context).section),
-            const SizedBox(height: 2),
-            Text(omranLtr(phone),
-                style: AppText.of(context)
-                    .tiny
-                    .copyWith(color: AppColors.fieldLabel)),
+            Icon(icon,
+                size: AppIconSize.base,
+                color: danger ? AppColors.error : AppColors.heading),
+            const SizedBox(width: AppSpace.s10),
+            Expanded(
+              child: Text(label,
+                  style: AppText.of(context).body.copyWith(color: ink)),
+            ),
+            if (meta != null && meta!.isNotEmpty) ...[
+              Text(meta!,
+                  style:
+                      AppText.of(context).caption.copyWith(color: AppColors.muted)),
+              const SizedBox(width: AppSpace.s8),
+            ],
+            Icon(Icons.chevron_left,
+                size: AppIconSize.base, color: AppColors.faint),
           ],
         ),
       ),
