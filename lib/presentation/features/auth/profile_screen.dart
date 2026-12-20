@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/auth_strings.dart';
+import '../../../core/phone.dart';
 import '../../../data/auth_repository.dart';
 import '../auth_v2/auth_ui.dart';
 import '../../../core/error_log.dart';
@@ -69,11 +70,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   Future<void> _save() async {
     final name = _nameController.text.trim();
-    final phone = _phoneController.text.trim();
+    // الرقم بيتطبّع قبل التحقق: الكيبورد العربي بيكتب ٠١٢، والرقم بيتحفظ
+    // لاتيني عشان الورشة تقدر تتصل وتفتح واتساب.
+    final phone = phoneForSave(_phoneController.text);
     final area = _areaController.text.trim();
     setState(() {
       _nameError = name.length < 3 ? 'اكتب اسمك كامل' : null;
-      _phoneError = !RegExp(r'^01[0-9]{9}$').hasMatch(phone)
+      _phoneError = !isValidEgyptianMobile(phone)
           ? 'اكتب رقم موبايل مصري صحيح (١١ رقم يبدأ بـ ٠١)'
           : null;
       _areaError =

@@ -8,6 +8,7 @@ import '../../../widgets/app_button.dart';
 import '../../../widgets/app_field.dart';
 import 'account_scaffold.dart';
 import '../../../core/error_log.dart';
+import '../../../core/phone.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_dialogs.dart';
 
@@ -98,8 +99,10 @@ class _AccountDetailsScreenState extends ConsumerState<AccountDetailsScreen> {
   String? _validate() {
     final name = _name.text.trim();
     if (name.length < 3) return 'اكتب اسمك كامل';
-    final phone = _phone.text.trim();
-    if (!RegExp(r'^01[0-9]{9}$').hasMatch(phone)) {
+    // نفس تطبيع «كمّل حسابك»: أرقام عربي-هندية أو مسافات بتتحول لرقم
+    // لاتيني واحد قبل التحقق وقبل الحفظ.
+    final phone = phoneForSave(_phone.text);
+    if (!isValidEgyptianMobile(phone)) {
       return 'اكتب رقم موبايل مصري صحيح (١١ رقم يبدأ بـ ٠١)';
     }
     final area = _area.text.trim();
@@ -127,7 +130,7 @@ class _AccountDetailsScreenState extends ConsumerState<AccountDetailsScreen> {
           .read(authRepositoryProvider)
           .saveAccountDetails(
             fullName: _name.text.trim(),
-            phone: _phone.text.trim(),
+            phone: phoneForSave(_phone.text),
             area: _area.text.trim(),
             email: _email.text.trim().isEmpty ? null : _email.text.trim(),
             birthDateIso: _birthDate == null

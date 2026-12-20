@@ -258,17 +258,23 @@ class ProjectDraft {
     );
   }
 
+  /// [clearBudgetRange] بيسمح بمسح «من / إلى»: الشاشة بتبعت القيمة
+  /// الفاضية null لما العميل يمسح الخانة، ومن غير العلم ده copyWith كان
+  /// بيرجّع القيمة القديمة فالمبلغ القديم بيفضل محفوظ على الطلب.
   ProjectDraft copyWith({
     List<String>? priorities,
     String? budgetBand,
     int? budgetMin,
     int? budgetMax,
+    bool clearBudgetRange = false,
   }) =>
       ProjectDraft(
         priorities: priorities ?? this.priorities,
         budgetBand: budgetBand ?? this.budgetBand,
-        budgetMin: budgetMin ?? this.budgetMin,
-        budgetMax: budgetMax ?? this.budgetMax,
+        budgetMin:
+            clearBudgetRange ? budgetMin : (budgetMin ?? this.budgetMin),
+        budgetMax:
+            clearBudgetRange ? budgetMax : (budgetMax ?? this.budgetMax),
       );
 }
 
@@ -637,12 +643,15 @@ class JourneyController extends FamilyNotifier<JourneyState, String> {
         project: true,
       );
 
+  /// الميزانية زي ما هي على الشاشة دلوقتي: القيمة الفاضية بتمسح المحفوظ،
+  /// مش بتسيب المبلغ القديم.
   void setBudget({String? band, int? min, int? max}) => _update(
         state.copyWith(
           project: state.project.copyWith(
             budgetBand: band,
             budgetMin: min,
             budgetMax: max,
+            clearBudgetRange: true,
           ),
         ),
         project: true,
