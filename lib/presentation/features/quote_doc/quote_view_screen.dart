@@ -575,18 +575,29 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
 }
 
 /// الورقة A4 مصغّرة على عرض الموبايل — نفس الودجت ونفس البكسلات.
+/// الورقة نفسها: عرضها ثابت بتصميمها، وفي المنتصف بالظبط.
+///
+/// قبل كده الورقة كانت بتترسم بعرض التصميم (٣٥٨) وبتقعد على أول المساحة،
+/// فكان بيطلع فراغ من ناحية ومفيش من الناحية التانية — والورقة مش في النص.
+/// دلوقتي بتتوسّط، وبتصغّر لو الشاشة أضيق من عرضها.
 Widget _sheetBox(QuoteDocumentData doc, double maxWidth) {
   const designWidth = 358.0;
-  return Container(
-    decoration: BoxDecoration(
-      border: Border.all(color: AppColors.sheetBorder),
-    ),
-    child: FittedBox(
-      fit: BoxFit.fitWidth,
-      alignment: Alignment.topCenter,
-      child: SizedBox(
-        width: designWidth,
-        child: QuoteDocument(data: doc),
+  final width = maxWidth < designWidth ? maxWidth : designWidth;
+  return Center(
+    child: SizedBox(
+      width: width,
+      child: Container(
+        decoration: BoxDecoration(
+          border: Border.all(color: AppColors.sheetBorder),
+        ),
+        child: FittedBox(
+          fit: BoxFit.fitWidth,
+          alignment: Alignment.topCenter,
+          child: SizedBox(
+            width: designWidth,
+            child: QuoteDocument(data: doc),
+          ),
+        ),
       ),
     ),
   );
@@ -624,7 +635,12 @@ class _QuotePage extends ConsumerWidget {
             child: SingleChildScrollView(
             // تحت: مسافة على أرضية الصفحة عشان ختم الشركة والتوقيع يبانوا
             // كاملين لما العميل يوصل لآخر الورقة، والنقط تفضل بره الورقة.
-            padding: EdgeInsets.fromLTRB(12, multi ? 22 : 12, 12, 24),
+            // مسافة واحدة على الاتجاهين، وفوق زي تحت (٢٢ فوق في حالة
+            // العروض المتعددة عشان شريحة الرقم اللي نصها فوق الحد).
+            padding: EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: multi ? 22 : 12,
+            ),
             child: Stack(
               clipBehavior: Clip.none,
               children: [
