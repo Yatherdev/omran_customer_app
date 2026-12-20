@@ -1,5 +1,3 @@
-library;
-
 import 'package:flutter/material.dart';
 
 import '../core/kit/app_icons.dart';
@@ -9,7 +7,6 @@ import '../core/theme/theme.dart';
 ///
 /// كلها على السلم: ٢٠ عنوان · ١٦ عنوان كارت · ١٤ نص · ١٢ ليبل · ١٠ ميتا · ٩.٥ شيب،
 /// والمسافات ٤/٨/١٠/١٢/١٦/٢٤. كل لون من [AppColors] وكل مسافة من [AppSpace].
-
 /// عنوان مجموعة: كلمة صغيرة + سطر رفيع يكمّل السطر.
 class OmranGroupLabel extends StatelessWidget {
   const OmranGroupLabel(this.text, {super.key});
@@ -149,8 +146,7 @@ class OmranListRow extends StatelessWidget {
               const SizedBox(width: AppSpace.s8),
               chip!,
             ] else if (chevron)
-              // في RTL السهم بيتقلب لوحده، فـchevron_right بيطلع شايل لليسار.
-              const Icon(Icons.chevron_right,
+              const Icon(Icons.chevron_left,
                   size: AppIconSize.md, color: AppColors.faint),
           ],
         ),
@@ -216,17 +212,36 @@ class OmranTabStrip extends StatelessWidget {
 
 /// فقاعة رسالة. [mine] على الشمال والوارد على اليمين — نفس اتجاه التطبيق
 /// (`AlignmentDirectional.centerEnd` للصادر في RTL = شمال).
+/// علامة تسليم الرسالة الصادرة: بتبعت، اتبعتت، اتسلّمت، اتقرأت.
+enum OmranChatDelivery { sending, sent, delivered, read }
+
 class OmranChatBubble extends StatelessWidget {
   const OmranChatBubble({
     super.key,
     required this.text,
     required this.mine,
     this.time,
+    this.image,
+    this.fileName,
+    this.fileSize,
+    this.delivery,
   });
 
   final String text;
   final bool mine;
   final String? time;
+
+  /// صورة مرفقة في الفقاعة. لو موجودة بتتعرض فوق النص.
+  final ImageProvider? image;
+
+  /// ملف مرفق (PDF مثلًا): الاسم والحجم في سطر واحد.
+  final String? fileName;
+  final String? fileSize;
+
+  /// علامة التسليم — للرسايل الصادرة بس.
+  final OmranChatDelivery? delivery;
+
+  bool get _hasAttachment => image != null || fileName != null;
 
   @override
   Widget build(BuildContext context) {
@@ -241,9 +256,11 @@ class OmranChatBubble extends StatelessWidget {
           padding: const EdgeInsets.symmetric(
               horizontal: AppSpace.s11, vertical: AppSpace.s9),
           decoration: BoxDecoration(
-            color: mine ? AppColors.accentSoft : AppColors.surface,
+            // فقاعة العميل غامقة عشان تبان فورًا: التباين مع فقاعة الخبير
+            // لازم يبان بالعين، مش فرق درجة واحدة.
+            color: mine ? AppColors.primary : AppColors.surface,
             border: Border.all(
-                color: mine ? AppColors.warmBorder : AppColors.hairline),
+                color: mine ? AppColors.primary : AppColors.hairline),
             borderRadius: BorderRadiusDirectional.only(
               topStart: const Radius.circular(AppRadius.control),
               topEnd: const Radius.circular(AppRadius.control),
@@ -255,21 +272,79 @@ class OmranChatBubble extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                text,
-                style: AppText.of(context).bodyMedium.copyWith(
-                      color: AppColors.heading,
-                      height: 1.6,
-                    ),
-              ),
-              if (time != null)
+              if (image != null)
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(AppRadius.tile),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxHeight: 160),
+                    child: Image(image: image!, fit: BoxFit.cover),
+                  ),
+                ),
+              if (fileName != null)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpace.s8, vertical: AppSpace.s6),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(AppRadius.tile),
+                    border: Border.all(color: AppColors.hairline),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.picture_as_pdf_outlined,
+                          size: AppIconSize.base, color: AppColors.error),
+                      const SizedBox(width: AppSpace.s6),
+                      Flexible(
+                        child: Text(
+                          fileName!,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppText.of(context)
+                              .caption
+                              .copyWith(color: AppColors.heading),
+                        ),
+                      ),
+                      if (fileSize != null) ...[
+                        const SizedBox(width: AppSpace.s6),
+                        Text(fileSize!, style: AppText.of(context).tiny),
+                      ],
+                    ],
+                  ),
+                ),
+              if (text.trim().isNotEmpty)
+                Padding(
+                  padding: EdgeInsets.only(top: _hasAttachment ? AppSpace.s6 : 0),
+                  child: Text(
+                    text,
+                    style: AppText.of(context).bodyMedium.copyWith(
+                          color: mine ? AppColors.onAccent : AppColors.heading,
+                          height: 1.6,
+                        ),
+                  ),
+                ),
+              if (time != null || (mine && delivery != null))
                 Padding(
                   padding: const EdgeInsets.only(top: 3),
-                  child: Text(
-                    time!,
-                    style: AppText.of(context)
-                        .tiny
-                        .copyWith(color: AppColors.disabledText, fontSize: AppFont.chip),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (time != null)
+                        Text(
+                          time!,
+                          style: AppText.of(context).tiny.copyWith(
+                              color: mine
+                                  ? AppColors.onAccent.withValues(alpha: 0.75)
+                                  : AppColors.disabledText,
+                              height: 1.2),
+                        ),
+                      if (mine && delivery != null) ...[
+                        if (time != null) const SizedBox(width: AppSpace.s4),
+                        _DeliveryMark(
+                          delivery: delivery!,
+                          onDark: mine,
+                        ),
+                      ],
+                    ],
                   ),
                 ),
             ],
@@ -425,7 +500,7 @@ class OmranUploadBox extends StatelessWidget {
               textAlign: TextAlign.center,
               style: AppText.of(context).caption.copyWith(
                     color: AppColors.muted,
-                    fontSize: AppFont.caption,
+                    fontSize: 12,
                   ),
             ),
             if (hint != null && fileName == null)
@@ -552,3 +627,29 @@ abstract final class OmranKitIcons {
 
 /// رقم أو كود لاتيني جوه نص عربي.
 String omranLtr(String value) => '\u2066$value\u2069';
+
+/// علامة التسليم: ساعة وهي بتبعت، علامة صح لما تتبعت، صحّين لما تتسلّم،
+/// وصحّين بلون العلامة لما تتقرأ.
+class _DeliveryMark extends StatelessWidget {
+  const _DeliveryMark({required this.delivery, this.onDark = false});
+
+  final OmranChatDelivery delivery;
+  final bool onDark;
+
+  @override
+  Widget build(BuildContext context) {
+    final read = delivery == OmranChatDelivery.read;
+    final color = onDark
+        ? (read
+            ? AppColors.onAccent
+            : AppColors.onAccent.withValues(alpha: 0.7))
+        : (read ? AppColors.primary : AppColors.disabledText);
+    final icon = switch (delivery) {
+      OmranChatDelivery.sending => Icons.schedule_rounded,
+      OmranChatDelivery.sent => Icons.check_rounded,
+      OmranChatDelivery.delivered => Icons.done_all_rounded,
+      OmranChatDelivery.read => Icons.done_all_rounded,
+    };
+    return Icon(icon, size: AppIconSize.sm, color: color);
+  }
+}
