@@ -46,39 +46,67 @@ class AppHeader extends StatelessWidget {
           start: AppSpace.screenPadding - _backInset,
           end: AppSpace.screenPadding,
         ),
-        child: Row(
+        // العنوان في منتصف الشاشة فعلًا: الطبقة اللي في النص ليها نفس
+        // المسافة على الاتجاهين، فالوسط هو وسط العرض الكامل — مش وسط
+        // المساحة اللي بعد زرار الرجوع. الزرار والإجراء فوقها على الجانبين.
+        child: Stack(
+          alignment: AlignmentDirectional.center,
           children: [
-            // الدايرة بتفضل موجودة بعرضها حتى لو مفيش رجوع، عشان العنوان
-            // ما يتزحلقش لما تختفي.
-            if (onBack != null)
-              OmranBackButton(onTap: onBack)
-            else
-              const SizedBox(width: AppSize.backTap, height: AppSize.backTap),
-            const SizedBox(width: AppSpace.blockGap - _backInset),
-            Expanded(
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSize.backTap + AppSpace.blockGap - _backInset,
+              ),
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Text(title, style: AppText.of(context).cardTitle, overflow: TextOverflow.ellipsis),
+                  Text(
+                    title,
+                    textAlign: TextAlign.center,
+                    style: AppText.of(context).cardTitle,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                   if (subtitle != null)
-                    Text(subtitle!,
-                        style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.fieldLabel), overflow: TextOverflow.ellipsis),
+                    Text(
+                      subtitle!,
+                      textAlign: TextAlign.center,
+                      style: AppText.of(context)
+                          .caption
+                          .copyWith(color: AppColors.fieldLabel),
+                      overflow: TextOverflow.ellipsis,
+                    ),
                 ],
               ),
             ),
-            if (actionLabel != null)
-              TextButton(
-                onPressed: onAction,
-                child: Text(
-                  actionLabel!,
-                  style: AppText.of(context).caption.copyWith(color: AppColors.muted)
-                      .copyWith(color: AppColors.primary),
-                ),
+            Positioned.fill(
+              child: Row(
+                children: [
+                  // الدايرة بتفضل موجودة بعرضها حتى لو مفيش رجوع.
+                  if (onBack != null)
+                    OmranBackButton(onTap: onBack)
+                  else
+                    const SizedBox(
+                      width: AppSize.backTap,
+                      height: AppSize.backTap,
+                    ),
+                  const Spacer(),
+                  if (actionLabel != null)
+                    TextButton(
+                      onPressed: onAction,
+                      child: Text(
+                        actionLabel!,
+                        style: AppText.of(context)
+                            .caption
+                            .copyWith(color: AppColors.primary),
+                      ),
+                    ),
+                ],
               ),
+            ),
           ],
         ),
-      ),
+        ),
         ),
         const _OfflineStrip(),
       ],
