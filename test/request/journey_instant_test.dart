@@ -84,9 +84,6 @@ class _Cat implements CatalogRepository {
 
 class _Acc implements AccountRepository {
   @override
-  Future<List<CustomerAddress>> fetchAddresses() async =>
-      const <CustomerAddress>[];
-  @override
   dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
 }
 

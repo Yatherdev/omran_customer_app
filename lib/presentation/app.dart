@@ -17,7 +17,6 @@ import 'features/account/complaint_screen.dart';
 import 'features/account/warranties_screen.dart';
 import 'features/account/account_details_screen.dart';
 import 'features/account/change_password_screen.dart';
-import 'features/account/addresses_screen.dart';
 import 'features/account/language_screen.dart';
 import 'features/finance/finance_screen.dart';
 import 'features/auth/profile_screen.dart';
@@ -457,10 +456,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/account/password',
         builder: (_, __) => const ChangePasswordScreen(),
-      ),
-      GoRoute(
-        path: '/account/addresses',
-        builder: (_, __) => const AddressesScreen(),
       ),
       GoRoute(
         path: '/account/language',

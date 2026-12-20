@@ -6,8 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/nav_guard.dart';
-import '../../../core/app_error_reporter.dart';
-import '../../../data/account_repository.dart';
 import '../../../data/auth_repository.dart';
 import '../../../data/catalog_repository.dart';
 import '../../../data/models.dart';
@@ -54,9 +52,6 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
   bool _submitting = false;
   bool _offline = false;
   String? _error;
-  /// عنوان التسليم اللي هيستخدمه submit_request: الافتراضي من
-  /// customer_addresses، ولو مفيش area البروفايل.
-  String? _address;
 
   @override
   void initState() {
@@ -100,35 +95,15 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
         for (final e in signed)
           if (e != null) e.key: e.value,
       };
-      // العنوان المحفوظ للتسليم — فشله ميكسرش الملخص.
-      String? address;
-      try {
-        final addresses =
-            await ref.read(accountRepositoryProvider).fetchAddresses();
-        final a = addresses.where((x) => x.isDefault).firstOrNull ??
-            (addresses.isEmpty ? null : addresses.first);
-        if (a != null) {
-          address = [a.city, a.street, a.landmark ?? '']
-              .map((s) => s.trim())
-              .where((s) => s.isNotEmpty)
-              .join('، ');
-        }
-      } catch (e) {
-        // العنوان مش أساسي للمراجعة، بس فشل قراءته لازم يبان في السجل.
-        AppErrorReporter.instance.report(
-          screen: 'summary_screen',
-          operation: 'load_default_address',
-          error: e,
-        );
-        address = null;
-      }
+      // التسليم من «بياناتي»: مساحة العنوان اللي اتسجلت وقت التسجيل.
+      // مفيش جدول عناوين منفصل — submit_request بياخد مساحة البروفايل.
+
       if (!mounted) return;
       setState(() {
         _sectionName = sectionName;
         _urls
           ..clear()
           ..addAll(urls);
-        _address = address;
         _loading = false;
         _offline = false;
       });
@@ -405,10 +380,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                                   .valueOrNull?['area'] as String?)
                               ?.trim() ??
                           '';
-                      final shown = (_address?.isNotEmpty == true
-                              ? _address!
-                              : profileArea)
-                          .trim();
+                      final shown = profileArea;
                       if (shown.isEmpty) return const SizedBox.shrink();
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -423,7 +395,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                             alignment: AlignmentDirectional.centerStart,
                             child: TextButton(
                               onPressed: () async {
-                                await context.push('/account/addresses');
+                                context.push('/account/details');
                                 if (context.mounted) _load();
                               },
                               child: const Text('تغيير'),

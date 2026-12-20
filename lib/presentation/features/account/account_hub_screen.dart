@@ -8,7 +8,6 @@ import '../../../data/account_repository.dart';
 import '../../../data/auth_repository.dart';
 import '../../../data/realtime_db_tick.dart';
 import '../../../core/auth_strings.dart';
-import '../../../core/formatters.dart';
 import '../../../core/kit/app_icons.dart';
 import '../../../widgets/app_bell_button.dart';
 import '../../../widgets/feedback.dart';
@@ -90,7 +89,6 @@ class AccountHubScreen extends ConsumerWidget {
                     label: 'بياناتي',
                     onTap: () => context.push('/account/details'),
                   ),
-                  const _AddressCountRow(),
                   AccountRow(
                     icon: Icons.language_outlined,
                     label: 'اللغة',
@@ -353,18 +351,6 @@ Future<void> _launchPhone(
 }
 
 
-/// «العناوين» بعدد العناوين الحقيقي — الرقم بيتحدّث مع أي إضافة أو حذف.
-final _addressCountProvider = FutureProvider<int>((ref) async {
-  ref.watch(realtimeDbTickProvider);
-  try {
-    final list = await ref.watch(accountRepositoryProvider).fetchAddresses();
-    return list.length;
-  } catch (e) {
-    logError('account_hub_screen._addressCountProvider', e);
-    return 0;
-  }
-});
-
 /// هل عند العميل ضمان ساري؟ اللي بيحدد كلمة «سارية» جنب ضماناتي.
 final _hasActiveWarrantyProvider = FutureProvider<bool>((ref) async {
   ref.watch(realtimeDbTickProvider);
@@ -377,26 +363,6 @@ final _hasActiveWarrantyProvider = FutureProvider<bool>((ref) async {
   }
 });
 
-class _AddressCountRow extends ConsumerWidget {
-  const _AddressCountRow();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final count = ref.watch(_addressCountProvider).valueOrNull ?? 0;
-    return AccountRow(
-      icon: Icons.location_on_outlined,
-      label: 'العناوين',
-      value: count == 0 ? null : _addressPhrase(count),
-      onTap: () => context.push('/account/addresses'),
-    );
-  }
-}
-
-String _addressPhrase(int n) {
-  if (n == 1) return 'عنوان واحد';
-  if (n == 2) return 'عنوانين';
-  return '${formatCountAr(n)} عناوين';
-}
 
 class _WarrantyRow extends ConsumerWidget {
   const _WarrantyRow();

@@ -7,34 +7,6 @@ import 'auth_repository.dart';
 
 /// Saved delivery address (max 5, one default - enforced in the UI and
 /// by convention; the DB allows the rows, the app owns the limit).
-class CustomerAddress {
-  const CustomerAddress({
-    required this.id,
-    required this.label,
-    required this.city,
-    required this.street,
-    this.landmark,
-    required this.isDefault,
-  });
-
-  final String id;
-  final String label;
-  final String city;
-  final String street;
-  final String? landmark;
-  final bool isDefault;
-
-  factory CustomerAddress.fromJson(Map<String, dynamic> j) =>
-      CustomerAddress(
-        id: j['id'] as String,
-        label: j['label'] as String? ?? 'البيت',
-        city: j['city'] as String? ?? '',
-        street: j['street'] as String? ?? '',
-        landmark: j['landmark'] as String?,
-        isDefault: j['is_default'] as bool? ?? false,
-      );
-}
-
 class Warranty {
   const Warranty({
     required this.id,
@@ -72,62 +44,6 @@ class AccountRepository {
   final SupabaseClient _client;
 
   String get _uid => _client.auth.currentUser!.id;
-
-  // -- addresses ---------------------------------------------------------
-
-  Future<List<CustomerAddress>> fetchAddresses() async {
-    final rows = await _client
-        .from('customer_addresses')
-        .select('id, label, city, street, landmark, is_default, sort')
-        .eq('customer_id', _uid)
-        .order('is_default', ascending: false)
-        .order('sort');
-    return [for (final r in rows) CustomerAddress.fromJson(r)];
-  }
-
-  Future<void> saveAddress(CustomerAddress? existing, {
-    required String label,
-    required String city,
-    required String street,
-    String? landmark,
-    required bool isDefault,
-  }) async {
-    if (isDefault) {
-      await _client
-          .from('customer_addresses')
-          .update({'is_default': false})
-          .eq('customer_id', _uid)
-          .eq('is_default', true);
-    }
-    final row = {
-      'customer_id': _uid,
-      'label': label,
-      'city': city,
-      'street': street,
-      'landmark': landmark,
-      'is_default': isDefault,
-    };
-    if (existing == null) {
-      await _client.from('customer_addresses').insert(row);
-    } else {
-      await _client
-          .from('customer_addresses')
-          .update(row)
-          .eq('id', existing.id);
-    }
-  }
-
-  Future<void> deleteAddress(String id) async {
-    await _client.from('customer_addresses').delete().eq('id', id);
-    // Promote the next address if the default was removed.
-    final rest = await fetchAddresses();
-    if (rest.isNotEmpty && !rest.any((a) => a.isDefault)) {
-      await _client
-          .from('customer_addresses')
-          .update({'is_default': true})
-          .eq('id', rest.first.id);
-    }
-  }
 
   // -- warranties ----------------------------------------------------------
 

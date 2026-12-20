@@ -146,10 +146,6 @@ class _FakeCatalog implements CatalogRepository {
 
 class _FakeAccount implements AccountRepository {
   @override
-  Future<List<CustomerAddress>> fetchAddresses() async =>
-      const <CustomerAddress>[];
-
-  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
