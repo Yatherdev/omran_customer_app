@@ -70,9 +70,13 @@ class _AnswerRow extends StatelessWidget {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 120),
         curve: Curves.easeOut,
-        height: height,
-        padding:
-            const EdgeInsets.symmetric(horizontal: AppSpace.rowPadH),
+        // الارتفاع أدنى مش ثابت: لو النص لفّ على سطرين الكارت بيكبر بدل
+        // ما يعمل overflow.
+        constraints: BoxConstraints(minHeight: height),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpace.rowPadH,
+          vertical: 6,
+        ),
         decoration: BoxDecoration(
           color: picked ? AppColors.rowFillPicked : AppColors.rowFill,
           borderRadius: BorderRadius.circular(AppRadius.row),
@@ -118,9 +122,11 @@ class _CounterRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: height,
-      padding:
-          const EdgeInsets.symmetric(horizontal: AppSpace.rowPadH),
+      constraints: BoxConstraints(minHeight: height),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpace.rowPadH,
+        vertical: 6,
+      ),
       decoration: BoxDecoration(
         color: AppColors.rowFill,
         borderRadius: BorderRadius.circular(AppRadius.row),

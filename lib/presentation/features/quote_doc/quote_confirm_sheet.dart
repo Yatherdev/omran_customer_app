@@ -140,7 +140,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
               ),
               const SizedBox(height: 16),
               Align(
-                alignment: AlignmentDirectional.centerStart,
+                alignment: AlignmentDirectional.centerEnd,
                 child: Semantics(
                   button: true,
                   label: 'اقفل',
@@ -165,9 +165,9 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
               ),
               const SizedBox(height: 8),
               Align(
-                alignment: AlignmentDirectional.centerEnd,
+                alignment: AlignmentDirectional.centerStart,
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       'تأكيد الطلب',
@@ -377,8 +377,9 @@ class _MethodRow extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: 54,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
+        // الارتفاع من المحتوى: العنوان + الوصف + الهامش، مش رقم ثابت.
+        constraints: const BoxConstraints(minHeight: 54),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
           color: selected ? AppColors.cardTop : AppColors.surface,
           borderRadius: BorderRadius.circular(14),
@@ -418,9 +419,38 @@ class _MethodRow extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    title,
-                    style: AppText.of(context).cardTitle.copyWith(color: AppColors.heading),
+                  // الـpill جنب العنوان على اليمين، مش مرمية على الشمال.
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          title,
+                          style: AppText.of(context)
+                              .cardTitle
+                              .copyWith(color: AppColors.heading),
+                        ),
+                      ),
+                      if (fastest) ...[
+                        const SizedBox(width: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.fastestChipBg,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: AppColors.quietLine),
+                          ),
+                          child: Text(
+                            'الأسرع',
+                            style: AppText.of(context)
+                                .caption
+                                .copyWith(color: AppColors.labelSection),
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                   const SizedBox(height: 2),
                   Text(
@@ -430,22 +460,6 @@ class _MethodRow extends StatelessWidget {
                 ],
               ),
             ),
-            if (fastest)
-              Container(
-                height: 17,
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                decoration: BoxDecoration(
-                  color: AppColors.fastestChipBg,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: AppColors.quietLine),
-                ),
-                child: Center(
-                  child: Text(
-                    'الأسرع',
-                    style: AppText.of(context).caption.copyWith(color: AppColors.labelSection),
-                  ),
-                ),
-              ),
           ],
         ),
       ),

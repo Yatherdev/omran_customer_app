@@ -263,7 +263,7 @@ class _TransferNumberField extends StatelessWidget {
           initialValue: initial,
           onChanged: onChanged,
           textDirection: TextDirection.ltr,
-          textAlign: TextAlign.right,
+          textAlign: TextAlign.start,
           style: AppText.of(context).body.copyWith(color: AppColors.body).copyWith(color: AppColors.heading),
           decoration: InputDecoration(
             hintText: hint,

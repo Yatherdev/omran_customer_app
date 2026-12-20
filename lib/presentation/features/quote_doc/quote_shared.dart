@@ -551,14 +551,33 @@ class QuotePaymentStages extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        rows[i].label,
-                        style: TextStyle(
-                          fontFamily: AppText.sans,
-                          fontSize: context.sizes.f(11.5),
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.heading,
-                        ),
+                      // النسبة جنب اسم الدفعة على اليمين، مش مرمية تحت المبلغ.
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.baseline,
+                        textBaseline: TextBaseline.alphabetic,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              rows[i].label,
+                              style: TextStyle(
+                                fontFamily: AppText.sans,
+                                fontSize: context.sizes.f(11.5),
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.heading,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            quotePercentAr(rows[i].percent),
+                            style: TextStyle(
+                              fontFamily: AppText.sans,
+                              fontSize: context.sizes.f(11.5),
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.quietText,
+                            ),
+                          ),
+                        ],
                       ),
                       if (rows[i].no == dueNow) ...[
                         const SizedBox(height: 4),
@@ -572,28 +591,14 @@ class QuotePaymentStages extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 10),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      quoteMoneyAr(rows[i].amount),
-                      style: TextStyle(
-                        fontFamily: AppText.sans,
-                        fontSize: context.sizes.f(13),
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      quotePercentAr(rows[i].percent),
-                      style: TextStyle(
-                        fontFamily: AppText.sans,
-                        fontSize: context.sizes.f(9.5),
-                        color: AppColors.quietText,
-                      ),
-                    ),
-                  ],
+                Text(
+                  quoteMoneyAr(rows[i].amount),
+                  style: TextStyle(
+                    fontFamily: AppText.sans,
+                    fontSize: context.sizes.f(13),
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primary,
+                  ),
                 ),
               ],
             ),
