@@ -149,7 +149,8 @@ class OmranListRow extends StatelessWidget {
               const SizedBox(width: AppSpace.s8),
               chip!,
             ] else if (chevron)
-              const Icon(Icons.chevron_left,
+              // في RTL السهم بيتقلب لوحده، فـchevron_right بيطلع شايل لليسار.
+              const Icon(Icons.chevron_right,
                   size: AppIconSize.md, color: AppColors.faint),
           ],
         ),

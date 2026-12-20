@@ -4,6 +4,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../../core/legal/legal_doc.dart';
 import '../../../core/workshop_info.dart';
+import '../../../core/formatters.dart';
 import 'account_scaffold.dart';
 import 'about_view.dart';
 import 'legal_view.dart';
@@ -21,7 +22,9 @@ class AboutScreen extends StatelessWidget {
         future: PackageInfo.fromPlatform(),
         builder: (context, snap) => AboutOmranView(
           address: WorkshopInfo.address,
-          phones: '${WorkshopInfo.phone1} و ${WorkshopInfo.phone2}',
+          // أرقام التليفون لاتينية ومعزولة LTR (ADR 004).
+          phones:
+              '${ltrIsolate(WorkshopInfo.phone1Dial)} و ${ltrIsolate(WorkshopInfo.phone2Dial)}',
           hours: WorkshopInfo.hours,
           version: snap.data?.version ?? '١.٠.٠',
           onPrivacy: () => context.push('/account/legal/privacy'),

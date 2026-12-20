@@ -55,14 +55,30 @@ class OmranRequestRow extends StatelessWidget {
                 children: [
                   Text(title, style: AppText.of(context).section),
                   const SizedBox(height: AppSpace.s1),
-                  Text(orderLine, style: AppText.of(context).tiny),
+                  // سطر واحد دايمًا: لو ضاق المكان بيصغر بدل ما يلتف أو يتقطع.
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: Text(
+                      orderLine,
+                      maxLines: 1,
+                      softWrap: false,
+                      style: AppText.of(context).tiny,
+                    ),
+                  ),
                 ],
               ),
             ),
             const SizedBox(width: AppSpace.s8),
-            OmranStatusPill(label: status, tone: tone),
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerEnd,
+                child: OmranStatusPill(label: status, tone: tone),
+              ),
+            ),
             const SizedBox(width: AppSpace.s6),
-            const Icon(Icons.chevron_left,
+            const Icon(Icons.chevron_right,
                 size: AppIconSize.md, color: AppColors.faint),
           ],
         ),
