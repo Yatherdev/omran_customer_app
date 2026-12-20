@@ -4,6 +4,7 @@ import '../core/kit/app_icons.dart';
 import '../core/offline_status.dart';
 import '../data/auth_repository.dart';
 import '../core/theme/theme.dart';
+import 'omran_back_button.dart';
 
 /// هيدر الشاشة: دايرة رجوع، العنوان، سطر الخطوة، وسطر الأوضة لما يكون فيه أوض.
 /// الارتفاع ٤٨، و٦٦ لما يبقى فيه سطر أوضة. ممنوع AppBar خام في أي شاشة.
@@ -48,8 +49,7 @@ class AppHeader extends StatelessWidget {
             // الدايرة بتفضل موجودة بعرضها حتى لو مفيش رجوع، عشان العنوان
             // ما يتزحلقش لما تختفي.
             if (onBack != null)
-              AppIconButton(
-                  paths: OmranIcons.back, onTap: onBack, label: 'رجوع')
+              OmranBackButton(onTap: onBack)
             else
               const SizedBox(width: AppSize.backTap, height: AppSize.backTap),
             const SizedBox(width: AppSpace.blockGap - _backInset),
