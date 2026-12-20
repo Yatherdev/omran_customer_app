@@ -148,7 +148,8 @@ class ProductionView extends StatelessWidget {
                   child: Text('افتح محادثة الفني',
                       style: AppText.of(context).body.copyWith(height: 1.5)),
                 ),
-                const Icon(Icons.chevron_left,
+                // في RTL السهم بيتقلب لوحده، فـchevron_right بيطلع شايل لليسار.
+                const Icon(Icons.chevron_right,
                     size: AppIconSize.md, color: AppColors.faint),
               ],
             ),
