@@ -244,7 +244,7 @@ class QuoteStamp extends StatelessWidget {
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    'رقم ${quoteSealNoAr(offerNumber, issuedAt)}',
+                    'رقم ${quoteOfferNoAr(offerNumber)}',
                     maxLines: 1,
                     style: TextStyle(
                       fontFamily: AppText.sans,

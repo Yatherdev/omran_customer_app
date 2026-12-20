@@ -21,6 +21,8 @@ class AccountHubView extends StatelessWidget {
     required this.onWarranties,
     required this.onComplaint,
     required this.onAbout,
+    required this.onReplacement,
+    required this.onTerms,
     required this.onWhatsapp,
     required this.onCall,
     this.onCallSecond,
@@ -48,6 +50,8 @@ class AccountHubView extends StatelessWidget {
   final VoidCallback onWarranties;
   final VoidCallback onComplaint;
   final VoidCallback onAbout;
+  final VoidCallback onReplacement;
+  final VoidCallback onTerms;
   final VoidCallback onWhatsapp;
   final VoidCallback onCall;
   final VoidCallback? onCallSecond;
@@ -162,6 +166,16 @@ class AccountHubView extends StatelessWidget {
             icon: Icons.info_outline,
             label: 'عن عمران',
             onTap: onAbout,
+          ),
+          OmranListRow(
+            icon: Icons.assignment_return_outlined,
+            label: 'سياسة الاستبدال',
+            onTap: onReplacement,
+          ),
+          OmranListRow(
+            icon: Icons.description_outlined,
+            label: 'الشروط والأحكام',
+            onTap: onTerms,
           ),
         ]),
         const SizedBox(height: AppSpace.s16),

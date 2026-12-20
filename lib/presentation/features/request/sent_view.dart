@@ -16,6 +16,8 @@ class SentView extends StatelessWidget {
     required this.title,
     required this.orderLine,
     required this.orderNumber,
+    this.orderType,
+    this.submittedAt,
     required this.steps,
     required this.onTrack,
     required this.onShare,
@@ -31,6 +33,11 @@ class SentView extends StatelessWidget {
 
   /// رقم الطلب الرسمي OM-XXXXXX — بيتكتب كبير في التذكرة زي شاشة الإرسال.
   final String orderNumber;
+
+  /// نوع الطلب والوقت اللي اتبعت فيه — زي ما الإيصال بيعرضهم. لو الاتنين
+  /// فاضيين الصف بيتخفي.
+  final String? orderType;
+  final String? submittedAt;
   final List<OmranSentStep> steps;
   final VoidCallback onTrack;
   final VoidCallback onShare;
@@ -112,6 +119,26 @@ class SentView extends StatelessWidget {
                     const SizedBox(height: AppSpace.s16),
                     const _Perforation(),
                     const SizedBox(height: AppSpace.s16),
+                    if (orderType != null || submittedAt != null) ...[
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (orderType != null)
+                            Expanded(
+                              child: _SentCell(
+                                  label: 'نوع الطلب', value: orderType!),
+                            ),
+                          if (orderType != null && submittedAt != null)
+                            const SizedBox(width: AppSpace.s16),
+                          if (submittedAt != null)
+                            Expanded(
+                              child:
+                                  _SentCell(label: 'الوقت', value: submittedAt!),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpace.s16),
+                    ],
                     if (steps.isNotEmpty) ...[
                       Text(stepsTitle, style: text.section),
                       const SizedBox(height: AppSpace.s4),
@@ -296,6 +323,28 @@ class _Perforation extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// خانة في التذكرة: عنوان صغير فوق قيمة.
+class _SentCell extends StatelessWidget {
+  const _SentCell({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppText.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: text.caption),
+        const SizedBox(height: AppSpace.s6),
+        Text(value,
+            style: text.bodyMedium.copyWith(color: AppColors.heading)),
+      ],
     );
   }
 }

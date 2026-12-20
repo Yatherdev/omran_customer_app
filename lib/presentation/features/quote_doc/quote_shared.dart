@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/quote_repository.dart';
 import 'quote_document.dart';
+import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
 
 
@@ -108,14 +109,12 @@ class QuoteAmountBlock extends StatelessWidget {
     super.key,
     required this.label,
     required this.amount,
-    this.currencySize = 10,
     this.amountSize = 26,
     this.color = AppColors.primary,
   });
 
   final String label;
   final num? amount;
-  final double currencySize;
   final double amountSize;
   final Color color;
 
@@ -133,30 +132,23 @@ class QuoteAmountBlock extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 2),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [
-            Text(
-              quoteNumAr(amount),
-              style: TextStyle(
-                fontFamily: AppText.sans,
-                fontSize: amountSize,
-                fontWeight: FontWeight.w700,
-                height: 1.1,
-                color: color,
-              ),
+        // قاعدة المبلغ: رقم + مسافة غير قابلة للكسر + «ج.م» في نص واحد،
+        // فمستحيل ينفصلوا على سطرين. FittedBox بيصغّرهم لو الكارت ضيق.
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(
+            formatEgp(amount),
+            maxLines: 1,
+            softWrap: false,
+            style: TextStyle(
+              fontFamily: AppText.sans,
+              fontSize: amountSize,
+              fontWeight: FontWeight.w700,
+              height: 1.1,
+              color: color,
             ),
-            const SizedBox(width: 4),
-            Text(
-              'ج.م',
-              style: TextStyle(
-                fontFamily: AppText.sans,
-                fontSize: currencySize,
-                color: AppColors.quietText,
-              ),
-            ),
-          ],
+          ),
         ),
       ],
     );

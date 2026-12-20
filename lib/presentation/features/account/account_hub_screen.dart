@@ -60,6 +60,9 @@ class AccountHubScreen extends ConsumerWidget {
               onWarranties: () => context.push('/account/warranties'),
               onComplaint: () => context.push('/account/complaint'),
               onAbout: () => context.push('/account/about'),
+              onReplacement: () =>
+                  context.push('/account/legal/replacement'),
+              onTerms: () => context.push('/account/legal/terms'),
               onWhatsapp: () => _contact(context, ref, whatsapp: true),
               onCall: () => _contact(context, ref, whatsapp: false),
               onCallSecond: () => _launchPhone(
