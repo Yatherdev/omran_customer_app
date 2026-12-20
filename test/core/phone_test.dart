@@ -8,11 +8,11 @@ import 'package:omran/core/phone.dart';
 void main() {
   group('normalizePhoneDigits', () {
     test('الأرقام العربي-هندية بتتحول للاتينية', () {
-      expect(normalizePhoneDigits('٠١٠٢٣٤٥٦٧٨٩٠'), '01023456789');
+      expect(normalizePhoneDigits('٠١٠٢٣٤٥٦٧٨٩'), '01023456789');
     });
 
     test('الأرقام الفارسية بتتحول للاتينية', () {
-      expect(normalizePhoneDigits('۰۱۰۲۳۴۵۶۷۸۹۰'), '01023456789');
+      expect(normalizePhoneDigits('۰۱۰۲۳۴۵۶۷۸۹'), '01023456789');
     });
 
     test('المسافات والشرطات والأقواس بتتشال', () {
