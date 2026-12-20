@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/enums.dart';
+import '../../../../core/error_log.dart';
 import '../../../../data/catalog_repository.dart';
 import '../../../../data/journey_repository.dart';
 import '../../../../data/models.dart';
