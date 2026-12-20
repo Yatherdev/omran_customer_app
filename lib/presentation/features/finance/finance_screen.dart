@@ -344,7 +344,7 @@ class _RequestRow extends StatelessWidget {
             SizedBox(
               width: s.d(84),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     formatNumberAr(row.totalEgp),
@@ -430,7 +430,7 @@ class _PaymentRow extends StatelessWidget {
             SizedBox(
               width: s.d(84),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     formatNumberAr(row.amountEgp),

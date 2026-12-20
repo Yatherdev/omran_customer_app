@@ -59,7 +59,7 @@ class AccountHubView extends StatelessWidget {
             if (bell != null) const SizedBox(width: AppSpace.s12),
             Expanded(
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('حسابي', style: AppText.of(context).title),
                   const SizedBox(height: AppSpace.s2),

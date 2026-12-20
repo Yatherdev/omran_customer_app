@@ -42,7 +42,7 @@ class _ReviewerCard extends StatelessWidget {
             ),
           ),
           Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(date,
                   style: AppText.of(context).tiny

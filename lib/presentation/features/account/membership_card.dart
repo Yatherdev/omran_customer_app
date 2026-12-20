@@ -72,7 +72,7 @@ class MembershipCard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                            crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               SvgPicture.asset(
                                 'assets/brand/omran-lockup-dark.svg',

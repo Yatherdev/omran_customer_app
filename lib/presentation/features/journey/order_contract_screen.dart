@@ -199,7 +199,7 @@ class _ContractBody extends StatelessWidget {
                   // السطر، والتاريخ ما بيتقسمش.
                   Flexible(
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           'عقد رقم ${ltrIsolate('${c['number'] ?? ''}')}',
