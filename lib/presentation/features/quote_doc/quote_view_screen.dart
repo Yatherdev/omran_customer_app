@@ -511,10 +511,36 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
       final bandSrcH = _pdfContentHeight / scale;
       final totalH = src.height.toDouble();
 
+      // نقط القطع: أقرب سطر فاضي حوالين حد الصفحة، عشان مفيش سطر نص يتقطع
+      // بين صفحتين.
+      final raw = await src.toByteData(format: ui.ImageByteFormat.rawRgba);
+      final px = raw!.buffer.asUint8List();
+      final w = src.width;
+      bool blankRow(int row) {
+        final base = row * w * 4;
+        for (var x = 0; x < w; x += 3) {
+          final i = base + x * 4;
+          if (px[i] < 200 || px[i + 1] < 200 || px[i + 2] < 200) return false;
+        }
+        return true;
+      }
+
+      double cutFrom(double start, double want) {
+        final end = math.min(start + want, totalH);
+        for (var d = 0; d < 60; d++) {
+          for (final cand in <double>[end - d, end + d]) {
+            final r = cand.round();
+            if (r > start + 40 && r < totalH && blankRow(r)) return cand;
+          }
+        }
+        return end;
+      }
+
       final doc0 = pw.Document();
       var y = 0.0;
       while (y < totalH) {
-        final h = math.min(bandSrcH, totalH - y);
+        final cut = cutFrom(y, bandSrcH);
+        final h = math.min(cut - y, totalH - y);
         final band = await _cutBand(src, y.toInt(), h.ceil());
         final bandPng = await band.toByteData(format: ui.ImageByteFormat.png);
         band.dispose();
@@ -531,7 +557,9 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
             ),
           ),
         );
-        y += h;
+        // آخر شريط رفيع بيتضم للصفحة اللي قبله بدل صفحة زيادة.
+        if (totalH - cut < 80) break;
+        y = cut;
       }
       src.dispose();
 
