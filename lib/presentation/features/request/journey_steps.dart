@@ -241,31 +241,31 @@ String resumeLeafFor(Map<String, dynamic> request) {
   final rooms = roomsOf(request);
   // مفيش أوض لسه: الرجوع لاختيار الأوض، وهو أول خطوة في الوضعين.
   if (rooms.isEmpty) return 'rooms';
-  for (var i = 0; i < rooms.length; i++) {
-    final room = rooms[i];
-    // الصور أول خطوة في الأوضة: أوضة من غير صور ترجع للكاميرا.
-    final photos = (room['photo_ids'] as List?) ?? const <dynamic>[];
-    if (photos.isEmpty) return 'room/$i/camera';
-    // بعد الصور: ملاحظات الصور (مالهاش أثر على الأوضة نفسها)، وبعدها المكان.
-    final place = (room['place_photo_id'] as String?)?.trim() ?? '';
-    // شاشة الأسئلة هي اللي بتكتب style و level و needs.
-    final needs = (room['needs'] as List?) ?? const <dynamic>[];
-    final answered = needs.isNotEmpty ||
-        room['style'] != null ||
-        room['level'] != null ||
-        room['doors'] != null ||
-        room['kitchen'] != null ||
-        room['chairs'] != null;
-    if (!answered && place.isEmpty) return 'room/$i/place';
-    if (!answered) return 'room/$i/questions';
-    // شاشة المقاسات هي اللي بتكتب fields.
-    final fields = room['fields'];
-    final sized = fields is Map && fields.isNotEmpty;
-    if (!sized) return 'room/$i/size';
-    // آخر خطوة في الأوضة: ملاحظات الأوضة.
-    final notes = (room['notes'] as String?)?.trim() ?? '';
-    if (notes.isEmpty) return 'room/$i/notes';
-  }
+  // أوضة واحدة بس في الرحلة: الرجوع دايماً على أوضة ٠.
+  const i = 0;
+  final room = rooms.first;
+  // الصور أول خطوة في الأوضة: أوضة من غير صور ترجع للكاميرا.
+  final photos = (room['photo_ids'] as List?) ?? const <dynamic>[];
+  if (photos.isEmpty) return 'room/$i/camera';
+  // بعد الصور: ملاحظات الصور (مالهاش أثر على الأوضة نفسها)، وبعدها المكان.
+  final place = (room['place_photo_id'] as String?)?.trim() ?? '';
+  // شاشة الأسئلة هي اللي بتكتب style و level و needs.
+  final needs = (room['needs'] as List?) ?? const <dynamic>[];
+  final answered = needs.isNotEmpty ||
+      room['style'] != null ||
+      room['level'] != null ||
+      room['doors'] != null ||
+      room['kitchen'] != null ||
+      room['chairs'] != null;
+  if (!answered && place.isEmpty) return 'room/$i/place';
+  if (!answered) return 'room/$i/questions';
+  // شاشة المقاسات هي اللي بتكتب fields.
+  final fields = room['fields'];
+  final sized = fields is Map && fields.isNotEmpty;
+  if (!sized) return 'room/$i/size';
+  // آخر خطوة في الأوضة: ملاحظات الأوضة.
+  final notes = (room['notes'] as String?)?.trim() ?? '';
+  if (notes.isEmpty) return 'room/$i/notes';
   final priorities = request['priorities'];
   final hasPriorities = priorities is List && priorities.isNotEmpty;
   final band = request['budget_band'];

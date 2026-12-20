@@ -14,7 +14,6 @@ import '../../../widgets/app_step_bar.dart';
 import 'room_journey.dart';
 import 'journey_controller.dart';
 import 'journey_steps.dart';
-import '../../navigation/app_nav.dart';
 import '../../../core/theme/theme.dart';
 
 class RoomFlowShell extends ConsumerStatefulWidget {
@@ -108,12 +107,9 @@ class _RoomFlowShellState extends ConsumerState<RoomFlowShell> {
     }
   }
 
-  /// مكان الأوضة في المسار، من الصفر.
-  int get _roomZero {
-    final raw = widget.state.pathParameters['index'] ?? '0';
-    // رقم مش رقم في المسار كان بيكسر الشاشة (int.parse).
-    return safeIndexParam(raw);
-  }
+  /// مكان الأوضة في المسار، من الصفر. الرحلة أوضة واحدة، فرقم الخطوة
+  /// بيتحسب على أوضة ٠ مهما كان اللي في المسار.
+  int get _roomZero => 0;
 
   @override
   Widget build(BuildContext context) {

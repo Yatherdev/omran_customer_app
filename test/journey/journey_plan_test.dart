@@ -165,7 +165,7 @@ void main() {
       expect(leaf, 'room/0/notes');
     });
 
-    test('أول أوضة ناقصة هي اللي بنرجع لها', () {
+    test('الرجوع دايماً على أوضة ٠، حتى لو الطلب القديم فيه أكتر من أوضة', () {
       final leaf = resumeLeafFor(req(<Map<String, dynamic>>[
         room(),
         <String, dynamic>{
@@ -176,7 +176,7 @@ void main() {
           'notes': '',
         },
       ]));
-      expect(leaf, 'room/1/camera');
+      expect(leaf, 'budget');
     });
 
     test('كل الأوض كاملة: الأولويات والميزانية', () {

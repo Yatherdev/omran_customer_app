@@ -100,16 +100,9 @@ class _RoomNotesScreenState extends ConsumerState<RoomNotesScreen> {
     // الحفظ في الخلفية والانتقال فوري: البيانات في الكنترولر،
     // ولو الحفظ فشل بيرجع يحاول لوحده.
     unawaited(_ctl.flush());
-    final last = widget.index + 1 >= _journey.rooms.length;
-    if (!last) {
-      pushOnce(context, 
-        '/request/${widget.requestId}/room/${widget.index + 1}/camera',
-      );
-    } else {
-      // بعد آخر أوضة: الأولويات والميزانية، وبعدها المراجعة. المواعيد
-      // اتشالت من الرحلة (fd4ceee)، فمفيش خطوة ميعاد هنا.
-      pushOnce(context, '/request/${widget.requestId}/budget');
-    }
+    // بعد الملاحظات: الأولويات والميزانية، وبعدها المراجعة. الرحلة أوضة
+    // واحدة، فمفيش أوضة تانية بعدها. (المواعيد اتشالت من الرحلة.)
+    pushOnce(context, '/request/${widget.requestId}/budget');
   }
 
   @override
