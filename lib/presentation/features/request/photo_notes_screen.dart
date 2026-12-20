@@ -12,6 +12,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../data/catalog_repository.dart';
 import '../../../data/models.dart';
+import '../../../core/nav_guard.dart';
 import '../../../core/kit/app_icons.dart';
 import '../../../widgets/app_banner.dart';
 import '../../../widgets/app_button.dart';
@@ -141,7 +142,7 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
     await _ctl.flush();
     if (!mounted) return;
     // الخطوة اللي بعد ملاحظات الصور في كل أوضة: مكان الأوضة.
-    context.push(_placeRoute);
+    pushOnce(context, _placeRoute);
   }
 
   @override

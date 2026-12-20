@@ -2,7 +2,6 @@
 // آخر خطوة في كل أوضة. الصور مرقّمة فوق، والملاحظة بتتكتب في الأوضة نفسها.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../data/catalog_repository.dart';
 import '../../../data/models.dart';
@@ -12,6 +11,7 @@ import '../../../widgets/app_field.dart';
 import '../../../widgets/app_flow_body.dart';
 import '../../../widgets/app_hero.dart';
 import '../../../widgets/app_section_label.dart';
+import '../../../core/nav_guard.dart';
 import '../../../core/kit/app_icons.dart';
 import '../../../widgets/app_skeleton.dart';
 import '../../../widgets/app_thumb_strip.dart';
@@ -101,13 +101,13 @@ class _RoomNotesScreenState extends ConsumerState<RoomNotesScreen> {
     if (!mounted) return;
     final last = widget.index + 1 >= _journey.rooms.length;
     if (!last) {
-      context.push(
+      pushOnce(context, 
         '/request/${widget.requestId}/room/${widget.index + 1}/camera',
       );
     } else {
       // بعد آخر أوضة: الأولويات والميزانية، وبعدها المراجعة. المواعيد
       // اتشالت من الرحلة (fd4ceee)، فمفيش خطوة ميعاد هنا.
-      context.push('/request/${widget.requestId}/budget');
+      pushOnce(context, '/request/${widget.requestId}/budget');
     }
   }
 

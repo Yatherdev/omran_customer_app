@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/nav_guard.dart';
 import '../../../core/app_error_reporter.dart';
 import '../../../data/account_repository.dart';
 import '../../../data/auth_repository.dart';
@@ -40,8 +41,14 @@ class SummaryScreen extends ConsumerStatefulWidget {
 }
 
 class _SummaryScreenState extends ConsumerState<SummaryScreen> {
-  Map<String, dynamic>? _request;
-  List<RequestPhoto> _photos = [];
+  /// موديل المسودة الوحيد: الأوض والصور والملاحظات والميزانية من الكنترولر.
+  JourneyState get _draft =>
+      ref.read(journeyControllerProvider(widget.requestId));
+  List<RoomDraft> get _rooms => _draft.rooms;
+  List<RequestPhoto> get _photos => _draft.photos;
+
+  /// اسم قسم الطلب — من قسم المسودة نفسه، مش قراءة تانية من السيرفر.
+  String _sectionName = '';
   final Map<String, String> _urls = {};
   bool _loading = true;
   bool _submitting = false;
@@ -59,9 +66,24 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
 
   Future<void> _load() async {
     try {
-      final repo = ref.read(requestRepositoryProvider);
-      final request = await repo.fetchRequest(widget.requestId);
-      final photos = await repo.fetchPhotos(widget.requestId);
+      // المسودة من الكنترولر — نفس المصدر اللي العدّاد بيقرا منه،
+      // فمستحيل الشاشة تعدّ حاجة غير اللي بتعرضها.
+      await ref
+          .read(journeyControllerProvider(widget.requestId).notifier)
+          .ensureRead();
+      if (!mounted) return;
+      final draft = _draft;
+      final photos = draft.photos;
+      String sectionName = '';
+      try {
+        final cats =
+            await ref.read(catalogRepositoryProvider).fetchCategories();
+        for (final c in cats) {
+          if (c.id == draft.categoryId) sectionName = c.nameAr;
+        }
+      } catch (e) {
+        logError('summary_screen._load.categories', e);
+      }
       // التوقيع بالتوازي: صورة واحدة بتفشل متسقطش الشاشة — بتتخطى
       // وباقي الصور بتظهر بلينكاتها.
       final catalog = ref.read(catalogRepositoryProvider);
@@ -102,8 +124,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
       }
       if (!mounted) return;
       setState(() {
-        _request = request;
-        _photos = photos;
+        _sectionName = sectionName;
         _urls
           ..clear()
           ..addAll(urls);
@@ -122,16 +143,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
     }
   }
 
-  String get _section {
-    final raw = _request?['categories'];
-    final c = raw is Map ? Map<String, dynamic>.from(raw) : null;
-    return (c?['name_ar'] as String?) ?? 'طلبك';
-  }
-
-  List<Map<String, dynamic>> get _rooms =>
-      ((_request?['rooms'] as List?) ?? const [])
-          .map((e) => Map<String, dynamic>.from(e as Map))
-          .toList();
+  String get _section => _sectionName.isEmpty ? 'طلبك' : _sectionName;
 
   static const _levelLabels = {
     'economy': 'اقتصادي',
@@ -141,15 +153,13 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
 
   /// One line per room: how many measurements were filled, which needs were
   /// picked, and the style/level/door answers. Nothing here is a price.
-  String _roomDetail(Map<String, dynamic> room) {
-    final fields = (room['fields'] as Map?) ?? const {};
-    final needs = (room['needs'] as List?) ?? const [];
+  String _roomDetail(RoomDraft room) {
     final parts = <String>[
-      '${arDigits(fields.length)} مقاسات',
-      if ((room['style'] as String?)?.isNotEmpty == true) room['style'] as String,
-      if (_levelLabels[room['level']] != null) _levelLabels[room['level']]!,
-      if ((room['door_swing'] as String?)?.isNotEmpty == true) 'فتح أبواب',
-      needs.isEmpty ? 'مفيش احتياجات متحددة' : needs.join(' · '),
+      '${arDigits(room.fields.length)} مقاسات',
+      if ((room.style ?? '').isNotEmpty) room.style!,
+      if (_levelLabels[room.level] != null) _levelLabels[room.level]!,
+      if ((room.doors ?? '').isNotEmpty) 'فتح أبواب',
+      room.needs.isEmpty ? 'مفيش احتياجات متحددة' : room.needs.join(' · '),
     ];
     return parts.join(' · ');
   }
@@ -160,8 +170,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
   String get _notesSummary {
     final notes = <String>[
       for (final room in _rooms)
-        if ((room['notes'] as String?)?.trim().isNotEmpty == true)
-          (room['notes'] as String).trim(),
+        if (room.notes.trim().isNotEmpty) room.notes.trim(),
     ];
     if (notes.isEmpty) return 'مفيش ملاحظات';
     final text = notes.join(' · ');
@@ -178,8 +187,10 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
 
   /// «X من Y جاهزة»: من الكنترولر، اللي بيعد اللي اتحفظ فعلًا
   /// (صور + مكان + إجابات + مقاسات لكل أوضة، والأولويات على الطلب).
+  /// العدّاد بنفس عدد خطوات الشريط: خطوة بخطوة، والخطوة بتتحسب جاهزة
+  /// بس لما يكون فيها محتوى فعلًا.
   ({int done, int total}) get _readiness =>
-      ref.read(journeyControllerProvider(widget.requestId)).readiness;
+      journeyProgress(_draft, journeyPlanOf(ref, widget.requestId));
 
   Future<void> _submit() async {
     setState(() {
@@ -205,12 +216,12 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
       if (!mounted) return;
       await ref.read(requestRepositoryProvider).submit(widget.requestId);
       if (!mounted) return;
-      context.push('/request/${widget.requestId}/sent');
+      pushOnce(context, '/request/${widget.requestId}/sent');
     } catch (e) {
       final failure = SubmitRequestException.from(e);
       if (!mounted) return;
       if (failure.alreadySent) {
-        context.push('/request/${widget.requestId}/sent');
+        pushOnce(context, '/request/${widget.requestId}/sent');
         return;
       }
       setState(() => _error = failure.messageAr);
@@ -219,13 +230,17 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
     }
   }
 
-  void _edit(String route) => context.push('/request/${widget.requestId}/$route');
+  void _edit(String route) => pushOnce(context, '/request/${widget.requestId}/$route');
 
   /// «ملاحظاتك» بتجمع ملاحظات كل الأوض، فلازم التعديل يوصّل لأي أوضة منهم —
   /// مش لآخر أوضة بس. أوضة واحدة: ندخل عليها على طول. أكتر: نعرض الأوض كلها
   /// بملاحظاتها والعميل يختار اللي عايز يعدّلها.
   Future<void> _editNotes() async {
-    if (_rooms.isEmpty) return;
+    if (_rooms.isEmpty) {
+      // مفيش أوضة = مفيش خطوة تروحلها. بنقول للعميل بدل زرار ميّت.
+      setState(() => _error = 'مفيش أوضة في الطلب لسه، ابدأ من اختيار الأوضة.');
+      return;
+    }
     if (_rooms.length == 1) {
       _edit('room/0/notes');
       return;
@@ -248,11 +263,11 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
             ),
             for (var i = 0; i < _rooms.length; i++)
               ListTile(
-                title: Text('${arDigits(i + 1)}. ${_rooms[i]['name_ar'] ?? ''}',
+                title: Text('${arDigits(i + 1)}. ${_rooms[i].nameAr}',
                     style: AppText.of(ctx).bodyMedium),
                 subtitle: Text(
-                  ((_rooms[i]['notes'] as String?)?.trim().isNotEmpty ?? false)
-                      ? (_rooms[i]['notes'] as String).trim()
+                  _rooms[i].notes.trim().isNotEmpty
+                      ? _rooms[i].notes.trim()
                       : 'مفيش ملاحظات',
                   style: AppText.of(ctx).caption,
                 ),
@@ -306,7 +321,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                 ),
       body: _loading
           ? const AppSkeletonList(rows: 5)
-          : _request == null
+          : !_draft.loaded || _draft.readFailed
               ? AppEmptyState(
                   title: 'مفيش طلب لسه',
                   message: 'ابدأ بصورة، وبعدها الملخص بيتكوّن لوحده.',
@@ -345,7 +360,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                       const SizedBox(height: AppSpace.x2),
                       for (var i = 0; i < _rooms.length; i++) ...[
                         AppSummaryRow(
-                          title: '${arDigits(i + 1)}. ${_rooms[i]['name_ar'] ?? ''}',
+                          title: '${arDigits(i + 1)}. ${_rooms[i].nameAr}',
                           detail: _roomDetail(_rooms[i]),
                           // تعديل الأوضة بيفتح أول خطوة فيها (الصور)،
                           // مش الأسئلة في النص.
@@ -439,17 +454,18 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
   /// سطر الميزانية لطلبات الفرش الكامل: الشريحة أو المبلغ اللي العميل كتبه.
   String _budgetSummary() {
     final parts = <String>[];
-    final band = _request?['budget_band'] as String?;
-    if (band != null && band != 'undecided') {
+    final project = _draft.project;
+    final band = project.budgetBand;
+    if (band != 'undecided') {
       for (final b in kBudgets) {
         if (b.key == band) parts.add(b.label);
       }
     }
-    final min = _request?['budget_min'];
-    final max = _request?['budget_max'];
+    final min = project.budgetMin;
+    final max = project.budgetMax;
     if (min is num || max is num) {
       parts.add(
-        'من ${min is num ? arDigits(min) : '—'} إلى ${max is num ? arDigits(max) : '—'}',
+        'من ${min != null ? arDigits(min) : '—'} إلى ${max != null ? arDigits(max) : '—'}',
       );
     }
     return parts.isEmpty ? 'مش متحدد' : parts.join(' · ');

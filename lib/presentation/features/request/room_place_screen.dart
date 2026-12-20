@@ -2,11 +2,11 @@
 // صورة واحدة للمكان بتتربط بالأوضة دي بس عن طريق room_index.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../data/catalog_repository.dart';
 import '../../../data/request_repository.dart';
+import '../../../core/nav_guard.dart';
 import '../../../core/kit/app_icons.dart';
 import '../../../widgets/app_banner.dart';
 import '../../../widgets/app_button.dart';
@@ -156,7 +156,7 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
   /// الترتيب بقى: أوضة الأول، وبعدها صور. فالأوضة موجودة دايمًا هنا.
   Future<void> _goNext() async {
     if (_requestId == null) {
-      context.pushReplacement('/request/new/rooms');
+      replaceOnce(context, '/request/new/rooms');
       return;
     }
     if (_journey.rooms.isEmpty || widget.index >= _journey.rooms.length) {
@@ -165,7 +165,7 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
     }
     await _ctl.flush();
     if (!mounted) return;
-    context.push('/request/$_requestId/room/${widget.index}/questions');
+    pushOnce(context, '/request/$_requestId/room/${widget.index}/questions');
   }
 
   void _next() => _goNext();

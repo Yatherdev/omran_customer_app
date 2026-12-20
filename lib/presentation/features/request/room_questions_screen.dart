@@ -3,8 +3,8 @@
 // في مكان الأوضة دي في الطلب.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
+import '../../../core/nav_guard.dart';
 import '../../../core/kit/app_icons.dart';
 import '../../../widgets/app_banner.dart';
 import '../../../widgets/app_button.dart';
@@ -144,7 +144,7 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
     }
     // لو الأوضة مالهاش أسئلة اختيارية، مفيش صفحة فاضية: بنكمّل على المقاسات.
     if (!roomHasQuestions(_roomName)) {
-      context.pushReplacement(
+      replaceOnce(context, 
         '/request/${widget.requestId}/room/${widget.index}/size',
       );
       return;
@@ -214,7 +214,7 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
     // بنستنى الحفظ الحالي، ومابنمنعش الانتقال لو فشل.
     await _ctl.flush();
     if (!mounted) return;
-    context.push('/request/${widget.requestId}/room/${widget.index}/size');
+    pushOnce(context, '/request/${widget.requestId}/room/${widget.index}/size');
   }
 
   @override

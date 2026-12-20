@@ -5,7 +5,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../data/catalog_repository.dart';
@@ -17,6 +16,7 @@ import '../../../widgets/app_confirm_dialog.dart';
 import '../../../widgets/app_drop_zone.dart';
 import '../../../widgets/app_flow_body.dart';
 import '../../../widgets/app_hero.dart';
+import '../../../core/nav_guard.dart';
 import '../../../core/kit/app_icons.dart';
 import '../../../widgets/app_skeleton.dart';
 import '../../../widgets/app_thumb_strip.dart';
@@ -230,7 +230,7 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
       await _savePhotoIds(ids);
       if (!mounted) return;
       // بعد الصور: «ملاحظات الصور»، خطوة لكل أوضة.
-      context.push('/request/${widget.requestId}/room/${widget.index}/photo-notes');
+      pushOnce(context, '/request/${widget.requestId}/room/${widget.index}/photo-notes');
     } catch (e) {
       logError('room_camera_screen._next', e);
       if (mounted) setState(() => _error = 'مش قادرين نحفظ الصورة، جرّب تاني.');

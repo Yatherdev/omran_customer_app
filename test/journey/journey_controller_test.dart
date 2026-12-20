@@ -7,6 +7,7 @@ import 'package:omran/data/models.dart';
 import 'package:omran/presentation/features/request/full_furnishing_journey.dart'
     show PickedRoom;
 import 'package:omran/presentation/features/request/journey_controller.dart';
+import 'package:omran/presentation/features/request/journey_steps.dart';
 
 /// مخزن وهمي: بيسجّل كل حفظ، وبيقدر يفشل عن قصد.
 class FakeStore implements JourneyStore {
@@ -352,12 +353,18 @@ void main() {
   });
 
   group('العدّاد', () {
-    test('بيعد اللي اتحفظ فعلًا', () async {
+    test('بيعد خطوات الشريط، والخطوة بتتحسب لما يكون فيها محتوى', () async {
       await boot();
       final s = container.read(journeyControllerProvider('r1'));
-      // صورة + مكان + أسئلة + مقاسات = ٤، + الأولويات = ٥ من ٥.
-      expect(s.readiness.done, 5);
-      expect(s.readiness.total, 5);
+      const plan = JourneyPlan(roomCount: 1);
+      final p = journeyProgress(s, plan);
+      // نفس عدد خطوات الشريط.
+      expect(p.total, plan.stops.length);
+      // الفيكستشر فيه: أوضة بقسمها، صور، مكان، أسئلة، مقاسات، ملاحظات،
+      // أولويات وميزانية = ٦ خطوات. الناقص: ملاحظات الصور، والمراجعة
+      // (مبتتحسبش غير بعد الإرسال).
+      expect(p.done, 6);
+      expect(p.done, lessThan(p.total));
     });
   });
 }

@@ -4,11 +4,11 @@
 // والاختيار المحفوظ بيترجع من الطلب مش من ذاكرة التطبيق.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../data/catalog_repository.dart';
 import '../../../data/models.dart';
 import '../../../data/request_repository.dart';
+import '../../../core/nav_guard.dart';
 import '../../../core/kit/app_icons.dart';
 import '../../../core/kit/app_sections.dart';
 import '../../../widgets/app_banner.dart';
@@ -164,27 +164,59 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
         });
         return;
       }
+      // القسم بيتحل من الكتالوج قبل أي حفظ: السيرفر بيرفض أوضة من غير قسم.
+      final resolved = <PickedRoom>[
+        for (final room in picked)
+          PickedRoom(
+            roomKey: room.roomKey,
+            categoryId: _index
+                    .idFor(room.nameAr, roomKey: room.roomKey)
+                    ?.trim() ??
+                room.categoryId.trim(),
+            nameAr: room.nameAr,
+          ),
+      ];
+      final missing = <String>[
+        for (final room in resolved)
+          if (room.categoryId.isEmpty) room.nameAr,
+      ];
+      if (missing.isNotEmpty) {
+        setState(() {
+          _error = 'مش قادرين نحدد قسم ${missing.first} دلوقتي، جرّب تاني.';
+          _saving = false;
+        });
+        return;
+      }
       var id = _requestId;
       if (id == null) {
         // المسودة بتتعمل بقسمها من أول لحظة.
-        final known = picked.first.categoryId.trim();
         id = await ref.read(requestRepositoryProvider).createDraft(
-              categoryId: known.isEmpty ? null : known,
+              categoryId: resolved.first.categoryId,
             );
         _requestId = id;
-        // الاختيار اللي اتسجل قبل المسودة بيتنقل لمفتاح الطلب.
-        final ctl = ref.read(journeyControllerProvider(id).notifier);
-        for (final room in picked) {
-          ctl.pickRoom(room);
-        }
-        await ctl.flush();
-        if (mounted) setState(() {});
-      } else {
-        await ref.read(journeyControllerProvider(id).notifier).flush();
       }
+      final ctl = ref.read(journeyControllerProvider(id).notifier);
+      // الاختيار اللي اتسجل قبل المسودة بيتنقل لمفتاح الطلب.
+      for (final room in resolved) {
+        ctl.pickRoom(room);
+      }
+      for (var i = 0; i < resolved.length; i++) {
+        ctl.setRoomCategory(i, resolved[i].categoryId);
+      }
+      final saved = await ctl.flush();
+      if (!saved) {
+        // أوضة مش محفوظة = رحلة كاملة بتضيع. بنوقف هنا ونقول السبب.
+        if (!mounted) return;
+        setState(() {
+          _error = ctl.lastError ?? 'مش قادرين نحفظ الاختيار، جرّب تاني.';
+          _saving = false;
+        });
+        return;
+      }
+      if (mounted) setState(() {});
       if (!mounted) return;
       // بعد الاختيار دايمًا: كاميرا أول أوضة.
-      context.push('/request/$id/room/0/camera');
+      pushOnce(context, '/request/$id/room/0/camera');
     } catch (e) {
       logError('room_picker_screen._next', e);
       if (mounted) {
@@ -240,6 +272,10 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
   }
 
   Widget _build(List<Category> rows) {
+    // الكتالوج اللي الشاشة شايفاه هو اللي بيحدد قسم الأوضة وقت الاختيار.
+    // قبل كده كان بيتحفظ جوّه «كمّل» بس، فأول اختيار كان دايمًا من غير قسم
+    // والسيرفر كان يرفض الحفظ.
+    if (rows.isNotEmpty) _cats = rows;
     final cards = _cards();
     final plan = journeyPlanOf(ref, _requestId);
     final step = plan.stepOf(JourneyPlan.roomsKey);

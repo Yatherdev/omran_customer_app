@@ -4,8 +4,8 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
+import '../../../core/nav_guard.dart';
 import '../../../core/app_error_reporter.dart';
 import '../../../core/app_failure.dart';
 import '../../../core/error_log.dart';
@@ -74,12 +74,12 @@ Future<String?> startSingleSection({
     );
     if (!context.mounted) return null;
     if (openRoomPicker) {
-      context.push('/request/$id/rooms');
+      pushOnce(context, '/request/$id/rooms');
       return null;
     }
     // الأوضة اتحفظت في الطلب فوق، فبندخل على الكاميرا على طول - مفيش خطوة
     // اختيار أوضة تانية مهما كان القسم.
-    context.push('/request/$id/room/0/camera');
+    pushOnce(context, '/request/$id/room/0/camera');
     return null;
   } catch (e) {
     logError('start_single_section', e);

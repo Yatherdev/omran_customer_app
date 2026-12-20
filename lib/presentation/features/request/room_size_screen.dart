@@ -2,8 +2,8 @@
 // حقول القياس اتنقلت هنا من شاشة الأسئلة زي ما هي: نفس الصفوف، نفس الحفظ.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
+import '../../../core/nav_guard.dart';
 import '../../../core/kit/app_icons.dart';
 import '../../../widgets/app_banner.dart';
 import '../../../widgets/app_button.dart';
@@ -161,7 +161,7 @@ class _RoomSizeScreenState extends ConsumerState<RoomSizeScreen> {
     // القيم اتكتبت في الكنترولر مع كل حرف — هنا بنستنى الحفظ بس.
     await _ctl.flush();
     if (!mounted) return;
-    context.push('/request/${widget.requestId}/room/${widget.index}/notes');
+    pushOnce(context, '/request/${widget.requestId}/room/${widget.index}/notes');
   }
 
   @override

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/nav_guard.dart';
 import '../../../core/kit/app_icons.dart';
 import '../../../widgets/app_banner.dart';
 import '../../../widgets/app_button.dart';
@@ -89,7 +90,7 @@ class _OrderBudgetScreenState extends ConsumerState<OrderBudgetScreen> {
     await _ctl.flush();
     if (!mounted) return;
     // الخطوة اللي بعد الميزانية في الخطة هي المراجعة.
-    context.push('/request/${widget.requestId}/review');
+    pushOnce(context, '/request/${widget.requestId}/review');
   }
 
   /// الرجوع: بنحفظ الأول، ولو الحفظ فشل بنفضل مكاننا.

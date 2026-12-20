@@ -62,6 +62,10 @@ class _FakeCatalog implements CatalogRepository {
       'https://example.test/$bucket/$path';
 
   @override
+  Future<List<Category>> fetchCategories() async =>
+      const <Category>[Category(id: 'cat-1', nameAr: 'مطبخ', imagePath: null)];
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
@@ -82,8 +86,27 @@ class _FakeJourneyController extends JourneyController {
   int flushes = 0;
 
   @override
-  JourneyState build(String requestId) =>
-      JourneyState(requestId: requestId, loaded: true);
+  JourneyState build(String requestId) => JourneyState(
+        requestId: requestId,
+        loaded: true,
+        // المسودة نفسها: أوضة بقسمها وصورة — المراجعة بتقرا من هنا.
+        categoryId: 'cat-1',
+        rooms: const <RoomDraft>[
+          RoomDraft(roomKey: 'kitchen', categoryId: 'cat-1', nameAr: 'المطبخ'),
+        ],
+        photos: const <RequestPhoto>[
+          RequestPhoto(
+            id: 'p0',
+            requestId: 'r1',
+            slotKey: 'wall',
+            kind: 'reference',
+            storagePath: 'r1/p0.jpg',
+          ),
+        ],
+      );
+
+  @override
+  Future<void> ensureRead() async {}
 
   @override
   Future<bool> flush() async {

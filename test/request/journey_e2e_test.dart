@@ -1,0 +1,424 @@
+// الرحلة كاملة من أول شاشة لآخر شاشة، على الشاشات الحقيقية.
+//
+// اختيار الأوضة ← الصور ← ملاحظات الصور ← المكان ← الأسئلة ← المقاسات
+// ← الملاحظات ← الأولويات والميزانية ← المراجعة.
+// بعد كل خطوة: مفيش رسالة خطأ، والمراجعة فيها القسم والعدّاد الصح.
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:omran/core/kit/app_sections.dart';
+import 'package:omran/core/nav_guard.dart';
+import 'package:omran/core/theme/theme.dart';
+import 'package:omran/data/account_repository.dart';
+import 'package:omran/data/catalog_repository.dart';
+import 'package:omran/data/models.dart';
+import 'package:omran/data/request_repository.dart';
+import 'package:omran/presentation/features/request/journey_controller.dart';
+import 'package:omran/presentation/features/request/order_budget_screen.dart';
+import 'package:omran/presentation/features/request/photo_notes_screen.dart';
+import 'package:omran/presentation/features/request/room_camera_screen.dart';
+import 'package:omran/presentation/features/request/room_flow_shell.dart';
+import 'package:omran/presentation/features/request/room_notes_screen.dart';
+import 'package:omran/presentation/features/request/room_picker_screen.dart';
+import 'package:omran/presentation/features/request/room_place_screen.dart';
+import 'package:omran/presentation/features/request/room_questions_screen.dart';
+import 'package:omran/presentation/features/request/room_size_screen.dart';
+import 'package:omran/presentation/features/request/summary_screen.dart';
+import 'package:omran/widgets/app_button.dart';
+
+/// داتابيز في الذاكرة: نفس اللي بيحصل على السيرفر — اللي بيتحفظ بيتقرا تاني.
+class _Db {
+  Map<String, dynamic> doc = <String, dynamic>{
+    'id': 'r1',
+    'status': 'draft',
+    'draft': true,
+    'rooms': <dynamic>[],
+    'categories': <String, dynamic>{'name_ar': 'المطبخ'},
+  };
+  final List<Map<String, dynamic>> photos = <Map<String, dynamic>>[];
+  int submits = 0;
+
+  Map<String, dynamic> copy(Object? v) =>
+      jsonDecode(jsonEncode(v)) as Map<String, dynamic>;
+
+  List<Map<String, dynamic>> get rooms =>
+      ((doc['rooms'] as List?) ?? const []).cast<Map<String, dynamic>>();
+}
+
+class _FakeRepo implements RequestRepository {
+  _FakeRepo(this.db);
+  final _Db db;
+
+  @override
+  Future<String> createDraft({String? categoryId}) async {
+    db.doc = <String, dynamic>{
+      ...db.doc,
+      if (categoryId != null) 'category_id': categoryId,
+    };
+    return 'r1';
+  }
+
+  @override
+  Future<Map<String, dynamic>?> fetchRequest(String id) async => db.copy(db.doc);
+
+  @override
+  Future<List<RequestPhoto>> fetchPhotos(String requestId) async =>
+      <RequestPhoto>[for (final row in db.photos) RequestPhoto.fromJson(row)];
+
+  @override
+  Future<Map<String, dynamic>> submit(String requestId) async {
+    db.submits++;
+    db.doc = <String, dynamic>{...db.doc, 'status': 'submitted', 'draft': false};
+    return db.doc;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _FakeStore implements JourneyStore {
+  _FakeStore(this.db);
+  final _Db db;
+
+  @override
+  Future<Map<String, dynamic>?> fetchRequest(String id) async => db.copy(db.doc);
+
+  @override
+  Future<List<RequestPhoto>> fetchPhotos(String requestId) async =>
+      <RequestPhoto>[for (final row in db.photos) RequestPhoto.fromJson(row)];
+
+  @override
+  Future<void> saveRooms(
+    String requestId,
+    List<Map<String, dynamic>> rooms, {
+    String? categoryId,
+    List<String> removedRoomKeys = const <String>[],
+  }) async {
+    db.doc = <String, dynamic>{
+      ...db.doc,
+      'rooms': db.copy(<String, dynamic>{'r': rooms})['r'],
+      if (categoryId != null) 'category_id': categoryId,
+    };
+  }
+
+  @override
+  Future<void> saveProject(
+    String requestId, {
+    required List<String> priorities,
+    String? budgetBand,
+    int? budgetMin,
+    int? budgetMax,
+  }) async {
+    db.doc = <String, dynamic>{
+      ...db.doc,
+      'priorities': priorities,
+      'budget_band': budgetBand,
+      'budget_min': budgetMin,
+      'budget_max': budgetMax,
+    };
+  }
+
+  @override
+  Future<void> savePhotoNote(String photoId, String? note) async {
+    for (final row in db.photos) {
+      if (row['id'] == photoId) row['note'] = note;
+    }
+  }
+}
+
+class _FakeCatalog implements CatalogRepository {
+  @override
+  Future<List<Category>> fetchCategories() async => <Category>[
+        for (final s in omranSections)
+          Category(id: 'cat-${s.id}', nameAr: s.title, imagePath: null),
+      ];
+
+  @override
+  Future<String> signedUrl(String bucket, String path) async =>
+      'https://example.test/$bucket/$path';
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _FakeAccount implements AccountRepository {
+  @override
+  Future<List<CustomerAddress>> fetchAddresses() async =>
+      const <CustomerAddress>[];
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+GoRouter _router() => GoRouter(
+      initialLocation: '/request/new/rooms',
+      routes: <RouteBase>[
+        GoRoute(
+          path: '/request/new/rooms',
+          builder: (_, __) => const RoomPickerScreen(),
+        ),
+        ShellRoute(
+          builder: (context, state, child) =>
+              RoomFlowShell(state: state, child: child),
+          routes: <RouteBase>[
+            GoRoute(
+              path: '/request/:id/room/:index/camera',
+              builder: (_, state) => RoomCameraScreen(
+                requestId: state.pathParameters['id'],
+                index: int.parse(state.pathParameters['index']!),
+              ),
+            ),
+            GoRoute(
+              path: '/request/:id/room/:index/photo-notes',
+              builder: (_, state) => PhotoNotesScreen(
+                requestId: state.pathParameters['id']!,
+                index: int.parse(state.pathParameters['index']!),
+              ),
+            ),
+            GoRoute(
+              path: '/request/:id/room/:index/place',
+              builder: (_, state) => RoomPlaceScreen(
+                requestId: state.pathParameters['id'],
+                index: int.parse(state.pathParameters['index']!),
+              ),
+            ),
+            GoRoute(
+              path: '/request/:id/room/:index/questions',
+              builder: (_, state) => RoomQuestionsScreen(
+                requestId: state.pathParameters['id']!,
+                index: int.parse(state.pathParameters['index']!),
+              ),
+            ),
+            GoRoute(
+              path: '/request/:id/room/:index/size',
+              builder: (_, state) => RoomSizeScreen(
+                requestId: state.pathParameters['id']!,
+                index: int.parse(state.pathParameters['index']!),
+              ),
+            ),
+            GoRoute(
+              path: '/request/:id/room/:index/notes',
+              builder: (_, state) => RoomNotesScreen(
+                requestId: state.pathParameters['id']!,
+                index: int.parse(state.pathParameters['index']!),
+              ),
+            ),
+          ],
+        ),
+        GoRoute(
+          path: '/request/:id/budget',
+          builder: (_, state) =>
+              OrderBudgetScreen(requestId: state.pathParameters['id']!),
+        ),
+        GoRoute(
+          path: '/request/:id/review',
+          builder: (_, state) =>
+              SummaryScreen(requestId: state.pathParameters['id']!),
+        ),
+        GoRoute(
+          path: '/request/:id/sent',
+          builder: (_, __) => const Scaffold(body: Text('sent-screen')),
+        ),
+      ],
+    );
+
+/// تطبيق الرحلة كامل على الشاشات الحقيقية، بمخزن في الذاكرة.
+Future<GoRouter> _pumpJourney(WidgetTester tester, _Db db) async {
+  await tester.binding.setSurfaceSize(const Size(390, 844));
+  final router = _router();
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: <Override>[
+        requestRepositoryProvider.overrideWith((ref) => _FakeRepo(db)),
+        journeyStoreProvider.overrideWith((ref) => _FakeStore(db)),
+        catalogRepositoryProvider.overrideWith((ref) => _FakeCatalog()),
+        accountRepositoryProvider.overrideWith((ref) => _FakeAccount()),
+      ],
+      child: MaterialApp.router(
+        theme: buildAppTheme(
+          const Sizes(width: 390, height: 844, scale: 1, textScale: 1),
+        ),
+        routerConfig: router,
+        debugShowCheckedModeBanner: false,
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return router;
+}
+
+void main() {
+  testWidgets('الرحلة كاملة: من اختيار الأوضة للمراجعة من غير خطأ واحد',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    // خطوط التست مربعة (Ahem) فالنص العربي بيطلع أعرض من الحقيقة وبيعمل
+    // overflow مش موجود على الجهاز. بنتجاهل overflow بس — أي استثناء تاني
+    // بيفشّل التست زي العادي.
+    final originalOnError = FlutterError.onError;
+    FlutterError.onError = (FlutterErrorDetails details) {
+      if (details.exceptionAsString().contains('overflowed')) return;
+      originalOnError?.call(details);
+    };
+    addTearDown(() => FlutterError.onError = originalOnError);
+    resetPushGuard();
+    final db = _Db();
+    // صورة واحدة موجودة على الطلب (بدل الكاميرا في التست).
+    db.photos.add(<String, dynamic>{
+      'id': 'ph1',
+      'request_id': 'r1',
+      'slot_key': null,
+      'kind': 'reference',
+      'storage_path': 'r1/ph1.jpg',
+      'sort': 0,
+      'room_index': 0,
+    });
+    final router = _router();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: <Override>[
+          requestRepositoryProvider.overrideWith((ref) => _FakeRepo(db)),
+          journeyStoreProvider.overrideWith((ref) => _FakeStore(db)),
+          catalogRepositoryProvider.overrideWith((ref) => _FakeCatalog()),
+          accountRepositoryProvider.overrideWith((ref) => _FakeAccount()),
+        ],
+        child: MaterialApp.router(
+          theme: buildAppTheme(
+            const Sizes(width: 390, height: 844, scale: 1, textScale: 1),
+          ),
+          routerConfig: router,
+          debugShowCheckedModeBanner: false,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // خطوط التست مربعة (Ahem) فالنص العربي بيطلع أعرض من الحقيقة وبيعمل
+    // overflow مش موجود على الجهاز — بنتجاهل overflow بس، وأي استثناء تاني
+    // بيفشّل التست.
+    void drain(String where) {
+      Object? e;
+      while ((e = tester.takeException()) != null) {
+        final text = e.toString();
+        if (text.contains('overflowed')) continue;
+        fail('استثناء في $where: $text');
+      }
+    }
+
+    Future<void> tapPrimary(String where) async {
+      final button = find.byType(AppButton);
+      expect(button, findsWidgets, reason: 'مفيش زرار أساسي في $where');
+      await tester.ensureVisible(button.first);
+      await tester.tap(button.first);
+      await tester.pumpAndSettle();
+      drain(where);
+      // مفيش بانر خطأ بعد أي خطوة.
+      expect(
+        find.textContaining('مش قادرين'),
+        findsNothing,
+        reason: 'رسالة خطأ في $where',
+      );
+    }
+
+    // ١ · اختيار الأوضة.
+    await tester.tap(find.text('المطبخ'));
+    await tester.pumpAndSettle();
+    drain('اختيار الأوضة');
+    await tapPrimary('اختيار الأوضة');
+
+    expect(find.byType(RoomCameraScreen), findsOneWidget);
+    expect(db.rooms, hasLength(1));
+    expect(db.rooms.first['category_id'], isNotEmpty);
+
+    // ٢ · الصور.
+    await tapPrimary('الصور');
+    expect(find.byType(PhotoNotesScreen), findsOneWidget);
+
+
+    // ٣ · ملاحظات الصور.
+    await tester.enterText(find.byType(TextField).first, 'الحيطة الشمال');
+    await tester.pumpAndSettle();
+    drain('ملاحظات الصور');
+    await tapPrimary('ملاحظات الصور');
+    expect(find.byType(RoomPlaceScreen), findsOneWidget);
+
+
+    // ٤ · المكان.
+    await tester.tap(find.text('المكان جاهز للقياس'));
+    await tester.pumpAndSettle();
+    drain('المكان');
+    await tapPrimary('المكان');
+    expect(find.byType(RoomQuestionsScreen), findsOneWidget);
+
+
+    // ٥ · الأسئلة.
+    await tapPrimary('الأسئلة');
+    expect(find.byType(RoomSizeScreen), findsOneWidget);
+
+
+    // ٦ · المقاسات.
+    await tapPrimary('المقاسات');
+    expect(find.byType(RoomNotesScreen), findsOneWidget);
+
+
+    // ٧ · الملاحظات.
+    await tester.enterText(find.byType(TextField).first, 'باب على الشمال');
+    await tester.pumpAndSettle();
+    drain('الملاحظات');
+    await tapPrimary('الملاحظات');
+    expect(find.byType(OrderBudgetScreen), findsOneWidget);
+
+
+    // ٨ · الأولويات والميزانية.
+    await tapPrimary('الأولويات والميزانية');
+    expect(find.byType(SummaryScreen), findsOneWidget);
+
+
+    // ٩ · المراجعة: القسم والعدّاد والأوضة والمقاسات.
+    expect(find.text('المطبخ'), findsWidgets);
+    expect(find.text('طلبك'), findsNothing);
+    expect(find.textContaining('جاهزة'), findsWidgets);
+    expect(find.textContaining('من ٠'), findsNothing);
+    expect(db.doc['rooms'], hasLength(1));
+    expect(db.rooms.first['notes'], 'باب على الشمال');
+    expect((db.rooms.first['fields'] as Map), isNotEmpty);
+    expect(db.doc['category_id'], isNotEmpty);
+
+  });
+
+  testWidgets('دوسة مكررة على «كمّل» مبتوقعش التطبيق ومبتفتحش شاشتين',
+      (tester) async {
+    resetPushGuard();
+    final db = _Db();
+    db.photos.add(<String, dynamic>{
+      'id': 'ph1',
+      'request_id': 'r1',
+      'slot_key': null,
+      'kind': 'reference',
+      'storage_path': 'r1/ph1.jpg',
+      'sort': 0,
+      'room_index': 0,
+    });
+    await _pumpJourney(tester, db);
+
+    await tester.tap(find.text('المطبخ'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(AppButton).first);
+    await tester.pumpAndSettle();
+    expect(find.byType(RoomCameraScreen), findsOneWidget);
+
+    // دوسة مكررة على «كمّل» قبل ما الشاشة تتنقل.
+    final button = find.byType(AppButton).first;
+    await tester.tap(button);
+    await tester.tap(button, warnIfMissed: false);
+    await tester.pumpAndSettle();
+
+    // شاشة واحدة بس، ومفيش استثناء (تكرار الـpush كان بيرمي
+    // !_keyReservation.contains(key) ويقع التطبيق).
+    expect(tester.takeException(), isNull);
+    expect(find.byType(PhotoNotesScreen), findsOneWidget);
+    expect(find.byType(RoomCameraScreen), findsNothing);
+  });
+}

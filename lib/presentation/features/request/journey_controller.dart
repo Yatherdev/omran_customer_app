@@ -313,32 +313,6 @@ class JourneyState {
           if (p.roomIndex == roomIndex && p.kind != 'place') p,
       ];
 
-  /// «X من Y جاهزة»: بنعد اللي اتحفظ فعلًا لكل أوضة + الأولويات.
-  ({int done, int total}) get readiness {
-    if (rooms.isEmpty) return (done: 0, total: 1);
-    var done = 0;
-    for (var i = 0; i < rooms.length; i++) {
-      final room = rooms[i];
-      if (room.photoIds.isNotEmpty || photosOf(i).isNotEmpty) done++;
-      if (room.placeReady.isNotEmpty) done++;
-      if (_answered(room)) done++;
-      if (_measured(room)) done++;
-    }
-    if (project.priorities.isNotEmpty) done++;
-    return (done: done, total: rooms.length * 4 + 1);
-  }
-
-  static bool _answered(RoomDraft room) =>
-      room.needs.isNotEmpty ||
-      room.style != null ||
-      room.level != null ||
-      room.doors != null ||
-      room.kitchen != null ||
-      room.chairs != null;
-
-  static bool _measured(RoomDraft room) => room.fields.values
-      .any((v) => v is Map && v['value_cm'] != null);
-
   JourneyState copyWith({
     List<RoomDraft>? rooms,
     ProjectDraft? project,
@@ -532,6 +506,18 @@ class JourneyController extends FamilyNotifier<JourneyState, String> {
   void addPhoto(RequestPhoto photo) {
     if (state.photos.any((p) => p.id == photo.id)) return;
     state = state.copyWith(photos: <RequestPhoto>[...state.photos, photo]);
+  }
+
+  /// قسم الأوضة اتحدد من الكتالوج بعد الاختيار — الحفظ بيرفض أوضة من
+  /// غير قسم، فبنكتبه على الأوضة قبل أي حفظ.
+  void setRoomCategory(int index, String categoryId) {
+    if (categoryId.trim().isEmpty) return;
+    _patchRoom(
+      index,
+      (room) => room.categoryId == categoryId.trim()
+          ? room
+          : room.copyWith(categoryId: categoryId.trim()),
+    );
   }
 
   void addPhotoIds(int index, List<String> ids) {

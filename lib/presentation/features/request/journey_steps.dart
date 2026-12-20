@@ -8,6 +8,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'full_furnishing_journey.dart';
+import 'journey_controller.dart';
 import 'order_steps.dart';
 
 /// مرحلة الخطوة: اختيار الأوض، جوه أوضة، أو خطوة على مستوى الطلب كله.
@@ -223,6 +224,56 @@ class JourneyPlan {
   String nextLabelOf(String key, {int room = 0}) {
     final next = nextOf(key, room: room);
     return next == null ? '' : next.label;
+  }
+}
+
+/// تقدّم الرحلة: لكل خطوة من خطوات الشريط، هل فيها محتوى فعلًا؟
+///
+/// العدّاد بيعد **نفس** الخطوات اللي الشريط بيرسمها، والخطوة بتتحسب جاهزة
+/// بس لما يكون فيها حاجة — مش لأنها عدّت. «المراجعة» مبتتحسبش جاهزة غير
+/// بعد الإرسال، فالطلب قبل الإرسال أقصى حاجة فيه «٨ من ٩».
+({int done, int total}) journeyProgress(JourneyState state, JourneyPlan plan) {
+  final stops = plan.stops;
+  var done = 0;
+  for (final stop in stops) {
+    if (_stopDone(state, stop)) done++;
+  }
+  return (done: done, total: stops.length);
+}
+
+bool _stopDone(JourneyState state, JourneyStop stop) {
+  final i = stop.roomIndex ?? 0;
+  final room = state.room(i);
+  switch (stop.key) {
+    case JourneyPlan.roomsKey:
+      return room.roomKey.isNotEmpty && room.categoryId.isNotEmpty;
+    case JourneyPlan.designKey:
+      return room.photoIds.isNotEmpty || state.photosOf(i).isNotEmpty;
+    case JourneyPlan.photoNotesKey:
+      return state
+          .photosOf(i)
+          .any((p) => (p.note ?? '').trim().isNotEmpty);
+    case JourneyPlan.placeKey:
+      return room.placeReady.isNotEmpty && room.placePhotoId != null;
+    case JourneyPlan.questionsKey:
+      return room.needs.isNotEmpty ||
+          room.style != null ||
+          room.level != null ||
+          room.doors != null ||
+          room.kitchen != null ||
+          room.chairs != null;
+    case JourneyPlan.sizeKey:
+      return room.fields.values.any((v) => v is Map && v['value_cm'] != null);
+    case JourneyPlan.roomNotesKey:
+      return room.notes.trim().isNotEmpty;
+    case JourneyPlan.budgetKey:
+      return state.project.priorities.isNotEmpty &&
+          state.project.budgetBand != 'undecided';
+    case JourneyPlan.reviewKey:
+      // المراجعة جاهزة لما الطلب يتبعت — قبل كده لسه خطوة.
+      return false;
+    default:
+      return false;
   }
 }
 
