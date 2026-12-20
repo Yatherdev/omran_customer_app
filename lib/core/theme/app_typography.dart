@@ -65,6 +65,19 @@ final class AppText {
   TextStyle get tiny => _style(
       size: 10, weight: FontWeight.w400, color: AppColors.muted, height: 1.4);
 
+  /// درجة أصغر من السلم الأساسي — لصفحة توقيع العقد.
+  TextStyle get titleSm => _style(
+      size: 18, weight: FontWeight.w700, color: AppColors.heading, height: 1.4);
+
+  TextStyle get sectionSm => _style(
+      size: 15, weight: FontWeight.w700, color: AppColors.heading, height: 1.4);
+
+  TextStyle get bodySm => _style(
+      size: 13, weight: FontWeight.w400, color: AppColors.body, height: 1.6);
+
+  TextStyle get captionSm => _style(
+      size: 11, weight: FontWeight.w400, color: AppColors.muted, height: 1.5);
+
   TextStyle get authField =>
       _style(size: 15, weight: FontWeight.w400, color: AppColors.heading);
 

@@ -123,7 +123,7 @@ class ContractSignView extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('ملخص الطلب', style: AppText.of(context).section),
+                      Text('ملخص الطلب', style: AppText.of(context).sectionSm),
                       const SizedBox(height: AppSpace.s8),
                       Text(
                         'لسه مفيش بنود متسجلة على الطلب ده. الورشة بتضيف البنود '
@@ -140,12 +140,12 @@ class ContractSignView extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('ملخص الطلب', style: AppText.of(context).section),
+                      Text('ملخص الطلب', style: AppText.of(context).sectionSm),
                       if (quoteRef != null && quoteRef!.isNotEmpty)
                         Padding(
                           padding: const EdgeInsets.only(top: 2),
                           child: Text('عرض سعر ${omranIsolate(quoteRef!)}',
-                              style: AppText.of(context).caption),
+                              style: AppText.of(context).captionSm),
                         ),
                       const SizedBox(height: AppSpace.s8),
                       _OrderTable(lines: lines, total: total),
@@ -158,7 +158,7 @@ class ContractSignView extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('الدفعات', style: AppText.of(context).section),
+                      Text('الدفعات', style: AppText.of(context).sectionSm),
                       const SizedBox(height: AppSpace.s8),
                       _PaymentsTable(payments: payments),
                     ],
@@ -186,7 +186,7 @@ class ContractSignView extends StatelessWidget {
                           textBaseline: TextBaseline.alphabetic,
                           children: [
                             Text('التسليم المتوقع',
-                                style: AppText.of(context).caption),
+                                style: AppText.of(context).captionSm),
                             const SizedBox(width: AppSpace.s7),
                             Expanded(
                               child: Text(
@@ -194,7 +194,7 @@ class ContractSignView extends StatelessWidget {
                                 deliveryLabel!.trim().isEmpty
                                     ? '—'
                                     : deliveryLabel!,
-                                style: AppText.of(context).caption.copyWith(
+                                style: AppText.of(context).captionSm.copyWith(
                                       color: AppColors.heading,
                                       fontWeight: FontWeight.w600,
                                     ),
@@ -211,7 +211,7 @@ class ContractSignView extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('التوقيع', style: AppText.of(context).section),
+                    Text('التوقيع', style: AppText.of(context).sectionSm),
                     const SizedBox(height: AppSpace.s8),
                     _SignatureBox(
                       signed: signed,
@@ -228,7 +228,7 @@ class ContractSignView extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('بعد التوقيع', style: AppText.of(context).section),
+                      Text('بعد التوقيع', style: AppText.of(context).sectionSm),
                       const SizedBox(height: AppSpace.s6),
                       for (var i = 0; i < afterSign.length; i++)
                         _StepRow(index: '${i + 1}', step: afterSign[i]),
@@ -357,13 +357,13 @@ class _ContractHero extends StatelessWidget {
                     // رقم العقد: المكان الوحيد اللي بيظهر فيه.
                     Text(
                       'عقد رقم ${omranIsolate(number)}',
-                      style: AppText.of(context).section,
+                      style: AppText.of(context).sectionSm,
                     ),
                     if (issuedLabel != null)
                       Padding(
                         padding: const EdgeInsets.only(top: 2),
                         child: Text(issuedLabel!,
-                            style: AppText.of(context).caption),
+                            style: AppText.of(context).captionSm),
                       ),
                   ],
                 ),
@@ -418,7 +418,7 @@ class _PartyRow extends StatelessWidget {
         children: [
           SizedBox(
             width: 52,
-            child: Text(label, style: AppText.of(context).caption),
+            child: Text(label, style: AppText.of(context).captionSm),
           ),
           Expanded(
             child: Column(
@@ -436,14 +436,14 @@ class _PartyRow extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 2),
                     child: Text(
                       omranIsolate(meta!),
-                      style: AppText.of(context).caption,
+                      style: AppText.of(context).captionSm,
                     ),
                   ),
               ],
             ),
           ),
           const SizedBox(width: AppSpace.s6),
-          Text(side, style: AppText.of(context).caption),
+          Text(side, style: AppText.of(context).captionSm),
         ],
       ),
     );
@@ -459,7 +459,7 @@ class _OrderTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final head = AppText.of(context).caption;
+    final head = AppText.of(context).captionSm;
     return Column(
       children: [
         Row(
@@ -470,7 +470,7 @@ class _OrderTable extends StatelessWidget {
             const SizedBox(width: AppSpace.s6),
             SizedBox(
               width: 92,
-              child: Text('المبلغ', style: head, textAlign: TextAlign.end),
+              child: Text('المبلغ (ج.م)', style: head, textAlign: TextAlign.end),
             ),
           ],
         ),
@@ -497,7 +497,7 @@ class _OrderTable extends StatelessWidget {
                 SizedBox(
                   width: 56,
                   child: Text(l.qty ?? '',
-                      style: AppText.of(context).caption),
+                      style: AppText.of(context).sectionSm),
                 ),
                 const SizedBox(width: AppSpace.s6),
                 SizedBox(
@@ -518,9 +518,9 @@ class _OrderTable extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.baseline,
           textBaseline: TextBaseline.alphabetic,
           children: [
-            Text('الإجمالي', style: AppText.of(context).caption),
+            Text('الإجمالي', style: AppText.of(context).captionSm),
             const Spacer(),
-            Text(total, style: AppText.of(context).title.copyWith(height: 1.2)),
+            Text(total, style: AppText.of(context).sectionSm.copyWith(height: 1.2)),
           ],
         ),
       ],
@@ -536,7 +536,7 @@ class _PaymentsTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final head = AppText.of(context).caption;
+    final head = AppText.of(context).captionSm;
     return Column(
       children: [
         Row(
@@ -545,7 +545,7 @@ class _PaymentsTable extends StatelessWidget {
             SizedBox(width: AppSize.contractColPercent, child: Text('النسبة', style: head)),
             SizedBox(
               width: 88,
-              child: Text('المبلغ', style: head, textAlign: TextAlign.end),
+              child: Text('المبلغ (ج.م)', style: head, textAlign: TextAlign.end),
             ),
             SizedBox(
               width: 72,
@@ -570,19 +570,20 @@ class _PaymentsTable extends StatelessWidget {
                     children: [
                       Text(
                         p.title,
-                        style: AppText.of(context).caption.copyWith(
+                        style: AppText.of(context).captionSm.copyWith(
                             color: AppColors.heading,
                             fontWeight: FontWeight.w600,
                             height: 1.4),
                       ),
                       if (p.note != null)
-                        Text(p.note!, style: AppText.of(context).caption),
+                        Text(p.note!, style: AppText.of(context).captionSm),
                     ],
                   ),
                 ),
                 SizedBox(
                   width: 34,
-                  child: Text(p.percent ?? '', style: head),
+                  child: Text(p.percent ?? '',
+                      style: AppText.of(context).sectionSm),
                 ),
                 SizedBox(
                   width: 88,
@@ -594,8 +595,9 @@ class _PaymentsTable extends StatelessWidget {
                       p.amount,
                       maxLines: 1,
                       softWrap: false,
-                      style: AppText.of(context).section.copyWith(
-                          color: AppColors.heading, fontWeight: FontWeight.w700),
+                      style: AppText.of(context)
+                          .sectionSm
+                          .copyWith(color: AppColors.heading),
                     ),
                   ),
                 ),
@@ -641,7 +643,7 @@ class _StatTile extends StatelessWidget {
                   .section
                   .copyWith(height: 1.2, fontWeight: FontWeight.w800)),
           const SizedBox(height: AppSpace.s2),
-          Text(stat.label, style: AppText.of(context).caption),
+          Text(stat.label, style: AppText.of(context).captionSm),
         ],
       ),
     );
@@ -690,17 +692,17 @@ class _SignatureBox extends StatelessWidget {
             const SizedBox(height: AppSpace.s6),
             if (!signed) ...[
               Text('وقّع هنا بإصبعك',
-                  style: text.caption.copyWith(color: AppColors.labelSection)),
+                  style: text.captionSm.copyWith(color: AppColors.labelSection)),
               const SizedBox(height: AppSpace.s14),
               Container(height: 1, color: AppColors.dashedBorder),
               const SizedBox(height: AppSpace.s6),
-              Text('الاسم اللي هيتكتب على العقد', style: text.caption),
+              Text('الاسم اللي هيتكتب على العقد', style: text.captionSm),
             ] else ...[
-              Text(signedName ?? '', style: text.section),
+              Text(signedName ?? '', style: text.sectionSm),
               if (signedLine != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 2),
-                  child: Text(signedLine!, style: text.caption),
+                  child: Text(signedLine!, style: text.captionSm),
                 ),
             ],
           ],
@@ -733,9 +735,9 @@ class _StepRow extends StatelessWidget {
             ),
             alignment: Alignment.center,
             child: Text(index,
-                style: AppText.of(context).caption.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.labelSection)),
+                style: AppText.of(context)
+                    .sectionSm
+                    .copyWith(color: AppColors.labelSection)),
           ),
           const SizedBox(width: AppSpace.s9),
           Expanded(
@@ -743,11 +745,11 @@ class _StepRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(step.title,
-                    style: AppText.of(context).body.copyWith(height: 1.5)),
+                    style: AppText.of(context).bodySm.copyWith(height: 1.5)),
                 if (step.note != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 1),
-                    child: Text(step.note!, style: AppText.of(context).caption),
+                    child: Text(step.note!, style: AppText.of(context).captionSm),
                   ),
               ],
             ),

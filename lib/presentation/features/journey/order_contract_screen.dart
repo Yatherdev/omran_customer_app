@@ -209,7 +209,7 @@ class _ContractBody extends StatelessWidget {
       deliveryLabel: formatDateAr(c['delivery_date'] as String?),
       quoteRef: c['offer_number'] as String?,
       lines: _lines(c),
-      total: formatEgp(c['total_egp'] as num?),
+      total: formatNumberAr(c['total_egp'] as num),
       payments: _paymentRows(c),
       stats: _stats(c),
       afterSign: const [
@@ -255,8 +255,9 @@ class _ContractBody extends StatelessWidget {
                   ? formatNumberAr(it['qty'] as num)
                   : formatNumberAr(it['qty'] as num, decimals: 1))
               : null,
+          // الرقم لوحده — «ج.م» مكتوبة مرة واحدة في عنوان العمود.
           amount: (it['amount'] as num?) != null && (it['amount'] as num) > 0
-              ? formatEgp(it['amount'] as num)
+              ? formatNumberAr(it['amount'] as num)
               : null,
         ),
     ].where((l) => l.title.isNotEmpty).toList();
@@ -273,7 +274,7 @@ class _ContractBody extends StatelessWidget {
             note: paymentKindStage(p['kind'] as String? ?? '').isEmpty
                 ? null
                 : paymentKindStage(p['kind'] as String? ?? ''),
-            amount: formatEgp(p['amount_egp'] as num),
+            amount: formatNumberAr(p['amount_egp'] as num),
             percent: (p['percent'] as num?) != null
                 ? quotePercentAr(p['percent'] as num)
                 : null,
