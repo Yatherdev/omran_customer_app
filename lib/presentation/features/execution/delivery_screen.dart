@@ -2,12 +2,13 @@ import '../../../core/formatters.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
+import 'delivery_view.dart';
+import '../../../widgets/omran_kit.dart';
 import 'package:intl/intl.dart';
 
 import '../../../data/delivery_repository.dart';
 import '../../../data/models.dart';
-import '../../../widgets/app_button.dart';
-import '../../../widgets/app_card.dart';
 import '../../../widgets/feedback.dart';
 import '../../../widgets/app_field.dart';
 import '../../../data/realtime_db_tick.dart';
@@ -54,6 +55,8 @@ class _DeliveryScreenState extends ConsumerState<DeliveryScreen> {
   }
 
   Future<void> _submit() async {
+    // ضغطة واحدة: الزرار جوه الفيو ملهوش حالة تحميل، فبنمنع التكرار هنا.
+    if (_saving) return;
     setState(() => _saving = true);
     try {
       await ref
@@ -108,164 +111,48 @@ class _DeliveryScreenState extends ConsumerState<DeliveryScreen> {
           final warrantyActive =
               warrantyEnd != null &&
               DateTime.tryParse(warrantyEnd)?.isAfter(DateTime.now()) == true;
+          final deliveredAt = d.deliveredAt.isNotEmpty
+              ? toArabicDigits(
+                  DateFormat('d MMMM y', 'ar')
+                      .format(DateTime.parse(d.deliveredAt).toLocal()),
+                )
+              : '';
 
-          return ListView(
-            padding: const EdgeInsets.all(AppSpace.screenPadding),
-            children: [
-              // Receipt confirmation.
-              AppCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.local_shipping_outlined,
-                          color: AppColors.sage700,
-                        ),
-                        const SizedBox(width: AppSpace.x2),
-                        Text('الاستلام', style: AppText.of(context).section),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpace.x2),
-                    Text(
-                      d.deliveredAt.isNotEmpty
-                          ? 'تم الاستلام ${toArabicDigits(DateFormat('d MMMM y', 'ar').format(DateTime.parse(d.deliveredAt).toLocal()))}'
-                          : 'الورشة هي اللي بتسجّل التسليم. أول ما يتسجّل هتشوف '
-                                'تفاصيله هنا وتقدر تقيّم التجربة.',
-                      style: AppText.of(context).body,
-                    ),
-                  ],
+          return DeliveryView(
+            delivered: d.deliveredAt.isNotEmpty,
+            statusTitle: 'الاستلام',
+            statusBody: deliveredAt.isNotEmpty
+                ? 'تم الاستلام $deliveredAt'
+                : 'الورشة هي اللي بتسجّل التسليم. أول ما يتسجّل هتشوف تفاصيله '
+                      'هنا وتقدر تقيّم التجربة.',
+            warrantyRows: <OmranKvLine>[
+              if (d.warrantyMonths != null)
+                OmranKvLine(
+                  label: 'مدة الضمان',
+                  value: '${toArabicDigits('${d.warrantyMonths}')} شهور',
                 ),
-              ),
-              const SizedBox(height: AppSpace.x4),
-
-              // Rating + review.
-              AppCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('قيّم تجربتك', style: AppText.of(context).section),
-                    const SizedBox(height: AppSpace.x3),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        for (var i = 1; i <= 5; i++)
-                          IconButton(
-                            tooltip: 'تقييم $i من ٥',
-                            onPressed: () =>
-                                setState(() => _rating = _rating == i ? 0 : i),
-                            icon: Icon(
-                              i <= _rating ? Icons.star : Icons.star_border,
-                              color: AppColors.accentGold,
-                              size: 32,
-                            ),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpace.x2),
-                    AppTextField(
-                      controller: _review,
-                      label: 'اكتب تعليقك (اختياري)',
-                      hint: 'إيه اللي عجبك وإيه اللي ممكن يتحسن',
-                      maxLines: 3,
-                    ),
-                    const SizedBox(height: AppSpace.x4),
-                    AppButton(
-                      label: 'إرسال التقييم',
-                      loading: _saving,
-                      onPressed: _submit,
-                    ),
-                  ],
+              if (warrantyEnd != null)
+                OmranKvLine(
+                  label: warrantyActive ? 'سارية لحد' : 'انتهت في',
+                  value: toArabicDigits(
+                    DateFormat('d MMMM y', 'ar')
+                        .format(DateTime.parse(warrantyEnd)),
+                  ),
+                  last: true,
                 ),
-              ),
-              const SizedBox(height: AppSpace.x4),
-
-              // Warranty card.
-              AppCard(
-                fillColor: AppColors.sage100,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.verified_outlined,
-                          color: AppColors.sage700,
-                        ),
-                        const SizedBox(width: AppSpace.x2),
-                        Text(
-                          'بطاقة الضمان',
-                          style: AppText.of(context).section,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpace.x2),
-                    Text(
-                      warrantyEnd == null
-                          ? 'الضمان بيبدأ من تاريخ الاستلام الموقع.'
-                          : warrantyActive
-                          ? 'سارية لحد ${toArabicDigits(DateFormat('d MMMM y', 'ar').format(DateTime.parse(warrantyEnd)))}'
-                          : 'انتهت في ${toArabicDigits(DateFormat('d MMMM y', 'ar').format(DateTime.parse(warrantyEnd)))}',
-                      style: AppText.of(context).body.copyWith(
-                        color: warrantyActive
-                            ? AppColors.sage800
-                            : AppColors.textBrown,
-                      ),
-                    ),
-                    if (d.warrantyMonths != null) ...[
-                      const SizedBox(height: AppSpace.x1),
-                      Text(
-                        'مدة الضمان: ${d.warrantyMonths} شهور',
-                        style: AppText.of(context).caption,
-                      ),
-                    ],
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: TextButton(
-                        onPressed: () =>
-                            context.push('/account/legal/replacement'),
-                        child: const Text('سياسة الضمان'),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: AppSpace.x4),
-
-              // Maintenance / complaint entry.
-              AppCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'مشكلة بعد التسليم؟',
-                      style: AppText.of(context).section,
-                    ),
-                    const SizedBox(height: AppSpace.x2),
-                    Text(
-                      'ارفع صورة للمشكلة من صفحة الشكاوى وهنرب عليك في خلال ساعات العمل.',
-                      style: AppText.of(context).caption,
-                    ),
-                    const SizedBox(height: AppSpace.x3),
-                    OutlinedButton.icon(
-                      onPressed: () =>
-                          context.push('/account/complaint?kind=صيانة'),
-                      icon: const Icon(Icons.build_outlined),
-                      label: const Text('طلب صيانة أو شكوى'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.textBrown,
-                        side: const BorderSide(color: AppColors.oak400),
-                        padding: const EdgeInsets.symmetric(
-                          vertical: AppSpace.x3,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: AppSpace.x6),
             ],
+            warrantyNote: 'الضمان بيبدأ من تاريخ الاستلام الموقّع.',
+            rating: _rating,
+            rated: d.rating != null,
+            onRate: (i) => setState(() => _rating = _rating == i ? 0 : i),
+            onSubmitRating: _submit,
+            ratingComment: AppTextField(
+              controller: _review,
+              label: 'اكتب تعليقك (اختياري)',
+              hint: 'إيه اللي عجبك وإيه اللي ممكن يتحسن',
+              maxLines: 3,
+            ),
+            onComplaint: () => context.push('/account/complaint?kind=صيانة'),
           );
         },
       ),
