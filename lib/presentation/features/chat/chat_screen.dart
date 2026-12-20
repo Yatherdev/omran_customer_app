@@ -18,6 +18,8 @@ import '../../../data/ops_config.dart';
 import '../../../data/realtime_db_tick.dart';
 import '../../../data/request_repository.dart';
 import '../../../widgets/feedback.dart';
+import '../../../widgets/omran_kit.dart';
+import 'chat_view.dart';
 import 'chat_widgets.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_dialogs.dart';
@@ -146,13 +148,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     });
   }
 
-  void _onTyping() {
-    _typingChannel?.track({'typing': true, 'uid': _uid});
-    _typingDebounce?.cancel();
-    _typingDebounce = Timer(const Duration(seconds: 3), () {
-      _typingChannel?.track({'typing': false, 'uid': _uid});
-    });
-  }
+
 
   /// رجوع من الخلفية: بنقرا الرسايل من جديد، لأن الشات مابيوصلهوش push.
   @override
@@ -200,6 +196,19 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     }
   }
 
+  /// علامة التسليم من حالة الرسالة الحقيقية، مش من اللي بعت.
+  OmranChatDelivery? _deliveryOf(ChatMessage m) {
+    if (!m.mine) return null;
+    if (m.readAt != null) return OmranChatDelivery.read;
+    if (m.deliveredAt != null) return OmranChatDelivery.delivered;
+    return OmranChatDelivery.sent;
+  }
+
+  String? _timeLabel(String iso) {
+    final t = formatTimeAr(iso);
+    return t.isEmpty ? null : t;
+  }
+
   void _scrollToEnd() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scroll.hasClients) {
@@ -210,6 +219,41 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
         );
       }
     });
+  }
+
+  /// زرار المرفقات الواحد: اختيار صورة أو ملف — الاتنين لسه متاحين.
+  Future<void> _attach() async {
+    final kind = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.card)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.image_outlined),
+              title: const Text('صورة'),
+              onTap: () => Navigator.pop(ctx, 'image'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.attach_file),
+              title: const Text('ملف'),
+              onTap: () => Navigator.pop(ctx, 'file'),
+            ),
+            const SizedBox(height: AppSpace.x2),
+          ],
+        ),
+      ),
+    );
+    if (!mounted) return;
+    if (kind == 'image') {
+      await _pickImage();
+    } else if (kind == 'file') {
+      await _pickFile();
+    }
   }
 
   Future<void> _pickImage() async {
@@ -325,12 +369,40 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                         child: Text(
                           'ابدأ الكلام مع الخبير المسؤول عن طلبك.',
                           textAlign: TextAlign.center,
-                          style: AppText.of(context).body.copyWith(color: AppColors.muted),
+                          style: AppText.of(context)
+                              .body
+                              .copyWith(color: AppColors.muted),
                         ),
                       ),
                     );
                   }
-                  final rows = _withDayPills(items);
+                  // فاصل اليوم لكل يوم: أول رسالة في اليوم هي اللي بتحمله.
+                  final messages = <OmranChatMessage>[];
+                  String? lastDay;
+                  for (final m in items) {
+                    final day = _dayKey(m.createdAt);
+                    final label = day != lastDay ? _dayLabel(m.createdAt) : null;
+                    lastDay = day;
+                    final path = m.mediaPath;
+                    final url = (path == null || path.isEmpty)
+                        ? null
+                        : ref
+                            .watch(chatAttachmentUrlProvider(path))
+                            .valueOrNull;
+                    messages.add(OmranChatMessage(
+                      text: m.body ?? '',
+                      mine: m.mine,
+                      time: _timeLabel(m.createdAt),
+                      dayLabel: label,
+                      delivery: _deliveryOf(m),
+                      image: (m.kind == 'image' && url != null)
+                          ? NetworkImage(url)
+                          : null,
+                      fileName: m.kind == 'file'
+                          ? path?.split('/').last
+                          : null,
+                    ));
+                  }
                   return RefreshIndicator(
                     color: AppColors.primary,
                     backgroundColor: AppColors.surface,
@@ -339,37 +411,22 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                       await ref
                           .read(_messagesProvider(widget.conversationId).future);
                     },
-                    child: ListView.builder(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    controller: _scroll,
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpace.screenPadding,
-                      AppSpace.x2,
-                      AppSpace.screenPadding,
-                      AppSpace.x4,
-                    ),
-                    itemCount: rows.length + (_staffTyping ? 1 : 0),
-                    itemBuilder: (_, i) {
-                      if (i >= rows.length) return const ChatTypingBubble();
-                      final row = rows[i];
-                      if (row is String) return ChatDatePill(label: row);
-                      return ChatMessageBubble(message: row as ChatMessage);
-                    },
+                    child: ChatView(
+                      messages: messages,
+                      controller: _input,
+                      onSend: _send,
+                      onAttach: _attach,
+                      typing: _staffTyping,
+                      sending: _sending,
+                      closedNote: closed
+                          ? 'المحادثة مقفولة. لو محتاج حاجة افتح طلب جديد أو كلمنا.'
+                          : null,
                     ),
                   );
                 },
               ),
             ),
             if (closed && convData?.rating == null) _RatingBar(onRate: _rate),
-            if (!closed)
-              ChatComposer(
-                controller: _input,
-                sending: _sending,
-                onChanged: (_) => _onTyping(),
-                onSend: _send,
-                onImage: _pickImage,
-                onFile: _pickFile,
-              ),
           ],
         ),
       ),
@@ -377,19 +434,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
   }
 
   /// الرسايل مع فاصل اليوم: String = عنوان اليوم، ChatMessage = رسالة.
-  List<Object> _withDayPills(List<ChatMessage> items) {
-    final out = <Object>[];
-    String? lastDay;
-    for (final m in items) {
-      final day = _dayKey(m.createdAt);
-      if (day != lastDay) {
-        out.add(_dayLabel(m.createdAt));
-        lastDay = day;
-      }
-      out.add(m);
-    }
-    return out;
-  }
+
 }
 
 String _dayKey(String iso) {

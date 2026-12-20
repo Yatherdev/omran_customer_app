@@ -9,11 +9,31 @@ class OmranChatMessage {
     required this.text,
     required this.mine,
     this.time,
+    this.image,
+    this.fileName,
+    this.fileSize,
+    this.delivery,
+    this.dayLabel,
   });
 
   final String text;
   final bool mine;
   final String? time;
+
+  /// صورة مرفقة في الرسالة (من العميل أو من الخبير).
+  final ImageProvider? image;
+
+  /// ملف مرفق: الاسم والحجم (PDF مثلًا).
+  final String? fileName;
+  final String? fileSize;
+
+  /// علامة التسليم للرسايل الصادرة: بتبعت / اتبعتت / اتسلّمت / اتقرأت.
+  final OmranChatDelivery? delivery;
+
+  /// فاصل اليوم («النهاردة» / «أمس» / التاريخ) — بيتحدد على أول رسالة في
+  /// كل يوم وبس، والباقي null. الفيو بيعرض الفاصل قبل الرسالة اللي معاها
+  /// label، فمفيش فاصل واحد في أول القايمة.
+  final String? dayLabel;
 }
 
 /// «المحادثة مع الخبير» على السلم: فقاعات، فاصل يوم، وشريط كتابة.
@@ -25,20 +45,24 @@ class ChatView extends StatefulWidget {
     required this.controller,
     required this.onSend,
     this.onAttach,
-    this.dayLabel,
     this.closedNote,
     this.sending = false,
+    this.typing = false,
+    this.typingLabel = 'الخبير بيكتب…',
   });
 
   final List<OmranChatMessage> messages;
   final TextEditingController controller;
   final VoidCallback onSend;
   final VoidCallback? onAttach;
-  final String? dayLabel;
 
   /// لو المحادثة مقفولة: سطر واحد مكان شريط الكتابة.
   final String? closedNote;
   final bool sending;
+
+  /// مؤشر الكتابة: بيظهر مكانه في آخر المحادثة على ناحية الخبير.
+  final bool typing;
+  final String typingLabel;
 
   @override
   State<ChatView> createState() => _ChatViewState();
@@ -82,29 +106,34 @@ class _ChatViewState extends State<ChatView> {
               AppSpace.screenPadding,
               AppSpace.s16,
             ),
-            itemCount: widget.messages.length + (widget.dayLabel == null ? 0 : 1),
+            itemCount: widget.messages.length + (widget.typing ? 1 : 0),
             separatorBuilder: (_, __) => const SizedBox(height: AppSpace.s8),
             itemBuilder: (context, i) {
-              if (widget.dayLabel != null && i == 0) {
-                return Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpace.s9, vertical: AppSpace.s3),
-                    decoration: BoxDecoration(
-                      color: AppColors.cardBottom.withValues(alpha: 0.6),
-                      borderRadius: BorderRadius.circular(AppRadius.pill),
-                    ),
-                    child: Text(widget.dayLabel!,
-                        style: AppText.of(context)
-                            .tiny
-                            .copyWith(fontSize: AppFont.meta)),
-                  ),
-                );
+              if (widget.typing && i == widget.messages.length) {
+                return _TypingBubble(label: widget.typingLabel);
               }
-              final m = widget.messages[
-                  widget.dayLabel == null ? i : i - 1];
-              return OmranChatBubble(text: m.text, mine: m.mine, time: m.time);
+              final m = widget.messages[i];
+              final bubble = OmranChatBubble(
+                text: m.text,
+                mine: m.mine,
+                time: m.time,
+                image: m.image,
+                fileName: m.fileName,
+                fileSize: m.fileSize,
+                delivery: m.delivery,
+              );
+              if (m.dayLabel == null) return bubble;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: _DayChip(label: m.dayLabel!),
+                  ),
+                  const SizedBox(height: AppSpace.s8),
+                  bubble,
+                ],
+              );
             },
           ),
         ),
@@ -131,6 +160,75 @@ class _ChatViewState extends State<ChatView> {
             enabled: !widget.sending,
           ),
       ],
+    );
+  }
+}
+
+/// فقاعة مؤشر الكتابة: ثلاث نقط بنفس لون فقاعة الخبير.
+class _TypingBubble extends StatelessWidget {
+  const _TypingBubble({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+            horizontal: AppSpace.s11, vertical: AppSpace.s9),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          border: Border.all(color: AppColors.hairline),
+          borderRadius: BorderRadiusDirectional.only(
+            topStart: const Radius.circular(AppRadius.control),
+            topEnd: const Radius.circular(AppRadius.control),
+            bottomStart: const Radius.circular(5),
+            bottomEnd: const Radius.circular(AppRadius.control),
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < 3; i++) ...[
+              if (i > 0) const SizedBox(width: AppSpace.s4),
+              Container(
+                width: AppSpace.s6,
+                height: AppSpace.s6,
+                decoration: const BoxDecoration(
+                  color: AppColors.disabledText,
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ],
+            const SizedBox(width: AppSpace.s8),
+            Text(label,
+                style: AppText.of(context)
+                    .tiny
+                    .copyWith(color: AppColors.muted)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// فاصل اليوم في المحادثة. شكله زي ما هو: شريحة صغيرة على ناحية البداية.
+class _DayChip extends StatelessWidget {
+  const _DayChip({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+          horizontal: AppSpace.s9, vertical: AppSpace.s3),
+      decoration: BoxDecoration(
+        color: AppColors.cardBottom.withValues(alpha: 0.6),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+      ),
+      child: Text(label, style: AppText.of(context).tiny.copyWith(fontSize: AppFont.meta)),
     );
   }
 }
