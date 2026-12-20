@@ -1,5 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/formatters.dart';
 import '../../../core/workshop_info.dart';
@@ -90,10 +93,29 @@ class _OrderContractScreenState extends ConsumerState<OrderContractScreen> {
       if (mounted) showOmranToast(context, 'تم توقيع العقد');
     } catch (e) {
       logError('order_contract_screen._sign', e);
-      if (mounted) showOmranToast(context, 'حصلت مشكلة، جرّب تاني.');
+      if (mounted) showOmranToast(context, _signError(e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  /// سبب فشل التوقيع زي ما رجع من السيرفر — مش «حصلت مشكلة» اللي مش
+  /// بتقول حاجة.
+  String _signError(Object e) {
+    final raw = e is PostgrestException ? e.message : e.toString();
+    switch (raw) {
+      case 'err_no_offer':
+        return 'مفيش عرض سعر معتمد للطلب، فمش قادرين نجهّز العقد.';
+      case 'err_no_contract':
+        return 'العقد لسه ما اتصدرش للطلب ده.';
+      case 'forbidden':
+        return 'مش مسموح بتوقيع العقد من الحساب ده.';
+    }
+    if (e is SocketException || raw.contains('SocketException')) {
+      return 'مش قادرين نوصل للسيرفر. اتأكد من النت وجرّب تاني.';
+    }
+    if (e is AuthException) return 'الجلسة انتهت. سجّل دخول تاني.';
+    return 'التوقيع مافيش: $raw';
   }
 
   @override

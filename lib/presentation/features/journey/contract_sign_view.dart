@@ -145,7 +145,7 @@ class ContractSignView extends StatelessWidget {
                         Padding(
                           padding: const EdgeInsets.only(top: 2),
                           child: Text('عرض سعر ${omranIsolate(quoteRef!)}',
-                              style: AppText.of(context).tiny),
+                              style: AppText.of(context).caption),
                         ),
                       const SizedBox(height: AppSpace.s8),
                       _OrderTable(lines: lines, total: total),
@@ -363,7 +363,7 @@ class _ContractHero extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.only(top: 2),
                         child: Text(issuedLabel!,
-                            style: AppText.of(context).tiny),
+                            style: AppText.of(context).caption),
                       ),
                   ],
                 ),
@@ -418,7 +418,7 @@ class _PartyRow extends StatelessWidget {
         children: [
           SizedBox(
             width: 52,
-            child: Text(label, style: AppText.of(context).tiny),
+            child: Text(label, style: AppText.of(context).caption),
           ),
           Expanded(
             child: Column(
@@ -436,14 +436,14 @@ class _PartyRow extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 2),
                     child: Text(
                       omranIsolate(meta!),
-                      style: AppText.of(context).tiny,
+                      style: AppText.of(context).caption,
                     ),
                   ),
               ],
             ),
           ),
           const SizedBox(width: AppSpace.s6),
-          Text(side, style: AppText.of(context).tiny),
+          Text(side, style: AppText.of(context).caption),
         ],
       ),
     );
@@ -459,7 +459,7 @@ class _OrderTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final head = AppText.of(context).tiny;
+    final head = AppText.of(context).caption;
     return Column(
       children: [
         Row(
@@ -497,7 +497,7 @@ class _OrderTable extends StatelessWidget {
                 SizedBox(
                   width: 56,
                   child: Text(l.qty ?? '',
-                      style: AppText.of(context).tiny),
+                      style: AppText.of(context).caption),
                 ),
                 const SizedBox(width: AppSpace.s6),
                 SizedBox(
@@ -536,7 +536,7 @@ class _PaymentsTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final head = AppText.of(context).tiny;
+    final head = AppText.of(context).caption;
     return Column(
       children: [
         Row(
@@ -570,12 +570,13 @@ class _PaymentsTable extends StatelessWidget {
                     children: [
                       Text(
                         p.title,
-                        style: AppText.of(context)
-                            .bodyMedium
-                            .copyWith(color: AppColors.heading, height: 1.4),
+                        style: AppText.of(context).caption.copyWith(
+                            color: AppColors.heading,
+                            fontWeight: FontWeight.w600,
+                            height: 1.4),
                       ),
                       if (p.note != null)
-                        Text(p.note!, style: AppText.of(context).tiny),
+                        Text(p.note!, style: AppText.of(context).caption),
                     ],
                   ),
                 ),
@@ -593,9 +594,8 @@ class _PaymentsTable extends StatelessWidget {
                       p.amount,
                       maxLines: 1,
                       softWrap: false,
-                      style: AppText.of(context)
-                          .bodyMedium
-                          .copyWith(color: AppColors.heading),
+                      style: AppText.of(context).section.copyWith(
+                          color: AppColors.heading, fontWeight: FontWeight.w700),
                     ),
                   ),
                 ),
@@ -637,9 +637,11 @@ class _StatTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(stat.value,
-              style: AppText.of(context).title.copyWith(height: 1.2)),
+              style: AppText.of(context)
+                  .section
+                  .copyWith(height: 1.2, fontWeight: FontWeight.w800)),
           const SizedBox(height: AppSpace.s2),
-          Text(stat.label, style: AppText.of(context).tiny),
+          Text(stat.label, style: AppText.of(context).caption),
         ],
       ),
     );
@@ -692,13 +694,13 @@ class _SignatureBox extends StatelessWidget {
               const SizedBox(height: AppSpace.s14),
               Container(height: 1, color: AppColors.dashedBorder),
               const SizedBox(height: AppSpace.s6),
-              Text('الاسم اللي هيتكتب على العقد', style: text.tiny),
+              Text('الاسم اللي هيتكتب على العقد', style: text.caption),
             ] else ...[
               Text(signedName ?? '', style: text.section),
               if (signedLine != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 2),
-                  child: Text(signedLine!, style: text.tiny),
+                  child: Text(signedLine!, style: text.caption),
                 ),
             ],
           ],
@@ -731,9 +733,9 @@ class _StepRow extends StatelessWidget {
             ),
             alignment: Alignment.center,
             child: Text(index,
-                style: AppType.of(context)
-                    .pill
-                    .copyWith(color: AppColors.labelSection)),
+                style: AppText.of(context).caption.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.labelSection)),
           ),
           const SizedBox(width: AppSpace.s9),
           Expanded(
@@ -745,7 +747,7 @@ class _StepRow extends StatelessWidget {
                 if (step.note != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 1),
-                    child: Text(step.note!, style: AppText.of(context).tiny),
+                    child: Text(step.note!, style: AppText.of(context).caption),
                   ),
               ],
             ),
