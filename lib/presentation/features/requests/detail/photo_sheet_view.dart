@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/formatters.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../widgets/app_image.dart';
 
@@ -88,7 +89,7 @@ class PhotoSheetView extends StatelessWidget {
               const SizedBox(height: AppSpace.s10),
               GridView.builder(
                 shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
+                physics: const ClampingScrollPhysics(),
                 itemCount: photos.length,
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 3,
@@ -133,7 +134,7 @@ class PhotoSheetView extends StatelessWidget {
                                       BorderRadius.circular(AppRadius.pill),
                                 ),
                                 child: Text(
-                                  '${p.index}',
+                                  arDigits('${p.index}'),
                                   style: AppText.of(context)
                                       .tiny
                                       .copyWith(color: AppColors.onAccent),
@@ -151,7 +152,7 @@ class PhotoSheetView extends StatelessWidget {
                 Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: Text(
-                    '$noteLabel ${selectedIndex! + 1}',
+                    '$noteLabel ${arDigits('${selectedIndex! + 1}')}',
                     style: AppText.of(context).section,
                   ),
                 ),

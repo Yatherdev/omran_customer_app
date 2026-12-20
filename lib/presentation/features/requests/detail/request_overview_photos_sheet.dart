@@ -75,9 +75,12 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
     final screenH = MediaQuery.sizeOf(context).height;
     final photos = _activePhotos;
     final id = widget.requestId;
-    return SizedBox(
-      height: screenH * 0.82,
+    // الشيت على قد محتواه: المحتوى القليل ميسيبش فراغ كبير تحته،
+    // والسقف هو نفس ارتفاع الشيت القديم لو المحتوى كبر.
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: screenH * 0.82),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           // الشريط العلوي: قفل الشيت وملاحظات الخبير — الاتنين كانوا في
           // الشيت القديم وبيفضلوا زي ما هما.
@@ -107,7 +110,7 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
               ],
             ),
           ),
-          Expanded(
+          Flexible(
             child: PhotoSheetView(
               photos: [
                 for (var i = 0; i < photos.length; i++)

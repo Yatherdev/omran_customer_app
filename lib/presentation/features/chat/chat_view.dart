@@ -126,10 +126,7 @@ class _ChatViewState extends State<ChatView> {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: _DayChip(label: m.dayLabel!),
-                  ),
+                  Center(child: _DayChip(label: m.dayLabel!)),
                   const SizedBox(height: AppSpace.s8),
                   bubble,
                 ],
