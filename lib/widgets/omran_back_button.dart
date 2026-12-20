@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/theme/theme.dart';
 
-/// زرار الرجوع الموحّد: مربع أبيض بحد رفيع وسهم للشمال.
+/// زرار الرجوع الموحّد: دايرة بيضاء بحد رفيع وسهم للشمال.
 /// النمط المعتمد من التصميم — كل شاشة فيها رجوع في الهيدر بتستخدمه.
 class OmranBackButton extends StatelessWidget {
   const OmranBackButton({super.key, this.onTap});
@@ -19,9 +19,7 @@ class OmranBackButton extends StatelessWidget {
       style: IconButton.styleFrom(
         backgroundColor: AppColors.surface,
         side: const BorderSide(color: AppColors.hairline),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-        ),
+        shape: const CircleBorder(),
       ),
     );
   }
