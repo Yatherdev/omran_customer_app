@@ -181,13 +181,13 @@ class _ContractBody extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('العقد لسه بيتجهّز', style: AppText.of(context).section),
+                Text('العقد لسه بيتجهّز', style: AppPrint.of(context).title.copyWith(color: AppColors.heading)),
                 const SizedBox(height: AppSpace.x2),
                 Text(
                   'أول ما الورشة تجهّز العقد هيظهر هنا وتقدر توقّعه من التطبيق.',
-                  style: AppText.of(
-                    context,
-                  ).bodyMedium.copyWith(color: AppColors.muted, height: 1.7),
+                  style: AppPrint.of(context)
+                      .body
+                      .copyWith(color: AppColors.muted, height: 1.7),
                 ),
               ],
             ),
@@ -360,7 +360,7 @@ class _SignSheetState extends State<_SignSheet> {
               Text(
                 'تأكيد التوقيع',
                 textAlign: TextAlign.center,
-                style: AppText.of(context).section,
+                style: AppPrint.of(context).title.copyWith(color: AppColors.heading),
               ),
               const SizedBox(height: 8),
               TextField(

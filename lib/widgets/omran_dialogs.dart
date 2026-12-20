@@ -154,14 +154,14 @@ class OmranDialog extends StatelessWidget {
               Text(
                 title,
                 textAlign: TextAlign.start,
-                style: text.section.copyWith(height: 1.4),
+                style: text.sectionTitle.copyWith(color: AppColors.heading),
               ),
               if (message != null) ...[
                 const SizedBox(height: AppSpace.s6),
                 Text(
                   message!,
-                  style: text.caption
-                      .copyWith(fontSize: AppFont.caption, color: AppColors.muted, height: 1.7),
+                  style: text.caption.copyWith(color: AppColors.muted)
+                      .copyWith( color: AppColors.muted),
                 ),
               ],
               if (child != null) ...[
@@ -181,8 +181,7 @@ class OmranDialog extends StatelessWidget {
                   ),
                   child: Text(
                     note!,
-                    style: text.caption.copyWith(
-                        fontSize: AppFont.caption, color: t.ink, height: 1.6),
+                    style: text.caption.copyWith(color: AppColors.muted).copyWith( color: t.ink),
                   ),
                 ),
               ],
@@ -263,8 +262,8 @@ class _DialogButton extends StatelessWidget {
                   )
                 : Text(
                     label,
-                    style: AppType.of(context)
-                        .buttonSecondary
+                    style: AppText.of(context)
+                        .button
                         .copyWith(color: enabled ? fg : AppColors.disabledText),
                   ),
           ),
@@ -363,10 +362,10 @@ Future<String?> showOmranPrompt(
           maxLines: maxLines,
           autofocus: true,
           textInputAction: TextInputAction.done,
-          style: AppText.of(ctx).bodyMedium.copyWith(color: AppColors.heading),
+          style: AppText.of(ctx).body.copyWith(color: AppColors.body).copyWith(color: AppColors.heading),
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: AppText.of(ctx).caption.copyWith(color: AppColors.faint),
+            hintStyle: AppText.of(ctx).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.faint),
             filled: true,
             fillColor: AppColors.inputFill,
             contentPadding: const EdgeInsets.symmetric(
@@ -445,8 +444,8 @@ void showOmranToast(
                 child: Text(
                   message,
                   style: AppText.of(context)
-                      .caption
-                      .copyWith(color: AppColors.onAccent, fontSize: AppFont.caption),
+                      .caption.copyWith(color: AppColors.muted)
+                      .copyWith(color: AppColors.onAccent),
                 ),
               ),
               if (actionLabel != null) ...[
@@ -455,10 +454,8 @@ void showOmranToast(
                   onTap: onAction,
                   child: Text(
                     actionLabel,
-                    style: AppType.of(context).label.copyWith(
-                          color: AppColors.stepDone,
-                          fontWeight: FontWeight.w700,
-                        ),
+                    style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
+                          color: AppColors.stepDone),
                   ),
                 ),
               ],
@@ -536,8 +533,8 @@ class OmranBanner extends StatelessWidget {
             child: Text(
               message,
               style: AppText.of(context)
-                  .caption
-                  .copyWith(fontSize: AppFont.caption, color: fg, height: 1.6),
+                  .caption.copyWith(color: AppColors.muted)
+                  .copyWith( color: fg),
             ),
           ),
           if (actionLabel != null) ...[
@@ -546,9 +543,9 @@ class OmranBanner extends StatelessWidget {
               onTap: onAction,
               child: Text(
                 actionLabel!,
-                style: AppType.of(context)
-                    .label
-                    .copyWith(color: fg, fontWeight: FontWeight.w700),
+                style: AppText.of(context)
+                    .caption
+                    .copyWith(color: fg),
               ),
             ),
           ],

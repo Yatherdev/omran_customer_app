@@ -143,14 +143,10 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
                             size: 28, color: AppColors.accent),
                         SizedBox(height: 8),
                         Text('اضغط وارفع صورة التحويل',
-                            style: TextStyle(
-                                fontSize: context.sizes.f(12),
-                                color: AppColors.heading)),
+                            style: AppText.of(context).caption.copyWith(color: AppColors.heading)),
                         SizedBox(height: 4),
                         Text('تقدر ترفع صورة واحدة',
-                            style: TextStyle(
-                                fontSize: context.sizes.f(12),
-                                color: AppColors.quietText)),
+                            style: AppText.of(context).caption.copyWith(color: AppColors.quietText)),
                       ],
                     ),
                   )
@@ -198,7 +194,7 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
           ),
           const SizedBox(height: 16),
           Text('رقم عملية التحويل (اختياري)',
-              style: TextStyle( fontSize: context.sizes.f(12), color: AppColors.quietText)),
+              style: AppText.of(context).caption.copyWith(color: AppColors.quietText)),
           const SizedBox(height: 6),
           TextField(
             controller: _refController,
@@ -222,7 +218,7 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
           if (_error != null) ...[
             const SizedBox(height: 8),
             Text(_error!,
-                style: TextStyle( fontSize: context.sizes.f(12), color: AppColors.deepError)),
+                style: AppText.of(context).caption.copyWith(color: AppColors.deepError)),
           ],
           const SizedBox(height: 24),
         ],
@@ -253,10 +249,7 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
                       child: CircularProgressIndicator(
                           strokeWidth: 2, color: AppColors.onDarkSoft))
                   : Text('ابعت الإثبات',
-                      style: TextStyle(
-                          fontSize: context.sizes.f(15),
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.onDarkSoft)),
+                      style: AppText.of(context).cardTitle.copyWith(color: AppColors.onDarkSoft)),
             ),
           ),
         ),
@@ -394,20 +387,13 @@ class ProofReviewScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 20),
               Text('تم رفع التحويل',
-                  style: TextStyle(
-                      fontFamily: 'Amiri',
-                      fontSize: context.sizes.f(22),
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.heading)),
+                  style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading)),
               const SizedBox(height: 8),
               Text(
                 'بنراجع التحويل وبنأكدلك في أقرب وقت، '
                 'غالبًا خلال ${hours.isEmpty ? 24 : hours} ساعة',
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                    fontSize: context.sizes.f(12),
-                    height: 1.7,
-                    color: AppColors.quietText),
+                style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
               ),
               const SizedBox(height: 24),
               PaymentCard(
@@ -446,10 +432,7 @@ class ProofReviewScreen extends ConsumerWidget {
                     ),
                   ),
                   child: Text('رجوع للطلب',
-                      style: TextStyle(
-                          fontSize: context.sizes.f(14),
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.onDarkSoft)),
+                      style: AppText.of(context).body.copyWith(color: AppColors.onDarkSoft)),
                 ),
               ),
               if (whatsapp.isNotEmpty) ...[
@@ -460,9 +443,7 @@ class ProofReviewScreen extends ConsumerWidget {
                     mode: LaunchMode.externalApplication,
                   ),
                   child: Text('كلّمنا على واتساب',
-                      style: TextStyle(
-                          fontSize: context.sizes.f(12),
-                          color: AppColors.primary)),
+                      style: AppText.of(context).caption.copyWith(color: AppColors.primary)),
                 ),
               ],
             ],
@@ -486,16 +467,12 @@ class _SummaryRow extends StatelessWidget {
       child: Row(
         children: [
           Text(label,
-              style: TextStyle( fontSize: context.sizes.f(12), color: AppColors.quietText)),
+              style: AppText.of(context).caption.copyWith(color: AppColors.quietText)),
           const Spacer(),
           Directionality(
             textDirection: ui.TextDirection.ltr,
             child: Text(value,
-                style: TextStyle(
-                    fontFamily: 'Amiri',
-                    fontSize: context.sizes.f(14),
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.heading)),
+                style: AppText.of(context).body.copyWith(color: AppColors.heading)),
           ),
         ],
       ),

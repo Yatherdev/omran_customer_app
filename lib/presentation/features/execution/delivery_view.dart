@@ -59,12 +59,11 @@ class DeliveryView extends StatelessWidget {
                       tone: delivered ? OmranPillTone.success : OmranPillTone.warm,
                     ),
                     const SizedBox(height: AppSpace.s8),
-                    Text(statusTitle, style: AppText.of(context).section),
+                    Text(statusTitle, style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading)),
                     const SizedBox(height: AppSpace.s4),
                     Text(statusBody,
                         style: AppText.of(context)
-                            .caption
-                            .copyWith(color: AppColors.muted, height: 1.7)),
+                            .caption.copyWith(color: AppColors.muted)),
                   ],
                 ),
               ),
@@ -73,11 +72,11 @@ class DeliveryView extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('بطاقة الضمان', style: AppText.of(context).section),
+                    Text('بطاقة الضمان', style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading)),
                     const SizedBox(height: AppSpace.s4),
                     ...warrantyRows,
                     const SizedBox(height: AppSpace.s6),
-                    Text(warrantyNote, style: AppText.of(context).tiny),
+                    Text(warrantyNote, style: AppText.of(context).caption.copyWith(color: AppColors.muted)),
                   ],
                 ),
               ),
@@ -87,7 +86,7 @@ class DeliveryView extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(rated ? 'شكراً - قيّمنا تجربتك' : 'قيّم تجربتك',
-                        style: AppText.of(context).section),
+                        style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading)),
                     const SizedBox(height: AppSpace.s8),
                     Row(
                       children: [
@@ -145,7 +144,7 @@ class DeliveryView extends StatelessWidget {
                               BorderRadius.circular(AppRadius.button)),
                     ),
                     child: Text('إرسال التقييم',
-                        style: AppType.of(context)
+                        style: AppText.of(context)
                             .button
                             .copyWith(color: AppColors.onAccent)),
                   ),
@@ -167,8 +166,8 @@ class DeliveryView extends StatelessWidget {
                               BorderRadius.circular(AppRadius.button)),
                     ),
                     child: Text('طلب صيانة',
-                        style: AppType.of(context)
-                            .buttonSecondary
+                        style: AppText.of(context)
+                            .button
                             .copyWith(color: AppColors.primary)),
                   ),
                 ),

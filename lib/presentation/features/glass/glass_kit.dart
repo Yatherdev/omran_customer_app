@@ -111,7 +111,7 @@ class GlassScaffold extends StatelessWidget {
                       ),
                     ),
                     Expanded(
-                      child: Text(title, style: AppText.of(context).title),
+                      child: Text(title, style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading)),
                     ),
                   ],
                 ),
@@ -264,7 +264,7 @@ class GlassChip extends StatelessWidget {
         borderRadius: s.radius(AppRadius.glassPill),
         border: Border.all(color: AppColors.glassChipLine),
       ),
-      child: Text(label, style: AppText.of(context).glassChip.copyWith(color: tone)),
+      child: Text(label, style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.glassWarm).copyWith(color: tone)),
     );
   }
 }
@@ -309,7 +309,7 @@ class GlassQuickAction extends StatelessWidget {
             ),
           ),
           SizedBox(height: s.d(9)),
-          Text(label, style: AppText.of(context).glassQuickLabel),
+          Text(label, style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.glassQuickLabel)),
         ],
       ),
     );
@@ -338,11 +338,11 @@ class GlassSectionHeader extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(title, style: text.section),
+          Text(title, style: text.sectionTitle.copyWith(color: AppColors.heading)),
           if (link != null)
             GestureDetector(
               onTap: onLink,
-              child: Text(link!, style: text.glassSectionLink),
+              child: Text(link!, style: text.button.copyWith(color: AppColors.glassLink)),
             ),
         ],
       ),
@@ -382,9 +382,9 @@ class GlassStatStrip extends StatelessWidget {
             Expanded(
               child: Column(
                 children: [
-                  Text(items[i].value, style: text.glassStatValue),
+                  Text(items[i].value, style: text.sectionTitle.copyWith(color: AppColors.primary)),
                   SizedBox(height: s.d(4)),
-                  Text(items[i].label, style: text.glassStatLabel),
+                  Text(items[i].label, style: text.caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.glassFaint)),
                 ],
               ),
             ),
@@ -488,7 +488,7 @@ class GlassPillButton extends StatelessWidget {
                         children: [
                           glyph.build(size: s.d(18), color: ink),
                           SizedBox(width: s.d(8)),
-                          Text(label, style: AppText.of(context).glassButton.copyWith(color: ink)),
+                          Text(label, style: AppText.of(context).button.copyWith(color: AppColors.glassButtonInk).copyWith(color: ink)),
                         ],
                       ),
               ),

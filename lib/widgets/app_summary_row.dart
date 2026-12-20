@@ -36,11 +36,11 @@ class AppSummaryRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: AppType.of(context).bodyStrong),
+                Text(title, style: AppText.of(context).body.copyWith(color: AppColors.body)),
                 const SizedBox(height: 2),
                 Text(
                   detail,
-                  style: AppType.of(context).tiny.copyWith(color: missing ? AppColors.warm : AppColors.ink2),
+                  style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: missing ? AppColors.warm : AppColors.ink2),
                 ),
               ],
             ),
@@ -54,7 +54,7 @@ class AppSummaryRow extends StatelessWidget {
                 minimumSize: Size.zero,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
-              child: Text('زوّد', style: AppType.of(context).label.copyWith(color: AppColors.warm)),
+              child: Text('زوّد', style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.warm)),
             )
           else
             TextButton(
@@ -64,7 +64,7 @@ class AppSummaryRow extends StatelessWidget {
                 minimumSize: Size.zero,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
-              child: Text('تعديل', style: AppType.of(context).label.copyWith(color: AppColors.primary)),
+              child: Text('تعديل', style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.primary)),
             ),
         ],
       ),

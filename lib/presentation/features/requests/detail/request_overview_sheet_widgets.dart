@@ -43,21 +43,12 @@ class _SheetHeader extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: TextStyle(
-                    fontSize: context.sizes.f(4 * Sizes.designWidth / 100).clamp(13.5, 16.5),
-                    height: 1.2,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.ink,
-                  ),
+                  style: AppText.of(context).caption.copyWith(color: AppColors.ink),
                 ),
                 const SizedBox(height: 3),
                 Text(
                   subtitle,
-                  style: TextStyle(
-                    fontSize: context.sizes.f(2.4 * Sizes.designWidth / 100).clamp(8.5, 10),
-                    height: 1.2,
-                    color: AppColors.ink2,
-                  ),
+                  style: AppText.of(context).caption.copyWith(color: AppColors.ink2),
                 ),
               ],
             ),
@@ -183,9 +174,7 @@ class _RoomsStripState extends State<_RoomsStrip> {
                     softWrap: false,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: labelSize,
-                      fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                    style: AppText.of(context).caption.copyWith(
                       color: selected ? cs.onPrimary : cs.onSurface,
                     ),
                   ),
@@ -263,22 +252,12 @@ class _FieldsGrid extends StatelessWidget {
       children: [
         Text(
           spec.label,
-          style: TextStyle(
-            fontSize: context.sizes.f(2.4 * Sizes.designWidth / 100).clamp(8.5, 10),
-            height: 1.2,
-            fontWeight: FontWeight.w500,
-            color: AppColors.ink2,
-          ),
+          style: AppText.of(context).caption.copyWith(color: AppColors.ink2),
         ),
         const SizedBox(height: 4),
         Text(
           spec.value,
-          style: TextStyle(
-            fontSize: context.sizes.f(3.1 * Sizes.designWidth / 100).clamp(10.5, 13),
-            height: 1.55,
-            fontWeight: empty ? FontWeight.w400 : FontWeight.w500,
-            color: empty ? AppColors.ink3 : AppColors.ink,
-          ),
+          style: AppText.of(context).caption.copyWith(color: empty ? AppColors.ink3 : AppColors.ink),
         ),
       ],
     );
@@ -305,20 +284,12 @@ class _SheetNote extends StatelessWidget {
         children: [
           Text(
             'ملاحظتك',
-            style: TextStyle(
-              fontSize: context.sizes.f(2.4 * Sizes.designWidth / 100).clamp(8.5, 10),
-              fontWeight: FontWeight.w700,
-              color: AppColors.orange,
-            ),
+            style: AppText.of(context).caption.copyWith(color: AppColors.orange),
           ),
           const SizedBox(height: 5),
           Text(
             text,
-            style: TextStyle(
-              fontSize: context.sizes.f(3 * Sizes.designWidth / 100).clamp(10, 12.5),
-              height: 1.7,
-              color: AppColors.ink,
-            ),
+            style: AppText.of(context).caption.copyWith(color: AppColors.ink),
           ),
         ],
       ),
@@ -349,11 +320,7 @@ class _SheetCloseButton extends StatelessWidget {
           ),
           child: Text(
             'اقفل',
-            style: TextStyle(
-              fontSize: context.sizes.f(3.2 * Sizes.designWidth / 100).clamp(11, 13.5),
-              fontWeight: FontWeight.w700,
-              color: AppColors.primary,
-            ),
+            style: AppText.of(context).caption.copyWith(color: AppColors.primary),
           ),
         ),
       ),

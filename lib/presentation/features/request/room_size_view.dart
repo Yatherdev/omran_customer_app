@@ -75,16 +75,15 @@ class RoomSizeView extends StatelessWidget {
                     child: Row(
                       children: [
                         Text(f.label,
-                            style: text.caption
+                            style: text.caption.copyWith(color: AppColors.muted)
                                 .copyWith(color: AppColors.fieldLabel)),
                         const Spacer(),
                         if ((f.value ?? '').isNotEmpty) ...[
                           Text(f.value!,
-                              style: text.bodyMedium.copyWith(
-                                  color: AppColors.heading,
-                                  fontWeight: FontWeight.w700)),
+                              style: text.body.copyWith(color: AppColors.body).copyWith(
+                                  color: AppColors.heading)),
                           const SizedBox(width: AppSpace.s3),
-                          Text(f.unit, style: text.tiny),
+                          Text(f.unit, style: text.caption.copyWith(color: AppColors.muted)),
                           const SizedBox(width: AppSpace.s6),
                         ],
                         _SourceChip(source: f.source),
@@ -122,14 +121,10 @@ class RoomSizeView extends StatelessWidget {
                               : AppColors.fieldLabel),
                       const SizedBox(width: AppSpace.s6),
                       Text('عمران يقيس',
-                          style: text.caption.copyWith(
+                          style: text.caption.copyWith(color: AppColors.muted).copyWith(
                             color: measureByOmran
                                 ? AppColors.primary
-                                : AppColors.body,
-                            fontWeight: measureByOmran
-                                ? FontWeight.w700
-                                : FontWeight.w400,
-                          )),
+                                : AppColors.body)),
                     ],
                   ),
                 ),
@@ -160,7 +155,7 @@ class RoomSizeView extends StatelessWidget {
                     borderRadius: BorderRadius.circular(AppRadius.button)),
               ),
               child: Text(doneLabel,
-                  style: AppType.of(context)
+                  style: AppText.of(context)
                       .button
                       .copyWith(color: AppColors.onAccent)),
             ),
@@ -207,7 +202,7 @@ class _SourceChip extends StatelessWidget {
         border: Border.all(color: border),
       ),
       child: Text(label,
-          style: AppText.of(context).tiny.copyWith(fontSize: AppFont.chip, color: fg)),
+          style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith( color: fg)),
     );
   }
 }

@@ -178,14 +178,14 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
                               Text(
                                 payload['title_ar'] as String? ??
                                     'تحديث على طلبك',
-                                style: AppType.of(context).bodyStrong,
+                                style: AppText.of(context).body.copyWith(color: AppColors.body),
                               ),
                               if ((payload['body_ar'] as String?)?.isNotEmpty ??
                                   false) ...[
                                 const SizedBox(height: 4),
                                 Text(
                                   payload['body_ar'] as String,
-                                  style: AppType.of(
+                                  style: AppText.of(
                                     context,
                                   ).caption.copyWith(color: AppColors.ink2),
                                 ),
@@ -197,7 +197,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
                                 const SizedBox(height: 6),
                                 Text(
                                   since,
-                                  style: AppType.of(
+                                  style: AppText.of(
                                     context,
                                   ).caption.copyWith(color: AppColors.muted),
                                 ),

@@ -197,7 +197,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               ),
               child: Text(
                 AuthStrings.forgotPasswordLink,
-                style: AppText.of(context).authLink,
+                style: AppText.of(context).button.copyWith(color: AppColors.heading),
               ),
             ),
           ),

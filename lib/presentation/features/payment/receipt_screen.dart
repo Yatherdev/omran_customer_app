@@ -136,7 +136,7 @@ class _ReceiptSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = Sizes.of(context);
-    final text = AppText.of(context);
+    final text = AppPrint.of(context);
     final company = receipt.companyName.isEmpty
         ? WorkshopInfo.name
         : receipt.companyName;
@@ -161,13 +161,13 @@ class _ReceiptSheet extends StatelessWidget {
                   height: s.d(AppSize.glassLogo),
                 ),
                 SizedBox(height: s.d(10)),
-                Text(company, style: text.glassCompany, textAlign: TextAlign.center),
+                Text(company, style: text.title.copyWith(color: AppColors.glassInk), textAlign: TextAlign.center),
                 SizedBox(height: s.d(6)),
-                Text(address, style: text.glassCompanyMeta, textAlign: TextAlign.center),
+                Text(address, style: text.meta.copyWith(color: AppColors.glassSoft), textAlign: TextAlign.center),
                 Text(
                   '${ltrIsolate(WorkshopInfo.phone1Dial)} • '
                   '${ltrIsolate(WorkshopInfo.phone2Dial)}',
-                  style: text.glassCompanyMeta,
+                  style: text.meta.copyWith(color: AppColors.glassSoft),
                   textAlign: TextAlign.center,
                 ),
               ],
@@ -186,11 +186,11 @@ class _ReceiptSheet extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('إيصال دفع', style: text.section),
+                          Text('إيصال دفع', style: text.title.copyWith(color: AppColors.heading)),
                           SizedBox(height: s.d(5)),
                           Text(
                             'رقم الإيصال ${ltrIsolate(receipt.receiptNo)} • طلب ${ltrIsolate(receipt.orderNumber)}',
-                            style: text.glassReceiptNo,
+                            style: text.meta.copyWith(color: AppColors.glassSoft),
                           ),
                         ],
                       ),
@@ -225,7 +225,7 @@ class _ReceiptSheet extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('المبلغ المدفوع', style: text.glassKvLabel),
+                      Text('المبلغ المدفوع', style: text.meta.copyWith(color: AppColors.glassFaint)),
                       SizedBox(height: s.d(6)),
                       // المبالغ الكبيرة بتصغّر بدل ما تعدّي بره الكارت.
                       FittedBox(
@@ -236,9 +236,9 @@ class _ReceiptSheet extends StatelessWidget {
                           textBaseline: TextBaseline.alphabetic,
                           children: [
                             Text(formatNumberAr(receipt.amountEgp),
-                                style: text.glassAmount),
+                                style: text.amount.copyWith(color: AppColors.primary)),
                             SizedBox(width: s.d(6)),
-                            Text('ج.م', style: text.glassHeroUnit),
+                            Text('ج.م', style: text.meta.copyWith(color: AppColors.glassGold)),
                           ],
                         ),
                       ),
@@ -246,7 +246,7 @@ class _ReceiptSheet extends StatelessWidget {
                       Text(
                         'من إجمالي ${formatNumberAr(receipt.orderTotalEgp)} ج.م • '
                         'متبقي ${formatNumberAr(receipt.orderRemainingEgp)} ج.م',
-                        style: text.glassKvLabel,
+                        style: text.meta.copyWith(color: AppColors.glassFaint),
                       ),
                     ],
                   ),
@@ -254,7 +254,7 @@ class _ReceiptSheet extends StatelessWidget {
                 SizedBox(height: s.d(16)),
                 Text(
                   'إيصال إلكتروني صادر من تطبيق عمران، مش فاتورة ضريبية.',
-                  style: text.glassNote,
+                  style: text.tiny.copyWith(color: AppColors.glassMeta),
                   textAlign: TextAlign.center,
                 ),
               ],
@@ -292,7 +292,7 @@ class _Kv extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = Sizes.of(context);
-    final text = AppText.of(context);
+    final text = AppPrint.of(context);
     return Container(
       padding: EdgeInsetsDirectional.symmetric(vertical: s.d(11)),
       decoration: const BoxDecoration(
@@ -301,11 +301,11 @@ class _Kv extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: text.glassKvLabel),
+          Text(label, style: text.meta.copyWith(color: AppColors.glassFaint)),
           Flexible(
             child: Text(
               value.isEmpty ? '—' : value,
-              style: text.glassKvValue,
+              style: text.body.copyWith(color: AppColors.glassInk),
               textAlign: TextAlign.end,
             ),
           ),
@@ -330,7 +330,7 @@ class _OkChip extends StatelessWidget {
         borderRadius: s.radius(AppRadius.glassPill),
         border: Border.all(color: AppColors.glassOkLine),
       ),
-      child: Text(label, style: AppText.of(context).glassOkChip),
+      child: Text(label, style: AppPrint.of(context).tiny.copyWith(color: AppColors.success)),
     );
   }
 }

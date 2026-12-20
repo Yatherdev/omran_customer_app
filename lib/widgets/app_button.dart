@@ -54,7 +54,7 @@ class AppButton extends StatelessWidget {
                           fit: BoxFit.scaleDown,
                           child: Text(
                             label,
-                            style: AppType.of(context).button.copyWith(
+                            style: AppText.of(context).button.copyWith(
                               color:
                                   _enabled ? AppColors.onAccent : AppColors.ink3,
                             ),
@@ -108,7 +108,7 @@ class AppButtonSecondary extends StatelessWidget {
                       fit: BoxFit.scaleDown,
                       child: Text(
                         label,
-                        style: AppType.of(context).buttonSecondary.copyWith(
+                        style: AppText.of(context).button.copyWith(
                           color: AppColors.ink,
                         ),
                       ),

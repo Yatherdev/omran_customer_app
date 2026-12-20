@@ -87,11 +87,11 @@ class ConversationsBody extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('المحادثات', style: AppText.of(context).title),
+                  Text('المحادثات', style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading)),
                   const SizedBox(height: 2),
                   Text(
                     'كل طلب له محادثة لوحده',
-                    style: AppText.of(context).caption.copyWith(color: AppColors.muted),
+                    style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.muted),
                   ),
                 ],
               ),
@@ -109,13 +109,13 @@ class ConversationsBody extends ConsumerWidget {
         Text(
           'استفسارك بخصوص إيه؟',
           textAlign: TextAlign.center,
-          style: AppText.of(context).display.copyWith(fontSize: context.sizes.f(23), height: 1.35),
+          style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading),
         ),
         const SizedBox(height: AppSpace.x2),
         Text(
           'اختار الطلب اللي عايز تتكلم عنه، وهتفتح محادثة مع الخبير المسؤول عنه.',
           textAlign: TextAlign.center,
-          style: AppText.of(context).body.copyWith(color: AppColors.muted, height: 1.6),
+          style: AppText.of(context).body.copyWith(color: AppColors.body).copyWith(color: AppColors.muted),
         ),
         const SizedBox(height: AppSpace.x5),
 
@@ -125,7 +125,7 @@ class ConversationsBody extends ConsumerWidget {
             child: Text(
               'لسه مفيش طلبات. أول ما تبعت طلب، هتفتح محادثة مع الخبير المسؤول عنه.',
               textAlign: TextAlign.center,
-              style: AppText.of(context).body.copyWith(color: AppColors.muted),
+              style: AppText.of(context).body.copyWith(color: AppColors.body).copyWith(color: AppColors.muted),
             ),
           )
         else ...[
@@ -201,7 +201,7 @@ class OrderThreadRow extends ConsumerWidget {
                   thread.title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppText.of(context).section,
+                  style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading),
                 ),
                 const SizedBox(height: 3),
                 Row(
@@ -214,8 +214,7 @@ class OrderThreadRow extends ConsumerWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppText.of(context)
-                            .caption
-                            .copyWith(color: AppColors.muted),
+                            .caption.copyWith(color: AppColors.muted),
                       ),
                     ),
                     const SizedBox(width: 6),
@@ -229,8 +228,7 @@ class OrderThreadRow extends ConsumerWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppText.of(context)
-                        .caption
-                        .copyWith(color: AppColors.muted),
+                        .caption.copyWith(color: AppColors.muted),
                   ),
                 ],
               ],
@@ -310,17 +308,14 @@ class GeneralChatCard extends ConsumerWidget {
               children: [
                 Text(
                   'كلمنا من غير طلب',
-                  style: AppText.of(context).bodyMedium.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.heading,
-                      ),
+                  style: AppText.of(context).body.copyWith(color: AppColors.body).copyWith(
+                        color: AppColors.heading),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   'سؤال عن الأسعار أو الخامات',
                   style: AppText.of(context)
-                      .caption
-                      .copyWith(color: AppColors.muted),
+                      .caption.copyWith(color: AppColors.muted),
                 ),
               ],
             ),

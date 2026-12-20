@@ -37,7 +37,7 @@ class AccountScaffold extends StatelessWidget {
                 children: [
                   // RTL: back chevron sits at the right edge, pointing right.
                   const OmranBackButton(),
-                  Expanded(child: Text(title, style: AppText.of(context).title)),
+                  Expanded(child: Text(title, style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading))),
                 ],
               ),
             ),
@@ -107,10 +107,8 @@ class AccountSectionLabel extends StatelessWidget {
           ],
           Text(
             text,
-            style: AppText.of(context).caption.copyWith(
-              color: AppColors.accentGold,
-              fontWeight: FontWeight.w700,
-            ),
+            style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
+              color: AppColors.accentGold),
           ),
         ],
       ),
@@ -169,13 +167,13 @@ class AccountRow extends StatelessWidget {
             Expanded(
               child: Text(
                 label,
-                style: AppText.of(context).bodyMedium.copyWith(color: color),
+                style: AppText.of(context).body.copyWith(color: AppColors.body).copyWith(color: color),
               ),
             ),
             if (value != null) ...[
               Text(
                 value!,
-                style: AppText.of(context).caption.copyWith(color: AppColors.muted),
+                style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.muted),
               ),
               const SizedBox(width: AppSpace.x2),
             ],
@@ -248,11 +246,11 @@ class AccountEmptyState extends StatelessWidget {
               child: Icon(icon, size: 32, color: AppColors.oak600),
             ),
             const SizedBox(height: AppSpace.x4),
-            Text(title, style: AppText.of(context).section),
+            Text(title, style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading)),
             const SizedBox(height: AppSpace.x2),
             Text(
               message,
-              style: AppText.of(context).caption,
+              style: AppText.of(context).caption.copyWith(color: AppColors.muted),
               textAlign: TextAlign.center,
             ),
             if (actionLabel != null) ...[
@@ -267,7 +265,7 @@ class AccountEmptyState extends StatelessWidget {
             ],
             if (footer != null) ...[
               const SizedBox(height: AppSpace.x4),
-              Text(footer!, style: AppText.of(context).caption, textAlign: TextAlign.center),
+              Text(footer!, style: AppText.of(context).caption.copyWith(color: AppColors.muted), textAlign: TextAlign.center),
             ],
           ],
         ),

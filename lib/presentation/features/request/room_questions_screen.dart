@@ -271,7 +271,7 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
                   children: [
                     Text(
                       _error ?? 'مش قادرين نقرأ الأوضة',
-                      style: AppType.of(context).caption
+                      style: AppText.of(context).caption.copyWith(color: AppColors.muted)
                           .copyWith(color: AppColors.danger),
                     ),
                     const SizedBox(height: AppSpace.x2),
@@ -286,13 +286,13 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
                   children: <Widget>[
                     Text(
                       'أسئلة ${_roomName.isEmpty ? 'الأوضة' : _roomName}',
-                      style: AppType.of(context).hero17.copyWith(color: AppColors.ink),
+                      style: AppText.of(context).cardTitle.copyWith(color: AppColors.ink),
                     ),
                     const SizedBox(height: AppSpace.x1),
                     Text(
                       'اختيارات سريعة. كل إجابة بتساعد الخبير يفهم الأوضة من غير مكالمة.',
                       style:
-                          AppType.of(context).caption.copyWith(color: AppColors.ink2),
+                          AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.ink2),
                     ),
                     const SizedBox(height: AppSpace.heroGap),
                     _Sheet(

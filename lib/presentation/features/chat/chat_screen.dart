@@ -388,7 +388,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                           'ابدأ الكلام مع الخبير المسؤول عن طلبك.',
                           textAlign: TextAlign.center,
                           style: AppText.of(context)
-                              .body
+                              .body.copyWith(color: AppColors.body)
                               .copyWith(color: AppColors.muted),
                         ),
                       ),
@@ -513,7 +513,7 @@ class ChatHeader extends ConsumerWidget {
                   textAlign: TextAlign.center,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppText.of(context).section.copyWith(fontSize: context.sizes.f(17)),
+                  style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading),
                 ),
                 if (parts.isNotEmpty) ...[
                   const SizedBox(height: 2),
@@ -522,7 +522,7 @@ class ChatHeader extends ConsumerWidget {
                     textAlign: TextAlign.center,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppText.of(context).caption.copyWith(color: AppColors.muted),
+                    style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.muted),
                   ),
                 ],
               ],
@@ -613,7 +613,7 @@ class _RatingBar extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('المحادثة اتقفلت — قيّم الخدمة', style: AppText.of(context).bodyMedium),
+          Text('المحادثة اتقفلت — قيّم الخدمة', style: AppText.of(context).body.copyWith(color: AppColors.body)),
           const SizedBox(height: AppSpace.x2),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,

@@ -130,10 +130,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(_greeting(), style: AppText.of(context).caption),
+                    Text(_greeting(), style: AppText.of(context).caption.copyWith(color: AppColors.muted)),
                     Text(
                       name.isEmpty ? 'أهلاً بيك' : name,
-                      style: AppText.of(context).title,
+                      style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading),
                     ),
                   ],
                 ),
@@ -193,7 +193,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   children: [
                     Text(
                       _showAllSections ? 'أقل' : 'المزيد',
-                      style: AppText.of(context).body,
+                      style: AppText.of(context).body.copyWith(color: AppColors.body),
                     ),
                     const SizedBox(width: AppSpace.x1),
                     // RTL: chevron_right بيرسم «<» ناحية الشمال، يعني في
@@ -212,7 +212,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
           Text(
             'من عمران للأثاث والتصنيع',
-            style: AppText.of(context).caption,
+            style: AppText.of(context).caption.copyWith(color: AppColors.muted),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: AppSpace.x2),
@@ -283,15 +283,13 @@ class _PriceCard extends StatelessWidget {
                       const SizedBox(height: AppSpace.x1),
                       Text(
                         'إعـرف التكلفة',
-                        style: AppText.of(context).brandDisplay.copyWith(
-                          color: AppColors.white,
-                          fontSize: context.sizes.f(22),
-                        ),
+                        style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading, fontFamily: AppText.kufi).copyWith(
+                          color: AppColors.white),
                       ),
                       const SizedBox(height: AppSpace.x1),
                       Text(
                         'إختار اللي تحبه وأرفع صورته. فريقنا يرجعلك بسعر مفصل',
-                        style: AppText.of(context).body.copyWith(color: AppColors.oak200),
+                        style: AppText.of(context).body.copyWith(color: AppColors.body).copyWith(color: AppColors.oak200),
                       ),
                       const SizedBox(height: AppSpace.x3),
                       // The button sizes itself: loose width constraints with
@@ -381,8 +379,8 @@ class _CurrentRequestCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('طلبك الحالي', style: AppText.of(context).caption),
-                    Text(category, style: AppText.of(context).section),
+                    Text('طلبك الحالي', style: AppText.of(context).caption.copyWith(color: AppColors.muted)),
+                    Text(category, style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading)),
                   ],
                 ),
               ),
@@ -397,10 +395,8 @@ class _CurrentRequestCard extends StatelessWidget {
                 ),
                 child: Text(
                   requestStatusLabel(status),
-                  style: AppText.of(context).caption.copyWith(
-                    color: AppColors.sage700,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
+                    color: AppColors.sage700),
                 ),
               ),
             ],
@@ -464,12 +460,10 @@ class _StepProgress extends StatelessWidget {
                           size: 15, color: AppColors.white)
                       : Text(
                           '${i + 1}',
-                          style: AppText.of(context).caption.copyWith(
+                          style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
                             color: i == currentStage
                                 ? AppColors.onPrimary
-                                : AppColors.muted,
-                            fontWeight: FontWeight.w800,
-                          ),
+                                : AppColors.muted),
                         ),
                 ),
               ),
@@ -481,14 +475,10 @@ class _StepProgress extends StatelessWidget {
                   textAlign: TextAlign.center,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: AppText.of(context).caption.copyWith(
+                  style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
                     color: i <= currentStage
                         ? AppColors.textBrown
-                        : AppColors.oak500,
-                    fontWeight:
-                        i == currentStage ? FontWeight.w800 : FontWeight.w500,
-                    fontSize: context.sizes.f(11),
-                  ),
+                        : AppColors.oak500),
                 ),
               ),
             ],

@@ -193,7 +193,7 @@ class _RoomSizeScreenState extends ConsumerState<RoomSizeScreen> {
                   children: [
                     Text(
                       _error ?? 'مش قادرين نقرأ الأوضة',
-                      style: AppType.of(context).caption
+                      style: AppText.of(context).caption.copyWith(color: AppColors.muted)
                           .copyWith(color: AppColors.danger),
                     ),
                     const SizedBox(height: AppSpace.x2),

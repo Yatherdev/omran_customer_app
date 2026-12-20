@@ -104,23 +104,21 @@ class AppBrokenView extends StatelessWidget {
                       Text(
                         'حصلت مشكلة',
                         textAlign: TextAlign.center,
-                        style: AppType.of(context).bodyStrong.copyWith(
-                          fontSize: tight ? 13 : 15,
-                        ),
+                        style: AppText.of(context).body.copyWith(color: AppColors.body),
                       ),
                       SizedBox(height: tight ? 2 : AppSpace.x1),
                       Text(
                         'الشاشة دي وقعت مشكلة مش متوقعة. جرّب تاني، ولو فضلت.'
                         'أعد تشغيل الشاشة.',
                         textAlign: TextAlign.center,
-                        style: AppType.of(context).caption.copyWith(color: AppColors.ink2),
+                        style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.ink2),
                       ),
                       if (shownCode.isNotEmpty) ...[
                         SizedBox(height: tight ? 2 : AppSpace.x2),
                         Text(
                           'كود: $shownCode',
                           textAlign: TextAlign.center,
-                          style: AppType.of(context).tiny.copyWith(color: AppColors.ink3),
+                          style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.ink3),
                         ),
                       ],
                       // فيDebug بس: نص الخطأ الحقيقي تحت الكود عشان أي كراش
@@ -135,7 +133,7 @@ class AppBrokenView extends StatelessWidget {
                             textAlign: TextAlign.center,
                             maxLines: 6,
                             overflow: TextOverflow.ellipsis,
-                            style: AppType.of(context).tiny.copyWith(
+                            style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
                               color: AppColors.danger,
                             ),
                           ),
@@ -227,20 +225,20 @@ class AppRouteNotFoundPage extends StatelessWidget {
                   Text(
                     'الصفحة دي مش موجودة',
                     textAlign: TextAlign.center,
-                    style: AppType.of(context).bodyStrong,
+                    style: AppText.of(context).body.copyWith(color: AppColors.body),
                   ),
                   const SizedBox(height: AppSpace.x1),
                   Text(
                     'يمكن اللينك قديم أو الصفحة اتشالت. ارجع للرئيسية وكمّل من هناك.',
                     textAlign: TextAlign.center,
-                    style: AppType.of(context).caption.copyWith(color: AppColors.ink2),
+                    style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.ink2),
                   ),
                   if (location != null && location!.isNotEmpty) ...[
                     const SizedBox(height: AppSpace.x2),
                     Text(
                       'كود: 404',
                       textAlign: TextAlign.center,
-                      style: AppType.of(context).tiny.copyWith(color: AppColors.ink3),
+                      style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.ink3),
                     ),
                   ],
                   const SizedBox(height: AppSpace.x4),

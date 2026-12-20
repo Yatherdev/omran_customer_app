@@ -173,7 +173,7 @@ class _ComplaintScreenState extends ConsumerState<ComplaintScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('نوع المشكلة', style: AppText.of(context).bodyMedium),
+                Text('نوع المشكلة', style: AppText.of(context).body.copyWith(color: AppColors.body)),
                 const SizedBox(height: AppSpace.x2),
                 DropdownButtonFormField<String>(
                   initialValue: _kind,
@@ -204,7 +204,7 @@ class _ComplaintScreenState extends ConsumerState<ComplaintScreen> {
                     ),
                     child: Text(
                       'البلاغ مرتبط بالطلب بتاعك',
-                      style: AppText.of(context).caption,
+                      style: AppText.of(context).caption.copyWith(color: AppColors.muted),
                     ),
                   ),
                 const SizedBox(height: AppSpace.x4),
@@ -221,7 +221,7 @@ class _ComplaintScreenState extends ConsumerState<ComplaintScreen> {
                     padding: const EdgeInsets.only(top: AppSpace.x1),
                     child: Text(
                       'اكتب ١٠ حروف على الأقل',
-                      style: AppText.of(context).caption
+                      style: AppText.of(context).caption.copyWith(color: AppColors.muted)
                           .copyWith(color: AppColors.clay700),
                     ),
                   ),
@@ -229,7 +229,7 @@ class _ComplaintScreenState extends ConsumerState<ComplaintScreen> {
             ),
           ),
           const SizedBox(height: AppSpace.x4),
-          Text('صور (اختياري)', style: AppText.of(context).bodyMedium),
+          Text('صور (اختياري)', style: AppText.of(context).body.copyWith(color: AppColors.body)),
           const SizedBox(height: AppSpace.x2),
           Wrap(
             spacing: AppSpace.x2,
@@ -295,7 +295,7 @@ class _ComplaintScreenState extends ConsumerState<ComplaintScreen> {
                       children: [
                         Icon(Icons.photo_camera_outlined,
                             color: AppColors.oak600),
-                        Text('أضف صورة', style: AppText.of(context).tiny),
+                        Text('أضف صورة', style: AppText.of(context).caption.copyWith(color: AppColors.muted)),
                       ],
                     ),
                   ),
@@ -303,7 +303,7 @@ class _ComplaintScreenState extends ConsumerState<ComplaintScreen> {
             ],
           ),
           const SizedBox(height: AppSpace.x2),
-          Text('تقدر ترفع لحد ٣ صور', style: AppText.of(context).caption),
+          Text('تقدر ترفع لحد ٣ صور', style: AppText.of(context).caption.copyWith(color: AppColors.muted)),
           const SizedBox(height: AppSpace.x6),
           _MyComplaints(key: _complaintsKey),
         ],
@@ -379,7 +379,7 @@ class _MyComplaintsState extends ConsumerState<_MyComplaints> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('شكاويك', style: AppText.of(context).section),
+        Text('شكاويك', style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading)),
         const SizedBox(height: AppSpace.x2),
         for (final c in rows)
           AccountCard(
@@ -391,14 +391,14 @@ class _MyComplaintsState extends ConsumerState<_MyComplaints> {
                     Expanded(
                       child: Text(
                         '${c['ticket_no'] ?? ''} — ${c['kind'] ?? ''}',
-                        style: AppText.of(context).bodyMedium
-                            .copyWith(fontWeight: FontWeight.w700),
+                        style: AppText.of(context).body.copyWith(color: AppColors.body)
+                            ,
                       ),
                     ),
                     Text(
                       _statusAr[c['status'] as String?] ??
                           (c['status'] as String? ?? ''),
-                      style: AppText.of(context).caption.copyWith(
+                      style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
                         color: c['status'] == 'resolved'
                             ? AppColors.warning
                             : AppColors.muted,
@@ -408,12 +408,12 @@ class _MyComplaintsState extends ConsumerState<_MyComplaints> {
                 ),
                 const SizedBox(height: 4),
                 Text(c['description'] as String? ?? '',
-                    style: AppText.of(context).caption, maxLines: 2),
+                    style: AppText.of(context).caption.copyWith(color: AppColors.muted), maxLines: 2),
                 if ((c['staff_note'] as String?)?.isNotEmpty ?? false) ...[
                   const SizedBox(height: 6),
                   Text(
                     'رد الفريق: ${c['staff_note']}',
-                    style: AppText.of(context).caption.copyWith(color: AppColors.accent),
+                    style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.accent),
                   ),
                 ],
                 if (c['status'] == 'resolved') ...[
@@ -458,7 +458,7 @@ class _OptionalChip extends StatelessWidget {
         color: AppColors.oak100,
         borderRadius: BorderRadius.circular(12),
       ),
-      child: Text('اختياري', style: AppText.of(context).caption),
+      child: Text('اختياري', style: AppText.of(context).caption.copyWith(color: AppColors.muted)),
     );
   }
 }

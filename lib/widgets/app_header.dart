@@ -35,8 +35,10 @@ class AppHeader extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SizedBox(
-      height: AppSize.header,
+        // ارتفاع أدنى مش ثابت: مع تكبير الخط العنوان بياخد اللي يحتاجه بدل
+        // ما يعمل overflow.
+        ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: AppSize.header),
       child: Padding(
         // الهامش بيقل بقيمة الفرق بين مساحة اللمس والدايرة، فمكان الدايرة
         // والعنوان على الشاشة زي التصميم بالحرف رغم إن مساحة اللمس أكبر.
@@ -58,10 +60,10 @@ class AppHeader extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: AppType.of(context).title, overflow: TextOverflow.ellipsis),
+                  Text(title, style: AppText.of(context).cardTitle, overflow: TextOverflow.ellipsis),
                   if (subtitle != null)
                     Text(subtitle!,
-                        style: AppType.of(context).headerSub, overflow: TextOverflow.ellipsis),
+                        style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.fieldLabel), overflow: TextOverflow.ellipsis),
                 ],
               ),
             ),
@@ -70,8 +72,8 @@ class AppHeader extends StatelessWidget {
                 onPressed: onAction,
                 child: Text(
                   actionLabel!,
-                  style: AppType.of(context).caption
-                      .copyWith(color: AppColors.primary, fontWeight: FontWeight.w600),
+                  style: AppText.of(context).caption.copyWith(color: AppColors.muted)
+                      .copyWith(color: AppColors.primary),
                 ),
               ),
           ],
@@ -144,7 +146,7 @@ class _OfflineStripState extends ConsumerState<_OfflineStrip> {
                     _busy ? 'بنجرّب نتصل…' : 'مفيش اتصال بالإنترنت. اتأكد من الشبكة وجرّب تاني.',
                     textAlign: TextAlign.center,
                     style:
-                        AppType.of(context).tiny.copyWith(color: AppColors.danger),
+                        AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.danger),
                   ),
                 ],
               ),

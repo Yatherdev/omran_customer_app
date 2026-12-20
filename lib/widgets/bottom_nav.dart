@@ -24,14 +24,10 @@ class AppBottomNav extends StatelessWidget {
       backgroundColor: AppColors.surface,
       indicatorColor: AppColors.inputFill,
       labelTextStyle: WidgetStateProperty.resolveWith(
-        (states) => AppText.of(context).tiny.copyWith(
+        (states) => AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
           color: states.contains(WidgetState.selected)
               ? AppColors.navActive
-              : AppColors.navIdle,
-          fontWeight: states.contains(WidgetState.selected)
-              ? FontWeight.w700
-              : FontWeight.w400,
-        ),
+              : AppColors.navIdle),
       ),
       destinations: [
         for (final item in items)

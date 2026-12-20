@@ -25,19 +25,19 @@ ThemeData buildAppTheme(Sizes sizes) {
     textTheme: base.textTheme
         .apply(fontFamily: AppText.sans, bodyColor: AppColors.heading)
         .copyWith(
-          displayLarge: text.display,
-          headlineMedium: text.title,
-          titleLarge: text.section,
-          bodyLarge: text.body,
-          bodyMedium: text.bodyMedium,
-          bodySmall: text.caption,
+          displayLarge: text.pageTitle.copyWith(color: AppColors.heading),
+          headlineMedium: text.pageTitle.copyWith(color: AppColors.heading),
+          titleLarge: text.sectionTitle.copyWith(color: AppColors.heading),
+          bodyLarge: text.body.copyWith(color: AppColors.body),
+          bodyMedium: text.body.copyWith(color: AppColors.body),
+          bodySmall: text.caption.copyWith(color: AppColors.muted),
         ),
     appBarTheme: AppBarTheme(
       backgroundColor: AppColors.surface,
       foregroundColor: AppColors.heading,
       elevation: 0,
       centerTitle: true,
-      titleTextStyle: text.title,
+      titleTextStyle: text.pageTitle.copyWith(color: AppColors.heading),
     ),
     cardTheme: CardThemeData(
       color: AppColors.surface,
@@ -52,7 +52,7 @@ ThemeData buildAppTheme(Sizes sizes) {
     ),
     snackBarTheme: SnackBarThemeData(
       backgroundColor: AppColors.heading,
-      contentTextStyle: text.bodyMedium.copyWith(color: AppColors.white),
+      contentTextStyle: text.body.copyWith(color: AppColors.body).copyWith(color: AppColors.white),
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(borderRadius: sizes.radius(AppRadius.tile)),
     ),
@@ -67,7 +67,7 @@ ThemeData buildAppTheme(Sizes sizes) {
     dialogTheme: DialogThemeData(
       backgroundColor: AppColors.surface,
       shape: RoundedRectangleBorder(borderRadius: sizes.radius(AppRadius.card)),
-      titleTextStyle: text.section,
+      titleTextStyle: text.sectionTitle.copyWith(color: AppColors.heading),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
@@ -84,8 +84,8 @@ ThemeData buildAppTheme(Sizes sizes) {
       errorBorder: _fieldBorder(sizes, AppColors.error),
       focusedErrorBorder:
           _fieldBorder(sizes, AppColors.error, width: AppBorder.focus),
-      labelStyle: text.bodyMedium,
-      hintStyle: text.body.copyWith(color: AppColors.muted),
+      labelStyle: text.body.copyWith(color: AppColors.body),
+      hintStyle: text.body.copyWith(color: AppColors.body).copyWith(color: AppColors.muted),
     ),
     progressIndicatorTheme: const ProgressIndicatorThemeData(
       color: AppColors.primary,

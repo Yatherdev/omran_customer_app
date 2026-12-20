@@ -43,7 +43,7 @@ class ContractView extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('أطراف العقد', style: AppText.of(context).section),
+                    Text('أطراف العقد', style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading)),
                     const SizedBox(height: AppSpace.s4),
                     ...parties,
                   ],
@@ -54,15 +54,14 @@ class ContractView extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('البنود', style: AppText.of(context).section),
+                    Text('البنود', style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading)),
                     const SizedBox(height: AppSpace.s6),
                     if (terms.isEmpty)
                       Text(
                         'مفيش بنود متسجلة على العقد ده لسه. الورشة بتضيفها '
                         'مع العقد، وهتظهر هنا أول ما تتسجل.',
                         style: AppText.of(context)
-                            .caption
-                            .copyWith(color: AppColors.muted, height: 1.7),
+                            .caption.copyWith(color: AppColors.muted),
                       )
                     else
                       for (var i = 0; i < terms.length; i++)
@@ -105,7 +104,7 @@ class ContractView extends StatelessWidget {
                               BorderRadius.circular(AppRadius.button)),
                     ),
                     child: Text('تأكيد العقد',
-                        style: AppType.of(context)
+                        style: AppText.of(context)
                             .button
                             .copyWith(color: AppColors.onAccent)),
                   ),
@@ -120,8 +119,8 @@ class ContractView extends StatelessWidget {
                     icon: const Icon(Icons.picture_as_pdf_outlined,
                         size: AppIconSize.md, color: AppColors.primary),
                     label: Text('تحميل PDF',
-                        style: AppType.of(context)
-                            .buttonSecondary
+                        style: AppText.of(context)
+                            .button
                             .copyWith(color: AppColors.primary)),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.primary,
@@ -166,14 +165,14 @@ class _TermRow extends StatelessWidget {
             ),
             alignment: Alignment.center,
             child: Text(index,
-                style: AppType.of(context)
-                    .pill
+                style: AppText.of(context)
+                    .caption
                     .copyWith(color: AppColors.labelSection)),
           ),
           const SizedBox(width: AppSpace.s8),
           Expanded(
             child: Text(text,
-                style: AppText.of(context).body.copyWith(height: 1.6)),
+                style: AppText.of(context).body.copyWith(color: AppColors.body)),
           ),
         ],
       ),

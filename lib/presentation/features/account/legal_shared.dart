@@ -125,10 +125,8 @@ class _OmranLegalPageState extends State<OmranLegalPage> {
                   if (i > 0) const SizedBox(height: AppSpace.s10),
                   Text(
                     widget.intro[i],
-                    style: text.body.copyWith(
-                      height: 1.9,
-                      color: AppColors.body,
-                    ),
+                    style: text.body.copyWith(color: AppColors.body).copyWith(color: AppColors.body).copyWith(color: AppColors.body).copyWith(color: AppColors.body).copyWith(
+                      color: AppColors.body),
                   ),
                 ],
               ],
@@ -191,15 +189,13 @@ class _Header extends StatelessWidget {
       children: [
         Text(
           kicker,
-          style: AppType.of(context).sectionHead.copyWith(
-                color: AppColors.labelSection,
-                letterSpacing: 0.4,
-              ),
+          style: AppText.of(context).sectionTitle.copyWith(
+                color: AppColors.labelSection),
         ),
         const SizedBox(height: AppSpace.s6),
         Text(
           title,
-          style: text.authHeadline.copyWith(height: 1.35),
+          style: text.pageTitle.copyWith(color: AppColors.heading),
         ),
         const SizedBox(height: AppSpace.s10),
         Wrap(
@@ -244,7 +240,7 @@ class _MetaChip extends StatelessWidget {
         children: [
           Icon(icon, size: AppIconSize.xs, color: AppColors.faint),
           const SizedBox(width: AppSpace.s6),
-          Text(label, style: AppText.of(context).tiny),
+          Text(label, style: AppText.of(context).caption.copyWith(color: AppColors.muted)),
         ],
       ),
     );
@@ -275,7 +271,7 @@ class _Summary extends StatelessWidget {
         children: [
           Text(
             title,
-            style: AppType.of(context).sectionHead.copyWith(
+            style: AppText.of(context).sectionTitle.copyWith(
                   color: AppColors.labelSection,
                 ),
           ),
@@ -302,10 +298,8 @@ class _Summary extends StatelessWidget {
                   Expanded(
                     child: Text(
                       lines[i],
-                      style: text.caption.copyWith(
-                        height: 1.75,
-                        color: AppColors.body,
-                      ),
+                      style: text.caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.muted).copyWith(color: AppColors.muted).copyWith(color: AppColors.muted).copyWith(
+                        color: AppColors.body),
                     ),
                   ),
                 ],
@@ -339,12 +333,12 @@ class _Index extends StatelessWidget {
           children: [
             Text(
               title,
-              style: AppType.of(context)
-                  .sectionHead
+              style: AppText.of(context)
+                  .sectionTitle
                   .copyWith(color: AppColors.labelSection),
             ),
             const SizedBox(width: AppSpace.s8),
-            Text('${sections.length} أقسام', style: text.tiny),
+            Text('${sections.length} أقسام', style: text.caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.muted).copyWith(color: AppColors.muted).copyWith(color: AppColors.muted)),
           ],
         ),
         const SizedBox(height: AppSpace.s8),
@@ -368,7 +362,7 @@ class _Index extends StatelessWidget {
                     width: 20,
                     child: Text(
                       _ar(i + 1),
-                      style: AppType.of(context).pill.copyWith(
+                      style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
                             color: AppColors.labelSection,
                           ),
                     ),
@@ -376,10 +370,8 @@ class _Index extends StatelessWidget {
                   Expanded(
                     child: Text(
                       sections[i].title,
-                      style: text.caption.copyWith(
-                        color: AppColors.heading,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: text.caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.muted).copyWith(color: AppColors.muted).copyWith(color: AppColors.muted).copyWith(
+                        color: AppColors.heading),
                     ),
                   ),
                   // سهم الصف زي أي صف بيفتح حاجة: بيشاور للشمال في RTL.
@@ -429,7 +421,7 @@ class _SectionBlock extends StatelessWidget {
                 ),
                 child: Text(
                   _ar(index),
-                  style: AppType.of(context).pill.copyWith(
+                  style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
                         color: AppColors.labelSection,
                       ),
                 ),
@@ -438,7 +430,7 @@ class _SectionBlock extends StatelessWidget {
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.only(top: 2),
-                  child: Text(section.title, style: text.section),
+                  child: Text(section.title, style: text.sectionTitle.copyWith(color: AppColors.heading)),
                 ),
               ),
             ],
@@ -469,7 +461,7 @@ class _LegalLine extends StatelessWidget {
     final trimmed = line.trimLeft();
     final isBullet = trimmed.startsWith('•');
     final body = isBullet ? trimmed.substring(1).trimLeft() : line;
-    final style = text.body.copyWith(height: 1.9, color: AppColors.body);
+    final style = text.body.copyWith(color: AppColors.body).copyWith(color: AppColors.body).copyWith(color: AppColors.body).copyWith(color: AppColors.body).copyWith( color: AppColors.body);
     if (!isBullet) {
       return Padding(
         padding: const EdgeInsets.only(bottom: AppSpace.s10),
@@ -524,10 +516,8 @@ class _Note extends StatelessWidget {
       ),
       child: Text(
         text,
-        style: AppText.of(context).caption.copyWith(
-              height: 1.8,
-              color: AppColors.body,
-            ),
+        style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
+              color: AppColors.body),
       ),
     );
   }
@@ -552,9 +542,9 @@ class _Footer extends StatelessWidget {
         Container(height: AppBorder.hairline, color: AppColors.hairline),
         const SizedBox(height: AppSpace.s12),
         Text('$versionLabel · $updatedLabel',
-            style: text.tiny, textAlign: TextAlign.center),
+            style: text.caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.muted).copyWith(color: AppColors.muted).copyWith(color: AppColors.muted), textAlign: TextAlign.center),
         const SizedBox(height: AppSpace.s4),
-        Text(owner, style: text.tiny, textAlign: TextAlign.center),
+        Text(owner, style: text.caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.muted).copyWith(color: AppColors.muted).copyWith(color: AppColors.muted), textAlign: TextAlign.center),
       ],
     );
   }
@@ -592,8 +582,8 @@ class _Actions extends StatelessWidget {
                       size: AppIconSize.md, color: AppColors.primary),
                   label: Text(
                     'اطبع',
-                    style: AppType.of(context)
-                        .buttonSecondary
+                    style: AppText.of(context)
+                        .button
                         .copyWith(color: AppColors.primary),
                   ),
                   style: OutlinedButton.styleFrom(
@@ -617,7 +607,7 @@ class _Actions extends StatelessWidget {
                       size: AppIconSize.md, color: AppColors.onAccent),
                   label: Text(
                     'نزّل PDF',
-                    style: AppType.of(context)
+                    style: AppText.of(context)
                         .button
                         .copyWith(color: AppColors.onAccent),
                   ),

@@ -146,7 +146,7 @@ class _ChatViewState extends State<ChatView> {
             child: Text(
               widget.closedNote!,
               textAlign: TextAlign.center,
-              style: AppText.of(context).caption.copyWith(color: AppColors.muted),
+              style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.muted),
             ),
           )
         else
@@ -201,8 +201,7 @@ class _TypingBubble extends StatelessWidget {
             const SizedBox(width: AppSpace.s8),
             Text(label,
                 style: AppText.of(context)
-                    .tiny
-                    .copyWith(color: AppColors.muted)),
+                    .caption.copyWith(color: AppColors.muted)),
           ],
         ),
       ),
@@ -225,7 +224,7 @@ class _DayChip extends StatelessWidget {
         color: AppColors.cardBottom.withValues(alpha: 0.6),
         borderRadius: BorderRadius.circular(AppRadius.pill),
       ),
-      child: Text(label, style: AppText.of(context).tiny.copyWith(fontSize: AppFont.meta)),
+      child: Text(label, style: AppText.of(context).caption.copyWith(color: AppColors.muted)),
     );
   }
 }

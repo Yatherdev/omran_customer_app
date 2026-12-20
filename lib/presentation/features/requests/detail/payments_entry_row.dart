@@ -40,11 +40,7 @@ class PaymentsEntryRow extends StatelessWidget {
                   'دفعات الطلب',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: context.sizes.f(3.2 * Sizes.designWidth / 100).clamp(11, 13.5),
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.primary,
-                  ),
+                  style: AppText.of(context).caption.copyWith(color: AppColors.primary),
                 ),
               ),
               // القيمة في آخر الصف جنب السهم، والعنوان لوحده على اليمين.
@@ -52,10 +48,7 @@ class PaymentsEntryRow extends StatelessWidget {
                 Text(
                   formatEgp(due!.totalEgp),
                   maxLines: 1,
-                  style: TextStyle(
-                    fontSize: context.sizes.f(2.9 * Sizes.designWidth / 100).clamp(10, 12),
-                    color: AppColors.warm,
-                  ),
+                  style: AppText.of(context).caption.copyWith(color: AppColors.warm),
                 ),
                 const SizedBox(width: 8),
               ],

@@ -181,7 +181,7 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
                     )
                   : Text(
                       'مش قادرين نعرض صورك دلوقتي، جرّب تاني من فوق.',
-                      style: AppType.of(context).caption.copyWith(color: AppColors.ink2),
+                      style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.ink2),
                     ))
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,

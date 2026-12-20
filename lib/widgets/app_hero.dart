@@ -15,10 +15,10 @@ class AppHero extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: AppType.of(context).hero),
+        Text(title, style: AppText.of(context).sectionTitle),
         if (message != null) ...[
           const SizedBox(height: AppSpace.x1),
-          Text(message!, style: AppType.of(context).heroSmall),
+          Text(message!, style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.fieldLabel)),
         ],
       ],
     );

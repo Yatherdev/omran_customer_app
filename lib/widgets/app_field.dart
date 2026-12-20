@@ -26,12 +26,12 @@ class AppFieldDisplay extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(label, style: AppType.of(context).label.copyWith(color: AppColors.ink2)),
+          Text(label, style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.ink2)),
           const SizedBox(height: 2),
-          Text(value, style: AppType.of(context).fieldValue),
+          Text(value, style: AppText.of(context).body.copyWith(color: AppColors.body)),
           if (hint != null) ...[
             const SizedBox(height: 2),
-            Text(hint!, style: AppType.of(context).tiny.copyWith(color: AppColors.ink3)),
+            Text(hint!, style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.ink3)),
           ],
         ],
       ),
@@ -82,7 +82,7 @@ class AppTextField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (label != null) ...[
-          Text(label!, style: AppType.of(context).label.copyWith(color: AppColors.ink2)),
+          Text(label!, style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.ink2)),
           const SizedBox(height: AppSpace.x1),
         ],
         TextField(
@@ -95,7 +95,7 @@ class AppTextField extends StatelessWidget {
           obscureText: obscureText,
           inputFormatters: inputFormatters,
           autofillHints: autofillHints,
-          style: AppType.of(context).fieldValue,
+          style: AppText.of(context).body.copyWith(color: AppColors.body),
           decoration: InputDecoration(
             hintText: hint,
             errorText: errorText,
@@ -160,7 +160,7 @@ class AppMeasurementRow extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Text(label, style: AppType.of(context).bodyStrong),
+                    Text(label, style: AppText.of(context).body.copyWith(color: AppColors.body)),
                     if (optional) ...[
                       const SizedBox(width: AppSpace.x2),
                       const AppPill(label: 'اختياري'),
@@ -168,7 +168,7 @@ class AppMeasurementRow extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 2),
-                Text(hint, style: AppType.of(context).tiny.copyWith(color: AppColors.ink2)),
+                Text(hint, style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.ink2)),
               ],
             ),
           ),
@@ -180,7 +180,7 @@ class AppMeasurementRow extends StatelessWidget {
               enabled: !unknown,
               textAlign: TextAlign.end,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              style: AppType.of(context).fieldValue.copyWith(color: unknown ? AppColors.ink3 : AppColors.ink),
+              style: AppText.of(context).body.copyWith(color: AppColors.body).copyWith(color: unknown ? AppColors.ink3 : AppColors.ink),
               decoration: const InputDecoration(
                 isDense: true,
                 contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),

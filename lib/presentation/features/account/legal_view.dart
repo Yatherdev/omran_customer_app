@@ -97,7 +97,7 @@ class _OmranLegalViewState extends State<OmranLegalView> {
                         if (i > 0) const SizedBox(height: AppSpace.s8),
                         Text(
                           doc.intro[i],
-                          style: text.body.copyWith(height: 1.8),
+                          style: text.body.copyWith(color: AppColors.body).copyWith(color: AppColors.body),
                         ),
                       ],
                     ],
@@ -113,10 +113,10 @@ class _OmranLegalViewState extends State<OmranLegalView> {
                   children: [
                     Row(
                       children: [
-                        Text('المحتويات', style: text.section),
+                        Text('المحتويات', style: text.sectionTitle.copyWith(color: AppColors.heading)),
                         const SizedBox(width: AppSpace.s8),
                         Text('${doc.sections.length} أقسام',
-                            style: text.tiny),
+                            style: text.caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.muted)),
                       ],
                     ),
                     const SizedBox(height: AppSpace.s6),
@@ -132,8 +132,8 @@ class _OmranLegalViewState extends State<OmranLegalView> {
                                 width: 22,
                                 child: Text(
                                   '${i + 1}',
-                                  style: AppType.of(context)
-                                      .pill
+                                  style: AppText.of(context)
+                                      .caption
                                       .copyWith(color: AppColors.labelSection),
                                 ),
                               ),
@@ -141,10 +141,8 @@ class _OmranLegalViewState extends State<OmranLegalView> {
                               Expanded(
                                 child: Text(
                                   doc.sections[i].title,
-                                  style: text.caption.copyWith(
-                                    color: AppColors.body,
-                                    fontSize: AppFont.caption,
-                                  ),
+                                  style: text.caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.muted).copyWith(
+                                    color: AppColors.body),
                                 ),
                               ),
                               const Icon(Icons.chevron_left,
@@ -173,7 +171,7 @@ class _OmranLegalViewState extends State<OmranLegalView> {
               Center(
                 child: Text(
                   widget.updatedLabel,
-                  style: text.tiny,
+                  style: text.caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.muted),
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -203,12 +201,10 @@ class _SectionBlock extends StatelessWidget {
       children: [
         Row(
           children: [
-            Text('$index.', style: text.caption.copyWith(
-                  color: AppColors.labelSection,
-                  fontWeight: FontWeight.w700,
-                )),
+            Text('$index.', style: text.caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.muted).copyWith(
+                  color: AppColors.labelSection)),
             const SizedBox(width: AppSpace.s6),
-            Expanded(child: Text(section.title, style: text.section)),
+            Expanded(child: Text(section.title, style: text.sectionTitle.copyWith(color: AppColors.heading))),
           ],
         ),
         const SizedBox(height: AppSpace.s6),
@@ -235,7 +231,7 @@ class _LegalLine extends StatelessWidget {
     if (!isBullet) {
       return Padding(
         padding: const EdgeInsets.only(bottom: AppSpace.s8),
-        child: Text(body, style: text.body.copyWith(height: 1.8)),
+        child: Text(body, style: text.body.copyWith(color: AppColors.body).copyWith(color: AppColors.body)),
       );
     }
     return Padding(
@@ -256,7 +252,7 @@ class _LegalLine extends StatelessWidget {
           ),
           const SizedBox(width: AppSpace.s8),
           Expanded(
-            child: Text(body, style: text.body.copyWith(height: 1.8)),
+            child: Text(body, style: text.body.copyWith(color: AppColors.body).copyWith(color: AppColors.body)),
           ),
         ],
       ),

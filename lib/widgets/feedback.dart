@@ -39,10 +39,10 @@ class AppEmptyState extends StatelessWidget {
             else
               Icon(icon, size: 48, color: AppColors.oak400),
             const SizedBox(height: AppSpace.x3),
-            Text(title, style: AppText.of(context).section, textAlign: TextAlign.center),
+            Text(title, style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading), textAlign: TextAlign.center),
             if (message != null) ...[
               const SizedBox(height: AppSpace.x2),
-              Text(message!, style: AppText.of(context).body, textAlign: TextAlign.center),
+              Text(message!, style: AppText.of(context).body.copyWith(color: AppColors.body), textAlign: TextAlign.center),
             ],
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: AppSpace.x4),
@@ -96,15 +96,15 @@ class AppErrorState extends StatelessWidget {
               color: AppColors.oak400,
             ),
             const SizedBox(height: AppSpace.x3),
-            Text(title, style: AppText.of(context).section, textAlign: TextAlign.center),
+            Text(title, style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading), textAlign: TextAlign.center),
             const SizedBox(height: AppSpace.x2),
-            Text(body, style: AppText.of(context).body, textAlign: TextAlign.center),
+            Text(body, style: AppText.of(context).body.copyWith(color: AppColors.body), textAlign: TextAlign.center),
             if (code.isNotEmpty) ...[
               const SizedBox(height: AppSpace.x2),
               Text(
                 'كود: $code',
                 textAlign: TextAlign.center,
-                style: AppText.of(context).tiny.copyWith(color: AppColors.faint),
+                style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.faint),
               ),
             ],
             if (canRetry) ...[
@@ -149,7 +149,7 @@ class AppLoadingView extends StatelessWidget {
               Text(
                 label!,
                 textAlign: TextAlign.center,
-                style: AppText.of(context).caption.copyWith(color: AppColors.muted),
+                style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.muted),
               ),
             ],
           ],
@@ -194,14 +194,14 @@ class AppInlineError extends StatelessWidget {
               children: [
                 Text(
                   failure.message,
-                  style: AppText.of(context).caption.copyWith(color: AppColors.danger),
+                  style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.danger),
                 ),
                 if (failure.code.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
                     child: Text(
                       'كود: ${failure.code}',
-                      style: AppText.of(context).tiny.copyWith(color: AppColors.danger),
+                      style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.danger),
                     ),
                   ),
               ],
@@ -217,7 +217,7 @@ class AppInlineError extends StatelessWidget {
               ),
               child: Text(
                 'جرّب تاني',
-                style: AppText.of(context).bodyMedium.copyWith(color: AppColors.danger),
+                style: AppText.of(context).body.copyWith(color: AppColors.body).copyWith(color: AppColors.danger),
               ),
             ),
         ],

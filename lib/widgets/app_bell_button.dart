@@ -61,11 +61,8 @@ class AppBellButton extends ConsumerWidget {
                   child: Text(
                     formatCountAr(unread),
                     textAlign: TextAlign.center,
-                    style: AppText.of(context).tiny.copyWith(
-                      color: AppColors.white,
-                      fontWeight: FontWeight.w700,
-                      height: 1.5,
-                    ),
+                    style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
+                      color: AppColors.white),
                   ),
                 ),
               ),

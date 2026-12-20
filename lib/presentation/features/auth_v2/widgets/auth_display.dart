@@ -145,13 +145,13 @@ class AuthHeadline extends StatelessWidget {
         Text(
           firstLine,
           textAlign: centered ? TextAlign.center : TextAlign.start,
-          style: AppText.of(context).authHeadline,
+          style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading),
         ),
         const SizedBox(height: AuthDims.headlineLineGap),
         Text(
           secondLine,
           textAlign: centered ? TextAlign.center : TextAlign.start,
-          style: AppText.of(context).authHeadline.copyWith(color: AppColors.primary),
+          style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading).copyWith(color: AppColors.primary),
         ),
         const SizedBox(height: AuthDims.gapAfterHeadline),
         Container(
@@ -167,7 +167,7 @@ class AuthHeadline extends StatelessWidget {
           Text(
             subtitle!,
             textAlign: centered ? TextAlign.center : TextAlign.start,
-            style: AppText.of(context).authSubtitle,
+            style: AppText.of(context).body.copyWith(color: AppColors.body).copyWith(color: AppColors.faint),
           ),
         ],
       ],
@@ -193,13 +193,13 @@ class AuthTagline extends StatelessWidget {
         Text(
           line1,
           textAlign: TextAlign.center,
-          style: AppText.of(context).authTagline,
+          style: AppText.of(context).cardTitle.copyWith(color: AppColors.heading),
         ),
         const SizedBox(height: AuthDims.taglineLineGap),
         Text(
           line2,
           textAlign: TextAlign.center,
-          style: AppText.of(context).authTaglineSub,
+          style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.faint),
         ),
       ],
     );
@@ -361,12 +361,8 @@ class _AuthToastOverlayState extends State<_AuthToastOverlay>
                             Flexible(
                               child: Text(
                                 widget.message,
-                                style: AppText.of(context).authToast.copyWith(
-                                  color: Colors.white,
-                                  fontSize: context.sizes.f(13),
-                                  fontWeight: FontWeight.w600,
-                                  height: 1.45,
-                                ),
+                                style: AppText.of(context).body.copyWith(color: AppColors.body).copyWith(color: AppColors.white).copyWith(
+                                  color: Colors.white),
                               ),
                             ),
                           ],
@@ -390,7 +386,7 @@ class AuthTermsLine extends StatelessWidget {
   final VoidCallback onTerms;
   final VoidCallback onPrivacy;
 
-  TextStyle _style(BuildContext context) => AppText.of(context).authTerms;
+  TextStyle _style(BuildContext context) => AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.faint);
 
   @override
   Widget build(BuildContext context) {

@@ -37,9 +37,9 @@ class AppPaperMock extends StatelessWidget {
           children: [
             Row(
               children: [
-                Text('عمران · طلب تصميم', style: AppType.of(context).label.copyWith(color: AppColors.primary)),
+                Text('عمران · طلب تصميم', style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.primary)),
                 const Spacer(),
-                Text(orderNumber, style: AppType.of(context).tiny.copyWith(color: AppColors.ink3)),
+                Text(orderNumber, style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.ink3)),
               ],
             ),
             const AppDivider(verticalPadding: AppSpace.x2),

@@ -196,7 +196,7 @@ class _Hero extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('إجمالي المتعاقد عليه', style: text.glassLabel),
+              Text('إجمالي المتعاقد عليه', style: text.caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.muted).copyWith(color: AppColors.glassLabel)),
               if (month != null) GlassChip(label: month!),
             ],
           ),
@@ -211,10 +211,10 @@ class _Hero extends StatelessWidget {
               children: [
                 Text(
                   formatNumberAr(snapshot.contractedEgp),
-                  style: text.glassHeroNumber,
+                  style: text.pageTitle.copyWith(color: AppColors.primary, fontFamily: AppText.kufi),
                 ),
                 SizedBox(width: s.d(7)),
-                Text('ج.م', style: text.glassHeroUnit),
+                Text('ج.م', style: text.caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.muted).copyWith(color: AppColors.glassGold)),
               ],
             ),
           ),
@@ -250,7 +250,7 @@ class _Hero extends StatelessWidget {
                 ),
               ),
               SizedBox(width: s.d(12)),
-              Text(percentAr(ratio), style: text.glassPercent),
+              Text(percentAr(ratio), style: text.caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.muted).copyWith(color: AppColors.glassWarm)),
             ],
           ),
         ],
@@ -291,9 +291,9 @@ class _Figure extends StatelessWidget {
         padding: EdgeInsetsDirectional.only(top: s.d(4)),
         child: Column(
           children: [
-            Text(value, style: text.glassFigureValue.copyWith(color: color)),
+            Text(value, style: text.sectionTitle.copyWith(color: AppColors.primary).copyWith(color: color)),
             SizedBox(height: s.d(4)),
-            Text(label, style: text.glassFigureLabel),
+            Text(label, style: text.caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.muted).copyWith(color: AppColors.glassMeta)),
           ],
         ),
       ),
@@ -326,14 +326,14 @@ class _RequestRow extends StatelessWidget {
                 children: [
                   Text(
                     row.titleAr,
-                    style: text.glassRowTitle,
+                    style: text.cardTitle.copyWith(color: AppColors.glassInk),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                   SizedBox(height: s.d(3)),
                   Text(
                     row.orderNumber,
-                    style: text.glassRowSub,
+                    style: text.caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.muted).copyWith(color: AppColors.glassFaint),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -348,14 +348,14 @@ class _RequestRow extends StatelessWidget {
                 children: [
                   Text(
                     formatNumberAr(row.totalEgp),
-                    style: text.glassRowAmount,
+                    style: text.cardTitle.copyWith(color: AppColors.glassInk),
                   ),
                   SizedBox(height: s.d(3)),
                   Text(
                     row.remainingEgp > 0
                         ? 'متبقي ${formatNumberAr(row.remainingEgp)}'
                         : 'مدفوع بالكامل',
-                    style: text.glassRowAmountSub,
+                    style: text.caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.muted).copyWith(color: AppColors.glassFaint),
                   ),
                 ],
               ),
@@ -410,7 +410,7 @@ class _PaymentRow extends StatelessWidget {
                 children: [
                   Text(
                     row.titleAr,
-                    style: text.glassRowTitle,
+                    style: text.cardTitle.copyWith(color: AppColors.glassInk),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -419,7 +419,7 @@ class _PaymentRow extends StatelessWidget {
                     date.isEmpty
                         ? row.orderNumber
                         : '$date • ${row.orderNumber}',
-                    style: text.glassRowSub,
+                    style: text.caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.muted).copyWith(color: AppColors.glassFaint),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -434,14 +434,14 @@ class _PaymentRow extends StatelessWidget {
                 children: [
                   Text(
                     formatNumberAr(row.amountEgp),
-                    style: text.glassRowAmount.copyWith(
+                    style: text.cardTitle.copyWith(color: AppColors.glassInk).copyWith(
                       color: AppColors.accent,
                     ),
                   ),
                   SizedBox(height: s.d(3)),
                   Text(
                     row.receiptNo == null ? 'إيصال' : 'إيصال ${row.receiptNo}',
-                    style: text.glassRowAmountSub,
+                    style: text.caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.muted).copyWith(color: AppColors.glassFaint),
                   ),
                 ],
               ),

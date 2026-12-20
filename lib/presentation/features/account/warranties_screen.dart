@@ -62,7 +62,7 @@ class _WarrantyList extends StatelessWidget {
           child: Text(
             '${toArabicDigits('${items.length}')} ضمانات، '
             '${toArabicDigits('$active')} سارية',
-            style: AppText.of(context).glassSummary,
+            style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.glassLabel),
           ),
         ),
         SizedBox(height: s.d(AppSpace.glassGapSmall)),
@@ -113,16 +113,16 @@ class _WarrantyRow extends StatelessWidget {
                   decoration: BoxDecoration(color: tone, shape: BoxShape.circle),
                 ),
                 SizedBox(width: s.d(8)),
-                Text(item.titleAr, style: text.glassWarrantyTitle),
+                Text(item.titleAr, style: text.cardTitle.copyWith(color: AppColors.glassInk)),
                 const Spacer(),
                 Text('فاضل ${toArabicDigits('$days')} يوم',
-                    style: text.glassWarrantyLeft.copyWith(color: tone)),
+                    style: text.cardTitle.copyWith(color: AppColors.glassInk).copyWith(color: tone)),
               ],
             ),
             SizedBox(height: s.d(10)),
             Row(
               children: [
-                Text(item.orderNumber, style: text.glassWarrantyNo),
+                Text(item.orderNumber, style: text.caption.copyWith(color: AppColors.glassMeta)),
                 SizedBox(width: s.d(12)),
                 Expanded(
                   child: ThinBar(

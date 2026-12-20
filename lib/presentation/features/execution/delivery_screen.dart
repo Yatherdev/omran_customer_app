@@ -108,7 +108,7 @@ class _DeliveryScreenState extends ConsumerState<DeliveryScreen> {
                 child: Text(
                   'التسليم لسه ما اتسجلش عندنا. أول ما فريق الورشة '
                   'يسلّم الطلب هتقدر تقيّم هنا.',
-                  style: AppText.of(context).bodyMedium,
+                  style: AppText.of(context).body.copyWith(color: AppColors.body),
                   textAlign: TextAlign.center,
                 ),
               ),

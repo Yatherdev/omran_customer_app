@@ -84,24 +84,14 @@ class QuoteApprovedScreen extends ConsumerWidget {
               Text(
                 'تم اعتماد عرضك',
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontFamily: AppText.sans,
-                  fontSize: context.sizes.f(22),
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.heading,
-                ),
+                style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading),
               ),
               const SizedBox(height: 8),
               Text(
                 'العرض ${quoteSealNoAr(d.offerNumber, d.issuedAt)} اتاعتمد باسمك. '
                 'باقي خطوة واحدة عشان نبدأ التنفيذ.',
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontFamily: AppText.sans,
-                  fontSize: context.sizes.f(11.5),
-                  height: 1.8,
-                  color: AppColors.quietText,
-                ),
+                style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
               ),
               const SizedBox(height: 16),
               QuoteCard(
@@ -159,11 +149,7 @@ class QuoteApprovedScreen extends ConsumerWidget {
                   children: [
                     Text(
                       'بعد ما توصل الدفعة الأولى',
-                      style: TextStyle(
-                        fontFamily: AppText.sans,
-                        fontSize: context.sizes.f(10.5),
-                        color: AppColors.quietText,
-                      ),
+                      style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
                     ),
                     SizedBox(height: 10),
                     QuoteSteps(
@@ -180,11 +166,7 @@ class QuoteApprovedScreen extends ConsumerWidget {
               Text(
                 'نسخة العرض بالختم محفوظة في «طلباتي».',
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontFamily: AppText.sans,
-                  fontSize: context.sizes.f(10.5),
-                  color: AppColors.quieterText,
-                ),
+                style: AppText.of(context).caption.copyWith(color: AppColors.quieterText),
               ),
             ],
           ),

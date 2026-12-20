@@ -195,11 +195,7 @@ class _SentScreenState extends ConsumerState<SentScreen> {
                     children: [
                       Text(
                         'رقم الطلب',
-                        style: TextStyle(
-                          fontSize: context.sizes.f(11.5),
-                          fontWeight: FontWeight.w400,
-                          color: AppColors.textMuted,
-                        ),
+                        style: AppText.of(context).caption.copyWith(color: AppColors.textMuted),
                       ),
                       const SizedBox(height: 8),
                       if (_orderNumber != null)
@@ -207,22 +203,13 @@ class _SentScreenState extends ConsumerState<SentScreen> {
                           textDirection: ui.TextDirection.ltr,
                           child: Text(
                             ltrIsolate(_orderNumber!),
-                            style: TextStyle(
-                              fontSize: context.sizes.f(25),
-                              fontWeight: FontWeight.w500,
-                              letterSpacing: 2.6,
-                              color: AppColors.brandWalnutDeep,
-                            ),
+                            style: AppText.of(context).pageTitle.copyWith(color: AppColors.brandWalnutDeep),
                           ),
                         )
                       else
                         Text(
                           'رقمك هيوصلك في رسالة',
-                          style: TextStyle(
-                            fontSize: context.sizes.f(16),
-                            fontWeight: FontWeight.w500,
-                            color: AppColors.brandWalnutDeep,
-                          ),
+                          style: AppText.of(context).cardTitle.copyWith(color: AppColors.brandWalnutDeep),
                         ),
                     ],
                   ),
@@ -260,11 +247,7 @@ class _SentScreenState extends ConsumerState<SentScreen> {
                     children: [
                       Text(
                         'اللي جاي',
-                        style: TextStyle(
-                          fontSize: context.sizes.f(13.5),
-                          fontWeight: FontWeight.w500,
-                          color: AppColors.textPrimary,
-                        ),
+                        style: AppText.of(context).body.copyWith(color: AppColors.textPrimary),
                       ),
                       const SizedBox(height: 17),
                       _nextStep(
@@ -340,20 +323,12 @@ class _SentScreenState extends ConsumerState<SentScreen> {
       children: [
         Text(
           label,
-          style: TextStyle(
-            fontSize: context.sizes.f(11.5),
-            fontWeight: FontWeight.w400,
-            color: AppColors.textMuted,
-          ),
+          style: AppText.of(context).caption.copyWith(color: AppColors.textMuted),
         ),
         const SizedBox(height: 6),
         Text(
           value,
-          style: TextStyle(
-            fontSize: context.sizes.f(14),
-            fontWeight: FontWeight.w500,
-            color: AppColors.textPrimary,
-          ),
+          style: AppText.of(context).body.copyWith(color: AppColors.textPrimary),
         ),
       ],
     );
@@ -389,24 +364,14 @@ class _SentScreenState extends ConsumerState<SentScreen> {
             children: [
               Text(
                 title,
-                style: TextStyle(
-                  fontSize: context.sizes.f(13),
-                  fontWeight: FontWeight.w500,
-                  height: 1.55,
-                  color: AppColors.textPrimary,
-                ),
+                style: AppText.of(context).body.copyWith(color: AppColors.textPrimary),
               ),
               // التفصيل بيتخفي لو المدة مش متظبطة في app_config.
               if (detail != null) ...[
                 const SizedBox(height: 2),
                 Text(
                   detail,
-                  style: TextStyle(
-                    fontSize: context.sizes.f(12),
-                    fontWeight: FontWeight.w300,
-                    height: 1.6,
-                    color: AppColors.textMuted,
-                  ),
+                  style: AppText.of(context).caption.copyWith(color: AppColors.textMuted),
                 ),
               ],
             ],
@@ -429,11 +394,7 @@ class _SentScreenState extends ConsumerState<SentScreen> {
           child: Center(
             child: Text(
               'تابع طلبك',
-              style: TextStyle(
-                fontSize: context.sizes.f(15),
-                fontWeight: FontWeight.w500,
-                color: AppColors.onBrand,
-              ),
+              style: AppText.of(context).cardTitle.copyWith(color: AppColors.onBrand),
             ),
           ),
         ),
@@ -514,13 +475,7 @@ class _Header extends StatelessWidget {
         Text(
           'استلمنا طلبك',
           textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: context.sizes.f(27),
-            fontWeight: FontWeight.w300,
-            height: 1.4,
-            letterSpacing: 0,
-            color: AppColors.textPrimary,
-          ),
+          style: AppText.of(context).pageTitle.copyWith(color: AppColors.textPrimary),
         ),
         const SizedBox(height: 10),
         ConstrainedBox(
@@ -528,12 +483,7 @@ class _Header extends StatelessWidget {
           child: Text(
             'هنراجع التصميم والمقاسات والخامات، ونتواصل معاك لو محتاجين أي تفاصيل قبل عرض السعر.',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: context.sizes.f(12.5),
-              fontWeight: FontWeight.w300,
-              height: 1.95,
-              color: AppColors.textSecondary,
-            ),
+            style: AppText.of(context).caption.copyWith(color: AppColors.textSecondary),
           ),
         ),
       ],

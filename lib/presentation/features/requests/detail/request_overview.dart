@@ -336,19 +336,12 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
                         children: [
                           Text(
                             'عليك دفعة مستحقة',
-                            style: TextStyle(
-                              fontSize: context.sizes.f(12.5),
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.warm,
-                            ),
+                            style: AppText.of(context).caption.copyWith(color: AppColors.warm),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             '${formatEgp(due.totalEgp)} · اضغط عشان تدفع',
-                            style: TextStyle(
-                              fontSize: context.sizes.f(11),
-                              color: AppColors.warm,
-                            ),
+                            style: AppText.of(context).caption.copyWith(color: AppColors.warm),
                           ),
                         ],
                       ),
@@ -394,12 +387,7 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
                   'طلب رقم ${ltrIsolate(widget.orderNumber)}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: context.sizes.f(3.2 * Sizes.designWidth / 100).clamp(11, 13.5),
-                    height: 1.25,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.primary,
-                  ),
+                  style: AppText.of(context).caption.copyWith(color: AppColors.primary),
                 ),
               ),
               SizedBox(width: context.sizes.d(2 * Sizes.designWidth / 100).clamp(6, 10)),
@@ -431,12 +419,7 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
             padding: EdgeInsets.symmetric(horizontal: AppSpace.rowPadH),
             child: Text(
               'تفاصيل طلبك',
-              style: TextStyle(
-                fontSize: context.sizes.f(4.1 * Sizes.designWidth / 100).clamp(13.5, 17),
-                height: 1.15,
-                fontWeight: FontWeight.w700,
-                color: AppColors.ink,
-              ),
+              style: AppText.of(context).caption.copyWith(color: AppColors.ink),
             ),
           ),
           if (hasBudget) ...[

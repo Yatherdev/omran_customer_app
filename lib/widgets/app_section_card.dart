@@ -59,13 +59,13 @@ class AppSectionCard extends StatelessWidget {
             textAlign: TextAlign.center,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppType.of(context).sectionCardTitle,
+            style: AppText.of(context).cardTitle,
           ),
           const SizedBox(height: 2),
           Text(
             caption,
             textAlign: TextAlign.center,
-            style: AppType.of(context).sectionCardCaption,
+            style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.fieldLabel),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
@@ -148,7 +148,7 @@ class _OrderBadge extends StatelessWidget {
       child: Center(
         child: Text(
           text,
-          style: AppType.of(context).pill.copyWith(color: AppColors.onAccent),
+          style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.onAccent),
         ),
       ),
     );

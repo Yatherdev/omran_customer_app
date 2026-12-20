@@ -27,7 +27,7 @@ class AppChip extends StatelessWidget {
           ),
           child: Text(
             label,
-            style: AppType.of(context).chipLabel.copyWith(
+            style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
               color: selected ? AppColors.onAccent : AppColors.ink,
             ),
           ),
@@ -76,7 +76,7 @@ class AppPill extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.chip),
         border: Border.all(color: border),
       ),
-      child: Text(label, style: AppType.of(context).pill.copyWith(color: fg)),
+      child: Text(label, style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: fg)),
     );
   }
 }

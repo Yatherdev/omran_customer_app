@@ -67,7 +67,7 @@ class AppLevelCard extends StatelessWidget {
                 Row(
                   children: [
                     Expanded(
-                      child: Text(title, style: AppType.of(context).title),
+                      child: Text(title, style: AppText.of(context).cardTitle),
                     ),
                     if (badge != null) AppPill(label: badge!),
                   ],
@@ -75,7 +75,7 @@ class AppLevelCard extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   caption,
-                  style: AppType.of(
+                  style: AppText.of(
                     context,
                   ).caption.copyWith(color: AppColors.ink2),
                 ),

@@ -53,7 +53,7 @@ class OmranRequestRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: AppText.of(context).section),
+                  Text(title, style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading)),
                   const SizedBox(height: AppSpace.s1),
                   // سطر واحد دايمًا: لو ضاق المكان بيصغر بدل ما يلتف أو يتقطع.
                   FittedBox(
@@ -63,7 +63,7 @@ class OmranRequestRow extends StatelessWidget {
                       orderLine,
                       maxLines: 1,
                       softWrap: false,
-                      style: AppText.of(context).tiny,
+                      style: AppText.of(context).caption.copyWith(color: AppColors.muted),
                     ),
                   ),
                 ],
@@ -114,7 +114,7 @@ class RequestsView extends StatelessWidget {
         AppSpace.s24,
       ),
       children: [
-        Text('طلباتي', style: AppText.of(context).title),
+        Text('طلباتي', style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading)),
         const SizedBox(height: AppSpace.s12),
         OmranTabStrip(labels: tabs, index: tabIndex, onChanged: onTab),
         const SizedBox(height: AppSpace.s12),
@@ -167,12 +167,12 @@ class _Empty extends StatelessWidget {
           ),
           const SizedBox(height: AppSpace.s12),
           Text(title,
-              textAlign: TextAlign.center, style: AppText.of(context).section),
+              textAlign: TextAlign.center, style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading)),
           const SizedBox(height: AppSpace.s6),
           Text(body,
               textAlign: TextAlign.center,
               style: AppText.of(context)
-                  .body
+                  .body.copyWith(color: AppColors.body)
                   .copyWith(color: AppColors.muted)),
           if (action != null) ...[
             const SizedBox(height: AppSpace.s16),
@@ -189,7 +189,7 @@ class _Empty extends StatelessWidget {
                       const EdgeInsets.symmetric(horizontal: AppSpace.s24),
                 ),
                 child: Text(action!,
-                    style: AppType.of(context)
+                    style: AppText.of(context)
                         .button
                         .copyWith(color: AppColors.onAccent)),
               ),

@@ -40,7 +40,7 @@ class AppSegmented extends StatelessWidget {
                 child: Text(
                   labels[i],
                   textAlign: TextAlign.center,
-                  style: AppType.of(context).label.copyWith(color: on ? AppColors.ink : AppColors.ink2),
+                  style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: on ? AppColors.ink : AppColors.ink2),
                 ),
               ),
             ),

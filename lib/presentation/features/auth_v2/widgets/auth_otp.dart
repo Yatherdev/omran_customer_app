@@ -101,7 +101,7 @@ class _AuthOtpRowState extends State<AuthOtpRow>
                 // حقل مخفي (opacity 0) بيمسك إدخال الأرقام ويربطه بالكيبورد،
                 // والأرقام بتتعرض في الخانات اللي فوق. fontSize: context.sizes.f(1) مقصود:
                 // مش عايزين أي نص يبان من الحقل نفسه.
-                style: TextStyle(fontSize: context.sizes.f(1)),
+                style: AppText.of(context).caption,
                 cursorColor: Colors.transparent,
                 decoration: const InputDecoration(
                     border: InputBorder.none, isCollapsed: true),
@@ -136,7 +136,7 @@ class _AuthOtpRowState extends State<AuthOtpRow>
           child: filled
               ? Text(
                   toArabicDigits(text[i]),
-                  style: AppText.of(context).authOtp.copyWith(color: digitColor),
+                  style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading).copyWith(color: digitColor),
                 )
               : isCurrent
                   ? FadeTransition(
@@ -148,7 +148,7 @@ class _AuthOtpRowState extends State<AuthOtpRow>
                       ),
                     )
                   : Text('—',
-                      style: AppText.of(context).authOtp.copyWith(color: digitColor)),
+                      style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading).copyWith(color: digitColor)),
         ),
       ),
     );

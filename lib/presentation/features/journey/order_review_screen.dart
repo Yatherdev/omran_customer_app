@@ -242,8 +242,8 @@ class _ReviewBody extends StatelessWidget {
       for (final r in rooms) {
         photos += ((r['photos'] as List?) ?? const []).length;
       }
-      final section = AppText.of(context).section;
-      final caption = AppText.of(context).caption;
+      final section = AppText.of(context).sectionTitle.copyWith(color: AppColors.heading);
+      final caption = AppText.of(context).caption.copyWith(color: AppColors.muted);
       return ListView(
         padding: const EdgeInsets.all(AppSpace.screenPadding),
         children: [
@@ -262,8 +262,8 @@ class _ReviewBody extends StatelessWidget {
                 Text(
                   _waitingLine(),
                   style: AppText.of(context)
-                      .body
-                      .copyWith(color: AppColors.muted, height: 1.7),
+                      .body.copyWith(color: AppColors.body)
+                      .copyWith(color: AppColors.muted),
                 ),
               ],
             ),
@@ -354,12 +354,12 @@ class _ReviewBody extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('المراجعة خلصت من غير ملاحظات',
-                          style: AppText.of(context).section),
+                          style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading)),
                       const SizedBox(height: AppSpace.x2),
                       Text(
                         'الخبير راجع الطلب ومفيش حاجة محتاجة تعديل.',
-                        style: AppText.of(context).caption.copyWith(
-                            color: AppColors.muted, height: 1.7),
+                        style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
+                            color: AppColors.muted),
                       ),
                     ],
                   ),

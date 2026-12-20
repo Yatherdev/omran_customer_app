@@ -191,12 +191,7 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
           Expanded(
             child: Text(
               'عرض السعر',
-              style: TextStyle(
-                fontFamily: AppText.sans,
-                fontSize: context.sizes.f(17),
-                fontWeight: FontWeight.w700,
-                color: AppColors.heading,
-              ),
+              style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading),
             ),
           ),
           if (rows.length > 1)
@@ -204,12 +199,7 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
               padding: const EdgeInsetsDirectional.only(end: 8),
               child: Text(
                 '${quoteNumAr(_page + 1)} من ${quoteNumAr(rows.length)}',
-                style: TextStyle(
-                  fontFamily: AppText.sans,
-                  fontSize: context.sizes.f(11),
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.quietText,
-                ),
+                style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
               ),
             ),
         ],
@@ -335,12 +325,7 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
                     Expanded(
                       child: Text(
                         'فيه ${quoteNumAr(data.count)} عروض لك — ده العرض رقم ${quoteNumAr(data.index)}',
-                        style: TextStyle(
-                          fontFamily: AppText.sans,
-                          fontSize: context.sizes.f(13),
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.heading,
-                        ),
+                        style: AppText.of(context).body.copyWith(color: AppColors.heading),
                       ),
                     ),
                   ],
@@ -350,32 +335,17 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
                 data.count > 1
                     ? 'الموافقة على رقم ${quoteNumAr(data.index)} تُلغي ${others.join(' و')} · مفيش اعتماد بعد انتهاء الصلاحية'
                     : 'مفيش اعتماد بعد انتهاء الصلاحية',
-                style: TextStyle(
-                  fontFamily: AppText.sans,
-                  fontSize: context.sizes.f(11),
-                  height: 1.7,
-                  color: AppColors.quietText,
-                ),
+                style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
               ),
               Text(
                 'الاعتماد بختم وتاريخ واسمك · مفيش تعديل بعد الإرسال',
-                style: TextStyle(
-                  fontFamily: AppText.sans,
-                  fontSize: context.sizes.f(11),
-                  height: 1.7,
-                  color: AppColors.quietText,
-                ),
+                style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
               ),
               if (note != null) ...[
                 const SizedBox(height: 8),
                 Text(
                   note,
-                  style: TextStyle(
-                    fontFamily: AppText.sans,
-                    fontSize: context.sizes.f(11.5),
-                    fontWeight: FontWeight.w700,
-                    color: noteColor,
-                  ),
+                  style: AppText.of(context).caption.copyWith(color: noteColor),
                 ),
               ],
               if (!d.isApproved && !d.isCancelled) ...[
@@ -397,12 +367,7 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
                       d.isExpired
                           ? 'العرض انتهى — اطلب عرض محدّث'
                           : 'مش مناسب؟ اطلب تعديل',
-                      style: TextStyle(
-                        fontFamily: AppText.sans,
-                        fontSize: context.sizes.f(11.5),
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.accent,
-                      ),
+                      style: AppText.of(context).caption.copyWith(color: AppColors.accent),
                     ),
                   ),
                 ),
@@ -666,12 +631,7 @@ class _QuotePage extends ConsumerWidget {
       ),
       child: Text(
         'عرض سعر ${quoteNumAr(number)}',
-        style: TextStyle(
-          fontFamily: AppText.sans,
-          fontSize: context.sizes.f(10.5),
-          fontWeight: FontWeight.w700,
-          color: AppColors.heading,
-        ),
+        style: AppText.of(context).caption.copyWith(color: AppColors.heading),
       ),
     );
   }
@@ -727,12 +687,7 @@ class _Button extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontFamily: AppText.sans,
-                    fontSize: context.sizes.f(12.5),
-                    fontWeight: FontWeight.w700,
-                    color: fg,
-                  ),
+                  style: AppText.of(context).caption.copyWith(color: fg),
                 ),
               ),
             ],

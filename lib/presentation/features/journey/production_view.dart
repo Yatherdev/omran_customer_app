@@ -69,10 +69,10 @@ class ProductionView extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(progressLabel, style: AppText.of(context).caption),
+              Text(progressLabel, style: AppText.of(context).caption.copyWith(color: AppColors.muted)),
               const SizedBox(height: AppSpace.s3),
               Text(progressValue,
-                  style: AppText.of(context).title.copyWith(height: 1.2)),
+                  style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading)),
               const SizedBox(height: AppSpace.s8),
               ClipRRect(
                 borderRadius: BorderRadius.circular(AppRadius.pill),
@@ -88,7 +88,7 @@ class ProductionView extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(top: AppSpace.s6),
                   child: Text(progressNote!,
-                      style: AppText.of(context).tiny),
+                      style: AppText.of(context).caption.copyWith(color: AppColors.muted)),
                 ),
             ],
           ),
@@ -108,7 +108,7 @@ class ProductionView extends StatelessWidget {
             children: [
               Padding(
                 padding: const EdgeInsets.only(top: AppSpace.s10),
-                child: Text('المراحل', style: AppText.of(context).section),
+                child: Text('المراحل', style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading)),
               ),
               for (var i = 0; i < stages.length; i++)
                 _StageRow(
@@ -146,7 +146,7 @@ class ProductionView extends StatelessWidget {
                 const SizedBox(width: AppSpace.s10),
                 Expanded(
                   child: Text('افتح محادثة الفني',
-                      style: AppText.of(context).body.copyWith(height: 1.5)),
+                      style: AppText.of(context).body.copyWith(color: AppColors.body)),
                 ),
                 // في RTL السهم بيتقلب لوحده، فـchevron_right بيطلع شايل لليسار.
                 const Icon(Icons.chevron_right,
@@ -158,7 +158,7 @@ class ProductionView extends StatelessWidget {
         if (footNote != null)
           Padding(
             padding: const EdgeInsets.only(top: AppSpace.s8),
-            child: Text(footNote!, style: AppText.of(context).tiny),
+            child: Text(footNote!, style: AppText.of(context).caption.copyWith(color: AppColors.muted)),
           ),
       ],
     );
@@ -215,7 +215,7 @@ class _StageRow extends StatelessWidget {
                 ? Icon(Icons.check_rounded,
                     size: AppIconSize.xs, color: AppColors.onPrimary)
                 : Text(index,
-                    style: AppType.of(context).pill.copyWith(color: ink)),
+                    style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: ink)),
           ),
           const SizedBox(width: AppSpace.s9),
           Expanded(
@@ -223,17 +223,17 @@ class _StageRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(stage.title,
-                    style: AppText.of(context).body.copyWith(height: 1.5)),
+                    style: AppText.of(context).body.copyWith(color: AppColors.body)),
                 if (stateLabel != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 1),
-                    child: Text(stateLabel, style: AppText.of(context).tiny),
+                    child: Text(stateLabel, style: AppText.of(context).caption.copyWith(color: AppColors.muted)),
                   ),
                 if (stage.note != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 1),
                     child: Text(stage.note!,
-                        style: AppText.of(context).tiny),
+                        style: AppText.of(context).caption.copyWith(color: AppColors.muted)),
                   ),
                 if (stage.photos.isNotEmpty) _StagePhotos(stage.photos),
               ],

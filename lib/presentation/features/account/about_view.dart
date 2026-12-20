@@ -37,10 +37,10 @@ class AboutOmranView extends StatelessWidget {
       children: [
         Column(
           children: [
-            Text('عمران', style: AppText.of(context).title),
+            Text('عمران', style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading)),
             const SizedBox(height: AppSpace.s2),
             Text('من عمران للأثاث والتصنيع',
-                style: AppText.of(context).caption),
+                style: AppText.of(context).caption.copyWith(color: AppColors.muted)),
           ],
         ),
         const SizedBox(height: AppSpace.s16),
@@ -55,7 +55,7 @@ class AboutOmranView extends StatelessWidget {
           child: Text(
             'بنصنع أثاث على مقاس بيتك: من أول صورة تبعتهلنا، لمراجعة المقاسات، '
             'لعرض السعر، لحد التسليم والتركيب.',
-            style: AppText.of(context).body.copyWith(height: 1.7),
+            style: AppText.of(context).body.copyWith(color: AppColors.body),
           ),
         ),
         const SizedBox(height: AppSpace.s16),

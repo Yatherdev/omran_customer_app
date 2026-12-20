@@ -169,24 +169,13 @@ class _QuoteChangeRequestScreenState
             children: [
               Text(
                 'عايز تعدّل حاجة في العرض؟',
-                style: TextStyle(
-                  fontFamily: AppText.sans,
-                  fontSize: context.sizes.f(23),
-                  height: 1.3,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.heading,
-                ),
+                style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading),
               ),
               const SizedBox(height: 8),
               Text(
                 'قولنا إيه اللي مش مناسب، وفريق عمران هيعتلك عرض معدّل. '
                 'العرض الحالي هيفضل شغال لحد ما توصل النسخة الجديدة.',
-                style: TextStyle(
-                  fontFamily: AppText.sans,
-                  fontSize: context.sizes.f(11.5),
-                  height: 1.8,
-                  color: AppColors.quietText,
-                ),
+                style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
               ),
               const SizedBox(height: 16),
               const _FieldLabel('التعديل في إيه؟'),
@@ -221,22 +210,12 @@ class _QuoteChangeRequestScreenState
                   minLines: 4,
                   maxLines: 7,
                   textAlign: TextAlign.start,
-                  style: TextStyle(
-                    fontFamily: AppText.sans,
-                    fontSize: context.sizes.f(12),
-                    height: 1.7,
-                    color: AppColors.heading,
-                  ),
+                  style: AppText.of(context).caption.copyWith(color: AppColors.heading),
                   decoration: InputDecoration(
                     border: InputBorder.none,
                     hintText: 'مثال: الدوالب عايزه بلون أفتح، وممكن أشيل الترسيحة '
                         'وأسيب السرير بس. تقدر تكتب أي تفاصيل تساعدنا نحسب صح.',
-                    hintStyle: TextStyle(
-                      fontFamily: AppText.sans,
-                      fontSize: context.sizes.f(11.5),
-                      height: 1.7,
-                      color: AppColors.quieterText,
-                    ),
+                    hintStyle: AppText.of(context).caption.copyWith(color: AppColors.quieterText),
                   ),
                 ),
               ),
@@ -302,12 +281,7 @@ class _FieldLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
-      style: TextStyle(
-        fontFamily: AppText.sans,
-        fontSize: context.sizes.f(10.5),
-        fontWeight: FontWeight.w700,
-        color: AppColors.quietText,
-      ),
+      style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
     );
   }
 }
@@ -336,12 +310,7 @@ class _ReasonChip extends StatelessWidget {
         ),
         child: Text(
           label,
-          style: TextStyle(
-            fontFamily: AppText.sans,
-            fontSize: context.sizes.f(11.5),
-            fontWeight: FontWeight.w700,
-            color: selected ? AppColors.onDarkSoft : AppColors.body,
-          ),
+          style: AppText.of(context).caption.copyWith(color: selected ? AppColors.onDarkSoft : AppColors.body),
         ),
       ),
     );

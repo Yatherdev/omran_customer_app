@@ -89,32 +89,17 @@ class PaymentDueScreen extends ConsumerWidget {
         if (next != null) ...[
           Text(
             'مستحقة عليك دلوقتي',
-            style: TextStyle(
-              fontFamily: AppText.sans,
-              fontSize: context.sizes.f(10.5),
-              fontWeight: FontWeight.w700,
-              color: AppColors.labelSection,
-            ),
+            style: AppText.of(context).caption.copyWith(color: AppColors.labelSection),
           ),
           const SizedBox(height: 7),
           Text(
             next.titleAr,
-            style: TextStyle(
-              fontFamily: AppText.sans,
-              fontSize: context.sizes.f(23),
-              fontWeight: FontWeight.w700,
-              color: AppColors.heading,
-            ),
+            style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading),
           ),
           const SizedBox(height: 8),
           Text(
             '${next.subtitleAr} · ${quotePercentAr(next.percent)} من إجمالي العرض',
-            style: TextStyle(
-              fontFamily: AppText.sans,
-              fontSize: context.sizes.f(11.5),
-              height: 1.7,
-              color: AppColors.quietText,
-            ),
+            style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
           ),
           const SizedBox(height: 14),
           Container(
@@ -129,21 +114,12 @@ class PaymentDueScreen extends ConsumerWidget {
               children: [
                 Text(
                   'المطلوب',
-                  style: TextStyle(
-                    fontFamily: AppText.sans,
-                    fontSize: context.sizes.f(10),
-                    color: AppColors.quietText,
-                  ),
+                  style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   formatEgp(next.amountEgp),
-                  style: TextStyle(
-                    fontFamily: AppText.sans,
-                    fontSize: context.sizes.f(27),
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.primary,
-                  ),
+                  style: AppText.of(context).pageTitle.copyWith(color: AppColors.primary),
                 ),
                 const SizedBox(height: 12),
                 _PrimaryAction(
@@ -169,12 +145,7 @@ class PaymentDueScreen extends ConsumerWidget {
         ],
         Text(
           'كل الدفعات',
-          style: TextStyle(
-            fontFamily: AppText.sans,
-            fontSize: context.sizes.f(10.5),
-            fontWeight: FontWeight.w700,
-            color: AppColors.quietText,
-          ),
+          style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
         ),
         const SizedBox(height: 8),
         for (final row in rows) ...[
@@ -194,23 +165,14 @@ class PaymentDueScreen extends ConsumerWidget {
             child: Text(
               'لسه مفيش دفعات على الطلب ده.',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontFamily: AppText.sans,
-                fontSize: context.sizes.f(11.5),
-                color: AppColors.quieterText,
-              ),
+              style: AppText.of(context).caption.copyWith(color: AppColors.quieterText),
             ),
           ),
         if (refunds.isNotEmpty) ...[
           const SizedBox(height: 20),
           Text(
             'استردادات',
-            style: TextStyle(
-              fontFamily: AppText.sans,
-              fontSize: context.sizes.f(10.5),
-              fontWeight: FontWeight.w700,
-              color: AppColors.quietText,
-            ),
+            style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
           ),
           const SizedBox(height: 8),
           for (final refund in refunds) ...[
@@ -246,22 +208,12 @@ class _RefundTile extends StatelessWidget {
               Expanded(
                 child: Text(
                   'استرداد · ${refund.paymentTitleAr}',
-                  style: TextStyle(
-                    fontFamily: AppText.sans,
-                    fontSize: context.sizes.f(14),
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.heading,
-                  ),
+                  style: AppText.of(context).body.copyWith(color: AppColors.heading),
                 ),
               ),
               Text(
                 formatEgp(refund.amountEgp),
-                style: TextStyle(
-                  fontFamily: AppText.sans,
-                  fontSize: context.sizes.f(15),
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.deepSuccess,
-                ),
+                style: AppText.of(context).cardTitle.copyWith(color: AppColors.deepSuccess),
               ),
             ],
           ),
@@ -269,12 +221,7 @@ class _RefundTile extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               refund.reason,
-              style: TextStyle(
-                fontFamily: AppText.sans,
-                fontSize: context.sizes.f(11),
-                height: 1.6,
-                color: AppColors.quietText,
-              ),
+              style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
             ),
           ],
         ],
@@ -296,21 +243,12 @@ class _Total extends StatelessWidget {
         children: [
           Text(
             label,
-            style: TextStyle(
-              fontFamily: AppText.sans,
-              fontSize: context.sizes.f(10),
-              color: AppColors.quieterText,
-            ),
+            style: AppText.of(context).caption.copyWith(color: AppColors.quieterText),
           ),
           const SizedBox(height: 3),
           Text(
             formatEgp(value.toDouble()),
-            style: TextStyle(
-              fontFamily: AppText.sans,
-              fontSize: context.sizes.f(13),
-              fontWeight: FontWeight.w700,
-              color: AppColors.heading,
-            ),
+            style: AppText.of(context).body.copyWith(color: AppColors.heading),
           ),
         ],
       ),
@@ -338,12 +276,7 @@ class _PrimaryAction extends StatelessWidget {
           child: Center(
             child: Text(
               label,
-              style: TextStyle(
-                fontFamily: AppText.sans,
-                fontSize: context.sizes.f(14),
-                fontWeight: FontWeight.w700,
-                color: AppColors.onDarkSoft,
-              ),
+              style: AppText.of(context).body.copyWith(color: AppColors.onDarkSoft),
             ),
           ),
         ),
@@ -384,21 +317,12 @@ class _PaymentTile extends StatelessWidget {
                   children: [
                     Text(
                       row.titleAr,
-                      style: TextStyle(
-                        fontFamily: AppText.sans,
-                        fontSize: context.sizes.f(14),
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.heading,
-                      ),
+                      style: AppText.of(context).body.copyWith(color: AppColors.heading),
                     ),
                     const SizedBox(height: 3),
                     Text(
                       '${row.subtitleAr} · ${quotePercentAr(row.percent)}',
-                      style: TextStyle(
-                        fontFamily: AppText.sans,
-                        fontSize: context.sizes.f(10),
-                        color: AppColors.quieterText,
-                      ),
+                      style: AppText.of(context).caption.copyWith(color: AppColors.quieterText),
                     ),
                   ],
                 ),
@@ -412,12 +336,7 @@ class _PaymentTile extends StatelessWidget {
                 ),
                 child: Text(
                   row.stateAr,
-                  style: TextStyle(
-                    fontFamily: AppText.sans,
-                    fontSize: context.sizes.f(9.5),
-                    fontWeight: FontWeight.w700,
-                    color: fg,
-                  ),
+                  style: AppText.of(context).caption.copyWith(color: fg),
                 ),
               ),
             ],
@@ -427,12 +346,7 @@ class _PaymentTile extends StatelessWidget {
             children: [
               Text(
                 formatEgp(row.amountEgp),
-                style: TextStyle(
-                  fontFamily: AppText.sans,
-                  fontSize: context.sizes.f(15),
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.primary,
-                ),
+                style: AppText.of(context).cardTitle.copyWith(color: AppColors.primary),
               ),
               const Spacer(),
               if (onUpload != null)
@@ -455,12 +369,7 @@ class _PaymentTile extends StatelessWidget {
               ),
               child: Text(
                 'الورشة رفضت الإثبات: ${row.rejectReason}',
-                style: TextStyle(
-                  fontFamily: AppText.sans,
-                  fontSize: context.sizes.f(10.5),
-                  height: 1.6,
-                  color: AppColors.deepError,
-                ),
+                style: AppText.of(context).caption.copyWith(color: AppColors.deepError),
               ),
             ),
           ],

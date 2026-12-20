@@ -61,8 +61,7 @@ class SectionsPickerView extends StatelessWidget {
             children: [
               Text(intro,
                   style: AppText.of(context)
-                      .caption
-                      .copyWith(color: AppColors.muted, height: 1.7)),
+                      .caption.copyWith(color: AppColors.muted)),
               const SizedBox(height: AppSpace.s12),
               OmranGroupCard(children: [
                 for (final s in sections)
@@ -113,7 +112,7 @@ class SectionsPickerView extends StatelessWidget {
                     borderRadius: BorderRadius.circular(AppRadius.button)),
               ),
               child: Text(actionLabel,
-                  style: AppType.of(context)
+                  style: AppText.of(context)
                       .button
                       .copyWith(color: AppColors.onAccent)),
             ),

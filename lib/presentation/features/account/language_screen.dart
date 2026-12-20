@@ -43,7 +43,7 @@ class LanguageScreen extends ConsumerWidget {
             child: Text(
               'التطبيق عربي دلوقتي. لو احتجت نسخة إنجليزية، ده محتاج ترجمة كاملة '
               'لكل الشاشات قبل ما الخيار يظهر تاني.',
-              style: AppText.of(context).caption,
+              style: AppText.of(context).caption.copyWith(color: AppColors.muted),
             ),
           ),
         ],
@@ -91,8 +91,8 @@ class _LangRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: AppText.of(context).bodyMedium),
-                  Text(sub, style: AppText.of(context).caption),
+                  Text(title, style: AppText.of(context).body.copyWith(color: AppColors.body)),
+                  Text(sub, style: AppText.of(context).caption.copyWith(color: AppColors.muted)),
                 ],
               ),
             ),

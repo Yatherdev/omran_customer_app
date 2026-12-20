@@ -100,12 +100,7 @@ class AccountHubView extends StatelessWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('حسابي', style: AppText.of(context).title),
-            const SizedBox(height: 2),
-            Text('عضوية عمران',
-                style: AppText.of(context)
-                    .caption
-                    .copyWith(color: AppColors.muted)),
+            Text('حسابي', style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading)),
           ],
         ),
         const SizedBox(height: AppSpace.s16),
@@ -124,8 +119,7 @@ class AccountHubView extends StatelessWidget {
             child: Text(
               _initial,
               style: AppText.of(context)
-                  .display
-                  .copyWith(color: AppColors.heading),
+                  .pageTitle.copyWith(color: AppColors.heading),
             ),
           ),
         ),
@@ -135,8 +129,7 @@ class AccountHubView extends StatelessWidget {
             name.isEmpty ? 'حسابي' : name,
             textAlign: TextAlign.center,
             style: AppText.of(context)
-                .section
-                .copyWith(color: AppColors.heading),
+                .sectionTitle.copyWith(color: AppColors.heading),
           ),
         ),
         const SizedBox(height: AppSpace.s4),
@@ -144,7 +137,7 @@ class AccountHubView extends StatelessWidget {
           child: Text(
             omranLtr(phone),
             textAlign: TextAlign.center,
-            style: AppText.of(context).caption.copyWith(color: AppColors.muted),
+            style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.muted),
           ),
         ),
         const SizedBox(height: AppSpace.s20),
@@ -255,7 +248,7 @@ class _SectionLabel extends StatelessWidget {
           start: AppSpace.s4, bottom: AppSpace.s8),
       child: Text(text,
           textAlign: TextAlign.start,
-          style: AppText.of(context).caption.copyWith(color: AppColors.muted)),
+          style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.muted)),
     );
   }
 }
@@ -318,12 +311,12 @@ class _Row extends StatelessWidget {
             const SizedBox(width: AppSpace.s10),
             Expanded(
               child: Text(label,
-                  style: AppText.of(context).body.copyWith(color: ink)),
+                  style: AppText.of(context).body.copyWith(color: AppColors.body).copyWith(color: ink)),
             ),
             if (meta != null && meta!.isNotEmpty) ...[
               Text(meta!,
                   style:
-                      AppText.of(context).caption.copyWith(color: AppColors.muted)),
+                      AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.muted)),
               const SizedBox(width: AppSpace.s8),
             ],
             // في RTL الأيقونة دي بتتقلب، فبتطلع سهم على الشمال زي المرجع.

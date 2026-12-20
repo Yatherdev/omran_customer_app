@@ -80,11 +80,11 @@ class SentView extends StatelessWidget {
               ),
               const SizedBox(height: AppSpace.s12),
               Text(title,
-                  textAlign: TextAlign.center, style: text.section),
+                  textAlign: TextAlign.center, style: text.sectionTitle.copyWith(color: AppColors.heading)),
               const SizedBox(height: AppSpace.s4),
               Text(orderLine,
                   textAlign: TextAlign.center,
-                  style: text.caption.copyWith(color: AppColors.muted)),
+                  style: text.caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.muted)),
               const SizedBox(height: AppSpace.s16),
               Container(
                 padding: const EdgeInsets.symmetric(
@@ -101,7 +101,7 @@ class SentView extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Center(
-                      child: Text('رقم الطلب', style: text.caption),
+                      child: Text('رقم الطلب', style: text.caption.copyWith(color: AppColors.muted)),
                     ),
                     const SizedBox(height: AppSpace.s6),
                     Center(
@@ -109,10 +109,8 @@ class SentView extends StatelessWidget {
                         textDirection: TextDirection.ltr,
                         child: Text(
                           orderNumber,
-                          style: text.display.copyWith(
-                            color: AppColors.primary,
-                            letterSpacing: AppSpace.s2,
-                          ),
+                          style: text.pageTitle.copyWith(color: AppColors.heading).copyWith(
+                            color: AppColors.primary),
                         ),
                       ),
                     ),
@@ -140,7 +138,7 @@ class SentView extends StatelessWidget {
                       const SizedBox(height: AppSpace.s16),
                     ],
                     if (steps.isNotEmpty) ...[
-                      Text(stepsTitle, style: text.section),
+                      Text(stepsTitle, style: text.sectionTitle.copyWith(color: AppColors.heading)),
                       const SizedBox(height: AppSpace.s4),
                       for (var i = 0; i < steps.length; i++)
                         Padding(
@@ -160,8 +158,8 @@ class SentView extends StatelessWidget {
                                 ),
                                 alignment: Alignment.center,
                                 child: Text('${i + 1}',
-                                    style: AppType.of(context)
-                                        .pill
+                                    style: AppText.of(context)
+                                        .caption
                                         .copyWith(color: AppColors.labelSection)),
                               ),
                               const SizedBox(width: AppSpace.s9),
@@ -170,13 +168,13 @@ class SentView extends StatelessWidget {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(steps[i].title,
-                                        style: text.body
-                                            .copyWith(height: 1.5)),
+                                        style: text.body.copyWith(color: AppColors.body)
+                                            ),
                                     if (steps[i].note != null)
                                       Padding(
                                         padding: const EdgeInsets.only(top: 1),
                                         child: Text(steps[i].note!,
-                                            style: text.tiny),
+                                            style: text.caption.copyWith(color: AppColors.muted)),
                                       ),
                                   ],
                                 ),
@@ -206,10 +204,10 @@ class SentView extends StatelessWidget {
                               const EdgeInsets.symmetric(vertical: AppSpace.s10),
                           child: Row(
                             children: [
-                              Text('المراجعة المتوقعة', style: text.caption),
+                              Text('المراجعة المتوقعة', style: text.caption.copyWith(color: AppColors.muted)),
                               const Spacer(),
                               Text(reviewEta!,
-                                  style: text.bodyMedium
+                                  style: text.body.copyWith(color: AppColors.body)
                                       .copyWith(color: AppColors.heading)),
                             ],
                           ),
@@ -226,7 +224,7 @@ class SentView extends StatelessWidget {
                             children: [
                               Expanded(
                                 child: Text(notifyLine!,
-                                    style: text.caption
+                                    style: text.caption.copyWith(color: AppColors.muted)
                                         .copyWith(color: AppColors.muted)),
                               ),
                             ],
@@ -261,7 +259,7 @@ class SentView extends StatelessWidget {
                               BorderRadius.circular(AppRadius.button)),
                     ),
                     child: Text(trackLabel,
-                        style: AppType.of(context)
+                        style: AppText.of(context)
                             .button
                             .copyWith(color: AppColors.onAccent)),
                   ),
@@ -276,8 +274,8 @@ class SentView extends StatelessWidget {
                     icon: const Icon(Icons.ios_share_rounded,
                         size: AppIconSize.md, color: AppColors.primary),
                     label: Text(shareLabel,
-                        style: AppType.of(context)
-                            .buttonSecondary
+                        style: AppText.of(context)
+                            .button
                             .copyWith(color: AppColors.primary)),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.primary,
@@ -340,10 +338,10 @@ class _SentCell extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: text.caption),
+        Text(label, style: text.caption.copyWith(color: AppColors.muted)),
         const SizedBox(height: AppSpace.s6),
         Text(value,
-            style: text.bodyMedium.copyWith(color: AppColors.heading)),
+            style: text.body.copyWith(color: AppColors.body).copyWith(color: AppColors.heading)),
       ],
     );
   }

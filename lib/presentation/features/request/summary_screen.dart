@@ -234,17 +234,17 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(
                   AppSpace.screenPadding, 0, AppSpace.screenPadding, AppSpace.x2),
-              child: Text('ملاحظات أي أوضة؟', style: AppText.of(ctx).section),
+              child: Text('ملاحظات أي أوضة؟', style: AppText.of(ctx).sectionTitle.copyWith(color: AppColors.heading)),
             ),
             for (var i = 0; i < _rooms.length; i++)
               ListTile(
                 title: Text('${arDigits(i + 1)}. ${_rooms[i].nameAr}',
-                    style: AppText.of(ctx).bodyMedium),
+                    style: AppText.of(ctx).body.copyWith(color: AppColors.body)),
                 subtitle: Text(
                   _rooms[i].notes.trim().isNotEmpty
                       ? _rooms[i].notes.trim()
                       : 'مفيش ملاحظات',
-                  style: AppText.of(ctx).caption,
+                  style: AppText.of(ctx).caption.copyWith(color: AppColors.muted),
                 ),
                 trailing: const Icon(Icons.edit_outlined,
                     size: 18, color: AppColors.primary),
@@ -315,7 +315,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                               Expanded(
                                 child: Text(
                                   '${arDigits(ready.done)} من ${arDigits(ready.total)} جاهزة',
-                                  style: AppType.of(context).hero,
+                                  style: AppText.of(context).sectionTitle,
                                 ),
                               ),
                               AppPill(label: _section),
@@ -324,7 +324,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                           const SizedBox(height: AppSpace.x1),
                           Text(
                             ready.done == ready.total ? 'كل حاجة جاهزة' : 'تقدر ترسل برضه',
-                            style: AppType.of(context).tiny.copyWith(color: AppColors.ink2),
+                            style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.ink2),
                           ),
                         ],
                       ),
@@ -387,8 +387,8 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                         children: [
                           Text(
                             'هيتبعت على: $shown',
-                            style: AppType.of(context)
-                                .caption
+                            style: AppText.of(context)
+                                .caption.copyWith(color: AppColors.muted)
                                 .copyWith(color: AppColors.ink2),
                           ),
                           Align(

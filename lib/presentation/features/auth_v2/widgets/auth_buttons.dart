@@ -67,7 +67,7 @@ class _AuthPrimaryButtonState extends State<AuthPrimaryButton> {
                 )
               : Text(
                   widget.label,
-                  style: AppText.of(context).authButton,
+                  style: AppText.of(context).button.copyWith(color: AppColors.onAccent),
                 ),
         ),
       ),
@@ -87,7 +87,7 @@ class AuthOrDivider extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: AuthDims.orPad),
           child: Text(AuthStrings.dividerOr,
-              style: AppText.of(context).authCaption),
+              style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.faint)),
         ),
         const Expanded(child: _Hairline()),
       ],
@@ -179,10 +179,10 @@ class AuthFooterLine extends StatelessWidget {
             children: [
               TextSpan(
                   text: '$question ',
-                  style: AppText.of(context).authMeta),
+                  style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.fieldLabel)),
               TextSpan(
                   text: action,
-                  style: AppText.of(context).authAction),
+                  style: AppText.of(context).button.copyWith(color: AppColors.heading)),
             ],
           ),
           textAlign: TextAlign.center,

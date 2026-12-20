@@ -217,7 +217,7 @@ class _AccountDetailsScreenState extends ConsumerState<AccountDetailsScreen> {
                         children: [
                           Text(
                             'تاريخ الميلاد',
-                            style: AppText.of(context).bodyMedium,
+                            style: AppText.of(context).body.copyWith(color: AppColors.body),
                           ),
                           const SizedBox(height: AppSpace.x1),
                           InkWell(
@@ -236,7 +236,7 @@ class _AccountDetailsScreenState extends ConsumerState<AccountDetailsScreen> {
                               ),
                               child: Text(
                                 birthLabel,
-                                style: AppText.of(context).body.copyWith(
+                                style: AppText.of(context).body.copyWith(color: AppColors.body).copyWith(
                                   color: _birthDate == null
                                       ? AppColors.oak500
                                       : AppColors.deepText,

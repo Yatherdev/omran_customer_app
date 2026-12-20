@@ -37,7 +37,7 @@ class ChatDatePill extends StatelessWidget {
           color: AppColors.inputFill,
           borderRadius: BorderRadius.circular(AppRadius.pill),
         ),
-        child: Text(label, style: AppText.of(context).tiny.copyWith(color: AppColors.muted)),
+        child: Text(label, style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.muted)),
       ),
     );
   }
@@ -57,7 +57,7 @@ class ChatSystemLine extends StatelessWidget {
         child: Text(
           text,
           textAlign: TextAlign.center,
-          style: AppText.of(context).tiny.copyWith(color: AppColors.muted),
+          style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.muted),
         ),
       ),
     );
@@ -131,10 +131,8 @@ class _TextBubble extends StatelessWidget {
           children: [
             Text(
               message.body ?? '',
-              style: AppText.of(context).bodyMedium.copyWith(
-                color: mine ? AppColors.white : AppColors.heading,
-                height: 1.55,
-              ),
+              style: AppText.of(context).body.copyWith(color: AppColors.body).copyWith(
+                color: mine ? AppColors.white : AppColors.heading),
             ),
             const SizedBox(height: 2),
             _BubbleTime(message: message, mine: mine),
@@ -209,10 +207,8 @@ class _AttachmentBubble extends ConsumerWidget {
                 ),
                 child: Text(
                   message.body!,
-                  style: AppText.of(context).bodyMedium.copyWith(
-                    color: mine ? AppColors.white : AppColors.heading,
-                    height: 1.55,
-                  ),
+                  style: AppText.of(context).body.copyWith(color: AppColors.body).copyWith(
+                    color: mine ? AppColors.white : AppColors.heading),
                 ),
               ),
             ],
@@ -231,7 +227,7 @@ class _AttachmentBubble extends ConsumerWidget {
         padding: const EdgeInsets.all(AppSpace.x3),
         child: Text(
           'الملف مش متاح دلوقتي',
-          style: AppText.of(context).caption.copyWith(
+          style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
             color: mine ? AppColors.onAccent : AppColors.muted,
           ),
         ),
@@ -292,14 +288,12 @@ class _AttachmentBubble extends ConsumerWidget {
                 name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppText.of(context).bodyMedium.copyWith(
-                  color: mine ? AppColors.white : AppColors.heading,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: AppText.of(context).body.copyWith(color: AppColors.body).copyWith(
+                  color: mine ? AppColors.white : AppColors.heading),
               ),
               Text(
                 ext.isEmpty ? 'ملف' : ext,
-                style: AppText.of(context).tiny.copyWith(
+                style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
                   color: mine ? AppColors.onAccent : AppColors.muted,
                 ),
               ),
@@ -329,7 +323,7 @@ class _BubbleTime extends StatelessWidget {
       children: [
         Text(
           formatTimeAr(message.createdAt),
-          style: AppText.of(context).tiny.copyWith(color: color),
+          style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: color),
         ),
         if (mine) ...[
           const SizedBox(width: 4),
@@ -379,7 +373,7 @@ class ChatTypingBubble extends StatelessWidget {
                 ),
               ),
             const SizedBox(width: AppSpace.x2),
-            Text('بيكتب…', style: AppText.of(context).tiny.copyWith(color: AppColors.muted)),
+            Text('بيكتب…', style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.muted)),
           ],
         ),
       ),
@@ -445,7 +439,7 @@ class ChatComposer extends StatelessWidget {
                   textInputAction: TextInputAction.send,
                   onChanged: onChanged,
                   onSubmitted: (_) => onSend(),
-                  style: AppText.of(context).bodyMedium.copyWith(
+                  style: AppText.of(context).body.copyWith(color: AppColors.body).copyWith(
                     color: AppColors.heading,
                   ),
                   // بلا إطار من الثيم: البلية البيضا برّا هي الإطار الوحيد.
@@ -456,7 +450,7 @@ class ChatComposer extends StatelessWidget {
                     enabledBorder: InputBorder.none,
                     focusedBorder: InputBorder.none,
                     hintText: 'اكتب رسالتك...',
-                    hintStyle: AppText.of(context).body.copyWith(
+                    hintStyle: AppText.of(context).body.copyWith(color: AppColors.body).copyWith(
                       color: AppColors.disabledText,
                     ),
                   ),
@@ -561,19 +555,17 @@ class ChatStatusLine extends StatelessWidget {
           const SizedBox(width: AppSpace.x1 + 2),
           Text(
             label,
-            style: AppText.of(context).caption.copyWith(
-              color: color,
-              fontWeight: FontWeight.w700,
-            ),
+            style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
+              color: color),
           ),
           if (response != null) ...[
-            Text(' · ', style: AppText.of(context).caption.copyWith(color: AppColors.muted)),
+            Text(' · ', style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.muted)),
             Flexible(
               child: Text(
                 response,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppText.of(context).caption.copyWith(color: AppColors.muted),
+                style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.muted),
               ),
             ),
           ],

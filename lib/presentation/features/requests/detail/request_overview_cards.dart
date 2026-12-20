@@ -23,12 +23,7 @@ class _StatusChip extends StatelessWidget {
       child: Text(
         label,
         maxLines: 1,
-        style: TextStyle(
-          fontSize: context.sizes.f(2.4 * Sizes.designWidth / 100).clamp(8.5, 10.5),
-          height: 1.2,
-          fontWeight: FontWeight.w700,
-          color: AppColors.orange,
-        ),
+        style: AppText.of(context).caption.copyWith(color: AppColors.orange),
       ),
     );
     if (onTap == null) return chip;
@@ -201,12 +196,7 @@ class _JourneyRow extends StatelessWidget {
                         label,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: context.sizes.f(2.8 * Sizes.designWidth / 100).clamp(9, 11.5),
-                          height: 1.45,
-                          fontWeight: current
-                              ? FontWeight.w700
-                              : FontWeight.w500,
+                        style: AppText.of(context).caption.copyWith(
                           color: done
                               ? AppColors.ink2
                               : current
@@ -220,12 +210,7 @@ class _JourneyRow extends StatelessWidget {
                           subtitle!,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: context.sizes.f(2.4 * Sizes.designWidth / 100).clamp(8, 10),
-                            height: 1.35,
-                            fontWeight: FontWeight.w500,
-                            color: AppColors.ink2,
-                          ),
+                          style: AppText.of(context).caption.copyWith(color: AppColors.ink2),
                         ),
                       ],
                     ],
@@ -240,10 +225,7 @@ class _JourneyRow extends StatelessWidget {
                       : current
                       ? (onTap != null ? 'اضغط هنا' : 'الآن')
                       : 'لم يبدأ',
-                  style: TextStyle(
-                    fontSize: context.sizes.f(2.4 * Sizes.designWidth / 100).clamp(8, 10),
-                    height: 1.2,
-                    fontWeight: current ? FontWeight.w700 : FontWeight.w500,
+                  style: AppText.of(context).caption.copyWith(
                     color: done
                         ? AppColors.ink2
                         : current
@@ -312,12 +294,7 @@ class _TerminalChip extends StatelessWidget {
       ),
       child: Text(
         cancelled ? 'ملغي' : 'مرفوض',
-        style: TextStyle(
-          fontSize: context.sizes.f(2.6 * Sizes.designWidth / 100).clamp(9, 11),
-          height: 1.2,
-          fontWeight: FontWeight.w700,
-          color: AppColors.danger,
-        ),
+        style: AppText.of(context).caption.copyWith(color: AppColors.danger),
       ),
     );
   }
@@ -359,12 +336,7 @@ class _BudgetStrip extends StatelessWidget {
         children: [
           Text(
             'الميزانية',
-            style: TextStyle(
-              fontSize: context.sizes.f(2.7 * Sizes.designWidth / 100).clamp(9, 11),
-              height: 1.2,
-              fontWeight: FontWeight.w500,
-              color: AppColors.ink2,
-            ),
+            style: AppText.of(context).caption.copyWith(color: AppColors.ink2),
           ),
           sep(),
           Flexible(
@@ -372,12 +344,7 @@ class _BudgetStrip extends StatelessWidget {
               level,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: context.sizes.f(3.1 * Sizes.designWidth / 100).clamp(10.5, 13),
-                height: 1.2,
-                fontWeight: FontWeight.w700,
-                color: AppColors.orange,
-              ),
+              style: AppText.of(context).caption.copyWith(color: AppColors.orange),
             ),
           ),
           if (sub != null) ...[
@@ -387,12 +354,7 @@ class _BudgetStrip extends StatelessWidget {
                 sub,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: context.sizes.f(2.7 * Sizes.designWidth / 100).clamp(9, 11),
-                  height: 1.2,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.ink2,
-                ),
+                style: AppText.of(context).caption.copyWith(color: AppColors.ink2),
               ),
             ),
           ],
@@ -495,12 +457,7 @@ class _Cell extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: context.sizes.f(2.4 * Sizes.designWidth / 100).clamp(8, 10),
-                  height: 1.2,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.ink2,
-                ),
+                style: AppText.of(context).caption.copyWith(color: AppColors.ink2),
               ),
               SizedBox(height: context.sizes.d(1.4 * Sizes.designWidth / 100).clamp(4, 7)),
               Row(
@@ -511,12 +468,7 @@ class _Cell extends StatelessWidget {
                       value,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: context.sizes.f(3.9 * Sizes.designWidth / 100).clamp(12.5, 16),
-                        height: 1.2,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.ink,
-                      ),
+                      style: AppText.of(context).caption.copyWith(color: AppColors.ink),
                     ),
                   ),
                   SizedBox(width: context.sizes.d(1.2 * Sizes.designWidth / 100).clamp(3, 5)),

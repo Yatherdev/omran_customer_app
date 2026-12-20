@@ -21,9 +21,8 @@ class _ReviewerCard extends StatelessWidget {
             backgroundColor: AppColors.primary,
             child: Text(
               name.characters.first,
-              style: AppText.of(context).caption.copyWith(
-                  color: AppColors.onAccent,
-                  fontWeight: FontWeight.w700),
+              style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
+                  color: AppColors.onAccent),
             ),
           ),
           const SizedBox(width: 10),
@@ -32,11 +31,10 @@ class _ReviewerCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(name,
-                    style: AppText.of(context).caption.copyWith(
-                        fontWeight: FontWeight.w700,
+                    style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
                         color: AppColors.heading)),
                 Text('خبير في فريق عمران · راجع طلبك',
-                    style: AppText.of(context).tiny
+                    style: AppText.of(context).caption.copyWith(color: AppColors.muted)
                         .copyWith(color: AppColors.disabledText)),
               ],
             ),
@@ -45,10 +43,10 @@ class _ReviewerCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(date,
-                  style: AppText.of(context).tiny
+                  style: AppText.of(context).caption.copyWith(color: AppColors.muted)
                       .copyWith(color: AppColors.disabledText)),
               Text(time,
-                  style: AppText.of(context).tiny
+                  style: AppText.of(context).caption.copyWith(color: AppColors.muted)
                       .copyWith(color: AppColors.disabledText)),
             ],
           ),
@@ -73,7 +71,7 @@ class _GeneralNotesCard extends StatelessWidget {
             children: [
               Expanded(
                   child: Text('ملاحظات عامة على الطلب',
-                      style: AppText.of(context).section)),
+                      style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading))),
               const JourneyChip(label: 'على الطلب كله'),
             ],
           ),
@@ -98,8 +96,8 @@ class _NoteLine extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 7),
       child: Text(text,
-          style: AppText.of(context).caption
-              .copyWith(color: AppColors.muted, height: 1.7)),
+          style: AppText.of(context).caption.copyWith(color: AppColors.muted)
+              .copyWith(color: AppColors.muted)),
     );
   }
 }
@@ -166,7 +164,7 @@ class _RoomBlock extends StatelessWidget {
                     size: 17, color: AppColors.primary),
               ),
               const SizedBox(width: 8),
-              Expanded(child: Text(name, style: AppText.of(context).section)),
+              Expanded(child: Text(name, style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading))),
               if (notes.isNotEmpty)
                 JourneyChip(label: _notesCountLabel(notes.length)),
             ],
@@ -190,8 +188,8 @@ class _RoomBlock extends StatelessWidget {
                 Expanded(
                   child: Text(
                     'الخبير راجع $lineName ومفيش عليها ملاحظات. مفيش تعديل مطلوب، والطلب زي ما هو.',
-                    style: AppText.of(context).caption
-                        .copyWith(color: AppColors.muted, height: 1.7),
+                    style: AppText.of(context).caption.copyWith(color: AppColors.muted)
+                        .copyWith(color: AppColors.muted),
                   ),
                 ),
               ],
@@ -208,7 +206,7 @@ class _RoomBlock extends StatelessWidget {
           ] else ...[
             SizedBox(height: innerGap),
             Text('مفيش صور مرفوعة للأوضة دي.',
-                style: AppText.of(context).tiny
+                style: AppText.of(context).caption.copyWith(color: AppColors.muted)
                     .copyWith(color: AppColors.disabledText)),
           ],
         ],
@@ -279,8 +277,8 @@ class _RoomNoteState extends ConsumerState<_RoomNote> {
             TextSpan(children: [
               TextSpan(
                   text: body,
-                  style: AppText.of(context).caption.copyWith(
-                      color: AppColors.muted, height: 1.7)),
+                  style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
+                      color: AppColors.muted)),
               if (!_editing)
                 WidgetSpan(
                   alignment: PlaceholderAlignment.baseline,
@@ -296,9 +294,8 @@ class _RoomNoteState extends ConsumerState<_RoomNote> {
                           start: 6),
                       child: Text(
                         _hasReply ? 'تعديل' : 'رد',
-                        style: AppText.of(context).tiny.copyWith(
-                            color: AppColors.muted,
-                            fontWeight: FontWeight.w700),
+                        style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
+                            color: AppColors.muted),
                       ),
                     ),
                   ),
@@ -343,11 +340,11 @@ class _RoomNoteState extends ConsumerState<_RoomNote> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('ردك المحفوظ',
-                      style: AppText.of(context).tiny.copyWith(
+                      style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
                           color: AppColors.labelSection)),
                   const SizedBox(height: 2),
                   Text(_reply!['body'] as String? ?? '',
-                      style: AppText.of(context).caption
+                      style: AppText.of(context).caption.copyWith(color: AppColors.muted)
                           .copyWith(color: AppColors.body)),
                 ],
               ),

@@ -96,14 +96,14 @@ class SuccessScreen extends ConsumerWidget {
                     children: <Widget>[
                       Text(
                         AuthStrings.successEmailLabel,
-style: AppText.of(context).authMeta,
+style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.fieldLabel),
                       ),
                       Flexible(
                         child: Text(
                           address,
                           textDirection: TextDirection.ltr,
                           overflow: TextOverflow.ellipsis,
-style: AppText.of(context).authLink,
+style: AppText.of(context).button.copyWith(color: AppColors.heading),
                         ),
                       ),
                     ],
@@ -121,11 +121,11 @@ style: AppText.of(context).authLink,
                       children: <Widget>[
                         Text(
                           AuthStrings.successStateLabel,
-style: AppText.of(context).authMeta,
+style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.fieldLabel),
                         ),
                         Text(
                           AuthStrings.successStateValue,
-style: AppText.of(context).authLink.copyWith(color: AppColors.success),
+style: AppText.of(context).button.copyWith(color: AppColors.heading).copyWith(color: AppColors.success),
                         ),
                       ],
                     ),

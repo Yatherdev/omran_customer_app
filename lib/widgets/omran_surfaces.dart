@@ -122,11 +122,8 @@ class OmranStatusPill extends StatelessWidget {
             label,
             maxLines: 1,
             softWrap: false,
-            style: AppText.of(context).tiny.copyWith(
-                  color: fg,
-                  fontWeight: FontWeight.w700,
-                  height: 1.6,
-                ),
+            style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
+                  color: fg),
           ),
         ],
       ),
@@ -156,11 +153,8 @@ class OmranSectionRule extends StatelessWidget {
         const SizedBox(width: 7),
         Text(
           text,
-          style: AppText.of(context).caption.copyWith(
-                color: AppColors.labelSection,
-                fontWeight: FontWeight.w700,
-                fontSize: AppFont.caption,
-              ),
+          style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
+                color: AppColors.labelSection),
         ),
         const SizedBox(width: AppSpace.x2),
         if (trailing != null) ...[trailing!, const SizedBox(width: AppSpace.x2)],
@@ -187,7 +181,7 @@ class OmranKeyValueRow extends StatelessWidget {
         children: [
           Text(
             label,
-            style: AppText.of(context).caption.copyWith(color: AppColors.fieldLabel),
+            style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.fieldLabel),
           ),
           const Spacer(),
           Flexible(
@@ -196,7 +190,7 @@ class OmranKeyValueRow extends StatelessWidget {
               textAlign: TextAlign.end,
               // القيمة نص ١٤/٤٠٠ بلون العناوين: وزن عادي زي السلم، مش عنوان.
               style: AppText.of(context)
-                  .body
+                  .body.copyWith(color: AppColors.body)
                   .copyWith(color: AppColors.heading),
             ),
           ),
@@ -228,10 +222,10 @@ class OmranStatTile extends StatelessWidget {
             Text(
               value,
               // السلم: الرقم الكبير ٢٠/٧٠٠ (AppText.title) — مش مقاس مخترع.
-              style: AppText.of(context).title.copyWith(height: 1.2),
+              style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading),
             ),
             const SizedBox(height: 1),
-            Text(label, style: AppText.of(context).tiny),
+            Text(label, style: AppText.of(context).caption.copyWith(color: AppColors.muted)),
           ],
         ),
       ),
@@ -276,10 +270,8 @@ class OmranNextStepRow extends StatelessWidget {
             child: Center(
               child: Text(
                 index,
-                style: AppText.of(context).tiny.copyWith(
-                      color: AppColors.labelSection,
-                      fontWeight: FontWeight.w700,
-                    ),
+                style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
+                      color: AppColors.labelSection),
               ),
             ),
           ),
@@ -287,11 +279,8 @@ class OmranNextStepRow extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              style: AppText.of(context).caption.copyWith(
-                    color: AppColors.body,
-                    fontSize: AppFont.caption,
-                    height: 1.5,
-                  ),
+              style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
+                    color: AppColors.body),
             ),
           ),
         ],
@@ -338,11 +327,8 @@ class OmranGhostButton extends StatelessWidget {
                 ],
                 Text(
                   label,
-                  style: AppText.of(context).caption.copyWith(
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.w700,
-                        fontSize: AppFont.body,
-                      ),
+                  style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
+                        color: AppColors.primary),
                 ),
               ],
             ),
@@ -439,10 +425,8 @@ class OmranWaitStepper extends StatelessWidget {
             ? const Icon(Icons.check, size: 15, color: AppColors.onPrimary)
             : Text(
                 text,
-                style: AppText.of(context).tiny.copyWith(
-                      color: current ? AppColors.brandOrange : AppColors.faint,
-                      fontWeight: FontWeight.w700,
-                    ),
+                style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
+                      color: current ? AppColors.brandOrange : AppColors.faint),
               ),
       ),
     );
@@ -454,15 +438,12 @@ class OmranWaitStepper extends StatelessWidget {
       child: Text(
         text,
         textAlign: TextAlign.center,
-        style: AppText.of(context).tiny.copyWith(
+        style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
               color: current
                   ? AppColors.heading
                   : done
                       ? AppColors.labelSection
-                      : AppColors.faint,
-              fontWeight: current || done ? FontWeight.w700 : FontWeight.w400,
-              height: 1.4,
-            ),
+                      : AppColors.faint),
       ),
     );
   }

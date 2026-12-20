@@ -25,7 +25,7 @@ class _QuestionHead extends StatelessWidget {
             child: Center(
               child: Text(
                 arDigits(number),
-                style: AppType.of(context).numCircleText
+                style: AppText.of(context).caption.copyWith(color: AppColors.muted)
                     .copyWith(color: AppColors.primary),
               ),
             ),
@@ -35,7 +35,7 @@ class _QuestionHead extends StatelessWidget {
             child: Text(
               title,
               style:
-                  AppType.of(context).sectionHead.copyWith(color: AppColors.ink),
+                  AppText.of(context).sectionTitle.copyWith(color: AppColors.ink),
               overflow: TextOverflow.ellipsis,
             ),
           ),
@@ -86,7 +86,7 @@ class _AnswerRow extends StatelessWidget {
               child: Text(
                 label,
                 style:
-                    (picked ? AppType.of(context).rowLabelPicked : AppType.of(context).rowLabel)
+                    (picked ? AppText.of(context).body.copyWith(color: AppColors.body) : AppText.of(context).body.copyWith(color: AppColors.body))
                         .copyWith(color: AppColors.ink),
                 overflow: TextOverflow.ellipsis,
               ),
@@ -131,7 +131,7 @@ class _CounterRow extends StatelessWidget {
           Expanded(
             child: Text(
               label,
-              style: AppType.of(context).rowLabel.copyWith(color: AppColors.ink),
+              style: AppText.of(context).body.copyWith(color: AppColors.body).copyWith(color: AppColors.ink),
               overflow: TextOverflow.ellipsis,
             ),
           ),
@@ -145,7 +145,7 @@ class _CounterRow extends StatelessWidget {
             child: Center(
               child: Text(
                 arDigits(value),
-                style: AppType.of(context).rowLabelPicked.copyWith(color: AppColors.ink),
+                style: AppText.of(context).body.copyWith(color: AppColors.body).copyWith(color: AppColors.ink),
               ),
             ),
           ),

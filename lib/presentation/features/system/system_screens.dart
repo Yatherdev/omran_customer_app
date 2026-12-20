@@ -22,14 +22,14 @@ class MaintenanceScreen extends StatelessWidget {
                 const Icon(Icons.build_outlined,
                     size: 64, color: AppColors.muted),
                 const SizedBox(height: AppSpace.x4),
-                Text('الورشة تحت الصيانة', style: AppText.of(context).section),
+                Text('الورشة تحت الصيانة', style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading)),
                 const SizedBox(height: AppSpace.x2),
                 Text(
                   message.isEmpty
                       ? 'بنحدّث التطبيق حاليًا. جرّب تاني بعد شوية.'
                       : message,
-                  style: AppText.of(context).bodyMedium
-                      .copyWith(color: AppColors.muted, height: 1.7),
+                  style: AppText.of(context).body.copyWith(color: AppColors.body)
+                      .copyWith(color: AppColors.muted),
                   textAlign: TextAlign.center,
                 ),
               ],
@@ -61,13 +61,13 @@ class UpdateRequiredScreen extends StatelessWidget {
                 const Icon(Icons.system_update_alt_outlined,
                     size: 64, color: AppColors.primary),
                 const SizedBox(height: AppSpace.x4),
-                Text('محتاج تحديث', style: AppText.of(context).section),
+                Text('محتاج تحديث', style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading)),
                 const SizedBox(height: AppSpace.x2),
                 Text(
                   'فيه نسخة أحدث من التطبيق فيها ميزات وتحسينات مهمة. '
                   'حدّث التطبيق وارجع تاني.',
-                  style: AppText.of(context).bodyMedium
-                      .copyWith(color: AppColors.muted, height: 1.7),
+                  style: AppText.of(context).body.copyWith(color: AppColors.body)
+                      .copyWith(color: AppColors.muted),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: AppSpace.x4),

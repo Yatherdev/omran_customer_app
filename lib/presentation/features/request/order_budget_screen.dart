@@ -197,7 +197,7 @@ class _OrderBudgetScreenState extends ConsumerState<OrderBudgetScreen> {
           const SizedBox(height: AppSpace.x2),
           Text(
             'اتركهم فاضيين لو مش عارف — مش شرط.',
-            style: AppType.of(context).tiny.copyWith(color: AppColors.ink3),
+            style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.ink3),
           ),
         ],
       ),

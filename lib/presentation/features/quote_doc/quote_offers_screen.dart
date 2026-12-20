@@ -71,23 +71,13 @@ class QuoteOffersScreen extends ConsumerWidget {
             Text(
               'لسه مفيش عروض على الطلب ده',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontFamily: AppText.sans,
-                fontSize: context.sizes.f(14),
-                fontWeight: FontWeight.w700,
-                color: AppColors.heading,
-              ),
+              style: AppText.of(context).body.copyWith(color: AppColors.heading),
             ),
             const SizedBox(height: 6),
             Text(
               'أول ما الورشة تبعت عرض، هتلاقيه هنا.',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontFamily: AppText.sans,
-                fontSize: context.sizes.f(11.5),
-                height: 1.7,
-                color: AppColors.quietText,
-              ),
+              style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
             ),
             const SizedBox(height: 14),
             QuoteGhostButton(
@@ -109,33 +99,18 @@ class QuoteOffersScreen extends ConsumerWidget {
             children: [
               Text(
                 '${quoteNumAr(rows.length)} عروض',
-                style: TextStyle(
-                  fontFamily: AppText.sans,
-                  fontSize: context.sizes.f(10.5),
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.labelSection,
-                ),
+                style: AppText.of(context).caption.copyWith(color: AppColors.labelSection),
               ),
               const SizedBox(height: 7),
               Text(
                 'عروض طلبك',
-                style: TextStyle(
-                  fontFamily: AppText.sans,
-                  fontSize: context.sizes.f(24),
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.heading,
-                ),
+                style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading),
               ),
               const SizedBox(height: 8),
               Text(
                 'الطلب ممكن يكون ليه أكتر من عرض. افتح العرض اللي عايزه واعتمده — '
                 'واعتماد أي عرض بيلغي باقي العروض.',
-                style: TextStyle(
-                  fontFamily: AppText.sans,
-                  fontSize: context.sizes.f(12.5),
-                  height: 1.75,
-                  color: AppColors.quietText,
-                ),
+                style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
               ),
               const SizedBox(height: 14),
               QuoteCard(
@@ -162,12 +137,7 @@ class QuoteOffersScreen extends ConsumerWidget {
                   children: [
                     Text(
                       'لما تعتمد عرض أوضة',
-                      style: TextStyle(
-                        fontFamily: AppText.sans,
-                        fontSize: context.sizes.f(10.5),
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.quietText,
-                      ),
+                      style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
                     ),
                     SizedBox(height: 10),
                     QuoteSteps(
@@ -243,12 +213,7 @@ class _OfferRow extends StatelessWidget {
                           name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontFamily: AppText.sans,
-                            fontSize: context.sizes.f(14),
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.heading,
-                          ),
+                          style: AppText.of(context).body.copyWith(color: AppColors.heading),
                         ),
                       ),
                       const SizedBox(width: 7),
@@ -262,11 +227,7 @@ class _OfferRow extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     meta,
-                    style: TextStyle(
-                      fontFamily: AppText.sans,
-                      fontSize: context.sizes.f(9.5),
-                      color: AppColors.quieterText,
-                    ),
+                    style: AppText.of(context).caption.copyWith(color: AppColors.quieterText),
                   ),
                 ],
               ),
@@ -274,12 +235,7 @@ class _OfferRow extends StatelessWidget {
             const SizedBox(width: 8),
             Text(
               quoteMoneyAr(row.total),
-              style: TextStyle(
-                fontFamily: AppText.sans,
-                fontSize: context.sizes.f(13.5),
-                fontWeight: FontWeight.w700,
-                color: row.isAccepted ? AppColors.quieterText : AppColors.heading,
-              ),
+              style: AppText.of(context).body.copyWith(color: row.isAccepted ? AppColors.quieterText : AppColors.heading),
             ),
             const SizedBox(width: 6),
             const Icon(Icons.chevron_right, size: 16, color: AppColors.accent),

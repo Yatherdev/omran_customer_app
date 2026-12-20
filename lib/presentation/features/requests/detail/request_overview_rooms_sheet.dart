@@ -116,21 +116,12 @@ class _RoomsSheetState extends State<_RoomsSheet> {
                   children: [
                     Text(
                       'أوضة ${_twoDigits(_tab + 1)}',
-                      style: TextStyle(
-                        fontSize: context.sizes.f(2.4 * Sizes.designWidth / 100).clamp(8.5, 10),
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.orange,
-                      ),
+                      style: AppText.of(context).caption.copyWith(color: AppColors.orange),
                     ),
                     const SizedBox(height: 3),
                     Text(
                       activeName,
-                      style: TextStyle(
-                        fontSize: context.sizes.f(4.9 * Sizes.designWidth / 100).clamp(15, 20),
-                        height: 1.25,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.ink,
-                      ),
+                      style: AppText.of(context).caption.copyWith(color: AppColors.ink),
                     ),
                     const SizedBox(height: 10),
                     _FieldsGrid(rows: activeSpecs),

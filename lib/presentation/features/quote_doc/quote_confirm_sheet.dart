@@ -171,22 +171,12 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                   children: [
                     Text(
                       'تأكيد الطلب',
-                      style: TextStyle(
-                        fontFamily: AppText.sans,
-                        fontSize: context.sizes.f(20),
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.heading,
-                      ),
+                      style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading),
                     ),
                     const SizedBox(height: 12),
                     Text(
                       'هتدفع الدفعة الأولى دلوقتي عشان نبدأ التنفيذ.',
-                      style: TextStyle(
-                        fontFamily: AppText.sans,
-                        fontSize: context.sizes.f(11),
-                        height: 1.6,
-                        color: AppColors.quietText,
-                      ),
+                      style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
                     ),
                     const SizedBox(height: 22),
                     // كتلة واحدة على اليمين: الرقم ووحدته في سطر واحد،
@@ -202,7 +192,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                           softWrap: false,
                           // نفس خط الأرقام اللي في باقي التطبيق.
                           style: AppText.of(context)
-                              .display
+                              .pageTitle
                               .copyWith(color: AppColors.primary),
                         ),
                         const SizedBox(width: 5),
@@ -212,7 +202,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                           softWrap: false,
                           // الوحدة بحجم مقروء، مش لازقة صغيرة.
                           style: AppText.of(context)
-                              .title
+                              .sectionTitle
                               .copyWith(color: AppColors.quietText),
                         ),
                       ],
@@ -221,11 +211,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                     Text(
                       'الدفعة الأولى من ${quoteNumAr(3)} دفعات · من إجمالي '
                       '${quoteMoneyAr(total)}',
-                      style: TextStyle(
-                        fontFamily: AppText.sans,
-                        fontSize: context.sizes.f(9),
-                        color: AppColors.quietText,
-                      ),
+                      style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
                     ),
                   ],
                 ),
@@ -284,11 +270,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                       Expanded(
                         child: Text(
                           'أوافق على شروط التنفيذ والاستبدال',
-                          style: TextStyle(
-                            fontFamily: AppText.sans,
-                            fontSize: context.sizes.f(11.5),
-                            color: AppColors.body,
-                          ),
+                          style: AppText.of(context).caption.copyWith(color: AppColors.body),
                         ),
                       ),
                     ],
@@ -305,12 +287,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                       padding: const EdgeInsets.symmetric(vertical: 4),
                       child: Text(
                         'الشروط والأحكام',
-                        style: TextStyle(
-                          fontFamily: AppText.sans,
-                          fontSize: context.sizes.f(11.5),
-                          color: AppColors.primary,
-                          decoration: TextDecoration.underline,
-                        ),
+                        style: AppText.of(context).caption.copyWith(color: AppColors.primary),
                       ),
                     ),
                   ),
@@ -337,10 +314,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                             )
                           : Text(
                               'ادفع الدفعة الأولى وابدأ التنفيذ',
-                              style: TextStyle(
-                                fontFamily: AppText.sans,
-                                fontSize: context.sizes.f(17),
-                                fontWeight: FontWeight.w700,
+                              style: AppText.of(context).sectionTitle.copyWith(
                                 color: _canPay
                                     ? AppColors.onDarkSoft
                                     : AppColors.quietText,
@@ -355,22 +329,13 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                 Text(
                   _error!,
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontFamily: AppText.sans,
-                    fontSize: context.sizes.f(9.5),
-                    color: AppColors.deepError,
-                  ),
+                  style: AppText.of(context).caption.copyWith(color: AppColors.deepError),
                 ),
               ],
               const SizedBox(height: 10),
               Text.rich(
                 TextSpan(
-                  style: TextStyle(
-                    fontFamily: AppText.sans,
-                    fontSize: context.sizes.f(9.5),
-                    height: 1.5,
-                    color: AppColors.quietText,
-                  ),
+                  style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
                   children: [
                     TextSpan(text: 'بالتأكيد أنت موافق على شروط التنفيذ و'),
                     TextSpan(
@@ -455,21 +420,12 @@ class _MethodRow extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: TextStyle(
-                      fontFamily: AppText.sans,
-                      fontSize: context.sizes.f(15),
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.heading,
-                    ),
+                    style: AppText.of(context).cardTitle.copyWith(color: AppColors.heading),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: TextStyle(
-                      fontFamily: AppText.sans,
-                      fontSize: context.sizes.f(11),
-                      color: AppColors.quietText,
-                    ),
+                    style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
                   ),
                 ],
               ),
@@ -486,11 +442,7 @@ class _MethodRow extends StatelessWidget {
                 child: Center(
                   child: Text(
                     'الأسرع',
-                    style: TextStyle(
-                      fontFamily: AppText.sans,
-                      fontSize: context.sizes.f(8.5),
-                      color: AppColors.labelSection,
-                    ),
+                    style: AppText.of(context).caption.copyWith(color: AppColors.labelSection),
                   ),
                 ),
               ),
@@ -535,24 +487,14 @@ class _TermsSheet extends StatelessWidget {
             const SizedBox(height: 14),
             Text(
               'الشروط والأحكام',
-              style: TextStyle(
-                fontFamily: AppText.sans,
-                fontSize: context.sizes.f(15),
-                fontWeight: FontWeight.w700,
-                color: AppColors.heading,
-              ),
+              style: AppText.of(context).cardTitle.copyWith(color: AppColors.heading),
             ),
             const SizedBox(height: 10),
             Flexible(
               child: SingleChildScrollView(
                 child: Text(
                   text,
-                  style: TextStyle(
-                    fontFamily: AppText.sans,
-                    fontSize: context.sizes.f(12),
-                    height: 1.7,
-                    color: AppColors.body,
-                  ),
+                  style: AppText.of(context).caption.copyWith(color: AppColors.body),
                 ),
               ),
             ),
@@ -569,12 +511,7 @@ class _TermsSheet extends StatelessWidget {
                   child: Center(
                     child: Text(
                       'تمام',
-                      style: TextStyle(
-                        fontFamily: AppText.sans,
-                        fontSize: context.sizes.f(15),
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.onDarkSoft,
-                      ),
+                      style: AppText.of(context).cardTitle.copyWith(color: AppColors.onDarkSoft),
                     ),
                   ),
                 ),

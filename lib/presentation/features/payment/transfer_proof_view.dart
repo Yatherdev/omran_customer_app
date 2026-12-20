@@ -118,7 +118,7 @@ class TransferProofView extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.only(top: AppSpace.s10),
                       child: Text('طريقة الدفع',
-                          style: AppText.of(context).section),
+                          style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading)),
                     ),
                     for (var i = 0; i < methods.length; i++)
                       InkWell(
@@ -183,7 +183,7 @@ class TransferProofView extends StatelessWidget {
                       Expanded(
                         child: Text(
                           infoNote!,
-                          style: AppText.of(context).caption,
+                          style: AppText.of(context).caption.copyWith(color: AppColors.muted),
                         ),
                       ),
                     ],
@@ -225,7 +225,7 @@ class TransferProofView extends StatelessWidget {
                       ),
                     )
                   : Text('أكد التحويل',
-                      style: AppType.of(context)
+                      style: AppText.of(context)
                           .button
                           .copyWith(color: AppColors.onAccent)),
             ),
@@ -257,17 +257,17 @@ class _TransferNumberField extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.only(bottom: AppSpace.s6, right: 2),
-          child: Text(label, style: AppText.of(context).section),
+          child: Text(label, style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading)),
         ),
         TextFormField(
           initialValue: initial,
           onChanged: onChanged,
           textDirection: TextDirection.ltr,
           textAlign: TextAlign.right,
-          style: AppText.of(context).body.copyWith(color: AppColors.heading),
+          style: AppText.of(context).body.copyWith(color: AppColors.body).copyWith(color: AppColors.heading),
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: AppText.of(context).caption,
+            hintStyle: AppText.of(context).caption.copyWith(color: AppColors.muted),
             hintTextDirection: TextDirection.rtl,
             filled: true,
             fillColor: AppColors.inputFill,
@@ -343,7 +343,7 @@ class _Instructions extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: text.section),
+          Text(title, style: text.sectionTitle.copyWith(color: AppColors.heading)),
           const SizedBox(height: AppSpace.s10),
           _InstructionRow(
             label: amountLabel,
@@ -396,8 +396,8 @@ class _Instructions extends StatelessWidget {
                       ),
                       child: Text(
                         '${i + 1}',
-                        style: AppType.of(context)
-                            .pill
+                        style: AppText.of(context)
+                            .caption
                             .copyWith(color: AppColors.labelSection),
                       ),
                     ),
@@ -407,10 +407,8 @@ class _Instructions extends StatelessWidget {
                         padding: const EdgeInsets.only(top: 1),
                         child: Text(
                           steps[i],
-                          style: text.caption.copyWith(
-                            height: 1.6,
-                            color: AppColors.body,
-                          ),
+                          style: text.caption.copyWith(color: AppColors.muted).copyWith(
+                            color: AppColors.body),
                         ),
                       ),
                     ),
@@ -453,7 +451,7 @@ class _InstructionRow extends StatelessWidget {
           Expanded(
             child: Text(
               label,
-              style: text.caption.copyWith(
+              style: text.caption.copyWith(color: AppColors.muted).copyWith(
                 color: indented ? AppColors.faint : AppColors.body,
               ),
             ),
@@ -463,10 +461,8 @@ class _InstructionRow extends StatelessWidget {
             Text(
               value!,
               textDirection: ltr ? TextDirection.ltr : null,
-              style: text.caption.copyWith(
-                fontWeight: FontWeight.w700,
-                color: AppColors.heading,
-              ),
+              style: text.caption.copyWith(color: AppColors.muted).copyWith(
+                color: AppColors.heading),
             ),
           if (value != null && onCopy != null)
             Padding(

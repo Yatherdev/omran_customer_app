@@ -101,19 +101,15 @@ class MembershipCard extends StatelessWidget {
                                     name,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: AppText.of(context).section.copyWith(
-                                      fontSize: context.sizes.f(17),
-                                      color: AppColors.heading,
-                                    ),
+                                    style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading).copyWith(
+                                      color: AppColors.heading),
                                   ),
                                   if (phone.trim().isNotEmpty) ...[
                                     const SizedBox(height: 2),
                                     Text(
                                       formatPhoneLatin(phone),
-                                      style: AppText.of(context).caption.copyWith(
-                                        color: AppColors.muted,
-                                        letterSpacing: 1,
-                                      ),
+                                      style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
+                                        color: AppColors.muted),
                                     ),
                                   ],
                                 ],
@@ -123,11 +119,8 @@ class MembershipCard extends StatelessWidget {
                                 padding: const EdgeInsets.only(bottom: 2),
                                 child: Text(
                                   footer,
-                                  style: AppText.of(context).tiny.copyWith(
-                                    color: AppColors.accent,
-                                    letterSpacing: 2,
-                                    fontWeight: FontWeight.w700,
-                                  ),
+                                  style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
+                                    color: AppColors.accent),
                                 ),
                               ),
                             ],

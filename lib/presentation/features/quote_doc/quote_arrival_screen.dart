@@ -113,34 +113,18 @@ class _QuoteArrivalScreenState extends ConsumerState<QuoteArrivalScreen> {
                 children: [
                   Text(
                     'عرض سعر جديد',
-                    style: TextStyle(
-                      fontFamily: AppText.sans,
-                      fontSize: context.sizes.f(10.5),
-                      letterSpacing: 1.1,
-                      color: AppColors.quietText,
-                    ),
+                    style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     'عرضك جاهز للمراجعة',
-                    style: TextStyle(
-                      fontFamily: AppText.sans,
-                      fontSize: context.sizes.f(23),
-                      height: 1.25,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.heading,
-                    ),
+                    style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     'فريق عمران راجع طلبك وحسب السعر. بص على البنود '
                     'والمواصفات، ولو كل حاجة تمام أكده عشان نبدأ التنفيذ.',
-                    style: TextStyle(
-                      fontFamily: AppText.sans,
-                      fontSize: context.sizes.f(11.5),
-                      height: 1.75,
-                      color: AppColors.quietText,
-                    ),
+                    style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
                   ),
                   const SizedBox(height: 14),
                   QuoteCard(
@@ -162,12 +146,7 @@ class _QuoteArrivalScreenState extends ConsumerState<QuoteArrivalScreen> {
                             const Spacer(),
                             Text(
                               'عرض ${quoteSealNoAr(d.offerNumber, d.issuedAt)}',
-                              style: TextStyle(
-                                fontFamily: AppText.sans,
-                                fontSize: context.sizes.f(13),
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.heading,
-                              ),
+                              style: AppText.of(context).body.copyWith(color: AppColors.heading),
                             ),
                           ],
                         ),
@@ -243,11 +222,7 @@ class _QuoteArrivalScreenState extends ConsumerState<QuoteArrivalScreen> {
                       children: [
                         Text(
                           'تقدر تعمل إيه هنا',
-                          style: TextStyle(
-                            fontFamily: AppText.sans,
-                            fontSize: context.sizes.f(10.5),
-                            color: AppColors.quietText,
-                          ),
+                          style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
                         ),
                         SizedBox(height: 10),
                         _ActionHint(
@@ -326,12 +301,7 @@ class _ActionHint extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              style: TextStyle(
-                fontFamily: AppText.sans,
-                fontSize: context.sizes.f(11.5),
-                height: 1.6,
-                color: AppColors.body,
-              ),
+              style: AppText.of(context).caption.copyWith(color: AppColors.body),
             ),
           ),
         ],

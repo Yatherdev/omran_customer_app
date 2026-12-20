@@ -118,12 +118,11 @@ class ExpertNotesView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(emptyTitle, style: AppText.of(context).section),
+                Text(emptyTitle, style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading)),
                 const SizedBox(height: AppSpace.s4),
                 Text(emptyBody,
                     style: AppText.of(context)
-                        .caption
-                        .copyWith(color: AppColors.muted)),
+                        .caption.copyWith(color: AppColors.muted)),
               ],
             ),
           ),
@@ -181,17 +180,15 @@ class _PhotoGroup extends StatelessWidget {
               Expanded(
                 child: Text(
                   '${group.label} ${_ar(group.index)}',
-                  style: text.caption.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.heading,
-                  ),
+                  style: text.caption.copyWith(color: AppColors.muted).copyWith(
+                    color: AppColors.heading),
                 ),
               ),
               Text(
                 group.isEmpty
                     ? group.emptyLabel
                     : '${_ar(group.notes.length)} ملاحظات',
-                style: text.tiny.copyWith(
+                style: text.caption.copyWith(color: AppColors.muted).copyWith(
                   color: group.isEmpty ? AppColors.faint : null,
                 ),
               ),
@@ -284,11 +281,8 @@ class _PinDot extends StatelessWidget {
         ),
         child: Text(
           _ar(number),
-          style: AppText.of(context).tiny.copyWith(
-                color: AppColors.onAccent,
-                fontWeight: FontWeight.w700,
-                fontSize: selected ? 12 : 10,
-              ),
+          style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
+                color: AppColors.onAccent),
         ),
       ),
     );
@@ -328,12 +322,10 @@ class _NoteBody extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(note.title,
-                      style: text.caption.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.heading,
-                      )),
+                      style: text.caption.copyWith(color: AppColors.muted).copyWith(
+                        color: AppColors.heading)),
                   const SizedBox(height: 1),
-                  Text(note.meta, style: text.tiny),
+                  Text(note.meta, style: text.caption.copyWith(color: AppColors.muted)),
                 ],
               ),
             ),
@@ -341,7 +333,7 @@ class _NoteBody extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpace.s6),
-        Text(note.body, style: text.body.copyWith(height: 1.75)),
+        Text(note.body, style: text.body.copyWith(color: AppColors.body)),
         if (note.hasReply) ...[
           const SizedBox(height: AppSpace.s8),
           Container(
@@ -353,7 +345,7 @@ class _NoteBody extends StatelessWidget {
               borderRadius: BorderRadius.circular(AppRadius.row),
               border: Border.all(color: AppColors.hairline),
             ),
-            child: Text('ردك: ${note.reply}', style: text.caption),
+            child: Text('ردك: ${note.reply}', style: text.caption.copyWith(color: AppColors.muted)),
           ),
         ],
         Align(
@@ -368,7 +360,7 @@ class _NoteBody extends StatelessWidget {
             ),
             child: Text(
               note.hasReply ? 'تعديل الرد' : 'رد',
-              style: text.caption.copyWith(fontWeight: FontWeight.w700),
+              style: text.caption.copyWith(color: AppColors.muted),
             ),
           ),
         ),
@@ -395,8 +387,8 @@ class _NumberBadge extends StatelessWidget {
       child: Text(
         _ar(number),
         style: AppText.of(context)
-            .tiny
-            .copyWith(color: AppColors.onAccent, fontWeight: FontWeight.w700),
+            .caption.copyWith(color: AppColors.muted)
+            .copyWith(color: AppColors.onAccent),
       ),
     );
   }

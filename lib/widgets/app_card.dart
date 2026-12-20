@@ -59,12 +59,12 @@ class AppKeyValueRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.baseline,
         textBaseline: TextBaseline.alphabetic,
         children: [
-          Text(label, style: AppType.of(context).caption.copyWith(color: AppColors.ink2)),
+          Text(label, style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.ink2)),
           Flexible(
             child: Text(
               value,
               textAlign: TextAlign.end,
-              style: valueStyle ?? AppType.of(context).bodyStrong,
+              style: valueStyle ?? AppText.of(context).body.copyWith(color: AppColors.body),
             ),
           ),
         ],

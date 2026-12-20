@@ -64,7 +64,7 @@ void main() {
                 Builder(
                   builder: (context) => Text(
                     'خامة Good Wood · بيج رملي · طلب عينة',
-                    style: AppType.of(context).bodyStrong,
+                    style: AppText.of(context).body,
                   ),
                 ),
                 const AppDivider(),

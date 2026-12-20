@@ -213,7 +213,7 @@ Future<void> _launchPhone(
             child: Text(
               'واتساب مش متاح على الجهاز. تقدر تتصل بينا أو تنسخ الرقم.',
               textAlign: TextAlign.center,
-              style: AppText.of(ctx).bodyMedium,
+              style: AppText.of(ctx).body.copyWith(color: AppColors.body),
             ),
           ),
           ListTile(

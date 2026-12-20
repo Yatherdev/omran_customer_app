@@ -68,11 +68,10 @@ class RoomCameraView extends StatelessWidget {
                       const SizedBox(height: AppSpace.s6),
                       Text('ارفع صور الأوضة من جهازك',
                           textAlign: TextAlign.center,
-                          style: text.caption.copyWith(
-                              color: AppColors.heading,
-                              fontWeight: FontWeight.w700)),
+                          style: text.caption.copyWith(color: AppColors.muted).copyWith(
+                              color: AppColors.heading)),
                       const SizedBox(height: AppSpace.s2),
-                      Text(hint, textAlign: TextAlign.center, style: text.tiny),
+                      Text(hint, textAlign: TextAlign.center, style: text.caption.copyWith(color: AppColors.muted)),
                     ],
                   ),
                 ),
@@ -143,7 +142,7 @@ class RoomCameraView extends StatelessWidget {
                 const SizedBox(height: AppSpace.s12),
                 Row(
                   children: [
-                    Text('بنرفع ${uploaded ?? 0} من $total', style: text.tiny),
+                    Text('بنرفع ${uploaded ?? 0} من $total', style: text.caption.copyWith(color: AppColors.muted)),
                     const SizedBox(width: AppSpace.s8),
                     Expanded(
                       child: ClipRRect(
@@ -187,7 +186,7 @@ class RoomCameraView extends StatelessWidget {
                       borderRadius: BorderRadius.circular(AppRadius.button)),
                 ),
                 child: Text(doneLabel,
-                    style: AppType.of(context)
+                    style: AppText.of(context)
                         .button
                         .copyWith(color: AppColors.onAccent)),
               ),

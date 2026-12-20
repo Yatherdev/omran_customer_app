@@ -145,7 +145,7 @@ class _RoomNotesScreenState extends ConsumerState<RoomNotesScreen> {
                   children: [
                     Text(
                       'مش قادرين نقرأ الأوضة',
-                      style: AppType.of(context).caption
+                      style: AppText.of(context).caption.copyWith(color: AppColors.muted)
                           .copyWith(color: AppColors.danger),
                     ),
                     const SizedBox(height: AppSpace.x2),

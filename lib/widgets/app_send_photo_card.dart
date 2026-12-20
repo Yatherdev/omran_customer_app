@@ -53,18 +53,14 @@ class AppSendPhotoCard extends StatelessWidget {
                   children: [
                     Text(
                       'اختار أوضتك',
-                      style: AppType.of(context).bodyStrong.copyWith(
-                        fontSize: context.sizes.f(13),
-                        color: AppColors.ink,
-                      ),
+                      style: AppText.of(context).body.copyWith(color: AppColors.body).copyWith(
+                        color: AppColors.ink),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       'وتابع طلبك مع الفريق',
-                      style: AppType.of(context).caption.copyWith(
-                        fontSize: context.sizes.f(10.5),
-                        color: AppColors.ink2,
-                      ),
+                      style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
+                        color: AppColors.ink2),
                     ),
                   ],
                 ),

@@ -124,24 +124,14 @@ class _QuoteExpiredScreenState extends ConsumerState<QuoteExpiredScreen> {
               Text(
                 'العرض ده انتهى',
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontFamily: AppText.sans,
-                  fontSize: context.sizes.f(23),
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.heading,
-                ),
+                style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading),
               ),
               const SizedBox(height: 8),
               Text(
                 'العرض كان صالح لحد $validUntil. بعد المدة دي الأسعار بتتغير '
                 'مع أسعار الخامات، فمش بنقدر نأكده زي ما هو.',
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontFamily: AppText.sans,
-                  fontSize: context.sizes.f(11.5),
-                  height: 1.8,
-                  color: AppColors.quietText,
-                ),
+                style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
               ),
               const SizedBox(height: 16),
               QuoteCard(
@@ -157,12 +147,7 @@ class _QuoteExpiredScreenState extends ConsumerState<QuoteExpiredScreen> {
                         const Spacer(),
                         Text(
                           'عرض ${quoteSealNoAr(d.offerNumber, d.issuedAt)}',
-                          style: TextStyle(
-                            fontFamily: AppText.sans,
-                            fontSize: context.sizes.f(13),
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.heading,
-                          ),
+                          style: AppText.of(context).body.copyWith(color: AppColors.heading),
                         ),
                       ],
                     ),
@@ -193,22 +178,13 @@ class _QuoteExpiredScreenState extends ConsumerState<QuoteExpiredScreen> {
                   children: [
                     Text(
                       'تقدر تعمل إيه',
-                      style: TextStyle(
-                        fontFamily: AppText.sans,
-                        fontSize: context.sizes.f(10.5),
-                        color: AppColors.quietText,
-                      ),
+                      style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
                     ),
                     const SizedBox(height: 8),
                     Text(
                       'اطلب عرض محدّث، هيراجعوا الأسعار وهيبعتلك نفس البنود '
                       'بسعر اليوم في عرض جديد.',
-                      style: TextStyle(
-                        fontFamily: AppText.sans,
-                        fontSize: context.sizes.f(11.5),
-                        height: 1.8,
-                        color: AppColors.body,
-                      ),
+                      style: AppText.of(context).caption.copyWith(color: AppColors.body),
                     ),
                     const SizedBox(height: 12),
                     QuotePrimaryButton(
@@ -228,11 +204,7 @@ class _QuoteExpiredScreenState extends ConsumerState<QuoteExpiredScreen> {
               Text(
                 'طلبك نفسه لسه موجود، مفيش حاجة اتلغت.',
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontFamily: AppText.sans,
-                  fontSize: context.sizes.f(10.5),
-                  color: AppColors.quieterText,
-                ),
+                style: AppText.of(context).caption.copyWith(color: AppColors.quieterText),
               ),
             ],
           ),

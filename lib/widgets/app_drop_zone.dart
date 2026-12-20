@@ -44,9 +44,9 @@ class AppDropZone extends StatelessWidget {
               children: [
                 AppIcon(iconPaths, size: 22),
                 const SizedBox(height: 7),
-                Text(label, style: AppType.of(context).dropLabel, textAlign: TextAlign.center),
+                Text(label, style: AppText.of(context).body.copyWith(color: AppColors.body), textAlign: TextAlign.center),
                 const SizedBox(height: 2),
-                Text(hint, style: AppType.of(context).tiny.copyWith(color: AppColors.ink2), textAlign: TextAlign.center),
+                Text(hint, style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.ink2), textAlign: TextAlign.center),
               ],
             ),
           ),

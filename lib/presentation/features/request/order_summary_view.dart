@@ -62,7 +62,7 @@ class OrderSummaryView extends StatelessWidget {
                     Row(
                       children: [
                         Text('$readyDone من $readyTotal جاهزة',
-                            style: text.section),
+                            style: text.sectionTitle.copyWith(color: AppColors.heading)),
                         const SizedBox(width: AppSpace.s8),
                         Container(
                           padding: const EdgeInsets.symmetric(
@@ -75,8 +75,7 @@ class OrderSummaryView extends StatelessWidget {
                           ),
                           child: Text(
                             progress >= 1 ? 'جاهز' : 'ناقص',
-                            style: text.tiny.copyWith(
-                                fontSize: AppFont.chip, color: AppColors.success),
+                            style: text.caption.copyWith(color: AppColors.muted).copyWith( color: AppColors.success),
                           ),
                         ),
                       ],
@@ -108,7 +107,7 @@ class OrderSummaryView extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(b.title, style: text.section),
+                      Text(b.title, style: text.sectionTitle.copyWith(color: AppColors.heading)),
                       const SizedBox(height: AppSpace.s4),
                       for (var i = 0; i < b.rows.length; i++)
                         Container(
@@ -125,17 +124,15 @@ class OrderSummaryView extends StatelessWidget {
                             children: [
                               Expanded(
                                 child: Text(b.rows[i],
-                                    style: text.bodyMedium
+                                    style: text.body.copyWith(color: AppColors.body)
                                         .copyWith(color: AppColors.heading)),
                               ),
                               const SizedBox(width: AppSpace.s8),
                               GestureDetector(
                                 onTap: () => onChange(b),
                                 child: Text('تغيير',
-                                    style: text.caption.copyWith(
-                                      color: AppColors.accent,
-                                      fontWeight: FontWeight.w700,
-                                    )),
+                                    style: text.caption.copyWith(color: AppColors.muted).copyWith(
+                                      color: AppColors.accent)),
                               ),
                             ],
                           ),
@@ -180,7 +177,7 @@ class OrderSummaryView extends StatelessWidget {
                       ),
                     )
                   : Text(submitLabel,
-                      style: AppType.of(context)
+                      style: AppText.of(context)
                           .button
                           .copyWith(color: AppColors.onAccent)),
             ),

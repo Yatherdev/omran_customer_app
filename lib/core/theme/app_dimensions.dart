@@ -58,27 +58,6 @@ abstract final class AppSpace {
   static const double glassRowPadVTight = 15;
 }
 
-/// سلّم أحجام الخطوط — كل مقاس نص في التطبيق من هنا.
-/// السلم المعتمد: ٢٨ عنوان صفحة كبيرة، ٢٠ عنوان شاشة/رقم كبير، ١٦ عنوان كارت،
-/// ١٤ نص، ١٢ ليبل، ١٠ ميتا، ٩.٥ شيب. مفيش رقم تاني في أي `fontSize:`.
-abstract final class AppFont {
-  static const double display = 28;
-  static const double title = 20;
-  static const double section = 16;
-  static const double body = 14;
-  static const double caption = 12;
-  static const double meta = 10;
-  static const double chip = 9.5;
-
-  /// ارتفاعات السطور المعتمدة لكل مقاس.
-  static const double displayLine = 1.35;
-  static const double titleLine = 1.4;
-  static const double sectionLine = 1.4;
-  static const double bodyLine = 1.6;
-  static const double captionLine = 1.5;
-  static const double metaLine = 1.4;
-  static const double chipLine = 1.2;
-}
 
 abstract final class AppRadius {
   static const double card = 16;
@@ -109,7 +88,8 @@ abstract final class AppRadius {
 
 abstract final class AppSize {
   static const double statusBar = 44;
-  static const double header = 48;
+  // ٥٤ بدل ٤٨: عنوان ١٧ + ملاحظة ١٢ محتاجين المساحة دي عشان ما يعملوش overflow.
+  static const double header = 56;
   static const double button = 48;
   static const double iconButton = 34;
   static const double tabBar = 62;

@@ -172,7 +172,7 @@ class _ConfirmScreenState extends ConsumerState<ConfirmScreen> {
               child: Text(
                 _otpErrorText!,
                 textAlign: TextAlign.center,
-style: AppText.of(context).authError,
+style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.error),
               ),
             ),
           const SizedBox(height: AppSpace.x5),
@@ -181,13 +181,13 @@ style: AppText.of(context).authError,
                 ? Text(
                     '${AuthStrings.resendWaiting} $countdown',
                     textDirection: TextDirection.rtl,
-                    style: AppText.of(context).authCaption,
+                    style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.faint),
                   )
                 : TextButton(
                     onPressed: _resend,
                     child: Text(
                       AuthStrings.resendNow,
-style: AppText.of(context).authAction,
+style: AppText.of(context).button.copyWith(color: AppColors.heading),
                     ),
                   ),
           ),
@@ -210,7 +210,7 @@ style: AppText.of(context).authAction,
               onPressed: _changeEmail,
               child: Text(
                 AuthStrings.changeEmail,
-style: AppText.of(context).authLinkMuted,
+style: AppText.of(context).button.copyWith(color: AppColors.faint),
               ),
             ),
           ),

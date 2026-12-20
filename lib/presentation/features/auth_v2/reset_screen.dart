@@ -209,7 +209,7 @@ class _ResetScreenState extends ConsumerState<ResetScreen> {
                   child: Text(
                     AuthStrings.passwordRule,
                     textAlign: TextAlign.start,
-style: AppText.of(context).authRule,
+style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.fieldLabel),
                   ),
                 ),
               ],

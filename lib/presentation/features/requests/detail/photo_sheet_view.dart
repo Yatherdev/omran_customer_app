@@ -81,9 +81,9 @@ class PhotoSheetView extends StatelessWidget {
               const SizedBox(height: AppSpace.s10),
               Row(
                 children: [
-                  Text(title, style: AppText.of(context).section),
+                  Text(title, style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading)),
                   const SizedBox(width: AppSpace.s8),
-                  Text(countLine, style: AppText.of(context).tiny),
+                  Text(countLine, style: AppText.of(context).caption.copyWith(color: AppColors.muted)),
                 ],
               ),
               const SizedBox(height: AppSpace.s10),
@@ -136,7 +136,7 @@ class PhotoSheetView extends StatelessWidget {
                                 child: Text(
                                   arDigits('${p.index}'),
                                   style: AppText.of(context)
-                                      .tiny
+                                      .caption.copyWith(color: AppColors.muted)
                                       .copyWith(color: AppColors.onAccent),
                                 ),
                               ),
@@ -153,7 +153,7 @@ class PhotoSheetView extends StatelessWidget {
                   alignment: AlignmentDirectional.centerStart,
                   child: Text(
                     '$noteLabel ${arDigits('${selectedIndex! + 1}')}',
-                    style: AppText.of(context).section,
+                    style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading),
                   ),
                 ),
                 const SizedBox(height: AppSpace.s6),
@@ -164,11 +164,11 @@ class PhotoSheetView extends StatelessWidget {
                   maxLines: 2,
                   minLines: 1,
                   style: AppText.of(context)
-                      .body
+                      .body.copyWith(color: AppColors.body)
                       .copyWith(color: AppColors.heading),
                   decoration: InputDecoration(
                     hintText: noteHint,
-                    hintStyle: AppText.of(context).caption,
+                    hintStyle: AppText.of(context).caption.copyWith(color: AppColors.muted),
                     filled: true,
                     fillColor: AppColors.inputFill,
                     contentPadding: const EdgeInsets.symmetric(
@@ -194,7 +194,7 @@ class PhotoSheetView extends StatelessWidget {
                 alignment: AlignmentDirectional.centerStart,
                 child: Text(
                   limitLine == null ? hint : '$limitLine · $hint',
-                  style: AppText.of(context).tiny,
+                  style: AppText.of(context).caption.copyWith(color: AppColors.muted),
                 ),
               ),
               const SizedBox(height: AppSpace.s12),
@@ -247,7 +247,7 @@ class _SheetButton extends StatelessWidget {
                 : null,
             child: Text(
               label,
-              style: AppType.of(context).buttonSecondary.copyWith(
+              style: AppText.of(context).button.copyWith(
                     color: danger ? AppColors.error : AppColors.onPrimary,
                   ),
             ),

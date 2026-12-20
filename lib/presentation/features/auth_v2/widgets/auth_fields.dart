@@ -89,7 +89,7 @@ class _AuthFieldState extends State<AuthField> {
             child: Row(
               children: [
                 Text(widget.label,
-                    style: AppText.of(context).authLabel),
+                    style: AppText.of(context).body.copyWith(color: AppColors.body).copyWith(color: AppColors.fieldLabel)),
                 if (widget.trailing != null) ...[
                   const Spacer(),
                   widget.trailing!,
@@ -144,7 +144,7 @@ class _AuthFieldState extends State<AuthField> {
                   autofillHints: widget.autofillHints,
                   onChanged: widget.onChanged,
                   onSubmitted: widget.onSubmitted,
-                  style: AppText.of(context).authField,
+                  style: AppText.of(context).body.copyWith(color: AppColors.body).copyWith(color: AppColors.heading),
                   cursorColor: AppColors.heading,
                   textDirection: widget.ltr ? TextDirection.ltr : null,
                   textAlign: widget.ltr ? TextAlign.left : TextAlign.right,
@@ -176,7 +176,7 @@ class _AuthFieldState extends State<AuthField> {
                     child: Center(
                       child: Text(
                         _obscured ? AuthStrings.actionShow : AuthStrings.actionHide,
-                        style: AppText.of(context).authLabel,
+                        style: AppText.of(context).body.copyWith(color: AppColors.body).copyWith(color: AppColors.fieldLabel),
                       ),
                     ),
                   ),
@@ -191,7 +191,7 @@ class _AuthFieldState extends State<AuthField> {
               alignment: AlignmentDirectional.centerStart,
               child: Text(
                 widget.error!,
-                style: AppText.of(context).authError,
+                style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.error),
               ),
             ),
           ),
@@ -263,8 +263,8 @@ class AuthNote extends StatelessWidget {
           text,
           textAlign: TextAlign.center,
           style: (color == null
-              ? AppText.of(context).authNote
-              : AppText.of(context).authNote.copyWith(color: color)),
+              ? AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.faint)
+              : AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.faint).copyWith(color: color)),
         ),
       );
 }
@@ -280,7 +280,7 @@ class AuthLineError extends StatelessWidget {
         child: Text(
           text,
           textAlign: TextAlign.center,
-          style: AppText.of(context).authError,
+          style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.error),
         ),
       );
 }

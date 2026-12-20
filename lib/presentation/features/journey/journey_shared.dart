@@ -50,13 +50,13 @@ class JourneyAppBar extends StatelessWidget implements PreferredSizeWidget {
                     maxLines: 1,
                     softWrap: false,
                     overflow: TextOverflow.ellipsis,
-                    style: AppText.of(context).title),
+                    style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading)),
                 if (reference != null && reference!.isNotEmpty)
                   Text(reference!,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppText.of(context)
-                          .tiny
+                          .caption.copyWith(color: AppColors.muted)
                           .copyWith(color: AppColors.fieldLabel)),
               ],
             )
@@ -67,13 +67,12 @@ class JourneyAppBar extends StatelessWidget implements PreferredSizeWidget {
                     maxLines: 1,
                     softWrap: false,
                     overflow: TextOverflow.ellipsis,
-                    style: AppText.of(context).bodyMedium.copyWith(
-                        fontWeight: FontWeight.w700, color: AppColors.heading)),
+                    style: AppText.of(context).body.copyWith(color: AppColors.body).copyWith( color: AppColors.heading)),
                 if (subtitle != null)
                   Text(subtitle!,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppText.of(context).tiny
+                      style: AppText.of(context).caption.copyWith(color: AppColors.muted)
                           .copyWith(color: AppColors.disabledText)),
               ],
             ),
@@ -87,7 +86,7 @@ class JourneyAppBar extends StatelessWidget implements PreferredSizeWidget {
                 child: Text(reference!,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppText.of(context).tiny
+                    style: AppText.of(context).caption.copyWith(color: AppColors.muted)
                         .copyWith(color: AppColors.disabledText)),
               ),
             ),
@@ -134,12 +133,10 @@ class FactRow extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: (amount
-                        ? AppText.of(context).bodyMedium
-                        : AppText.of(context).caption)
+                        ? AppText.of(context).body.copyWith(color: AppColors.body)
+                        : AppText.of(context).caption.copyWith(color: AppColors.muted))
                     .copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: valueColor ?? AppColors.heading,
-                )),
+                  color: valueColor ?? AppColors.heading)),
           ),
           const SizedBox(width: AppSpace.x2),
           // الليبل بيلف بدل ما يزنق القيمة في عمود ضيق.
@@ -149,7 +146,7 @@ class FactRow extends StatelessWidget {
                 textAlign: TextAlign.end,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: AppText.of(context).caption.copyWith(color: AppColors.muted)),
+                style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.muted)),
           ),
         ],
       ),
@@ -229,12 +226,11 @@ class SignatureTarget extends StatelessWidget {
               ? Column(
                   children: [
                     Text(signedName!,
-                        style: AppText.of(context).bodyMedium.copyWith(
-                            fontWeight: FontWeight.w700,
+                        style: AppText.of(context).body.copyWith(color: AppColors.body).copyWith(
                             color: AppColors.heading)),
                     if (signedLine != null)
                       Text(signedLine!,
-                          style: AppText.of(context).tiny
+                          style: AppText.of(context).caption.copyWith(color: AppColors.muted)
                               .copyWith(color: AppColors.disabledText)),
                   ],
                 )
@@ -243,12 +239,11 @@ class SignatureTarget extends StatelessWidget {
                     const Icon(Icons.draw, size: 20, color: AppColors.accent),
                     const SizedBox(height: 6),
                     Text('اضغط لتوقّع هنا',
-                        style: AppText.of(context).caption.copyWith(
-                            fontWeight: FontWeight.w700,
+                        style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
                             color: AppColors.primary)),
                     const SizedBox(height: 4),
                     Text('التوقيع بيتسجّل بتاريخ الجهاز',
-                        style: AppText.of(context).tiny
+                        style: AppText.of(context).caption.copyWith(color: AppColors.muted)
                             .copyWith(color: AppColors.disabledText)),
                   ],
                 ),
@@ -292,7 +287,7 @@ class JourneyFooter extends StatelessWidget {
         padding: const EdgeInsets.only(top: 12, bottom: 8),
         child: Center(
           child: Text(text,
-              style: AppText.of(context).tiny.copyWith(color: AppColors.disabledText)),
+              style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.disabledText)),
         ),
       );
 }
@@ -307,10 +302,10 @@ class JourneySectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Expanded(child: Text(title, style: AppText.of(context).section)),
+        Expanded(child: Text(title, style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading))),
         if (note != null)
           Text(note!,
-              style: AppText.of(context).tiny.copyWith(color: AppColors.disabledText)),
+              style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.disabledText)),
       ],
     );
   }
@@ -358,8 +353,8 @@ class JourneyChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(label,
-          style: AppText.of(context).tiny.copyWith(
-              color: fg, fontWeight: FontWeight.w700)),
+          style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
+              color: fg)),
     );
   }
 }

@@ -320,7 +320,7 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
                         padding: const EdgeInsets.only(top: AppSpace.x2),
                         child: Text(
                           'بنرفع ${arDigits(_uploaded)} من ${arDigits(_uploadTotal)}',
-                          style: AppType.of(context).caption
+                          style: AppText.of(context).caption.copyWith(color: AppColors.muted)
                               .copyWith(color: AppColors.ink2),
                         ),
                       ),

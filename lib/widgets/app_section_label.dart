@@ -12,7 +12,7 @@ class AppSectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Text(text, style: AppType.of(context).section.copyWith(color: AppColors.ink2)),
+        Text(text, style: AppText.of(context).sectionTitle.copyWith(color: AppColors.ink2)),
         const Spacer(),
         if (trailing != null) trailing!,
       ],

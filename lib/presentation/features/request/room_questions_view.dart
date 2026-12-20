@@ -51,8 +51,7 @@ class RoomQuestionsView extends StatelessWidget {
             children: [
               Text(intro,
                   style: AppText.of(context)
-                      .caption
-                      .copyWith(color: AppColors.muted, height: 1.7)),
+                      .caption.copyWith(color: AppColors.muted)),
               const SizedBox(height: AppSpace.s10),
               for (final q in questions) ...[
                 _QuestionCard(
@@ -87,7 +86,7 @@ class RoomQuestionsView extends StatelessWidget {
                     borderRadius: BorderRadius.circular(AppRadius.button)),
               ),
               child: Text(doneLabel,
-                  style: AppType.of(context)
+                  style: AppText.of(context)
                       .button
                       .copyWith(color: AppColors.onAccent)),
             ),
@@ -118,7 +117,7 @@ class _QuestionCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(question.title, style: AppText.of(context).section),
+          Text(question.title, style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading)),
           const SizedBox(height: AppSpace.s8),
           Wrap(
             spacing: AppSpace.s6,
@@ -165,11 +164,8 @@ class _Choice extends StatelessWidget {
         ),
         child: Text(
           label,
-          style: AppText.of(context).caption.copyWith(
-                fontSize: AppFont.caption,
-                color: selected ? AppColors.primary : AppColors.body,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
-              ),
+          style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
+                color: selected ? AppColors.primary : AppColors.body),
         ),
       ),
     );
