@@ -261,7 +261,9 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
   /// نقط صغيرة تحت الورقة بتوري العميل هو في أنهي عرض.
   Widget _pagesDots(int count) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8, top: 2),
+      // النقط على أرضية الصفحة، مش على الورقة: مسافة فوقها بتفصلها عن
+      // حد الورقة اللي بتتقص عنده.
+      padding: const EdgeInsets.only(top: 18, bottom: 8),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -630,7 +632,9 @@ class _QuotePage extends ConsumerWidget {
         final multi = total > 1;
         return LayoutBuilder(
           builder: (ctx, c) => SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(12, multi ? 22 : 12, 12, 10),
+            // تحت: مسافة على أرضية الصفحة عشان ختم الشركة والتوقيع يبانوا
+            // كاملين لما العميل يوصل لآخر الورقة، والنقط تفضل بره الورقة.
+            padding: EdgeInsets.fromLTRB(12, multi ? 22 : 12, 12, 24),
             child: Stack(
               clipBehavior: Clip.none,
               children: [
