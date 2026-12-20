@@ -1,17 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/pin_math.dart';
+import '../../../core/error_log.dart';
+import '../../../core/formatters.dart';
 import '../../../data/catalog_repository.dart';
 import '../../../data/models.dart';
 import '../../../data/quote_repository.dart';
-import '../../../widgets/app_card.dart';
 import '../../../widgets/feedback.dart';
-import '../../../widgets/app_image.dart';
 import '../../../data/realtime_db_tick.dart';
-import '../../../core/error_log.dart';
-import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_dialogs.dart';
+import 'expert_notes_view.dart';
 
 final _notesProvider = FutureProvider.family<
     List<({RequestPhoto photo, List<PhotoAnnotation> notes})>, String>(
@@ -21,8 +19,13 @@ final _notesProvider = FutureProvider.family<
   },
 );
 
-/// Expert notes on my photos: numbered pins on the customer's
-/// photos with the expert's comments; reply per note.
+final _signedUrlProvider = FutureProvider.family<String, String>(
+  (ref, path) =>
+      ref.watch(catalogRepositoryProvider).signedUrl('request-media', path),
+);
+
+/// Expert notes on my photos: each photo with its numbered notes under it,
+/// numbered pins on the photo itself, and a reply per note.
 class ExpertNotesScreen extends ConsumerWidget {
   const ExpertNotesScreen({super.key, required this.requestId});
 
@@ -35,212 +38,94 @@ class ExpertNotesScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('ملاحظات الخبير')),
       body: notes.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const ExpertNotesView(
+          groups: <OmranPhotoNotes>[],
+          loading: true,
+          onReply: _noReply,
+        ),
         error: (_, __) => AppErrorState(
           title: 'مش قادرين نحمّل الملاحظات',
           onRetry: () => ref.invalidate(_notesProvider(requestId)),
         ),
         data: (items) {
-          if (items.isEmpty) {
-            return const AppEmptyState(
-              title: 'مفيش ملاحظات لسه',
-              message: 'لما الخبير يعلّق على صورك هتظهر هنا',
-            );
+          final groups = <OmranPhotoNotes>[];
+          for (var i = 0; i < items.length; i++) {
+            final item = items[i];
+            final url = ref
+                    .watch(_signedUrlProvider(item.photo.storagePath))
+                    .valueOrNull ??
+                '';
+            groups.add(OmranPhotoNotes(
+              index: i + 1,
+              imageUrl: url,
+              notes: [
+                for (var n = 0; n < item.notes.length; n++)
+                  OmranExpertNote(
+                    id: item.notes[n].id,
+                    title: 'ملاحظة ${arDigits(n + 1)}',
+                    meta: 'أوضة ${arDigits(item.photo.roomIndex + 1)} · '
+                        'صورة ${arDigits(i + 1)}',
+                    body: item.notes[n].text,
+                    reply: item.notes[n].reply,
+                  ),
+              ],
+              pins: [
+                for (var n = 0; n < item.notes.length; n++)
+                  OmranNotePin(
+                    number: n + 1,
+                    dx: item.notes[n].x,
+                    dy: item.notes[n].y,
+                  ),
+              ],
+            ));
           }
-          return ListView.separated(
-            padding: const EdgeInsets.all(AppSpace.screenPadding),
-            itemCount: items.length,
-            separatorBuilder: (_, __) =>
-                const SizedBox(height: AppSpace.x4),
-            itemBuilder: (_, i) => _AnnotatedPhoto(
-              photo: items[i].photo,
-              notes: items[i].notes,
-              requestId: requestId,
-            ),
+          return ExpertNotesView(
+            groups: groups,
+            onReply: (group, note) => _replyTo(context, ref, items, note),
           );
         },
       ),
     );
   }
-}
 
-class _AnnotatedPhoto extends ConsumerWidget {
-  const _AnnotatedPhoto({
-    required this.photo,
-    required this.notes,
-    required this.requestId,
-  });
-
-  final RequestPhoto photo;
-  final List<PhotoAnnotation> notes;
-  final String requestId;
-
-  Future<void> _reply(
+  /// الرد بيروح على الملاحظة نفسها: photo id + note id.
+  Future<void> _replyTo(
     BuildContext context,
     WidgetRef ref,
-    PhotoAnnotation note,
+    List<({RequestPhoto photo, List<PhotoAnnotation> notes})> items,
+    OmranExpertNote note,
   ) async {
+    RequestPhoto? photo;
+    PhotoAnnotation? target;
+    for (final item in items) {
+      for (final n in item.notes) {
+        if (n.id == note.id) {
+          photo = item.photo;
+          target = n;
+        }
+      }
+    }
+    if (photo == null || target == null) return;
     final reply = await showOmranPrompt(
       context,
-      title: 'رد على ملاحظة ${notes.indexOf(note) + 1}',
+      title: 'رد على ${note.title}',
       hint: 'اكتب ردك',
-      initial: note.reply ?? '',
+      initial: target.reply ?? '',
       confirmLabel: 'ابعت الرد',
     );
     if (reply == null || reply.isEmpty || !context.mounted) return;
     try {
       await ref
           .read(quoteRepositoryProvider)
-          .replyToAnnotation(photo.id, note.id, reply);
+          .replyToAnnotation(photo.id, target.id, reply);
       ref.invalidate(_notesProvider(requestId));
     } catch (e) {
-      logError('expert_notes_screen._reply', e);
+      logError('expert_notes_screen._replyTo', e);
       if (context.mounted) {
         showOmranToast(context, 'حصلت مشكلة، جرّب تاني.');
       }
     }
   }
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return AppCard(
-      padding: const EdgeInsets.all(AppSpace.x3),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Photo with numbered pins (positions are 0..1 fractions).
-          // الموضع بيتحسب من مقاس الصورة اللي على الشاشة (constraints)،
-          // نفس طريقة شاشة المراجعة — مش من رقم ثابت.
-          AspectRatio(
-            aspectRatio: 4 / 3,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(AppRadius.tile),
-              child: LayoutBuilder(
-                builder: (context, constraints) => Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    _photoImage(),
-                    for (var i = 0; i < notes.length; i++)
-                      Positioned(
-                        left: pinLeft(
-                          notes[i].x,
-                          constraints.maxWidth,
-                          _pinSize,
-                        ),
-                        top: pinTop(
-                          notes[i].y,
-                          constraints.maxHeight,
-                          _pinSize,
-                        ),
-                        child: _Pin(number: i + 1),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: AppSpace.x3),
-          for (var i = 0; i < notes.length; i++) ...[
-            _NoteTile(
-              number: i + 1,
-              note: notes[i],
-              onReply: () => _reply(context, ref, notes[i]),
-            ),
-            if (i < notes.length - 1)
-              const SizedBox(height: AppSpace.x2),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _photoImage() {
-    // Signed URLs need the catalog repository; reuse the same 1h pattern.
-    return Consumer(
-      builder: (context, ref, _) {
-        final url = ref
-            .watch(_signedUrlProvider(photo.storagePath))
-            .valueOrNull;
-        if (url == null) {
-          return Container(color: AppColors.oak200);
-        }
-        return AppImage(url: url);
-      },
-    );
-  }
 }
 
-final _signedUrlProvider = FutureProvider.family<String, String>(
-  (ref, path) =>
-      ref.watch(catalogRepositoryProvider).signedUrl('request-media', path),
-);
-
-/// نفس مقاس _Pin، والحساب محتاجه عشان يتوسّط النقطة.
-const double _pinSize = 24;
-
-class _Pin extends StatelessWidget {
-  const _Pin({required this.number});
-
-  final int number;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 24,
-      height: 24,
-      alignment: Alignment.center,
-      decoration: const BoxDecoration(
-        color: AppColors.clay700,
-        shape: BoxShape.circle,
-      ),
-      child: Text('$number',
-          style: AppText.of(context).tiny.copyWith(color: AppColors.white)),
-    );
-  }
-}
-
-class _NoteTile extends StatelessWidget {
-  const _NoteTile({
-    required this.number,
-    required this.note,
-    required this.onReply,
-  });
-
-  final int number;
-  final PhotoAnnotation note;
-  final VoidCallback onReply;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpace.x2),
-      decoration: BoxDecoration(
-        color: AppColors.oak100,
-        borderRadius: BorderRadius.circular(AppRadius.tile),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              _Pin(number: number),
-              const SizedBox(width: AppSpace.x2),
-              Expanded(child: Text(note.text, style: AppText.of(context).bodyMedium)),
-            ],
-          ),
-          if (note.reply != null) ...[
-            const SizedBox(height: AppSpace.x1),
-            Text('ردك: ${note.reply}', style: AppText.of(context).caption),
-          ],
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: TextButton(
-              onPressed: onReply,
-              child: Text(note.reply == null ? 'رد' : 'تعديل الرد'),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
+void _noReply(OmranPhotoNotes group, OmranExpertNote note) {}
