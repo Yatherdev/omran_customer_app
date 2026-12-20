@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/formatters.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../widgets/app_image.dart';
+import '../../../../widgets/app_photo_viewer.dart';
 
 /// صورة واحدة في شيت الطلب.
 class OmranSheetPhoto {
@@ -99,7 +100,11 @@ class PhotoSheetView extends StatelessWidget {
                 itemBuilder: (context, i) {
                   final p = photos[i];
                   return GestureDetector(
-                    onTap: onOpen == null ? null : () => onOpen!(i),
+                    onTap: () => openPhotoViewer(
+                      context,
+                      urls: <String>[for (final p in photos) p.url],
+                      initial: i,
+                    ),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(AppRadius.row),
                       child: Stack(

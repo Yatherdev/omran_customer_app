@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/pin_math.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/app_image.dart';
+import '../../../widgets/app_photo_viewer.dart';
 
 /// ملاحظة خبير واحدة.
 class OmranExpertNote {
@@ -222,7 +223,9 @@ class _PinnedPhoto extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
+    return GestureDetector(
+      onTap: () => openPhotoViewer(context, urls: <String>[group.imageUrl]),
+      child: ClipRRect(
       borderRadius: BorderRadius.circular(AppRadius.row),
       child: AspectRatio(
         aspectRatio: 4 / 3,
@@ -259,6 +262,7 @@ class _PinnedPhoto extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 }

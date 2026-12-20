@@ -8,6 +8,7 @@ import '../../../data/chat_repository.dart';
 import '../../../data/models.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/app_image.dart';
+import '../../../widgets/app_photo_viewer.dart';
 
 /// وسم حالة المحادثة: النص واللون في مكان واحد.
 (String, Color) chatStatusLabel(String? status) => switch (status) {
@@ -238,13 +239,7 @@ class _AttachmentBubble extends ConsumerWidget {
       button: true,
       label: 'افتح الصورة',
       child: GestureDetector(
-        onTap: () => showDialog<void>(
-          context: context,
-          builder: (_) => Dialog(
-            backgroundColor: AppColors.page,
-            child: InteractiveViewer(child: AppImage(url: url)),
-          ),
-        ),
+        onTap: () => openPhotoViewer(context, urls: <String>[url]),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(10),
           child: AspectRatio(

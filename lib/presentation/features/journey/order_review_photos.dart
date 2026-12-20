@@ -64,7 +64,15 @@ class _RoomPhotosState extends ConsumerState<_RoomPhotos> {
                         ((photo['annotations'] as List?) ?? const [])
                             .whereType<Map<String, dynamic>>()
                             .toList();
-                    return LayoutBuilder(
+                    return GestureDetector(
+                      onTap: () => openPhotoViewer(
+                        context,
+                        urls: <String>[
+                          for (final p in photos) urls[p['storage_path']] ?? '',
+                        ],
+                        initial: i,
+                      ),
+                      child: LayoutBuilder(
                       builder: (ctx, c) => Stack(
                         fit: StackFit.expand,
                         children: [
@@ -95,6 +103,7 @@ class _RoomPhotosState extends ConsumerState<_RoomPhotos> {
                           ],
                         ],
                       ),
+                    ),
                     );
                   },
                 ),
