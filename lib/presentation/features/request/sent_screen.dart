@@ -9,7 +9,9 @@ import 'package:intl/intl.dart';
 import '../../../core/config_numbers.dart';
 import '../../../core/formatters.dart';
 import '../../../data/ops_config.dart';
+import '../../../data/catalog_repository.dart';
 import '../../../data/request_repository.dart';
+import 'order_share.dart';
 import '../../../core/kit/app_icons.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_skeleton.dart';
@@ -29,6 +31,7 @@ class SentScreen extends ConsumerStatefulWidget {
 class _SentScreenState extends ConsumerState<SentScreen> {
   Map<String, dynamic>? _request;
   bool _loading = true;
+  bool _sharing = false;
   String? _error;
 
   @override
@@ -55,6 +58,25 @@ class _SentScreenState extends ConsumerState<SentScreen> {
           _error = 'مش قادرين نحمّل رقم طلبك، جرّب تاني.';
         });
       }
+    }
+  }
+
+  /// ورقة الطلب PDF: بتتبني على الجهاز وبتتفتح في شيت المشاركة بتاع
+  /// الموبايل نفسه.
+  Future<void> _sharePdf() async {
+    if (_sharing) return;
+    setState(() => _sharing = true);
+    try {
+      await shareOrderPdf(
+        repo: ref.read(requestRepositoryProvider),
+        catalog: ref.read(catalogRepositoryProvider),
+        requestId: widget.requestId,
+      );
+    } catch (e) {
+      logError('sent_screen._sharePdf', e);
+      if (mounted) showOmranToast(context, 'مش قادرين نجهّز الورقة، جرّب تاني.');
+    } finally {
+      if (mounted) setState(() => _sharing = false);
     }
   }
 
@@ -271,8 +293,7 @@ class _SentScreenState extends ConsumerState<SentScreen> {
                   padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
                   child: AppButtonSecondary(
                     label: 'شارك طلبك PDF',
-                    onPressed: () =>
-                        context.push('/request/${widget.requestId}/share'),
+                    onPressed: _sharing ? null : _sharePdf,
                   ),
                 ),
               ],

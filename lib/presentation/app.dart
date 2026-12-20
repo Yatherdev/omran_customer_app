@@ -59,7 +59,6 @@ import 'features/quote_doc/quote_offers_screen.dart';
 import 'features/quote_doc/quote_view_screen.dart';
 import 'features/request/photo_notes_screen.dart';
 import 'features/request/sent_screen.dart';
-import 'features/request/share_screen.dart';
 import 'features/splash/splash_screen.dart';
 import 'features/requests/detail/quote_doc_resolver.dart';
 import 'features/requests/detail/request_detail_screen.dart';
@@ -307,11 +306,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) => OrderBudgetScreen(
           requestId: state.pathParameters['id']!,
         ),
-      ),
-      GoRoute(
-        path: '/request/:id/share',
-        builder: (_, state) =>
-            ShareScreen(requestId: state.pathParameters['id']!),
       ),
       // Request detail (status, rejection reason, resubmit).
       GoRoute(

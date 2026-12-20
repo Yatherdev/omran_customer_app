@@ -1,0 +1,96 @@
+/// زرار «شارك طلبك PDF» في «استلمنا طلبك».
+///
+/// بيجهّز ورقة الطلب (A4) من بيانات الطلب الحقيقية، وبعدين يفتح شيت المشاركة
+/// بتاع الموبايل نفسه بالملف — مش شيت من عندنا.
+library;
+
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
+
+import '../../../core/error_log.dart';
+import '../../../core/formatters.dart';
+import '../../../data/catalog_repository.dart';
+import '../../../data/models.dart';
+import '../../../data/order_pdf.dart';
+import '../../../data/request_repository.dart';
+import '../../../data/share_sheet.dart';
+
+const Map<String, String> _levelLabels = <String, String>{
+  'economy': 'اقتصادي',
+  'balanced': 'متوازن',
+  'premium': 'فاخر',
+  'recommend': 'رشّح لي الأنسب',
+};
+
+/// بيبني الورقة ويفتح شيت المشاركة. بيرمي لو حصل خطأ — اللي بينادي بيعرض
+/// الرسالة.
+Future<void> shareOrderPdf({
+  required RequestRepository repo,
+  required CatalogRepository catalog,
+  required String requestId,
+}) async {
+  final request = await repo.fetchRequest(requestId);
+
+  // كل جزء بيتقرا لوحده: فشل جزء مش بيمنع الورقة.
+  var roomRows = const <Map<String, dynamic>>[];
+  var fieldRows = const <Map<String, dynamic>>[];
+  var photos = const <RequestPhoto>[];
+  try {
+    roomRows = await repo.fetchRoomRows(requestId);
+  } catch (e) {
+    logError('order_share.rooms', e);
+  }
+  try {
+    fieldRows = await repo.fetchFieldValues(requestId);
+  } catch (e) {
+    logError('order_share.fields', e);
+  }
+  try {
+    photos = await repo.fetchPhotos(requestId);
+  } catch (e) {
+    logError('order_share.photos', e);
+  }
+
+  final sheet = buildShareSheet(
+    requestId: requestId,
+    orderNumber: (request?['order_number'] as String?) ?? '',
+    roomRows: roomRows,
+    fieldRows: fieldRows,
+    photos: photos,
+    requestPayload: request,
+  );
+
+  final images = <String, Uint8List>{};
+  var loaded = 0;
+  for (final room in sheet.rooms) {
+    for (final photo in room.photos) {
+      if (loaded >= maxOrderPdfPhotos) break;
+      final bytes =
+          await catalog.downloadBytes('request-media', photo.storagePath);
+      if (bytes == null) continue;
+      images[photo.storagePath] = bytes;
+      loaded++;
+    }
+  }
+
+  final bytes = await buildOrderPdf(
+    sheet: sheet,
+    images: images,
+    materials: _levelLabels[request?['level']] ?? '',
+  );
+
+  final dir = await getTemporaryDirectory();
+  final safeNumber = sheet.orderNumber.replaceAll(RegExp(r'[^A-Za-z0-9-]'), '');
+  final file = File('${dir.path}/omran-${safeNumber.isEmpty ? orderRef(requestId) : safeNumber}.pdf');
+  await file.writeAsBytes(bytes);
+
+  await SharePlus.instance.share(
+    ShareParams(
+      files: <XFile>[XFile(file.path)],
+      subject: 'طلب رقم ${sheet.orderNumber}',
+    ),
+  );
+}
