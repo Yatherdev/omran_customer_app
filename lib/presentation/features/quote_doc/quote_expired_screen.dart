@@ -159,9 +159,7 @@ class _QuoteExpiredScreenState extends ConsumerState<QuoteExpiredScreen> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
-                    const Divider(height: 1, thickness: 1, color: AppColors.rowLine),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 4),
                     QuoteRow(
                       label: 'صدر في',
                       value: quoteDateAr(d.issuedAt),
