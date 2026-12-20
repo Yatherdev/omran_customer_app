@@ -11,7 +11,6 @@ import 'package:image_picker/image_picker.dart';
 import '../../../data/catalog_repository.dart';
 import '../../../data/models.dart';
 import '../../../data/request_repository.dart';
-import '../../../widgets/app_banner.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_confirm_dialog.dart';
 import '../../../widgets/app_drop_zone.dart';
@@ -26,6 +25,7 @@ import 'journey_controller.dart';
 import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/formatters.dart';
+import '../../../widgets/omran_dialogs.dart';
 
 class RoomCameraScreen extends ConsumerStatefulWidget {
   const RoomCameraScreen({
@@ -266,9 +266,9 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
       busy: _busy,
       banner: _error == null
           ? null
-          : AppBanner(
+          : OmranBanner(
               message: _error!,
-              tone: AppBannerTone.danger,
+              tone: OmranBannerTone.danger,
               iconPaths: OmranIcons.alert,
               actionLabel: 'جرّب تاني',
               onAction: () {
@@ -325,9 +325,9 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
                         ),
                       ),
                     const SizedBox(height: AppSpace.x3),
-                    const AppBanner(
+                    const OmranBanner(
                       message: 'صورك مش بتتشال من عندك. بنستخدمها في الطلب بس.',
-                      tone: AppBannerTone.info,
+                      tone: OmranBannerTone.info,
                       iconPaths: OmranIcons.info,
                     ),
                   ],

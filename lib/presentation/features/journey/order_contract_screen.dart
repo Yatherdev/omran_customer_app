@@ -10,12 +10,12 @@ import '../../../widgets/app_button.dart';
 import '../../../widgets/app_card.dart';
 import '../../../widgets/feedback.dart';
 import '../../../widgets/live_refresh.dart';
-import '../../../widgets/app_toast.dart';
 import 'contract_payments.dart';
 import 'journey_shared.dart';
 import '../../../data/realtime_db_tick.dart';
 import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';
+import '../../../widgets/omran_dialogs.dart';
 
 final _contractProvider = FutureProvider.family<Map<String, dynamic>, String>((
   ref,
@@ -80,7 +80,7 @@ class _OrderContractScreenState extends ConsumerState<OrderContractScreen> {
     if (typed == null || !mounted) return;
     final signatureName = validateSignatureName(typed);
     if (signatureName == null) {
-      showAppToast(context, 'اكتب الاسم اللي هيظهر على العقد');
+      showOmranToast(context, 'اكتب الاسم اللي هيظهر على العقد');
       return;
     }
     setState(() => _busy = true);
@@ -89,10 +89,10 @@ class _OrderContractScreenState extends ConsumerState<OrderContractScreen> {
           .read(journeyRepositoryProvider)
           .signContract(widget.requestId, signatureName, 'android-app');
       ref.invalidate(_contractProvider(widget.requestId));
-      if (mounted) showAppToast(context, 'تم توقيع العقد');
+      if (mounted) showOmranToast(context, 'تم توقيع العقد');
     } catch (e) {
       logError('order_contract_screen._sign', e);
-      if (mounted) showAppToast(context, 'حصلت مشكلة، جرّب تاني.');
+      if (mounted) showOmranToast(context, 'حصلت مشكلة، جرّب تاني.');
     } finally {
       if (mounted) setState(() => _busy = false);
     }

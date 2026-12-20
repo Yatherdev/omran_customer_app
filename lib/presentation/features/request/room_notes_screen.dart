@@ -7,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/catalog_repository.dart';
 import '../../../data/models.dart';
-import '../../../widgets/app_banner.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_field.dart';
 import '../../../widgets/app_flow_body.dart';
@@ -21,6 +20,7 @@ import 'full_furnishing_journey.dart';
 import 'journey_controller.dart';
 import 'journey_steps.dart';
 import '../../../core/theme/theme.dart';
+import '../../../widgets/omran_dialogs.dart';
 
 class RoomNotesScreen extends ConsumerStatefulWidget {
   const RoomNotesScreen({
@@ -127,9 +127,9 @@ class _RoomNotesScreenState extends ConsumerState<RoomNotesScreen> {
     return AppFlowBody(
       banner: _error == null
           ? null
-          : AppBanner(
+          : OmranBanner(
               message: _error!,
-              tone: AppBannerTone.danger,
+              tone: OmranBannerTone.danger,
               iconPaths: OmranIcons.alert,
               actionLabel: 'جرّب تاني',
               onAction: () {
@@ -186,9 +186,9 @@ class _RoomNotesScreenState extends ConsumerState<RoomNotesScreen> {
                       maxLines: 5,
                     ),
                     const SizedBox(height: AppSpace.x3),
-                    const AppBanner(
+                    const OmranBanner(
                       message: 'الملاحظة اختيارية. تقدر تكمّل من غيرها.',
-                      tone: AppBannerTone.info,
+                      tone: OmranBannerTone.info,
                       iconPaths: OmranIcons.info,
                     ),
                   ],

@@ -13,7 +13,6 @@ import '../../../widgets/hero_carousel.dart';
 import '../../../widgets/hero_logo_badge.dart';
 import '../../../widgets/open_order_button.dart';
 import '../../../widgets/feedback.dart';
-import '../../../widgets/app_banner.dart';
 import '../../../widgets/app_section_card.dart';
 import '../../../widgets/app_send_photo_card.dart';
 import '../../../widgets/app_skeleton.dart';
@@ -21,6 +20,7 @@ import '../notifications/notifications_screen.dart';
 import '../request/full_furnishing_journey.dart';
 import '../request/start_single_section.dart';
 import '../../../core/theme/theme.dart';
+import '../../../widgets/omran_dialogs.dart';
 import '../requests/requests_screen.dart'
     show myRequestsProvider, requestStatusLabel;
 
@@ -612,9 +612,9 @@ class _HomeSectionsGridState extends ConsumerState<_HomeSectionsGrid> {
         ),
         if (_error != null) ...<Widget>[
           const SizedBox(height: AppSpace.x2),
-          AppBanner(
+          OmranBanner(
             message: _error!,
-            tone: AppBannerTone.danger,
+            tone: OmranBannerTone.danger,
             iconPaths: OmranIcons.alert,
           ),
         ],

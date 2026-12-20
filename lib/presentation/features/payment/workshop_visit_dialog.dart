@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/theme.dart';
+import '../../../widgets/omran_dialogs.dart';
 
 /// زيارة الورشة للدفع كاش: رسالة بس.
 ///
@@ -8,24 +8,11 @@ import '../../../core/theme/theme.dart';
 /// ولا لوجو هنا. جدول `bookings` ودوال الحجز في الداتابيز سايبين للمستقبل،
 /// والتطبيق مش بيندههم.
 Future<void> showWorkshopVisitDialog(BuildContext context) {
-  return showDialog<void>(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      backgroundColor: AppColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.card),
-      ),
-      title: Text('الدفع كاش في الورشة', style: AppText.of(ctx).title),
-      content: Text(
-        'منتظرين زيارتك في الورشة.',
-        style: AppText.of(ctx).body,
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(ctx).pop(),
-          child: const Text('تمام'),
-        ),
-      ],
-    ),
+  return showOmranResult(
+    context,
+    title: 'الدفع كاش في الورشة',
+    message: 'منتظرين زيارتك في الورشة.',
+    tone: OmranDialogTone.confirm,
+    buttonLabel: 'تمام',
   );
 }

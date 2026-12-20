@@ -12,6 +12,7 @@ import '../../../widgets/feedback.dart';
 import 'account_scaffold.dart';
 import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';
+import '../../../widgets/omran_dialogs.dart';
 
 /// الشكاوى: نوع الشكوى + الطلب المرتبط + الوصف + صور، والرد من فريق الخدمة.
 
@@ -91,9 +92,7 @@ class _ComplaintScreenState extends ConsumerState<ComplaintScreen> {
     } catch (e) {
       logError('complaint_screen._addPhoto', e);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('حصلت مشكلة في رفع الصورة')),
-        );
+        showOmranToast(context, 'حصلت مشكلة في رفع الصورة');
       }
     }
   }
@@ -113,21 +112,22 @@ class _ComplaintScreenState extends ConsumerState<ComplaintScreen> {
             photoPaths: _photoPaths,
           );
       if (!mounted) return;
-      final ok = await showDialog<bool>(
+      var ok = false;
+      await showDialog<void>(
         context: context,
-        builder: (ctx) => AlertDialog(
-          title: const Text('تم إرسال شكوتك'),
-          content: Text(
-            ticket == null
-                ? 'هنرجعلك في أقرب وقت.'
-                : 'رقم بلاغك $ticket - هيرد عليك موظف خلال ساعات العمل.',
-          ),
-          actions: [
-            FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('تمام'),
-            ),
-          ],
+        barrierColor: AppColors.scrim,
+        builder: (ctx) => OmranDialog(
+          title: 'تم إرسال شكوتك',
+          message: ticket == null
+              ? 'هنرجعلك في أقرب وقت.'
+              : 'رقم بلاغك $ticket - هيرد عليك موظف خلال ساعات العمل.',
+          tone: OmranDialogTone.success,
+          icon: Icons.check_rounded,
+          primaryLabel: 'تمام',
+          onPrimary: () {
+            ok = true;
+            Navigator.pop(ctx);
+          },
         ),
       );
       if (!mounted) return;
@@ -145,9 +145,7 @@ class _ComplaintScreenState extends ConsumerState<ComplaintScreen> {
     } catch (e) {
       logError('complaint_screen._submit', e);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('حصلت مشكلة، جرّب تاني.')),
-        );
+        showOmranToast(context, 'حصلت مشكلة، جرّب تاني.');
       }
     } finally {
       if (mounted) setState(() => _sending = false);
@@ -354,9 +352,7 @@ class _MyComplaintsState extends ConsumerState<_MyComplaints> {
     } catch (e) {
       logError('complaint_screen._respond', e);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('حصلت مشكلة، جرّب تاني.')),
-        );
+        showOmranToast(context, 'حصلت مشكلة، جرّب تاني.');
       }
     } finally {
       if (mounted) setState(() => _busyId = null);

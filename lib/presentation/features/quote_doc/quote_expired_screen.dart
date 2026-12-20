@@ -12,6 +12,7 @@ import 'quote_document.dart';
 import 'quote_shared.dart';
 import 'quote_view_screen.dart';
 import '../../../core/theme/theme.dart';
+import '../../../widgets/omran_dialogs.dart';
 
 class QuoteExpiredScreen extends ConsumerStatefulWidget {
   const QuoteExpiredScreen({super.key, required this.versionId});
@@ -33,11 +34,7 @@ class _QuoteExpiredScreenState extends ConsumerState<QuoteExpiredScreen> {
           .read(quoteRepositoryProvider)
           .respondToQuote(widget.versionId, 'ask_change');
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('وصل طلبك للورشة. هيبعتولك عرض محدّث بنفس البنود.'),
-        ),
-      );
+      showOmranToast(context, 'وصل طلبك للورشة. هيبعتولك عرض محدّث بنفس البنود.');
       context.pop();
     } catch (e) {
       // قبل كده الخطأ كان بيتبلع: العميل يشوف «حصلت مشكلة» والسجل فاضي.
@@ -48,9 +45,7 @@ class _QuoteExpiredScreenState extends ConsumerState<QuoteExpiredScreen> {
       );
       if (!mounted) return;
       setState(() => _busy = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(failure.message)),
-      );
+      showOmranToast(context, failure.message);
     }
   }
 

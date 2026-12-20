@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:omran/core/theme/theme.dart';
 import 'package:omran/data/account_repository.dart';
 import 'package:omran/presentation/features/account/complaint_screen.dart';
+import 'package:omran/widgets/omran_dialogs.dart';
 
 class _FakeAccount implements AccountRepository {
   int submits = 0;
@@ -89,7 +90,8 @@ void main() {
 
     // الدايلوج: عنوان «تم إرسال شكوتك» وزرار «تمام».
     expect(find.text('تم إرسال شكوتك'), findsOneWidget);
-    expect(find.widgetWithText(FilledButton, 'تمام'), findsOneWidget);
+    // الزرار من عيلة أزرار عمران (مش Material خام).
+    expect(find.widgetWithText(OmranDialog, 'تمام'), findsOneWidget);
 
     await tester.tap(find.text('تمام'));
     await tester.pump();

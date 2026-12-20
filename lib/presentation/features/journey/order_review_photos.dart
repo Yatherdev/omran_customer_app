@@ -332,12 +332,12 @@ class _ReviewFooterState extends ConsumerState<_ReviewFooter> {
           .sendReplies(widget.requestId);
       if (!mounted) return;
       if (sent > 0) {
-        showAppToast(context, 'وصلت ردودك للفني');
+        showOmranToast(context, 'وصلت ردودك للفني');
       }
       ref.invalidate(_reviewProvider(widget.requestId));
     } catch (e) {
       logError('order_review_screen._ReviewFooter._send', e);
-      if (mounted) showAppToast(context, 'حصلت مشكلة، جرّب تاني.');
+      if (mounted) showOmranToast(context, 'حصلت مشكلة، جرّب تاني.');
     } finally {
       if (mounted) setState(() => _sending = false);
     }

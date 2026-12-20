@@ -7,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/nav_guard.dart';
 import '../../../core/kit/app_icons.dart';
-import '../../../widgets/app_banner.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_field.dart';
 import '../../../widgets/app_flow_body.dart';
@@ -19,6 +18,7 @@ import 'full_furnishing_journey.dart';
 import 'journey_controller.dart';
 import 'section_content.dart';
 import '../../../core/theme/theme.dart';
+import '../../../widgets/omran_dialogs.dart';
 
 class RoomSizeScreen extends ConsumerStatefulWidget {
   const RoomSizeScreen({
@@ -175,9 +175,9 @@ class _RoomSizeScreenState extends ConsumerState<RoomSizeScreen> {
     return AppFlowBody(
       banner: _error == null
           ? null
-          : AppBanner(
+          : OmranBanner(
               message: _error!,
-              tone: AppBannerTone.danger,
+              tone: OmranBannerTone.danger,
               iconPaths: OmranIcons.alert,
               actionLabel: 'جرّب تاني',
               onAction: () {

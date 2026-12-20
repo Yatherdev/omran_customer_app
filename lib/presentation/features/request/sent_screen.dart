@@ -11,11 +11,11 @@ import '../../../core/formatters.dart';
 import '../../../data/ops_config.dart';
 import '../../../data/request_repository.dart';
 import '../../../core/kit/app_icons.dart';
-import '../../../widgets/app_banner.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_skeleton.dart';
 import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';
+import '../../../widgets/omran_dialogs.dart';
 
 class SentScreen extends ConsumerStatefulWidget {
   const SentScreen({super.key, required this.requestId});
@@ -101,9 +101,9 @@ class _SentScreenState extends ConsumerState<SentScreen> {
                       ? Center(
                           child: Padding(
                             padding: const EdgeInsets.all(24),
-                            child: AppBanner(
+                            child: OmranBanner(
                               message: _error!,
-                              tone: AppBannerTone.danger,
+                              tone: OmranBannerTone.danger,
                               iconPaths: OmranIcons.alert,
                             ),
                           ),

@@ -14,11 +14,11 @@ import 'package:share_plus/share_plus.dart';
 import '../../../core/error_log.dart';
 import '../../../data/payment_repository.dart';
 import '../../../data/quote_repository.dart';
-import '../../../widgets/app_toast.dart';
 import 'quote_confirm_sheet.dart';
 import 'quote_document.dart';
 import 'quote_shared.dart';
 import '../../../core/theme/theme.dart';
+import '../../../widgets/omran_dialogs.dart';
 
 // S1: عرض السعر — the customer's quote screen.
 //
@@ -541,7 +541,7 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
       );
     } catch (e) {
       logError('quote_view_screen._exportPdf', e);
-      if (mounted) showAppToast(context, 'مش قادرين نجهّز ملف الـ PDF، جرّب تاني.');
+      if (mounted) showOmranToast(context, 'مش قادرين نجهّز ملف الـ PDF، جرّب تاني.');
     } finally {
       if (mounted) setState(() => _busy = false);
     }

@@ -18,8 +18,8 @@ import '../../../core/workshop_info.dart';
 import '../../../data/receipt_repository.dart';
 import '../../../widgets/feedback.dart';
 import '../../../widgets/app_skeleton.dart';
-import '../../../widgets/app_toast.dart';
 import '../glass/glass_kit.dart';
+import '../../../widgets/omran_dialogs.dart';
 
 /// إيصال دفع: ورقة واحدة ببيانات الشركة والدفعة، وزرار تنزيل ومشاركة.
 class ReceiptScreen extends ConsumerStatefulWidget {
@@ -70,7 +70,7 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
       );
     } catch (e) {
       logError('receipt_screen._export', e);
-      if (mounted) showAppToast(context, 'مش قادرين نجهّز الإيصال، جرّب تاني.');
+      if (mounted) showOmranToast(context, 'مش قادرين نجهّز الإيصال، جرّب تاني.');
     } finally {
       if (mounted) setState(() => _busy = false);
     }

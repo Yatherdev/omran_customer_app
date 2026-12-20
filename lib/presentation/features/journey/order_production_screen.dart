@@ -15,6 +15,7 @@ import 'journey_shared.dart';
 import '../../../data/realtime_db_tick.dart';
 import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';
+import '../../../widgets/omran_dialogs.dart';
 
 final _stagesProvider =
     FutureProvider.family<Map<String, dynamic>, String>(
@@ -62,9 +63,7 @@ class OrderProductionScreen extends ConsumerWidget {
     } catch (e) {
       logError('order_production_screen._openChat', e);
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('مش قادرين نفتح المحادثة، جرّب تاني.')),
-      );
+      showOmranToast(context, 'مش قادرين نفتح المحادثة، جرّب تاني.');
     }
   }
 

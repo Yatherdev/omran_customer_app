@@ -8,7 +8,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/nav_guard.dart';
 import '../../../core/kit/app_icons.dart';
-import '../../../widgets/app_banner.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_skeleton.dart';
 import '../../../widgets/app_field.dart';
@@ -20,6 +19,7 @@ import 'journey_controller.dart';
 import 'journey_steps.dart';
 import 'section_content.dart';
 import '../../../core/theme/theme.dart';
+import '../../../widgets/omran_dialogs.dart';
 
 class OrderBudgetScreen extends ConsumerStatefulWidget {
   const OrderBudgetScreen({super.key, required this.requestId});
@@ -121,9 +121,9 @@ class _OrderBudgetScreenState extends ConsumerState<OrderBudgetScreen> {
       busy: _loading,
       banner: _error == null
           ? null
-          : AppBanner(
+          : OmranBanner(
               message: _error!,
-              tone: AppBannerTone.danger,
+              tone: OmranBannerTone.danger,
               iconPaths: OmranIcons.alert,
             ),
       body: _loading

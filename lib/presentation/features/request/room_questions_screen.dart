@@ -8,7 +8,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/nav_guard.dart';
 import '../../../core/kit/app_icons.dart';
-import '../../../widgets/app_banner.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_flow_body.dart';
 import '../../../widgets/app_skeleton.dart';
@@ -17,6 +16,7 @@ import 'journey_controller.dart';
 import 'section_content.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/formatters.dart';
+import '../../../widgets/omran_dialogs.dart';
 
 part 'room_questions_rows.dart';
 
@@ -244,9 +244,9 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
     return AppFlowBody(
       banner: _error == null
           ? null
-          : AppBanner(
+          : OmranBanner(
               message: _error!,
-              tone: AppBannerTone.danger,
+              tone: OmranBannerTone.danger,
               iconPaths: OmranIcons.alert,
               actionLabel: 'جرّب تاني',
               onAction: () {
@@ -339,9 +339,9 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
                     ),
                     if (_ask != null) ...<Widget>[
                       const SizedBox(height: AppSpace.x3),
-                      AppBanner(
+                      OmranBanner(
                         message: _ask!,
-                        tone: AppBannerTone.info,
+                        tone: OmranBannerTone.info,
                         iconPaths: OmranIcons.info,
                       ),
                     ],

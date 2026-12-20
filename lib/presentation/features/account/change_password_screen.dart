@@ -6,10 +6,10 @@ import '../../../core/kit/app_icons.dart';
 import '../../../core/theme/theme.dart';
 import '../../../data/auth_error_map.dart';
 import '../../../data/auth_repository.dart';
-import '../../../widgets/app_banner.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_field.dart';
 import 'account_scaffold.dart';
+import '../../../widgets/omran_dialogs.dart';
 
 /// تغيير كلمة السر من جوه الحساب.
 ///
@@ -122,9 +122,9 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
         padding: const EdgeInsets.all(AppSpace.screenPadding),
         children: [
           if (_error != null) ...[
-            AppBanner(
+            OmranBanner(
               message: _error!,
-              tone: AppBannerTone.danger,
+              tone: OmranBannerTone.danger,
               iconPaths: OmranIcons.alert,
             ),
             const SizedBox(height: AppSpace.x4),

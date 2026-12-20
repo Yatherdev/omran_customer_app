@@ -12,6 +12,7 @@ import 'quote_document.dart';
 import 'quote_shared.dart';
 import 'quote_view_screen.dart';
 import '../../../core/theme/theme.dart';
+import '../../../widgets/omran_dialogs.dart';
 
 class QuoteChangeRequestScreen extends ConsumerStatefulWidget {
   const QuoteChangeRequestScreen({super.key, required this.versionId});
@@ -55,9 +56,7 @@ class _QuoteChangeRequestScreenState
     if (_busy) return;
     final reason = _reasonText;
     if (reason.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('قولنا إيه اللي عايز تعدّله الأول.')),
-      );
+      showOmranToast(context, 'قولنا إيه اللي عايز تعدّله الأول.');
       return;
     }
     setState(() => _busy = true);
@@ -68,11 +67,7 @@ class _QuoteChangeRequestScreenState
       // الـRPC مش بياخد سبب، فالسبب بيتبعت كرسالة في شات الطلب لو موجود.
       await _sendReasonToChat(data.snapshot.requestId, reason);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('وصل طلبك. هيراجعوا ويبعتولك عرض جديد بنفس البنود.'),
-        ),
-      );
+      showOmranToast(context, 'وصل طلبك. هيراجعوا ويبعتولك عرض جديد بنفس البنود.');
       context.pop();
     } catch (e) {
       final failure = AppErrorReporter.instance.report(
@@ -82,33 +77,20 @@ class _QuoteChangeRequestScreenState
       );
       if (!mounted) return;
       setState(() => _busy = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(failure.message)),
-      );
+      showOmranToast(context, failure.message);
     }
   }
 
   /// رفض العرض — موجود في الـRPC (reject) وكان من غير أي زرار في الواجهة.
   Future<void> _reject(QuoteViewData data) async {
     if (_busy) return;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('ترفض العرض؟'),
-        content: const Text(
-          'لو رفضت، العرض ده بيتقفل. تقدر تطلب عرض جديد في أي وقت.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('رجوع'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('ارفض العرض'),
-          ),
-        ],
-      ),
+    final confirmed = await showOmranConfirm(
+      context,
+      title: 'ترفض العرض؟',
+      message: 'لو رفضت، العرض ده بيتقفل. تقدر تطلب عرض جديد في أي وقت.',
+      confirmLabel: 'ارفض العرض',
+      cancelLabel: 'رجوع',
+      tone: OmranDialogTone.danger,
     );
     if (confirmed != true || !mounted) return;
     setState(() => _busy = true);
@@ -117,9 +99,7 @@ class _QuoteChangeRequestScreenState
           .read(quoteRepositoryProvider)
           .respondToQuote(widget.versionId, 'reject');
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('اتقفل العرض. تقدر تطلب عرض جديد في أي وقت.')),
-      );
+      showOmranToast(context, 'اتقفل العرض. تقدر تطلب عرض جديد في أي وقت.');
       context.pop();
     } catch (e) {
       final failure = AppErrorReporter.instance.report(
@@ -129,9 +109,7 @@ class _QuoteChangeRequestScreenState
       );
       if (!mounted) return;
       setState(() => _busy = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(failure.message)),
-      );
+      showOmranToast(context, failure.message);
     }
   }
 

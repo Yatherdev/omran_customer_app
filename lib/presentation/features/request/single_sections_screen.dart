@@ -9,7 +9,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/kit/app_icons.dart';
 import '../../../core/kit/app_sections.dart';
-import '../../../widgets/app_banner.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_flow_scaffold.dart';
 import '../../../widgets/app_hero.dart';
@@ -18,6 +17,7 @@ import 'full_furnishing_journey.dart';
 import 'order_steps.dart';
 import 'start_single_section.dart';
 import '../../../core/theme/theme.dart';
+import '../../../widgets/omran_dialogs.dart';
 
 class SingleSectionsScreen extends ConsumerStatefulWidget {
   const SingleSectionsScreen({super.key});
@@ -78,9 +78,9 @@ class _SingleSectionsScreenState extends ConsumerState<SingleSectionsScreen> {
       busy: _starting != null,
       banner: _error == null
           ? null
-          : AppBanner(
+          : OmranBanner(
               message: _error!,
-              tone: AppBannerTone.danger,
+              tone: OmranBannerTone.danger,
               iconPaths: OmranIcons.alert,
             ),
       body: Column(

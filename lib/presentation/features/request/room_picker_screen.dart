@@ -11,7 +11,6 @@ import '../../../data/request_repository.dart';
 import '../../../core/nav_guard.dart';
 import '../../../core/kit/app_icons.dart';
 import '../../../core/kit/app_sections.dart';
-import '../../../widgets/app_banner.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_flow_scaffold.dart';
 import '../../../widgets/app_hero.dart';
@@ -25,6 +24,7 @@ import 'journey_steps.dart';
 import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/formatters.dart';
+import '../../../widgets/omran_dialogs.dart';
 
 final _categoriesProvider = FutureProvider<List<Category>>(
   (ref) => ref.watch(catalogRepositoryProvider).fetchCategories(),
@@ -287,9 +287,9 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
       busy: _saving || _restoring,
           banner: _error == null
               ? null
-              : AppBanner(
+              : OmranBanner(
                   message: _error!,
-                  tone: AppBannerTone.danger,
+                  tone: OmranBannerTone.danger,
                   iconPaths: OmranIcons.alert,
                 ),
           body: Column(

@@ -22,7 +22,6 @@ import '../../../data/models.dart';
 import '../../../data/request_repository.dart';
 import '../../../data/share_sheet.dart';
 import '../../../core/kit/app_icons.dart';
-import '../../../widgets/app_banner.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_card.dart';
 import '../../../widgets/app_flow_scaffold.dart';
@@ -34,6 +33,7 @@ import '../../../widgets/app_skeleton.dart';
 import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/formatters.dart';
+import '../../../widgets/omran_dialogs.dart';
 
 /// أقصى عدد صور في الورقة — الورقة بتزيد، بس مش بلا نهاية.
 const int _maxPdfPhotos = 24;
@@ -309,9 +309,9 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
       busy: _generating,
       banner: _error == null
           ? null
-          : AppBanner(
+          : OmranBanner(
               message: _error!,
-              tone: AppBannerTone.danger,
+              tone: OmranBannerTone.danger,
               iconPaths: OmranIcons.alert,
               actionLabel: 'جرّب تاني',
               onAction: () {
@@ -369,9 +369,9 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
                   notesCount: sheet?.photoCount ?? 0,
                 ),
                 const SizedBox(height: AppSpace.x4),
-                const AppBanner(
+                const OmranBanner(
                   message: 'مفيش أسماء على الورقة. فيها الطلب نفسه ورقمه، وبس.',
-                  tone: AppBannerTone.info,
+                  tone: OmranBannerTone.info,
                   iconPaths: OmranIcons.lock,
                 ),
               ],

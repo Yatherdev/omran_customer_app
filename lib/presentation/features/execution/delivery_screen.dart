@@ -13,6 +13,7 @@ import '../../../widgets/app_field.dart';
 import '../../../data/realtime_db_tick.dart';
 import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';
+import '../../../widgets/omran_dialogs.dart';
 
 final _deliveryProvider = FutureProvider.family<Delivery?, String>((
   ref,
@@ -64,16 +65,12 @@ class _DeliveryScreenState extends ConsumerState<DeliveryScreen> {
           );
       ref.invalidate(_deliveryProvider(widget.requestId));
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('شكراً - قيّمنا تجربتك')));
+        showOmranToast(context, 'شكراً - قيّمنا تجربتك');
       }
     } catch (e) {
       logError('delivery_screen._submit', e);
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('حصلت مشكلة، جرّب تاني.')));
+        showOmranToast(context, 'حصلت مشكلة، جرّب تاني.');
       }
     } finally {
       if (mounted) setState(() => _saving = false);

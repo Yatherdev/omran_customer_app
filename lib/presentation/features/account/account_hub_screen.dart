@@ -10,14 +10,13 @@ import '../../../data/auth_repository.dart';
 import '../../../data/realtime_db_tick.dart';
 import '../../../core/auth_strings.dart';
 import '../../../core/kit/app_icons.dart';
-import '../../../widgets/app_bell_button.dart';
-import '../../../widgets/app_toast.dart';
 import '../../../widgets/feedback.dart';
 import 'account_scaffold.dart';
 import 'membership_card.dart';
 import '../../../core/error_log.dart';
 import '../../../core/workshop_info.dart';
 import '../../../core/theme/theme.dart';
+import '../../../widgets/omran_dialogs.dart';
 
 /// حسابي hub: profile header + five groups + logout/delete.
 class AccountHubScreen extends ConsumerWidget {
@@ -210,25 +209,13 @@ class AccountHubScreen extends ConsumerWidget {
   }
 
   Future<void> _confirmLogout(BuildContext context, WidgetRef ref) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('تسجيل الخروج'),
-        content: const Text(
-          'هتخرج من حسابك على الجهاز ده. بياناتك وطلباتك هتفضل محفوظة، وتقدر ترجع تسجل دخول في أي وقت.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('إلغاء'),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: AppColors.clay700),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('تسجيل الخروج'),
-          ),
-        ],
-      ),
+    final ok = await showOmranConfirm(
+      context,
+      title: 'تسجيل الخروج',
+      message: 'هتخرج من حسابك على الجهاز ده. بياناتك وطلباتك هتفضل محفوظة، وتقدر ترجع تسجل دخول في أي وقت.',
+      confirmLabel: 'تسجيل الخروج',
+      cancelLabel: 'إلغاء',
+      tone: OmranDialogTone.danger,
     );
     if (ok == true) {
       await ref.read(authRepositoryProvider).signOut();
@@ -239,67 +226,31 @@ class AccountHubScreen extends ConsumerWidget {
     String? serverReason;
     final confirmed = await showDialog<bool>(
       context: context,
+      barrierColor: AppColors.scrim,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDlg) => AlertDialog(
-          title: const Text('حذف الحساب'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text('لو أكدت، الحساب هيتقفل ومش هتقدر تسجل دخول تاني بنفس الرقم.'),
-              const SizedBox(height: AppSpace.x3),
-              Container(
-                padding: const EdgeInsets.all(AppSpace.x3),
-                decoration: BoxDecoration(
-                  color: AppColors.clay100,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(Icons.warning_amber, color: AppColors.clay700),
-                    SizedBox(width: AppSpace.x2),
-                    Expanded(
-                      child: Text(
-                        'ده هيمسح حسابك وبياناتك نهائي، مفيش رجوع بعد التأكيد.',
-                        style: AppText.of(context).caption,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (serverReason != null) ...[
-                const SizedBox(height: AppSpace.x3),
-                Text(
-                  serverReason!,
-                  style: AppText.of(context).caption.copyWith(color: AppColors.clay700),
-                ),
-              ],
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('إلغاء'),
-            ),
-            FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: AppColors.clay700),
-              onPressed: () async {
-                try {
-                  await ref.read(accountRepositoryProvider).deleteAccount();
-                  if (ctx.mounted) Navigator.pop(ctx, true);
-                } on PostgrestException catch (e) {
-                  if (ctx.mounted) setDlg(() => serverReason = e.message);
-                } catch (e) {
-                  logError('account_hub_screen._confirmDelete', e);
-                  if (ctx.mounted) {
-                    setDlg(() => serverReason = 'حصلت مشكلة، جرّب تاني.');
-                  }
-                }
-              },
-              child: const Text('حذف الحساب'),
-            ),
-          ],
+        builder: (ctx, setDlg) => OmranDialog(
+          title: 'حذف الحساب',
+          tone: OmranDialogTone.danger,
+          icon: Icons.delete_outline_rounded,
+          message: 'لو أكدت، الحساب هيتقفل ومش هتقدر تسجل دخول تاني بنفس الرقم.',
+          // سطر التحذير بيتحول لرسالة السيرفر لو الإجراء فشل.
+          note: serverReason ?? 'ده هيمسح حسابك وبياناتك نهائي، مفيش رجوع بعد التأكيد.',
+          primaryLabel: 'حذف الحساب',
+          onPrimary: () async {
+            try {
+              await ref.read(accountRepositoryProvider).deleteAccount();
+              if (ctx.mounted) Navigator.pop(ctx, true);
+            } on PostgrestException catch (e) {
+              if (ctx.mounted) setDlg(() => serverReason = e.message);
+            } catch (e) {
+              logError('account_hub_screen._confirmDelete', e);
+              if (ctx.mounted) {
+                setDlg(() => serverReason = 'حصلت مشكلة، جرّب تاني.');
+              }
+            }
+          },
+          secondaryLabel: 'إلغاء',
+          onSecondary: () => Navigator.pop(ctx, false),
         ),
       ),
     );
@@ -386,7 +337,7 @@ Future<void> _launchPhone(
             onTap: () {
               Clipboard.setData(ClipboardData(text: '+$intl'));
               Navigator.pop(ctx);
-              showAppToast(ctx, 'الرقم اتنسخ');
+              showOmranToast(ctx, 'الرقم اتنسخ');
             },
           ),
           const SizedBox(height: AppSpace.x2),

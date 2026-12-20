@@ -1,7 +1,5 @@
 part of 'request_overview.dart';
 
-
-
 class _PhotosSheet extends ConsumerStatefulWidget {
   const _PhotosSheet({
     required this.requestId,
@@ -293,128 +291,6 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
     return '${arDigits(n)} صورة';
   }
 
-  /// كارت التأكيد المشترك: أيقونة دائرية فوق + عنوان وسطر + زرارين.
-  Widget _confirmCard(
-    BuildContext context, {
-    required IconData icon,
-    required Color iconBg,
-    required Color iconFg,
-    required Color actionBg,
-    required Color actionFg,
-    required String title,
-    required String body,
-    required String confirmLabel,
-    Widget? preview,
-  }) {
-    final cs = Theme.of(context).colorScheme;
-    return Dialog(
-      backgroundColor: cs.surface,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 300),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(
-                  color: iconBg,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(icon, size: 21, color: iconFg),
-              ),
-              const SizedBox(height: 14),
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: context.sizes.f(15.5),
-                  fontWeight: FontWeight.w700,
-                  color: cs.onSurface,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                body,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: context.sizes.f(12),
-                  height: 1.6,
-                  color: cs.onSurfaceVariant,
-                ),
-              ),
-              if (preview != null) ...[
-                const SizedBox(height: 14),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: SizedBox(width: 88, height: 88, child: preview),
-                ),
-              ],
-              const SizedBox(height: 18),
-              Row(
-                children: [
-                  Expanded(
-                    child: _dialogButton(
-                      context,
-                      label: 'إلغاء',
-                      bg: cs.surfaceContainerHighest,
-                      fg: cs.onSurfaceVariant,
-                      onTap: () => Navigator.pop(context, false),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _dialogButton(
-                      context,
-                      label: confirmLabel,
-                      bg: actionBg,
-                      fg: actionFg,
-                      onTap: () => Navigator.pop(context, true),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _dialogButton(
-    BuildContext context, {
-    required String label,
-    required Color bg,
-    required Color fg,
-    required VoidCallback onTap,
-  }) {
-    return Material(
-      color: bg,
-      borderRadius: BorderRadius.circular(12),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: onTap,
-        child: SizedBox(
-          height: 44,
-          child: Center(
-            child: Text(
-              label,
-              style: TextStyle(
-                fontSize: context.sizes.f(13),
-                fontWeight: FontWeight.w700,
-                color: fg,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
   Future<void> _refresh() async {
     final id = widget.requestId;
     if (id == null) return;
@@ -432,9 +308,7 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
     } catch (e) {
       logError('request_overview._refresh', e);
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('حصلت مشكلة، جرّب تاني.')));
+        showOmranToast(context, 'حصلت مشكلة، جرّب تاني.');
       }
     }
   }
@@ -464,7 +338,7 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
       const maxPhotos = 8;
       final remaining = maxPhotos - _photos.length;
       if (remaining <= 0) {
-        showAppToast(context, 'الحد ٨ صور للطلب');
+        showOmranToast(context, 'الحد ٨ صور للطلب');
         setState(() => _busy = false);
         return;
       }
@@ -479,32 +353,30 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
       final body = roomName.isEmpty
           ? 'ستضاف إلى صور الطلب.'
           : 'ستضاف إلى صور $roomName.';
+      final single = picked.length == 1;
       final confirmed = await showDialog<bool>(
         context: context,
-        builder: (dialogContext) {
-          final cs = Theme.of(dialogContext).colorScheme;
-          final single = picked.length == 1;
-          return _confirmCard(
-            dialogContext,
-            icon: Icons.add,
-            iconBg: cs.primaryContainer,
-            iconFg: cs.onPrimaryContainer,
-            actionBg: cs.primary,
-            actionFg: cs.onPrimary,
-            title: single
-                ? 'إضافة الصورة'
-                : 'إضافة ${arDigits(picked.length)} صور',
-            body: body,
-            confirmLabel: 'إضافة',
-            preview: single
-                ? Image.file(
+        barrierColor: AppColors.scrim,
+        builder: (dialogContext) => OmranDialog(
+          title: single ? 'إضافة الصورة' : 'إضافة ${arDigits(picked.length)} صور',
+          message: body,
+          tone: OmranDialogTone.confirm,
+          icon: Icons.add,
+          primaryLabel: 'إضافة',
+          onPrimary: () => Navigator.pop(dialogContext, true),
+          secondaryLabel: 'إلغاء',
+          onSecondary: () => Navigator.pop(dialogContext, false),
+          child: single
+              ? ClipRRect(
+                  borderRadius: BorderRadius.circular(AppRadius.card),
+                  child: Image.file(
                     File(picked.first.path),
                     fit: BoxFit.cover,
                     errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-                  )
-                : null,
-          );
-        },
+                  ),
+                )
+              : null,
+        ),
       );
       if (confirmed != true || !mounted) return;
       final repo = ref.read(requestRepositoryProvider);
@@ -523,9 +395,7 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
     } catch (e) {
       logError('request_overview._addPhotos', e);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('مش قادرين نرفع الصور، جرّب تاني.')),
-        );
+        showOmranToast(context, 'مش قادرين نرفع الصور، جرّب تاني.');
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -537,22 +407,12 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
     final photos = _activePhotos;
     if (id == null || _busy || photos.isEmpty) return;
     final target = photos[_page.clamp(0, photos.length - 1)];
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) {
-        final cs = Theme.of(dialogContext).colorScheme;
-        return _confirmCard(
-          dialogContext,
-          icon: Icons.delete_outline,
-          iconBg: cs.errorContainer,
-          iconFg: cs.onErrorContainer,
-          actionBg: cs.error,
-          actionFg: cs.onError,
-          title: 'حذف الصورة',
-          body: 'سيتم حذف الصورة من الطلب نهائيًا.',
-          confirmLabel: 'حذف',
-        );
-      },
+    final confirmed = await showOmranConfirm(
+      context,
+      title: 'حذف الصورة',
+      message: 'سيتم حذف الصورة من الطلب نهائيًا.',
+      confirmLabel: 'حذف',
+      destructive: true,
     );
     if (confirmed != true || !mounted) return;
     setState(() => _busy = true);
@@ -562,9 +422,7 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
     } catch (e) {
       logError('request_overview._deleteCurrent', e);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('مش قادرين نمسح الصورة، جرّب تاني.')),
-        );
+        showOmranToast(context, 'مش قادرين نمسح الصورة، جرّب تاني.');
       }
     } finally {
       if (mounted) setState(() => _busy = false);

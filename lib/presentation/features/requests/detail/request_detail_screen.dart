@@ -11,7 +11,6 @@ import '../../../../data/catalog_repository.dart';
 import '../../../../data/models.dart';
 import '../../../../data/request_repository.dart';
 import '../../../../data/realtime_db_tick.dart';
-import '../../../../widgets/app_banner.dart';
 import '../../../../widgets/app_button.dart';
 import '../../../../widgets/app_confirm_dialog.dart';
 import '../../../../widgets/feedback.dart';
@@ -21,6 +20,7 @@ import '../../request/journey_steps.dart';
 import 'request_overview.dart';
 import '../../../../core/error_log.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../../widgets/omran_dialogs.dart';
 
 class RequestDetailScreen extends ConsumerStatefulWidget {
   const RequestDetailScreen({super.key, required this.requestId});
@@ -176,9 +176,7 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
       if (!mounted) return;
       await _load();
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(isDraft ? 'المسودة اتلغت' : 'الطلب اتلغى')),
-      );
+      showOmranToast(context, isDraft ? 'المسودة اتلغت' : 'الطلب اتلغى');
     } catch (e) {
       logError('request_detail_screen._cancel', e);
       if (!mounted) return;
@@ -201,17 +199,17 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
       showProgress: false,
       onBack: () => context.go('/requests'),
       banner: _offline
-          ? const AppBanner(
+          ? const OmranBanner(
               message: 'مش متصل — ببنعرض آخر حاجة محفوظة',
-              tone: AppBannerTone.warning,
+              tone: OmranBannerTone.warning,
               icon: Icons.wifi_off_outlined,
             )
           : _error == null
               ? null
-              : AppBanner(
+              : OmranBanner(
                   // الكود للسجل بس؛ العميل مش هيعرف يعمل بيه حاجة.
                   message: _error!,
-                  tone: AppBannerTone.danger,
+                  tone: OmranBannerTone.danger,
                   icon: Icons.error_outline,
                   actionLabel: 'جرّب تاني',
                   onAction: () {

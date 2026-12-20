@@ -11,7 +11,6 @@ import '../../../data/catalog_repository.dart';
 import '../../../data/models.dart';
 import '../../../data/request_repository.dart';
 import '../../../core/kit/app_icons.dart';
-import '../../../widgets/app_banner.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_card.dart';
 import '../../../widgets/app_chip.dart';
@@ -28,6 +27,7 @@ import '../../../widgets/app_thumb_strip.dart';
 import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/formatters.dart';
+import '../../../widgets/omran_dialogs.dart';
 
 class SummaryScreen extends ConsumerStatefulWidget {
   const SummaryScreen({super.key, required this.requestId});
@@ -277,16 +277,16 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
       onBack: () => context.pop(),
       busy: _submitting,
       banner: _offline
-          ? const AppBanner(
+          ? const OmranBanner(
               message: 'مش متصل — الإرسال محتاج نت',
-              tone: AppBannerTone.warning,
+              tone: OmranBannerTone.warning,
               iconPaths: OmranIcons.alert,
             )
           : _error == null
               ? null
-              : AppBanner(
+              : OmranBanner(
                   message: _error!,
-                  tone: AppBannerTone.danger,
+                  tone: OmranBannerTone.danger,
                   iconPaths: OmranIcons.alert,
                   actionLabel: 'جرّب تاني',
                   onAction: () {
@@ -405,9 +405,9 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                         ],
                       );
                     }),
-                    const AppBanner(
+                    const OmranBanner(
                       message: 'مفيش سعر هنا. العرض بيطلع بعد المراجعة الفنية، ببنود واضحة وإجمالي واحد.',
-                      tone: AppBannerTone.info,
+                      tone: OmranBannerTone.info,
                       iconPaths: OmranIcons.info,
                     ),
                   ],

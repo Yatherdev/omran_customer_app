@@ -15,10 +15,10 @@ import '../../../widgets/app_card.dart';
 import '../../../widgets/app_field.dart';
 import '../../../widgets/feedback.dart';
 import '../../../widgets/live_refresh.dart';
-import '../../../widgets/app_toast.dart';
 import '../../../widgets/omran_surfaces.dart';
 import 'journey_shared.dart';
 import '../../../core/theme/theme.dart';
+import '../../../widgets/omran_dialogs.dart';
 
 part 'order_review_notes.dart';
 part 'order_review_photos.dart';
@@ -78,7 +78,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
       ref.invalidate(_reviewProvider(widget.requestId));
     } catch (e) {
       logError('order_review_screen._respond', e);
-      if (mounted) showAppToast(context, 'حصلت مشكلة، جرّب تاني.');
+      if (mounted) showOmranToast(context, 'حصلت مشكلة، جرّب تاني.');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -93,12 +93,12 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
           .read(journeyRepositoryProvider)
           .approveReview(widget.requestId);
       if (!mounted) return;
-      showAppToast(context, 'وصل طلبك للفني، هيبعتلك عرض السعر');
+      showOmranToast(context, 'وصل طلبك للفني، هيبعتلك عرض السعر');
       context.pop();
     } catch (e) {
       if (!mounted) return;
       final text = e.toString();
-      showAppToast(
+      showOmranToast(
         context,
         text.contains('change_pending')
             ? 'فيه طلب تعديل لسه مستني ردك'
@@ -110,36 +110,12 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
   }
 
   Future<String?> _askNote() async {
-    final c = TextEditingController();
-    final note = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('ليه مش موافق؟'),
-        content: TextField(
-          controller: c,
-          maxLines: 3,
-          decoration: const InputDecoration(
-            hintText: 'اكتب للموظف إيه اللي مش مناسب',
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('إلغاء'),
-          ),
-          ValueListenableBuilder<TextEditingValue>(
-            valueListenable: c,
-            builder: (_, v, __) => FilledButton(
-              onPressed: v.text.trim().length < 3
-                  ? null
-                  : () => Navigator.pop(ctx, v.text.trim()),
-              child: const Text('ابعت الرد'),
-            ),
-          ),
-        ],
-      ),
+    final note = await showOmranPrompt(
+      context,
+      title: 'ليه مش موافق؟',
+      hint: 'اكتب للموظف إيه اللي مش مناسب',
+      confirmLabel: 'ابعت الرد',
     );
-    c.dispose();
     return note;
   }
 

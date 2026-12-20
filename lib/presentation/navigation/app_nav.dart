@@ -10,6 +10,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/app_error_reporter.dart';
 import '../../data/chat_repository.dart';
+import '../../widgets/omran_dialogs.dart';
 
 /// قراءة رقم من المسار من غير ما نكسر الشاشة لو الرقم مش رقم.
 int safeIndexParam(String? raw, {int fallback = 0}) {
@@ -36,9 +37,7 @@ Future<void> openGeneralChat(
       error: e,
     );
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(failure.message)),
-    );
+    showOmranToast(context, failure.message);
   }
 }
 
@@ -62,8 +61,6 @@ Future<void> openRequestChat(
       error: e,
     );
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(failure.message)),
-    );
+    showOmranToast(context, failure.message);
   }
 }

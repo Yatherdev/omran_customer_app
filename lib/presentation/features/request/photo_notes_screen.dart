@@ -14,7 +14,6 @@ import '../../../data/catalog_repository.dart';
 import '../../../data/models.dart';
 import '../../../core/nav_guard.dart';
 import '../../../core/kit/app_icons.dart';
-import '../../../widgets/app_banner.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/feedback.dart';
 import '../../../widgets/app_flow_body.dart';
@@ -26,6 +25,7 @@ import 'journey_controller.dart';
 import 'journey_steps.dart';
 import 'order_steps.dart';
 import '../../../core/theme/theme.dart';
+import '../../../widgets/omran_dialogs.dart';
 
 class PhotoNotesScreen extends ConsumerStatefulWidget {
   const PhotoNotesScreen({
@@ -155,9 +155,9 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
     return AppFlowBody(
       banner: _error == null
           ? null
-          : AppBanner(
+          : OmranBanner(
               message: _error!,
-              tone: AppBannerTone.danger,
+              tone: OmranBannerTone.danger,
               iconPaths: OmranIcons.alert,
               actionLabel: 'جرّب تاني',
               onAction: () {
@@ -204,10 +204,10 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
                         ),
                       ),
                     const SizedBox(height: AppSpace.x2),
-                    const AppBanner(
+                    const OmranBanner(
                       message:
                           'مفيش دبابيس ولا تعليم على الصورة. رقم الصورة وملاحظتك، وخلاص — تقدر ترجع تعدّل في أي وقت قبل الإرسال.',
-                      tone: AppBannerTone.info,
+                      tone: OmranBannerTone.info,
                       iconPaths: OmranIcons.info,
                     ),
                   ],

@@ -18,9 +18,9 @@ import '../../../data/ops_config.dart';
 import '../../../data/realtime_db_tick.dart';
 import '../../../data/request_repository.dart';
 import '../../../widgets/feedback.dart';
-import '../../../widgets/app_toast.dart';
 import 'chat_widgets.dart';
 import '../../../core/theme/theme.dart';
+import '../../../widgets/omran_dialogs.dart';
 
 final _messagesProvider =
     FutureProvider.autoDispose.family<List<ChatMessage>, String>(
@@ -193,9 +193,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     } catch (e) {
       logError('chat_screen._send', e);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('مش قادرين نبعت الرسالة، جرّب تاني.')),
-        );
+        showOmranToast(context, 'مش قادرين نبعت الرسالة، جرّب تاني.');
       }
     } finally {
       if (mounted) setState(() => _sending = false);
@@ -223,9 +221,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     } catch (e) {
       logError('chat_screen._pickImage', e);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('مش قادرين نفتح الصور، جرّب تاني.')),
-        );
+        showOmranToast(context, 'مش قادرين نفتح الصور، جرّب تاني.');
       }
     }
   }
@@ -239,9 +235,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     } catch (e) {
       logError('chat_screen._pickFile', e);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('مش قادرين نفتح الملفات، جرّب تاني.')),
-        );
+        showOmranToast(context, 'مش قادرين نفتح الملفات، جرّب تاني.');
       }
     }
   }
@@ -262,9 +256,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     } catch (e) {
       logError('chat_screen._sendFile', e);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('مش قادرين نرفع الملف، جرّب تاني.')),
-        );
+        showOmranToast(context, 'مش قادرين نرفع الملف، جرّب تاني.');
       }
     } finally {
       if (mounted) setState(() => _sending = false);
@@ -277,10 +269,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
           .read(chatRepositoryProvider)
           .rateConversation(widget.conversationId, stars);
       ref.invalidate(_conversationProvider(widget.conversationId));
-      if (mounted) showAppToast(context, 'شكراً لتقييمك');
+      if (mounted) showOmranToast(context, 'شكراً لتقييمك');
     } catch (e) {
       logError('chat_screen._rate', e);
-      if (mounted) showAppToast(context, 'التقييم اتسجل قبل كده');
+      if (mounted) showOmranToast(context, 'التقييم اتسجل قبل كده');
     }
   }
 

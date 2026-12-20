@@ -6,12 +6,12 @@ import 'package:url_launcher/url_launcher.dart';
 import 'dart:ui' as ui;
 
 import '../../../core/workshop_info.dart';
-import '../../../widgets/app_toast.dart';
 import '../../../widgets/feedback.dart';
 import '../../../core/app_error_reporter.dart';
 import '../quote_doc/quote_document.dart';
 import 'payment_data.dart';
 import '../../../core/theme/theme.dart';
+import '../../../widgets/omran_dialogs.dart';
 
 
 class TransferInstructionsScreen extends ConsumerWidget {
@@ -216,7 +216,7 @@ class TransferInstructionsScreen extends ConsumerWidget {
                           onPressed: () async {
                             await Clipboard.setData(ClipboardData(text: copy));
                             if (context.mounted) {
-                              showAppToast(context, 'تم النسخ');
+                              showOmranToast(context, 'تم النسخ');
                             }
                           },
                           child: Text(

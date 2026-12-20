@@ -10,7 +10,6 @@ import '../../../data/catalog_repository.dart';
 import '../../../data/request_repository.dart';
 import '../../../core/nav_guard.dart';
 import '../../../core/kit/app_icons.dart';
-import '../../../widgets/app_banner.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_drop_zone.dart';
 import '../../../widgets/app_flow_body.dart';
@@ -22,6 +21,7 @@ import '../../../widgets/app_thumb_strip.dart';
 import 'journey_controller.dart';
 import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';
+import '../../../widgets/omran_dialogs.dart';
 
 class RoomPlaceScreen extends ConsumerStatefulWidget {
   const RoomPlaceScreen({
@@ -183,9 +183,9 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
       busy: _busy,
       banner: _error == null
           ? null
-          : AppBanner(
+          : OmranBanner(
               message: _error!,
-              tone: AppBannerTone.danger,
+              tone: OmranBannerTone.danger,
               iconPaths: OmranIcons.alert,
               actionLabel: 'جرّب تاني',
               onAction: () {
@@ -241,9 +241,9 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
                         ),
                       ),
                     const SizedBox(height: AppSpace.x3),
-                    const AppBanner(
+                    const OmranBanner(
                       message: 'مش هتقدر تصوّر دلوقتي؟ كمّل — الصورة اختيارية.',
-                      tone: AppBannerTone.info,
+                      tone: OmranBannerTone.info,
                       iconPaths: OmranIcons.info,
                     ),
                   ],

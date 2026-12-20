@@ -11,6 +11,7 @@ import '../../../widgets/app_image.dart';
 import '../../../data/realtime_db_tick.dart';
 import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';
+import '../../../widgets/omran_dialogs.dart';
 
 final _notesProvider = FutureProvider.family<
     List<({RequestPhoto photo, List<PhotoAnnotation> notes})>, String>(
@@ -79,29 +80,13 @@ class _AnnotatedPhoto extends ConsumerWidget {
     WidgetRef ref,
     PhotoAnnotation note,
   ) async {
-    final controller = TextEditingController(text: note.reply ?? '');
-    final reply = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text('رد على ملاحظة ${notes.indexOf(note) + 1}'),
-        content: TextField(
-          controller: controller,
-          maxLines: 3,
-          decoration: const InputDecoration(hintText: 'اكتب ردك'),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('إلغاء'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, controller.text.trim()),
-            child: const Text('ابعت الرد'),
-          ),
-        ],
-      ),
+    final reply = await showOmranPrompt(
+      context,
+      title: 'رد على ملاحظة ${notes.indexOf(note) + 1}',
+      hint: 'اكتب ردك',
+      initial: note.reply ?? '',
+      confirmLabel: 'ابعت الرد',
     );
-    controller.dispose();
     if (reply == null || reply.isEmpty || !context.mounted) return;
     try {
       await ref
@@ -111,9 +96,7 @@ class _AnnotatedPhoto extends ConsumerWidget {
     } catch (e) {
       logError('expert_notes_screen._reply', e);
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('حصلت مشكلة، جرّب تاني.')),
-        );
+        showOmranToast(context, 'حصلت مشكلة، جرّب تاني.');
       }
     }
   }

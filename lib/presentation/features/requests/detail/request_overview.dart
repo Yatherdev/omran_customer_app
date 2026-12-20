@@ -15,15 +15,14 @@ import '../../../../data/models.dart';
 import '../../../../data/request_repository.dart';
 import '../../../../core/kit/app_icons.dart';
 import '../../../../core/kit/app_sections.dart';
-import '../../../../widgets/app_banner.dart';
 import '../../../../widgets/app_image.dart';
 import '../../../../widgets/app_button.dart';
 import '../../request/section_content.dart';
 import '../../../../core/error_log.dart';
 import '../../../../core/formatters.dart';
 import '../../../features/payment/payment_data.dart';
-import '../../../../widgets/app_toast.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../../widgets/omran_dialogs.dart';
 
 part 'request_overview_cards.dart';
 part 'request_overview_rooms_sheet.dart';
@@ -262,7 +261,7 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
         // المصدر: get_order_journey (has_quote)، مش صف الطلب.
         final hasQuote = ref.read(orderJourneyProvider(id)).valueOrNull?['has_quote'];
         if (hasQuote == false) {
-          showAppToast(context, 'لسه مفيش عرض على الطلب ده');
+          showOmranToast(context, 'لسه مفيش عرض على الطلب ده');
           return;
         }
         context.push('/request/$id/quote-doc');
@@ -360,11 +359,11 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                AppBanner(
+                OmranBanner(
                   message: reason == null || reason.isEmpty
                       ? 'الورشة رجّعت الطلب للتعديل. عدّل اللي مطلوب وابعته تاني.'
                       : 'الورشة رجّعت الطلب للتعديل: $reason',
-                  tone: AppBannerTone.warning,
+                  tone: OmranBannerTone.warning,
                   iconPaths: OmranIcons.alert,
                 ),
                 const SizedBox(height: AppSpace.x3),

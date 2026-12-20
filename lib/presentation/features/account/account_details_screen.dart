@@ -9,6 +9,7 @@ import '../../../widgets/app_field.dart';
 import 'account_scaffold.dart';
 import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';
+import '../../../widgets/omran_dialogs.dart';
 
 /// بياناتي: name, phone, area, email, birth date.
 
@@ -144,9 +145,7 @@ class _AccountDetailsScreenState extends ConsumerState<AccountDetailsScreen> {
         _saving = false;
       });
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('تم الحفظ')));
+        showOmranToast(context, 'تم الحفظ');
       }
     } catch (e) {
       logError('account_details_screen._save', e);
