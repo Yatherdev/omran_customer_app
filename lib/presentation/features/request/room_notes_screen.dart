@@ -1,5 +1,7 @@
 // ملاحظات الأوضة
 // آخر خطوة في كل أوضة. الصور مرقّمة فوق، والملاحظة بتتكتب في الأوضة نفسها.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -93,12 +95,11 @@ class _RoomNotesScreenState extends ConsumerState<RoomNotesScreen> {
     }
   }
 
-  Future<void> _next() async {
+  void _next() {
     _ctl.setRoomNotes(widget.index, _notes.text);
-    // بنستنى الحفظ الحالي، ومابنمنعش الانتقال لو فشل: البيانات في
-    // الكنترولر وهيرجع يحاول لوحده.
-    await _ctl.flush();
-    if (!mounted) return;
+    // الحفظ في الخلفية والانتقال فوري: البيانات في الكنترولر،
+    // ولو الحفظ فشل بيرجع يحاول لوحده.
+    unawaited(_ctl.flush());
     final last = widget.index + 1 >= _journey.rooms.length;
     if (!last) {
       pushOnce(context, 
@@ -124,7 +125,6 @@ class _RoomNotesScreenState extends ConsumerState<RoomNotesScreen> {
       room: widget.index,
     );
     return AppFlowBody(
-      busy: _journey.save == JourneySave.saving,
       banner: _error == null
           ? null
           : AppBanner(

@@ -1,5 +1,7 @@
 // الأولويات والميزانية — خطوة واحدة على مستوى الطلب كله، بتتسأل مرة واحدة.
 // شرائح الميزانية الجاهزة + «اكتب مبلغك بالظبط» + الأولويات (أكتر من واحدة).
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -87,8 +89,8 @@ class _OrderBudgetScreenState extends ConsumerState<OrderBudgetScreen> {
       min: _amount(_min),
       max: _amount(_max),
     );
-    await _ctl.flush();
-    if (!mounted) return;
+    // الحفظ في الخلفية والانتقال فوري.
+    unawaited(_ctl.flush());
     // الخطوة اللي بعد الميزانية في الخطة هي المراجعة.
     pushOnce(context, '/request/${widget.requestId}/review');
   }
@@ -101,8 +103,7 @@ class _OrderBudgetScreenState extends ConsumerState<OrderBudgetScreen> {
       min: _amount(_min),
       max: _amount(_max),
     );
-    await _ctl.flush();
-    if (!mounted) return;
+    unawaited(_ctl.flush());
     context.pop();
   }
 
@@ -117,7 +118,7 @@ class _OrderBudgetScreenState extends ConsumerState<OrderBudgetScreen> {
       steps: plan.bar,
       step: plan.stepOf(JourneyPlan.budgetKey),
       onBack: _back,
-      busy: _saving || _loading,
+      busy: _loading,
       banner: _error == null
           ? null
           : AppBanner(

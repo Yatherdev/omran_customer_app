@@ -57,7 +57,6 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
   JourneyController get _ctl =>
       ref.read(journeyControllerProvider(widget.requestId).notifier);
   List<RequestPhoto> get _photos => _journey.photosOf(widget.index);
-  bool get _saving => _journey.save == JourneySave.saving;
 
   String get _placeRoute =>
       '/request/${widget.requestId}/room/${widget.index}/place';
@@ -154,7 +153,6 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
     final nextLabel = journeyPlanOf(ref, widget.requestId)
         .nextLabelOf(JourneyPlan.photoNotesKey, room: widget.index);
     return AppFlowBody(
-      busy: _saving,
       banner: _error == null
           ? null
           : AppBanner(

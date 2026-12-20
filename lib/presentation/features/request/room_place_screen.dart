@@ -1,5 +1,7 @@
 // SCREEN: مكان الأوضة (خطوة ٢)
 // صورة واحدة للمكان بتتربط بالأوضة دي بس عن طريق room_index.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
@@ -130,16 +132,16 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
       if (requestId == null) return;
       setState(() => _busy = true);
       final repo = ref.read(requestRepositoryProvider);
-      final id = await repo.addPhoto(
+      final photo = await repo.addPhoto(
         requestId: requestId,
         bytes: await file.readAsBytes(),
         kind: 'place',
         roomIndex: widget.index,
       );
-      // الصورة بتتربط بالأوضة في الكنترولر، والحفظ عليه.
-      _ctl.setPlacePhoto(widget.index, id);
-      await _ctl.flush();
-      await _ctl.reload();
+      // الصورة بتتحط في الحالة على طول، والحفظ في الخلفية — مفيش قراءة تانية.
+      _ctl.addPhoto(photo);
+      _ctl.setPlacePhoto(widget.index, photo.id);
+      unawaited(_ctl.flush());
       if (!mounted) return;
       setState(() => _busy = false);
     } catch (e) {

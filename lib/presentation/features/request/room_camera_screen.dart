@@ -1,5 +1,6 @@
 // صور الأوضة (الكاميرا)
 // أول خطوة في كل أوضة. الصور بتتربط بالأوضة دي بس عن طريق room_index.
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -190,12 +191,14 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
     }
     final ids = <String>[];
     for (final file in pending) {
-      final id = await repo.addPhoto(
+      final photo = await repo.addPhoto(
         requestId: requestId,
         bytes: await file.readAsBytes(),
         roomIndex: widget.index,
       );
-      ids.add(id);
+      // الصورة بتتحط في الحالة على طول: مفيش قراءة من السيرفر بعد الرفع.
+      _ctl.addPhoto(photo);
+      ids.add(photo.id);
       if (mounted) {
         setState(() {
           _uploaded++;
@@ -212,9 +215,8 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
     if (newIds.isEmpty) return;
     // الصور بتتربط بالأوضة في الكنترولر، وهو اللي بيحفظ.
     _ctl.addPhotoIds(widget.index, newIds);
-    await _ctl.flush();
-    // نقرا الصور تاني عشان اللي اترفع يبان في الشبكة على طول.
-    await _ctl.reload();
+    // الحفظ في الخلفية: مفيش قراءة تانية بعد الرفع.
+    unawaited(_ctl.flush());
   }
 
   Future<void> _next() async {

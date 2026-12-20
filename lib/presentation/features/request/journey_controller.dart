@@ -410,7 +410,8 @@ class JourneyController extends FamilyNotifier<JourneyState, String> {
       state = state.copyWith(loaded: true);
       return;
     }
-    state = state.copyWith(loaded: false);
+    // مفيش أي تعديل على الحالة قبل أول await: الشاشات بتنادي ensureRead من
+    // initState، وأي setState للبروفايدر جوه البناء بيرمي في Riverpod.
     try {
       final request = await _store.fetchRequest(arg);
       final photos = await _store.fetchPhotos(arg);

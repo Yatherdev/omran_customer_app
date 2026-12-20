@@ -77,7 +77,7 @@ class RequestRepository {
   /// [roomId]: صف الأوضة اللي الصورة بتتاعها. لو مش موجود بنجيبه من ترتيب
   /// الأوضة ([roomIndex]) وقت الرفع، فالصورة بتتعلق بمعرّف ثابت — والربط
   /// ما بيتغيّرش لو العميل رتّب الأوض بعد كده.
-  Future<String> addPhoto({
+  Future<RequestPhoto> addPhoto({
     required String requestId,
     String? slotKey,
     required List<int> bytes,
@@ -111,9 +111,10 @@ class RequestRepository {
           if (resolvedRoomId != null) 'room_id': resolvedRoomId,
           'uploaded_by': userId,
         })
-        .select('id')
+        .select('id, request_id, slot_key, kind, storage_path, thumb_path, '
+            'note, sort, room_index')
         .single();
-    return row['id'] as String;
+    return RequestPhoto.fromJson(row);
   }
 
   /// صف الأوضة اللي ترتيبها [index] في الطلب — null لو لسه ما اتحفظتش.

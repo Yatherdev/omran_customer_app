@@ -1,5 +1,7 @@
 // SCREEN: مقاسات الأوضة (خطوة ٤)
 // حقول القياس اتنقلت هنا من شاشة الأسئلة زي ما هي: نفس الصفوف، نفس الحفظ.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -158,9 +160,8 @@ class _RoomSizeScreenState extends ConsumerState<RoomSizeScreen> {
       setState(() => _error = bad);
       return;
     }
-    // القيم اتكتبت في الكنترولر مع كل حرف — هنا بنستنى الحفظ بس.
-    await _ctl.flush();
-    if (!mounted) return;
+    // القيم اتكتبت في الكنترولر مع كل حرف. الحفظ في الخلفية والانتقال فوري.
+    unawaited(_ctl.flush());
     pushOnce(context, '/request/${widget.requestId}/room/${widget.index}/notes');
   }
 
@@ -172,7 +173,6 @@ class _RoomSizeScreenState extends ConsumerState<RoomSizeScreen> {
     // مختصر + «جرّب تاني» جوه نفس الإطار.
     final ready = _journey.loaded && widget.index < _journey.rooms.length;
     return AppFlowBody(
-      busy: _journey.save == JourneySave.saving,
       banner: _error == null
           ? null
           : AppBanner(

@@ -1,6 +1,8 @@
 // أسئلة الأوضة (الطراز والمستوى والاحتياجات والأبواب)
 // المقاسات راحت لشاشة لوحدها (room_size_screen). الاختيارات بتتكتب
 // في مكان الأوضة دي في الطلب.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -210,10 +212,10 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
     });
   }
 
-  Future<void> _next() async {
-    // بنستنى الحفظ الحالي، ومابنمنعش الانتقال لو فشل.
-    await _ctl.flush();
-    if (!mounted) return;
+  void _next() {
+    // الاختيار اتسجل في الحالة على طول. الحفظ في الخلفية (debounce)،
+    // والانتقال فوري — من غير أي انتظار للشبكة.
+    unawaited(_ctl.flush());
     pushOnce(context, '/request/${widget.requestId}/room/${widget.index}/size');
   }
 
@@ -240,7 +242,6 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
             _sheetRoom;
 
     return AppFlowBody(
-      busy: _journey.save == JourneySave.saving,
       banner: _error == null
           ? null
           : AppBanner(
@@ -256,9 +257,7 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
       primary: AppButton(
         label:
             'كمّل لمقاسات ${_roomName.isEmpty ? 'الأوضة' : _roomName}',
-        onPressed: _loading || _journey.save == JourneySave.saving
-            ? null
-            : _next,
+        onPressed: _loading ? null : _next,
       ),
       secondary: AppButtonSecondary(
         label: 'رجوع',
