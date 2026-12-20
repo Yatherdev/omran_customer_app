@@ -178,9 +178,9 @@ class _TransferState extends ConsumerState<TransferInstructionsScreen> {
     final vodafone = configValue(config, 'vodafone_number');
     final instapay = configValue(config, 'instapay_address');
     final wallet = vodafone.isEmpty ? WorkshopInfo.vodafoneCashDial : vodafone;
-    // رقم إنستاباي اتر لاتيني زي كل الأرقام (ADR 004).
-    final insta =
-        instapay.isEmpty ? WorkshopInfo.instapayDial : instapay;
+    // إنستاباي بيظهر بس لو الإعدادات فيها عنوان. مفيش fallback لرقم تاني:
+    // عرض رقم المحفظة مكان إنستاباي خطر — العميل يحوّل لحساب غلط.
+    final insta = instapay.trim().isEmpty ? null : instapay;
     return Scaffold(
       backgroundColor: AppColors.page,
       appBar: _bar(),
@@ -195,12 +195,13 @@ class _TransferState extends ConsumerState<TransferInstructionsScreen> {
             value: wallet,
             selected: _method == 'vodafone_cash',
           ),
-          OmranPayMethod(
-            id: 'instapay',
-            label: 'إنستاباي',
-            value: insta,
-            selected: _method == 'instapay',
-          ),
+          if (insta != null)
+            OmranPayMethod(
+              id: 'instapay',
+              label: 'إنستاباي',
+              value: insta,
+              selected: _method == 'instapay',
+            ),
         ],
         onMethod: (id) => setState(() => _method = id),
         onUpload: _pick,
