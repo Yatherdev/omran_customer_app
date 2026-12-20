@@ -15,20 +15,32 @@ class SentView extends StatelessWidget {
     super.key,
     required this.title,
     required this.orderLine,
+    required this.orderNumber,
     required this.steps,
     required this.onTrack,
     required this.onShare,
     this.stepsTitle = 'اللي جاي',
+    this.reviewEta,
+    this.notifyLine,
     this.trackLabel = 'تابع طلبك',
     this.shareLabel = 'شارك PDF',
   });
 
   final String title;
   final String orderLine;
+
+  /// رقم الطلب الرسمي OM-XXXXXX — بيتكتب كبير في التذكرة زي شاشة الإرسال.
+  final String orderNumber;
   final List<OmranSentStep> steps;
   final VoidCallback onTrack;
   final VoidCallback onShare;
   final String stepsTitle;
+
+  /// «خلال ٢٤ ساعة عمل» — بيظهر تحت التذكرة زي ما الشاشة الحالية بتقول.
+  final String? reviewEta;
+
+  /// «هيوصلك إشعار أول ما العرض يجهز».
+  final String? notifyLine;
   final String trackLabel;
   final String shareLabel;
 
@@ -48,8 +60,8 @@ class SentView extends StatelessWidget {
             children: [
               Center(
                 child: Container(
-                  width: 56,
-                  height: 56,
+                  width: AppSize.thumb,
+                  height: AppSize.thumb,
                   decoration: BoxDecoration(
                     color: AppColors.successBg,
                     shape: BoxShape.circle,
@@ -67,18 +79,40 @@ class SentView extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: text.caption.copyWith(color: AppColors.muted)),
               const SizedBox(height: AppSpace.s16),
-              if (steps.isNotEmpty)
-                Container(
-                  padding: const EdgeInsets.all(AppSpace.s14),
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(AppRadius.card),
-                    border: Border.all(color: AppColors.hairline),
-                    boxShadow: AppShadow.card,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpace.s14,
+                  vertical: AppSpace.s12,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(AppRadius.card),
+                  border: Border.all(color: AppColors.hairline),
+                  boxShadow: AppShadow.card,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Center(
+                      child: Text('رقم الطلب', style: text.caption),
+                    ),
+                    const SizedBox(height: AppSpace.s6),
+                    Center(
+                      child: Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: Text(
+                          orderNumber,
+                          style: text.display.copyWith(
+                            color: AppColors.primary,
+                            letterSpacing: AppSpace.s2,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpace.s16),
+                    const _Perforation(),
+                    const SizedBox(height: AppSpace.s16),
+                    if (steps.isNotEmpty) ...[
                       Text(stepsTitle, style: text.section),
                       const SizedBox(height: AppSpace.s4),
                       for (var i = 0; i < steps.length; i++)
@@ -124,8 +158,57 @@ class SentView extends StatelessWidget {
                           ),
                         ),
                     ],
+                    ],
                   ),
                 ),
+              if (reviewEta != null || notifyLine != null) ...[
+                const SizedBox(height: AppSpace.s12),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpace.s14, vertical: AppSpace.s4),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(AppRadius.card),
+                    border: Border.all(color: AppColors.hairline),
+                  ),
+                  child: Column(
+                    children: [
+                      if (reviewEta != null)
+                        Padding(
+                          padding:
+                              const EdgeInsets.symmetric(vertical: AppSpace.s10),
+                          child: Row(
+                            children: [
+                              Text('المراجعة المتوقعة', style: text.caption),
+                              const Spacer(),
+                              Text(reviewEta!,
+                                  style: text.bodyMedium
+                                      .copyWith(color: AppColors.heading)),
+                            ],
+                          ),
+                        ),
+                      if (reviewEta != null && notifyLine != null)
+                        const Divider(
+                            height: AppBorder.hairline,
+                            color: AppColors.dividerSoft),
+                      if (notifyLine != null)
+                        Padding(
+                          padding:
+                              const EdgeInsets.symmetric(vertical: AppSpace.s10),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(notifyLine!,
+                                    style: text.caption
+                                        .copyWith(color: AppColors.muted)),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
             ],
           ),
         ),
@@ -185,6 +268,34 @@ class SentView extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// فاصل التذكرة: شرطات قصيرة بمسافة، بيساوي عرض الكارت.
+class _Perforation extends StatelessWidget {
+  const _Perforation();
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final unit = AppSpace.s7;
+        final count = (constraints.maxWidth / (unit * 2)).floor().clamp(1, 80);
+        return Row(
+          children: [
+            for (var i = 0; i < count; i++) ...[
+              if (i > 0) SizedBox(width: unit),
+              Expanded(
+                child: Container(
+                  height: AppBorder.hairline,
+                  color: AppColors.hairline,
+                ),
+              ),
+            ],
+          ],
+        );
+      },
     );
   }
 }

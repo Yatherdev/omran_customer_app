@@ -8,15 +8,12 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../data/account_repository.dart';
 import '../../../data/auth_repository.dart';
 import '../../../data/realtime_db_tick.dart';
-import '../../../core/auth_strings.dart';
-import '../../../core/kit/app_icons.dart';
 import '../../../widgets/feedback.dart';
-import 'account_scaffold.dart';
-import 'membership_card.dart';
 import '../../../core/error_log.dart';
 import '../../../core/workshop_info.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_dialogs.dart';
+import 'account_hub_view.dart';
 
 /// حسابي hub: profile header + five groups + logout/delete.
 class AccountHubScreen extends ConsumerWidget {
@@ -25,6 +22,11 @@ class AccountHubScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(profileProvider);
+    final phone2 = ref.watch(_workshopPhone2Provider).valueOrNull ?? '';
+    final whatsapp =
+        ref.watch(_workshopPhoneProvider).valueOrNull ?? WorkshopInfo.whatsappDial;
+    final warrantyActive =
+        ref.watch(_hasActiveWarrantyProvider).valueOrNull ?? false;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -41,144 +43,33 @@ class AccountHubScreen extends ConsumerWidget {
             }
             final name = (p['full_name'] as String?)?.trim() ?? '';
             final phone = (p['phone'] as String?) ?? '';
-            final language = (p['language'] as String?) == 'en' ? 'English' : 'عربي';
+            final language =
+                (p['language'] as String?) == 'en' ? 'English' : 'عربي';
 
-            return ListView(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpace.screenPadding,
-                AppSpace.x2,
-                AppSpace.screenPadding,
-                AppSpace.x6,
+            return AccountHubView(
+              name: name,
+              phone: phone,
+              whatsappNumber: whatsapp,
+              phone2: phone2,
+              language: language,
+              warrantyActive: warrantyActive,
+              onDetails: () => context.push('/account/details'),
+              onFinance: () => context.push('/account/finance'),
+              onLanguage: () => context.push('/account/language'),
+              onPassword: () => context.push('/account/password'),
+              onWarranties: () => context.push('/account/warranties'),
+              onComplaint: () => context.push('/account/complaint'),
+              onAbout: () => context.push('/account/about'),
+              onWhatsapp: () => _contact(context, ref, whatsapp: true),
+              onCall: () => _contact(context, ref, whatsapp: false),
+              onCallSecond: () => _launchPhone(
+                context,
+                phone2.trim().isEmpty ? WorkshopInfo.phone2Dial : phone2,
+                whatsapp: false,
               ),
-              children: [
-                // الهيدر: العنوان على اليمين (بداية السطر في RTL) والجرس على
-                // الشمال — زي باقي الشاشات.
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('حسابي', style: AppText.of(context).title),
-                          const SizedBox(height: 2),
-                          Text(
-                            'عضوية عمران',
-                            style: AppText.of(context).caption.copyWith(
-                              color: AppColors.muted,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpace.x4),
-
-                // كارت العضوية الفخم: كارت بنك كريمي، واللوجو بطل الكارت.
-                MembershipCard(
-                  name: name.isEmpty ? 'حسابي' : name,
-                  phone: phone,
-                  onTap: () => context.push('/account/details'),
-                ),
-                const SizedBox(height: AppSpace.x5),
-
-                const AccountSectionLabel('بياناتي', icon: Icons.badge_outlined),
-                AccountGroup(rows: [
-                  AccountRow(
-                    icon: Icons.person_outline,
-                    label: 'بياناتي',
-                    onTap: () => context.push('/account/details'),
-                  ),
-                  AccountRow(
-                    icon: Icons.language_outlined,
-                    label: 'اللغة',
-                    value: language,
-                    onTap: () => context.push('/account/language'),
-                  ),
-                  AccountRow(
-                    icon: Icons.lock_outline,
-                    label: AuthStrings.passwordLabel,
-                    onTap: () => context.push('/account/password'),
-                  ),
-                ]),
-                const SizedBox(height: AppSpace.x4),
-
-                const AccountSectionLabel('محتواي', icon: Icons.auto_awesome_outlined),
-                AccountGroup(rows: [
-                  AccountRow(
-                    icon: Icons.account_balance_wallet_outlined,
-                    iconPaths: OmranIcons.money,
-                    label: 'حسابي المالي',
-                    onTap: () => context.push('/account/finance'),
-                  ),
-                  const _WarrantyRow(),
-                ]),
-                const SizedBox(height: AppSpace.x4),
-
-                const AccountSectionLabel('الدعم', icon: Icons.support_agent_outlined),
-                AccountGroup(rows: [
-                  AccountRow(
-                    icon: Icons.chat_outlined,
-                    label: 'واتساب',
-                    onTap: () => _contact(context, ref, whatsapp: true),
-                  ),
-                  AccountRow(
-                    icon: Icons.call_outlined,
-                    label: 'اتصل بينا',
-                    onTap: () => _contact(context, ref, whatsapp: false),
-                  ),
-                  const _Phone2Row(),
-                  AccountRow(
-                    icon: Icons.report_gmailerrorred_outlined,
-                    label: 'شكوى',
-                    onTap: () => context.push('/account/complaint'),
-                  ),
-                ]),
-                const SizedBox(height: AppSpace.x4),
-
-                const AccountSectionLabel('عن التطبيق', icon: Icons.info_outline),
-                AccountGroup(rows: [
-                  AccountRow(
-                    icon: Icons.info_outline,
-                    label: 'عن عمران',
-                    onTap: () => context.push('/account/about'),
-                  ),
-                  AccountRow(
-                    icon: Icons.assignment_return_outlined,
-                    label: 'سياسة الاستبدال',
-                    onTap: () => context.push('/account/legal/replacement'),
-                  ),
-                  AccountRow(
-                    icon: Icons.description_outlined,
-                    label: 'الشروط والأحكام',
-                    onTap: () => context.push('/account/legal/terms'),
-                  ),
-                ]),
-                const SizedBox(height: AppSpace.x5),
-
-                // Red rows: logout + delete.
-                AccountCard(
-                  padding: EdgeInsets.zero,
-                  child: Column(
-                    children: [
-                      AccountRow(
-                        icon: Icons.logout,
-                        label: 'تسجيل الخروج',
-                        destructive: true,
-                        onTap: () => _confirmLogout(context, ref),
-                      ),
-                      const Divider(height: 1, color: kAccountHairline),
-                      AccountRow(
-                        icon: Icons.delete_outline,
-                        label: 'حذف الحساب',
-                        destructive: true,
-                        onTap: () => _confirmDelete(context, ref),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: AppSpace.x6),
-              ],
+              onSupport: () => context.push('/account/complaint'),
+              onLogout: () => _confirmLogout(context, ref),
+              onDelete: () => _confirmDelete(context, ref),
             );
           },
         ),
@@ -186,8 +77,7 @@ class AccountHubScreen extends ConsumerWidget {
     );
   }
 
-
-/// واتساب / اتصل بينا: open directly, no route. Number comes from
+  /// واتساب / اتصل بينا: open directly, no route. Number comes from
   /// app_config.workshop_phone at runtime.
   Future<void> _contact(
     BuildContext context,
@@ -263,6 +153,17 @@ class AccountHubScreen extends ConsumerWidget {
   }
 }
 
+/// رقم الورشة اللي بيتفتح عليه الواتساب — نفس الرقم اللي بيتطبع جنب الصف.
+final _workshopPhoneProvider = FutureProvider<String>((ref) async {
+  try {
+    return await ref.watch(accountRepositoryProvider).fetchWorkshopPhone() ??
+        WorkshopInfo.whatsappDial;
+  } catch (e) {
+    logError('account_hub_screen._workshopPhoneProvider', e);
+    return WorkshopInfo.whatsappDial;
+  }
+});
+
 /// الرقم التاني للورشة — الصف بيختفي لو القيمة فاضية.
 final _workshopPhone2Provider = FutureProvider<String>((ref) async {
   try {
@@ -272,21 +173,6 @@ final _workshopPhone2Provider = FutureProvider<String>((ref) async {
     return '';
   }
 });
-
-class _Phone2Row extends ConsumerWidget {
-  const _Phone2Row();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final phone = ref.watch(_workshopPhone2Provider).valueOrNull ?? '';
-    final dial = phone.isEmpty ? WorkshopInfo.phone2Dial : phone;
-    return AccountRow(
-      icon: Icons.call_outlined,
-      label: 'اتصل بينا — الرقم التاني',
-      onTap: () => _launchPhone(context, dial, whatsapp: false),
-    );
-  }
-}
 
 Future<void> _launchPhone(
   BuildContext context,
@@ -382,17 +268,3 @@ final _hasActiveWarrantyProvider = FutureProvider<bool>((ref) async {
 });
 
 
-class _WarrantyRow extends ConsumerWidget {
-  const _WarrantyRow();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final active = ref.watch(_hasActiveWarrantyProvider).valueOrNull ?? false;
-    return AccountRow(
-      icon: Icons.verified_outlined,
-      label: 'ضماناتي',
-      value: active ? 'سارية' : null,
-      onTap: () => context.push('/account/warranties'),
-    );
-  }
-}

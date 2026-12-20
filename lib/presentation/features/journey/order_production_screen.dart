@@ -6,15 +6,12 @@ import '../../../core/formatters.dart';
 import '../../../data/catalog_repository.dart';
 import '../../../data/chat_repository.dart';
 import '../../../data/journey_repository.dart';
-import '../../../widgets/app_button.dart';
-import '../../../widgets/app_image.dart';
-import '../../../widgets/app_card.dart';
 import '../../../widgets/feedback.dart';
 import '../../../widgets/live_refresh.dart';
 import 'journey_shared.dart';
+import 'production_view.dart';
 import '../../../data/realtime_db_tick.dart';
 import '../../../core/error_log.dart';
-import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_dialogs.dart';
 
 final _stagesProvider =
@@ -78,23 +75,19 @@ class OrderProductionScreen extends ConsumerWidget {
       onEvent: () => ref.invalidate(_stagesProvider(requestId)),
       child: Scaffold(
       appBar: JourneyAppBar(
-          title: 'الإنتاج والتسليم',
+          title: 'التنفيذ والتسليم',
           reference: snap.value?['order_number'] as String?),
       body: snap.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, __) => AppErrorState(
             title: 'مش قادرين نحمّل مراحل الإنتاج',
             onRetry: () => ref.invalidate(_stagesProvider(requestId))),
-        data: (d) => _ProductionBody(data: d, requestId: requestId),
-      ),
-      bottomNavigationBar: JourneyActionBar(children: [
-        Expanded(
-          child: AppButtonSecondary(
-            label: 'افتح محادثة الفني',
-            onPressed: () => _openChat(context, ref),
-          ),
+        data: (d) => _ProductionBody(
+          data: d,
+          requestId: requestId,
+          onChat: () => _openChat(context, ref),
         ),
-      ]),
+      ),
       ),
     );
   }
@@ -111,9 +104,14 @@ const _stageTitles = {
 };
 
 class _ProductionBody extends ConsumerWidget {
-  const _ProductionBody({required this.data, required this.requestId});
+  const _ProductionBody({
+    required this.data,
+    required this.requestId,
+    required this.onChat,
+  });
   final Map<String, dynamic> data;
   final String requestId;
+  final VoidCallback onChat;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -125,131 +123,42 @@ class _ProductionBody extends ConsumerWidget {
     final elapsed = (data['elapsed_days'] as num?)?.toInt() ?? 0;
     final delivery = formatDateAr(data['delivery_date'] as String?);
 
-    return ListView(
-      padding: const EdgeInsets.all(AppSpace.screenPadding),
-      children: [
-        for (final key in _visibleStages) ...[
-          _StageBlock(
-            stageKey: key,
-            record: byKey[key],
-          ),
-          const SizedBox(height: AppSpace.x3),
-        ],
-        Center(
-          child: Text(
-            'كل مرحلة بتتصوّر من الورشة قبل ما اللي بعدها تبدأ',
-            style: AppText.of(context).tiny
-                .copyWith(color: AppColors.disabledText),
-          ),
-        ),
-        if (delivery.isNotEmpty || lead > 0) ...[
-          const SizedBox(height: AppSpace.x3),
-          AppCard(
-            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    '${formatCountAr(elapsed)} يوم من ${formatCountAr(lead)}',
-                    style: AppText.of(context).tiny
-                        .copyWith(color: AppColors.disabledText),
-                  ),
-                ),
-                if (delivery.isNotEmpty)
-                  Text('التسليم المتوقع $delivery',
-                      style: AppText.of(context).tiny
-                          .copyWith(color: AppColors.disabledText)),
-              ],
-            ),
-          ),
-        ],
+    return ProductionView(
+      progressLabel: 'مدة التنفيذ',
+      progressValue: lead > 0
+          ? '${formatCountAr(elapsed)} من ${formatCountAr(lead)} يوم'
+          : '${formatCountAr(elapsed)} يوم',
+      progress: lead > 0 ? elapsed / lead : 0,
+      progressNote: delivery.isEmpty ? null : 'التسليم المتوقع $delivery',
+      stages: [
+        for (final key in _visibleStages)
+          _stageOf(context, ref, key, byKey[key]),
       ],
+      onChat: onChat,
+      footNote: 'كل مرحلة بتتصوّر من الورشة قبل ما اللي بعدها تبدأ',
     );
   }
-}
 
-/// بلوك مرحلة واحد: الاسم وتاريخه وشبكة صوره. اللي ما بدأش بيبان باهت.
-class _StageBlock extends ConsumerWidget {
-  const _StageBlock({required this.stageKey, required this.record});
-
-  final String stageKey;
-  final Map<dynamic, dynamic>? record;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final started = record != null;
+  /// مرحلة واحدة: اللي ليه سجل بدأ، واللي من غير سجل لسه ما بدأ.
+  /// التاريخ بيتكتب زي ما الورشة سجلته، ومن غير كلام عن «خلص» لأن
+  /// الداتا بتقول إن المرحلة بدأت بس.
+  OmranStage _stageOf(BuildContext context, WidgetRef ref, String key,
+      Map<dynamic, dynamic>? record) {
     final happenedOn = formatDateAr(record?['happened_on'] as String?);
     final photos = (record?['photos'] as List? ?? const [])
         .whereType<Map<dynamic, dynamic>>()
         .toList();
     final urls = photos.isEmpty
         ? const <String>[]
-        : ref
-                .watch(_stagePhotoUrlsProvider((stageKey, photos)))
-                .valueOrNull ??
+        : ref.watch(_stagePhotoUrlsProvider((key, photos))).valueOrNull ??
             const <String>[];
-
-    final block = AppCard(
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  _stageTitles[stageKey] ?? stageKey,
-                  style: AppText.of(context).section.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: started
-                          ? AppColors.heading
-                          : AppColors.disabledText),
-                ),
-              ),
-              if (started)
-                Text(
-                  happenedOn,
-                  style: AppText.of(context).tiny
-                      .copyWith(color: AppColors.disabledText),
-                )
-              else
-                Text(
-                  'لسه ما بدأت',
-                  style: AppText.of(context).tiny
-                      .copyWith(color: AppColors.disabledText),
-                ),
-            ],
-          ),
-          if (started && record?['note'] != null) ...[
-            const SizedBox(height: AppSpace.x2),
-            Text(
-              record!['note'] as String,
-              style: AppText.of(context).caption
-                  .copyWith(color: AppColors.muted, height: 1.65),
-            ),
-          ],
-          if (urls.isNotEmpty) ...[
-            const SizedBox(height: AppSpace.x3),
-            GridView.count(
-              crossAxisCount: 3,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 6,
-              crossAxisSpacing: 6,
-              children: [
-                for (final url in urls)
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
-                    child: AppImage(url: url),
-                  ),
-              ],
-            ),
-          ],
-        ],
-      ),
+    final note = (record?['note'] as String?)?.trim();
+    return OmranStage(
+      title: _stageTitles[key] ?? key,
+      state: record == null ? 'next' : 'current',
+      note: (note == null || note.isEmpty) ? null : note,
+      dateLabel: happenedOn.isEmpty ? null : happenedOn,
+      photos: [for (final url in urls) NetworkImage(url)],
     );
-
-    if (started) return block;
-    return Opacity(opacity: 0.45, child: block);
   }
 }

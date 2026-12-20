@@ -12,6 +12,7 @@ class AccountHubView extends StatelessWidget {
     super.key,
     required this.name,
     required this.phone,
+    required this.whatsappNumber,
     required this.language,
     required this.onDetails,
     required this.onFinance,
@@ -20,6 +21,10 @@ class AccountHubView extends StatelessWidget {
     required this.onWarranties,
     required this.onComplaint,
     required this.onAbout,
+    required this.onWhatsapp,
+    required this.onCall,
+    this.onCallSecond,
+    this.phone2 = '',
     required this.onSupport,
     required this.onLogout,
     required this.onDelete,
@@ -29,6 +34,12 @@ class AccountHubView extends StatelessWidget {
 
   final String name;
   final String phone;
+
+  /// رقم الواتساب اللي بيتفتح عليه المحادثة.
+  final String whatsappNumber;
+
+  /// الرقم التاني للورشة. لو فاضي الصف بيتخفي — ممنوع صف فاضي.
+  final String phone2;
   final String language;
   final VoidCallback onDetails;
   final VoidCallback onFinance;
@@ -37,6 +48,9 @@ class AccountHubView extends StatelessWidget {
   final VoidCallback onWarranties;
   final VoidCallback onComplaint;
   final VoidCallback onAbout;
+  final VoidCallback onWhatsapp;
+  final VoidCallback onCall;
+  final VoidCallback? onCallSecond;
   final VoidCallback onSupport;
   final VoidCallback onLogout;
   final VoidCallback onDelete;
@@ -59,10 +73,10 @@ class AccountHubView extends StatelessWidget {
             if (bell != null) const SizedBox(width: AppSpace.s12),
             Expanded(
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text('حسابي', style: AppText.of(context).title),
-                  const SizedBox(height: AppSpace.s2),
+                  const SizedBox(height: 2),
                   Text('عضوية عمران',
                       style: AppText.of(context)
                           .caption
@@ -118,6 +132,28 @@ class AccountHubView extends StatelessWidget {
         const OmranGroupLabel('الدعم'),
         OmranGroupCard(children: [
           OmranListRow(
+            icon: Icons.chat_outlined,
+            label: 'واتساب',
+            meta: omranLtr(whatsappNumber),
+            chevron: false,
+            onTap: onWhatsapp,
+          ),
+          OmranListRow(
+            icon: Icons.call_outlined,
+            label: 'اتصل بينا',
+            meta: omranLtr(phone),
+            chevron: false,
+            onTap: onCall,
+          ),
+          if (phone2.trim().isNotEmpty)
+            OmranListRow(
+              icon: Icons.call_outlined,
+              label: 'اتصل بينا — الرقم التاني',
+              meta: omranLtr(phone2),
+              chevron: false,
+              onTap: onCallSecond,
+            ),
+          OmranListRow(
             icon: Icons.chat_bubble_outline,
             label: 'الشكوى',
             onTap: onComplaint,
@@ -126,12 +162,6 @@ class AccountHubView extends StatelessWidget {
             icon: Icons.info_outline,
             label: 'عن عمران',
             onTap: onAbout,
-          ),
-          OmranListRow(
-            icon: Icons.support_agent_outlined,
-            label: 'الدعم',
-            meta: 'اتصل بينا',
-            onTap: onSupport,
           ),
         ]),
         const SizedBox(height: AppSpace.s16),
@@ -185,7 +215,7 @@ class _MembershipCard extends StatelessWidget {
           children: [
             Text(name.isEmpty ? 'حسابي' : name,
                 style: AppText.of(context).section),
-            const SizedBox(height: AppSpace.s2),
+            const SizedBox(height: 2),
             Text(omranLtr(phone),
                 style: AppText.of(context)
                     .tiny

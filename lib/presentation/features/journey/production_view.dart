@@ -8,6 +8,8 @@ class OmranStage {
     required this.title,
     required this.state,
     this.note,
+    this.dateLabel,
+    this.photos = const <ImageProvider>[],
   });
 
   final String title;
@@ -15,9 +17,15 @@ class OmranStage {
   /// done / current / next
   final String state;
   final String? note;
+
+  /// تاريخ المرحلة زي ما الورشة سجلته: «خلص ١٤ ديسمبر ٢٠٢٦» أو «بدأ ١٨ ديسمبر».
+  final String? dateLabel;
+
+  /// صور المرحلة من الورشة. بتتعرض شبكة ٣ أعمدة تحت اسم المرحلة.
+  final List<ImageProvider> photos;
 }
 
-/// «الإنتاج والتسليم» على السلم: تقدم، مراحل، ومحادثة الفني.
+/// «التنفيذ والتسليم» على السلم: تقدم، مراحل (بصورها وتاريخها)، ومحادثة الفني.
 class ProductionView extends StatelessWidget {
   const ProductionView({
     super.key,
@@ -165,6 +173,9 @@ class _StageRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // المرحلة اللي لسه ما بدأتش بتقول «لسه ما بدأ» بدل ما تسيب سطر فاضي.
+    final stateLabel = stage.dateLabel ??
+        (stage.state == 'next' ? 'لسه ما بدأ' : null);
     final done = stage.state == 'done';
     final current = stage.state == 'current';
     final fill = done
@@ -212,15 +223,49 @@ class _StageRow extends StatelessWidget {
               children: [
                 Text(stage.title,
                     style: AppText.of(context).body.copyWith(height: 1.5)),
+                if (stateLabel != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 1),
+                    child: Text(stateLabel, style: AppText.of(context).tiny),
+                  ),
                 if (stage.note != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 1),
                     child: Text(stage.note!,
                         style: AppText.of(context).tiny),
                   ),
+                if (stage.photos.isNotEmpty) _StagePhotos(stage.photos),
               ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// شبكة صور المرحلة: ٣ أعمدة، مربعات، نفس زوايا الصور في باقي الشاشات.
+class _StagePhotos extends StatelessWidget {
+  const _StagePhotos(this.photos);
+
+  final List<ImageProvider> photos;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpace.s8),
+      child: GridView.count(
+        crossAxisCount: 3,
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        mainAxisSpacing: AppSpace.s6,
+        crossAxisSpacing: AppSpace.s6,
+        children: [
+          for (final p in photos)
+            ClipRRect(
+              borderRadius: BorderRadius.circular(AppRadius.row),
+              child: Image(image: p, fit: BoxFit.cover),
+            ),
         ],
       ),
     );
