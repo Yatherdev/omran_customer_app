@@ -78,14 +78,14 @@ class ConversationsBody extends ConsumerWidget {
         AppSpace.x6,
       ),
       children: [
-        // الهيدر: الجرس على الشمال، والعنوان على اليمين.
+        // الهيدر: العنوان على اليمين (بداية السطر في RTL) والجرس على الشمال.
+        // أول ابن في Row في RTL بيقعد على اليمين، فالعمود الأول والعنوان
+        // جواه بيبدأ من اليمين، والجرس آخر ابن = الشمال.
         Row(
           children: [
-            const AppBellButton(),
-            const SizedBox(width: AppSpace.x3),
             Expanded(
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('المحادثات', style: AppText.of(context).title),
                   const SizedBox(height: 2),
@@ -96,6 +96,8 @@ class ConversationsBody extends ConsumerWidget {
                 ],
               ),
             ),
+            const SizedBox(width: AppSpace.x3),
+            const AppBellButton(),
           ],
         ),
         const SizedBox(height: AppSpace.x4),

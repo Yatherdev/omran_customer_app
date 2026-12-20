@@ -52,14 +52,13 @@ class AccountHubScreen extends ConsumerWidget {
                 AppSpace.x6,
               ),
               children: [
-                // الهيدر: الجرس على الشمال، والعنوان على اليمين.
+                // الهيدر: العنوان على اليمين (بداية السطر في RTL) والجرس على
+                // الشمال — زي باقي الشاشات.
                 Row(
                   children: [
-                    const AppBellButton(),
-                    const SizedBox(width: AppSpace.x3),
                     Expanded(
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text('حسابي', style: AppText.of(context).title),
                           const SizedBox(height: 2),

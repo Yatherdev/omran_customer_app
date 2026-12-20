@@ -239,7 +239,7 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
         AppSectionCard(
           title: s.title,
           caption: s.caption,
-          image: s.image,
+          icon: s.icon,
           selected: _orderOf(name) > 0,
           badge: _orderOf(name) > 0 ? arDigits(_orderOf(name)) : null,
           onTap: () => _toggle(name),

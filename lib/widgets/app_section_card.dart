@@ -1,21 +1,19 @@
 import 'package:flutter/material.dart';
+import '../core/kit/app_icons.dart';
 import '../core/theme/theme.dart';
 import 'selectable_card.dart';
 
 /// One card in the section grid: 1.5px border, radius 14, white; the chosen one
-/// takes a walnut border and #F7F2EB fill. The furniture drawing sits at the
-/// top-start, then name 11/700, caption 9/#7A6B5E in the customer's own words.
-/// Two columns, 8px gap. Never a Material Card: it brings its own elevation
-/// and radius and the grid stops matching.
-/// ارتفاع رسمة القسم جوه الكارت. التصميم بيحط الرسمة فوق الاسم والكابشن.
-const double _artHeight = 64;
-
+/// takes a walnut border and #F7F2EB fill. A flat 30×30 icon square at the top
+/// center, then the name, then the caption — both centered under the icon, so
+/// the card reads as one block. Two columns, 8px gap. Never a Material Card: it
+/// brings its own elevation and radius and the grid stops matching.
 class AppSectionCard extends StatelessWidget {
   const AppSectionCard({
     super.key,
     required this.title,
     required this.caption,
-    required this.image,
+    required this.icon,
     this.selected = false,
     this.badge,
     this.onTap,
@@ -23,8 +21,9 @@ class AppSectionCard extends StatelessWidget {
 
   final String title;
   final String caption;
-  /// رسمة الأثاث من التصميم المعتمد — بديل الأيقونة المسطحة.
-  final String image;
+
+  /// أيقونة القسم المسطحة من `OmranIcons` — مش رسمة أثاث.
+  final String icon;
   final bool selected;
 
   /// The customer's selection order on a room card: ١، ٢، ٣ … Null on a card
@@ -37,32 +36,35 @@ class AppSectionCard extends StatelessWidget {
     return SelectableCard(
       selected: selected,
       onTap: onTap,
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 10),
+      padding: const EdgeInsets.fromLTRB(8, 10, 8, 10),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          // الأيقونة في النص فوق، ورقم الاختيار في الركن لو الكارت مختار.
+          Stack(
+            alignment: AlignmentDirectional.center,
             children: [
-              Expanded(
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Image.asset(
-                    image,
-                    height: _artHeight,
-                    fit: BoxFit.contain,
-                  ),
+              AppSectionIcon(icon),
+              if (badge != null)
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: _OrderBadge(badge!),
                 ),
-              ),
-              if (badge != null) _OrderBadge(badge!),
             ],
           ),
-          const SizedBox(height: 6),
-          Text(title, style: AppType.of(context).sectionCardTitle),
-          const SizedBox(height: 1),
+          const SizedBox(height: 7),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppType.of(context).sectionCardTitle,
+          ),
+          const SizedBox(height: 2),
           Text(
             caption,
+            textAlign: TextAlign.center,
             style: AppType.of(context).sectionCardCaption,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,

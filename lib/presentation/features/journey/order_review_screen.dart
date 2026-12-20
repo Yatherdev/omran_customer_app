@@ -48,11 +48,8 @@ final _reviewPhotoUrlsProvider =
   return out;
 });
 
-/// هيدر «المراجعة الفنية»: عددين دايمًا، ومفيش «·» جنب خانة فاضية.
-String _headerSubtitle(int rooms, int photos) {
-  final roomPart = rooms <= 1 ? 'قطعة واحدة' : '${formatCountAr(rooms)} أوض';
-  return '$roomPart · ${formatCountAr(photos)} صور · راجعها الخبير قبل التصنيع';
-}
+/// قيمة العدّاد: «—» بدل صفر، عشان الخانة ما تطلعش نقطة أو فاضية.
+String _countOrDash(int n) => n > 0 ? formatCountAr(n) : '—';
 
 /// /order/:id/review — «المراجعة الفنية»: the technician's review grouped by
 /// room, with per-photo pins and the customer's replies.
@@ -149,18 +146,6 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
   @override
   Widget build(BuildContext context) {
     final snap = ref.watch(_reviewProvider(widget.requestId));
-    final data = snap.valueOrNull;
-    String? subtitle;
-    if (data != null) {
-      final rooms = (data['rooms'] as List? ?? const [])
-          .whereType<Map<String, dynamic>>()
-          .toList();
-      var photos = 0;
-      for (final r in rooms) {
-        photos += (r['photos'] as List? ?? const []).length;
-      }
-      subtitle = _headerSubtitle(rooms.length, photos);
-    }
     return LiveRefresh(
       specs: [
         ('order_reviews', 'request_id', widget.requestId),
@@ -173,8 +158,11 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
       onEvent: () => ref.invalidate(_reviewProvider(widget.requestId)),
       child: Scaffold(
         appBar: JourneyAppBar(
+          // الهيدر على السلم: العنوان ٢٠/٧٠٠ والرقم تحته في نفس البلوك،
+          // ومحاذاة للبداية. السطر الفرعي اتشال لأنه كان بيكرر عدد القطع
+          // والصور اللي في الكارت تحت، والجملة نفسها موجودة في صف «المراجعة».
+          stacked: true,
           title: 'المراجعة الفنية',
-          subtitle: subtitle,
           reference: 'طلب رقم ${ltrIsolate(orderRef(widget.requestId))}',
         ),
         body: snap.when(
@@ -287,26 +275,18 @@ class _ReviewBody extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    const OmranStatusPill(
-                      label: 'قيد المراجعة',
-                      tone: OmranPillTone.warm,
-                    ),
-                    const Spacer(),
-                    const Icon(
-                      Icons.schedule,
-                      size: 16,
-                      color: AppColors.brass,
-                    ),
-                  ],
+                // الشريحة لوحدها في سطرها — مفيش أيقونة معلّقة في الطرف التاني.
+                const OmranStatusPill(
+                  label: 'قيد المراجعة',
+                  tone: OmranPillTone.warm,
                 ),
                 const SizedBox(height: AppSpace.x2),
                 Text('الورشة لسه بتراجع طلبك', style: section),
                 const SizedBox(height: AppSpace.x2),
                 Text(
                   _waitingLine(),
-                  style: AppText.of(context).bodyMedium
+                  style: AppText.of(context)
+                      .body
                       .copyWith(color: AppColors.muted, height: 1.7),
                 ),
               ],
@@ -321,22 +301,24 @@ class _ReviewBody extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpace.x3),
+          // مفيش أوض = مفيش حاجة نقول إنها وصلت: الكارت بيتشال بدل ما
+          // يعرض أصفار (الصفر العربي-هندي شكله نقطة) أو شرطات.
+          if (rooms.isNotEmpty) ...[
           OmranSurface(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('إيه اللي وصلنا منك',
-                    style: section.copyWith(fontSize: 14.5)),
+                Text('إيه اللي وصلنا منك', style: section),
                 const SizedBox(height: AppSpace.x2),
                 Row(
                   children: [
                     OmranStatTile(
-                      value: formatCountAr(rooms.length),
+                      value: _countOrDash(rooms.length),
                       label: rooms.length <= 1 ? 'قطعة' : 'قطع',
                     ),
                     const SizedBox(width: 7),
                     OmranStatTile(
-                      value: formatCountAr(photos),
+                      value: _countOrDash(photos),
                       label: 'صور',
                     ),
                   ],
@@ -349,12 +331,13 @@ class _ReviewBody extends StatelessWidget {
               ],
             ),
           ),
+          ],
           const SizedBox(height: AppSpace.x3),
           OmranSurface(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('إيه اللي جاي', style: section.copyWith(fontSize: 14.5)),
+                Text('إيه اللي جاي', style: section),
                 const SizedBox(height: AppSpace.x2),
                 const OmranNextStepRow(
                   index: '١',
@@ -375,7 +358,6 @@ class _ReviewBody extends StatelessWidget {
           const SizedBox(height: AppSpace.x3),
           Text(
             'هيوصلك إشعار أول ما المراجعة تخلص.',
-            textAlign: TextAlign.center,
             style: caption.copyWith(color: AppColors.faint),
           ),
         ],

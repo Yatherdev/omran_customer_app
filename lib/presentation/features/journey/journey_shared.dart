@@ -8,14 +8,23 @@ import '../../../widgets/app_image.dart';
 /// Pushed-screen app bar: back chevron, centred title, trailing reference.
 class JourneyAppBar extends StatelessWidget implements PreferredSizeWidget {
   const JourneyAppBar(
-      {super.key, required this.title, this.reference, this.subtitle});
+      {super.key,
+      required this.title,
+      this.reference,
+      this.subtitle,
+      this.stacked = false});
 
   final String title;
   final String? reference;
   final String? subtitle;
 
+  /// الهيدر المكدّس: العنوان ٢٠/٧٠٠ والرقم تحته في نفس البلوك، ومحاذاة
+  /// للبداية — بدل عنوان في نص الشاشة ورقم في الطرف التاني.
+  /// افتراضيًا false، فمفيش شاشة تانية بتتغير.
+  final bool stacked;
+
   @override
-  Size get preferredSize => const Size.fromHeight(48);
+  Size get preferredSize => Size.fromHeight(stacked ? 66 : 48);
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +32,8 @@ class JourneyAppBar extends StatelessWidget implements PreferredSizeWidget {
       backgroundColor: AppColors.page,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
-      centerTitle: true,
+      centerTitle: !stacked,
+      titleSpacing: stacked ? 0 : NavigationToolbar.kMiddleSpacing,
       leadingWidth: 56,
       leading: Padding(
         padding: const EdgeInsetsDirectional.only(start: 12),
@@ -40,25 +50,45 @@ class JourneyAppBar extends StatelessWidget implements PreferredSizeWidget {
           ),
         ),
       ),
-      title: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(title,
-              maxLines: 1,
-              softWrap: false,
-              overflow: TextOverflow.ellipsis,
-              style: AppText.of(context).bodyMedium.copyWith(
-                  fontWeight: FontWeight.w700, color: AppColors.heading)),
-          if (subtitle != null)
-            Text(subtitle!,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppText.of(context).tiny
-                    .copyWith(color: AppColors.disabledText)),
-        ],
-      ),
+      title: stacked
+          ? Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // السلم: عنوان الشاشة ٢٠/٧٠٠، والرقم ١٠/٤٠٠ تحته.
+                Text(title,
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.of(context).title),
+                if (reference != null && reference!.isNotEmpty)
+                  Text(reference!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.of(context)
+                          .tiny
+                          .copyWith(color: AppColors.fieldLabel)),
+              ],
+            )
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(title,
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.of(context).bodyMedium.copyWith(
+                        fontWeight: FontWeight.w700, color: AppColors.heading)),
+                if (subtitle != null)
+                  Text(subtitle!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.of(context).tiny
+                          .copyWith(color: AppColors.disabledText)),
+              ],
+            ),
       actions: [
-        if (reference != null && reference!.isNotEmpty)
+        if (!stacked && reference != null && reference!.isNotEmpty)
           Padding(
             padding: const EdgeInsetsDirectional.only(end: 16),
             child: Center(

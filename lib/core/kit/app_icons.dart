@@ -20,6 +20,9 @@ abstract final class OmranIcons {
   static const bed = "<path d='M3 18v-6h18v6'/><path d='M3 12V8h8v4'/><circle cx='6.5' cy='10' r='1.6'/><path d='M3 18v2M21 18v2'/>";
   static const sofa = "<path d='M4 12V8a2 2 0 012-2h12a2 2 0 012 2v4'/><path d='M2 12h20v6H2z'/><path d='M5 18v2M19 18v2'/>";
   static const chair = "<path d='M6 10V5h12v5'/><path d='M4 10h16v6H4z'/><path d='M6 16v4M18 16v4'/>";
+  static const closet = "<path d='M5 4h14v16H5z'/><path d='M12 4v16'/><path d='M9.4 11v2M14.6 11v2'/>";
+  static const bunk = "<path d='M3 18v-7h18v7'/><path d='M3 11V8h8v3'/><path d='M3 14h18'/><path d='M3 18v2M21 18v2'/>";
+  static const table = "<path d='M3 10h18'/><path d='M6 10v9M18 10v9'/><path d='M8 4v6M16 4v6'/>";
   static const tv = "<rect x='3' y='5' width='18' height='12' rx='2'/><path d='M8 21h8'/><path d='M12 17v4'/>";
   static const image = "<rect x='3' y='5' width='18' height='14' rx='2'/><circle cx='8.5' cy='10' r='1.4'/><path d='M4 17l5-4 4 3 3-2 4 3'/>";
   static const upload = "<path d='M12 16V5'/><path d='M8 9l4-4 4 4'/><path d='M4 16v3h16v-3'/>";

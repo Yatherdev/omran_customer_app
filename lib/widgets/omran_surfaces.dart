@@ -192,10 +192,10 @@ class OmranKeyValueRow extends StatelessWidget {
             child: Text(
               value,
               textAlign: TextAlign.end,
-              style: AppText.of(context).caption.copyWith(
-                    color: AppColors.heading,
-                    fontWeight: FontWeight.w400,
-                  ),
+              // القيمة نص ١٤/٤٠٠ بلون العناوين: وزن عادي زي السلم، مش عنوان.
+              style: AppText.of(context)
+                  .body
+                  .copyWith(color: AppColors.heading),
             ),
           ),
         ],
@@ -225,10 +225,8 @@ class OmranStatTile extends StatelessWidget {
           children: [
             Text(
               value,
-              style: AppText.of(context).section.copyWith(
-                    color: AppColors.heading,
-                    fontWeight: FontWeight.w800,
-                  ),
+              // السلم: الرقم الكبير ٢٠/٧٠٠ (AppText.title) — مش مقاس مخترع.
+              style: AppText.of(context).title.copyWith(height: 1.2),
             ),
             const SizedBox(height: 1),
             Text(label, style: AppText.of(context).tiny),
