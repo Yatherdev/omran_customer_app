@@ -251,8 +251,8 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
                   iconPaths: OmranIcons.alert,
                 ),
           body: SectionsPickerView(
-            intro: 'اختار الأوضة اللي عايز تعملها. بعدها بنسأل أسئلتها '
-                'ومقاساتها.',
+            intro: 'اختار الأوضة اللي عايز تعملها. بعدها بناخد صورها ونسأل '
+                'أسئلتها ومقاساتها.',
             sections: [
               for (final s in omranSections)
                 OmranSectionChoice(
