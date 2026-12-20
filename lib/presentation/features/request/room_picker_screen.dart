@@ -11,7 +11,6 @@ import '../../../data/request_repository.dart';
 import '../../../core/nav_guard.dart';
 import '../../../core/kit/app_icons.dart';
 import '../../../core/kit/app_sections.dart';
-import '../../../widgets/app_button.dart';
 import '../../../widgets/app_flow_scaffold.dart';
 import 'section_content.dart';
 import '../../../widgets/app_skeleton.dart';
@@ -217,7 +216,7 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
     final step = plan.stepOf(JourneyPlan.roomsKey);
     return async.when(
       loading: () => AppFlowScaffold(
-        title: 'الأوض',
+        title: 'أقسام الطلب',
         steps: plan.bar,
         step: step,
         onBack: () => goBack(context),
@@ -238,7 +237,7 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
     final plan = journeyPlanOf(ref, _requestId);
     final step = plan.stepOf(JourneyPlan.roomsKey);
     return AppFlowScaffold(
-      title: 'الأوض',
+      title: 'أقسام الطلب',
       steps: plan.bar,
       step: step,
       onBack: () => goBack(context),
@@ -270,10 +269,7 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
             onDone: () => _next(rows),
             actionLabel: 'كمّل لتصوير الأوض',
           ),
-          secondary: AppButtonSecondary(
-            label: 'رجوع للرئيسية',
-            onPressed: () => goBack(context),
-          ),
+
     );
   }
 }
