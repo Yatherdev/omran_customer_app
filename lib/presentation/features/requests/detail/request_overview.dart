@@ -301,6 +301,12 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
     final due = requestId == null
         ? null
         : ref.watch(myDuePaymentsProvider).valueOrNull?[requestId];
+    // صفوف الدفعات بتتعمل وقت اعتماد العرض، فوجودها معناه إن الطلب عنده
+    // عرض معتمد — والمدخل بيفضل ظاهر بعد كده في أي وقت.
+    final payments = requestId == null
+        ? const <OrderPaymentRow>[]
+        : ref.watch(orderPaymentsProvider(requestId)).valueOrNull ??
+            const <OrderPaymentRow>[];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -447,6 +453,16 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
             ),
           ],
         ],
+        if (payments.isNotEmpty) ...[
+          SizedBox(height: context.sizes.d(2.4 * Sizes.designWidth / 100).clamp(7, 12)),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: AppSpace.rowPadH),
+            child: _PaymentsEntryRow(
+              due: due,
+              onTap: () => context.push('/request/$requestId/payments'),
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -481,6 +497,66 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
         photos: _photos,
         urls: _urls,
         onChanged: _onPhotosChanged,
+      ),
+    );
+  }
+}
+
+/// مدخل «دفعات الطلب»: صف زي صفوف الشاشة — أيقونة، عنوان، وسهم على الشمال.
+class _PaymentsEntryRow extends StatelessWidget {
+  const _PaymentsEntryRow({required this.due, required this.onTap});
+
+  final DuePayment? due;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(
+        context.sizes.d(4 * Sizes.designWidth / 100).clamp(12, 18));
+    return Material(
+      color: AppColors.accentSoft,
+      borderRadius: radius,
+      child: InkWell(
+        borderRadius: radius,
+        onTap: onTap,
+        child: Container(
+          padding: EdgeInsets.symmetric(
+            horizontal: context.sizes.d(2.6 * Sizes.designWidth / 100).clamp(8, 12),
+            vertical: context.sizes.d(2.6 * Sizes.designWidth / 100).clamp(8, 12),
+          ),
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            border: Border.all(color: AppColors.border2),
+          ),
+          child: Row(
+            children: [
+              const Icon(Icons.payments_outlined,
+                  size: 18, color: AppColors.primary),
+              const SizedBox(width: 9),
+              Expanded(
+                child: Text(
+                  'دفعات الطلب',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: context.sizes.f(3.2 * Sizes.designWidth / 100).clamp(11, 13.5),
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primary,
+                  ),
+                ),
+              ),
+              if (due != null)
+                Text(
+                  formatEgp(due!.totalEgp),
+                  style: TextStyle(
+                    fontSize: context.sizes.f(2.9 * Sizes.designWidth / 100).clamp(10, 12),
+                    color: AppColors.warm,
+                  ),
+                ),
+              const Icon(Icons.chevron_right, size: 18, color: AppColors.faint),
+            ],
+          ),
+        ),
       ),
     );
   }
