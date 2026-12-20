@@ -70,16 +70,8 @@ class OmranRequestRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: AppSpace.s8),
-            Flexible(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: AlignmentDirectional.centerEnd,
-                child: OmranStatusPill(label: status, tone: tone),
-              ),
-            ),
-            const SizedBox(width: AppSpace.s6),
-            const Icon(Icons.chevron_right,
-                size: AppIconSize.md, color: AppColors.faint),
+            // الأيقونة على اليمين بتقول «افتح» — مفيش داعي لسهم كمان.
+            OmranStatusPill(label: status, tone: tone),
           ],
         ),
       ),

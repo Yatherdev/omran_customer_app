@@ -26,7 +26,8 @@ class AboutScreen extends StatelessWidget {
           phones:
               '${ltrIsolate(WorkshopInfo.phone1Dial)} و ${ltrIsolate(WorkshopInfo.phone2Dial)}',
           hours: WorkshopInfo.hours,
-          version: snap.data?.version ?? '١.٠.٠',
+          // رقم الإصدار معرّف لاتيني زي باقي المعرّفات (ADR 004).
+          version: ltrIsolate(snap.data?.version ?? '1.0.0'),
           onPrivacy: () => context.push('/account/legal/privacy'),
           onTerms: () => context.push('/account/legal/terms'),
           onReplacement: () => context.push('/account/legal/replacement'),

@@ -120,6 +120,8 @@ class OmranStatusPill extends StatelessWidget {
           ],
           Text(
             label,
+            maxLines: 1,
+            softWrap: false,
             style: AppText.of(context).tiny.copyWith(
                   color: fg,
                   fontWeight: FontWeight.w700,
