@@ -34,6 +34,20 @@ class TransferProofView extends StatelessWidget {
     this.fileName,
     this.busy = false,
     this.infoNote,
+    this.transferNumber = '',
+    this.onTransferNumber,
+    this.transferLabel = 'رقم عملية التحويل',
+    this.transferHint = 'الرقم اللي ظهر لك في تطبيق البنك أو المحفظة',
+    this.instructionsTitle = 'تعليمات التحويل',
+    this.payeeLabel = 'حوّل على',
+    this.walletLabel = 'محفظة إلكترونية',
+    this.walletNumber,
+    this.instapayLabel = 'إنستاباي',
+    this.instapayNumber,
+    this.transferNoteLabel = 'البيان',
+    this.transferNote,
+    this.steps = const <String>[],
+    this.onCopy,
   });
 
   final String amountLabel;
@@ -46,6 +60,29 @@ class TransferProofView extends StatelessWidget {
   final String? fileName;
   final bool busy;
   final String? infoNote;
+
+  /// رقم عملية التحويل اللي العميل بيلاقيه في تطبيق البنك/المحفظة.
+  /// البنك بيحتاجه عشان يطابق الدفعة، فمكانه هنا مش في الملاحظات.
+  final String transferNumber;
+  final ValueChanged<String>? onTransferNumber;
+  final String transferLabel;
+  final String transferHint;
+
+  /// تعليمات التحويل: الأرقام والبيان والخطوات. الأرقام بتيجي من app_config،
+  /// مش متثبتة هنا.
+  final String instructionsTitle;
+  final String payeeLabel;
+  final String walletLabel;
+  final String? walletNumber;
+  final String instapayLabel;
+  final String? instapayNumber;
+  final String transferNoteLabel;
+  final String? transferNote;
+  final List<String> steps;
+
+  /// بينده برقم الحساب لما العميل يدوس على أيقونة النسخ. الشاشة هي اللي
+  /// بتنسخ وتوري «اتنسخ». null = الأيقونة مش بتظهر.
+  final ValueChanged<String>? onCopy;
 
   @override
   Widget build(BuildContext context) {
@@ -100,11 +137,33 @@ class TransferProofView extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppSpace.s12),
+              _Instructions(
+                title: instructionsTitle,
+                amountLabel: amountLabel,
+                amount: amount,
+                payeeLabel: payeeLabel,
+                walletLabel: walletLabel,
+                walletNumber: walletNumber,
+                instapayLabel: instapayLabel,
+                instapayNumber: instapayNumber,
+                noteLabel: transferNoteLabel,
+                note: transferNote,
+                steps: steps,
+                onCopy: onCopy,
+              ),
+              const SizedBox(height: AppSpace.s12),
               OmranUploadBox(
                 label: 'ارفع صورة التحويل',
                 hint: 'صورة واضحة فيها المبلغ والتاريخ',
                 onTap: onUpload,
                 fileName: fileName,
+              ),
+              const SizedBox(height: AppSpace.s12),
+              _TransferNumberField(
+                initial: transferNumber,
+                label: transferLabel,
+                hint: transferHint,
+                onChanged: onTransferNumber,
               ),
               if (infoNote != null) ...[
                 const SizedBox(height: AppSpace.s10),
@@ -122,10 +181,10 @@ class TransferProofView extends StatelessWidget {
                           size: AppIconSize.md, color: AppColors.primary),
                       const SizedBox(width: AppSpace.s8),
                       Expanded(
-                        child: Text(infoNote!,
-                            style: AppText.of(context)
-                                .caption
-                                .copyWith(fontSize: AppFont.caption)),
+                        child: Text(
+                          infoNote!,
+                          style: AppText.of(context).caption,
+                        ),
                       ),
                     ],
                   ),
@@ -173,6 +232,260 @@ class TransferProofView extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// حقل رقم عملية التحويل — نفس شكل حقول التطبيق (fill + حد رفيع + ارتفاع الحقل).
+class _TransferNumberField extends StatelessWidget {
+  const _TransferNumberField({
+    required this.initial,
+    required this.label,
+    required this.hint,
+    this.onChanged,
+  });
+
+  final String initial;
+  final String label;
+  final String hint;
+  final ValueChanged<String>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(bottom: AppSpace.s6, right: 2),
+          child: Text(label, style: AppText.of(context).section),
+        ),
+        TextFormField(
+          initialValue: initial,
+          onChanged: onChanged,
+          textDirection: TextDirection.ltr,
+          textAlign: TextAlign.right,
+          style: AppText.of(context).body.copyWith(color: AppColors.heading),
+          decoration: InputDecoration(
+            hintText: hint,
+            hintStyle: AppText.of(context).caption,
+            hintTextDirection: TextDirection.rtl,
+            filled: true,
+            fillColor: AppColors.inputFill,
+            contentPadding: const EdgeInsets.symmetric(
+                horizontal: AppSpace.s14, vertical: AppSpace.s12),
+            constraints: const BoxConstraints(minHeight: AppSize.fieldMinHeight),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(AppRadius.control),
+              borderSide: const BorderSide(color: AppColors.inputBorder),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(AppRadius.control),
+              borderSide: const BorderSide(color: AppColors.inputBorder),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(AppRadius.control),
+              borderSide: const BorderSide(
+                  color: AppColors.primary, width: AppBorder.focus),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// تعليمات التحويل: المبلغ، حسابات الاستلام، البيان، والخطوات المرقّمة.
+/// من غيرها العميل مش عارف يحوّل فين ولا يكتب إيه في البيان.
+class _Instructions extends StatelessWidget {
+  const _Instructions({
+    required this.title,
+    required this.amountLabel,
+    required this.amount,
+    required this.payeeLabel,
+    required this.walletLabel,
+    required this.walletNumber,
+    required this.instapayLabel,
+    required this.instapayNumber,
+    required this.noteLabel,
+    required this.note,
+    required this.steps,
+    this.onCopy,
+  });
+
+  final String title;
+  final String amountLabel;
+  final String amount;
+  final String payeeLabel;
+  final String walletLabel;
+  final String? walletNumber;
+  final String instapayLabel;
+  final String? instapayNumber;
+  final String noteLabel;
+  final String? note;
+  final List<String> steps;
+
+  /// بينده برقم الحساب لما العميل يدوس على أيقونة النسخ. الشاشة هي اللي
+  /// بتنسخ وتوري «اتنسخ». null = الأيقونة مش بتظهر.
+  final ValueChanged<String>? onCopy;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppText.of(context);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppSpace.s14),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        border: Border.all(color: AppColors.hairline),
+        boxShadow: AppShadow.card,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: text.section),
+          const SizedBox(height: AppSpace.s10),
+          _InstructionRow(
+            label: amountLabel,
+            value: amount,
+            ltr: true,
+          ),
+          _InstructionRow(
+            label: payeeLabel,
+            value: null,
+          ),
+          if (walletNumber != null)
+            _InstructionRow(
+              label: walletLabel,
+              value: walletNumber,
+              ltr: true,
+              indented: true,
+              onCopy: onCopy,
+            ),
+          if (instapayNumber != null)
+            _InstructionRow(
+              label: instapayLabel,
+              value: instapayNumber,
+              ltr: true,
+              indented: true,
+              onCopy: onCopy,
+            ),
+          if (note != null)
+            _InstructionRow(
+              label: noteLabel,
+              value: note,
+              indented: false,
+            ),
+          if (steps.isNotEmpty) ...[
+            const SizedBox(height: AppSpace.s12),
+            for (var i = 0; i < steps.length; i++)
+              Padding(
+                padding: EdgeInsets.only(
+                    bottom: i == steps.length - 1 ? 0 : AppSpace.s8),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 20,
+                      height: 20,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: AppColors.accentSoft,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: AppColors.warmBorder),
+                      ),
+                      child: Text(
+                        '${i + 1}',
+                        style: AppType.of(context)
+                            .pill
+                            .copyWith(color: AppColors.labelSection),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpace.s8),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 1),
+                        child: Text(
+                          steps[i],
+                          style: text.caption.copyWith(
+                            height: 1.6,
+                            color: AppColors.body,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _InstructionRow extends StatelessWidget {
+  const _InstructionRow({
+    required this.label,
+    required this.value,
+    this.ltr = false,
+    this.indented = false,
+    this.onCopy,
+  });
+
+  final String label;
+  final String? value;
+  final bool ltr;
+  final bool indented;
+  final ValueChanged<String>? onCopy;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppText.of(context);
+    return Padding(
+      padding: EdgeInsets.only(
+        top: AppSpace.s6,
+        right: indented ? AppSpace.s10 : 0,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: text.caption.copyWith(
+                color: indented ? AppColors.faint : AppColors.body,
+              ),
+            ),
+          ),
+          const SizedBox(width: AppSpace.s10),
+          if (value != null)
+            Text(
+              value!,
+              textDirection: ltr ? TextDirection.ltr : null,
+              style: text.caption.copyWith(
+                fontWeight: FontWeight.w700,
+                color: AppColors.heading,
+              ),
+            ),
+          if (value != null && onCopy != null)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: AppSpace.s6),
+              child: InkWell(
+                onTap: () => onCopy!(value!),
+                borderRadius: BorderRadius.circular(AppRadius.pill),
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpace.s4),
+                  child: Icon(
+                    Icons.copy_rounded,
+                    size: AppIconSize.sm,
+                    color: AppColors.faint,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

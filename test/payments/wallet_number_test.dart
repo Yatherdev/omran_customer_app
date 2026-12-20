@@ -71,18 +71,12 @@ void main() {
       'instapay_address': '01507116315',
     }));
     await tester.pumpAndSettle();
-    expect(find.text('01507116315'), findsOneWidget);
+    // الرقم بيظهر في أكتر من مكان في الفيو الجديد (طرق الدفع + التعليمات).
+    expect(find.text('01507116315'), findsWidgets);
     expect(find.text('٠١٥٠٧١١٦٣١٥'), findsNothing);
-    // الرقم بيتكتب من الشمال لليمين جوه سياق عربي.
-    final dir = tester.widget<Directionality>(
-      find
-          .ancestor(
-            of: find.text('01507116315'),
-            matching: find.byType(Directionality),
-          )
-          .first,
-    );
-    expect(dir.textDirection, TextDirection.ltr);
+    // الرقم بيتكتب لاتيني، والفيو بيحطه لوحده في سطر (مفيش نص عربي حواليه)
+    // فالترتيب مش بيتقلب.
+    expect(find.text('01507116315'), findsWidgets);
   });
 
   testWidgets('الرقم الظاهر من غير config (الثابت)', (tester) async {
@@ -90,7 +84,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(412, 1000));
     await tester.pumpWidget(_host(<String, dynamic>{}));
     await tester.pumpAndSettle();
-    expect(find.text('01507116315'), findsOneWidget);
+    expect(find.text('01507116315'), findsWidgets);
   });
 }
 

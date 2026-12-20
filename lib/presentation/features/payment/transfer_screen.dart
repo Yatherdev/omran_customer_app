@@ -2,19 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:url_launcher/url_launcher.dart';
-import 'dart:ui' as ui;
 
 import '../../../core/workshop_info.dart';
 import '../../../widgets/feedback.dart';
 import '../../../core/app_error_reporter.dart';
-import '../quote_doc/quote_document.dart';
+import 'package:image_picker/image_picker.dart';
+
+import '../../../core/error_log.dart';
 import 'payment_data.dart';
+import 'transfer_proof_view.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_dialogs.dart';
 
 
-class TransferInstructionsScreen extends ConsumerWidget {
+class TransferInstructionsScreen extends ConsumerStatefulWidget {
   const TransferInstructionsScreen({
     super.key,
     required this.requestId,
@@ -24,7 +25,81 @@ class TransferInstructionsScreen extends ConsumerWidget {
   final String requestId;
   final String method; // 'vodafone_cash' | 'instapay'
 
-  bool get _isVodafone => method == 'vodafone_cash';
+  @override
+  ConsumerState<TransferInstructionsScreen> createState() =>
+      _TransferState();
+}
+
+class _TransferState extends ConsumerState<TransferInstructionsScreen> {
+  final _picker = ImagePicker();
+  XFile? _image;
+  final _refController = TextEditingController();
+  late String _method = widget.method;
+  bool _busy = false;
+
+  String get requestId => widget.requestId;
+  bool get _isVodafone => _method == 'vodafone_cash';
+
+  @override
+  void dispose() {
+    _refController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pick() async {
+    try {
+      final f = await _picker.pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 1600,
+        imageQuality: 80,
+      );
+      if (f != null && mounted) setState(() => _image = f);
+    } on PlatformException catch (e) {
+      if (!mounted) return;
+      final denied =
+          e.code.contains('access_denied') || e.code.contains('permission');
+      showOmranToast(
+        context,
+        denied
+            ? 'التطبيق محتاج إذن الصور. افتح إعدادات الموبايل واسمح بيه.'
+            : 'مش قادرين نفتح صور الموبايل، جرّب تاني.',
+      );
+    } catch (e) {
+      if (mounted) {
+        showOmranToast(context, 'مش قادرين نفتح صور الموبايل، جرّب تاني.');
+      }
+    }
+  }
+
+  Future<void> _send(OrderPayment pay) async {
+    final img = _image;
+    if (img == null || _busy) return;
+    setState(() => _busy = true);
+    try {
+      final bytes = await img.readAsBytes();
+      await ref.read(paymentRepositoryProvider).submitPaymentProof(
+            paymentId: pay.id,
+            requestId: requestId,
+            bytes: bytes,
+            reference: _refController.text.trim().isEmpty
+                ? null
+                : _refController.text.trim(),
+          );
+      ref.invalidate(depositPaymentProvider(requestId));
+      ref.invalidate(orderPaymentProvider(pay.id));
+      if (mounted) {
+        context.pushReplacement(
+          '/pay/$requestId/review?payment=${pay.id}',
+        );
+      }
+    } catch (e) {
+      logError('transfer_screen._send', e);
+      if (mounted) {
+        setState(() => _busy = false);
+        showOmranToast(context, 'مش قادرين نرفع الصورة، جرّب تاني.');
+      }
+    }
+  }
 
   /// نفس الشريط العلوي في الحالات الأربعة، عشان الشكل ما يتغيرش.
   AppBar _bar() => AppBar(
@@ -34,22 +109,13 @@ class TransferInstructionsScreen extends ConsumerWidget {
       );
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final payment = ref.watch(depositPaymentProvider(requestId));
     final configAsync = ref.watch(publicConfigProvider);
     final config = configAsync.valueOrNull;
     final pay = payment.valueOrNull;
     final amount = pay?.amountEgp ?? 0;
     final orderNo = ref.watch(orderNumberProvider(requestId)).valueOrNull ?? '';
-    final cfgNumber =
-        configValue(config, _isVodafone ? 'vodafone_number' : 'instapay_address');
-    // رقم التليفون/المحفظة استثناء من قاعدة الأرقام العربي-هندية (ADR 004):
-    // بيتكتب لاتيني وبترتيب LTR عشان العميل يقراه وينسخه صح.
-    final display = cfgNumber.isEmpty
-        ? (_isVodafone ? WorkshopInfo.vodafoneCashDial : WorkshopInfo.instapay)
-        : cfgNumber;
-    final copy = display;
-    final whatsapp = configValueOr(config, 'whatsapp', WorkshopInfo.whatsappDial);
 
     // إعدادات التحويل لو فشلت بتتسجل، والشاشة بتكمل برسالة «تفاصيل التحويل
     // مش متاحة» اللي موجودة أصلاً تحت.
@@ -107,265 +173,60 @@ class TransferInstructionsScreen extends ConsumerWidget {
       );
     }
 
-    // 4) البيانات موجودة: نفس الشاشة بالحرف زي ما هي.
+    // 4) البيانات موجودة: الفيو الجديد فيه التعليمات كاملة + الرفع +
+    // رقم العملية + التأكيد.
+    final vodafone = configValue(config, 'vodafone_number');
+    final instapay = configValue(config, 'instapay_address');
+    final wallet = vodafone.isEmpty ? WorkshopInfo.vodafoneCashDial : vodafone;
+    // رقم إنستاباي اتر لاتيني زي كل الأرقام (ADR 004).
+    final insta =
+        instapay.isEmpty ? WorkshopInfo.instapayDial : instapay;
     return Scaffold(
       backgroundColor: AppColors.page,
       appBar: _bar(),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          PaymentCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // الاتجاه (أ): ورقة تعليمات رسمية — عنوان، رقم الطلب، المبلغ
-                // والبيان والمحفظة، وبعدها خطوات التحويل.
-                Row(
-                  children: [
-                    Text(
-                      'تعليمات تحويل',
-                      style: TextStyle(
-                        fontSize: context.sizes.f(13.5),
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.heading,
-                      ),
-                    ),
-                    const Spacer(),
-                    Text(
-                      'طلب ${orderNo.isEmpty ? '—' : orderNo}',
-                      style: TextStyle(
-                        fontSize: context.sizes.f(10.5),
-                        color: AppColors.quieterText,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Container(height: 1, color: AppColors.rowLine),
-                const SizedBox(height: 10),
-                _InfoRow(
-                  label: 'المبلغ المطلوب',
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
-                    children: [
-                      Text(
-                        quoteNumAr(amount),
-                        style: TextStyle(
-                          fontFamily: 'Amiri',
-                          fontSize: context.sizes.f(24),
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.primary,
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        'ج.م',
-                        style: TextStyle(
-                          fontFamily: 'Amiri',
-                          fontSize: context.sizes.f(11),
-                          color: AppColors.quietText,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                _InfoRow(
-                  label: 'البيان',
-                  child: Text(
-                    'الدفعة الأولى عند الاعتماد',
-                    textAlign: TextAlign.start,
-                    style: TextStyle(
-                      fontSize: context.sizes.f(12),
-                      color: AppColors.heading,
-                    ),
-                  ),
-                ),
-                if (display.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: Text(
-                      'تفاصيل التحويل مش متاحة حالياً. كلمنا وهنبعتلك الرقم على طول.',
-                      style: TextStyle(
-                        fontSize: context.sizes.f(12),
-                        color: AppColors.quietText,
-                      ),
-                    ),
-                  )
-                else
-                  _InfoRow(
-                    label: _isVodafone ? 'رقم المحفظة' : 'عنوان إنستاباي',
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Directionality(
-                            textDirection: ui.TextDirection.ltr,
-                            child: Text(
-                              display,
-                              textAlign: TextAlign.right,
-                              style: TextStyle(
-                                fontFamily: 'Amiri',
-                                fontSize: context.sizes.f(14.2),
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.heading,
-                              ),
-                            ),
-                          ),
-                        ),
-                        TextButton(
-                          onPressed: () async {
-                            await Clipboard.setData(ClipboardData(text: copy));
-                            if (context.mounted) {
-                              showOmranToast(context, 'تم النسخ');
-                            }
-                          },
-                          child: Text(
-                            'نسخ',
-                            style: TextStyle(
-                              fontSize: context.sizes.f(12),
-                              color: AppColors.primary,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                const SizedBox(height: 10),
-                Container(height: 1, color: AppColors.rowLine),
-                const SizedBox(height: 10),
-                Text(
-                  'خطوات التحويل',
-                  style: TextStyle(
-                    fontSize: context.sizes.f(12.5),
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.heading,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                for (var i = 0; i < 3; i++)
-                  Padding(
-                    padding: EdgeInsets.only(bottom: i == 2 ? 0 : 10),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '${i + 1}.',
-                          style: TextStyle(
-                            fontSize: context.sizes.f(12),
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.primary,
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            switch (i) {
-                              0 => _isVodafone
-                                  ? 'افتح تطبيق فودافون كاش وحوّل المبلغ'
-                                  : 'افتح تطبيق إنستاباي وحوّل المبلغ',
-                              1 =>
-                                'اكتب رقم الطلب في خانة الملاحظات',
-                              _ => 'ارفع صورة التحويل عشان نراجعها',
-                            },
-                            style: TextStyle(
-                              fontSize: context.sizes.f(12),
-                              height: 1.6,
-                              color: AppColors.heading,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                const SizedBox(height: 10),
-                Text(
-                  'بعد ما تحوّل، ارفع صورة التحويل من الزر تحت عشان نراجعها ونأكد الدفعة.',
-                  style: TextStyle(
-                    fontSize: context.sizes.f(11),
-                    height: 1.6,
-                    color: AppColors.quietText,
-                  ),
-                ),
-              ],
-            ),
+      body: TransferProofView(
+        amountLabel: 'المبلغ المطلوب',
+        amount: egpText(amount),
+        amountNote: 'الدفعة الأولى عند الاعتماد',
+        methods: [
+          OmranPayMethod(
+            id: 'vodafone_cash',
+            label: 'فودافون كاش',
+            value: wallet,
+            selected: _method == 'vodafone_cash',
           ),
-          const SizedBox(height: 24),
+          OmranPayMethod(
+            id: 'instapay',
+            label: 'إنستاباي',
+            value: insta,
+            selected: _method == 'instapay',
+          ),
         ],
-      ),
-      bottomNavigationBar: SafeArea(
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-          decoration: const BoxDecoration(
-            color: AppColors.page,
-            border: Border(top: BorderSide(color: AppColors.hairline)),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: FilledButton(
-                  onPressed: () => context.pushReplacement(
-                        '/pay/$requestId/proof?payment=${pay.id}',
-                      ),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
-                  child: Text('رفعت التحويل',
-                      style: TextStyle(
-                          fontSize: context.sizes.f(15),
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.onDarkSoft)),
-                ),
-              ),
-              if (whatsapp.isNotEmpty)
-                TextButton(
-                  onPressed: () => launchUrl(
-                    Uri.parse('https://wa.me/$whatsapp'),
-                    mode: LaunchMode.externalApplication,
-                  ),
-                  child: Text('اسألنا على واتساب',
-                      style: TextStyle(
-                          fontSize: context.sizes.f(12),
-                          color: AppColors.primary)),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-
-/// صف «عنوان / قيمة» جوه ورقة التعليمات: العنوان صغير هادي، والقيمة تحته.
-class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.label, required this.child});
-
-  final String label;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: context.sizes.f(11),
-              color: AppColors.quietText,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Align(alignment: AlignmentDirectional.centerStart, child: child),
+        onMethod: (id) => setState(() => _method = id),
+        onUpload: _pick,
+        onConfirm: () => _send(pay),
+        fileName: _image?.name,
+        busy: _busy,
+        infoNote: 'بعد ما تحوّل، ارفع صورة التحويل عشان نراجعها ونأكد الدفعة.',
+        transferNumber: _refController.text,
+        onTransferNumber: (v) => _refController.text = v,
+        walletLabel: 'محفظة إلكترونية',
+        walletNumber: wallet,
+        instapayLabel: 'إنستاباي',
+        instapayNumber: insta,
+        transferNoteLabel: 'البيان',
+        transferNote: 'دفعة أولى${orderNo.isEmpty ? '' : ' — طلب $orderNo'}',
+        steps: [
+          _isVodafone
+              ? 'افتح تطبيق فودافون كاش وحوّل المبلغ'
+              : 'افتح تطبيق إنستاباي وحوّل المبلغ',
+          'اكتب رقم الطلب في خانة الملاحظات',
+          'ارفع صورة التحويل عشان نراجعها',
         ],
+        onCopy: (value) async {
+          await Clipboard.setData(ClipboardData(text: value));
+          if (context.mounted) showOmranToast(context, 'تم النسخ');
+        },
       ),
     );
   }
