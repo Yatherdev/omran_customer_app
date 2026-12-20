@@ -154,7 +154,7 @@ class _QuoteArrivalScreenState extends ConsumerState<QuoteArrivalScreen> {
                                   ),
                             const Spacer(),
                             Text(
-                              'عرض ${quoteOfferNoAr(d.offerNumber)}',
+                              'عرض ${quoteSealNoAr(d.offerNumber, d.issuedAt)}',
                               style: TextStyle(
                                 fontFamily: AppText.sans,
                                 fontSize: context.sizes.f(13),

@@ -209,7 +209,7 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
         children: [
           Directionality(textDirection: TextDirection.ltr, child:
             Text(
-              'عرض ${quoteOfferNoAr(d.offerNumber)}',
+              'عرض ${quoteSealNoAr(d.offerNumber, d.issuedAt)}',
               style: TextStyle(
                 fontFamily: AppText.sans,
                 fontSize: context.sizes.f(11),

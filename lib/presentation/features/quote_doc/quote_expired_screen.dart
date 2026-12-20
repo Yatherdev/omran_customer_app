@@ -149,7 +149,7 @@ class _QuoteExpiredScreenState extends ConsumerState<QuoteExpiredScreen> {
                         ),
                         const Spacer(),
                         Text(
-                          'عرض ${quoteOfferNoAr(d.offerNumber)}',
+                          'عرض ${quoteSealNoAr(d.offerNumber, d.issuedAt)}',
                           style: TextStyle(
                             fontFamily: AppText.sans,
                             fontSize: context.sizes.f(13),

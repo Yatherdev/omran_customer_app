@@ -5,11 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../data/payment_repository.dart';
 import 'quote_document.dart';
 import 'quote_shared.dart';
 import 'quote_view_screen.dart';
 import '../../../core/theme/theme.dart';
+import '../payment/payment_data.dart';
 import '../payment/workshop_visit_dialog.dart';
 
 class QuoteApprovedScreen extends ConsumerWidget {
@@ -41,12 +41,20 @@ class QuoteApprovedScreen extends ConsumerWidget {
         error: (_, __) => QuoteErrorView(
           onRetry: () => ref.invalidate(quoteViewProvider(versionId)),
         ),
-        data: (data) => _body(context, data),
+        data: (data) {
+          // دفعة لسه مستنية: الزرار يفضل «ادفع الدفعة الأولى» حتى لو الشاشة
+          // اتفتحت تاني بعد الاعتماد، ويودي على صفحة الدفعات.
+          final due = ref
+              .watch(myDuePaymentsProvider)
+              .valueOrNull?[data.snapshot.requestId];
+          return _body(context, data, hasDue: due != null);
+        },
       ),
     );
   }
 
-  Widget _body(BuildContext context, QuoteViewData data) {
+  Widget _body(BuildContext context, QuoteViewData data,
+      {bool hasDue = false}) {
     final d = data.doc;
     final requestId = data.snapshot.requestId;
     final deposit = result?.deposit ?? d.depositEgp;
@@ -78,7 +86,7 @@ class QuoteApprovedScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                'العرض ${quoteOfferNoAr(d.offerNumber)} اتاعتمد باسمك. '
+                'العرض ${quoteSealNoAr(d.offerNumber, d.issuedAt)} اتاعتمد باسمك. '
                 'باقي خطوة واحدة عشان نبدأ التنفيذ.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -186,10 +194,14 @@ class QuoteApprovedScreen extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 QuotePrimaryButton(
-                  label: result == null ? 'افتح الطلب' : 'ادفع الدفعة الأولى',
+                  label: result == null && !hasDue
+                      ? 'افتح الطلب'
+                      : 'ادفع الدفعة الأولى',
                   onTap: () {
                     if (result == null) {
-                      context.pushReplacement('/request/$requestId');
+                      context.push(hasDue
+                          ? '/request/$requestId/payments'
+                          : '/request/$requestId');
                       return;
                     }
                     // كاش في الورشة: رسالة زيارة بس — مفيش حجز ميعاد.

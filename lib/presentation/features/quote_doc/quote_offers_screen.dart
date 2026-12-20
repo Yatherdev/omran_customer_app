@@ -210,9 +210,9 @@ class _OfferRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final name = row.roomName.isEmpty ? 'العرض' : row.roomName;
     final meta = row.isAccepted
-        ? 'اتعتمد · عرض ${quoteOfferNoAr(row.offerNumber)}'
+        ? 'اتعتمد · عرض ${quoteSealNoAr(row.offerNumber, null)}'
         : row.isClosed
-            ? 'اتقفل · عرض ${quoteOfferNoAr(row.offerNumber)}'
+            ? 'اتقفل · عرض ${quoteSealNoAr(row.offerNumber, null)}'
             : 'صالح لحد ${quoteDateFromIsoAr(row.validUntil)}';
     return InkWell(
       onTap: onTap,
