@@ -88,8 +88,7 @@ abstract final class AppRadius {
 
 abstract final class AppSize {
   static const double statusBar = 44;
-  // ٥٤ بدل ٤٨: عنوان ١٧ + ملاحظة ١٢ محتاجين المساحة دي عشان ما يعملوش overflow.
-  static const double header = 56;
+  static const double header = 48;
   static const double button = 48;
   static const double iconButton = 34;
   static const double tabBar = 62;

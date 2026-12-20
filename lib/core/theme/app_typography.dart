@@ -32,28 +32,28 @@ final class AppText {
         height: lineHeight / size,
       );
 
-  /// عنوان صفحة — ٢٦ / ٧٠٠ / ٣٨
+  /// عنوان صفحة — ١٩ / ٧٠٠ / ٢٨
   TextStyle get pageTitle =>
-      _role(size: 26, lineHeight: 38, weight: FontWeight.w700);
+      _role(size: 19, lineHeight: 28, weight: FontWeight.w700);
 
-  /// عنوان قسم — ١٨ / ٦٠٠ / ٢٨
+  /// عنوان قسم — ١٥ / ٦٠٠ / ٢٣
   TextStyle get sectionTitle =>
-      _role(size: 18, lineHeight: 28, weight: FontWeight.w600);
+      _role(size: 15, lineHeight: 23, weight: FontWeight.w600);
 
-  /// عنوان بطاقة — ١٧ / ٦٠٠ / ٢٧
+  /// عنوان بطاقة — ١٤ / ٦٠٠ / ٢٢
   TextStyle get cardTitle =>
-      _role(size: 17, lineHeight: 27, weight: FontWeight.w600);
+      _role(size: 14, lineHeight: 22, weight: FontWeight.w600);
 
-  /// نص — ١٥ / ٤٠٠ / ٢٧
-  TextStyle get body => _role(size: 15, lineHeight: 27, weight: FontWeight.w400);
+  /// نص — ١٣ / ٤٠٠ / ٢٣
+  TextStyle get body => _role(size: 13, lineHeight: 22, weight: FontWeight.w400);
 
-  /// ملاحظة صغيرة — ١٢ / ٤٠٠ / ٢٠
+  /// ملاحظة صغيرة — ١١ / ٤٠٠ / ١٨
   TextStyle get caption =>
-      _role(size: 12, lineHeight: 20, weight: FontWeight.w400);
+      _role(size: 11, lineHeight: 18, weight: FontWeight.w400);
 
-  /// نص زر — ١٦ / ٦٠٠ / ٢٤
+  /// نص زر — ١٤ / ٦٠٠ / ٢٠
   TextStyle get button =>
-      _role(size: 16, lineHeight: 24, weight: FontWeight.w600);
+      _role(size: 14, lineHeight: 20, weight: FontWeight.w600);
 }
 
 /// سلم الطباعة: الورقة A4 والإيصال والعقد بس.
