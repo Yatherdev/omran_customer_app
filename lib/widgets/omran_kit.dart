@@ -498,10 +498,9 @@ class OmranUploadBox extends StatelessWidget {
             Text(
               fileName ?? label,
               textAlign: TextAlign.center,
-              style: AppText.of(context).caption.copyWith(
-                    color: AppColors.muted,
-                    fontSize: 12,
-                  ),
+              style: AppText.of(context)
+                  .caption
+                  .copyWith(color: AppColors.muted),
             ),
             if (hint != null && fileName == null)
               Padding(
