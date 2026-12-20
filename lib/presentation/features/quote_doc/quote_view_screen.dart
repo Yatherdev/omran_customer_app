@@ -458,8 +458,10 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
                 child: Builder(
                   builder: (ctx) => RepaintBoundary(
                     key: _exportKey,
+                    // عرض محتوى A4 (٥٩٥ − هامشين ٢٠مم): الرسم بيطلع بعرض
+                    // الصفحة مش بعرض الموبايل، فمفيش نص بيتقص.
                     child: SizedBox(
-                      width: 358,
+                      width: _pdfContentWidth,
                       child: QuoteDocument(data: doc),
                     ),
                   ),
@@ -483,6 +485,12 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
     }
   }
 
+  /// عرض محتوى صفحة A4 بعد هوامش ٢٠مم (٥٩٥٫٢٨ − ٢×٥٦٫٧).
+  static const double _pdfContentWidth = 482;
+
+  /// ارتفاع محتوى A4 بعد نفس الهوامش.
+  static const double _pdfContentHeight = 728;
+
   Future<void> _exportPdf(QuoteDocumentData doc) async {
     if (_busy) return;
     setState(() => _busy = true);
@@ -497,10 +505,10 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
       final frame = await codec.getNextFrame();
       final src = frame.image;
 
-      const pageW = 595.0;
-      const pageH = 842.0;
-      final scale = pageW / src.width;
-      final bandSrcH = pageH / scale;
+      // كل صفحة: هوامش ٢٠مم حقيقية، والمحتوى بيتقطع على ارتفاع المحتوى بس.
+      const marginPt = 56.7;
+      final scale = _pdfContentWidth / src.width;
+      final bandSrcH = _pdfContentHeight / scale;
       final totalH = src.height.toDouble();
 
       final doc0 = pw.Document();
@@ -514,15 +522,12 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
         doc0.addPage(
           pw.Page(
             pageFormat: PdfPageFormat.a4,
-            margin: pw.EdgeInsets.zero,
-            build: (_) => pw.SizedBox(
-              width: pageW,
-              height: pageH,
-              child: pw.Image(
-                pw.MemoryImage(bandPng.buffer.asUint8List()),
-                fit: pw.BoxFit.none,
-                alignment: pw.Alignment.topCenter,
-              ),
+            margin: const pw.EdgeInsets.all(marginPt),
+            build: (_) => pw.Image(
+              pw.MemoryImage(bandPng.buffer.asUint8List()),
+              width: _pdfContentWidth,
+              fit: pw.BoxFit.fitWidth,
+              alignment: pw.Alignment.topCenter,
             ),
           ),
         );
