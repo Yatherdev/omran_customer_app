@@ -527,7 +527,7 @@ class _PaymentsTable extends StatelessWidget {
             Expanded(flex: 4, child: Text('الدفعة', style: head)),
             SizedBox(width: AppSize.contractColPercent, child: Text('النسبة', style: head)),
             SizedBox(
-              width: 74,
+              width: 88,
               child: Text('المبلغ', style: head, textAlign: TextAlign.end),
             ),
             SizedBox(
@@ -567,13 +567,19 @@ class _PaymentsTable extends StatelessWidget {
                   child: Text(p.percent ?? '', style: head),
                 ),
                 SizedBox(
-                  width: 74,
-                  child: Text(
-                    p.amount,
-                    textAlign: TextAlign.end,
-                    style: AppText.of(context)
-                        .bodyMedium
-                        .copyWith(color: AppColors.heading),
+                  width: 88,
+                  // المبلغ ووحدته سطر واحد دايمًا: «ج.م» ما بتنزلش تحت.
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: Text(
+                      p.amount,
+                      maxLines: 1,
+                      softWrap: false,
+                      style: AppText.of(context)
+                          .bodyMedium
+                          .copyWith(color: AppColors.heading),
+                    ),
                   ),
                 ),
                 SizedBox(

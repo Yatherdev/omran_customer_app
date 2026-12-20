@@ -182,17 +182,20 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                       ),
                     ),
                     const SizedBox(height: 22),
+                    // كتلة واحدة على اليمين: الرقم ووحدته في سطر واحد،
+                    // وبخط الأرقام الواضح اللي التطبيق بيستخدمه.
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
+                      mainAxisAlignment: MainAxisAlignment.start,
                       crossAxisAlignment: CrossAxisAlignment.baseline,
                       textBaseline: TextBaseline.alphabetic,
                       children: [
                         Text(
                           quoteNumAr(deposit),
+                          maxLines: 1,
+                          softWrap: false,
                           style: TextStyle(
-                            fontFamily: 'Amiri',
-                            fontSize: context.sizes.f(33),
-                            letterSpacing: -0.5,
+                            fontFamily: AppText.sans,
+                            fontSize: context.sizes.f(30),
                             fontWeight: FontWeight.w700,
                             color: AppColors.primary,
                           ),
@@ -200,9 +203,12 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                         const SizedBox(width: 4),
                         Text(
                           'ج.م',
+                          maxLines: 1,
+                          softWrap: false,
                           style: TextStyle(
-                            fontFamily: 'Amiri',
-                            fontSize: context.sizes.f(11),
+                            fontFamily: AppText.sans,
+                            fontSize: context.sizes.f(12),
+                            fontWeight: FontWeight.w600,
                             color: AppColors.quietText,
                           ),
                         ),

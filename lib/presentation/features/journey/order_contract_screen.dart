@@ -31,7 +31,7 @@ String _paymentTitle(Map<String, dynamic> p) {
   final kind = p['kind'] as String? ?? '';
   final stage = paymentKindStage(kind);
   final title = paymentKindTitle(kind);
-  return stage.isEmpty ? title : '$title · $stage';
+  return stage.isEmpty ? title : '$title — $stage';
 }
 
 
