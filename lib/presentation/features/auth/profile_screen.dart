@@ -98,7 +98,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       // profileProvider. لو نقلنا قبل ما القراءة ترجع، الـredirect لسه شايف
       // البروفايل ناقص ويرجّع العميل لنفس الشاشة (ضغطتين بدل واحدة).
       try {
-        await ref.refresh(profileProvider.future);
+        ref.invalidate(profileProvider);
+        await ref.read(profileProvider.future);
       } catch (e) {
         // فشل القراءة ميمنعش: الـredirect نفسه بيسيب العميل يعدّي لو
         // البروفايل مش مقروء.
