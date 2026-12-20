@@ -14,10 +14,6 @@ Future<void> _fonts() async {
     ['NotoSansArabic', 'assets/fonts/NotoSansArabic-Regular.ttf'],
     ['NotoSansArabic', 'assets/fonts/NotoSansArabic-Bold.ttf'],
     ['Amiri', 'assets/fonts/Amiri-Bold.ttf'],
-    [
-      'MaterialIcons',
-      '/home/sandbox/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf'
-    ],
   ]) {
     final l = FontLoader(s[0]);
     l.addFont(Future.value(ByteData.view(File(s[1]).readAsBytesSync().buffer)));
