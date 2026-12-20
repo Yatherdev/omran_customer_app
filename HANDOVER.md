@@ -28,7 +28,7 @@
 
 | الطبقة | المكان | الدور |
 |---|---|---|
-| الأساس | `lib/core/` | `env.dart` (flavors)، `theme/`، `formatters.dart` (الأرقام والتواريخ)، `payment_names.dart`، `workshop_info.dart`، `app_error_reporter.dart`، `app_recovery.dart`، `offline_status.dart`، `legal/` |
+| الأساس | `lib/core/` | `env.dart` (إعدادات البناء)، `theme/`، `formatters.dart` (الأرقام والتواريخ)، `payment_names.dart`، `workshop_info.dart`، `app_error_reporter.dart`، `app_recovery.dart`، `offline_status.dart`، `legal/` |
 | الكِت | `lib/core/kit/` | `app_icons.dart`، `app_glyphs.dart`، `app_sections.dart` — أيقونات وأقسام مرسومة في الكود |
 | البيانات | `lib/data/` | ريبو لكل نطاق (`request`, `quote`, `payment`, `journey`, `chat`, `delivery`, `account`, `finance`, `warranty`, `receipt`, `catalog`, `auth`) + `models.dart` + `app_bootstrap.dart` + `ops_config.dart` |
 | الواجهة | `lib/presentation/features/` | ١٧ مجلد feature: `auth`, `auth_v2`, `home`, `request`, `requests`, `quote_doc`, `payment`, `journey`, `execution`, `chat`, `notifications`, `account`, `finance`, `glass`, `expert_notes`, `splash`, `system` |
@@ -133,10 +133,10 @@ git clone git@github.com:Yatherdev/omran_customer_app.git && cd omran_customer_a
 flutter --version                  # لازم 3.35.7
 flutter pub get
 cp env/dev.example.json env/dev.json   # املأ SUPABASE_URL و SUPABASE_ANON_KEY
-flutter run --flavor dev --dart-define-from-file=env/dev.json
+flutter run --dart-define-from-file=env/dev.json   # أو flutter run لوحده: قيم env.dart الافتراضية
 ```
 
-### الملفات والـflavors
+### الملفات والإعدادات
 
 | الملف | الاستخدام |
 |---|---|
@@ -155,7 +155,7 @@ tools/check.sh test       # flutter test
 tools/check.sh format     # dart format على الملفات المتغيرة
 tools/check.sh all        # التلاتة
 
-flutter build apk --debug --flavor dev --dart-define-from-file=env/dev.ci.json
+flutter build apk --debug --dart-define-from-file=env/dev.ci.json
 flutter test --update-goldens     # بس بعد موافقة المالك على التصميم
 ```
 
@@ -169,7 +169,7 @@ flutter test --update-goldens     # بس بعد موافقة المالك على
 4. `tools/check.sh analyze`.
 5. فحص الفورمات على الملفات المتغيرة بس — **مش بيفشّل الـCI** (الريبو كله مش منسّق).
 6. `tools/check.sh test`.
-7. بناء APK debug بflavor dev.
+7. بناء APK debug (من غير flavors).
 8. رفع الـAPK كـartifact `omran-customer-dev-apk` (٣٠ يوم).
 
 الـCI لازم يفضل أخضر. لو احمر، صلّحه قبل أي حاجة تانية. ملاحظة عملية: endpoint قايمة الـruns بيرجّع حالة قديمة؛ اقرأ الحالة من `commits/<sha>/check-runs` أو من `actions/runs/<id>/jobs`.

@@ -46,7 +46,7 @@ The whole customer experience is Arabic and right-to-left, with Egyptian colloqu
 
 **How to capture them**
 
-Run the `dev` flavor on a 1080×2400 Android device or emulator with the system language set to Arabic, signed in to a seeded account that has one order in each state. Capture at the default text scale, no keyboard, no debug banner, and crop to the phone frame at 2x.
+Run the debug build on a 1080×2400 Android device or emulator with the system language set to Arabic, signed in to a seeded account that has one order in each state. Capture at the default text scale, no keyboard, no debug banner, and crop to the phone frame at 2x.
 
 | # | Screen | Where it lives | What the shot should show |
 |---|---|---|---|
@@ -199,7 +199,7 @@ Nothing the client says about itself is trusted. Role and permission checks live
 | Type | Bundled Noto Sans Arabic, Noto Kufi Arabic, Amiri, IBM Plex Sans Arabic | No runtime font download, correct Arabic shaping |
 | Lint | `flutter_lints` + strict casts, inference and raw types | The analyzer is a gate, not a suggestion |
 
-**Platform config:** Android `minSdk 26`, `compileSdk` and `targetSdk 36`, application id `com.woodco.omran` with a `.dev` suffix for the dev flavor, separate dev and prod app names.
+**Platform config:** Android `minSdk 26`, `compileSdk` and `targetSdk 36`, application id `com.omranco.customer`. One build, one app name («عمران»); environments differ only by the `--dart-define-from-file` values, so a dev install and a prod install share the package id and cannot sit side by side on the same device.
 
 ---
 
@@ -266,10 +266,12 @@ All migrations live in **`supabase/migrations/`** (46 files, `20261205000001` on
 ### 4. Run the app
 
 ```bash
-flutter run --flavor dev --dart-define-from-file=env/dev.json
+flutter run --dart-define-from-file=env/dev.json
 ```
 
-Production builds use the same mechanism: copy `env/prod.example.json` to `env/prod.json`, fill it in, and run with `--flavor prod`.
+There are no Android product flavors, so `flutter run` and `flutter build apk` need no `--flavor`, and the APK lands at `build/app/outputs/flutter-apk/app-debug.apk`. The flag is optional for a first run too: `lib/core/env.dart` carries the dev project defaults, so `flutter run` alone starts against the development project.
+
+Production builds use the same mechanism: copy `env/prod.example.json` to `env/prod.json`, fill it in, and run with `--dart-define-from-file=env/prod.json`.
 
 ### 5. Run the checks
 

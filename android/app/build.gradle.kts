@@ -27,18 +27,6 @@ android {
         versionName = flutter.versionName
     }
 
-    flavorDimensions += "app"
-    productFlavors {
-        create("dev") {
-            dimension = "app"
-            applicationIdSuffix = ".dev"
-            versionNameSuffix = "-dev"
-        }
-        create("prod") {
-            dimension = "app"
-        }
-    }
-
     buildTypes {
         release {
             // TODO(A0+): upload keystore via CI secrets before Play release.
