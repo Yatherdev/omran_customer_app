@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/legal/legal_content.dart';
 import '../../../core/theme/theme.dart';
+
+export '../../../core/legal/legal_content.dart';
 
 /// أرقام عربية-هندية، زي باقي التطبيق («أوضة ١ · صورة ٢»).
 String _ar(int n) => '$n'.replaceAllMapped(
@@ -8,23 +11,6 @@ String _ar(int n) => '$n'.replaceAllMapped(
       (m) => const ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'][
           int.parse(m.group(0)!)],
     );
-
-/// قسم واحد في صفحة قانونية.
-class OmranLegalSection {
-  const OmranLegalSection({
-    required this.title,
-    required this.lines,
-    this.note,
-  });
-
-  final String title;
-
-  /// سطر من النص. اللي بيبدأ بـ «•» بيطلع نقطة، والباقي فقرة.
-  final List<String> lines;
-
-  /// ملاحظة مهمة تظهر في صندوق مميّز آخر القسم.
-  final String? note;
-}
 
 /// الهيكل المشترك لصفحات «سياسة الخصوصية» و«الشروط والأحكام».
 ///
@@ -358,7 +344,7 @@ class _Index extends StatelessWidget {
                   .copyWith(color: AppColors.labelSection),
             ),
             const SizedBox(width: AppSpace.s8),
-            Text('${_ar(sections.length)} أقسام', style: text.tiny),
+            Text('${sections.length} أقسام', style: text.tiny),
           ],
         ),
         const SizedBox(height: AppSpace.s8),
@@ -384,7 +370,6 @@ class _Index extends StatelessWidget {
                       _ar(i + 1),
                       style: AppType.of(context).pill.copyWith(
                             color: AppColors.labelSection,
-                            fontSize: 11,
                           ),
                     ),
                   ),
@@ -445,7 +430,6 @@ class _SectionBlock extends StatelessWidget {
                   _ar(index),
                   style: AppType.of(context).pill.copyWith(
                         color: AppColors.labelSection,
-                        fontSize: 11,
                       ),
                 ),
               ),
