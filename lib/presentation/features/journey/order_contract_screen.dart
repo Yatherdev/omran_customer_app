@@ -33,6 +33,60 @@ String _paymentTitle(Map<String, dynamic> p) {
   return stage.isEmpty ? title : '$title · $stage';
 }
 
+/// صفوف «تفاصيل العقد»: كل صف بيظهر بس لو له قيمة حقيقية.
+/// صفر مش قيمة: مفيش «٠ ج.م» ولا «يوم» من غير رقم.
+List<Widget> _factRows(Map<dynamic, dynamic> c) {
+  final rows = <(String, String, bool)>[];
+
+  final product = (c['product_line'] as String? ?? '').trim();
+  if (product.isNotEmpty) rows.add(('المنتج', product, false));
+
+  final total = c['total_egp'] as num?;
+  if (total != null && total > 0) rows.add(('الإجمالي', formatEgp(total), true));
+
+  for (final p in contractPaymentRows(c)) {
+    final amount = p['amount_egp'] as num?;
+    if (amount == null || amount <= 0) continue;
+    final state = _paymentState(p);
+    rows.add((
+      _paymentTitle(p),
+      '${formatEgp(amount)} · $state',
+      _paymentState(p) == 'مدفوعة',
+    ));
+  }
+
+  final lead = c['lead_days'] as num?;
+  if (lead != null && lead > 0) {
+    rows.add(('مدة التنفيذ', '${formatCountAr(lead)} يوم عمل', false));
+  }
+
+  final delivery = formatDateAr(c['delivery_date'] as String?);
+  if (delivery.isNotEmpty) rows.add(('التسليم المتوقع', delivery, false));
+
+  final warranty = c['warranty_months'] as num?;
+  if (warranty != null && warranty > 0) {
+    rows.add(('الضمان', '${formatCountAr(warranty)} شهر على التصنيع', false));
+  }
+
+  final repl = c['replacement_days'] as num?;
+  if (repl != null && repl > 0) {
+    rows.add(('الاستبدال', '${formatCountAr(repl)} يوم', false));
+  }
+
+  return <Widget>[
+    for (var i = 0; i < rows.length; i++)
+      FactRow(
+        label: rows[i].$1,
+        value: rows[i].$2,
+        amount: rows[i].$3,
+        valueColor: rows[i].$3 && rows[i].$1 != 'الإجمالي'
+            ? AppColors.heading
+            : null,
+        last: i == rows.length - 1,
+      ),
+  ];
+}
+
 String _paymentState(Map<String, dynamic> p) {
   switch (p['state'] as String?) {
     case 'paid':
@@ -151,7 +205,11 @@ class _ContractBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = data['contract'] as Map?;
 
-    if (c == null) {
+    // عقد لسه متكوّنش: الدالة بترجّع غلاف بالرقم وباقي الحقول فاضية. الشاشة
+    // بتعرض «لسه بيتجهّز» بدل صفوف فاضية أو «٠ ج.م».
+    final ready = c != null && c['id'] != null && (c['total_egp'] as num?) != null;
+
+    if (!ready) {
       return ListView(
         padding: const EdgeInsets.all(AppSpace.screenPadding),
         children: [
@@ -176,10 +234,6 @@ class _ContractBody extends StatelessWidget {
 
     final signed = c['signed_at'] != null;
     final issued = formatDateAr(c['issued_at'] as String?);
-    final lead = c['lead_days'] as num? ?? 0;
-    final warranty = c['warranty_months'] as num? ?? 0;
-    final repl = c['replacement_days'] as num? ?? 0;
-    final delivery = formatDateAr(c['delivery_date'] as String?);
 
     return Column(
       children: [
@@ -197,28 +251,17 @@ class _ContractBody extends StatelessWidget {
                   const Spacer(),
                   // رقم العقد فوق والتاريخ تحته: مفيش فاصل معلّق في آخر
                   // السطر، والتاريخ ما بيتقسمش.
-                  Flexible(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'عقد رقم ${ltrIsolate('${c['number'] ?? ''}')}',
-                          textAlign: TextAlign.end,
-                          style: AppText.of(
-                            context,
-                          ).tiny.copyWith(color: AppColors.disabledText),
-                        ),
-                        if (issued.isNotEmpty)
-                          Text(
-                            issued,
-                            textAlign: TextAlign.end,
-                            style: AppText.of(
-                              context,
-                            ).tiny.copyWith(color: AppColors.disabledText),
-                          ),
-                      ],
+                  // رقم العقد ظاهر مرة واحدة في الهيدر، فاللي هنا التاريخ بس.
+                  if (issued.isNotEmpty)
+                    Flexible(
+                      child: Text(
+                        issued,
+                        textAlign: TextAlign.end,
+                        style: AppText.of(
+                          context,
+                        ).tiny.copyWith(color: AppColors.disabledText),
+                      ),
                     ),
-                  ),
                 ],
               ),
               const SizedBox(height: AppSpace.x3),
@@ -255,40 +298,8 @@ class _ContractBody extends StatelessWidget {
                 ),
                 child: Column(
                   children: [
-                    FactRow(
-                      label: 'المنتج',
-                      value: c['product_line'] as String? ?? '',
-                    ),
-                    FactRow(
-                      label: 'الإجمالي',
-                      value: formatEgp(c['total_egp'] as num?),
-                      amount: true,
-                      valueColor: AppColors.primary,
-                    ),
-                    for (final p in contractPaymentRows(c))
-                      FactRow(
-                        label: _paymentTitle(p),
-                        value:
-                            '${formatEgp(p['amount_egp'] as num?)} · ${_paymentState(p)}',
-                        amount: true,
-                        valueColor: _paymentState(p) == 'مدفوعة'
-                            ? AppColors.primary
-                            : AppColors.heading,
-                      ),
-                    FactRow(
-                      label: 'مدة التنفيذ',
-                      value: '${formatCountAr(lead)} يوم عمل',
-                    ),
-                    FactRow(label: 'التسليم المتوقع', value: delivery),
-                    FactRow(
-                      label: 'الضمان',
-                      value: '${formatCountAr(warranty)} شهر على التصنيع',
-                    ),
-                    FactRow(
-                      label: 'الاستبدال',
-                      value: '${formatCountAr(repl)} يوم',
-                      last: true,
-                    ),
+                    // اللي مش في البيانات مايظهرش: مفيش صف فاضي ولا «٠ ج.م».
+                    ..._factRows(c),
                   ],
                 ),
               ),
