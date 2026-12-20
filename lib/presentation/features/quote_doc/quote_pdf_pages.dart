@@ -19,19 +19,44 @@ typedef PdfKeepBand = ({double top, double bottom});
 
 /// بيبني ملف الـPDF من صورة الوثيقة المرسومة.
 ///
-/// - الصفحات بتتقطع عند أقرب سطر فاضي، وما بتتقطعش جوه أي بلوك في
-///   [keepTogether].
-/// - [tail] هو بلوك التوقيع والفوتر: بيتشال من نص الوثيقة وبيتحط في آخر
-///   صفحة عند حدها السفلي، عشان آخر صفحة ما تطلعش نصها فاضي.
+/// الصفحات بتتقطع عند أقرب سطر فاضي قبل حد الصفحة، وما بتتقطعش جوه أي بلوك
+/// في [keepTogether]: البلوك اللي مش داخل بينتقل كله للصفحة اللي بعدها.
 Future<Uint8List> quotePdfFromSheet(
   ui.Image src, {
   List<PdfKeepBand> keepTogether = const <PdfKeepBand>[],
-  PdfKeepBand? tail,
+}) async {
+  final bands = await quotePdfBands(src, keepTogether: keepTogether);
+  final doc = pw.Document();
+  for (final b in bands) {
+    final band = await _cutBand(src, b.top.toInt(), (b.bottom - b.top).ceil());
+    final png = await band.toByteData(format: ui.ImageByteFormat.png);
+    band.dispose();
+    if (png == null) throw StateError('band encode failed');
+    doc.addPage(
+      pw.Page(
+        pageFormat: PdfPageFormat.a4,
+        margin: const pw.EdgeInsets.all(kQuotePdfMarginPt),
+        build: (_) => pw.Image(
+          pw.MemoryImage(png.buffer.asUint8List()),
+          width: kQuotePdfContentWidth,
+          fit: pw.BoxFit.fitWidth,
+          alignment: pw.Alignment.topCenter,
+        ),
+      ),
+    );
+  }
+  return doc.save();
+}
+
+/// شرايط الصفحات، ومنها عدد الصفحات: الوثيقة بتترسم مرة واحدة، فلازم نعرف
+/// هتتقسم كام صفحة قبل ما نحط رقم الصفحة في الفوتر.
+Future<List<PdfKeepBand>> quotePdfBands(
+  ui.Image src, {
+  List<PdfKeepBand> keepTogether = const <PdfKeepBand>[],
 }) async {
   final scale = kQuotePdfContentWidth / src.width;
   final bandSrcH = kQuotePdfContentHeight / scale;
   final totalH = src.height.toDouble();
-  final bodyEnd = tail == null ? totalH : math.min(tail.top, totalH);
   final w = src.width;
 
   final raw = await src.toByteData(format: ui.ImageByteFormat.rawRgba);
@@ -62,12 +87,12 @@ Future<Uint8List> quotePdfFromSheet(
 
   /// أقرب سطر فاضي قبل حد الصفحة. بنتحرك لفوق بس: أي قطع بعد الحد بيخلّي
   /// الشريط أطول من الصفحة فيتقطع تاني من غير ما حد ياخد باله.
-  double cutFrom(double start, double want) {
-    final end = math.min(start + want, bodyEnd);
+  double cutFrom(double start) {
+    final end = math.min(start + bandSrcH, totalH);
     for (var d = 0; d < 300; d++) {
       final cand = end - d;
       if (cand <= start + 40) break;
-      if (cand >= bodyEnd) continue;
+      if (cand >= totalH) continue;
       if (insideBand(cand)) continue;
       if (blankRow(cand.round())) return cand;
     }
@@ -78,118 +103,16 @@ Future<Uint8List> quotePdfFromSheet(
     return end;
   }
 
-  // بنجمع شرايط الصفحات الأول، وبعدين نركّبها.
   final bands = <PdfKeepBand>[];
   var y = 0.0;
-  while (y < bodyEnd) {
-    final cut = cutFrom(y, bandSrcH);
+  while (y < totalH) {
+    final cut = cutFrom(y);
     bands.add((top: y, bottom: cut));
-    if (bodyEnd - cut < 80 && allBlank(cut, bodyEnd)) break;
+    // آخر شريط رفيع فاضي بيتضم للصفحة اللي قبله بدل صفحة زيادة.
+    if (totalH - cut < 80 && allBlank(cut, totalH)) break;
     y = cut;
   }
-
-  final tailPt = tail == null ? 0.0 : (tail.bottom - tail.top) * scale;
-
-  final bodyPngs = <Uint8List>[];
-  for (final b in bands) {
-    bodyPngs.add(await _pngOf(src, b));
-  }
-  final tailPng = tail == null ? null : await _pngOf(src, tail);
-
-  final doc = pw.Document();
-  final lastBodyPt =
-      bands.isEmpty ? 0.0 : (bands.last.bottom - bands.last.top) * scale;
-  final tailFits =
-      tailPng != null && lastBodyPt + tailPt <= kQuotePdfContentHeight - 1;
-
-  pw.Widget img(Uint8List png) => pw.Image(
-        pw.MemoryImage(png),
-        width: kQuotePdfContentWidth,
-        fit: pw.BoxFit.fitWidth,
-        alignment: pw.Alignment.topCenter,
-      );
-
-  for (var i = 0; i < bodyPngs.length; i++) {
-    final isLast = i == bodyPngs.length - 1;
-    // آخر صفحة: التوقيع والفوتر بيتحطوا في صورة واحدة عند حد الصفحة السفلي،
-    // بدل ما يفضلوا ملزوقين فوق ويسيبوا نص الصفحة فاضي.
-    final png = isLast && tailFits
-        ? await _composeLastPage(
-            src: src,
-            body: bands[i],
-            tail: tail!,
-            pageHeight: (kQuotePdfContentHeight / scale).floor(),
-            // لون الورقة من أول بكسل جوه الهامش.
-            bg: ui.Color.fromARGB(
-              255,
-              px[(2 * w + 2) * 4],
-              px[(2 * w + 2) * 4 + 1],
-              px[(2 * w + 2) * 4 + 2],
-            ),
-          )
-        : bodyPngs[i];
-    doc.addPage(
-      pw.Page(
-        pageFormat: PdfPageFormat.a4,
-        margin: const pw.EdgeInsets.all(kQuotePdfMarginPt),
-        build: (_) => img(png),
-      ),
-    );
-  }
-  if (tailPng != null && !tailFits) {
-    doc.addPage(
-      pw.Page(
-        pageFormat: PdfPageFormat.a4,
-        margin: const pw.EdgeInsets.all(kQuotePdfMarginPt),
-        build: (_) => img(tailPng),
-      ),
-    );
-  }
-  return doc.save();
-}
-
-/// آخر صفحة: جسم الصفحة فوق، والتوقيع والفوتر على الحد السفلي، والفراغ
-/// بينهم بلون الورقة نفسه.
-Future<Uint8List> _composeLastPage({
-  required ui.Image src,
-  required PdfKeepBand body,
-  required PdfKeepBand tail,
-  required int pageHeight,
-  required ui.Color bg,
-}) async {
-  final w = src.width;
-  final bodyH = (body.bottom - body.top).ceil();
-  final tailH = (tail.bottom - tail.top).ceil();
-  final recorder = ui.PictureRecorder();
-  final canvas = ui.Canvas(recorder);
-  canvas.drawRect(
-    ui.Rect.fromLTWH(0, 0, w.toDouble(), pageHeight.toDouble()),
-    ui.Paint()..color = bg,
-  );
-  void draw(PdfKeepBand band, double dstTop, int h) {
-    canvas.drawImageRect(
-      src,
-      ui.Rect.fromLTWH(0, band.top, w.toDouble(), h.toDouble()),
-      ui.Rect.fromLTWH(0, dstTop, w.toDouble(), h.toDouble()),
-      ui.Paint(),
-    );
-  }
-
-  draw(body, 0, bodyH);
-  draw(tail, (pageHeight - tailH).toDouble(), tailH);
-  final image = await recorder.endRecording().toImage(w, pageHeight);
-  final data = await image.toByteData(format: ui.ImageByteFormat.png);
-  image.dispose();
-  if (data == null) throw StateError('page encode failed');
-  return data.buffer.asUint8List();
-}
-
-Future<Uint8List> _pngOf(ui.Image src, PdfKeepBand b) async {
-  final band = await _cutBand(src, b.top.toInt(), (b.bottom - b.top).ceil());
-  final data = await band.toByteData(format: ui.ImageByteFormat.png);
-  band.dispose();
-  if (data == null) throw StateError('band encode failed');
-  return data.buffer.asUint8List();
+  return bands;
 }
 
 Future<ui.Image> _cutBand(ui.Image src, int top, int height) async {

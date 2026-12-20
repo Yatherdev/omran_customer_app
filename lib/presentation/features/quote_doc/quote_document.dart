@@ -363,7 +363,8 @@ class QuoteDocument extends StatelessWidget {
     required this.data,
     this.totalsKey,
     this.materialsKey,
-    this.tailKey,
+    this.pageNumber,
+    this.pageCount,
   });
 
   final QuoteDocumentData data;
@@ -375,8 +376,9 @@ class QuoteDocument extends StatelessWidget {
   /// نفس الفكرة لجدول الخامات: ما يتقطعش بين صفحتين.
   final Key? materialsKey;
 
-  /// بلوك التوقيع والفوتر: بيتحط في آخر صفحة عند حدها السفلي.
-  final Key? tailKey;
+  /// رقم الصفحة وعددها في الـPDF، بيتحددوا بعد ما نعرف الوثيقة هتتقسم كام.
+  final int? pageNumber;
+  final int? pageCount;
 
   @override
   Widget build(BuildContext context) {
@@ -442,19 +444,11 @@ class QuoteDocument extends StatelessWidget {
             _HistoryLine(data: d),
           ],
           const SizedBox(height: 10.53),
-          KeyedSubtree(
-            key: tailKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _SignatureRow(data: d),
-                const SizedBox(height: 9.02),
-                Container(height: 0.94, color: AppColors.sheetBorder),
-                const SizedBox(height: 7.52),
-                _Footer(data: d),
-              ],
-            ),
-          ),
+          _SignatureRow(data: d),
+          const SizedBox(height: 9.02),
+          Container(height: 0.94, color: AppColors.sheetBorder),
+          const SizedBox(height: 7.52),
+          _Footer(data: d, pageNumber: pageNumber, pageCount: pageCount),
         ],
       ),
       ),

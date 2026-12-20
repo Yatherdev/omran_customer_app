@@ -96,7 +96,6 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
   final _exportKey = GlobalKey();
   final _totalsKey = GlobalKey();
   final _materialsKey = GlobalKey();
-  final _tailKey = GlobalKey();
   bool _busy = false;
 
   @override
@@ -431,8 +430,12 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
 
   /// الصورة المرسومة للوثيقة + البلوكات اللي ما يصحش تتقطع بين صفحتين،
   /// وبلوك التوقيع اللي بيتحط في آخر صفحة.
-  Future<(ui.Image, List<PdfKeepBand>, PdfKeepBand?)> _renderSheet(
-      QuoteDocumentData doc, double pixelRatio) async {
+  Future<(ui.Image, List<PdfKeepBand>)> _renderSheet(
+    QuoteDocumentData doc,
+    double pixelRatio, {
+    int? pageNumber,
+    int? pageCount,
+  }) async {
     final entry = OverlayEntry(
       builder: (_) => Positioned(
         left: -10000,
@@ -471,7 +474,8 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
                         data: doc,
                         totalsKey: _totalsKey,
                         materialsKey: _materialsKey,
-                        tailKey: _tailKey,
+                        pageNumber: pageNumber,
+                        pageCount: pageCount,
                       ),
                     ),
                   ),
@@ -504,7 +508,6 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
           if (bandOf(_materialsKey) case final b?) b,
           if (bandOf(_totalsKey) case final b?) b,
         ],
-        bandOf(_tailKey),
       );
     } finally {
       entry.remove();
@@ -515,12 +518,20 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
     if (_busy) return;
     setState(() => _busy = true);
     try {
-      final (image, bands, tail) = await _renderSheet(doc, 2.0);
-      final bytes = await quotePdfFromSheet(
-        image,
-        keepTogether: bands,
-        tail: tail,
+      // عدد الصفحات مش معروف غير بعد الرسم، فبنرسم مرة نحسب بيها، وبعدين
+      // نرسم تاني بالأرقام الصح.
+      var (image, bands) = await _renderSheet(doc, 2.0);
+      final pages = bands.length;
+      image.dispose();
+      final second = await _renderSheet(
+        doc,
+        2.0,
+        pageNumber: pages,
+        pageCount: pages,
       );
+      image = second.$1;
+      bands = second.$2;
+      final bytes = await quotePdfFromSheet(image, keepTogether: bands);
       image.dispose();
       final dir = await getTemporaryDirectory();
       final safe = quoteOfferNoAr(doc.offerNumber)

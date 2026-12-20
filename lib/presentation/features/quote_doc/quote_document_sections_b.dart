@@ -41,9 +41,18 @@ class _SignatureRow extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // الختم اتشال: كان بيقعد في مساحة فاضية كبيرة في آخر الصفحة
-        // ومكرر مع الترويسة. التوقيعات لوحدها كفاية.
-
+        // الختم فوق صف التوقيعات، متوسّط على الفراغ بين الخليتين.
+        Center(
+          child: QuoteStamp(
+            kind: data.isApproved
+                ? QuoteStampKind.approved
+                : QuoteStampKind.quotation,
+            offerNumber: data.offerNumber,
+            issuedAt: data.issuedAt,
+            size: 108,
+          ),
+        ),
+        const SizedBox(height: 7.52),
         Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
@@ -257,9 +266,15 @@ class QuoteStamp extends StatelessWidget {
 // الفوتر
 
 class _Footer extends StatelessWidget {
-  const _Footer({required this.data});
+  const _Footer({
+    required this.data,
+    this.pageNumber,
+    this.pageCount,
+  });
 
   final QuoteDocumentData data;
+  final int? pageNumber;
+  final int? pageCount;
 
   @override
   Widget build(BuildContext context) {
@@ -303,8 +318,16 @@ class _Footer extends StatelessWidget {
             ),
           ),
         ),
-        // رقم الصفحة اتشال: الـPDF بيقسم الصفحات لوحده، و«١ من ١»
-        // في وثيقة من صفحتين غلط. سطر التواصل كفاية.
+        const SizedBox(width: 6),
+        Text(
+          'صفحة ${toArabicDigits('${pageNumber ?? d.pageNumber}')} من ${toArabicDigits('${pageCount ?? d.pageCount}')}',
+          maxLines: 1,
+          style: TextStyle(
+            fontFamily: AppText.sans,
+            fontSize: context.sizes.f(8),
+            color: AppColors.quietText,
+          ),
+        ),
       ],
     );
   }
