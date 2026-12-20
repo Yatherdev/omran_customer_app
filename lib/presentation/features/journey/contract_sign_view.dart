@@ -432,7 +432,7 @@ class _OrderTable extends StatelessWidget {
           children: [
             Expanded(flex: 5, child: Text('البند', style: head)),
             const SizedBox(width: AppSpace.s6),
-            SizedBox(width: 56, child: Text('الكمية', style: head)),
+            SizedBox(width: AppSize.contractColQty, child: Text('الكمية', style: head)),
             const SizedBox(width: AppSpace.s6),
             SizedBox(
               width: 92,
@@ -508,7 +508,7 @@ class _PaymentsTable extends StatelessWidget {
         Row(
           children: [
             Expanded(flex: 4, child: Text('الدفعة', style: head)),
-            SizedBox(width: 34, child: Text('النسبة', style: head)),
+            SizedBox(width: AppSize.contractColPercent, child: Text('النسبة', style: head)),
             SizedBox(
               width: 74,
               child: Text('المبلغ', style: head, textAlign: TextAlign.end),
@@ -598,7 +598,7 @@ class _StatTile extends StatelessWidget {
         children: [
           Text(stat.value,
               style: AppText.of(context).title.copyWith(height: 1.2)),
-          const SizedBox(height: 2),
+          const SizedBox(height: AppSpace.s2),
           Text(stat.label, style: AppText.of(context).tiny),
         ],
       ),

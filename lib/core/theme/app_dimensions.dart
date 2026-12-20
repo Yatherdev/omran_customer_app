@@ -133,6 +133,10 @@ abstract final class AppSize {
   static const double glassBarThin = 4;
   static const double glassButton = 52;
   static const double glassLogo = 30;
+
+  /// أعمدة جدول العقد: الكمية والنسبة أعمدة ثابتة، والباقي بيتمدد.
+  static const double contractColQty = 56;
+  static const double contractColPercent = 34;
 }
 
 abstract final class AppIconSize {

@@ -72,7 +72,7 @@ class RoomCameraView extends StatelessWidget {
                           style: text.caption.copyWith(
                               color: AppColors.heading,
                               fontWeight: FontWeight.w700)),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: AppSpace.s2),
                       Text(hint, textAlign: TextAlign.center, style: text.tiny),
                     ],
                   ),

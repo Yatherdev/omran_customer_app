@@ -76,7 +76,7 @@ class OrderSummaryView extends StatelessWidget {
                           child: Text(
                             progress >= 1 ? 'جاهز' : 'ناقص',
                             style: text.tiny.copyWith(
-                                fontSize: 9, color: AppColors.success),
+                                fontSize: AppFont.chip, color: AppColors.success),
                           ),
                         ),
                       ],

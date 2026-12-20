@@ -83,7 +83,7 @@ class RoomSizeView extends StatelessWidget {
                               style: text.bodyMedium.copyWith(
                                   color: AppColors.heading,
                                   fontWeight: FontWeight.w700)),
-                          const SizedBox(width: 3),
+                          const SizedBox(width: AppSpace.s3),
                           Text(f.unit, style: text.tiny),
                           const SizedBox(width: AppSpace.s6),
                         ],
@@ -207,7 +207,7 @@ class _SourceChip extends StatelessWidget {
         border: Border.all(color: border),
       ),
       child: Text(label,
-          style: AppText.of(context).tiny.copyWith(fontSize: 9, color: fg)),
+          style: AppText.of(context).tiny.copyWith(fontSize: AppFont.chip, color: fg)),
     );
   }
 }

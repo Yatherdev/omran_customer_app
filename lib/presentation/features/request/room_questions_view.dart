@@ -166,7 +166,7 @@ class _Choice extends StatelessWidget {
         child: Text(
           label,
           style: AppText.of(context).caption.copyWith(
-                fontSize: 12,
+                fontSize: AppFont.caption,
                 color: selected ? AppColors.primary : AppColors.body,
                 fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
               ),
