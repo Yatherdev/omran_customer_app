@@ -149,48 +149,63 @@ class _OfferData extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // اليمين: بيانات العميل.
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _head(context, 'بيانات العميل'),
-              _line(context, 'الاسم', data.clientName),
-              _line(context, 'الموبايل',
-                  data.clientPhone.isEmpty
-                      ? ''
-                      : toArabicDigits(data.clientPhone),
-                  ltr: true),
-              _line(context, 'العنوان', data.clientAddress),
-            ],
-          ),
+        // عنوانين الأعمدة، وبعدهم خط فاصل بعرض الورقة كله.
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: _head(context, 'بيانات العميل')),
+            const SizedBox(width: 24),
+            Expanded(child: _head(context, 'بيانات العرض')),
+          ],
         ),
-        const SizedBox(width: 24),
-        // الشمال: بيانات العرض.
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _head(context, 'بيانات العرض'),
-              _line(context, 'الوحدة', data.roomName,
-                  note: data.pricingConfidence == 'estimate'
-                      ? 'تسعير تقديري'
-                      : null),
-              _line(context, 'مدة التنفيذ', data.executionPeriod),
-              _line(context, 'الضمان', data.warranty),
-              _line(context, 'الدفعات', data.payments),
-            ],
-          ),
+        const SizedBox(height: 4),
+        Container(height: 0.94, color: AppColors.rowLine),
+        const SizedBox(height: 2),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // اليمين: بيانات العميل.
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _line(context, 'الاسم', data.clientName),
+                  _line(context, 'الموبايل',
+                      data.clientPhone.isEmpty
+                          ? ''
+                          : toArabicDigits(data.clientPhone),
+                      ltr: true),
+                  _line(context, 'العنوان', data.clientAddress),
+                ],
+              ),
+            ),
+            const SizedBox(width: 24),
+            // الشمال: بيانات العرض.
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _line(context, 'الوحدة', data.roomName,
+                      note: data.pricingConfidence == 'estimate'
+                          ? 'تسعير تقديري'
+                          : null),
+                  _line(context, 'مدة التنفيذ', data.executionPeriod),
+                  _line(context, 'الضمان', data.warranty),
+                  _line(context, 'الدفعات', data.payments),
+                ],
+              ),
+            ),
+          ],
         ),
       ],
     );
   }
 
   Widget _head(BuildContext context, String t) => Padding(
-        padding: const EdgeInsets.only(bottom: 6),
+        padding: EdgeInsets.zero,
         child: Text(
           t,
           style: TextStyle(

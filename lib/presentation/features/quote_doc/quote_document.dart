@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/workshop_info.dart';
 
 
 part 'quote_document_sections_a.dart';
@@ -343,7 +344,10 @@ class QuoteDocumentData {
       payMakingEgp: (quote['pay_making_egp'] as num?)?.toDouble(),
       payDeliveryEgp: (quote['pay_delivery_egp'] as num?)?.toDouble(),
       versionStatus: (quote['version_status'] as String? ?? ''),
-      companyName: (company['name'] as String? ?? '').trim(),
+      // اسم الشركة من إعدادات القاعدة، والنص الثابت لو الإعداد فاضي.
+      companyName: (company['name'] as String? ?? '').trim().isEmpty
+          ? WorkshopInfo.name
+          : (company['name'] as String).trim(),
       companyAddress: (company['address'] as String? ?? '').trim(),
       companyPhone1: (company['phone1'] as String? ?? '').trim(),
       companyPhone2: (company['phone2'] as String? ?? '').trim(),
@@ -405,8 +409,6 @@ class QuoteDocument extends StatelessWidget {
             _ValidUntilLine(data: d),
             const SizedBox(height: 8),
           ],
-          _SectionLabel(text: 'بيانات العرض'),
-          const SizedBox(height: 4),
           _OfferData(data: d),
           const SizedBox(height: 9.02),
           const _SectionLabel(text: 'البنود'),

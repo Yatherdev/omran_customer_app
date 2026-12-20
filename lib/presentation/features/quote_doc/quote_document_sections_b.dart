@@ -283,12 +283,9 @@ class _Footer extends StatelessWidget {
       if (d.companyPhone1.isNotEmpty) ltrIsolate(d.companyPhone1),
       if (d.companyPhone2.isNotEmpty) ltrIsolate(d.companyPhone2),
     ].join(' / ');
-    // Same separators as the approved sheet: «—» after the name, «·» before
-    // the phone block.
-    final line = [
-      if (d.companyName.isNotEmpty) d.companyName,
-      if (d.companyAddress.isNotEmpty) d.companyAddress,
-    ].join(' — ') +
+    // اسم الشركة مش هنا: بيظهر مرة واحدة في الترويسة. الفوتر: العنوان
+    // والتليفون بس، بنفس الفواصل.
+    final line = d.companyAddress +
         (phones.isEmpty ? '' : ' · تليفون: $phones');
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
