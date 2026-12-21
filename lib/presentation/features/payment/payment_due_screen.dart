@@ -226,7 +226,7 @@ class PaymentDueScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 12),
                 const Divider(height: 1, color: AppColors.warmBorder),
-                const SizedBox(height: 12),
+                const SizedBox(height: 10),
                 Row(
                   children: [
                     Expanded(
@@ -237,29 +237,30 @@ class PaymentDueScreen extends ConsumerWidget {
                         big: true,
                       ),
                     ),
-                    Text(
-                      '',
-                      style: AppText.of(context).caption,
-                    ),
+                    const Icon(Icons.chevron_left, color: AppColors.warm),
                   ],
                 ),
-                const SizedBox(height: 12),
-                _PrimaryAction(
-                  label: 'ارفع إثبات الدفع',
-                  icon: Icons.file_upload_outlined,
-                  onTap: () => context.push(
-                    '/pay/$requestId/proof?payment=${next.id}',
-                  ),
-                ),
-                if (next.kind == 'deposit') ...[
-                  const SizedBox(height: 6),
-                  Center(
-                    child: TextButton(
-                      onPressed: () => showWorkshopVisitDialog(context),
-                      child: const Text('أو ادفع كاش في الورشة'),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _PrimaryAction(
+                        label: 'ارفع إثبات الدفع',
+                        icon: Icons.file_upload_outlined,
+                        onTap: () => context.push(
+                          '/pay/$requestId/proof?payment=${next.id}',
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                    if (next.kind == 'deposit') ...[
+                      const SizedBox(width: 10),
+                      TextButton(
+                        onPressed: () => showWorkshopVisitDialog(context),
+                        child: const Text('كاش'),
+                      ),
+                    ],
+                  ],
+                ),
               ],
             ),
           ),
