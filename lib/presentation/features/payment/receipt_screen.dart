@@ -84,8 +84,9 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
       );
     } catch (e) {
       logError('receipt_screen._export', e);
-      if (mounted)
+      if (mounted) {
         showOmranToast(context, 'مش قادرين نجهّز الإيصال، جرّب تاني.');
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }

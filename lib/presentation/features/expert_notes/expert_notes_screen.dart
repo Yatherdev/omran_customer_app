@@ -138,4 +138,3 @@ class ExpertNotesScreen extends ConsumerWidget {
   }
 }
 
-void _noReply(OmranPhotoNotes group, OmranExpertNote note) {}

@@ -136,5 +136,4 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
         _ => OmranPillTone.warm,
       };
 
-  static void _noTab(int _) {}
 }

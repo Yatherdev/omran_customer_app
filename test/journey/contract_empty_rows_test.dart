@@ -1,6 +1,5 @@
 // عقد لسه متكوّنش: مفيش صفوف فاضية ولا «٠ ج.م»، والرقم يظهر مرة واحدة.
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
