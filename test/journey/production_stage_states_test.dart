@@ -7,7 +7,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:omran/core/theme/theme.dart';
+import 'package:omran/data/delivery_repository.dart';
 import 'package:omran/data/journey_repository.dart';
+import 'package:omran/data/models.dart';
+import 'package:omran/data/request_repository.dart';
 import 'package:omran/data/realtime.dart';
 import 'package:omran/presentation/features/journey/order_production_screen.dart';
 
@@ -18,6 +21,31 @@ class _FakeJourney implements JourneyRepository {
   final Map<String, dynamic> data;
   @override
   Future<Map<String, dynamic>> stages(String requestId) async => data;
+  @override
+  dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
+}
+
+class _FakeRequests implements RequestRepository {
+  _FakeRequests(this.status);
+  final String status;
+  @override
+  Future<Map<String, dynamic>?> fetchRequest(String id) async =>
+      <String, dynamic>{'id': id, 'status': status};
+  @override
+  dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
+}
+
+class _FakeDelivery implements DeliveryRepository {
+  @override
+  Future<Delivery?> fetchDelivery(String requestId) async => const Delivery(
+        id: 'd1',
+        deliveredAt: '2027-01-14T10:00:00Z',
+        rating: null,
+        review: null,
+        warrantyMonths: 12,
+        warrantyStart: '2027-01-14',
+        warrantyEnd: '2028-01-14',
+      );
   @override
   dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
 }
@@ -43,13 +71,17 @@ void main() {
     await initializeDateFormatting('ar', null);
   });
 
-  Future<void> pump(WidgetTester tester, Map<String, dynamic> data) async {
+  Future<void> pump(WidgetTester tester, Map<String, dynamic> data,
+      {String status = 'in_production'}) async {
     await loadAppFonts();
     const size = Size(390, 844);
     await tester.binding.setSurfaceSize(size);
     await tester.pumpWidget(ProviderScope(
       overrides: [
         journeyRepositoryProvider.overrideWith((ref) => _FakeJourney(data)),
+        requestRepositoryProvider
+            .overrideWith((ref) => _FakeRequests(status)),
+        deliveryRepositoryProvider.overrideWith((ref) => _FakeDelivery()),
         realtimeClientProvider.overrideWithValue(null),
       ],
       child: MaterialApp(
@@ -103,5 +135,29 @@ void main() {
         .toList();
     expect(titles, ['التصنيع', 'التشطيب', 'التسليم']);
     expect(find.textContaining('قبل ما اللي بعدها تبدأ'), findsNothing);
+  });
+
+  testWidgets('الطلب المتسلّم: «اتسلّم في» بدل شريط المدة', (tester) async {
+    await pump(tester, _data(['manufacturing', 'finishing', 'handover']),
+        status: 'delivered');
+    expect(tester.takeException(), isNull);
+    expect(find.textContaining('اتسلّم في'), findsOneWidget);
+    expect(find.textContaining('من ١٥ يوم'), findsNothing);
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+    expect(find.text('مدة التنفيذ'), findsNothing);
+  });
+
+  testWidgets('الطلب المقفول: نفس الكارت', (tester) async {
+    await pump(tester, _data(['manufacturing', 'finishing', 'handover']),
+        status: 'closed');
+    expect(find.textContaining('اتسلّم في'), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+  });
+
+  testWidgets('الطلب اللي لسه شغال: الشريط زي ما هو', (tester) async {
+    await pump(tester, _data(['manufacturing']));
+    expect(find.textContaining('من ١٥ يوم'), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    expect(find.textContaining('اتسلّم في'), findsNothing);
   });
 }

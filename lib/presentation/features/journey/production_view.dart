@@ -33,6 +33,7 @@ class ProductionView extends StatelessWidget {
     required this.progressValue,
     required this.progress,
     this.progressNote,
+    this.showProgress = true,
     required this.stages,
     required this.onChat,
     this.footNote,
@@ -44,6 +45,9 @@ class ProductionView extends StatelessWidget {
   /// من ٠ لـ١.
   final double progress;
   final String? progressNote;
+
+  /// الطلب المتسلّم مبيتعرضش له شريط مدة — بيسيب مكانه لسطر «اتسلّم في …».
+  final bool showProgress;
   final List<OmranStage> stages;
   final VoidCallback onChat;
   final String? footNote;
@@ -73,17 +77,19 @@ class ProductionView extends StatelessWidget {
               const SizedBox(height: AppSpace.s3),
               Text(progressValue,
                   style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading)),
-              const SizedBox(height: AppSpace.s8),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(AppRadius.pill),
-                child: LinearProgressIndicator(
-                  value: progress.clamp(0.0, 1.0),
-                  minHeight: 8,
-                  backgroundColor: AppColors.stepTrack,
-                  valueColor:
-                      const AlwaysStoppedAnimation(AppColors.stepDone),
+              if (showProgress) ...[
+                const SizedBox(height: AppSpace.s8),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                  child: LinearProgressIndicator(
+                    value: progress.clamp(0.0, 1.0),
+                    minHeight: 8,
+                    backgroundColor: AppColors.stepTrack,
+                    valueColor:
+                        const AlwaysStoppedAnimation(AppColors.stepDone),
+                  ),
                 ),
-              ),
+              ],
               if (progressNote != null)
                 Padding(
                   padding: const EdgeInsets.only(top: AppSpace.s6),

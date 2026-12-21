@@ -5,7 +5,10 @@ import 'package:go_router/go_router.dart';
 import '../../../core/formatters.dart';
 import '../../../data/catalog_repository.dart';
 import '../../../data/chat_repository.dart';
+import '../../../data/delivery_repository.dart';
 import '../../../data/journey_repository.dart';
+import '../../../data/models.dart';
+import '../../../data/request_repository.dart';
 import '../../../widgets/feedback.dart';
 import '../../../widgets/live_refresh.dart';
 import 'journey_shared.dart';
@@ -36,6 +39,18 @@ final _stagePhotoUrlsProvider = FutureProvider
   }
   return out;
 });
+
+/// حالة الطلب: الطلب المتسلّم مش محتاج شريط مدة، محتاج يقول اتسلّم إمتى.
+final _requestStatusProvider = FutureProvider.family<String, String>(
+  (ref, id) async {
+    final row = await ref.watch(requestRepositoryProvider).fetchRequest(id);
+    return (row?['status'] as String?) ?? '';
+  },
+);
+
+final _deliveryProvider = FutureProvider.family<Delivery?, String>(
+  (ref, id) => ref.watch(deliveryRepositoryProvider).fetchDelivery(id),
+);
 
 /// محادثة الطلب نفسه — نفس اللي تفاصيل الطلب بتفتحها
 /// (ensure_request_conversation)، مش قايمة المحادثات.
@@ -122,17 +137,26 @@ class _ProductionBody extends ConsumerWidget {
     final lead = (data['lead_days'] as num?)?.toInt() ?? 0;
     final elapsed = (data['elapsed_days'] as num?)?.toInt() ?? 0;
     final delivery = formatDateAr(data['delivery_date'] as String?);
+    // الطلب اللي اتسلّم خلاص: مفيش معنى لشريط «١ من ١٥ يوم».
+    final status = ref.watch(_requestStatusProvider(requestId)).valueOrNull ?? '';
+    final isDone = status == 'delivered' || status == 'closed';
+    final deliveredOn = formatDateAr(
+        ref.watch(_deliveryProvider(requestId)).valueOrNull?.deliveredAt);
     // الورشة بتسجل أي مرحلة مش بالترتيب، فممكن التسليم يتسجل والتصنيع لأ.
     final lastRecorded =
         _visibleStages.lastIndexWhere((key) => byKey[key] != null);
 
     return ProductionView(
-      progressLabel: 'مدة التنفيذ',
-      progressValue: lead > 0
-          ? '${formatCountAr(elapsed)} من ${formatCountAr(lead)} يوم'
-          : '${formatCountAr(elapsed)} يوم',
+      progressLabel: isDone ? 'التسليم' : 'مدة التنفيذ',
+      progressValue: isDone
+          ? (deliveredOn.isEmpty ? 'اتسلّم' : 'اتسلّم في $deliveredOn')
+          : lead > 0
+              ? '${formatCountAr(elapsed)} من ${formatCountAr(lead)} يوم'
+              : '${formatCountAr(elapsed)} يوم',
       progress: lead > 0 ? elapsed / lead : 0,
-      progressNote: delivery.isEmpty ? null : 'التسليم المتوقع $delivery',
+      showProgress: !isDone,
+      progressNote:
+          isDone || delivery.isEmpty ? null : 'التسليم المتوقع $delivery',
       stages: [
         for (var i = 0; i < _visibleStages.length; i++)
           _stageOf(context, ref, _visibleStages[i], byKey[_visibleStages[i]],
