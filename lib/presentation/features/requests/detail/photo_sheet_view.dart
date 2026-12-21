@@ -5,21 +5,17 @@ import '../../../../core/theme/theme.dart';
 import '../../../../widgets/app_image.dart';
 import '../../../../widgets/app_photo_viewer.dart';
 
-/// صورة واحدة في شيت الطلب.
 class OmranSheetPhoto {
   const OmranSheetPhoto({required this.url, this.index, this.note = ''});
   final String url;
 
-  /// الرقم الصغير على الصورة (ترتيب العميل). null = من غير رقم.
   final int? index;
 
-  /// ملاحظة العميل على الصورة دي. فاضية = مفيش ملاحظة.
   final String note;
 
   bool get hasNote => note.trim().isNotEmpty;
 }
 
-/// «صور طلبك» — شيت من تحت، على السلم.
 class PhotoSheetView extends StatelessWidget {
   const PhotoSheetView({
     super.key,
@@ -35,6 +31,7 @@ class PhotoSheetView extends StatelessWidget {
     this.onNote,
     this.noteLabel = 'ملاحظة على الصورة',
     this.noteHint = 'اكتب اللي عايز الخبير ياخد باله منه في الصورة دي',
+    this.header,
   });
 
   final List<OmranSheetPhoto> photos;
@@ -46,11 +43,13 @@ class PhotoSheetView extends StatelessWidget {
   final String? limitLine;
   final ValueChanged<int>? onOpen;
 
-  /// الصورة المختارة اللي بتتكتب لها الملاحظة. null = مفيش اختيار.
   final int? selectedIndex;
   final void Function(int index, String note)? onNote;
   final String noteLabel;
   final String noteHint;
+
+  /// شريط فوق العنوان (تبويبات الأوض وصور المكان). بيقع جوه الشيت الأبيض.
+  final Widget? header;
 
   @override
   Widget build(BuildContext context) {
@@ -79,6 +78,10 @@ class PhotoSheetView extends StatelessWidget {
                   borderRadius: BorderRadius.circular(AppRadius.pill),
                 ),
               ),
+              if (header != null) ...[
+                const SizedBox(height: AppSpace.s10),
+                header!,
+              ],
               const SizedBox(height: AppSpace.s10),
               Row(
                 children: [

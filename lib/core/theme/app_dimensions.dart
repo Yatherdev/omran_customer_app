@@ -2,11 +2,6 @@ import 'package:flutter/widgets.dart';
 
 import 'app_colors.dart';
 
-/// Every length in the app, in design units. A screen never writes a number.
-///
-/// The names carry their design value, so a screen that reads `AppSpace.s8`
-/// renders exactly the 8dp it renders today. [Sizes.d] multiplies them for the
-/// phone in hand.
 abstract final class AppSpace {
   static const double s1 = 1;
   static const double s2 = 2;
@@ -31,7 +26,6 @@ abstract final class AppSpace {
   static const double s40 = 40;
   static const double s48 = 48;
 
-  /// Roles the shared widgets read.
   static const double screenPadding = s16;
   static const double blockGap = s10;
   static const double sectionPad = s9;
@@ -42,7 +36,6 @@ abstract final class AppSpace {
   static const double heroGap = s9;
   static const double footerPadBottom = s14;
 
-  // Old names, same values. Removed when the last screen moves to sN.
   static const double x1 = s4;
   static const double x2 = s8;
   static const double x3 = s12;
@@ -57,7 +50,6 @@ abstract final class AppSpace {
   static const double glassRowPadV = 16;
   static const double glassRowPadVTight = 15;
 }
-
 
 abstract final class AppRadius {
   static const double card = 16;
@@ -98,7 +90,6 @@ abstract final class AppSize {
   static const double noteThumb = 44;
   static const double backCircle = 34;
 
-  /// مساحة اللمس حوالين دايرة الرجوع. الشكل ٣٤ زي التصميم، واللمس ٤٤.
   static const double backTap = 44;
   static const double iconSquare = 30;
   static const double rowMin = 32;
@@ -113,9 +104,22 @@ abstract final class AppSize {
   static const double glassButton = 52;
   static const double glassLogo = 30;
 
-  /// أعمدة جدول العقد: الكمية والنسبة أعمدة ثابتة، والباقي بيتمدد.
   static const double contractColQty = 56;
   static const double contractColPercent = 34;
+
+  // شيت المقاسات: أيقونة العنوان، صف الجدار، خانة السنتيمتر، وزر «ضيف جدار».
+  static const double sheetHeadTile = 38;
+  static const double sheetHeadGlyph = 20;
+  static const double wallRow = 54;
+  static const double measureFieldWidth = 104;
+  static const double measureFieldHeight = 40;
+  static const double addWallRow = 46;
+
+  // صور المكان: مقاس المصغّرة وشارة الحذف فوقها.
+  static const double spaceTileWidth = 84;
+  static const double spaceTileHeight = 64;
+  static const double spaceBadge = 18;
+  static const double spaceBadgeGlyph = 11;
 }
 
 abstract final class AppIconSize {
@@ -129,6 +133,8 @@ abstract final class AppIconSize {
   static const double xxxl = 28;
   static const double action = 34;
   static const double display = 48;
+  static const double addWall = 17;
+  static const double fieldClose = 17;
 }
 
 abstract final class AppBorder {
@@ -137,8 +143,6 @@ abstract final class AppBorder {
   static const double strong = 2;
 }
 
-/// Cards carry a border, not a shadow. Only the shell, sheets and the floating
-/// card carry one.
 abstract final class AppShadow {
   static const List<BoxShadow> card = [
     BoxShadow(color: AppColors.shadow, blurRadius: 8, offset: Offset(0, 2)),
@@ -184,7 +188,6 @@ abstract final class AppDuration {
   static const Duration toast = Duration(milliseconds: 3200);
 }
 
-/// Network waits. Time is not a screen size, so these never scale.
 abstract final class AppTimeout {
   static const Duration short = Duration(seconds: 15);
   static const Duration base = Duration(seconds: 20);

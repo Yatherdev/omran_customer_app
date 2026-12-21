@@ -1,0 +1,1154 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/formatters.dart';
+import '../../../../core/theme/theme.dart';
+import '../../../../data/inspection_repository.dart';
+import '../../../../widgets/app_button.dart';
+import '../../../../widgets/omran_dialogs.dart';
+import 'space_photos_block.dart';
+
+const _openStatuses = {
+  'submitted',
+  'in_review',
+  'awaiting_customer',
+  'quoted',
+  'negotiating',
+  'verification_requested',
+  'awaiting_contract',
+};
+
+class InspectionCard extends ConsumerStatefulWidget {
+  const InspectionCard({
+    super.key,
+    required this.requestId,
+    required this.request,
+    this.fieldRows = const <Map<String, dynamic>>[],
+  });
+
+  final String requestId;
+  final Map<String, dynamic> request;
+  final List<Map<String, dynamic>> fieldRows;
+
+  @override
+  ConsumerState<InspectionCard> createState() => _InspectionCardState();
+}
+
+class _InspectionCardState extends ConsumerState<InspectionCard> {
+  bool _busy = false;
+
+  String get _status => widget.request['status'] as String? ?? '';
+  bool get _needsInspection => widget.request['needs_inspection'] == true;
+  bool get _quoteIsFinal => widget.request['quote_is_final'] == true;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_openStatuses.contains(_status)) return const SizedBox.shrink();
+
+    final booking = ref.watch(requestInspectionProvider(widget.requestId));
+    return booking.when(
+      loading: () => const SizedBox.shrink(),
+      error: (_, __) => const SizedBox.shrink(),
+      data: (row) {
+        final content = _contentFor(row);
+        if (content == null) return const SizedBox.shrink();
+        return Directionality(
+          textDirection: TextDirection.rtl,
+          child: Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: content,
+          ),
+        );
+      },
+    );
+  }
+
+  Widget? _contentFor(Map<String, dynamic>? row) {
+    final bookingStatus = row?['status'] as String?;
+    final pending =
+        bookingStatus == 'requested' || bookingStatus == 'confirmed';
+    final done = bookingStatus == 'done';
+
+    if (done) {
+      return _shell(
+        icon: Icons.verified_outlined,
+        tint: AppColors.sage600,
+        title: 'تمت المعاينة',
+        lines: [
+          if (row?['completed_at'] != null)
+            'يوم ${_dayLabel(row!['completed_at'] as String)}',
+          _quoteIsFinal
+              ? 'العرض النهائي جاهز في صفحة العرض.'
+              : 'بنجهز العرض النهائي بالسعر بعد المعاينة.',
+        ],
+        actions: const <Widget>[],
+      );
+    }
+
+    if (pending) {
+      final isConfirmed = bookingStatus == 'confirmed';
+      return _shell(
+        icon: Icons.event_available_outlined,
+        tint: isConfirmed ? AppColors.sage600 : AppColors.accentGold,
+        title: isConfirmed ? 'المعاينة متأكدة' : 'معاينة مطلوبة',
+        lines: [
+          'يوم ${_dayLabel(row?['scheduled_date'] as String?)}',
+          if ((row?['address_ar'] as String?)?.trim().isNotEmpty ?? false)
+            row!['address_ar'] as String,
+          isConfirmed
+              ? 'مهندس الشركة هيوصلك في الميعاد ده.'
+              : 'في انتظار تأكيد الشركة للميعاد.',
+        ],
+        actions: [
+          AppButtonSecondary(
+            label: 'تغيير الميعاد',
+            expand: false,
+            onPressed: _busy ? null : () => _openSheet(cancelFirst: row),
+          ),
+          if (!isConfirmed)
+            AppButtonSecondary(
+              label: 'إلغاء',
+              expand: false,
+              onPressed: _busy ? null : () => _cancel(row?['id'] as String?),
+            ),
+        ],
+      );
+    }
+
+    if (_needsInspection) {
+      final note = (widget.request['inspection_note'] as String?)?.trim();
+      return _shell(
+        icon: Icons.straighten_outlined,
+        tint: AppColors.warm,
+        title: 'محتاجين معاينة قبل السعر النهائي',
+        lines: [
+          if (note != null && note.isNotEmpty) note,
+        ],
+        steps: const [
+          'تحجز يوم المعاينة والعنوان',
+          'بنزور المكان ونأكد المقاسات',
+          'بنبعت لك السعر النهائي',
+        ],
+        primary: _InspectionCta(
+          label: 'احجز معاينة',
+          icon: Icons.calendar_today_outlined,
+          loading: _busy,
+          onPressed: _busy ? null : () => _openSheet(),
+        ),
+        secondary: _InspectionSecondaryCta(
+          label: 'عندي المقاسات الحقيقية',
+          onPressed: _busy ? null : _openMeasurements,
+        ),
+      );
+    }
+
+    if (!_quoteIsFinal) {
+      return _shell(
+        icon: Icons.straighten_outlined,
+        tint: AppColors.muted,
+        title: 'تحب نظبط السعر النهائي بمعاينة؟',
+        lines: const [
+          'السعر اللي وصلك تقديري. لو حابب، احجز معاينة والمهندس يشوف المكان ويأكد المقاسات.',
+        ],
+        actions: [
+          AppButtonSecondary(
+            label: 'احجز معاينة',
+            expand: false,
+            onPressed: _busy ? null : () => _openSheet(),
+          ),
+        ],
+      );
+    }
+
+    return null;
+  }
+
+  Widget _shell({
+    required IconData icon,
+    required Color tint,
+    required String title,
+    List<String> lines = const <String>[],
+    List<String> steps = const <String>[],
+    List<Widget> actions = const <Widget>[],
+    Widget? primary,
+    Widget? secondary,
+  }) {
+    final text = AppText.of(context);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppColors.paper,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        border: Border.all(color: AppColors.inputBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: tint.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(13),
+                ),
+                child: Icon(icon, size: 22, color: tint),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  title,
+                  textAlign: TextAlign.right,
+                  style: text.body.copyWith(
+                    color: AppColors.heading,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    height: 1.45,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          for (final line in lines) ...[
+            const SizedBox(height: 10),
+            Text(
+              line,
+              style: text.caption.copyWith(color: AppColors.body, height: 1.6),
+            ),
+          ],
+          if (steps.isNotEmpty) const SizedBox(height: 18),
+          for (var i = 0; i < steps.length; i++)
+            Padding(
+              padding: EdgeInsets.only(bottom: i == steps.length - 1 ? 0 : 14),
+              child: _InspectionStep(index: i + 1, label: steps[i]),
+            ),
+          if (primary != null) ...[
+            const SizedBox(height: 20),
+            primary,
+          ],
+          if (secondary != null) ...[
+            const SizedBox(height: 12),
+            secondary,
+          ],
+          if (actions.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Wrap(spacing: 8, runSpacing: 8, children: actions),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Future<void> _openSheet({Map<String, dynamic>? cancelFirst}) async {
+    final picked = await showModalBottomSheet<_InspectionDraft>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => _InspectionSheet(
+        initialAddress: (widget.request['address_text'] as String?) ??
+            (widget.request['address'] as String?) ??
+            '',
+      ),
+    );
+    if (picked == null || !mounted) return;
+
+    setState(() => _busy = true);
+    try {
+      if (cancelFirst != null && cancelFirst['id'] != null) {
+        await ref
+            .read(inspectionRepositoryProvider)
+            .cancel(cancelFirst['id'] as String);
+      }
+      await ref.read(inspectionRepositoryProvider).request(
+            widget.requestId,
+            picked.date,
+            picked.address,
+            picked.note,
+            time: picked.time,
+          );
+      ref.invalidate(requestInspectionProvider(widget.requestId));
+      if (mounted) {
+        showOmranToast(context, 'تم إرسال طلب المعاينة، والشركة هتأكد الميعاد.');
+      }
+    } catch (_) {
+      if (mounted) {
+        showOmranToast(context, 'مش قادرين نحجز المعاينة دلوقتي، جرّب تاني.');
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _cancel(String? bookingId) async {
+    if (bookingId == null) return;
+    setState(() => _busy = true);
+    try {
+      await ref.read(inspectionRepositoryProvider).cancel(bookingId);
+      ref.invalidate(requestInspectionProvider(widget.requestId));
+      if (mounted) showOmranToast(context, 'اتلغت المعاينة.');
+    } catch (_) {
+      if (mounted) showOmranToast(context, 'مش قادرين نلغي المعاينة دلوقتي.');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _openMeasurements() async {
+    final result = await showModalBottomSheet<Map<String, dynamic>>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => _MeasurementsSheet(
+        rows: widget.fieldRows,
+        requestId: widget.requestId,
+      ),
+    );
+    if (result == null || !mounted) return;
+
+    final values = (result['values'] as List).cast<Map<String, dynamic>>();
+    final note = (result['note'] as String?)?.trim();
+
+    setState(() => _busy = true);
+    try {
+      await ref.read(inspectionRepositoryProvider).saveMeasurements(
+            widget.requestId,
+            values,
+            note: note == null || note.isEmpty ? null : note,
+          );
+      ref.invalidate(requestInspectionProvider(widget.requestId));
+      if (mounted) {
+        showOmranToast(context, 'وصلتنا مقاساتك، والشركة هتسعّر على أساسها.');
+      }
+    } catch (_) {
+      if (mounted) showOmranToast(context, 'مش قادرين نحفظ المقاسات دلوقتي.');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  String _dayLabel(String? raw) {
+    if (raw == null || raw.trim().isEmpty) return 'غير محدد';
+    final parsed = DateTime.tryParse(raw);
+    if (parsed == null) return raw;
+    return toArabicDigits(
+      '${parsed.day} ${_monthName(parsed.month)} ${parsed.year}',
+    );
+  }
+
+  static String _monthName(int m) => const [
+        'يناير',
+        'فبراير',
+        'مارس',
+        'أبريل',
+        'مايو',
+        'يونيو',
+        'يوليو',
+        'أغسطس',
+        'سبتمبر',
+        'أكتوبر',
+        'نوفمبر',
+        'ديسمبر',
+      ][(m - 1).clamp(0, 11)];
+}
+
+class _InspectionDraft {
+  const _InspectionDraft(this.date, this.address, this.note, {this.time});
+
+  final DateTime date;
+  final String address;
+  final String? note;
+  final TimeOfDay? time;
+}
+
+class _InspectionSheet extends StatefulWidget {
+  const _InspectionSheet({required this.initialAddress});
+
+  final String initialAddress;
+
+  @override
+  State<_InspectionSheet> createState() => _InspectionSheetState();
+}
+
+class _InspectionSheetState extends State<_InspectionSheet> {
+  late final TextEditingController _address =
+      TextEditingController(text: widget.initialAddress);
+  final TextEditingController _note = TextEditingController();
+  late DateTime _date = _days().first;
+  bool _customDay = false;
+  DateTime? _customDate;
+  TimeOfDay _customTime = const TimeOfDay(hour: 10, minute: 0);
+
+  static List<DateTime> _days() {
+    final today = DateTime.now();
+    final out = <DateTime>[];
+    var cursor = DateTime(today.year, today.month, today.day + 1);
+    while (out.length < 10) {
+      if (cursor.weekday != DateTime.friday) out.add(cursor);
+      cursor = DateTime(cursor.year, cursor.month, cursor.day + 1);
+    }
+    return out;
+  }
+
+  @override
+  void dispose() {
+    _address.dispose();
+    _note.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickDate() async {
+    final today = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _customDate ?? _date,
+      firstDate: DateTime(today.year, today.month, today.day),
+      lastDate: DateTime(today.year, today.month, today.day + 90),
+    );
+    if (picked != null && mounted) setState(() => _customDate = picked);
+  }
+
+  Future<void> _pickTime() async {
+    final picked = await showTimePicker(context: context, initialTime: _customTime);
+    if (picked != null && mounted) setState(() => _customTime = picked);
+  }
+
+  String get _timeLabel {
+    final h = _customTime.hourOfPeriod == 0 ? 12 : _customTime.hourOfPeriod;
+    final m = _customTime.minute.toString().padLeft(2, '0');
+    final suffix = _customTime.period == DayPeriod.am ? 'ص' : 'م';
+    return toArabicDigits('$h:$m $suffix');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppText.of(context);
+    final days = _days();
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Container(
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
+      ),
+      decoration: const BoxDecoration(
+        color: AppColors.paper,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('احجز معاينة',
+                style: text.sectionTitle.copyWith(color: AppColors.heading)),
+            const SizedBox(height: 4),
+            Text('اختار اليوم اللي يناسبك، واكتب عنوان المعاينة.',
+                style: text.caption.copyWith(color: AppColors.muted)),
+            const SizedBox(height: 12),
+            SizedBox(
+              height: 76,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: days.length + 1,
+                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                itemBuilder: (context, i) {
+                  if (i == 0) return _customChip(text);
+                  final day = days[i - 1];
+                  final selected = !_customDay && day == _date;
+                  return InkWell(
+                    onTap: () => setState(() {
+                      _customDay = false;
+                      _date = day;
+                    }),
+                    borderRadius: BorderRadius.circular(12),
+                    child: Container(
+                      width: 74,
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      decoration: BoxDecoration(
+                        color: selected ? AppColors.accentGold : AppColors.paperAlt,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: selected
+                              ? AppColors.accentGold
+                              : AppColors.inputBorder,
+                        ),
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            toArabicDigits('${day.day}'),
+                            style: text.body.copyWith(
+                              color: selected ? Colors.white : AppColors.heading,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          Text(
+                            _InspectionCardState._monthName(day.month),
+                            style: text.caption.copyWith(
+                              color: selected ? Colors.white : AppColors.muted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+            if (_customDay) ...[
+              const SizedBox(height: 12),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: _pickField(
+                      label: 'التاريخ',
+                      value: _customDate == null
+                          ? 'اختار التاريخ'
+                          : toArabicDigits(
+                              '${_customDate!.day} ${_InspectionCardState._monthName(_customDate!.month)}',
+                            ),
+                      onTap: _pickDate,
+                      active: _customDate != null,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _pickField(
+                      label: 'الوقت',
+                      value: _timeLabel,
+                      onTap: _pickTime,
+                      active: true,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'لو الميعاد مش من المتاح، اكتب اللي يناسبك وهنأكده معاك.',
+                style: text.caption.copyWith(color: AppColors.muted),
+              ),
+            ],
+            const SizedBox(height: 14),
+            TextField(
+              controller: _address,
+              maxLines: 2,
+              decoration: const InputDecoration(
+                labelText: 'عنوان المعاينة',
+                hintText: 'المدينة، الشارع، رقم العمارة، الدور',
+              ),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _note,
+              decoration: const InputDecoration(
+                labelText: 'ملاحظة (اختياري)',
+                hintText: 'مثال: بعد العصر، أو فيلا ورا مسجد',
+              ),
+            ),
+            const SizedBox(height: 16),
+            AppButton(
+              label: 'أكد المعاينة',
+              onPressed: () {
+                final address = _address.text.trim();
+                if (_customDay && _customDate == null) {
+                  showOmranToast(context, 'اختار التاريخ الأول.');
+                  return;
+                }
+                if (address.isEmpty) {
+                  showOmranToast(context, 'اكتب عنوان المعاينة الأول.');
+                  return;
+                }
+                Navigator.of(context).pop(
+                  _InspectionDraft(
+                    _customDay ? _customDate! : _date,
+                    address,
+                    _note.text.trim().isEmpty ? null : _note.text.trim(),
+                    time: _customDay ? _customTime : null,
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+      ),
+    );
+  }
+
+  Widget _customChip(AppText text) {
+    return InkWell(
+      onTap: () => setState(() => _customDay = true),
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        width: 74,
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        decoration: BoxDecoration(
+          color: _customDay ? AppColors.accentGold : AppColors.paper,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppColors.accentGold),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.add,
+              size: 18,
+              color: _customDay ? Colors.white : AppColors.accentGold,
+            ),
+            Text(
+              'ميعاد تاني',
+              style: text.caption.copyWith(
+                color: _customDay ? Colors.white : AppColors.accentGold,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _pickField({
+    required String label,
+    required String value,
+    required VoidCallback onTap,
+    required bool active,
+  }) {
+    final text = AppText.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: text.caption.copyWith(color: AppColors.muted)),
+        const SizedBox(height: 6),
+        InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12),
+          child: Container(
+            height: 48,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: AppColors.inputFill,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: active ? AppColors.accentGold : AppColors.inputBorder,
+                width: active ? 1.6 : 1,
+              ),
+            ),
+            child: Text(
+              value,
+              style: text.body.copyWith(color: AppColors.heading),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _MeasurementsSheet extends ConsumerStatefulWidget {
+  const _MeasurementsSheet({required this.rows, required this.requestId});
+
+  final List<Map<String, dynamic>> rows;
+  final String requestId;
+
+  @override
+  ConsumerState<_MeasurementsSheet> createState() => _MeasurementsSheetState();
+}
+
+class _MeasureRow {
+  _MeasureRow({
+    required this.key,
+    required this.label,
+    required this.controller,
+    this.added = false,
+  });
+
+  final String key;
+  final String label;
+  final TextEditingController controller;
+  final bool added;
+}
+
+class _MeasurementsSheetState extends ConsumerState<_MeasurementsSheet> {
+  late final List<_MeasureRow> _rows = [
+    for (var i = 0; i < widget.rows.length; i++)
+      _MeasureRow(
+        key: (widget.rows[i]['field_key'] as String?) ?? 'm${i + 1}',
+        label: _label(widget.rows[i]['label_ar']),
+        controller: TextEditingController(
+          text: _num(widget.rows[i]['value_cm']),
+        ),
+      ),
+  ];
+  final TextEditingController _note = TextEditingController();
+
+  static String _label(Object? raw) {
+    final value = (raw as String?)?.trim();
+    if (value == null || value.isEmpty) return 'مقاس';
+    return value
+        .replaceAll('الحائط', 'الجدار')
+        .replaceAll('حوائط', 'جدران')
+        .replaceAll('حيطة', 'جدار');
+  }
+
+  static String _num(Object? raw) {
+    if (raw == null) return '';
+    final v = raw is num ? raw : num.tryParse(raw.toString());
+    if (v == null) return '';
+    return v == v.roundToDouble() ? v.toInt().toString() : v.toString();
+  }
+
+  @override
+  void dispose() {
+    for (final row in _rows) {
+      row.controller.dispose();
+    }
+    _note.dispose();
+    super.dispose();
+  }
+
+  void _addWall() {
+    final walls = _rows.where((r) => r.label.startsWith('جدار')).length;
+    setState(() {
+      _rows.add(_MeasureRow(
+        key: 'custom_wall_${_rows.length + 1}',
+        label: 'جدار ${toArabicDigits('${walls + 1}')}',
+        controller: TextEditingController(),
+        added: true,
+      ));
+    });
+  }
+
+  void _removeRow(_MeasureRow row) {
+    setState(() => _rows.remove(row));
+    row.controller.dispose();
+  }
+
+  void _save() {
+    final values = <Map<String, dynamic>>[];
+    for (final row in _rows) {
+      final raw = row.controller.text.trim();
+      if (raw.isEmpty) continue;
+      values.add({
+        'field_key': row.key,
+        'label_ar': row.label,
+        'value_cm': raw,
+      });
+    }
+    if (values.isEmpty) {
+      showOmranToast(context, 'اكتب مقاس واحد على الأقل.');
+      return;
+    }
+    Navigator.of(context).pop(<String, dynamic>{
+      'values': values,
+      'note': _note.text.trim(),
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppText.of(context);
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Container(
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
+      ),
+      decoration: const BoxDecoration(
+        color: AppColors.paper,
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppRadius.sheetTop),
+        ),
+      ),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpace.screenPadding,
+          AppSpace.screenPadding,
+          AppSpace.screenPadding,
+          AppSpace.s24,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: AppSize.sheetHeadTile,
+                  height: AppSize.sheetHeadTile,
+                  decoration: BoxDecoration(
+                    color: AppColors.stepTint,
+                    borderRadius: BorderRadius.circular(AppRadius.tile),
+                  ),
+                  child: const Icon(Icons.straighten,
+                      size: AppSize.sheetHeadGlyph, color: AppColors.brass),
+                ),
+                const SizedBox(width: AppSpace.s12),
+                Expanded(
+                  child: Text(
+                    'مقاساتك الحقيقية',
+                    textAlign: TextAlign.right,
+                    style: text.sectionTitle.copyWith(color: AppColors.heading),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpace.s6),
+            Text(
+              'اكتب المقاسات بالسنتيمتر. ولو المقاسات واضحة مش هنحتاج معاينة.',
+              style: text.caption.copyWith(color: AppColors.muted),
+            ),
+            const SizedBox(height: AppSpace.s18),
+            Text('الجدران',
+                style: text.caption.copyWith(
+                  color: AppColors.muted,
+                  fontWeight: FontWeight.w700,
+                )),
+            const SizedBox(height: AppSpace.s8),
+            Container(
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(AppRadius.card),
+                border: Border.all(color: AppColors.inputBorder),
+              ),
+              child: Column(
+                children: [
+                  for (var i = 0; i < _rows.length; i++) ...[
+                    if (i > 0)
+                      const Divider(
+                        height: 1,
+                        thickness: 1,
+                        color: AppColors.dividerSoft,
+                        indent: AppSpace.s14,
+                        endIndent: AppSpace.s14,
+                      ),
+                    _rowTile(_rows[i], text),
+                  ],
+                  const Divider(
+                    height: 1,
+                    thickness: 1,
+                    color: AppColors.dividerSoft,
+                    indent: AppSpace.s14,
+                    endIndent: AppSpace.s14,
+                  ),
+                  InkWell(
+                    onTap: _addWall,
+                    child: SizedBox(
+                      height: AppSize.addWallRow,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(Icons.add,
+                              size: AppIconSize.addWall,
+                              color: AppColors.brass),
+                          const SizedBox(width: AppSpace.s6),
+                          Text(
+                            'ضيف جدار',
+                            style: text.caption.copyWith(
+                              color: AppColors.brass,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpace.s18),
+            SpacePhotosBlock(requestId: widget.requestId),
+            const SizedBox(height: AppSpace.s18),
+            Text('ملاحظات',
+                style: text.caption.copyWith(
+                  color: AppColors.muted,
+                  fontWeight: FontWeight.w700,
+                )),
+            const SizedBox(height: AppSpace.s8),
+            Container(
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(AppRadius.card),
+                border: Border.all(color: AppColors.inputBorder),
+              ),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpace.s14,
+                vertical: AppSpace.s6,
+              ),
+              child: TextField(
+                controller: _note,
+                maxLines: 3,
+                minLines: 2,
+                style: text.body.copyWith(color: AppColors.heading),
+                decoration: InputDecoration(
+                  border: InputBorder.none,
+                  hintText:
+                      'أي تفاصيل تفيدنا: فين الباب، فين الشباك، حاجة مش متأكد منها.',
+                  hintStyle: text.caption.copyWith(color: AppColors.faint),
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpace.s18),
+            _InspectionCta(
+              label: 'احفظ المقاسات',
+              icon: Icons.check_rounded,
+              onPressed: _save,
+            ),
+          ],
+        ),
+      ),
+      ),
+    );
+  }
+
+  Widget _rowTile(_MeasureRow row, AppText text) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpace.s14,
+        vertical: AppSpace.s11,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              row.label,
+              style: text.body.copyWith(
+                color: AppColors.heading,
+                fontWeight: FontWeight.w700,
+                fontSize: 14,
+              ),
+            ),
+          ),
+          const SizedBox(width: AppSpace.s12),
+          Container(
+            width: AppSize.measureFieldWidth,
+            height: AppSize.measureFieldHeight,
+            decoration: BoxDecoration(
+              color: AppColors.inputFill,
+              borderRadius: BorderRadius.circular(AppRadius.row),
+              border: Border.all(color: AppColors.inputBorder),
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.s10),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: row.controller,
+                    textAlign: TextAlign.right,
+                    keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true),
+                    style: text.body.copyWith(
+                      color: AppColors.heading,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    decoration: const InputDecoration(
+                      border: InputBorder.none,
+                      isDense: true,
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                  ),
+                ),
+                Text('سم', style: text.caption.copyWith(color: AppColors.muted)),
+              ],
+            ),
+          ),
+          SizedBox(
+            width: AppSpace.s32,
+            child: row.added
+                ? InkWell(
+                    onTap: () => _removeRow(row),
+                    borderRadius: BorderRadius.circular(AppRadius.card),
+                    child: const Padding(
+                      padding: EdgeInsets.all(AppSpace.s6),
+                      child: Icon(Icons.close,
+                          size: AppIconSize.fieldClose,
+                          color: AppColors.faint),
+                    ),
+                  )
+                : null,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _InspectionStep extends StatelessWidget {
+  const _InspectionStep({required this.index, required this.label});
+
+  final int index;
+  final String label;
+
+  static const List<String> _numerals = [
+    '١',
+    '٢',
+    '٣',
+    '٤',
+    '٥',
+    '٦',
+    '٧',
+    '٨',
+    '٩',
+    '١٠',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppText.of(context);
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            label,
+            style: text.caption.copyWith(
+              color: AppColors.body,
+              fontSize: 15,
+              height: 1.5,
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Container(
+          width: 28,
+          height: 28,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: AppColors.stepTint,
+            shape: BoxShape.circle,
+            border: Border.all(color: AppColors.brass.withValues(alpha: 0.55)),
+          ),
+          child: Text(
+            _numerals[(index - 1).clamp(0, _numerals.length - 1)],
+            style: text.caption.copyWith(
+              color: AppColors.labelSection,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _InspectionCta extends StatelessWidget {
+  const _InspectionCta({
+    required this.label,
+    required this.icon,
+    this.onPressed,
+    this.loading = false,
+  });
+
+  final String label;
+  final IconData icon;
+  final VoidCallback? onPressed;
+  final bool loading;
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = onPressed != null && !loading;
+    return SizedBox(
+      height: 52,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: enabled ? null : AppColors.chip,
+          gradient: enabled
+              ? const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [AppColors.ctaTop, AppColors.ctaBottom],
+                )
+              : null,
+          borderRadius: BorderRadius.circular(AppRadius.button),
+          boxShadow: enabled
+              ? const [
+                  BoxShadow(
+                    color: AppColors.shadow,
+                    blurRadius: 12,
+                    offset: Offset(0, 5),
+                  ),
+                ]
+              : null,
+        ),
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(AppRadius.button),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(AppRadius.button),
+            onTap: enabled ? onPressed : null,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                if (loading)
+                  const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      valueColor: AlwaysStoppedAnimation(AppColors.onPrimary),
+                    ),
+                  )
+                else
+                  Text(
+                    label,
+                    style: AppText.of(context).button.copyWith(
+                          color: AppColors.onPrimary,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                        ),
+                  ),
+                PositionedDirectional(
+                  start: 20,
+                  child: Icon(icon, size: 20, color: AppColors.onPrimary),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _InspectionSecondaryCta extends StatelessWidget {
+  const _InspectionSecondaryCta({required this.label, this.onPressed});
+
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 48,
+      child: Material(
+        color: AppColors.ctaSoft,
+        borderRadius: BorderRadius.circular(15),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(15),
+          onTap: onPressed,
+          child: Container(
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(15),
+              border: Border.all(color: AppColors.ctaBorder),
+            ),
+            child: Text(
+              label,
+              style: AppText.of(context).button.copyWith(
+                    color: AppColors.accent,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

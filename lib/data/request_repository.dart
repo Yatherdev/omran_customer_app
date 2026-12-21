@@ -7,19 +7,14 @@ import 'package:uuid/uuid.dart';
 import 'auth_repository.dart';
 import 'models.dart';
 
-/// Customer request drafts and their photos. Status changes go through
-/// submit_request() only - direct status writes are blocked by RLS.
 class RequestRepository {
   RequestRepository(this._client);
 
   final SupabaseClient _client;
   static const _uuid = Uuid();
 
-  /// Escape hatch for one-off reads (e.g. expert profile name).
   SupabaseClient get client => _client;
 
-  /// The draft is created on the first photo upload, before any
-  /// section is picked — category_id stays null until the section screen.
   Future<String> createDraft({String? categoryId}) async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) throw StateError('not signed in');
@@ -45,7 +40,6 @@ class RequestRepository {
         .maybeSingle();
   }
 
-  /// All requests of the signed-in customer, newest first.
   Future<List<Map<String, dynamic>>> fetchMyRequests() async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) return const [];
@@ -61,9 +55,6 @@ class RequestRepository {
   Future<List<RequestPhoto>> fetchPhotos(String requestId) async {
     final rows = await _client
         .from('request_photos')
-        // select صريح: عمود annotations مبقاش متاح للقراءة بعد
-        // ميجريشن إخفاء الدبابيس — وselect(*) كان بيكسر كل الشاشات.
-        // room_index لازم يكون موجود: ربط الصور بالأوض بيعتمد عليه.
         .select('id, request_id, slot_key, kind, storage_path, thumb_path, note, sort, created_at, room_index, room_id')
         .eq('request_id', requestId)
         .order('sort')
@@ -71,13 +62,6 @@ class RequestRepository {
     return [for (final r in rows) RequestPhoto.fromJson(r)];
   }
 
-  /// Uploads bytes to request-media and records the row. Returns the new id.
-  /// [kind]: reference | place | expert_request. [slotKey]: category slot key
-  /// for the legacy slot flow, or null for free journey photos.
-  ///
-  /// [roomId]: صف الأوضة اللي الصورة بتتاعها. لو مش موجود بنجيبه من ترتيب
-  /// الأوضة ([roomIndex]) وقت الرفع، فالصورة بتتعلق بمعرّف ثابت — والربط
-  /// ما بيتغيّرش لو العميل رتّب الأوض بعد كده.
   Future<RequestPhoto> addPhoto({
     required String requestId,
     String? slotKey,
@@ -89,16 +73,23 @@ class RequestRepository {
     int roomIndex = 0,
     String? roomId,
     String ext = 'jpg',
+    String? folder,
+    bool linkRoom = true,
   }) async {
     final userId = _client.auth.currentUser?.id;
     final photoId = _uuid.v4();
-    final path = '$requestId/$photoId.$ext';
+    // فولدر لوحده للنوع اللي مش تابع لأوضة (زي صور المكان)، عشان ملفات الأوض
+    // تفضل في مكانها ومتتلخبطش معاها في الستوريج.
+    final path = folder == null || folder.isEmpty
+        ? '$requestId/$photoId.$ext'
+        : '$requestId/$folder/$photoId.$ext';
     await _client.storage.from('request-media').uploadBinary(
       path,
       Uint8List.fromList(bytes),
       fileOptions: FileOptions(contentType: contentType),
     );
-    final resolvedRoomId = roomId ?? await _roomIdAt(requestId, roomIndex);
+    final resolvedRoomId =
+        linkRoom ? (roomId ?? await _roomIdAt(requestId, roomIndex)) : null;
     final row = await _client
         .from('request_photos')
         .insert({
@@ -108,7 +99,7 @@ class RequestRepository {
           'storage_path': path,
           'note': note,
           'sort': sort,
-          'room_index': roomIndex,
+          'room_index': linkRoom ? roomIndex : 0,
           if (resolvedRoomId != null) 'room_id': resolvedRoomId,
           'uploaded_by': userId,
         })
@@ -118,7 +109,6 @@ class RequestRepository {
     return RequestPhoto.fromJson(row);
   }
 
-  /// صف الأوضة اللي ترتيبها [index] في الطلب — null لو لسه ما اتحفظتش.
   Future<String?> _roomIdAt(String requestId, int index) async {
     final row = await _client
         .from('request_rooms')
@@ -134,11 +124,6 @@ class RequestRepository {
     await _client.from('request_photos').delete().eq('id', photo.id);
   }
 
-  /// Customer cancels a pre-contract request via the cancel_request RPC.
-  ///
-  /// [wasDraft]: الطلب مسودة، فبعد الإلغاء بيتشال من تاب «المسودات»
-  /// (draft = false) ويفضل ظاهر في «المنتهية» بحالة «ملغي». الحالة نفسها
-  /// بتتغير من الدالة بس — التحديث ده مش بيلمس status، فحارس الحالة ما بيشتغلش.
   Future<void> cancelRequest(String requestId, {bool wasDraft = false}) async {
     await _client.rpc<void>(
       'cancel_request',
@@ -159,7 +144,6 @@ class RequestRepository {
         .eq('id', photoId);
   }
 
-  /// draft -> submitted via the RPC (validates required slots, assigns expert).
   Future<Map<String, dynamic>> submit(String requestId) async {
     final res = await _client.rpc<Map<String, dynamic>>(
       'submit_request',
@@ -168,30 +152,12 @@ class RequestRepository {
     return res;
   }
 
-  // journey (photos-first flow)
-
-  /// الرحلة: المكان الواحد اللي كل حاجة بتتكتب فيه
-  ///
-  /// الأوض بتتكتب في مكانين في نفس النداء: `requests.rooms` (الحمولة الكاملة
-  /// اللي الشاشات بتقرا منها) و`request_rooms` (الصفوف اللي الستاف بيفلتر
-  /// عليها وبيعلّق على كل وحدة فيها). زمان كانت بتتكتب في الأول بس، والستاف
-  /// كان بيقرا من التاني — فطلب بأكتر من أوضة كان بيوصل الورشة من غير وحدات.
-  ///
-  /// المقاسات بتتكتب في `request_field_values` ومربوطة بصف الأوضة (`room_id`)،
-  /// فأوضتين من نفس النوع ليهم صفين مستقلين، والأوضة اللي بتتشال بيتشال
-  /// معاها مقاساتها (on delete cascade).
   Future<void> saveJourneyRooms(
     String requestId,
     List<Map<String, dynamic>> rooms, {
     String? categoryId,
     List<String> removedRoomKeys = const <String>[],
   }) async {
-    // نداء واحد: الدالة بتكتب requests.rooms + request_rooms +
-    // request_field_values في ترانزاكشن واحدة وترجّع الصف المحفوظ.
-    //
-    // p_removed_room_ids بتتبعت دايمًا: الأوض اللي العميل شالها بإيده بس
-    // هي اللي بتتمسح. لو مبعتناهاش الدالة بتحذف أي أوضة مش في الحمولة،
-    // وأي حفظ ناقص بيضيّع أوض.
     final removedIds = removedRoomKeys.isEmpty
         ? const <String>[]
         : await _removedRoomIds(requestId, rooms);
@@ -207,8 +173,6 @@ class RequestRepository {
     );
   }
 
-  /// صفوف الأوض المحفوظة اللي بقت مش في الحمولة بعد شيل العميل.
-  /// الربط بنفس قاعدة السيرفر: القسم + رقم تكراره في الحمولة.
   Future<List<String>> _removedRoomIds(
     String requestId,
     List<Map<String, dynamic>> rooms,
@@ -233,7 +197,6 @@ class RequestRepository {
     ];
   }
 
-  /// الأولويات والميزانية: بيتسألوا مرة واحدة على الطلب كله.
   Future<void> savePrioritiesAndBudget(
     String requestId, {
     required List<String> priorities,
@@ -248,9 +211,6 @@ class RequestRepository {
         'budget_max': budgetMax,
       }).eq('id', requestId);
 
-  /// صفوف أوض الطلب (request_rooms): اسم القسم، ملاحظات كل أوضة، وجاهزية
-  /// مكانها. ورقة «شارك طلبك» بتتبني من هنا — مش من `requests.fields`
-  /// (العمود ده مش موجود أصلاً).
   Future<List<Map<String, dynamic>>> fetchRoomRows(String requestId) async {
     final rows = await _client
         .from('request_rooms')
@@ -271,20 +231,13 @@ class RequestRepository {
   }
 }
 
-/// خطأ إرسال الطلب مع سبب مفهوم للعميل.
-///
-/// الخادم بيرمي أكواد إنجليزي زي rooms_required، والعميل لازم
-/// يشوف سبب يقدر يتصرف بناء عليه، مش «حصلت مشكلة».
 class SubmitRequestException implements Exception {
   const SubmitRequestException(this.code, this.messageAr);
 
-  /// الكود الخام من الخادم (فاضي لو الخطأ شبكة).
   final String code;
 
-  /// الرسالة اللي بتتعرض للعميل.
   final String messageAr;
 
-  /// الترجمة من كود الخادم لرسالة عربية. أي كود مش معروف بيرجع رسالة عامة.
   static SubmitRequestException from(Object error) {
     final text = error.toString();
     if (text.contains('request_already_submitted')) {
@@ -318,7 +271,6 @@ class SubmitRequestException implements Exception {
     );
   }
 
-  /// true لما الطلب يكون اتبعت فعلاً (مش فشل حقيقي).
   bool get alreadySent => code == 'request_already_submitted';
 }
 
@@ -326,9 +278,6 @@ final requestRepositoryProvider = Provider<RequestRepository>(
   (ref) => RequestRepository(ref.watch(supabaseClientProvider)),
 );
 
-
-/// الاختيارات الأربعة لجاهزية المكان، زي البريف. نفس القيم اللي في
-/// request_rooms.place_ready check constraint.
 const placeReadyValues = <String>{
   'ready',
   'finishing',

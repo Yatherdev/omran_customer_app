@@ -1,6 +1,3 @@
-// تفاصيل طلبك — سطر العلوي + كارت الرحلة + شريط الميزانية + خانتين
-// (الأوض / الصور) بيفتحوا شيتين. كل المقاسات بتعدّي على _s() والمفيش
-// IntrinsicHeight ولا OverflowBox ولا LayoutBuilder.
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -21,9 +18,11 @@ import '../../request/section_content.dart';
 import '../../../../core/formatters.dart';
 import '../../../features/payment/payment_data.dart';
 import 'payments_entry_row.dart';
+import 'inspection_card.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../widgets/omran_dialogs.dart';
 import 'photo_sheet_view.dart';
+import 'photos_kind_tabs.dart';
 
 part 'request_overview_cards.dart';
 part 'request_overview_rooms_sheet.dart';
@@ -37,10 +36,8 @@ const Map<String, String> _levelLabels = <String, String>{
   'recommend': 'رشّح لي الأنسب',
 };
 
-/// المسافة بين سطر العدد وأول عنصر تحته في الشيتين.
 const double _roomsSubGap = 14;
 
-/// المسافة بين شريط الأوض والكارت اللي تحته.
 const double _roomsStripBottomGap = 14;
 
 class RequestOverview extends ConsumerStatefulWidget {
@@ -115,7 +112,6 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
     });
   }
 
-  /// الشيتات بترجع القايمة الجديدة بعد أي إضافة/حذف.
   void _onPhotosChanged(List<RequestPhoto> updated) {
     setState(() {
       _photos = updated;
@@ -123,7 +119,6 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
     });
     _ensureUrls(updated);
   }
-
 
   List<Map<String, dynamic>> get _rooms {
     final raw = widget.request['rooms'];
@@ -156,8 +151,6 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
   }
 
   String? get _singleRoomName {
-    // اسم الأوضة مصدره الوحيد rooms[].name_ar — مفيش عمود ليه في requests
-    // (section_name_ar وroom_name_ar وroom_label مش أعمدة أصلاً).
     final rooms = _rooms;
     if (rooms.length == 1) {
       final name = rooms.first['name_ar'];
@@ -166,11 +159,8 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
     return null;
   }
 
-  /// اسم أوضة الطلب المفرد — «أوضة» لو مفيش اسم في الداتا.
   String get _singleRoomValue => _singleRoomName ?? 'أوضة';
 
-
-  /// احتياطي لحد ما الـjourney يحمّل: الخطوة من requests.status زي الأول.
   int get _fallbackStep {
     final raw = widget.request['status'];
     final status = raw is String
@@ -202,10 +192,6 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
     }
   }
 
-  /// حالة الكارت من خطوات الرحلة (٦ مفاتيح بأحداثها) مش من requests.status:
-  /// قبل ما العقد يتوقّع بيظهر ٤ مراحل، وبعده ٦ على طول. المرحلة الحالية
-  /// = أول خطوة من غير تاريخ، ولو كله متسجّل بتبقى الأخيرة.
-  /// null في الـjourney (لسه بيحمّل) → السلوك القديم من status.
   ({int count, int current}) _stepState(Map<String, dynamic>? journey) {
     final steps = journey?['steps'];
     if (steps is! List || steps.isEmpty) {
@@ -227,8 +213,6 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
     return (count: count, current: current);
   }
 
-  /// سطر فرعي لصف «مراجعة فنية»: أول ملاحظة من الفريق. لو فيه طلب
-  /// تعديل معلّق بيرجّع null — مفيش سطر خالص تحت اسم الخطوة.
   String? _reviewSubtitle(Map<String, dynamic>? data) {
     if (data == null) return null;
     final changes = data['changes'] as List? ?? const [];
@@ -248,7 +232,6 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
     return null;
   }
 
-  /// المراحل اللي ليها مدخل. «استلام الطلب» صف للعرض بس.
   void _openStage(int index) {
     final id = _requestId;
     if (id == null) return;
@@ -256,8 +239,6 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
       case 1:
         context.push('/order/$id/review');
       case 2:
-        // مفيش عرض = مفيش صفحة عرض. الزرار بيقفل بدل ما يودي على صفحة فاضية.
-        // المصدر: get_order_journey (has_quote)، مش صف الطلب.
         final hasQuote = ref.read(orderJourneyProvider(id)).valueOrNull?['has_quote'];
         if (hasQuote == false) {
           showOmranToast(context, 'لسه مفيش عرض على الطلب ده');
@@ -275,21 +256,17 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
     }
   }
 
-
   @override
   Widget build(BuildContext context) {
     final rooms = _rooms;
     final band = _bandLabel;
     final range = _rangeLabel;
     final hasBudget = band != null || range != null;
-    // خانة «الأوض» بتظهر دايماً: باسم الأوضة لو واحدة وبالعدد لو أكتر —
-    // فالكارت نفسه بيظهر دايماً.
     final hasCells = true;
     final requestId = _requestId;
     final reviewData = requestId == null
         ? null
         : ref.watch(orderReviewProvider(requestId)).valueOrNull;
-    // البانر وزرار العرض بيقروا من هنا: نفس مصدر الرحلة.
     final journey = requestId == null
         ? null
         : ref.watch(orderJourneyProvider(requestId)).valueOrNull;
@@ -300,8 +277,6 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
     final due = requestId == null
         ? null
         : ref.watch(myDuePaymentsProvider).valueOrNull?[requestId];
-    // صفوف الدفعات بتتعمل وقت اعتماد العرض، فوجودها معناه إن الطلب عنده
-    // عرض معتمد — والمدخل بيفضل ظاهر بعد كده في أي وقت.
     final payments = requestId == null
         ? const <OrderPaymentRow>[]
         : ref.watch(orderPaymentsProvider(requestId)).valueOrNull ??
@@ -375,7 +350,6 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
             ),
           ),
         ],
-        // السطر العلوي: رقم الطلب يمين + شيب الحالة شمال.
         Padding(
           padding: EdgeInsets.symmetric(horizontal: AppSpace.rowPadH),
           child: Row(
@@ -394,13 +368,10 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
           ),
         ),
         SizedBox(height: context.sizes.d(3.2 * Sizes.designWidth / 100).clamp(9, 15)),
-        // الملغي والمرفوض: شيب أحمر فوق الخطوات — الخطوات نفسها بتفضل
-        // زي آخر حدث وصل، مش بترجع لأولها.
         if (status == 'cancelled' || status == 'rejected') ...[
           Center(child: _TerminalChip(cancelled: status == 'cancelled')),
           SizedBox(height: context.sizes.d(2 * Sizes.designWidth / 100).clamp(6, 10)),
         ],
-        // كارت الرحلة — مبني من خطوات الأحداث مش من الحالة.
         Padding(
           padding: EdgeInsets.symmetric(horizontal: AppSpace.rowPadH),
           child: _JourneyCard(
@@ -411,6 +382,15 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
             subtitleFor: (i) => i == 1 ? _reviewSubtitle(reviewData) : null,
           ),
         ),
+        if (requestId != null)
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: AppSpace.rowPadH),
+            child: InspectionCard(
+              requestId: requestId,
+              request: widget.request,
+              fieldRows: widget.fieldRows,
+            ),
+          ),
         if (hasBudget || hasCells) ...[
           SizedBox(height: context.sizes.d(3.2 * Sizes.designWidth / 100).clamp(9, 15)),
           Padding(

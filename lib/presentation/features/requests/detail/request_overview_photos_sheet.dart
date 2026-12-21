@@ -25,7 +25,7 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
   final _picker = ImagePicker();
   late List<RequestPhoto> _photos;
   final Map<String, String> _urls = <String, String>{};
-  final int _tab = 0;
+  int _tab = 0;
   int _page = 0;
   bool _busy = false;
 
@@ -36,54 +36,42 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
     _urls.addAll(widget.urls);
   }
 
-  /// الفهارس المعروضة في التابات: أوض الطلب + أي أوضة زيادة فيها صور.
-  List<int> get _tabIndexes {
-    final out = <int>[];
-    final roomCount = widget.rooms.isEmpty ? 1 : widget.rooms.length;
-    for (var i = 0; i < roomCount; i++) {
-      out.add(i);
-    }
-    for (final p in _photos) {
-      if (p.roomIndex >= roomCount && !out.contains(p.roomIndex)) {
-        out.add(p.roomIndex);
-      }
-    }
-    out.sort();
-    return out;
-  }
+  /// تبويبين: صور التصميم وصور المكان. مش بالأوض — النوع هو اللي بيفرق.
+  static const int _designTab = 0;
+  static const int _placeTab = 1;
 
-  int get _activeIndex => _tabIndexes[_tab.clamp(0, _tabIndexes.length - 1)];
+  bool get _onPlaceTab => _tab == _placeTab;
+
+  int get _activeIndex => _tab.clamp(_designTab, _placeTab);
 
   List<RequestPhoto> get _activePhotos => _photosOf(_activeIndex);
 
-  List<RequestPhoto> _photosOf(int roomIndex) => <RequestPhoto>[
-    for (final p in _photos)
-      if (p.roomIndex == roomIndex) p,
-  ];
-
-  String _roomLabel(int index) {
-    if (widget.rooms.isEmpty) return widget.singleRoomName ?? '';
-    if (index < widget.rooms.length) {
-      return (widget.rooms[index]['name_ar'] as String?) ??
-          'أوضة ${arDigits(index + 1)}';
+  List<RequestPhoto> _photosOf(int tab) {
+    if (tab == _placeTab) {
+      return <RequestPhoto>[
+        for (final p in _photos)
+          if (p.kind == 'place') p,
+      ];
     }
-    return 'أخرى';
+    return <RequestPhoto>[
+      for (final p in _photos)
+        if (p.kind != 'place') p,
+    ];
   }
+
+  String _tabLabel(int tab) =>
+      tab == _placeTab ? 'صور المكان' : 'صور التصميم';
 
   @override
   Widget build(BuildContext context) {
     final screenH = MediaQuery.sizeOf(context).height;
     final photos = _activePhotos;
     final id = widget.requestId;
-    // الشيت على قد محتواه: المحتوى القليل ميسيبش فراغ كبير تحته،
-    // والسقف هو نفس ارتفاع الشيت القديم لو المحتوى كبر.
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: screenH * 0.82),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // الشريط العلوي: قفل الشيت وملاحظات الخبير — الاتنين كانوا في
-          // الشيت القديم وبيفضلوا زي ما هما.
           Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(
               AppSpace.s8,
@@ -112,6 +100,14 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
           ),
           Flexible(
             child: PhotoSheetView(
+              header: PhotosKindTabs(
+                labels: <String>[_tabLabel(_designTab), _tabLabel(_placeTab)],
+                selectedIndex: _activeIndex,
+                onChanged: (i) => setState(() {
+                  _tab = i;
+                  _page = 0;
+                }),
+              ),
               photos: [
                 for (var i = 0; i < photos.length; i++)
                   OmranSheetPhoto(
@@ -140,7 +136,6 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
       final updated = await repo.fetchPhotos(id);
       widget.onChanged(updated);
       if (!mounted) return;
-      // حدّث القايمة المحلية وعناوين الصور الجديدة.
       setState(() {
         _photos = updated;
         _page = _page.clamp(0, updated.isEmpty ? 0 : updated.length - 1);
@@ -177,7 +172,6 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
     if (id == null || _busy) return;
     setState(() => _busy = true);
     try {
-      // نفس حد الكاميرا: ٨ صور للطلب.
       const maxPhotos = 8;
       final remaining = maxPhotos - _photos.length;
       if (remaining <= 0) {
@@ -192,10 +186,10 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
           .take(remaining)
           .toList();
       if (picked.isEmpty || !mounted) return;
-      final roomName = _roomLabel(_activeIndex);
-      final body = roomName.isEmpty
-          ? 'ستضاف إلى صور الطلب.'
-          : 'ستضاف إلى صور $roomName.';
+      final isPlace = _onPlaceTab;
+      final body = isPlace
+          ? 'ستضاف إلى صور المكان، وبتوصل للورشة مع طلبك.'
+          : 'ستضاف إلى صور التصميم.';
       final single = picked.length == 1;
       final confirmed = await showDialog<bool>(
         context: context,
@@ -229,7 +223,9 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
         await repo.addPhoto(
           requestId: id,
           bytes: bytes,
-          roomIndex: _activeIndex,
+          kind: isPlace ? 'place' : 'reference',
+          folder: isPlace ? 'place' : null,
+          linkRoom: !isPlace,
           contentType: _mimeOf(ext),
           ext: ext,
         );
