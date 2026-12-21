@@ -103,6 +103,10 @@ class _ChatViewState extends State<ChatView> {
     super.dispose();
   }
 
+  /// الرسائل اللي ليها نص: رسالة مرفق من غير كلام مش ليها حاجة تتعرض.
+  List<OmranChatMessage> get _visible =>
+      widget.messages.where((m) => m.text.trim().isNotEmpty).toList();
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -116,20 +120,19 @@ class _ChatViewState extends State<ChatView> {
               AppSpace.screenPadding,
               AppSpace.s16,
             ),
-            itemCount: widget.messages.length + (widget.typing ? 1 : 0),
+            itemCount: _visible.length + (widget.typing ? 1 : 0),
             separatorBuilder: (_, __) => const SizedBox(height: AppSpace.s8),
             itemBuilder: (context, i) {
-              if (widget.typing && i == widget.messages.length) {
+              if (widget.typing && i == _visible.length) {
                 return _TypingBubble(label: widget.typingLabel);
               }
-              final m = widget.messages[i];
+              final m = _visible[i];
+              // المحادثة نصّية: المرفقات مش بتتعرض (لا اللي جاية من الخبراء
+              // ولا القديمة).
               final bubble = OmranChatBubble(
                 text: m.text,
                 mine: m.mine,
                 time: m.time,
-                image: m.image,
-                fileName: m.fileName,
-                fileSize: m.fileSize,
                 delivery: m.delivery,
               );
               if (m.dayLabel == null) return bubble;
@@ -163,7 +166,7 @@ class _ChatViewState extends State<ChatView> {
           OmranComposer(
             controller: widget.controller,
             onSend: widget.onSend,
-            onAttach: widget.onAttach,
+            onAttach: null,
             enabled: !widget.sending,
           ),
       ],

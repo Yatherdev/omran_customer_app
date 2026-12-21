@@ -1,11 +1,8 @@
 import 'dart:async';
-import 'dart:io';
 
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 
@@ -76,7 +73,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
   /// مفتاح الرسالة الواحدة: بيتولد مرة، بيتعاد استخدامه لو الإرسال فشل،
   /// وبيتصفّر بعد النجاح.
   late final _sendKey = PendingSendKey(() => _uuid.v4());
-  late final _fileKey = PendingSendKey(() => _uuid.v4());
   static const _uuid = Uuid();
 
   String get _uid =>
@@ -226,90 +222,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     return t.isEmpty ? null : t;
   }
 
-  /// زرار المرفقات الواحد: اختيار صورة أو ملف — الاتنين لسه متاحين.
-  Future<void> _attach() async {
-    final kind = await showModalBottomSheet<String>(
-      context: context,
-      backgroundColor: AppColors.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.card)),
-      ),
-      builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.image_outlined),
-              title: const Text('صورة'),
-              onTap: () => Navigator.pop(ctx, 'image'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.attach_file),
-              title: const Text('ملف'),
-              onTap: () => Navigator.pop(ctx, 'file'),
-            ),
-            const SizedBox(height: AppSpace.x2),
-          ],
-        ),
-      ),
-    );
-    if (!mounted) return;
-    if (kind == 'image') {
-      await _pickImage();
-    } else if (kind == 'file') {
-      await _pickFile();
-    }
-  }
-
-  Future<void> _pickImage() async {
-    try {
-      final x = await ImagePicker()
-          .pickImage(source: ImageSource.gallery, imageQuality: 85);
-      if (x == null) return;
-      await _sendFile(File(x.path), kind: 'image');
-    } catch (e) {
-      logError('chat_screen._pickImage', e);
-      if (mounted) {
-        showOmranToast(context, 'مش قادرين نفتح الصور، جرّب تاني.');
-      }
-    }
-  }
-
-  Future<void> _pickFile() async {
-    try {
-      final r = await FilePicker.pickFiles(withData: false);
-      final path = r?.files.single.path;
-      if (path == null) return;
-      await _sendFile(File(path), kind: 'file');
-    } catch (e) {
-      logError('chat_screen._pickFile', e);
-      if (mounted) {
-        showOmranToast(context, 'مش قادرين نفتح الملفات، جرّب تاني.');
-      }
-    }
-  }
-
-  Future<void> _sendFile(File file, {required String kind}) async {
-    setState(() => _sending = true);
-    final clientMsgId = _fileKey.value;
-    try {
-      await ref.read(chatRepositoryProvider).sendAttachment(
-            widget.conversationId,
-            file,
-            kind: kind,
-            clientMsgId: clientMsgId,
-          );
-      _fileKey.clear();
-      ref.invalidate(_messagesProvider(widget.conversationId));
-    } catch (e) {
-      logError('chat_screen._sendFile', e);
-      if (mounted) {
-        showOmranToast(context, 'مش قادرين نرفع الملف، جرّب تاني.');
-      }
-    } finally {
-      if (mounted) setState(() => _sending = false);
-    }
-  }
 
   Future<void> _rate(int stars) async {
     try {
@@ -420,7 +332,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                       messages: messages,
                       controller: _input,
                       onSend: _send,
-                      onAttach: _attach,
+                      onAttach: null,
                       typing: _staffTyping,
                       sending: _sending,
                       closedNote: closed
