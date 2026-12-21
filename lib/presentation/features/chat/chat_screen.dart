@@ -54,7 +54,7 @@ final _expertProvider = FutureProvider.autoDispose.family<String?, String>(
       ref.watch(chatRepositoryProvider).fetchExpertName(requestId),
 );
 
-/// محادثة الطلب: نص، صورة، ملف PDF، مؤشر كتابة، وعلامة تسليم.
+/// محادثة الطلب: نص، مؤشر كتابة، وعلامة تسليم.
 /// مفيش كارت عرض سعر ولا دفع جوه الشات — الكلام بس.
 class ChatScreen extends ConsumerStatefulWidget {
   const ChatScreen({super.key, required this.conversationId});
@@ -81,8 +81,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
   RealtimeChannel? _typingChannel;
   Timer? _typingDebounce;
   bool _staffTyping = false;
-  int _lastCount = -1;
-  bool _markedRead = false;
+  /// عدد الرسايل اللي اتعلمت مقروء عند آخر نداء.
+  int _markedReadCount = -1;
 
   @override
   void initState() {
@@ -106,16 +106,20 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     }
   }
 
-  /// بتتنادي مرة واحدة بعد ما الرسايل تتحمّل: اللي اتشاف بيتعلّم مقروء.
-  Future<void> _markReadOnce() async {
-    if (_markedRead) return;
-    _markedRead = true;
+  /// اللي اتشاف بيتعلّم مقروء: أول تحميل، وأي رسالة جديدة توصل والشاشة مفتوحة.
+  /// قبل كده كان بيتنادى من `ref.listen` مرة واحدة، وده مش بيشتغل على أول
+  /// قيمة، فمحادثة بتتفتح على رسايل جديدة كانت بتفضل «مقروءتش».
+  Future<void> _markReadIfNeeded(List<ChatMessage> items) async {
+    final hasUnread = items.any((m) => !m.mine && m.readAt == null);
+    if (!hasUnread || _markedReadCount == items.length) return;
+    _markedReadCount = items.length;
     try {
       await ref.read(chatRepositoryProvider).markRead(widget.conversationId);
+      if (!mounted) return;
       ref.invalidate(_messagesProvider(widget.conversationId));
     } catch (e) {
-      _markedRead = false;
-      logError('chat_screen._markReadOnce', e);
+      _markedReadCount = -1;
+      logError('chat_screen._markRead', e);
     }
   }
 
@@ -154,6 +158,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      _markedReadCount = -1;
       ref.invalidate(_messagesProvider(widget.conversationId));
       ref.invalidate(_conversationProvider(widget.conversationId));
     }
@@ -232,7 +237,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
       if (mounted) showOmranToast(context, 'شكراً لتقييمك');
     } catch (e) {
       logError('chat_screen._rate', e);
-      if (mounted) showOmranToast(context, 'التقييم اتسجل قبل كده');
+      if (!mounted) return;
+      // «already_rated» غير «مفيش نت» — الرسالة لازم تقول اللي حصل فعلًا.
+      final already =
+          e is PostgrestException && e.message.contains('already_rated');
+      showOmranToast(
+        context,
+        already ? 'التقييم اتسجل قبل كده' : 'مش قادرين نسجل التقييم، جرّب تاني.',
+      );
     }
   }
 
@@ -243,13 +255,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     final convData = conv.valueOrNull;
     final closed = convData?.status == 'closed';
     final config = ref.watch(opsConfigProvider).valueOrNull ?? OpsConfig.empty;
-
-    // أول ما الرسايل توصل، بنعلّمها مقروءة — مش قبل كده.
-    ref.listen(_messagesProvider(widget.conversationId), (_, next) {
-      if (next.hasValue && next.value!.isNotEmpty) {
-        unawaited(_markReadOnce());
-      }
-    });
 
     return Scaffold(
       backgroundColor: AppColors.page,
@@ -274,15 +279,18 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                   ),
                 ),
                 data: (items) {
-                  if (items.length != _lastCount) {
-                    _lastCount = items.length;
-                  }
+                  // اللي اتشاف بيتعلّم مقروء بعد ما يتعرض، ومش قبل كده.
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (mounted) unawaited(_markReadIfNeeded(items));
+                  });
                   if (items.isEmpty && !_staffTyping) {
                     return Center(
                       child: Padding(
                         padding: const EdgeInsets.all(AppSpace.x6),
                         child: Text(
-                          'ابدأ الكلام مع الخبير المسؤول عن طلبك.',
+                          convData?.type == 'general'
+                              ? 'ابعت سؤالك وهنرد عليك من الفريق.'
+                              : 'ابدأ الكلام مع الخبير المسؤول عن طلبك.',
                           textAlign: TextAlign.center,
                           style: AppText.of(context)
                               .body.copyWith(color: AppColors.body)
@@ -385,8 +393,9 @@ class ChatHeader extends ConsumerWidget {
     final expert = requestId == null
         ? null
         : ref.watch(_expertProvider(requestId)).valueOrNull;
-    final title =
-        (req?['categories'] as Map?)?['name_ar'] as String? ?? 'محادثة الطلب';
+    final title = conversation?.type == 'general'
+        ? 'كلمنا من غير طلب'
+        : (req?['categories'] as Map?)?['name_ar'] as String? ?? 'محادثة الطلب';
     final orderNo = (req?['order_number'] as String?)?.trim() ?? '';
 
     final parts = <String>[
