@@ -122,6 +122,7 @@ class PaymentRepository {
       'proof_hold_hours': val('payment_proof_hold_hours'),
       'slot_minutes': val('payment_visit_slot_minutes'),
       'terms_ar': val('quote_terms_ar'),
+      'instructions': val('payment_instructions_ar'),
       'whatsapp': val('payment_support_whatsapp'),
       'valid_days': val('quote_valid_days'),
     };

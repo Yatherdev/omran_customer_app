@@ -28,6 +28,7 @@ class TransferProofView extends StatelessWidget {
     required this.amount,
     required this.amountNote,
     required this.methods,
+    this.instructions,
     required this.onMethod,
     required this.onUpload,
     required this.onConfirm,
@@ -54,6 +55,9 @@ class TransferProofView extends StatelessWidget {
   final String amount;
   final String amountNote;
   final List<OmranPayMethod> methods;
+
+  /// تعليمات الدفع من app_config — فاضية معناها مفيش بلوك خالص.
+  final String? instructions;
   final ValueChanged<String> onMethod;
   final VoidCallback onUpload;
   final VoidCallback onConfirm;
@@ -102,6 +106,27 @@ class TransferProofView extends StatelessWidget {
                 amount: amount,
                 note: amountNote,
               ),
+              if (instructions != null && instructions!.trim().isNotEmpty) ...[
+                const SizedBox(height: AppSpace.s12),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpace.s14, vertical: AppSpace.s12),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(AppRadius.card),
+                    border: Border.all(color: AppColors.hairline),
+                    boxShadow: AppShadow.card,
+                  ),
+                  child: Text(
+                    instructions!.trim(),
+                    style: AppText.of(context).body.copyWith(
+                          color: AppColors.textPrimary,
+                          height: 1.7,
+                        ),
+                  ),
+                ),
+              ],
               const SizedBox(height: AppSpace.s12),
               Container(
                 padding: const EdgeInsets.symmetric(

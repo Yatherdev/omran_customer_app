@@ -188,6 +188,7 @@ class _TransferState extends ConsumerState<TransferInstructionsScreen> {
         amountLabel: 'المبلغ المطلوب',
         amount: egpText(amount),
         amountNote: 'الدفعة الأولى عند الاعتماد',
+        instructions: configValue(config, 'instructions'),
         methods: [
           OmranPayMethod(
             id: 'vodafone_cash',
