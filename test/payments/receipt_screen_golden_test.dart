@@ -52,6 +52,9 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     await tester.pumpWidget(_host());
     await tester.pumpAndSettle();
+    // الصور بتتحمّل async؛ بنسيب وقت حقيقي عشان اللوجو يظهر في اللقطة.
+    await tester.runAsync(() => Future<void>.delayed(const Duration(seconds: 1)));
+    await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     await expectLater(find.byType(MaterialApp),
         matchesGoldenFile('../goldens/receipt_screen.png'));
