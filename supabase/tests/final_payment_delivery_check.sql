@@ -7,13 +7,18 @@
 -- مفيش أي كتابة دايمة: كل حاجة بترجع بـROLLBACK، والفحص بيطبع أعداد الصفوف
 -- قبل وبعد عشان تتأكد إن مفيش أثر.
 --
--- بيغطي:
---   ١. in_production + كل الالتزامات مدفوعة إلا الأخيرة → اعتماد الأخيرة:
---      الطلب بيتحرك ready_for_delivery + مهمة «سجّل التسليم».
---   ٢. contracted + نفس الحالة → مفيش قفز: مهمة «ابدأ التصنيع» والطلب زي ما هو.
---   ٣. اعتماد دفعة تسليم والطلب contracted → مرفوض برسالة المرحلة.
---   ٤. staff_record_delivery من in_production → مرفوض.
---   ٥. paid → paid → مرفوض.
+-- التصميم اللي بيفحصه (20261223000005): التصنيع هو اللي بيحرّك الطلب
+-- لـ«جاهز للتسليم»، والدفعة بتتسجل بعده. الدفع عمره ما بيحرّك الحالة.
+--
+-- السيناريوهات:
+--   ١. الطلب جاهز للتسليم + الدفعة الأخيرة due → تتعتمد ✓، الحالة تفضل
+--      ready_for_delivery، ومهمة «سجّل التسليم» تتعمل ✓.
+--   ٢. الطلب في التصنيع + الدفعة الأخيرة due → تترفض ✓، ومفيش أي مهمة تتعمل.
+--   ٣. تحويل طلب لـ«جاهز للتسليم» وفيه فلوس متبقية → مهمة «حصّل المتبقي
+--      [المبلغ] ثم سجّل التسليم» ✓ والمبلغ في العنوان صح.
+--   ٤. تحويل طلب لـ«جاهز للتسليم» والفلوس كاملة → مهمة «سجّل التسليم» ✓.
+--   ٥. staff_record_delivery من in_production → مرفوض ✓.
+--   ٦. paid → paid → مرفوض ✓.
 
 \set ON_ERROR_STOP on
 \if :{?ord}
@@ -75,107 +80,136 @@ select set_config('chk.req', :'req_id', true),
 \echo '=== الدفعة الأخيرة ==='
 select :'final_kind' as kind, :'final_pay_id' as payment_id;
 
+-- تنظيف بين السيناريوهات: قفل المهام اللي فحصناها.
+create or replace function pg_temp.reset_tasks() returns void
+language sql as $$
+  update public.tasks set status = 'cancelled'
+   where status = 'open'
+     and type in ('final_payment_record_delivery',
+                  'final_payment_paid_not_ready',
+                  'ready_for_delivery_deliver',
+                  'ready_for_delivery_collect');
+$$;
+
 -- ---------------------------------------------------------------------------
--- ١) in_production + كل الالتزامات مدفوعة إلا الأخيرة → اعتماد الأخيرة
+-- ١) جاهز للتسليم + الدفعة الأخيرة due → تتعتمد، الحالة تفضل زي ما هي، مهمة التسليم
 -- ---------------------------------------------------------------------------
+select pg_temp.reset_tasks();
 update public.order_payments set state = 'paid', paid_at = now()
  where request_id = :'req_id' and id <> :'final_pay_id';
 update public.order_payments set state = 'due', paid_at = null
  where id = :'final_pay_id';
-update public.requests set status = 'in_production' where id = :'req_id';
+update public.requests set status = 'ready_for_delivery' where id = :'req_id';
+select pg_temp.reset_tasks();
 
 \echo '=== ١) قبل الاعتماد ==='
 select r.status as request_status,
        (select state from public.order_payments where id = :'final_pay_id') as final_state
   from public.requests r where r.id = :'req_id';
 
--- لو الدفعة الأخيرة ليها إثبات، الفحص بيمشي على مسار التطبيق (اعتماد الإثبات).
--- غير كده بيمشي على مسار التحصيل المباشر.
-select exists (
-  select 1 from public.payment_proofs pf
-   where pf.payment_id = :'final_pay_id'
-) as has_proof \gset
-
-do $$
-declare
-  v_pay uuid := current_setting('chk.pay')::uuid;
-  v_proof uuid;
-begin
-  select id into v_proof from public.payment_proofs
-   where payment_id = v_pay order by created_at desc limit 1;
-  if v_proof is not null then
-    update public.payment_proofs set state = 'under_review',
-           reject_reason = null where id = v_proof;
-    raise notice '١) بيمشي على مسار اعتماد الإثبات: %', v_proof;
-    perform public.staff_review_payment_proof(v_proof, true, null);
-  else
-    raise notice '١) مفيش إثبات على الدفعة — مسار التحصيل المباشر';
-    perform public.staff_set_payment_state(v_pay, 'paid', null);
-  end if;
-exception when others then
-  raise notice '١) فشل اعتماد الأخيرة: %', sqlerrm;
-end $$;
-
-\echo '=== ١) بعد الاعتماد: الحالة والمهمة ==='
-select r.status as request_status,
-       (select state from public.order_payments where id = :'final_pay_id') as final_state,
-       (select count(*) from public.tasks t
-         where t.request_id = r.id and t.status = 'open'
-           and t.type = 'final_payment_record_delivery') as delivery_task,
-       (select count(*) from public.tasks t
-         where t.request_id = r.id and t.status = 'open'
-           and t.type = 'final_payment_start_production') as start_task,
-       (select count(*) from public.tasks t
-         where t.request_id = r.id and t.status = 'open'
-           and t.type = 'final_payment_move_to_delivery') as manual_task
-  from public.requests r where r.id = :'req_id';
-
--- ---------------------------------------------------------------------------
--- ٢) contracted + نفس الحالة → مفيش قفز
--- ---------------------------------------------------------------------------
-update public.tasks set status = 'cancelled'
- where request_id = :'req_id' and status = 'open'
-   and type in ('final_payment_record_delivery','final_payment_start_production',
-                'final_payment_move_to_delivery');
-update public.order_payments set state = 'due', paid_at = null
- where id = :'final_pay_id';
-update public.requests set status = 'contracted' where id = :'req_id';
-
 do $$
 declare v_pay uuid := current_setting('chk.pay')::uuid;
 begin
   perform public.staff_set_payment_state(v_pay, 'paid', null);
+  raise notice '١) الاعتماد عدّى';
 exception when others then
-  raise notice '٢) فشل اعتماد الأخيرة (contracted): %', sqlerrm;
+  raise notice '١) مشكلة: الاعتماد اترفض: %', sqlerrm;
 end $$;
 
-\echo '=== ٢) بعد الاعتماد والطلب contracted ==='
+\echo '=== ١) بعد الاعتماد: الحالة والمهمة (المتوقع: الحالة زي ما هي + مهمة التسليم = ١) ==='
 select r.status as request_status,
-       (select count(*) from public.tasks t
-         where t.request_id = r.id and t.status = 'open'
-           and t.type = 'final_payment_start_production') as start_task,
+       (select state from public.order_payments where id = :'final_pay_id') as final_state,
        (select count(*) from public.tasks t
          where t.request_id = r.id and t.status = 'open'
            and t.type = 'final_payment_record_delivery') as delivery_task
   from public.requests r where r.id = :'req_id';
 
 -- ---------------------------------------------------------------------------
--- ٣) اعتماد دفعة تسليم والطلب contracted → مرفوض
+-- ٢) الطلب في التصنيع + الدفعة الأخيرة due → مرفوضة، ومفيش مهمة
 -- ---------------------------------------------------------------------------
-update public.order_payments set state = 'under_review', paid_at = null
+select pg_temp.reset_tasks();
+update public.order_payments set state = 'due', paid_at = null
  where id = :'final_pay_id';
+update public.requests set status = 'in_production' where id = :'req_id';
 
 do $$
 declare v_pay uuid := current_setting('chk.pay')::uuid;
 begin
   perform public.staff_set_payment_state(v_pay, 'paid', null);
-  raise notice '٣) مشكلة: الاعتماد عدّى والطلب contracted!';
+  raise notice '٢) مشكلة: الاعتماد عدّى والطلب في التصنيع!';
 exception when others then
-  raise notice '٣) اترفض صح: %', sqlerrm;
+  raise notice '٢) اترفض صح: %', sqlerrm;
+end $$;
+
+\echo '=== ٢) بعد المحاولة (المتوقع: الدفعة due + صفر مهام + الحالة in_production) ==='
+select r.status as request_status,
+       (select state from public.order_payments where id = :'final_pay_id') as final_state,
+       (select count(*) from public.tasks t
+         where t.request_id = r.id and t.status = 'open'
+           and t.type in ('final_payment_record_delivery',
+                          'final_payment_paid_not_ready',
+                          'ready_for_delivery_deliver',
+                          'ready_for_delivery_collect')) as open_tasks
+  from public.requests r where r.id = :'req_id';
+
+-- ---------------------------------------------------------------------------
+-- ٣) تحويل لـ«جاهز للتسليم» وفيه متبقي → مهمة تحصيل بالمبلغ الصح
+-- ---------------------------------------------------------------------------
+select pg_temp.reset_tasks();
+update public.order_payments set state = 'paid', paid_at = now()
+ where request_id = :'req_id' and id <> :'final_pay_id';
+update public.order_payments set state = 'due', paid_at = null
+ where id = :'final_pay_id';
+update public.requests set status = 'in_production' where id = :'req_id';
+
+select coalesce(sum(p.amount_egp), 0) as due_amount
+  from public.order_payments p
+ where p.request_id = :'req_id' and p.state <> 'paid' \gset
+
+update public.requests set status = 'ready_for_delivery' where id = :'req_id';
+
+\echo '=== ٣) المهمة اللي اتعملت (المتوقع: واحدة، تحصيل، وفيها المبلغ) ==='
+select t.type, t.title, t.priority
+  from public.tasks t
+ where t.request_id = :'req_id' and t.status = 'open'
+   and t.type in ('ready_for_delivery_deliver', 'ready_for_delivery_collect');
+
+do $$
+declare
+  v_req uuid := current_setting('chk.req')::uuid;
+  v_due numeric := :'due_amount';
+  v_title text;
+begin
+  select title into v_title from public.tasks
+   where request_id = v_req and status = 'open'
+     and type = 'ready_for_delivery_collect'
+   order by created_at desc limit 1;
+  if v_title is null then
+    raise notice '٣) مشكلة: مفيش مهمة تحصيل';
+  elsif position(to_char(round(v_due), 'FM999,999,999') in v_title) > 0 then
+    raise notice '٣) صح: المبلغ % ظاهر في عنوان المهمة', round(v_due);
+  else
+    raise notice '٣) مشكلة: المبلغ % مش في العنوان: %', round(v_due), v_title;
+  end if;
 end $$;
 
 -- ---------------------------------------------------------------------------
--- ٤) staff_record_delivery من in_production → مرفوض
+-- ٤) تحويل لـ«جاهز للتسليم» والفلوس كاملة → مهمة تسليم
+-- ---------------------------------------------------------------------------
+select pg_temp.reset_tasks();
+update public.order_payments set state = 'paid', paid_at = now()
+ where request_id = :'req_id';
+update public.requests set status = 'in_production' where id = :'req_id';
+update public.requests set status = 'ready_for_delivery' where id = :'req_id';
+
+\echo '=== ٤) المهمة اللي اتعملت (المتوقع: تسليم، من غير تحصيل) ==='
+select t.type, t.title
+  from public.tasks t
+ where t.request_id = :'req_id' and t.status = 'open'
+   and t.type in ('ready_for_delivery_deliver', 'ready_for_delivery_collect');
+
+-- ---------------------------------------------------------------------------
+-- ٥) staff_record_delivery من in_production → مرفوض
 -- ---------------------------------------------------------------------------
 update public.requests set status = 'in_production' where id = :'req_id';
 
@@ -183,24 +217,21 @@ do $$
 declare v_req uuid := current_setting('chk.req')::uuid;
 begin
   perform public.staff_record_delivery(v_req, null, 12);
-  raise notice '٤) مشكلة: التسليم اتسجل والطلب في الورشة!';
+  raise notice '٥) مشكلة: التسليم اتسجل والطلب في الورشة!';
 exception when others then
-  raise notice '٤) اترفض صح: %', sqlerrm;
+  raise notice '٥) اترفض صح: %', sqlerrm;
 end $$;
 
 -- ---------------------------------------------------------------------------
--- ٥) paid → paid → مرفوض
+-- ٦) paid → paid → مرفوض
 -- ---------------------------------------------------------------------------
-update public.order_payments set state = 'paid', paid_at = now()
- where id = :'final_pay_id';
-
 do $$
 declare v_pay uuid := current_setting('chk.pay')::uuid;
 begin
   perform public.staff_set_payment_state(v_pay, 'paid', null);
-  raise notice '٥) مشكلة: paid → paid عدّى!';
+  raise notice '٦) مشكلة: paid → paid عدّى!';
 exception when others then
-  raise notice '٥) اترفض صح: %', sqlerrm;
+  raise notice '٦) اترفض صح: %', sqlerrm;
 end $$;
 
 \echo '=== أعداد الصفوف قبل الـrollback ==='
