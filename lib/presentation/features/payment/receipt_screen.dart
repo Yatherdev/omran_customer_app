@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -30,6 +31,39 @@ class ReceiptScreen extends ConsumerStatefulWidget {
   ConsumerState<ReceiptScreen> createState() => _ReceiptScreenState();
 }
 
+/// صورة الورقة ← PDF صفحة A4 واحدة.
+///
+/// الورقة بتتصوّر بمقاس A4 (٥٩٥×٨٤٢) وبعدين تتحط على الصفحة بنفس النسبة،
+/// فمفيش قصّ ولا تكبير بيغيّر الترتيب.
+Future<Uint8List> buildReceiptPdf(RenderRepaintBoundary boundary) async {
+  assert(
+    (boundary.size.width - kA4.width).abs() < 0.5 &&
+        (boundary.size.height - kA4.height).abs() < 0.5,
+    'الورقة مش بمقاس A4: ${boundary.size}',
+  );
+  final image = await boundary.toImage(pixelRatio: 2);
+  final data = await image.toByteData(format: ui.ImageByteFormat.png);
+  image.dispose();
+  if (data == null) throw StateError('encode failed');
+
+  final doc = pw.Document();
+  doc.addPage(
+    pw.Page(
+      pageFormat: PdfPageFormat.a4,
+      margin: pw.EdgeInsets.zero,
+      build: (_) => pw.SizedBox(
+        width: kA4.width,
+        height: kA4.height,
+        child: pw.Image(
+          pw.MemoryImage(data.buffer.asUint8List()),
+          fit: pw.BoxFit.fill,
+        ),
+      ),
+    ),
+  );
+  return doc.save();
+}
+
 class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
   final GlobalKey _sheet = GlobalKey();
   bool _busy = false;
@@ -41,29 +75,10 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
     try {
       final boundary =
           _sheet.currentContext!.findRenderObject() as RenderRepaintBoundary;
-      final image = await boundary.toImage(pixelRatio: 2);
-      final data = await image.toByteData(format: ui.ImageByteFormat.png);
-      image.dispose();
-      if (data == null) throw StateError('encode failed');
-
-      final doc = pw.Document();
-      doc.addPage(
-        pw.Page(
-          pageFormat: PdfPageFormat.a4,
-          margin: pw.EdgeInsets.zero,
-          build: (_) => pw.SizedBox(
-            width: 595,
-            height: 842,
-            child: pw.Image(
-              pw.MemoryImage(data.buffer.asUint8List()),
-              fit: pw.BoxFit.contain,
-            ),
-          ),
-        ),
-      );
+      final bytes = await buildReceiptPdf(boundary);
       final dir = await getTemporaryDirectory();
       final file = File('${dir.path}/omran-receipt-${widget.paymentId}.pdf');
-      await file.writeAsBytes(await doc.save());
+      await file.writeAsBytes(bytes);
       await SharePlus.instance.share(
         ShareParams(files: [XFile(file.path)], subject: 'إيصال دفع'),
       );
@@ -141,18 +156,8 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
                 ),
               ],
             ),
-            // الورقة اللي بتتصوّر PDF: مرسومة بره الشاشة.
-            Positioned(
-              left: -kA4.width - 40,
-              top: 0,
-              child: RepaintBoundary(
-                key: _sheet,
-                // الورقة المطبوعة مش بتكبر مع إعداد حجم الخط في التليفون.
-                child: MediaQuery.withNoTextScaling(
-                  child: ReceiptA4Sheet(receipt: receipt),
-                ),
-              ),
-            ),
+            // الورقة اللي بتتصوّر PDF: مرسومة بره الشاشة بمقاس A4.
+            ReceiptA4Capture(boundaryKey: _sheet, receipt: receipt),
           ],
         ),
       ),

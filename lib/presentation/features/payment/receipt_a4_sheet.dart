@@ -31,6 +31,39 @@ const double _n8 = 8;
 const double _n9 = 9;
 const Size kA4 = Size(595, 842);
 
+/// الورقة اللي بتتصوّر في الـPDF: مرسومة بره الشاشة بمقاس A4 بالظبط.
+///
+/// العرض والطول مكتوبين على الـPositioned نفسه، فالورقة بتاخد قيود tight
+/// بمقاس A4 مهما كان مقاس الشاشة. من غيرهم الـStack بيقيّدها بعرض الشاشة
+/// وطول الجسم، فالورقة بتتقصّ من تحت (التوقيعات) والـPDF بيطلع مش A4.
+class ReceiptA4Capture extends StatelessWidget {
+  const ReceiptA4Capture({
+    super.key,
+    required this.boundaryKey,
+    required this.receipt,
+  });
+
+  final GlobalKey boundaryKey;
+  final PaymentReceipt receipt;
+
+  @override
+  Widget build(BuildContext context) {
+    return Positioned(
+      left: -kA4.width - 40,
+      top: 0,
+      width: kA4.width,
+      height: kA4.height,
+      child: RepaintBoundary(
+        key: boundaryKey,
+        // الورقة المطبوعة مش بتكبر مع إعداد حجم الخط في التليفون.
+        child: MediaQuery.withNoTextScaling(
+          child: ReceiptA4Sheet(receipt: receipt),
+        ),
+      ),
+    );
+  }
+}
+
 class ReceiptA4Sheet extends StatelessWidget {
   const ReceiptA4Sheet({super.key, required this.receipt});
 

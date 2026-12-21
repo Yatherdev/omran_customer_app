@@ -156,20 +156,14 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
   }
 
   String? get _singleRoomName {
-    // الطلب المفرد بقى ليه صف أوضة، فاسم الأوضة بييجي من name_ar بتاعه —
-    // والحقول القديمة (room_name_ar…) بقت احتياطي للطلبات القديمة بس.
+    // اسم الأوضة مصدره الوحيد rooms[].name_ar — مفيش عمود ليه في requests
+    // (section_name_ar وroom_name_ar وroom_label مش أعمدة أصلاً).
     final rooms = _rooms;
     if (rooms.length == 1) {
       final name = rooms.first['name_ar'];
       if (name is String && name.trim().isNotEmpty) return name.trim();
     }
-    // section_name_ar مش عمود في requests — الاحتياطي الحقيقي هو
-    // room_name_ar وroom_label بس.
-    final raw =
-        widget.request['room_name_ar'] ?? widget.request['room_label'];
-    if (raw is! String) return null;
-    final text = raw.trim();
-    return text.isEmpty ? null : text;
+    return null;
   }
 
   /// اسم أوضة الطلب المفرد — «أوضة» لو مفيش اسم في الداتا.
