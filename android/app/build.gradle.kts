@@ -1,8 +1,20 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// مفتاح الرفع بيقرا من android/key.properties (مش بيتسجل في git).
+// لو الملف مش موجود، البناء بيكمل بمفتاح الديباج مع تحذير.
+val keystoreProperties = Properties()
+val keystorePropertiesFile = rootProject.file("key.properties")
+val hasUploadKey = keystorePropertiesFile.exists()
+if (hasUploadKey) {
+    FileInputStream(keystorePropertiesFile).use { keystoreProperties.load(it) }
 }
 
 android {
@@ -27,10 +39,25 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (hasUploadKey) {
+            create("release") {
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+                storeFile = keystoreProperties.getProperty("storeFile")?.let { file(it) }
+                storePassword = keystoreProperties.getProperty("storePassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO(A0+): upload keystore via CI secrets before Play release.
-            signingConfig = signingConfigs.getByName("debug")
+            if (hasUploadKey) {
+                signingConfig = signingConfigs.getByName("release")
+            } else {
+                println("تنبيه: android/key.properties مش موجود، النسخة دي موقعة بمفتاح الديباج ومش صالحة للنشر على Play.")
+                signingConfig = signingConfigs.getByName("debug")
+            }
         }
     }
 }
