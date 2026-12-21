@@ -134,7 +134,7 @@ class AppFooter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpace.screenPadding, AppSpace.x2, AppSpace.screenPadding, AppSpace.x4),
+      padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.screenPadding, AppSpace.x2, AppSpace.screenPadding, AppSpace.x4),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

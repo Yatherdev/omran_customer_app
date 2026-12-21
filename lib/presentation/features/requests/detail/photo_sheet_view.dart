@@ -62,7 +62,7 @@ class PhotoSheetView extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(
+          padding: const EdgeInsetsDirectional.fromSTEB(
             AppSpace.screenPadding,
             AppSpace.s8,
             AppSpace.screenPadding,

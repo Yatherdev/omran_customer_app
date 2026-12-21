@@ -15,7 +15,7 @@ class AppProgressSteps extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
+      padding: const EdgeInsetsDirectional.fromSTEB(
         AppSpace.screenPadding, 0, AppSpace.screenPadding, AppSpace.x2),
       child: _SegmentedBar(
         total: steps.total,

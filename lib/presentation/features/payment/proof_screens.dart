@@ -225,7 +225,7 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
       ),
       bottomNavigationBar: SafeArea(
         child: Container(
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 16, 10),
           decoration: const BoxDecoration(
             color: AppColors.page,
             border: Border(top: BorderSide(color: AppColors.hairline)),

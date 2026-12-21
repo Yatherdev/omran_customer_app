@@ -419,7 +419,7 @@ class QuoteDocument extends StatelessWidget {
       ),
       child: Container(
       color: AppColors.surface,
-      padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
+      padding: const EdgeInsetsDirectional.fromSTEB(20, 22, 20, 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -462,7 +462,7 @@ class QuoteDocument extends StatelessWidget {
             const SizedBox(height: 6.02),
             Text(
               d.vatNote,
-              textAlign: TextAlign.right,
+              textAlign: TextAlign.end,
               style: TextStyle(
                 fontFamily: AppText.sans,
                 fontSize: context.sizes.f(9),

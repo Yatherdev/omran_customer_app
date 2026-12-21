@@ -96,7 +96,7 @@ class QuoteOffersScreen extends ConsumerWidget {
       children: [
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 18, 16, 16),
             children: [
               Text(
                 '${quoteNumAr(rows.length)} عروض',
@@ -155,7 +155,7 @@ class QuoteOffersScreen extends ConsumerWidget {
           ),
         ),
         Container(
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 16, 10),
           decoration: const BoxDecoration(
             color: AppColors.page,
             border: Border(top: BorderSide(color: AppColors.hairline)),

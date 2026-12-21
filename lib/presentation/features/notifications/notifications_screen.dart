@@ -192,7 +192,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Container(
-                          margin: const EdgeInsets.only(top: 6, left: 8),
+                          margin: const EdgeInsetsDirectional.only(top: 6, start: 8),
                           width: 8,
                           height: 8,
                           decoration: BoxDecoration(

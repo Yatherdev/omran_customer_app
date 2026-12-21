@@ -36,7 +36,7 @@ class AppSectionCard extends StatelessWidget {
     return SelectableCard(
       selected: selected,
       onTap: onTap,
-      padding: const EdgeInsets.fromLTRB(8, 10, 8, 10),
+      padding: const EdgeInsetsDirectional.fromSTEB(8, 10, 8, 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,

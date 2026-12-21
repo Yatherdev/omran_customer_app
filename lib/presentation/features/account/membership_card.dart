@@ -67,7 +67,7 @@ class MembershipCard extends StatelessWidget {
                       child: CustomPaint(painter: _RoofWatermark()),
                     ),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(18, 14, 18, 16),
+                      padding: const EdgeInsetsDirectional.fromSTEB(18, 14, 18, 16),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [

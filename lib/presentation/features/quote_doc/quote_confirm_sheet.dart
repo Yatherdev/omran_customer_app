@@ -115,7 +115,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
       ),
       // الحشو السفلي بيزيد بمقدار شريط التنقل، فالنصوص تحت الزرار ما
       // بتتقصش وراه.
-      padding: EdgeInsets.fromLTRB(
+      padding: EdgeInsetsDirectional.fromSTEB(
         20,
         0,
         20,
@@ -483,7 +483,7 @@ class _TermsSheet extends StatelessWidget {
         color: AppColors.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+      padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 20),
       child: SafeArea(
         top: false,
         child: Column(

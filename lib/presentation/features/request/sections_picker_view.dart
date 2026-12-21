@@ -52,7 +52,7 @@ class SectionsPickerView extends StatelessWidget {
       children: [
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(
+            padding: const EdgeInsetsDirectional.fromSTEB(
               AppSpace.screenPadding,
               AppSpace.s12,
               AppSpace.screenPadding,
@@ -87,7 +87,7 @@ class SectionsPickerView extends StatelessWidget {
           ),
         ),
         Container(
-          padding: const EdgeInsets.fromLTRB(
+          padding: const EdgeInsetsDirectional.fromSTEB(
             AppSpace.screenPadding,
             AppSpace.s10,
             AppSpace.screenPadding,

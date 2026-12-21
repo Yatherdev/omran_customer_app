@@ -236,7 +236,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
           padding: const EdgeInsets.symmetric(vertical: AppSpace.x3),
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(
+              padding: const EdgeInsetsDirectional.fromSTEB(
                   AppSpace.screenPadding, 0, AppSpace.screenPadding, AppSpace.x2),
               child: Text('ملاحظات أي أوضة؟', style: AppText.of(ctx).sectionTitle.copyWith(color: AppColors.heading)),
             ),

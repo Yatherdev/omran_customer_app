@@ -104,7 +104,7 @@ class _QuoteExpiredScreenState extends ConsumerState<QuoteExpiredScreen> {
       children: [
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 18, 16, 16),
             children: [
               Center(
                 child: Container(

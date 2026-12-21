@@ -13,7 +13,7 @@ class SelectableCard extends StatelessWidget {
   });
 
   final bool selected;
-  final EdgeInsets padding;
+  final EdgeInsetsGeometry padding;
   final Widget child;
   final VoidCallback? onTap;
 

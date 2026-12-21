@@ -28,7 +28,7 @@ class AboutOmranView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(
+      padding: const EdgeInsetsDirectional.fromSTEB(
         AppSpace.screenPadding,
         AppSpace.s8,
         AppSpace.screenPadding,

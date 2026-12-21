@@ -71,7 +71,7 @@ class QuoteApprovedScreen extends ConsumerWidget {
       children: [
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 18, 16, 16),
             children: [
               Center(
                 child: QuoteStamp(
@@ -173,7 +173,7 @@ class QuoteApprovedScreen extends ConsumerWidget {
           ),
         ),
         Container(
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 16, 10),
           decoration: const BoxDecoration(
             color: AppColors.page,
             border: Border(top: BorderSide(color: AppColors.hairline)),

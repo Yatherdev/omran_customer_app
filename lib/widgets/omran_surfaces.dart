@@ -30,7 +30,7 @@ class OmranSurface extends StatelessWidget {
   });
 
   final Widget child;
-  final EdgeInsets padding;
+  final EdgeInsetsGeometry padding;
 
   /// لون خلفية بديل لكروت التمييز (مثلًا كارت المحادثة العامة).
   final Color? fillColor;

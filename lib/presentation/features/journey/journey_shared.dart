@@ -129,7 +129,7 @@ class FactRow extends StatelessWidget {
           Expanded(
             flex: 3,
             child: Text(value,
-                textAlign: TextAlign.left,
+                textAlign: TextAlign.start,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: (amount
@@ -319,7 +319,7 @@ class JourneyActionBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 9, 16, 12),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 9, 16, 12),
       decoration: const BoxDecoration(
         color: AppColors.surface,
         border: Border(top: BorderSide(color: AppColors.hairline)),

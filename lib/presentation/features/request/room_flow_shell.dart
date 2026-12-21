@@ -176,7 +176,7 @@ class _SaveLine extends StatelessWidget {
     return GestureDetector(
       onTap: failed ? () => onRetry() : null,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(
+        padding: const EdgeInsetsDirectional.fromSTEB(
             AppSpace.screenPadding, 0, AppSpace.screenPadding, 4),
         child: Align(
           alignment: AlignmentDirectional.centerStart,

@@ -201,7 +201,7 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
               Expanded(
                 child: Text(
                   title,
-                  textAlign: TextAlign.right,
+                  textAlign: TextAlign.end,
                   style: text.body.copyWith(
                     color: AppColors.heading,
                     fontSize: 17,
@@ -441,7 +441,7 @@ class _InspectionSheetState extends State<_InspectionSheet> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -769,7 +769,7 @@ class _MeasurementsSheetState extends ConsumerState<_MeasurementsSheet> {
         ),
       ),
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(
+        padding: const EdgeInsetsDirectional.fromSTEB(
           AppSpace.screenPadding,
           AppSpace.screenPadding,
           AppSpace.screenPadding,
@@ -795,7 +795,7 @@ class _MeasurementsSheetState extends ConsumerState<_MeasurementsSheet> {
                 Expanded(
                   child: Text(
                     'مقاساتك الحقيقية',
-                    textAlign: TextAlign.right,
+                    textAlign: TextAlign.end,
                     style: text.sectionTitle.copyWith(color: AppColors.heading),
                   ),
                 ),
@@ -943,7 +943,7 @@ class _MeasurementsSheetState extends ConsumerState<_MeasurementsSheet> {
                 Expanded(
                   child: TextField(
                     controller: row.controller,
-                    textAlign: TextAlign.right,
+                    textAlign: TextAlign.end,
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
                     style: text.body.copyWith(

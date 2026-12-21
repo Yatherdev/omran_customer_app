@@ -55,7 +55,7 @@ class ProductionView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(
+      padding: const EdgeInsetsDirectional.fromSTEB(
         AppSpace.screenPadding,
         AppSpace.s12,
         AppSpace.screenPadding,

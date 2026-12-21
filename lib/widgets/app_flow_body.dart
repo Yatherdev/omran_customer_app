@@ -33,7 +33,7 @@ class AppFlowBody extends StatelessWidget {
 
   Widget get _list => ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(
+        padding: const EdgeInsetsDirectional.fromSTEB(
           AppSpace.screenPadding,
           AppSpace.x2,
           AppSpace.screenPadding,
@@ -48,7 +48,7 @@ class AppFlowBody extends StatelessWidget {
       children: [
         if (banner != null)
           Padding(
-            padding: const EdgeInsets.fromLTRB(
+            padding: const EdgeInsetsDirectional.fromSTEB(
               AppSpace.screenPadding,
               0,
               AppSpace.screenPadding,
@@ -78,7 +78,7 @@ class AppFlowBody extends StatelessWidget {
           SafeArea(
             top: false,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(
+              padding: const EdgeInsetsDirectional.fromSTEB(
                 AppSpace.screenPadding,
                 AppSpace.x2,
                 AppSpace.screenPadding,

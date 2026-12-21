@@ -190,7 +190,7 @@ class _SentScreenState extends ConsumerState<SentScreen> {
               children: [
                 // رقم الطلب.
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 58, 24, 0),
+                  padding: const EdgeInsetsDirectional.fromSTEB(24, 58, 24, 0),
                   child: Column(
                     children: [
                       Text(
@@ -269,11 +269,11 @@ class _SentScreenState extends ConsumerState<SentScreen> {
                 ),
                 // الزرار.
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 28, 24, 10),
+                  padding: const EdgeInsetsDirectional.fromSTEB(24, 28, 24, 10),
                   child: _sentButton(),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+                  padding: const EdgeInsetsDirectional.fromSTEB(24, 0, 24, 24),
                   child: AppButtonSecondary(
                     label: 'شارك طلبك PDF',
                     onPressed: _sharing ? null : _sharePdf,

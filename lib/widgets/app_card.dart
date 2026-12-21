@@ -16,7 +16,7 @@ class AppCard extends StatelessWidget {
 
   final Widget child;
   final bool flat;
-  final EdgeInsets padding;
+  final EdgeInsetsGeometry padding;
   final VoidCallback? onTap;
   final Color? borderColor;
   final Color? fillColor;

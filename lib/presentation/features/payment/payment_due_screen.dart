@@ -97,11 +97,11 @@ class PaymentDueScreen extends ConsumerWidget {
     final paidPct = total <= 0 ? 0 : ((paid / total) * 100).round();
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 28),
       children: [
         // كارت المتبقي: المتبقي، مسار التقدم، وبعده مدفوع / إجمالي الطلب.
         Container(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 14),
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(18),
@@ -154,7 +154,7 @@ class PaymentDueScreen extends ConsumerWidget {
         if (next != null) ...[
           const SizedBox(height: 14),
           Container(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 14),
             decoration: BoxDecoration(
               color: AppColors.warmBg,
               borderRadius: BorderRadius.circular(22),

@@ -355,7 +355,7 @@ class _ReviewFooterState extends ConsumerState<_ReviewFooter> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 9, 16, 12),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 9, 16, 12),
       decoration: const BoxDecoration(
         color: AppColors.surface,
         border: Border(top: BorderSide(color: AppColors.hairline)),
@@ -466,10 +466,9 @@ class _ChangeCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: const Border(
-            left: BorderSide(color: AppColors.accent, width: 3),
+        border: const BorderDirectional(start: BorderSide(color: AppColors.accent, width: 3),
             top: BorderSide(color: AppColors.hairline),
-            right: BorderSide(color: AppColors.hairline),
+            end: BorderSide(color: AppColors.hairline),
             bottom: BorderSide(color: AppColors.hairline)),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),

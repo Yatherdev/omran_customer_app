@@ -77,7 +77,7 @@ class _FinanceBody extends StatelessWidget {
       children: [
         // الكارت الكبير: المتبقي، الشريط، ومدفوع/إجمالي الطلب.
         Container(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 14),
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(AppRadius.card),
@@ -132,7 +132,7 @@ class _FinanceBody extends StatelessWidget {
                             '/request/${due.requestId}/payments',
                           ),
                   child: Container(
-                    padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                    padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 12, 10),
                     decoration: BoxDecoration(
                       color: AppColors.warmBg,
                       borderRadius: BorderRadius.circular(AppRadius.control),
@@ -343,7 +343,7 @@ class _ShortcutCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.card),
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+          padding: const EdgeInsetsDirectional.fromSTEB(12, 12, 12, 12),
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(AppRadius.card),
@@ -405,7 +405,7 @@ class _OrderCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.card),
         onTap: () => context.push('/request/${row.requestId}'),
         child: Container(
-          padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+          padding: const EdgeInsetsDirectional.fromSTEB(12, 12, 12, 12),
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(AppRadius.card),

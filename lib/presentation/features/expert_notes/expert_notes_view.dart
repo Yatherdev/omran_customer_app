@@ -103,7 +103,7 @@ class ExpertNotesView extends StatelessWidget {
     }
     if (groups.isEmpty) {
       return ListView(
-        padding: const EdgeInsets.fromLTRB(
+        padding: const EdgeInsetsDirectional.fromSTEB(
           AppSpace.screenPadding,
           AppSpace.s12,
           AppSpace.screenPadding,
@@ -132,7 +132,7 @@ class ExpertNotesView extends StatelessWidget {
       );
     }
     return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(
+      padding: const EdgeInsetsDirectional.fromSTEB(
         AppSpace.screenPadding,
         AppSpace.s12,
         AppSpace.screenPadding,

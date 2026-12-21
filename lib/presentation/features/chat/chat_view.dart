@@ -114,7 +114,7 @@ class _ChatViewState extends State<ChatView> {
         Expanded(
           child: ListView.separated(
             controller: _scroll,
-            padding: const EdgeInsets.fromLTRB(
+            padding: const EdgeInsetsDirectional.fromSTEB(
               AppSpace.screenPadding,
               AppSpace.s12,
               AppSpace.screenPadding,

@@ -103,7 +103,7 @@ class ContractSignView extends StatelessWidget {
       children: [
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(
+            padding: const EdgeInsetsDirectional.fromSTEB(
               AppSpace.screenPadding,
               AppSpace.s12,
               AppSpace.screenPadding,
@@ -242,7 +242,7 @@ class ContractSignView extends StatelessWidget {
         SafeArea(
           top: false,
           child: Container(
-          padding: const EdgeInsets.fromLTRB(
+          padding: const EdgeInsetsDirectional.fromSTEB(
             AppSpace.screenPadding,
             AppSpace.s10,
             AppSpace.screenPadding,

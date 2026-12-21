@@ -287,7 +287,7 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
       children: [
         if (due != null)
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 10),
             child: InkWell(
               onTap: () => context.push('/request/$requestId/payments'),
               borderRadius: BorderRadius.circular(12),

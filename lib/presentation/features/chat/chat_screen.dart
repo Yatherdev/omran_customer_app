@@ -395,7 +395,7 @@ class ChatHeader extends ConsumerWidget {
     ];
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
+      padding: const EdgeInsetsDirectional.fromSTEB(
         AppSpace.x3,
         AppSpace.x2,
         AppSpace.x3,

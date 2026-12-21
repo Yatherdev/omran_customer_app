@@ -186,7 +186,7 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
   Widget _lightHeader(BuildContext context, AsyncValue<List<QuoteHistoryRow>> offers) {
     final rows = offers.hasValue ? _visible(offers.value!) : const <QuoteHistoryRow>[];
     return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 8, 6, 4),
+      padding: const EdgeInsetsDirectional.fromSTEB(14, 8, 6, 4),
       child: Row(
         children: [
           IconButton(
@@ -313,7 +313,7 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

@@ -78,7 +78,7 @@ class ReceiptA4Sheet extends StatelessWidget {
         width: kA4.width,
         height: kA4.height,
         color: AppColors.surface,
-        padding: const EdgeInsets.fromLTRB(_n40, _n32, _n40, _n28),
+        padding: const EdgeInsetsDirectional.fromSTEB(_n40, _n32, _n40, _n28),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -132,7 +132,7 @@ class ReceiptA4Sheet extends StatelessWidget {
             const SizedBox(height: _n14),
             // المبلغ والتفقيط.
             Container(
-              padding: const EdgeInsets.fromLTRB(_n18, _n16, _n18, _n14),
+              padding: const EdgeInsetsDirectional.fromSTEB(_n18, _n16, _n18, _n14),
               decoration: BoxDecoration(
                 color: AppColors.warmBg,
                 borderRadius: BorderRadius.circular(AppRadius.control),

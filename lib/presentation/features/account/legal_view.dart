@@ -81,7 +81,7 @@ class _OmranLegalViewState extends State<OmranLegalView> {
         Expanded(
           child: ListView(
             controller: _scroll,
-            padding: const EdgeInsets.fromLTRB(
+            padding: const EdgeInsetsDirectional.fromSTEB(
               AppSpace.screenPadding,
               AppSpace.s12,
               AppSpace.screenPadding,

@@ -110,7 +110,7 @@ class _QuoteArrivalScreenState extends ConsumerState<QuoteArrivalScreen> {
           children: [
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+                padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 16),
                 children: [
                   Text(
                     'عرض سعر جديد',
@@ -246,7 +246,7 @@ class _QuoteArrivalScreenState extends ConsumerState<QuoteArrivalScreen> {
               ),
             ),
             Container(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 16, 10),
               decoration: const BoxDecoration(
                 color: AppColors.page,
                 border: Border(top: BorderSide(color: AppColors.hairline)),

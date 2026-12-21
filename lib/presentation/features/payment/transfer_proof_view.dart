@@ -96,7 +96,7 @@ class TransferProofView extends StatelessWidget {
       children: [
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(
+            padding: const EdgeInsetsDirectional.fromSTEB(
               AppSpace.screenPadding,
               AppSpace.s12,
               AppSpace.screenPadding,
@@ -216,7 +216,7 @@ class TransferProofView extends StatelessWidget {
           ),
         ),
         Container(
-          padding: const EdgeInsets.fromLTRB(
+          padding: const EdgeInsetsDirectional.fromSTEB(
             AppSpace.screenPadding,
             AppSpace.s10,
             AppSpace.screenPadding,
@@ -278,7 +278,7 @@ class _TransferNumberField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.only(bottom: AppSpace.s6, right: 2),
+          padding: const EdgeInsetsDirectional.only(bottom: AppSpace.s6, end: 2),
           child: Text(label, style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading)),
         ),
         TextFormField(
@@ -463,9 +463,9 @@ class _InstructionRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = AppText.of(context);
     return Padding(
-      padding: EdgeInsets.only(
+      padding: EdgeInsetsDirectional.only(
         top: AppSpace.s6,
-        right: indented ? AppSpace.s10 : 0,
+        end: indented ? AppSpace.s10 : 0,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

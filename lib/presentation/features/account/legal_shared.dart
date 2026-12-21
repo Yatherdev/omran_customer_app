@@ -106,7 +106,7 @@ class _OmranLegalPageState extends State<OmranLegalPage> {
         Expanded(
           child: ListView(
             controller: _scroll,
-            padding: const EdgeInsets.fromLTRB(
+            padding: const EdgeInsetsDirectional.fromSTEB(
               AppSpace.screenPadding,
               AppSpace.s16,
               AppSpace.screenPadding,
@@ -259,7 +259,7 @@ class _Summary extends StatelessWidget {
     final text = AppText.of(context);
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(
+      padding: const EdgeInsetsDirectional.fromSTEB(
           AppSpace.s14, AppSpace.s12, AppSpace.s14, AppSpace.s14),
       decoration: BoxDecoration(
         color: AppColors.accentSoft,
@@ -502,7 +502,7 @@ class _Note extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(
+      padding: const EdgeInsetsDirectional.fromSTEB(
           AppSpace.s12, AppSpace.s10, AppSpace.s12, AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.cardTop,
@@ -560,7 +560,7 @@ class _Actions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(
+      padding: const EdgeInsetsDirectional.fromSTEB(
         AppSpace.screenPadding,
         AppSpace.s10,
         AppSpace.screenPadding,

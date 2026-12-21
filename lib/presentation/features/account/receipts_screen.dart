@@ -45,12 +45,12 @@ class ReceiptsScreen extends ConsumerWidget {
                 .toList(growable: false);
             if (receipts.isEmpty) {
               return ListView(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 24),
                 children: const [_EmptyReceipts()],
               );
             }
             return ListView(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 28),
               children: [
                 _Summary(
                   total: receipts.fold<double>(0, (a, b) => a + b.amountEgp),
@@ -131,7 +131,7 @@ class _ReceiptCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.card),
         onTap: () => context.push('/payment/${row.paymentId}/receipt'),
         child: Container(
-          padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+          padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 14, 12),
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(AppRadius.card),

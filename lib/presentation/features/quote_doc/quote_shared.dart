@@ -19,12 +19,12 @@ class QuoteCard extends StatelessWidget {
   const QuoteCard({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.fromLTRB(14, 14, 14, 14),
+    this.padding = const EdgeInsetsDirectional.fromSTEB(14, 14, 14, 14),
     this.margin,
   });
 
   final Widget child;
-  final EdgeInsets padding;
+  final EdgeInsetsGeometry padding;
   final EdgeInsets? margin;
 
   @override
@@ -88,7 +88,7 @@ class QuoteRow extends StatelessWidget {
             const SizedBox(width: 10),
             Text(
               value,
-              textAlign: TextAlign.left,
+              textAlign: TextAlign.start,
               style: TextStyle(
                 fontFamily: AppText.sans,
                 fontSize: valueSize,

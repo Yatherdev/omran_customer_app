@@ -43,7 +43,7 @@ class DeliveryView extends StatelessWidget {
       children: [
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(
+            padding: const EdgeInsetsDirectional.fromSTEB(
               AppSpace.screenPadding,
               AppSpace.s12,
               AppSpace.screenPadding,
@@ -119,7 +119,7 @@ class DeliveryView extends StatelessWidget {
         ),
         // الزرارين في صف واحد في آخر الشاشة.
         Container(
-          padding: const EdgeInsets.fromLTRB(
+          padding: const EdgeInsetsDirectional.fromSTEB(
             AppSpace.screenPadding,
             AppSpace.s10,
             AppSpace.screenPadding,

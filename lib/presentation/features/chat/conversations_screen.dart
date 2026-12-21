@@ -70,7 +70,7 @@ class ConversationsBody extends ConsumerWidget {
       ]),
       child: ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(
+      padding: const EdgeInsetsDirectional.fromSTEB(
         AppSpace.screenPadding,
         AppSpace.x2,
         AppSpace.screenPadding,

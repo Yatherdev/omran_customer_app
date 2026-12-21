@@ -146,7 +146,7 @@ class _RoomBlock extends StatelessWidget {
     final innerGap = compact ? 8.0 : 10.0;
 
     return AppCard(
-      padding: const EdgeInsets.fromLTRB(13, 12, 13, 12),
+      padding: const EdgeInsetsDirectional.fromSTEB(13, 12, 13, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

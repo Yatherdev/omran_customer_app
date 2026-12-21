@@ -147,7 +147,7 @@ class _AuthFieldState extends State<AuthField> {
                   style: AppText.of(context).body.copyWith(color: AppColors.body).copyWith(color: AppColors.heading),
                   cursorColor: AppColors.heading,
                   textDirection: widget.ltr ? TextDirection.ltr : null,
-                  textAlign: widget.ltr ? TextAlign.left : TextAlign.right,
+                  textAlign: widget.ltr ? TextAlign.start : TextAlign.end,
                   decoration: InputDecoration(
                     isCollapsed: true,
                     filled: false,
