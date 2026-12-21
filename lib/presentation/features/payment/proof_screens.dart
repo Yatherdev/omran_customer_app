@@ -390,12 +390,21 @@ class ProofReviewScreen extends ConsumerWidget {
                     size: 24, color: AppColors.accent),
               ),
               const SizedBox(height: 20),
-              Text('تم رفع التحويل',
+              Text(
+                  payment.method == 'cash_at_workshop'
+                      ? 'سجّلنا إنك هتدفع كاش في الورشة'
+                      : payment.state == 'under_review'
+                          ? 'تم رفع التحويل'
+                          : 'لسه محتاج ترفع صورة التحويل',
                   style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading)),
               const SizedBox(height: 8),
               Text(
-                'بنراجع التحويل وبنأكدلك في أقرب وقت، '
-                'غالبًا خلال ${toArabicDigits('${hours.isEmpty ? 24 : hours}')} ساعة',
+                payment.method == 'cash_at_workshop'
+                    ? 'هتدفع في الورشة وقت الاستلام، ومش محتاج ترفع أي حاجة.'
+                    : payment.state == 'under_review'
+                        ? 'بنراجع التحويل وبنأكدلك في أقرب وقت، '
+                            'غالبًا خلال ${toArabicDigits('${hours.isEmpty ? 24 : hours}')} ساعة'
+                        : 'من غير صورة التحويل مش قادرين نأكد الدفعة.',
                 textAlign: TextAlign.center,
                 style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
               ),

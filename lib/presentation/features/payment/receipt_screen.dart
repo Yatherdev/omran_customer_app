@@ -80,7 +80,12 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
       final file = File('${dir.path}/omran-receipt-${widget.paymentId}.pdf');
       await file.writeAsBytes(bytes);
       await SharePlus.instance.share(
-        ShareParams(files: [XFile(file.path)], subject: 'إيصال دفع'),
+        ShareParams(
+          files: [XFile(file.path)],
+          subject: 'إيصال دفع',
+          // على iPad شيت المشاركة محتاج نقطة ارتكاز، وإلا بيقع.
+          sharePositionOrigin: const Rect.fromLTWH(0, 0, 1, 1),
+        ),
       );
     } catch (e) {
       logError('receipt_screen._export', e);

@@ -5,6 +5,7 @@
 library;
 
 import 'dart:io';
+import 'dart:ui' show Rect;
 import 'dart:typed_data';
 
 import 'package:path_provider/path_provider.dart';
@@ -91,6 +92,8 @@ Future<void> shareOrderPdf({
     ShareParams(
       files: <XFile>[XFile(file.path)],
       subject: 'طلب رقم ${sheet.orderNumber}',
+      // على iPad شيت المشاركة محتاج نقطة ارتكاز، وإلا بيقع.
+      sharePositionOrigin: const Rect.fromLTWH(0, 0, 1, 1),
     ),
   );
 }
