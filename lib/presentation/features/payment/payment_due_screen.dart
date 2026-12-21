@@ -125,44 +125,40 @@ class PaymentDueScreen extends ConsumerWidget {
                     .copyWith(color: AppColors.heading),
               ),
               const SizedBox(height: 10),
-              // مسار التقدم: بيج رفيع والنسبة في وسطه.
-              Container(
-                height: 18,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: AppColors.inputFill,
-                  borderRadius: BorderRadius.circular(9),
-                ),
-                child: FractionallySizedBox(
-                  widthFactor: 1,
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: FractionallySizedBox(
-                      widthFactor: (paidPct / 100).clamp(0.0, 1.0),
-                      child: Container(
-                        height: 18,
-                        decoration: BoxDecoration(
-                          color: AppColors.primary,
-                          borderRadius: BorderRadius.circular(9),
+              // مسار التقدم: بيج رفيع، الجزء المدفوع منه بلون العلامة، والنسبة في وسطه.
+              SizedBox(
+                height: 20,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Container(
+                      decoration: BoxDecoration(
+                        color: AppColors.inputFill,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: FractionallySizedBox(
+                        widthFactor: (paidPct / 100).clamp(0.0, 1.0),
+                        child: Container(
+                          height: 20,
+                          decoration: BoxDecoration(
+                            color: AppColors.primary,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ),
-              ),
-              // النسبة فوق المسار في وسطه.
-              Transform.translate(
-                offset: const Offset(0, -18),
-                child: SizedBox(
-                  height: 18,
-                  child: Center(
-                    child: Text(
+                    Text(
                       '${arDigits(paidPct)}٪ مدفوع',
-                      style: AppText.of(context)
-                          .caption
-                          .copyWith(color: AppColors.heading),
+                      style: AppText.of(context).caption.copyWith(
+                            color: paidPct >= 40
+                                ? AppColors.onDarkSoft
+                                : AppColors.heading,
+                          ),
                     ),
-                  ),
+                  ],
                 ),
               ),
               const Divider(height: 1, color: AppColors.hairline),
