@@ -79,7 +79,7 @@ class _FinanceBody extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
           decoration: BoxDecoration(
             color: AppColors.surface,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(AppRadius.card),
             border: Border.all(color: AppColors.sheetBorder),
           ),
           child: Column(
@@ -124,7 +124,7 @@ class _FinanceBody extends StatelessWidget {
               Material(
                 color: Colors.transparent,
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(AppRadius.control),
                   onTap: due == null
                       ? null
                       : () => context.push(
@@ -134,15 +134,11 @@ class _FinanceBody extends StatelessWidget {
                     padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
                     decoration: BoxDecoration(
                       color: AppColors.warmBg,
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(AppRadius.control),
                       border: Border.all(color: AppColors.warmBorder),
                     ),
                     child: Row(
                       children: [
-                        if (due != null)
-                          const Icon(Icons.chevron_left,
-                              size: 18, color: AppColors.warm),
-                        const Spacer(),
                         Text(
                           'مستحق دلوقتي',
                           style: text.caption.copyWith(color: AppColors.warm),
@@ -153,6 +149,10 @@ class _FinanceBody extends StatelessWidget {
                           style: text.cardTitle
                               .copyWith(color: AppColors.heading),
                         ),
+                        const Spacer(),
+                        if (due != null)
+                          const Icon(Icons.chevron_left,
+                              size: 18, color: AppColors.warm),
                       ],
                     ),
                   ),
@@ -329,13 +329,13 @@ class _ShortcutCard extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.card),
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
           decoration: BoxDecoration(
             color: AppColors.surface,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppRadius.card),
             border: Border.all(color: AppColors.sheetBorder),
           ),
           child: Row(
@@ -345,7 +345,7 @@ class _ShortcutCard extends StatelessWidget {
                 height: 38,
                 decoration: BoxDecoration(
                   color: AppColors.accentSoft,
-                  borderRadius: BorderRadius.circular(11),
+                  borderRadius: BorderRadius.circular(AppRadius.thumb),
                   border: Border.all(color: AppColors.warmBorder),
                 ),
                 child: Center(child: icon),
@@ -391,13 +391,13 @@ class _OrderCard extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.card),
         onTap: () => context.push('/request/${row.requestId}'),
         child: Container(
           padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
           decoration: BoxDecoration(
             color: AppColors.surface,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppRadius.card),
             border: Border.all(color: AppColors.sheetBorder),
           ),
           child: Row(
@@ -431,7 +431,7 @@ class _OrderCard extends StatelessWidget {
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
                     color: AppColors.warmBg,
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(AppRadius.row),
                     border: Border.all(color: AppColors.warmBorder),
                   ),
                   child: Text(

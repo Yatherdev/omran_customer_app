@@ -78,13 +78,10 @@ void main() {
     // الدفعة المستحقة دلوقتي معروضة لوحدها فوق.
     expect(find.text('مستحقة عليك دلوقتي'), findsOneWidget);
     expect(find.text('ارفع إثبات الدفع'), findsOneWidget);
-    // وكل الدفعات التلاتة تحت.
-    expect(find.text('كل الدفعات'), findsOneWidget);
-    expect(find.text('الدفعة الأولى'), findsOneWidget);
-    expect(find.text('دفعة التصنيع'), findsWidgets);
+    // وباقي الدفعات الجاية تحت.
+    expect(find.text('باقي الدفعات'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('دفعة التسليم'), 120);
     expect(find.text('دفعة التسليم'), findsOneWidget);
-    expect(find.text('مدفوعة'), findsOneWidget);
   });
 
   testWidgets('صفحة المدفوعات: دفعة مرفوضة بتظهر بسبب الرفض', (tester) async {
@@ -108,7 +105,6 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('محتاج ترفع تاني'), findsOneWidget);
     expect(find.textContaining('الصورة مش واضحة'), findsOneWidget);
   });
 

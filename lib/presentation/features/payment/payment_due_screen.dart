@@ -187,6 +187,16 @@ class PaymentDueScreen extends ConsumerWidget {
                       .caption
                       .copyWith(color: AppColors.muted),
                 ),
+                if ((next.rejectReason ?? '').trim().isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    next.rejectReason!.trim(),
+                    textAlign: TextAlign.start,
+                    style: AppText.of(context)
+                        .caption
+                        .copyWith(color: AppColors.danger),
+                  ),
+                ],
                 const SizedBox(height: 12),
                 const Divider(height: 1, color: AppColors.warmBorder),
                 const SizedBox(height: 10),

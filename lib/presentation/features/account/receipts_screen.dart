@@ -47,13 +47,64 @@ class ReceiptsScreen extends ConsumerWidget {
               children: const [_EmptyReceipts()],
             );
           }
-          return ListView.separated(
+          return ListView(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
-            itemCount: receipts.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 10),
-            itemBuilder: (_, i) => _ReceiptCard(row: receipts[i]),
+            children: [
+              _Summary(
+                total: receipts.fold<double>(0, (a, b) => a + b.amountEgp),
+                count: receipts.length,
+              ),
+              const SizedBox(height: 14),
+              for (var i = 0; i < receipts.length; i++) ...[
+                if (i > 0) const SizedBox(height: 10),
+                _ReceiptCard(row: receipts[i]),
+              ],
+            ],
           );
         },
+      ),
+    );
+  }
+}
+
+/// ملخص فوق القائمة: إجمالي المدفوع وعدد الإيصالات.
+class _Summary extends StatelessWidget {
+  const _Summary({required this.total, required this.count});
+
+  final double total;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppText.of(context);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        border: Border.all(color: AppColors.sheetBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'إجمالي المدفوع',
+            textAlign: TextAlign.start,
+            style: text.caption.copyWith(color: AppColors.primary),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            formatEgp(total),
+            textAlign: TextAlign.start,
+            style: text.pageTitle.copyWith(color: AppColors.heading),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            '${arDigits(count)} ${count == 1 ? 'إيصال' : 'إيصالات'}',
+            textAlign: TextAlign.start,
+            style: text.caption.copyWith(color: AppColors.muted),
+          ),
+        ],
       ),
     );
   }
@@ -70,13 +121,13 @@ class _ReceiptCard extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.card),
         onTap: () => context.push('/payment/${row.paymentId}/receipt'),
         child: Container(
           padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
           decoration: BoxDecoration(
             color: AppColors.surface,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppRadius.card),
             border: Border.all(color: AppColors.sheetBorder),
           ),
           child: Row(
@@ -101,11 +152,13 @@ class _ReceiptCard extends StatelessWidget {
                 style: text.cardTitle.copyWith(color: AppColors.heading),
               ),
               const SizedBox(width: 10),
+              const Icon(Icons.chevron_left, size: 18, color: AppColors.muted),
+              const SizedBox(width: 6),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
                   color: AppColors.deepSuccess.withValues(alpha: 0.10),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(AppRadius.row),
                 ),
                 child: Text(
                   'مدفوعة',
@@ -130,7 +183,7 @@ class _EmptyReceipts extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(color: AppColors.sheetBorder),
       ),
       child: Text(
