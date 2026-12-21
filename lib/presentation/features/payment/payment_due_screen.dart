@@ -28,6 +28,8 @@ class PaymentDueScreen extends ConsumerWidget {
     final journeyAsync = ref.watch(orderJourneyProvider(requestId));
     final refunds = ref.watch(requestRefundsProvider(requestId)).valueOrNull ??
         const <OrderRefundRow>[];
+    final orderNumber =
+        ref.watch(orderNumberProvider(requestId)).valueOrNull ?? '';
     return Scaffold(
       backgroundColor: AppColors.page,
       appBar: AppBar(
@@ -36,10 +38,22 @@ class PaymentDueScreen extends ConsumerWidget {
           child: OmranBackButton(),
         ),
         leadingWidth: 56,
-        toolbarHeight: 48,
+        toolbarHeight: orderNumber.isEmpty ? 48 : 64,
         backgroundColor: AppColors.surface,
         foregroundColor: AppColors.heading,
-        title: const Text('الدفعات'),
+        title: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('الدفعات'),
+            if (orderNumber.isNotEmpty)
+              Text(
+                orderNumber,
+                style: AppText.of(context)
+                    .caption
+                    .copyWith(color: AppColors.muted),
+              ),
+          ],
+        ),
         centerTitle: true,
       ),
       body: AppRefresh(
@@ -71,107 +85,215 @@ class PaymentDueScreen extends ConsumerWidget {
       List<OrderRefundRow> refunds, Map<String, dynamic> cost) {
     final due = rows.where((r) => r.dueNow).toList();
     final next = due.isEmpty ? null : due.first;
+    final upcoming = <OrderPaymentRow>[
+      for (final r in rows)
+        if (r.id != next?.id && r.state != 'paid') r,
+    ];
     num egpOf(String key) => (cost[key] as num?) ?? 0;
+    final total = egpOf('total_egp');
+    final paid = egpOf('paid_egp');
+    final remaining = egpOf('remaining_egp');
+    final paidPct = total <= 0 ? 0 : ((paid / total) * 100).round();
+
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 18, 16, 24),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
       children: [
-        // إجمالي / مدفوع / متبقي من نفس snapshot بتاع get_order_journey.
+        // كارت المتبقي: المتبقي، مسار التقدم، وبعده مدفوع / إجمالي الطلب.
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
           decoration: BoxDecoration(
             color: AppColors.surface,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(18),
             border: Border.all(color: AppColors.sheetBorder),
           ),
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _Total(label: 'الإجمالي', value: egpOf('total_egp')),
-              _Total(label: 'المدفوع', value: egpOf('paid_egp')),
-              _Total(label: 'المتبقي', value: egpOf('remaining_egp')),
+              Text(
+                'المتبقي',
+                textAlign: TextAlign.start,
+                style: AppText.of(context)
+                    .caption
+                    .copyWith(color: AppColors.primary),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                formatEgp(remaining),
+                textAlign: TextAlign.start,
+                style: AppText.of(context)
+                    .pageTitle
+                    .copyWith(color: AppColors.heading),
+              ),
+              const SizedBox(height: 10),
+              // مسار التقدم: بيج رفيع والنسبة في وسطه.
+              Container(
+                height: 18,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: AppColors.inputFill,
+                  borderRadius: BorderRadius.circular(9),
+                ),
+                child: FractionallySizedBox(
+                  widthFactor: 1,
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: FractionallySizedBox(
+                      widthFactor: (paidPct / 100).clamp(0.0, 1.0),
+                      child: Container(
+                        height: 18,
+                        decoration: BoxDecoration(
+                          color: AppColors.primary,
+                          borderRadius: BorderRadius.circular(9),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              // النسبة فوق المسار في وسطه.
+              Transform.translate(
+                offset: const Offset(0, -18),
+                child: SizedBox(
+                  height: 18,
+                  child: Center(
+                    child: Text(
+                      '${arDigits(paidPct)}٪ مدفوع',
+                      style: AppText.of(context)
+                          .caption
+                          .copyWith(color: AppColors.heading),
+                    ),
+                  ),
+                ),
+              ),
+              const Divider(height: 1, color: AppColors.hairline),
+              const SizedBox(height: 12),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: _MoneyCell(
+                      label: 'مدفوع',
+                      value: formatEgp(paid),
+                      align: CrossAxisAlignment.start,
+                    ),
+                  ),
+                  Expanded(
+                    child: _MoneyCell(
+                      label: 'إجمالي الطلب',
+                      value: formatEgp(total),
+                      align: CrossAxisAlignment.end,
+                    ),
+                  ),
+                ],
+              ),
             ],
           ),
         ),
-        const SizedBox(height: 16),
         if (next != null) ...[
-          Text(
-            'مستحقة عليك دلوقتي',
-            style: AppText.of(context).caption.copyWith(color: AppColors.labelSection),
-          ),
-          const SizedBox(height: 7),
-          Text(
-            next.titleAr,
-            style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            '${next.subtitleAr} · ${quotePercentAr(next.percent)} من إجمالي العرض',
-            style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
-          ),
           const SizedBox(height: 14),
           Container(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
             decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.sheetBorder),
+              color: AppColors.accentSoft,
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: AppColors.warmBorder),
             ),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'المطلوب',
-                  style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
+                  'مستحقة عليك دلوقتي',
+                  textAlign: TextAlign.start,
+                  style: AppText.of(context)
+                      .caption
+                      .copyWith(color: AppColors.warm),
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  formatEgp(next.amountEgp),
-                  style: AppText.of(context).pageTitle.copyWith(color: AppColors.primary),
+                  next.titleAr,
+                  textAlign: TextAlign.start,
+                  style: AppText.of(context)
+                      .pageTitle
+                      .copyWith(color: AppColors.heading),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '${next.subtitleAr} · ${quotePercentAr(next.percent)} من إجمالي العرض',
+                  textAlign: TextAlign.start,
+                  style: AppText.of(context)
+                      .caption
+                      .copyWith(color: AppColors.muted),
+                ),
+                const SizedBox(height: 12),
+                const Divider(height: 1, color: AppColors.warmBorder),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _MoneyCell(
+                        label: 'المطلوب',
+                        value: formatEgp(next.amountEgp),
+                        align: CrossAxisAlignment.start,
+                        big: true,
+                      ),
+                    ),
+                    Text(
+                      '',
+                      style: AppText.of(context).caption,
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 12),
                 _PrimaryAction(
                   label: 'ارفع إثبات الدفع',
+                  icon: Icons.file_upload_outlined,
                   onTap: () => context.push(
                     '/pay/$requestId/proof?payment=${next.id}',
                   ),
                 ),
-                // الزيارة شغالة على الدفعة الأولى بس (بتأكد المقدم)،
-                // فمابنعرضهاش لدفعة التصنيع أو التسليم. مفيش حجز ميعاد:
-                // التطبيق بيعرض رسالة زيارة بس.
                 if (next.kind == 'deposit') ...[
-                  const SizedBox(height: 4),
-                  TextButton(
-                    onPressed: () => showWorkshopVisitDialog(context),
-                    child: const Text('أو ادفع كاش في الورشة'),
+                  const SizedBox(height: 6),
+                  Center(
+                    child: TextButton(
+                      onPressed: () => showWorkshopVisitDialog(context),
+                      child: const Text('أو ادفع كاش في الورشة'),
+                    ),
                   ),
                 ],
               ],
             ),
           ),
-          const SizedBox(height: 16),
         ],
-        Text(
-          'كل الدفعات',
-          style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
-        ),
-        const SizedBox(height: 8),
-        for (final row in rows) ...[
-          _PaymentTile(
-            row: row,
-            onUpload: row.state == 'due' || row.state == 'rejected'
-                ? () => context.push(
-                      '/pay/$requestId/proof?payment=${row.id}',
-                    )
-                : null,
+        if (upcoming.isNotEmpty) ...[
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              Text(
+                'باقي الدفعات',
+                style: AppText.of(context)
+                    .cardTitle
+                    .copyWith(color: AppColors.heading),
+              ),
+              const SizedBox(width: 10),
+              const Expanded(child: Divider(color: AppColors.hairline, height: 1)),
+            ],
           ),
           const SizedBox(height: 10),
+          for (var i = 0; i < upcoming.length; i++)
+            _UpcomingRow(
+              row: upcoming[i],
+              last: i == upcoming.length - 1,
+            ),
         ],
         if (rows.isEmpty)
           Padding(
-            padding: EdgeInsets.only(top: 20),
+            padding: const EdgeInsets.only(top: 20),
             child: Text(
               'لسه مفيش دفعات على الطلب ده.',
               textAlign: TextAlign.center,
-              style: AppText.of(context).caption.copyWith(color: AppColors.quieterText),
+              style: AppText.of(context)
+                  .caption
+                  .copyWith(color: AppColors.quieterText),
             ),
           ),
         if (refunds.isNotEmpty) ...[
@@ -187,6 +309,128 @@ class PaymentDueScreen extends ConsumerWidget {
           ],
         ],
       ],
+    );
+  }
+}
+
+/// خلية مبلغ: عنوان صغير فوق ومبلغ تحته.
+class _MoneyCell extends StatelessWidget {
+  const _MoneyCell({
+    required this.label,
+    required this.value,
+    required this.align,
+    this.big = false,
+  });
+
+  final String label;
+  final String value;
+  final CrossAxisAlignment align;
+  final bool big;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppText.of(context);
+    return Column(
+      crossAxisAlignment: align,
+      children: [
+        Text(label, style: text.caption.copyWith(color: AppColors.muted)),
+        const SizedBox(height: 2),
+        Text(
+          value,
+          style: (big ? text.pageTitle : text.cardTitle)
+              .copyWith(color: AppColors.heading),
+        ),
+      ],
+    );
+  }
+}
+
+/// دفعة جاية: كارت بخط تايم لاين على اليمين ودايرة متقطّعة (لسه مجاتش).
+class _UpcomingRow extends StatelessWidget {
+  const _UpcomingRow({required this.row, required this.last});
+
+  final OrderPaymentRow row;
+  final bool last;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppText.of(context);
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // الخط الرأسي الرفيع بين الكروت.
+          SizedBox(
+            width: 2,
+            child: last
+                ? const SizedBox.shrink()
+                : Container(color: AppColors.hairline),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Container(
+              margin: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.sheetBorder),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          row.titleAr,
+                          style: text
+                              .cardTitle
+                              .copyWith(color: AppColors.heading),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          '${row.subtitleAr} · ${quotePercentAr(row.percent)}',
+                          style: text.caption.copyWith(color: AppColors.muted),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    formatEgp(row.amountEgp),
+                    style:
+                        text.cardTitle.copyWith(color: AppColors.heading),
+                  ),
+                  const SizedBox(width: 10),
+                  const _DashedCircle(),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// دايرة متقطّعة: الدفعة لسه مجاتش.
+class _DashedCircle extends StatelessWidget {
+  const _DashedCircle();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 22,
+      height: 22,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: AppColors.oak400,
+          width: 1.5,
+          style: BorderStyle.solid,
+        ),
+      ),
     );
   }
 }
@@ -236,37 +480,12 @@ class _RefundTile extends StatelessWidget {
   }
 }
 
-class _Total extends StatelessWidget {
-  const _Total({required this.label, required this.value});
-
-  final String label;
-  final num value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Column(
-        children: [
-          Text(
-            label,
-            style: AppText.of(context).caption.copyWith(color: AppColors.quieterText),
-          ),
-          const SizedBox(height: 3),
-          Text(
-            formatEgp(value.toDouble()),
-            style: AppText.of(context).body.copyWith(color: AppColors.heading),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _PrimaryAction extends StatelessWidget {
-  const _PrimaryAction({required this.label, required this.onTap});
+  const _PrimaryAction({required this.label, required this.onTap, this.icon});
 
   final String label;
   final VoidCallback onTap;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -280,106 +499,22 @@ class _PrimaryAction extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(12),
           child: Center(
-            child: Text(
-              label,
-              style: AppText.of(context).body.copyWith(color: AppColors.onDarkSoft),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  label,
+                  style:
+                      AppText.of(context).body.copyWith(color: AppColors.onDarkSoft),
+                ),
+                if (icon != null) ...[
+                  const SizedBox(width: 8),
+                  Icon(icon, size: 18, color: AppColors.onDarkSoft),
+                ],
+              ],
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _PaymentTile extends StatelessWidget {
-  const _PaymentTile({required this.row, this.onUpload});
-
-  final OrderPaymentRow row;
-  final VoidCallback? onUpload;
-
-  @override
-  Widget build(BuildContext context) {
-    final (bg, fg) = switch (row.state) {
-      'paid' => (AppColors.successTint, AppColors.deepSuccess),
-      'rejected' => (AppColors.errorTint, AppColors.deepError),
-      'under_review' => (AppColors.warningTint, AppColors.warning),
-      _ => (AppColors.cardTop, AppColors.quietText),
-    };
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.sheetBorder),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      row.titleAr,
-                      style: AppText.of(context).body.copyWith(color: AppColors.heading),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      '${row.subtitleAr} · ${quotePercentAr(row.percent)}',
-                      style: AppText.of(context).caption.copyWith(color: AppColors.quieterText),
-                    ),
-                  ],
-                ),
-              ),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                decoration: BoxDecoration(
-                  color: bg,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  row.stateAr,
-                  style: AppText.of(context).caption.copyWith(color: fg),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Text(
-                formatEgp(row.amountEgp),
-                style: AppText.of(context).cardTitle.copyWith(color: AppColors.primary),
-              ),
-              const Spacer(),
-              if (onUpload != null)
-                TextButton(
-                  onPressed: onUpload,
-                  child: Text(
-                    row.state == 'rejected' ? 'ارفع تاني' : 'ارفع الإثبات',
-                  ),
-                ),
-            ],
-          ),
-          if (row.state == 'rejected' &&
-              (row.rejectReason ?? '').isNotEmpty) ...[
-            const SizedBox(height: 6),
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: AppColors.errorTint,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Text(
-                'الورشة رفضت الإثبات: ${row.rejectReason}',
-                style: AppText.of(context).caption.copyWith(color: AppColors.deepError),
-              ),
-            ),
-          ],
-        ],
       ),
     );
   }
