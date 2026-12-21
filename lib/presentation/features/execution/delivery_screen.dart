@@ -15,6 +15,7 @@ import '../../../widgets/app_refresh.dart';
 import '../../../widgets/feedback.dart';
 import '../../../widgets/app_field.dart';
 import '../../../data/realtime_db_tick.dart';
+import '../../../core/app_failure.dart';
 import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_dialogs.dart';
@@ -60,6 +61,12 @@ class _DeliveryScreenState extends ConsumerState<DeliveryScreen> {
   Future<void> _submit() async {
     // ضغطة واحدة: الزرار جوه الفيو ملهوش حالة تحميل، فبنمنع التكرار هنا.
     if (_saving) return;
+    // تقييم من غير نجوم ومن غير كلام مش تقييم: بنوضّح للعميل بدل ما السيرفر
+    // يرفض ويطلع رسالة عامة.
+    if (_rating == 0 && _review.text.trim().isEmpty) {
+      showOmranToast(context, 'اختار نجوم أو اكتب تعليق، وبعدها ابعت.');
+      return;
+    }
     setState(() => _saving = true);
     try {
       await ref
@@ -76,7 +83,7 @@ class _DeliveryScreenState extends ConsumerState<DeliveryScreen> {
     } catch (e) {
       logError('delivery_screen._submit', e);
       if (mounted) {
-        showOmranToast(context, 'حصلت مشكلة، جرّب تاني.');
+        showOmranToast(context, failureFrom(e).message);
       }
     } finally {
       if (mounted) setState(() => _saving = false);

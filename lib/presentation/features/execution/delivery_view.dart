@@ -155,7 +155,8 @@ class DeliveryView extends StatelessWidget {
                 child: SizedBox(
                   height: AppSize.button,
                   child: OutlinedButton(
-                    onPressed: onComplaint,
+                    // طلب الصيانة بيفتح بعد التسليم بس.
+                    onPressed: delivered ? onComplaint : null,
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.primary,
                       backgroundColor: AppColors.surface,

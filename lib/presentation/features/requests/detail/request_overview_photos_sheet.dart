@@ -7,6 +7,7 @@ class _PhotosSheet extends ConsumerStatefulWidget {
     required this.singleRoomName,
     required this.photos,
     required this.urls,
+    required this.canEdit,
     required this.onChanged,
   });
 
@@ -15,6 +16,10 @@ class _PhotosSheet extends ConsumerStatefulWidget {
   final String? singleRoomName;
   final List<RequestPhoto> photos;
   final Map<String, String> urls;
+
+  /// الصور بتتعدّل بس والطلب لسه مسودة أو اترفض — بعد الإرسال بتبقى مرجع
+  /// للمراجعة والتنفيذ.
+  final bool canEdit;
   final void Function(List<RequestPhoto>) onChanged;
 
   @override
@@ -117,8 +122,8 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
                   ),
               ],
               countLine: '${arDigits(photos.length)} صور',
-              onAdd: _addPhotos,
-              onDelete: _deleteCurrent,
+              onAdd: widget.canEdit ? () { _addPhotos(); } : null,
+              onDelete: widget.canEdit ? () { _deleteCurrent(); } : null,
               onOpen: (i) => setState(() => _page = i),
               selectedIndex: photos.isEmpty ? null : _page,
             ),

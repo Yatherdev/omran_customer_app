@@ -10,7 +10,6 @@ import '../../../core/app_failure.dart';
 import '../../../core/error_log.dart';
 import '../../../core/kit/app_sections.dart';
 import '../../../data/catalog_repository.dart';
-import '../../../data/models.dart';
 import '../../../data/request_repository.dart';
 import 'room_category.dart';
 import 'room_journey.dart';

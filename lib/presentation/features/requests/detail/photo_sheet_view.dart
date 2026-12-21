@@ -21,8 +21,8 @@ class PhotoSheetView extends StatelessWidget {
     super.key,
     required this.photos,
     required this.countLine,
-    required this.onAdd,
-    required this.onDelete,
+    this.onAdd,
+    this.onDelete,
     this.title = 'صور طلبك',
     this.hint = 'اسحب لتقلّب · واضغط على الصورة الصغيرة للانتقال',
     this.limitLine,
@@ -36,8 +36,9 @@ class PhotoSheetView extends StatelessWidget {
 
   final List<OmranSheetPhoto> photos;
   final String countLine;
-  final VoidCallback onAdd;
-  final VoidCallback onDelete;
+  /// بيبقوا null لما تعديل الصور مش مسموح في حالة الطلب (بعد الإرسال).
+  final VoidCallback? onAdd;
+  final VoidCallback? onDelete;
   final String title;
   final String hint;
   final String? limitLine;
@@ -206,19 +207,24 @@ class PhotoSheetView extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppSpace.s12),
-              Row(
-                children: [
-                  Expanded(child: _SheetButton(label: 'أضف صور', onTap: onAdd)),
-                  const SizedBox(width: AppSpace.s8),
-                  Expanded(
-                    child: _SheetButton(
-                      label: 'احذف الصورة',
-                      onTap: onDelete,
-                      danger: true,
-                    ),
-                  ),
-                ],
-              ),
+              if (onAdd != null || onDelete != null)
+                Row(
+                  children: [
+                    if (onAdd != null)
+                      Expanded(
+                          child: _SheetButton(label: 'أضف صور', onTap: onAdd!)),
+                    if (onAdd != null && onDelete != null)
+                      const SizedBox(width: AppSpace.s8),
+                    if (onDelete != null)
+                      Expanded(
+                        child: _SheetButton(
+                          label: 'احذف الصورة',
+                          onTap: onDelete!,
+                          danger: true,
+                        ),
+                      ),
+                  ],
+                ),
             ],
           ),
         ),
