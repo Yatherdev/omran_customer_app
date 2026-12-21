@@ -1,4 +1,6 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_kit.dart';
@@ -108,24 +110,7 @@ class TransferProofView extends StatelessWidget {
               ),
               if (instructions != null && instructions!.trim().isNotEmpty) ...[
                 const SizedBox(height: AppSpace.s12),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpace.s14, vertical: AppSpace.s12),
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(AppRadius.card),
-                    border: Border.all(color: AppColors.hairline),
-                    boxShadow: AppShadow.card,
-                  ),
-                  child: Text(
-                    instructions!.trim(),
-                    style: AppText.of(context).body.copyWith(
-                          color: AppColors.textPrimary,
-                          height: 1.7,
-                        ),
-                  ),
-                ),
+                _InstructionsBlock(text: instructions!.trim()),
               ],
               const SizedBox(height: AppSpace.s12),
               Container(
@@ -509,4 +494,101 @@ class _InstructionRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// تعليمات الدفع: نص حر من المالك. الأسطر والمسافات بتتساب زي ما هو كاتبها
+/// (بعد trim)، والروابط بتتحوّل ضغطة تفتح المتصفح.
+class _InstructionsBlock extends StatefulWidget {
+  const _InstructionsBlock({required this.text});
+
+  final String text;
+
+  @override
+  State<_InstructionsBlock> createState() => _InstructionsBlockState();
+}
+
+class _InstructionsBlockState extends State<_InstructionsBlock> {
+  final List<TapGestureRecognizer> _recognizers = <TapGestureRecognizer>[];
+
+  @override
+  void dispose() {
+    for (final r in _recognizers) {
+      r.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    for (final r in _recognizers) {
+      r.dispose();
+    }
+    _recognizers.clear();
+
+    final text = AppText.of(context).body.copyWith(
+          color: AppColors.textPrimary,
+          height: 1.7,
+        );
+    final spans = <InlineSpan>[];
+    for (final part in splitInstructionLinks(widget.text)) {
+      if (!part.isLink) {
+        spans.add(TextSpan(text: part.text));
+        continue;
+      }
+      final recognizer = TapGestureRecognizer()
+        ..onTap = () => launchUrl(Uri.parse(part.text),
+            mode: LaunchMode.externalApplication);
+      _recognizers.add(recognizer);
+      spans.add(TextSpan(
+        text: part.text,
+        recognizer: recognizer,
+        style: TextStyle(
+          color: AppColors.primary,
+          decoration: TextDecoration.underline,
+        ),
+      ));
+    }
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(
+          horizontal: AppSpace.s14, vertical: AppSpace.s12),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        border: Border.all(color: AppColors.hairline),
+        boxShadow: AppShadow.card,
+      ),
+      child: Text.rich(TextSpan(children: spans), style: text),
+    );
+  }
+}
+
+/// جزء من نص التعليمات: نص عادي أو رابط.
+class InstructionPart {
+  const InstructionPart(this.text, {this.isLink = false});
+
+  final String text;
+  final bool isLink;
+}
+
+/// بيقسّم نص التعليمات لأجزاء، واللينكات (http/https/www) تبقى جزء لوحدها
+/// عشان تتحوّل ضغطة. الباقي زي ما هو بالحرف.
+List<InstructionPart> splitInstructionLinks(String text) {
+  final pattern = RegExp(
+    r'(https?://[^\s]+|www\.[^\s]+|[a-z0-9-]+(?:\.[a-z0-9-]+)+/[^\s]*)',
+    caseSensitive: false,
+  );
+  final out = <InstructionPart>[];
+  var last = 0;
+  for (final m in pattern.allMatches(text)) {
+    if (m.start > last) {
+      out.add(InstructionPart(text.substring(last, m.start)));
+    }
+    out.add(InstructionPart(m.group(0)!, isLink: true));
+    last = m.end;
+  }
+  if (last < text.length) out.add(InstructionPart(text.substring(last)));
+  if (out.isEmpty) out.add(InstructionPart(text));
+  return out;
 }
