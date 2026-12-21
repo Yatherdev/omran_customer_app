@@ -235,7 +235,7 @@ class _ReceiptSheet extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.baseline,
                           textBaseline: TextBaseline.alphabetic,
                           children: [
-                            Text(formatNumberAr(receipt.amountEgp),
+                            Text(ltrIsolate(formatNumberAr(receipt.amountEgp)),
                                 style: text.amount.copyWith(color: AppColors.primary)),
                             SizedBox(width: s.d(6)),
                             Text('ج.م', style: text.meta.copyWith(color: AppColors.glassGold)),
@@ -244,8 +244,8 @@ class _ReceiptSheet extends StatelessWidget {
                       ),
                       SizedBox(height: s.d(7)),
                       Text(
-                        'من إجمالي ${formatNumberAr(receipt.orderTotalEgp)} ج.م • '
-                        'متبقي ${formatNumberAr(receipt.orderRemainingEgp)} ج.م',
+                        'من إجمالي ${ltrIsolate(formatNumberAr(receipt.orderTotalEgp))} ج.م • '
+                        'متبقي ${ltrIsolate(formatNumberAr(receipt.orderRemainingEgp))} ج.م',
                         style: text.meta.copyWith(color: AppColors.glassFaint),
                       ),
                     ],
@@ -274,7 +274,7 @@ class _ReceiptSheet extends StatelessWidget {
       };
 
   static String _methodAr(String? method) => switch (method) {
-        null || '' => '—',
+        null || '' => 'مش متسجلة',
         'vodafone_cash' || 'vodafone' => 'فودافون كاش',
         'instapay' => 'إنستاباي',
         'cash' => 'كاش',
