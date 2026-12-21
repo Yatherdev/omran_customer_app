@@ -156,8 +156,6 @@ class _ReceiptCard extends StatelessWidget {
                 style: text.cardTitle.copyWith(color: AppColors.heading),
               ),
               const SizedBox(width: 10),
-              const Icon(Icons.chevron_left, size: 18, color: AppColors.muted),
-              const SizedBox(width: 6),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
