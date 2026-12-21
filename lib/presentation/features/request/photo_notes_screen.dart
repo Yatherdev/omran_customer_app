@@ -137,6 +137,14 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
   Future<void> _next({required bool skip}) async {
     if (_navigating) return;
     _navigating = true;
+    if (skip) {
+      // «تخطّي الملاحظات» معناها إن مفيش ملاحظات هتتحفظ: بنفضّي الحقول
+      // وبنمسح أي ملاحظة اتكتبت قبل ما نكمّل.
+      for (final p in _photos) {
+        _controllers[p.id]?.text = '';
+        _ctl.setPhotoNote(p.id, '');
+      }
+    }
     // بنستنى الحفظ الحالي، ومابنمنعش الانتقال لو فشل.
     await _ctl.flush();
     if (!mounted) return;

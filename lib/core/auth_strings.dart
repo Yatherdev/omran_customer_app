@@ -71,7 +71,8 @@ abstract final class AuthStrings {
   static const vNameShort = 'الاسم قصير جدًا';
   static const vPasswordChoose = 'اختار كلمة السر';
   static const vPasswordShort = 'كلمة السر لازم ٨ أحرف على الأقل';
-  static const vPasswordWeak = 'كلمة السر لازم فيه حرف كبير ورقم';
+  static const vPasswordWeak =
+      'كلمة السر لازم ٨ حروف على الأقل، وفيها رقم أو رمز';
   static const vConfirmEmpty = 'أكّد كلمة السر';
   static const vPasswordsDiffer = 'كلمة السرين مش زي بعض';
 
@@ -170,3 +171,9 @@ String? emailFieldError(String value) {
   if (!_emailPattern.hasMatch(v)) return AuthStrings.vEmailInvalid;
   return null;
 }
+
+
+/// قاعدة كلمة السر الواحدة في التطبيق كله (نفس نص AuthStrings.passwordRule):
+/// ٨ حروف على الأقل، وفيها رقم أو رمز.
+bool passwordRuleOk(String value) =>
+    value.length >= 8 && RegExp(r'[^A-Za-z\u0600-\u06FF]').hasMatch(value);

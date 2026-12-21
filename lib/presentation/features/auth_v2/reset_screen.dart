@@ -28,10 +28,8 @@ class _ResetScreenState extends ConsumerState<ResetScreen> {
   bool _newTouched = false;
   bool _confirmTouched = false;
 
-  static bool _rule(String p) =>
-      p.length >= 8 &&
-      p.contains(RegExp('[A-Z]')) &&
-      p.contains(RegExp('[0-9]'));
+  // نفس قاعدة التسجيل بالظبط (٨ حروف + رقم أو رمز) — مش قاعدة تالتة.
+  static bool _rule(String p) => passwordRuleOk(p);
 
   String? _newErrorFor(String v) {
     if (v.isEmpty) return AuthStrings.vPasswordChoose;

@@ -187,7 +187,12 @@ class _TransferState extends ConsumerState<TransferInstructionsScreen> {
       body: TransferProofView(
         amountLabel: 'المبلغ المطلوب',
         amount: egpText(amount),
-        amountNote: 'الدفعة الأولى عند الاعتماد',
+        amountNote: switch (pay.kind) {
+          'deposit' => 'الدفعة الأولى عند الاعتماد',
+          'making' => 'دفعة التصنيع',
+          'delivery' => 'دفعة التسليم',
+          _ => 'الدفعة المطلوبة',
+        },
         instructions: configValue(config, 'instructions'),
         methods: [
           OmranPayMethod(

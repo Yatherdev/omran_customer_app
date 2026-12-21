@@ -73,6 +73,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
   String? _passwordErrorFor(String v) {
     if (v.isEmpty) return AuthStrings.vPasswordChoose;
     if (v.length < 8) return AuthStrings.vPasswordShort;
+    if (!passwordRuleOk(v)) return AuthStrings.vPasswordWeak;
     return null;
   }
 

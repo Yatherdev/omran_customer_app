@@ -71,7 +71,6 @@ class ChatScreen extends ConsumerStatefulWidget {
 class _ChatScreenState extends ConsumerState<ChatScreen>
     with WidgetsBindingObserver {
   final _input = TextEditingController();
-  final _scroll = ScrollController();
   bool _sending = false;
 
   /// مفتاح الرسالة الواحدة: بيتولد مرة، بيتعاد استخدامه لو الإرسال فشل،
@@ -172,7 +171,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     _msgChannel?.unsubscribe();
     _typingChannel?.unsubscribe();
     _input.dispose();
-    _scroll.dispose();
     super.dispose();
   }
 
@@ -205,7 +203,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
       _input.clear();
       _typingChannel?.track({'typing': false, 'uid': _uid});
       ref.invalidate(_messagesProvider(widget.conversationId));
-      _scrollToEnd();
     } catch (e) {
       logError('chat_screen._send', e);
       if (mounted) {
@@ -227,18 +224,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
   String? _timeLabel(String iso) {
     final t = formatTimeAr(iso);
     return t.isEmpty ? null : t;
-  }
-
-  void _scrollToEnd() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_scroll.hasClients) {
-        _scroll.animateTo(
-          _scroll.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 250),
-          curve: Curves.easeOut,
-        );
-      }
-    });
   }
 
   /// زرار المرفقات الواحد: اختيار صورة أو ملف — الاتنين لسه متاحين.
@@ -316,7 +301,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
           );
       _fileKey.clear();
       ref.invalidate(_messagesProvider(widget.conversationId));
-      _scrollToEnd();
     } catch (e) {
       logError('chat_screen._sendFile', e);
       if (mounted) {
@@ -380,7 +364,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                 data: (items) {
                   if (items.length != _lastCount) {
                     _lastCount = items.length;
-                    _scrollToEnd();
                   }
                   if (items.isEmpty && !_staffTyping) {
                     return Center(

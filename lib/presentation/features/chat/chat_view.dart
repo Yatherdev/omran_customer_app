@@ -72,6 +72,16 @@ class _ChatViewState extends State<ChatView> {
   final ScrollController _scroll = ScrollController();
 
   @override
+  void initState() {
+    super.initState();
+    // أول بناء: ننزل على آخر رسالة بعد ما القايمة تتقيس (من غير أنيميشن).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scroll.hasClients) return;
+      _scroll.jumpTo(_scroll.position.maxScrollExtent);
+    });
+  }
+
+  @override
   void didUpdateWidget(covariant ChatView old) {
     super.didUpdateWidget(old);
     if (widget.messages.length != old.messages.length) {

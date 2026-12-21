@@ -54,7 +54,6 @@ void main() {
             onTerms: () {},
             onWhatsapp: () {},
             onCall: () {},
-            onSupport: () {},
             onLogout: () {},
             onDelete: () {},
             onPrivacy: () => privacyTaps++,

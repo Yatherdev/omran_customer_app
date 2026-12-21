@@ -37,9 +37,17 @@ class _RoomsSheetState extends State<_RoomsSheet> {
 
   /// عدد الصفوف المعروضة في الشيت (ثابت لكل أوضة).
   int get _fieldCount {
-    if (widget.rooms.isEmpty) return _singleSpecs.length;
-    return widget.rooms.length * _roomSpecs(const <String, dynamic>{}).length;
+    // عدد الحقول اللي ليها قيمة فعلية، مش عدد صفوف المواصفات المعروضة.
+    if (widget.rooms.isEmpty) return _filledCount(_singleSpecs);
+    var total = 0;
+    for (final r in widget.rooms) {
+      total += _filledCount(_roomSpecs(r));
+    }
+    return total;
   }
+
+  static int _filledCount(List<_Spec> specs) =>
+      specs.where((s) => s.value.trim().isNotEmpty).length;
 
   int get _roomCount => widget.rooms.isEmpty ? 1 : widget.rooms.length;
 
@@ -80,7 +88,7 @@ class _RoomsSheetState extends State<_RoomsSheet> {
               _SheetHeader(
                 title: isSingle ? 'تفاصيل الأوضة' : 'تفاصيل الأوض',
                 subtitle: isSingle
-                    ? 'أوضة واحدة · ${arDigits(_singleSpecs.length)} حقول'
+                    ? 'أوضة واحدة · ${arDigits(_filledCount(_singleSpecs))} حقول'
                     : '${arDigits(_roomCount)} أوض · ${arDigits(_fieldCount)} حقل',
                 onClose: () => Navigator.of(context).pop(),
               ),
