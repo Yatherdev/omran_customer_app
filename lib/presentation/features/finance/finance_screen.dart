@@ -172,11 +172,17 @@ class _FinanceBody extends StatelessWidget {
                     .build(size: 20, color: AppColors.warm),
                 title: 'الدفعات',
                 subtitle: 'جدول دفعاتك',
-                onTap: due == null
-                    ? null
-                    : () => context.push(
+                // جدول الدفعات بيتفتح دايمًا لو فيه طلب؛ «ادفع» بس هو اللي
+                // بيقف لما مفيش مستحق.
+                onTap: due != null
+                    ? () => context.push(
                           '/request/${due.requestId}/payments',
-                        ),
+                        )
+                    : snapshot.requests.isEmpty
+                        ? null
+                        : () => context.push(
+                              '/request/${snapshot.requests.first.requestId}/payments',
+                            ),
               ),
             ),
             SizedBox(width: s.d(11)),
@@ -327,6 +333,10 @@ class _ShortcutCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
+    // الكارت المقفول: الخط باهت بس — الخلفية والإطار زي ما هما.
+    final active = onTap != null;
+    final titleColor = active ? AppColors.heading : AppColors.disabledText;
+    final subtitleColor = active ? AppColors.muted : AppColors.disabledText;
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -358,14 +368,14 @@ class _ShortcutCard extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: text.cardTitle.copyWith(color: AppColors.heading),
+                      style: text.cardTitle.copyWith(color: titleColor),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 2),
                     Text(
                       subtitle,
-                      style: text.caption.copyWith(color: AppColors.muted),
+                      style: text.caption.copyWith(color: subtitleColor),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),

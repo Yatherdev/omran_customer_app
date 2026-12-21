@@ -138,7 +138,7 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
                   children: [
                     Expanded(
                       child: _PillButton(
-                        label: 'تنزيل PDF',
+                        label: 'مشاركة',
                         icon: Icons.download_outlined,
                         filled: true,
                         busy: _busy,

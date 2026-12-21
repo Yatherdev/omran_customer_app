@@ -283,7 +283,8 @@ class _Cell extends StatelessWidget {
         decoration: BoxDecoration(
           border: last
               ? null
-              : const Border(left: BorderSide(color: AppColors.hairline)),
+              : const BorderDirectional(
+                  end: BorderSide(color: AppColors.hairline)),
         ),
         child: Column(
           children: [

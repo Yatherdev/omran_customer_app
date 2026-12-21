@@ -140,7 +140,13 @@ class AccountRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = destructive ? AppColors.clay700 : AppColors.textBrown;
+    // الصف اللي مش بيعمل حاجة: النص بيبقى باهت (والسهم بيفضل مكانه).
+    final active = onTap != null;
+    final color = !active
+        ? AppColors.muted
+        : destructive
+            ? AppColors.clay700
+            : AppColors.textBrown;
     return InkWell(
       onTap: onTap,
       child: Padding(

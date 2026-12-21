@@ -298,6 +298,13 @@ class QuoteDocumentData {
   }) {
     final company = (quote['company'] as Map?)?.cast<String, dynamic>() ?? {};
     final rawItems = (quote['items'] as List?) ?? const [];
+    final items = <QuoteDocLine>[
+      for (final i in rawItems)
+        QuoteDocLine.fromJson((i as Map).cast<String, dynamic>()),
+    ];
+    // الإجمالي لازم يظهر دايمًا: لو الـRPC مارجّعوش، بنجمعه من بنود العرض.
+    final total = (quote['total'] as num?)?.toDouble() ??
+        items.fold<double>(0, (sum, line) => sum + line.amount);
     final rawMaterials = (quote['materials'] as List?) ?? const [];
     final rawTerms = (quote['terms'] as List?) ?? const [];
     return QuoteDocumentData(
@@ -318,15 +325,12 @@ class QuoteDocumentData {
         deposit: (quote['deposit_percent'] as num?)?.toInt(),
       ),
       pricingConfidence: quote['pricing_confidence'] as String?,
-      items: [
-        for (final i in rawItems)
-          QuoteDocLine.fromJson((i as Map).cast<String, dynamic>()),
-      ],
+      items: items,
       materials: [
         for (final m in rawMaterials)
           QuoteDocMaterial.fromJson((m as Map).cast<String, dynamic>()),
       ],
-      total: (quote['total'] as num?)?.toDouble() ?? 0,
+      total: total,
       depositPercent: (quote['deposit_percent'] as num?)?.toInt(),
       depositEgp: (quote['deposit_egp'] as num?)?.toDouble(),
       balanceEgp: (quote['balance_egp'] as num?)?.toDouble(),
