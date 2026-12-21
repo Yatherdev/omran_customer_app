@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../data/account_repository.dart';
+import '../../../data/warranty_repository.dart';
 import '../../../data/auth_repository.dart';
 import '../../../data/realtime_db_tick.dart';
 import '../../../widgets/feedback.dart';
@@ -260,10 +261,13 @@ Future<bool> _tryLaunch(Uri uri) async {
 
 
 /// هل عند العميل ضمان ساري؟ اللي بيحدد كلمة «سارية» جنب ضماناتي.
+///
+/// المصدر هو `get_my_warranties` — نفس اللي شاشة ضماناتي بتقرا منه. جدول
+/// `warranties` القديم مبقى مصدر الضمانات خلاص.
 final _hasActiveWarrantyProvider = FutureProvider<bool>((ref) async {
   ref.watch(realtimeDbTickProvider);
   try {
-    final list = await ref.watch(accountRepositoryProvider).fetchWarranties();
+    final list = await ref.watch(myWarrantiesProvider.future);
     return list.any((w) => w.isActive);
   } catch (e) {
     logError('account_hub_screen._hasActiveWarrantyProvider', e);

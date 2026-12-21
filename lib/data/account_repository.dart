@@ -7,36 +7,6 @@ import 'auth_repository.dart';
 
 /// Saved delivery address (max 5, one default - enforced in the UI and
 /// by convention; the DB allows the rows, the app owns the limit).
-class Warranty {
-  const Warranty({
-    required this.id,
-    required this.productName,
-    this.orderRef,
-    this.purchasedAt,
-    this.expiresAt,
-  });
-
-  final String id;
-  final String productName;
-  final String? orderRef;
-  final String? purchasedAt;
-  final String? expiresAt;
-
-  bool get isActive =>
-      expiresAt != null && DateTime.tryParse(expiresAt!)?.isAfter(
-            DateTime.now(),
-          ) ==
-          true;
-
-  factory Warranty.fromJson(Map<String, dynamic> j) => Warranty(
-        id: j['id'] as String,
-        productName: j['product_name'] as String? ?? '',
-        orderRef: j['order_ref'] as String?,
-        purchasedAt: j['purchased_at'] as String?,
-        expiresAt: j['expires_at'] as String?,
-      );
-}
-
 /// Everything the حسابي tab needs that is not auth/profile itself.
 class AccountRepository {
   AccountRepository(this._client);
@@ -44,17 +14,6 @@ class AccountRepository {
   final SupabaseClient _client;
 
   String get _uid => _client.auth.currentUser!.id;
-
-  // -- warranties ----------------------------------------------------------
-
-  Future<List<Warranty>> fetchWarranties() async {
-    final rows = await _client
-        .from('warranties')
-        .select('id, product_name, order_ref, purchased_at, expires_at')
-        .eq('customer_id', _uid)
-        .order('expires_at', ascending: true);
-    return [for (final r in rows) Warranty.fromJson(r)];
-  }
 
   // -- complaints ----------------------------------------------------------
 

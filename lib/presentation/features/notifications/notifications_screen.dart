@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../data/account_repository.dart';
+import '../../../data/chat_repository.dart';
 import '../../../data/realtime_db_tick.dart';
 import '../../../widgets/app_card.dart';
 import '../../../widgets/feedback.dart';
@@ -44,6 +45,16 @@ class NotificationsScreen extends ConsumerStatefulWidget {
 
 class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
     with WidgetsBindingObserver {
+  /// محادثة الطلب — بتتعمل لو مش موجودة. null لو فشلت.
+  Future<String?> _conversationFor(WidgetRef ref, String requestId) async {
+    try {
+      return await ref.read(chatRepositoryProvider).openRequestChat(requestId);
+    } catch (e) {
+      logError('notifications_screen._conversationFor', e);
+      return null;
+    }
+  }
+
   /// رجوع من الخلفية: الإشعارات محلية، فبنقرا الجدول من جديد.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
@@ -139,6 +150,25 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
                     if (id != null) await _markRead(ref, [id]);
                     if (!context.mounted) return;
                     // إشعار التسليم بيفتح شاشة الاستلام والتقييم والضمان.
+                    // إشعار رد على المحادثة بيفتح المحادثة نفسها. الإشعارات
+                    // القديمة اللي مفيهاش conversation_id بندوّر على محادثة
+                    // الطلب من request_id، بدل ما نفتح الطلب.
+                    if (type == 'chat_reply') {
+                      final target =
+                          convId ??
+                          (requestId == null
+                              ? null
+                              : await _conversationFor(ref, requestId));
+                      if (!context.mounted) return;
+                      if (target != null) {
+                        context.push('/chat/$target');
+                        return;
+                      }
+                      if (requestId != null) {
+                        context.push('/request/$requestId');
+                      }
+                      return;
+                    }
                     if (requestId != null && type == 'delivery_recorded') {
                       context.push('/request/$requestId/delivery');
                       return;
