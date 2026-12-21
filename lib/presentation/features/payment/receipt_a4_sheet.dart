@@ -107,8 +107,6 @@ class ReceiptA4Sheet extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  const _Stamp(),
-                  const SizedBox(width: _n18),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,

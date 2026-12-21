@@ -45,6 +45,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    // الصور بتتحمّل async؛ بنسيب وقت حقيقي عشان اللوجو يظهر في اللقطة.
+    await tester.runAsync(() => Future<void>.delayed(const Duration(seconds: 1)));
+    await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     await expectLater(find.byType(MaterialApp),
         matchesGoldenFile('../goldens/receipt_a4.png'));
