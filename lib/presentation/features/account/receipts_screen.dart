@@ -77,8 +77,12 @@ class _Summary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
+    final s = Sizes.of(context);
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      padding: EdgeInsetsDirectional.symmetric(
+        horizontal: s.d(AppSpace.glassPadH),
+        vertical: s.d(AppSpace.glassRowPadV),
+      ),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.card),
