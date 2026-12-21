@@ -32,6 +32,7 @@ class AccountHubView extends StatelessWidget {
     required this.onSupport,
     required this.onLogout,
     required this.onDelete,
+    required this.onPrivacy,
     this.warrantyActive = false,
     this.bell,
     this.onBack,
@@ -61,6 +62,9 @@ class AccountHubView extends StatelessWidget {
   final VoidCallback onSupport;
   final VoidCallback onLogout;
   final VoidCallback onDelete;
+
+  /// سياسة الخصوصية على الويب — نفس الصفحة اللي بتفتح من شاشة التسجيل.
+  final VoidCallback onPrivacy;
   final bool warrantyActive;
   final Widget? bell;
 
@@ -213,6 +217,11 @@ class AccountHubView extends StatelessWidget {
             label: 'الشروط والأحكام',
             onTap: onTerms,
           ),
+          _Row(
+            icon: Icons.privacy_tip_outlined,
+            label: 'سياسة الخصوصية',
+            onTap: onPrivacy,
+          ),
         ]),
         const SizedBox(height: AppSpace.s16),
 
@@ -228,6 +237,22 @@ class AccountHubView extends StatelessWidget {
             label: 'حذف الحساب',
             danger: true,
             onTap: onDelete,
+          ),
+          // تفاصيل الحذف (إيه اللي بيتمسح وإيه اللي بيفضل) على الصفحة العامة.
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpace.s12),
+            child: GestureDetector(
+              onTap: onPrivacy,
+              behavior: HitTestBehavior.opaque,
+              child: Text(
+                'إيه اللي بيتمسح وإيه اللي بيفضل — التفاصيل على سياسة الخصوصية',
+                style: AppText.of(context).caption.copyWith(
+                      color: AppColors.muted,
+                      decoration: TextDecoration.underline,
+                      decorationColor: AppColors.muted,
+                    ),
+              ),
+            ),
           ),
         ]),
       ],

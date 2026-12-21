@@ -3,12 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/app_links.dart';
 import '../../../core/auth_strings.dart';
 import '../../../data/auth_error_map.dart';
 import '../../../data/auth_repository.dart';
 import 'auth_ui.dart';
 import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';
+import '../../../widgets/omran_dialogs.dart';
 
 /// إنشاء حساب. Mandatory: no customer reaches the app
 /// without an account. Three fields, one walnut button, social row, terms.
@@ -196,6 +198,13 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     }
   }
 
+  /// بيفتح سياسة الخصوصية في المتصفح، ولو الفتح فشل بيقول للعميل.
+  Future<void> _openPrivacy(BuildContext context) async {
+    if (await openPrivacyPolicy()) return;
+    if (!context.mounted) return;
+    showOmranToast(context, 'مش قادرين نفتح صفحة الخصوصية، جرّب تاني.');
+  }
+
   @override
   Widget build(BuildContext context) {
     final flags = ref.watch(authFlagsProvider).valueOrNull ?? AuthFlags.fallback;
@@ -336,7 +345,9 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
           const SizedBox(height: AppSpace.x4),
           AuthTermsLine(
             onTerms: () => context.push('/account/legal/terms'),
-            onPrivacy: () => context.push('/account/legal/privacy'),
+            // سياسة الخصوصية بتفتح الصفحة المنشورة، عشان تفضل نفس النسخة
+            // اللي على النت واللي جوه التطبيق.
+            onPrivacy: () => _openPrivacy(context),
           ),
           const SizedBox(height: AppSpace.x5),
           AuthFooterLine(

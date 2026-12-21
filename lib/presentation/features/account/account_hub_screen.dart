@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/app_links.dart';
+
 import '../../../data/account_repository.dart';
 import '../../../data/warranty_repository.dart';
 import '../../../data/auth_repository.dart';
@@ -74,6 +76,7 @@ class AccountHubScreen extends ConsumerWidget {
               onSupport: () => context.push('/account/complaint'),
               onLogout: () => _confirmLogout(context, ref),
               onDelete: () => _confirmDelete(context, ref),
+              onPrivacy: () => _openPrivacy(context),
               onBack: () => context.canPop() ? context.pop() : context.go('/'),
             );
           },
@@ -239,6 +242,14 @@ Future<void> _launchPhone(
       ),
     ),
   );
+}
+
+/// سياسة الخصوصية بتفتح على الويب: نفس النسخة اللي جوه التطبيق واللي على
+/// الصفحة العامة، عشان ميبقاش عندنا نسختين.
+Future<void> _openPrivacy(BuildContext context) async {
+  if (await openPrivacyPolicy()) return;
+  if (!context.mounted) return;
+  showOmranToast(context, 'مش قادرين نفتح صفحة الخصوصية، جرّب تاني.');
 }
 
 /// أرقام واتساب بالكود الدولي: 01507116315 → 201507116315،
