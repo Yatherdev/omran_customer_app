@@ -2,6 +2,7 @@
 // قبل كده الموافقة كانت بتوديه على طول لشاشة طريقة الدفع، ومفيش أي شاشة
 // بتطمنه إن العرض اتقفل ولا بتقول له إيه اللي جاي.
 import 'package:flutter/material.dart';
+import '../../../widgets/app_loading_bar.dart';
 import '../../../widgets/omran_back_button.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -44,7 +45,7 @@ class QuoteApprovedScreen extends ConsumerWidget {
         centerTitle: true,
       ),
       body: async.when(
-        loading: () => const QuoteLoading(),
+        loading: () => const AppLoadingBar(),
         error: (_, __) => QuoteErrorView(
           onRetry: () => ref.invalidate(quoteViewProvider(versionId)),
         ),

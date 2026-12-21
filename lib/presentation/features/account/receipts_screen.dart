@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
 import '../../../data/finance_repository.dart';
+import '../../../widgets/app_loading_bar.dart';
+import '../../../widgets/app_refresh.dart';
 import '../../../widgets/feedback.dart';
 import '../../../widgets/omran_back_button.dart';
 
@@ -29,39 +31,40 @@ class ReceiptsScreen extends ConsumerWidget {
         title: const Text('الإيصالات'),
         centerTitle: true,
       ),
-      body: async.when(
-        loading: () => const Center(
-          child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary),
-        ),
-        error: (_, __) => AppErrorState(
-          title: 'مش قادرين نحمّل الإيصالات',
-          onRetry: () => ref.invalidate(financeProvider),
-        ),
-        data: (snapshot) {
-          final receipts = snapshot.recentPayments
-              .where((p) => p.hasReceipt)
-              .toList(growable: false);
-          if (receipts.isEmpty) {
+      body: AppRefresh(
+        onRefresh: () => refreshAll(ref, [financeProvider]),
+        child: async.when(
+          loading: () => const AppLoadingBar(),
+          error: (_, __) => AppErrorState(
+            title: 'مش قادرين نحمّل الإيصالات',
+            onRetry: () => ref.invalidate(financeProvider),
+          ),
+          data: (snapshot) {
+            final receipts = snapshot.recentPayments
+                .where((p) => p.hasReceipt)
+                .toList(growable: false);
+            if (receipts.isEmpty) {
+              return ListView(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                children: const [_EmptyReceipts()],
+              );
+            }
             return ListView(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-              children: const [_EmptyReceipts()],
-            );
-          }
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
-            children: [
-              _Summary(
-                total: receipts.fold<double>(0, (a, b) => a + b.amountEgp),
-                count: receipts.length,
-              ),
-              const SizedBox(height: 14),
-              for (var i = 0; i < receipts.length; i++) ...[
-                if (i > 0) const SizedBox(height: 10),
-                _ReceiptCard(row: receipts[i]),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+              children: [
+                _Summary(
+                  total: receipts.fold<double>(0, (a, b) => a + b.amountEgp),
+                  count: receipts.length,
+                ),
+                const SizedBox(height: 14),
+                for (var i = 0; i < receipts.length; i++) ...[
+                  if (i > 0) const SizedBox(height: 10),
+                  _ReceiptCard(row: receipts[i]),
+                ],
               ],
-            ],
-          );
-        },
+            );
+            },
+        ),
       ),
     );
   }

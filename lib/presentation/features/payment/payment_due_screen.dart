@@ -4,6 +4,7 @@
 // ولما يبقى جاهز للتسليم بتظهر دفعة التسليم. الاستحقاق نفسه جاي من الداتابيز
 // (`due_now`)، والشاشة بتعرض وبتنفّذ بس.
 import 'package:flutter/material.dart';
+import '../../../widgets/app_loading_bar.dart';
 import '../../../widgets/omran_back_button.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -59,13 +60,11 @@ class PaymentDueScreen extends ConsumerWidget {
         centerTitle: true,
       ),
       body: AppRefresh(
-        onRefresh: () => refreshAll(ref, <FutureProvider<dynamic>>[
+        onRefresh: () => refreshAll(ref, <ProviderOrFamily>[
           myDuePaymentsProvider,
         ]),
         child: async.when(
-        loading: () => const Center(
-          child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary),
-        ),
+        loading: () => const AppLoadingBar(),
         error: (_, __) => AppErrorState(
           title: 'مش قادرين نحمّل الدفعات',
           onRetry: () => ref.invalidate(orderPaymentsProvider(requestId)),

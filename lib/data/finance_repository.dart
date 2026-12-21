@@ -21,7 +21,7 @@ final financeRepositoryProvider = Provider<FinanceRepository>(
   (ref) => FinanceRepository(ref.watch(supabaseClientProvider)),
 );
 
-final financeProvider = FutureProvider<FinanceSnapshot>((ref) {
+final financeProvider = FutureProvider.autoDispose<FinanceSnapshot>((ref) {
   ref.watch(realtimeDbTickProvider);
   return ref.watch(financeRepositoryProvider).fetch();
 });

@@ -11,27 +11,24 @@ import '../../../data/realtime_db_tick.dart';
 String egpText(num v) => formatEgp(v);
 
 /// دفعات الطلب كلها بحالتها (مستحقة / بانتظار التأكيد / مدفوعة / مرفوضة).
-final orderPaymentsProvider =
-    FutureProvider.family<List<OrderPaymentRow>, String>((ref, requestId) {
+final orderPaymentsProvider = FutureProvider.autoDispose.family<List<OrderPaymentRow>, String>((ref, requestId) {
   ref.watch(realtimeDbTickProvider);
   return ref.watch(paymentRepositoryProvider).fetchOrderPayments(requestId);
 });
 
 /// استردادات الطلب — بتظهر تحت الدفعات في شاشة «الدفعات».
-final requestRefundsProvider =
-    FutureProvider.family<List<OrderRefundRow>, String>((ref, requestId) {
+final requestRefundsProvider = FutureProvider.autoDispose.family<List<OrderRefundRow>, String>((ref, requestId) {
   ref.watch(realtimeDbTickProvider);
   return ref.watch(paymentRepositoryProvider).fetchRequestRefunds(requestId);
 });
 
 /// الطلبات اللي عليها دفعة مستحقة دلوقتي — لعلامة قايمة «طلباتي».
-final myDuePaymentsProvider =
-    FutureProvider<Map<String, DuePayment>>((ref) {
+final myDuePaymentsProvider = FutureProvider.autoDispose<Map<String, DuePayment>>((ref) {
   ref.watch(realtimeDbTickProvider);
   return ref.watch(paymentRepositoryProvider).fetchMyDuePayments();
 });
 
-final depositPaymentProvider = FutureProvider.family<OrderPayment?, String>(
+final depositPaymentProvider = FutureProvider.autoDispose.family<OrderPayment?, String>(
   (ref, requestId) {
     ref.watch(realtimeDbTickProvider);
     return ref.watch(paymentRepositoryProvider).fetchDepositPayment(requestId);
@@ -39,7 +36,7 @@ final depositPaymentProvider = FutureProvider.family<OrderPayment?, String>(
 );
 
 /// دفعة واحدة بمعرّفها — لشاشة تأكيد رفع الإثبات.
-final orderPaymentProvider = FutureProvider.family<OrderPayment?, String>(
+final orderPaymentProvider = FutureProvider.autoDispose.family<OrderPayment?, String>(
   (ref, paymentId) {
     ref.watch(realtimeDbTickProvider);
     return ref.watch(paymentRepositoryProvider).fetchPayment(paymentId);
@@ -47,7 +44,7 @@ final orderPaymentProvider = FutureProvider.family<OrderPayment?, String>(
 );
 
 /// رقم الطلب الحقيقي (requests.order_number) — بيتعرض على شاشة الإثبات.
-final orderNumberProvider = FutureProvider.family<String, String>(
+final orderNumberProvider = FutureProvider.autoDispose.family<String, String>(
   (ref, requestId) {
     ref.watch(realtimeDbTickProvider);
     return ref.watch(paymentRepositoryProvider).fetchOrderNumber(requestId);

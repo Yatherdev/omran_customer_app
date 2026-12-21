@@ -1,4 +1,5 @@
 import '../../../core/formatters.dart';
+import '../../../widgets/app_loading_bar.dart';
 import '../../../widgets/omran_back_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,6 +11,7 @@ import 'package:intl/intl.dart';
 
 import '../../../data/delivery_repository.dart';
 import '../../../data/models.dart';
+import '../../../widgets/app_refresh.dart';
 import '../../../widgets/feedback.dart';
 import '../../../widgets/app_field.dart';
 import '../../../data/realtime_db_tick.dart';
@@ -17,7 +19,7 @@ import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_dialogs.dart';
 
-final _deliveryProvider = FutureProvider.family<Delivery?, String>((
+final _deliveryProvider = FutureProvider.autoDispose.family<Delivery?, String>((
   ref,
   requestId,
 ) {
@@ -93,73 +95,76 @@ class _DeliveryScreenState extends ConsumerState<DeliveryScreen> {
         ),
         leadingWidth: 56,
         toolbarHeight: 48,title: const Text('الاستلام والضمان')),
-      body: delivery.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, __) => AppErrorState(
-          title: 'مش قادرين نحمّل بيانات التسليم',
-          onRetry: () => ref.invalidate(_deliveryProvider(widget.requestId)),
-        ),
-        data: (d) {
-          _prefill(d);
-          if (d == null) {
-            return Center(
-              child: Padding(
-                padding: EdgeInsets.all(AppSpace.screenPadding),
-                child: Text(
-                  'التسليم لسه ما اتسجلش عندنا. أول ما فريق الورشة '
-                  'يسلّم الطلب هتقدر تقيّم هنا.',
-                  style: AppText.of(context).body.copyWith(color: AppColors.body),
-                  textAlign: TextAlign.center,
+      body: AppRefresh(
+        onRefresh: () => refreshAll(ref, [_deliveryProvider(widget.requestId)]),
+        child: delivery.when(
+          loading: () => const AppLoadingBar(),
+          error: (_, __) => AppErrorState(
+            title: 'مش قادرين نحمّل بيانات التسليم',
+            onRetry: () => ref.invalidate(_deliveryProvider(widget.requestId)),
+          ),
+          data: (d) {
+            _prefill(d);
+            if (d == null) {
+              return Center(
+                child: Padding(
+                  padding: EdgeInsets.all(AppSpace.screenPadding),
+                  child: Text(
+                    'التسليم لسه ما اتسجلش عندنا. أول ما فريق الورشة '
+                    'يسلّم الطلب هتقدر تقيّم هنا.',
+                    style: AppText.of(context).body.copyWith(color: AppColors.body),
+                    textAlign: TextAlign.center,
+                  ),
                 ),
-              ),
-            );
-          }
-          final warrantyEnd = d.warrantyEnd;
-          final warrantyActive =
-              warrantyEnd != null &&
-              DateTime.tryParse(warrantyEnd)?.isAfter(DateTime.now()) == true;
-          // tryParse: نص مش ISO مايكسرش الشاشة، بنعرض اللي منعرفه بس.
-          final deliveredAtDate = DateTime.tryParse(d.deliveredAt)?.toLocal();
-          final deliveredAt = deliveredAtDate == null
-              ? ''
-              : toArabicDigits(
-                  DateFormat('d MMMM y', 'ar').format(deliveredAtDate),
-                );
+              );
+            }
+            final warrantyEnd = d.warrantyEnd;
+            final warrantyActive =
+                warrantyEnd != null &&
+                DateTime.tryParse(warrantyEnd)?.isAfter(DateTime.now()) == true;
+            // tryParse: نص مش ISO مايكسرش الشاشة، بنعرض اللي منعرفه بس.
+            final deliveredAtDate = DateTime.tryParse(d.deliveredAt)?.toLocal();
+            final deliveredAt = deliveredAtDate == null
+                ? ''
+                : toArabicDigits(
+                    DateFormat('d MMMM y', 'ar').format(deliveredAtDate),
+                  );
 
-          return DeliveryView(
-            delivered: d.deliveredAt.isNotEmpty,
-            statusTitle: 'الاستلام',
-            statusBody: deliveredAt.isNotEmpty
-                ? 'تم الاستلام $deliveredAt'
-                : 'الورشة هي اللي بتسجّل التسليم. أول ما يتسجّل هتشوف تفاصيله '
-                      'هنا وتقدر تقيّم التجربة.',
-            warrantyRows: <OmranKvLine>[
-              if (d.warrantyMonths != null)
-                OmranKvLine(
-                  label: 'مدة الضمان',
-                  value: '${toArabicDigits('${d.warrantyMonths}')} شهور',
-                ),
-              if (warrantyEnd != null)
-                OmranKvLine(
-                  label: warrantyActive ? 'سارية لحد' : 'انتهت في',
-                  value: _dateAr(warrantyEnd),
-                  last: true,
-                ),
-            ],
-            warrantyNote: 'الضمان بيبدأ من تاريخ الاستلام الموقّع.',
-            rating: _rating,
-            rated: d.rating != null,
-            onRate: (i) => setState(() => _rating = _rating == i ? 0 : i),
-            onSubmitRating: _submit,
-            ratingComment: AppTextField(
-              controller: _review,
-              label: 'اكتب تعليقك (اختياري)',
-              hint: 'إيه اللي عجبك وإيه اللي ممكن يتحسن',
-              maxLines: 3,
-            ),
-            onComplaint: () => context.push('/account/complaint?kind=صيانة'),
-          );
-        },
+            return DeliveryView(
+              delivered: d.deliveredAt.isNotEmpty,
+              statusTitle: 'الاستلام',
+              statusBody: deliveredAt.isNotEmpty
+                  ? 'تم الاستلام $deliveredAt'
+                  : 'الورشة هي اللي بتسجّل التسليم. أول ما يتسجّل هتشوف تفاصيله '
+                        'هنا وتقدر تقيّم التجربة.',
+              warrantyRows: <OmranKvLine>[
+                if (d.warrantyMonths != null)
+                  OmranKvLine(
+                    label: 'مدة الضمان',
+                    value: '${toArabicDigits('${d.warrantyMonths}')} شهور',
+                  ),
+                if (warrantyEnd != null)
+                  OmranKvLine(
+                    label: warrantyActive ? 'سارية لحد' : 'انتهت في',
+                    value: _dateAr(warrantyEnd),
+                    last: true,
+                  ),
+              ],
+              warrantyNote: 'الضمان بيبدأ من تاريخ الاستلام الموقّع.',
+              rating: _rating,
+              rated: d.rating != null,
+              onRate: (i) => setState(() => _rating = _rating == i ? 0 : i),
+              onSubmitRating: _submit,
+              ratingComment: AppTextField(
+                controller: _review,
+                label: 'اكتب تعليقك (اختياري)',
+                hint: 'إيه اللي عجبك وإيه اللي ممكن يتحسن',
+                maxLines: 3,
+              ),
+              onComplaint: () => context.push('/account/complaint?kind=صيانة'),
+            );
+          },
+        ),
       ),
     );
   }

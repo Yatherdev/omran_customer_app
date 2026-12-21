@@ -7,6 +7,7 @@ import '../../../data/realtime_db_tick.dart';
 import '../../../core/kit/app_icons.dart';
 import '../../../core/kit/app_sections.dart';
 import '../../navigation/app_nav.dart';
+import '../../../widgets/app_loading_bar.dart';
 import '../../../widgets/app_bell_button.dart';
 import '../../../widgets/omran_surfaces.dart';
 import '../../../widgets/feedback.dart';
@@ -16,7 +17,7 @@ import '../../../core/theme/theme.dart';
 import '../../../widgets/app_refresh.dart';
 
 /// محادثة واحدة لكل طلب — مش لكل شخص.
-final orderThreadsProvider = FutureProvider<List<OrderThread>>((ref) {
+final orderThreadsProvider = FutureProvider.autoDispose<List<OrderThread>>((ref) {
   ref.watch(realtimeDbTickProvider);
   return ref.watch(chatRepositoryProvider).fetchOrderThreads();
 });
@@ -41,7 +42,7 @@ class ConversationsScreen extends ConsumerWidget {
           ],
           onEvent: () => ref.invalidate(orderThreadsProvider),
           child: threads.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
+            loading: () => const AppLoadingBar(),
             error: (_, __) => Center(
               child: AppErrorState(
                 title: 'مش قادرين نحمّل طلباتك',
@@ -64,7 +65,7 @@ class ConversationsBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return AppRefresh(
-      onRefresh: () => refreshAll(ref, <FutureProvider<dynamic>>[
+      onRefresh: () => refreshAll(ref, <ProviderOrFamily>[
         orderThreadsProvider,
       ]),
       child: ListView(

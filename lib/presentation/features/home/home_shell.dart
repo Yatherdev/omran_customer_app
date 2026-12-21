@@ -126,7 +126,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     return SafeArea(
       child: AppRefresh(
-        onRefresh: () => refreshAll(ref, <FutureProvider<dynamic>>[
+        onRefresh: () => refreshAll(ref, <ProviderOrFamily>[
           myRequestsProvider,
         ]),
         child: ListView(

@@ -6,8 +6,9 @@ import '../../../core/formatters.dart';
 import '../../../core/kit/app_icons.dart';
 import '../../../core/theme/theme.dart';
 import '../../../data/warranty_repository.dart';
+import '../../../widgets/app_loading_bar.dart';
+import '../../../widgets/app_refresh.dart';
 import '../../../widgets/feedback.dart';
-import '../../../widgets/app_skeleton.dart';
 import '../glass/glass_kit.dart';
 
 /// ضماناتي: كارت واحد، صف لكل ضمان، الحالة باللون.
@@ -20,10 +21,7 @@ class WarrantiesScreen extends ConsumerWidget {
     return GlassScaffold(
       title: 'ضماناتي',
       child: async.when(
-        loading: () => const Padding(
-          padding: EdgeInsets.all(AppSpace.screenPadding),
-          child: AppSkeletonList(rows: 3),
-        ),
+        loading: () => const AppLoadingBar(),
         error: (_, __) => AppErrorState(
           title: 'مش قادرين نحمّل الضمانات',
           onRetry: () => ref.invalidate(myWarrantiesProvider),
@@ -34,7 +32,10 @@ class WarrantiesScreen extends ConsumerWidget {
                 message: 'لما تستلم طلب، ضمان كل قسم بيتسجل هنا لوحده.',
                 iconPaths: OmranIcons.check,
               )
-            : _WarrantyList(items: items),
+            : AppRefresh(
+                onRefresh: () => refreshAll(ref, [myWarrantiesProvider]),
+                child: _WarrantyList(items: items),
+              ),
       ),
     );
   }

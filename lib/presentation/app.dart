@@ -39,6 +39,7 @@ import 'features/request/room_questions_screen.dart';
 import 'features/request/room_size_screen.dart';
 import 'features/request/summary_screen.dart';
 import 'features/system/system_screens.dart';
+import '../widgets/refresh_on_resume.dart';
 import 'features/chat/chat_screen.dart';
 import 'features/chat/conversations_screen.dart';
 import 'features/execution/delivery_screen.dart';
@@ -596,9 +597,11 @@ class _OmranCustomerAppState extends ConsumerState<OmranCustomerApp> {
       // تكبير خط النظام بيتطبق فوق مقاسات التصميم، والارتفاعات الثابتة
       // (الهيدر، الشرايط، الكروت) مابتستحملش تكبير كبير. بنسمح لحد ١.٣
       // وبعدها بنثبّت: اللي محتاج نص أكبر بيكبره، والشاشة ماتتكسرش.
-      builder: (context, child) => MediaQuery.withClampedTextScaling(
-        maxScaleFactor: 1.3,
-        child: child!,
+      builder: (context, child) => RefreshOnResume(
+        child: MediaQuery.withClampedTextScaling(
+          maxScaleFactor: 1.3,
+          child: child!,
+        ),
       ),
     );
   }

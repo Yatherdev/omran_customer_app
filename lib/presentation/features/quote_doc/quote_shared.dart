@@ -687,8 +687,7 @@ class QuoteHistoryRow {
 
 /// كل عروض طلب واحد. مقصورة على `request_id` بتاع الطلب، مفيش حاجة بتتقرا
 /// من طلب تاني.
-final quoteHistoryProvider =
-    FutureProvider.family<List<QuoteHistoryRow>, String>((ref, requestId) async {
+final quoteHistoryProvider = FutureProvider.autoDispose.family<List<QuoteHistoryRow>, String>((ref, requestId) async {
   final rows =
       await ref.watch(quoteRepositoryProvider).fetchQuoteHistory(requestId);
   return [

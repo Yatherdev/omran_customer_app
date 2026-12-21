@@ -16,8 +16,8 @@ import '../../../core/tafqit.dart';
 import '../../../core/theme/theme.dart';
 import '../../../data/receipt_repository.dart';
 import 'receipt_a4_sheet.dart';
+import '../../../widgets/app_loading_bar.dart';
 import '../../../widgets/feedback.dart';
-import '../../../widgets/app_skeleton.dart';
 import '../../../widgets/omran_back_button.dart';
 import '../../../widgets/omran_dialogs.dart';
 
@@ -110,10 +110,7 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
         centerTitle: true,
       ),
       body: async.when(
-        loading: () => const Padding(
-          padding: EdgeInsets.all(AppSpace.screenPadding),
-          child: AppSkeletonList(rows: 3),
-        ),
+        loading: () => const AppLoadingBar(),
         error: (_, __) => AppErrorState(
           title: 'مش قادرين نحمّل الإيصال',
           onRetry: () => ref.invalidate(receiptProvider(widget.paymentId)),

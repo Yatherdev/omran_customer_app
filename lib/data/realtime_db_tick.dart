@@ -20,8 +20,9 @@ const _realtimeTables = [
   'order_contracts',
   'order_stages',
   'order_reviews',
-  'order_warranties',
+  'order_review_note_replies',
   'order_change_requests',
+  'order_warranties',
   'complaints',
   'bookings',
 ];

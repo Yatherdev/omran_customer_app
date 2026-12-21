@@ -10,6 +10,7 @@ import '../../../data/journey_repository.dart';
 import '../../../data/realtime_db_tick.dart';
 import '../../../core/error_log.dart';
 import '../../../core/pin_math.dart';
+import '../../../widgets/app_loading_bar.dart';
 import '../../../widgets/app_image.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_card.dart';
@@ -26,8 +27,7 @@ import '../../../widgets/app_refresh.dart';
 part 'order_review_notes.dart';
 part 'order_review_photos.dart';
 
-final _reviewProvider =
-    FutureProvider.family<Map<String, dynamic>, String>(
+final _reviewProvider = FutureProvider.autoDispose.family<Map<String, dynamic>, String>(
   (ref, id) {
     ref.watch(realtimeDbTickProvider);
     return ref.watch(journeyRepositoryProvider).review(id);
@@ -36,8 +36,7 @@ final _reviewProvider =
 
 /// Signed URLs for every photo path in a room, keyed by the paths joined
 /// with newlines (stable provider key).
-final _reviewPhotoUrlsProvider =
-    FutureProvider.family<Map<String, String>, String>((ref, key) async {
+final _reviewPhotoUrlsProvider = FutureProvider.autoDispose.family<Map<String, String>, String>((ref, key) async {
   final catalog = ref.watch(catalogRepositoryProvider);
   final out = <String, String>{};
   for (final p in key.split('\n')) {
@@ -145,11 +144,11 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
           reference: 'طلب رقم ${ltrIsolate(orderRef(widget.requestId))}',
         ),
         body: AppRefresh(
-          onRefresh: () => refreshAll(ref, <FutureProvider<dynamic>>[
+          onRefresh: () => refreshAll(ref, <ProviderOrFamily>[
             _reviewProvider(widget.requestId),
           ]),
           child: snap.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
+          loading: () => const AppLoadingBar(),
           error: (_, __) => AppErrorState(
               title: 'مش قادرين نحمّل المراجعة',
               onRetry: () =>

@@ -9,6 +9,7 @@ import '../../../data/delivery_repository.dart';
 import '../../../data/journey_repository.dart';
 import '../../../data/models.dart';
 import '../../../data/request_repository.dart';
+import '../../../widgets/app_loading_bar.dart';
 import '../../../widgets/feedback.dart';
 import '../../../widgets/live_refresh.dart';
 import 'journey_shared.dart';
@@ -17,15 +18,14 @@ import '../../../data/realtime_db_tick.dart';
 import '../../../core/error_log.dart';
 import '../../../widgets/omran_dialogs.dart';
 
-final _stagesProvider =
-    FutureProvider.family<Map<String, dynamic>, String>(
+final _stagesProvider = FutureProvider.autoDispose.family<Map<String, dynamic>, String>(
   (ref, id) {
     ref.watch(realtimeDbTickProvider);
     return ref.watch(journeyRepositoryProvider).stages(id);
   },
 );
 
-final _stagePhotoUrlsProvider = FutureProvider
+final _stagePhotoUrlsProvider = FutureProvider.autoDispose
     .family<List<String>, (String, List<dynamic>)>((ref, args) async {
     ref.watch(realtimeDbTickProvider);
   final catalog = ref.watch(catalogRepositoryProvider);
@@ -41,20 +41,20 @@ final _stagePhotoUrlsProvider = FutureProvider
 });
 
 /// حالة الطلب: الطلب المتسلّم مش محتاج شريط مدة، محتاج يقول اتسلّم إمتى.
-final _requestStatusProvider = FutureProvider.family<String, String>(
+final _requestStatusProvider = FutureProvider.autoDispose.family<String, String>(
   (ref, id) async {
     final row = await ref.watch(requestRepositoryProvider).fetchRequest(id);
     return (row?['status'] as String?) ?? '';
   },
 );
 
-final _deliveryProvider = FutureProvider.family<Delivery?, String>(
+final _deliveryProvider = FutureProvider.autoDispose.family<Delivery?, String>(
   (ref, id) => ref.watch(deliveryRepositoryProvider).fetchDelivery(id),
 );
 
 /// محادثة الطلب نفسه — نفس اللي تفاصيل الطلب بتفتحها
 /// (ensure_request_conversation)، مش قايمة المحادثات.
-final _requestConversationProvider = FutureProvider.family<String, String>(
+final _requestConversationProvider = FutureProvider.autoDispose.family<String, String>(
   (ref, requestId) =>
       ref.watch(chatRepositoryProvider).openRequestChat(requestId),
 );
@@ -93,7 +93,7 @@ class OrderProductionScreen extends ConsumerWidget {
           title: 'التنفيذ والتسليم',
           reference: snap.value?['order_number'] as String?),
       body: snap.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const AppLoadingBar(),
         error: (_, __) => AppErrorState(
             title: 'مش قادرين نحمّل مراحل الإنتاج',
             onRetry: () => ref.invalidate(_stagesProvider(requestId))),

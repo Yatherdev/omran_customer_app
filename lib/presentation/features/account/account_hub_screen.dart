@@ -11,6 +11,8 @@ import '../../../data/account_repository.dart';
 import '../../../data/warranty_repository.dart';
 import '../../../data/auth_repository.dart';
 import '../../../data/realtime_db_tick.dart';
+import '../../../widgets/app_loading_bar.dart';
+import '../../../widgets/app_refresh.dart';
 import '../../../widgets/feedback.dart';
 import '../../../core/error_log.dart';
 import '../../../core/workshop_info.dart';
@@ -33,53 +35,62 @@ class AccountHubScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: profile.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (_, __) => AppErrorState(
-            title: 'مش قادرين نحمّل حسابك',
-            onRetry: () => ref.invalidate(profileProvider),
-          ),
-          data: (p) {
-            if (p == null) {
-              return const Center(child: Text('مفيش حساب'));
-            }
-            final name = (p['full_name'] as String?)?.trim() ?? '';
-            final phone = (p['phone'] as String?) ?? '';
-            final language =
-                (p['language'] as String?) == 'en' ? 'English' : 'عربي';
+      body: AppRefresh(
+        onRefresh: () => refreshAll(ref, [
+          profileProvider,
+          _hasActiveWarrantyProvider,
+          myWarrantiesProvider,
+          _workshopPhoneProvider,
+          _workshopPhone2Provider,
+        ]),
+        child: SafeArea(
+          child: profile.when(
+            loading: () => const AppLoadingBar(),
+            error: (_, __) => AppErrorState(
+              title: 'مش قادرين نحمّل حسابك',
+              onRetry: () => ref.invalidate(profileProvider),
+            ),
+            data: (p) {
+              if (p == null) {
+                return const Center(child: Text('مفيش حساب'));
+              }
+              final name = (p['full_name'] as String?)?.trim() ?? '';
+              final phone = (p['phone'] as String?) ?? '';
+              final language =
+                  (p['language'] as String?) == 'en' ? 'English' : 'عربي';
 
-            return AccountHubView(
-              name: name,
-              phone: phone,
-              whatsappNumber: whatsapp,
-              phone2: phone2,
-              language: language,
-              warrantyActive: warrantyActive,
-              onDetails: () => context.push('/account/details'),
-              onFinance: () => context.push('/account/finance'),
-              onLanguage: () => context.push('/account/language'),
-              onPassword: () => context.push('/account/password'),
-              onWarranties: () => context.push('/account/warranties'),
-              onComplaint: () => context.push('/account/complaint'),
-              onAbout: () => context.push('/account/about'),
-              onReplacement: () =>
-                  context.push('/account/legal/replacement'),
-              onTerms: () => context.push('/account/legal/terms'),
-              onWhatsapp: () => _contact(context, ref, whatsapp: true),
-              onCall: () => _contact(context, ref, whatsapp: false),
-              onCallSecond: () => _launchPhone(
-                context,
-                phone2.trim().isEmpty ? WorkshopInfo.phone2Dial : phone2,
-                whatsapp: false,
-              ),
-              onSupport: () => context.push('/account/complaint'),
-              onLogout: () => _confirmLogout(context, ref),
-              onDelete: () => _confirmDelete(context, ref),
-              onPrivacy: () => _openPrivacy(context),
-              onBack: () => context.canPop() ? context.pop() : context.go('/'),
-            );
-          },
+              return AccountHubView(
+                name: name,
+                phone: phone,
+                whatsappNumber: whatsapp,
+                phone2: phone2,
+                language: language,
+                warrantyActive: warrantyActive,
+                onDetails: () => context.push('/account/details'),
+                onFinance: () => context.push('/account/finance'),
+                onLanguage: () => context.push('/account/language'),
+                onPassword: () => context.push('/account/password'),
+                onWarranties: () => context.push('/account/warranties'),
+                onComplaint: () => context.push('/account/complaint'),
+                onAbout: () => context.push('/account/about'),
+                onReplacement: () =>
+                    context.push('/account/legal/replacement'),
+                onTerms: () => context.push('/account/legal/terms'),
+                onWhatsapp: () => _contact(context, ref, whatsapp: true),
+                onCall: () => _contact(context, ref, whatsapp: false),
+                onCallSecond: () => _launchPhone(
+                  context,
+                  phone2.trim().isEmpty ? WorkshopInfo.phone2Dial : phone2,
+                  whatsapp: false,
+                ),
+                onSupport: () => context.push('/account/complaint'),
+                onLogout: () => _confirmLogout(context, ref),
+                onDelete: () => _confirmDelete(context, ref),
+                onPrivacy: () => _openPrivacy(context),
+                onBack: () => context.canPop() ? context.pop() : context.go('/'),
+              );
+              },
+          ),
         ),
       ),
     );
@@ -275,7 +286,7 @@ Future<bool> _tryLaunch(Uri uri) async {
 ///
 /// المصدر هو `get_my_warranties` — نفس اللي شاشة ضماناتي بتقرا منه. جدول
 /// `warranties` القديم مبقى مصدر الضمانات خلاص.
-final _hasActiveWarrantyProvider = FutureProvider<bool>((ref) async {
+final _hasActiveWarrantyProvider = FutureProvider.autoDispose<bool>((ref) async {
   ref.watch(realtimeDbTickProvider);
   try {
     final list = await ref.watch(myWarrantiesProvider.future);

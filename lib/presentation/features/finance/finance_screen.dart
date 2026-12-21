@@ -7,8 +7,9 @@ import '../../../core/kit/app_glyphs.dart';
 import '../../../core/kit/app_icons.dart';
 import '../../../core/theme/theme.dart';
 import '../../../data/finance_repository.dart';
+import '../../../widgets/app_loading_bar.dart';
+import '../../../widgets/app_refresh.dart';
 import '../../../widgets/feedback.dart';
-import '../../../widgets/app_skeleton.dart';
 import '../glass/glass_kit.dart';
 import '../../../widgets/dashed_border.dart';
 import '../../../widgets/paid_progress_bar.dart';
@@ -35,22 +36,22 @@ class FinanceScreen extends ConsumerWidget {
         title: const Text('حسابي المالي'),
         centerTitle: true,
       ),
-      body: async.when(
-        loading: () => const Padding(
-          padding: EdgeInsets.all(AppSpace.screenPadding),
-          child: AppSkeletonList(rows: 3),
+      body: AppRefresh(
+        onRefresh: () => refreshAll(ref, [financeProvider]),
+        child: async.when(
+          loading: () => const AppLoadingBar(),
+          error: (_, __) => AppErrorState(
+            title: 'مش قادرين نحمّل حسابك',
+            onRetry: () => ref.invalidate(financeProvider),
+          ),
+          data: (snapshot) => snapshot.isEmpty
+              ? const AppEmptyState(
+                  title: 'مفيش حسابات لسه',
+                  message: 'لما يبدأ طلب، هتلاقي دفعاتك ومتبقيها هنا.',
+                  iconPaths: OmranIcons.money,
+                )
+              : _FinanceBody(snapshot: snapshot),
         ),
-        error: (_, __) => AppErrorState(
-          title: 'مش قادرين نحمّل حسابك',
-          onRetry: () => ref.invalidate(financeProvider),
-        ),
-        data: (snapshot) => snapshot.isEmpty
-            ? const AppEmptyState(
-                title: 'مفيش حسابات لسه',
-                message: 'لما يبدأ طلب، هتلاقي دفعاتك ومتبقيها هنا.',
-                iconPaths: OmranIcons.money,
-              )
-            : _FinanceBody(snapshot: snapshot),
       ),
     );
   }

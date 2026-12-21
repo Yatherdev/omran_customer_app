@@ -8,6 +8,7 @@ import '../../../core/formatters.dart';
 import '../../../core/workshop_info.dart';
 import '../../../core/payment_names.dart';
 import '../../../data/journey_repository.dart';
+import '../../../widgets/app_loading_bar.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_card.dart';
 import '../../../widgets/feedback.dart';
@@ -23,7 +24,7 @@ import '../quote_doc/quote_document.dart';
 import '../../../widgets/app_refresh.dart';
 import 'contract_terms_screen.dart';
 
-final _contractProvider = FutureProvider.family<Map<String, dynamic>, String>((
+final _contractProvider = FutureProvider.autoDispose.family<Map<String, dynamic>, String>((
   ref,
   id,
 ) {
@@ -134,11 +135,11 @@ class _OrderContractScreenState extends ConsumerState<OrderContractScreen> {
         // رقم العقد بيظهر مرة واحدة جوه كارت العقد، مش في الهيدر كمان.
         appBar: const JourneyAppBar(title: 'توقيع العقد'),
         body: AppRefresh(
-          onRefresh: () => refreshAll(ref, <FutureProvider<dynamic>>[
+          onRefresh: () => refreshAll(ref, <ProviderOrFamily>[
             _contractProvider(widget.requestId),
           ]),
           child: snap.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
+          loading: () => const AppLoadingBar(),
           error: (_, __) => AppErrorState(
             title: 'مش قادرين نحمّل العقد',
             onRetry: () => ref.invalidate(_contractProvider(widget.requestId)),

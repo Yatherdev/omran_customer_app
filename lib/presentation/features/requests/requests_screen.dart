@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 
 import '../../../data/request_repository.dart';
 import '../../../data/realtime_db_tick.dart';
+import '../../../widgets/app_loading_bar.dart';
 import '../../../widgets/feedback.dart';
 import '../../../core/theme/theme.dart';
 import 'requests_view.dart';
@@ -35,7 +36,7 @@ String requestStatusLabel(String dbValue) => switch (dbValue) {
 /// Tab grouping: current work, drafts, finished requests.
 enum _RequestsTab { current, drafts, completed }
 
-final myRequestsProvider = FutureProvider((ref) async {
+final myRequestsProvider = FutureProvider.autoDispose((ref) async {
   ref.watch(realtimeDbTickProvider); // realtime refresh
   return ref.watch(requestRepositoryProvider).fetchMyRequests();
 });
@@ -74,14 +75,7 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
       backgroundColor: AppColors.ground,
       body: SafeArea(
         child: requests.when(
-          loading: () => const RequestsView(
-            tabIndex: 0,
-            onTab: _noTab,
-            emptyTitle: 'بتنزّل طلباتك',
-            emptyBody: 'استنى لحظة',
-            loading: true,
-            children: <Widget>[],
-          ),
+          loading: () => const AppLoadingBar(),
           error: (_, __) => AppErrorState(
             title: 'مش قادرين نحمّل طلباتك',
             onRetry: () => ref.invalidate(myRequestsProvider),
@@ -97,7 +91,7 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
                 )
                 .toList();
             return AppRefresh(
-              onRefresh: () => refreshAll(ref, <FutureProvider<dynamic>>[
+              onRefresh: () => refreshAll(ref, <ProviderOrFamily>[
                 myRequestsProvider,
               ]),
               child: RequestsView(

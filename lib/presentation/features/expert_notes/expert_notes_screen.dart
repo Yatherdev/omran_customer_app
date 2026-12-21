@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../widgets/app_loading_bar.dart';
 import '../../../widgets/omran_back_button.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -13,7 +14,7 @@ import '../../../widgets/omran_dialogs.dart';
 import 'expert_notes_view.dart';
 import '../../../widgets/app_refresh.dart';
 
-final _notesProvider = FutureProvider.family<
+final _notesProvider = FutureProvider.autoDispose.family<
     List<({RequestPhoto photo, List<PhotoAnnotation> notes})>, String>(
   (ref, requestId) {
     ref.watch(realtimeDbTickProvider);
@@ -21,7 +22,7 @@ final _notesProvider = FutureProvider.family<
   },
 );
 
-final _signedUrlProvider = FutureProvider.family<String, String>(
+final _signedUrlProvider = FutureProvider.autoDispose.family<String, String>(
   (ref, path) =>
       ref.watch(catalogRepositoryProvider).signedUrl('request-media', path),
 );
@@ -46,15 +47,11 @@ class ExpertNotesScreen extends ConsumerWidget {
         leadingWidth: 56,
         toolbarHeight: 48,title: const Text('ملاحظات الخبير')),
       body: AppRefresh(
-        onRefresh: () => refreshAll(ref, <FutureProvider<dynamic>>[
+        onRefresh: () => refreshAll(ref, <ProviderOrFamily>[
           _notesProvider(requestId),
         ]),
         child: notes.when(
-        loading: () => const ExpertNotesView(
-          groups: <OmranPhotoNotes>[],
-          loading: true,
-          onReply: _noReply,
-        ),
+        loading: () => const AppLoadingBar(),
         error: (_, __) => AppErrorState(
           title: 'مش قادرين نحمّل الملاحظات',
           onRetry: () => ref.invalidate(_notesProvider(requestId)),

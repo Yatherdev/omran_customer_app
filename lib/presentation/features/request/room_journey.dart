@@ -113,8 +113,7 @@ class RoomLoad {
 
 /// الطلب المحفوظ، بيتقرا مرة واحدة وكل شاشات الرحلة بتقرا منه.
 /// مفيش شاشة بتعمل fetch لوحدها، فمفيش انتظار جديد مع كل خطوة.
-final roomRequestProvider =
-    FutureProvider.family<Map<String, dynamic>?, String>(
+final roomRequestProvider = FutureProvider.autoDispose.family<Map<String, dynamic>?, String>(
   (ref, requestId) =>
       ref.read(requestRepositoryProvider).fetchRequest(requestId),
 );

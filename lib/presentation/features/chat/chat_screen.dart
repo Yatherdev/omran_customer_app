@@ -17,6 +17,7 @@ import '../../../data/models.dart';
 import '../../../data/ops_config.dart';
 import '../../../data/realtime_db_tick.dart';
 import '../../../data/request_repository.dart';
+import '../../../widgets/app_loading_bar.dart';
 import '../../../widgets/feedback.dart';
 import '../../../widgets/omran_back_button.dart';
 import '../../../widgets/omran_kit.dart';
@@ -368,7 +369,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
             const Divider(height: 1, color: AppColors.hairline),
             Expanded(
               child: messages.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
+                loading: () => const AppLoadingBar(),
                 error: (_, __) => Center(
                   child: AppErrorState(
                     title: 'مش قادرين نحمّل الرسائل',

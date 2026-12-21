@@ -17,6 +17,7 @@ import 'quote_document.dart';
 import 'quote_pdf_pages.dart';
 import 'quote_shared.dart';
 import '../../../core/theme/theme.dart';
+import '../../../widgets/app_loading_bar.dart';
 import '../../../widgets/omran_dialogs.dart';
 import '../../../widgets/app_refresh.dart';
 
@@ -43,8 +44,7 @@ class QuoteViewData {
   final int count;
 }
 
-final quoteViewProvider =
-    FutureProvider.family<QuoteViewData, String>((ref, versionId) async {
+final quoteViewProvider = FutureProvider.autoDispose.family<QuoteViewData, String>((ref, versionId) async {
   final view =
       await ref.watch(quoteRepositoryProvider).fetchQuoteView(versionId);
   final raw = view.raw;
@@ -86,7 +86,7 @@ final quoteViewProvider =
 
 /// كل عروض الطلب — نسخة حالية لكل عرض، بترتيب العرض اللي العميل بيشوفه.
 /// السحب بين العروض بيتبني على القايمة دي.
-final quoteOffersProvider = FutureProvider.family<List<QuoteHistoryRow>, String>(
+final quoteOffersProvider = FutureProvider.autoDispose.family<List<QuoteHistoryRow>, String>(
     (ref, versionId) async {
   var history = const <dynamic>[];
   try {
@@ -216,7 +216,7 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
 
   Widget _body(AsyncValue<List<QuoteHistoryRow>> offersAsync) {
     return offersAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const AppLoadingBar(),
         error: (e, _) => QuoteErrorView(
           onRetry: () => ref.invalidate(quoteOffersProvider(widget.versionId)),
         ),
@@ -620,7 +620,7 @@ class _QuotePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(quoteViewProvider(versionId));
     return async.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const AppLoadingBar(),
       error: (e, _) => QuoteErrorView(
         onRetry: () => ref.invalidate(quoteViewProvider(versionId)),
       ),
@@ -629,7 +629,7 @@ class _QuotePage extends ConsumerWidget {
         return LayoutBuilder(
           builder: (ctx, c) => AppRefresh(
             // السحب من أول المحتوى بيحدّث العرض من غير ما يقفل الشيت.
-            onRefresh: () => refreshAll(ref, <FutureProvider<dynamic>>[
+            onRefresh: () => refreshAll(ref, <ProviderOrFamily>[
               quoteViewProvider(versionId),
             ]),
             child: SingleChildScrollView(

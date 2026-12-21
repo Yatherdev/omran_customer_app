@@ -1,5 +1,6 @@
 // إشعارات العميل: أحدثها فوق، والضغطة بتعلّم المقروء وتفتح الطلب أو المحادثة.
 import 'package:flutter/material.dart';
+import '../../../widgets/app_loading_bar.dart';
 import '../../../widgets/omran_back_button.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -15,7 +16,7 @@ import '../../../core/theme/theme.dart';
 import '../../../widgets/app_refresh.dart';
 
 /// إشعارات المستخدم الحالي (RLS: صفوفه بس).
-final myNotificationsProvider = FutureProvider<List<Map<String, dynamic>>>((
+final myNotificationsProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((
   ref,
 ) async {
   ref.watch(realtimeDbTickProvider);
@@ -23,7 +24,7 @@ final myNotificationsProvider = FutureProvider<List<Map<String, dynamic>>>((
 });
 
 /// عدد الإشعارات اللي لسه مقروءتش — للجرس.
-final unreadNotificationsProvider = FutureProvider<int>((ref) async {
+final unreadNotificationsProvider = FutureProvider.autoDispose<int>((ref) async {
   final rows = await ref.watch(myNotificationsProvider.future);
   return rows.where((n) => n['read_at'] == null).length;
 });
@@ -116,7 +117,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
         ],
       ),
       body: async.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const AppLoadingBar(),
         error: (_, __) => AppErrorState(
           title: 'مش قادرين نحمّل الإشعارات',
           onRetry: () => ref.invalidate(myNotificationsProvider),
@@ -129,7 +130,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
             );
           }
           return AppRefresh(
-            onRefresh: () => refreshAll(ref, <FutureProvider<dynamic>>[
+            onRefresh: () => refreshAll(ref, <ProviderOrFamily>[
               myNotificationsProvider,
             ]),
             child: ListView.separated(

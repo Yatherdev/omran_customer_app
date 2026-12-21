@@ -22,7 +22,7 @@ final warrantyRepositoryProvider = Provider<WarrantyRepository>(
   (ref) => WarrantyRepository(ref.watch(supabaseClientProvider)),
 );
 
-final myWarrantiesProvider = FutureProvider<List<SectionWarranty>>((ref) {
+final myWarrantiesProvider = FutureProvider.autoDispose<List<SectionWarranty>>((ref) {
   ref.watch(realtimeDbTickProvider);
   return ref.watch(warrantyRepositoryProvider).fetchMine();
 });

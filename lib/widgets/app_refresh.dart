@@ -7,28 +7,64 @@ import '../core/theme/theme.dart';
 ///
 /// المحتوى القديم بيفضل ظاهر لحد ما الجديد يوصل (مفيش سكيليتون ومفيش مسح)،
 /// ولو الجلب فشل الشاشة بتعرض اللي عندها والمحاولة التانية بالسحب.
-class AppRefresh extends StatelessWidget {
+class AppRefresh extends StatefulWidget {
   const AppRefresh({
     super.key,
     required this.onRefresh,
     required this.child,
   });
 
-  /// بيرجّع Future بيخلص لما الجلب يخلص — عشان المؤشر يقفل في وقته.
+  /// بيرجّع Future بيخلص لما الجلب يخلص — عشان الشريط يقف في وقته.
   final Future<void> Function() onRefresh;
 
   /// لازم يكون سكرولابل (ListView / CustomScrollView / SingleChildScrollView).
   final Widget child;
 
   @override
+  State<AppRefresh> createState() => _AppRefreshState();
+}
+
+class _AppRefreshState extends State<AppRefresh> {
+  bool _busy = false;
+
+  Future<void> _run() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      await widget.onRefresh();
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return RefreshIndicator(
-      onRefresh: onRefresh,
-      color: AppColors.primary,
-      backgroundColor: AppColors.surface,
-      // المؤشر بينزل من فوق في RTL زي LTR — المسافة دي بتخليه تحت الهيدر.
-      displacement: 28,
-      child: child,
+    return Stack(
+      children: [
+        // السحب نفسه من غير دايرة: لون شفاف عشان ما يبانش المؤشر الدائري،
+        // والشريط الرفيع تحت هو اللي بيقول إن فيه تحديث شغال.
+        RefreshIndicator(
+          onRefresh: _run,
+          color: Colors.transparent,
+          backgroundColor: Colors.transparent,
+          displacement: 0,
+          child: widget.child,
+        ),
+        if (_busy)
+          PositionedDirectional(
+            start: 0,
+            end: 0,
+            top: 0,
+            child: SizedBox(
+              height: 2.5,
+              child: LinearProgressIndicator(
+                minHeight: 2.5,
+                backgroundColor: AppColors.page,
+                color: AppColors.primary,
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
@@ -38,18 +74,8 @@ class AppRefresh extends StatelessWidget {
 /// [providers] هي الـproviders اللي الشاشة بترسم منها؛ بنبطّلها ونستنى
 /// القراية الجديدة. أي فشل بيتاكل هنا عن قصد: الشاشة عندها المحتوى القديم
 /// ورسالة الخطأ بتاعتها.
-Future<void> refreshAll(
-  WidgetRef ref,
-  List<FutureProvider<dynamic>> providers,
-) async {
+Future<void> refreshAll(WidgetRef ref, List<ProviderOrFamily> providers) async {
   for (final provider in providers) {
     ref.invalidate(provider);
-  }
-  for (final provider in providers) {
-    try {
-      await ref.read(provider.future);
-    } catch (_) {
-      // المحتوى القديم بيفضل معروض.
-    }
   }
 }

@@ -10,9 +10,9 @@ import '../../../data/request_repository.dart';
 import '../../../core/nav_guard.dart';
 import '../../../core/kit/app_icons.dart';
 import '../../../core/kit/app_sections.dart';
+import '../../../widgets/app_loading_bar.dart';
 import '../../../widgets/app_flow_scaffold.dart';
 import 'section_content.dart';
-import '../../../widgets/app_skeleton.dart';
 import 'room_journey.dart';
 import 'journey_controller.dart';
 import 'room_category.dart';
@@ -21,7 +21,7 @@ import '../../../core/error_log.dart';
 import '../../../widgets/omran_dialogs.dart';
 import 'sections_picker_view.dart';
 
-final _categoriesProvider = FutureProvider<List<Category>>(
+final _categoriesProvider = FutureProvider.autoDispose<List<Category>>(
   (ref) => ref.watch(catalogRepositoryProvider).fetchCategories(),
 );
 
@@ -219,7 +219,7 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
         steps: plan.bar,
         step: step,
           onBack: () => goBack(context),
-        body: const AppSkeletonList(rows: 4),
+        body: const AppLoadingBar(),
       ),
       // فشل تحميل الكتالوج مش بيوقف الشاشة: الكروت من القائمة المحلية،
       // والـid بيتجاب تاني وقت الحفظ.

@@ -23,7 +23,7 @@ final receiptRepositoryProvider = Provider<ReceiptRepository>(
   (ref) => ReceiptRepository(ref.watch(supabaseClientProvider)),
 );
 
-final receiptProvider = FutureProvider.family<PaymentReceipt, String>(
+final receiptProvider = FutureProvider.autoDispose.family<PaymentReceipt, String>(
   (ref, paymentId) {
     ref.watch(realtimeDbTickProvider);
     return ref.watch(receiptRepositoryProvider).fetch(paymentId);
