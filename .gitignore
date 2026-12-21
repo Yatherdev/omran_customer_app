@@ -60,3 +60,9 @@ docs/spec/
 tool/
 ui_dump*.xml
 screen_check.png
+
+# Signing material — never commit
+key.properties
+*.jks
+*.keystore
+*.p12
