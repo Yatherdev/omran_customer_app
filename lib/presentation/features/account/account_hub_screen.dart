@@ -138,7 +138,7 @@ class AccountHubScreen extends ConsumerWidget {
             try {
               await ref.read(accountRepositoryProvider).deleteAccount();
               if (ctx.mounted) Navigator.pop(ctx, true);
-            } on PostgrestException catch (e) {
+            } on AccountDeletionException catch (e) {
               if (ctx.mounted) setDlg(() => serverReason = e.message);
             } catch (e) {
               logError('account_hub_screen._confirmDelete', e);

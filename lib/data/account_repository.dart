@@ -105,10 +105,18 @@ class AccountRepository {
     return v is String ? v : '';
   }
 
-  /// Deletes the auth user; throws AuthException('open_orders') when the
-  /// customer still has a non-terminal request.
-  Future<void> deleteAccount() =>
-      _client.rpc<void>('delete_my_account');
+  /// حذف الحساب بيمشي على الدالة `delete-account`: بتمسح ملفات العميل من
+  /// التخزين الأول، وبعدين بتنضّف السجلات وتحذف الهوية.
+  /// بترمي [AccountDeletionException] برسالة تتعرض للعميل على طول.
+  Future<void> deleteAccount() async {
+    try {
+      await _client.functions.invoke('delete-account');
+    } on FunctionException catch (e) {
+      throw AccountDeletionException(deletionMessage(e));
+    } catch (e) {
+      throw AccountDeletionException('مش قادرين نحذف الحساب دلوقتي، جرّب تاني.');
+    }
+  }
 
   // -- notifications -----------------------------------------------------
 
@@ -135,3 +143,28 @@ class AccountRepository {
 final accountRepositoryProvider = Provider<AccountRepository>(
   (ref) => AccountRepository(ref.watch(supabaseClientProvider)),
 );
+
+/// رسالة الحذف اللي بتتعرض للعميل. بترجّع نص عربي مفهوم لكل حالة معروفة،
+/// وأي حاجة تانية بتاخد رسالة عامة.
+String deletionMessage(FunctionException e) {
+  final body = e.details;
+  final code = body is Map ? (body['error'] as String? ?? '') : '';
+  if (code.contains('open_orders')) {
+    return 'عندك طلب لسه شغال. الحساب بيتحذف بعد ما كل طلباتك تتقفل أو تتلغي.';
+  }
+  if (code.contains('storage_failed')) {
+    return 'مش قادرين نمسح ملفاتك دلوقتي. حسابك زي ما هو، جرّب تاني بعد شوية.';
+  }
+  if (code.contains('not_signed_in')) {
+    return 'لازم تسجل دخول تاني وبعدين تحذف الحساب.';
+  }
+  return 'مش قادرين نحذف الحساب دلوقتي، جرّب تاني.';
+}
+
+/// فشل حذف الحساب برسالة صالحة للعرض.
+class AccountDeletionException implements Exception {
+  const AccountDeletionException(this.message);
+  final String message;
+  @override
+  String toString() => message;
+}
