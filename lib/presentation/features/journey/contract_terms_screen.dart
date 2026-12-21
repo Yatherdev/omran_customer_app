@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
+import '../../../widgets/omran_back_button.dart';
 
 /// صفحة «شروط العقد» — شاشة كاملة، بنفس تصميم الاتجاه المعتمد.
 ///
@@ -66,7 +67,7 @@ class ContractTermsScreen extends StatelessWidget {
                   ),
                   PositionedDirectional(
                     start: AppSpace.screenPadding,
-                    child: _SquareBack(onTap: () => Navigator.of(context).maybePop()),
+                    child: const OmranBackButton(),
                   ),
                 ],
               ),
@@ -195,40 +196,6 @@ class ContractTermsScreen extends StatelessWidget {
   }
 }
 
-/// زرار رجوع مربع بحدود، زي التصميم.
-class _SquareBack extends StatelessWidget {
-  const _SquareBack({required this.onTap});
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: 'رجوع',
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadius.control),
-        child: Container(
-          width: 34,
-          height: 34,
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(AppRadius.control),
-            border: Border.all(color: AppColors.hairline),
-          ),
-          child: Icon(
-            // RTL: الشيفرون بيتقلب مع الاتجاه، فبيرسم «رجوع» ناحية اليمين.
-            Directionality.of(context) == TextDirection.rtl
-                ? Icons.chevron_right
-                : Icons.chevron_left,
-            size: AppIconSize.md,
-            color: AppColors.heading,
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 /// عنوان مجموعة: خط على الاتجاهين والعنوان في النص.
 class _GroupHeading extends StatelessWidget {
