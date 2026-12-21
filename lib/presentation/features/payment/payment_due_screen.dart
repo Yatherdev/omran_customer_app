@@ -17,6 +17,7 @@ import 'workshop_visit_dialog.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/app_refresh.dart';
 import '../../../widgets/dashed_border.dart';
+import '../../../widgets/paid_progress_bar.dart';
 
 class PaymentDueScreen extends ConsumerWidget {
   const PaymentDueScreen({super.key, required this.requestId});
@@ -126,48 +127,7 @@ class PaymentDueScreen extends ConsumerWidget {
                     .copyWith(color: AppColors.heading),
               ),
               const SizedBox(height: 10),
-              // مسار التقدم: بيج رفيع، الجزء المدفوع منه بلون العلامة، والنسبة في وسطه.
-              SizedBox(
-                height: 20,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    Container(
-                      decoration: BoxDecoration(
-                        color: AppColors.inputFill,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: FractionallySizedBox(
-                        widthFactor: (paidPct / 100).clamp(0.0, 1.0),
-                        child: Container(
-                          height: 20,
-                          decoration: BoxDecoration(
-                            color: AppColors.primary,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                        ),
-                      ),
-                    ),
-                    // النسبة على خلفية بيضا صغيرة عشان تتقرا فوق الجزء المدفوع وفوق الفاضي.
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      decoration: BoxDecoration(
-                        color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        '${arDigits(paidPct)}٪ مدفوع',
-                        style: AppText.of(context)
-                            .caption
-                            .copyWith(color: AppColors.heading),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              PaidProgressBar(paidPct: paidPct),
               const Divider(height: 1, color: AppColors.hairline),
               const SizedBox(height: 12),
               Row(
