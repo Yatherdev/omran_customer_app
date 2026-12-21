@@ -16,6 +16,7 @@ import 'payment_data.dart';
 import 'workshop_visit_dialog.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/app_refresh.dart';
+import '../../../widgets/dashed_border.dart';
 
 class PaymentDueScreen extends ConsumerWidget {
   const PaymentDueScreen({super.key, required this.requestId});
@@ -239,30 +240,35 @@ class PaymentDueScreen extends ConsumerWidget {
                         big: true,
                       ),
                     ),
-                    const Icon(Icons.chevron_left, color: AppColors.warm),
                   ],
                 ),
                 const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _PrimaryAction(
-                        label: 'ارفع إثبات الدفع',
-                        icon: Icons.file_upload_outlined,
-                        onTap: () => context.push(
-                          '/pay/$requestId/proof?payment=${next.id}',
-                        ),
+                _PrimaryAction(
+                  label: 'ارفع إثبات الدفع',
+                  icon: Icons.file_upload_outlined,
+                  onTap: () => context.push(
+                    '/pay/$requestId/proof?payment=${next.id}',
+                  ),
+                ),
+                if (next.kind == 'deposit') ...[
+                  const SizedBox(height: 2),
+                  Center(
+                    child: TextButton(
+                      onPressed: () => showWorkshopVisitDialog(context),
+                      style: TextButton.styleFrom(
+                        minimumSize: Size.zero,
+                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      child: Text(
+                        'أو ادفع كاش في الورشة',
+                        style: AppText.of(context)
+                            .caption
+                            .copyWith(color: AppColors.muted),
                       ),
                     ),
-                    if (next.kind == 'deposit') ...[
-                      const SizedBox(width: 10),
-                      TextButton(
-                        onPressed: () => showWorkshopVisitDialog(context),
-                        child: const Text('كاش'),
-                      ),
-                    ],
-                  ],
-                ),
+                  ),
+                ],
               ],
             ),
           ),
@@ -423,16 +429,14 @@ class _DashedCircle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 22,
-      height: 22,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(
-          color: AppColors.oak400,
-          width: 1.5,
-          style: BorderStyle.solid,
-        ),
+    return CustomPaint(
+      size: const Size(22, 22),
+      painter: const DashedBorderPainter(
+        color: AppColors.oak400,
+        radius: 11,
+        strokeWidth: 1.4,
+        dash: 3,
+        gap: 3,
       ),
     );
   }
