@@ -41,24 +41,30 @@ class AboutScreen extends StatelessWidget {
 
 /// سياسة الاستبدال والضمان / الشروط والأحكام / سياسة الخصوصية:
 /// نفس شكل الكارت الحالي، والنص الكامل جاي من ملف الوثيقة.
+/// نوع الصفحة القانونية — الشكل بيتحدد بيه، مش بنص العنوان، فأي تعديل في
+/// عنوان الصفحة مش بيوقّعها على الودجت القديم.
+enum LegalKind { privacy, terms, other }
+
 class LegalScreen extends StatelessWidget {
   const LegalScreen({
     super.key,
     required this.title,
     required this.doc,
+    this.kind = LegalKind.other,
   });
 
   final String title;
   final LegalDoc doc;
+  final LegalKind kind;
 
   @override
   Widget build(BuildContext context) {
     // الخصوصية والشروط على شكل صفحة القراية الجديد، وسياسة الاستبدال
     // لسه على الودجت القديم. الصفحتين بيقروا المستند الجاهز بنفسهم.
-    final Widget body = switch (title) {
-      'سياسة الخصوصية' => const PrivacyView(),
-      'الشروط والأحكام' => const TermsView(),
-      _ => OmranLegalView(doc: doc),
+    final Widget body = switch (kind) {
+      LegalKind.privacy => const PrivacyView(),
+      LegalKind.terms => const TermsView(),
+      LegalKind.other => OmranLegalView(doc: doc),
     };
     return AccountScaffold(title: title, child: body);
   }

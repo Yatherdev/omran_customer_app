@@ -491,6 +491,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, __) => const LegalScreen(
           title: 'الشروط والأحكام',
           doc: legalTermsDoc,
+          kind: LegalKind.terms,
         ),
       ),
       GoRoute(
@@ -498,6 +499,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, __) => const LegalScreen(
           title: 'سياسة الخصوصية',
           doc: legalPrivacyDoc,
+          kind: LegalKind.privacy,
         ),
       ),
       StatefulShellRoute.indexedStack(
