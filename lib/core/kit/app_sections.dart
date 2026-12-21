@@ -54,7 +54,7 @@ const omranSections = <OmranSection>[
   OmranSection(
     id: 'kitchen',
     title: 'المطبخ',
-    caption: 'دواليب وأجهزة ومقاسات الحوائط',
+    caption: 'مطبخ عملي على مقاسك',
     fieldCount: 4,
     questionCount: 3,
     icon: OmranIcons.kitchen,
@@ -62,7 +62,7 @@ const omranSections = <OmranSection>[
   OmranSection(
     id: 'dressing',
     title: 'دريسنج',
-    caption: 'دواليب ومقاسات الحائط وفتح الأبواب',
+    caption: 'تخزين أنيق يناسبك',
     fieldCount: 3,
     questionCount: 2,
     icon: OmranIcons.closet,
@@ -70,7 +70,7 @@ const omranSections = <OmranSection>[
   OmranSection(
     id: 'bedroom',
     title: 'أوضة نوم',
-    caption: 'السرير والتسريحة والمقاسات',
+    caption: 'راحة تبدأ من هنا',
     fieldCount: 2,
     questionCount: 1,
     icon: OmranIcons.bed,
@@ -78,7 +78,7 @@ const omranSections = <OmranSection>[
   OmranSection(
     id: 'kids',
     title: 'غرفة أطفال',
-    caption: 'آمنة وتكبر مع الطفل',
+    caption: 'غرفة آمنة تكبر مع طفلك',
     fieldCount: 3,
     questionCount: 3,
     icon: OmranIcons.bunk,
@@ -86,7 +86,7 @@ const omranSections = <OmranSection>[
   OmranSection(
     id: 'sofa',
     title: 'ركنة أو أنتريه',
-    caption: 'مساحة الحوائط والممر',
+    caption: 'قعدة تليق بمساحتك',
     fieldCount: 3,
     questionCount: 2,
     icon: OmranIcons.sofa,
@@ -94,7 +94,7 @@ const omranSections = <OmranSection>[
   OmranSection(
     id: 'dining',
     title: 'سفرة',
-    caption: 'عدد الكراسي ومساحة الحركة',
+    caption: 'سفرة تجمعكم براحة',
     fieldCount: 3,
     questionCount: 2,
     icon: OmranIcons.table,
@@ -102,7 +102,7 @@ const omranSections = <OmranSection>[
   OmranSection(
     id: 'tv',
     title: 'وحدة تليفزيون',
-    caption: 'طول الحائط والفتحات',
+    caption: 'وحدة تكمّل شكل بيتك',
     fieldCount: 3,
     questionCount: 3,
     icon: OmranIcons.tv,
@@ -113,7 +113,7 @@ const omranSections = <OmranSection>[
   OmranSection(
     id: 'other',
     title: 'أخرى',
-    caption: 'أي حاجة مش من الأقسام: كرسي، رف، أي حاجة',
+    caption: 'فكرتك تبدأ من هنا',
     fieldCount: 3,
     questionCount: 2,
     icon: OmranIcons.plus,
