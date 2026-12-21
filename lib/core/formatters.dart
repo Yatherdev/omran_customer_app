@@ -68,11 +68,11 @@ String orderRef(String requestId) {
   return (raw.length >= 6 ? raw.substring(0, 6) : raw).toUpperCase();
 }
 
-const String kThousandsSep = '٬';
+const String kThousandsSep = ',';
 const String kDecimalSep = '٫';
 
 String _groupAr(String intPart) {
-  // الإشارة والسالب: الأرقام بس هي اللي بتتجمع، عشان -100 ما تطلعش «-٬١٠٠».
+  // الإشارة والسالب: الأرقام بس هي اللي بتتجمع، عشان -100 ما تطلعش «-,١٠٠».
   final negative = intPart.startsWith('-');
   final digits = negative ? intPart.substring(1) : intPart;
   final buf = StringBuffer();
@@ -84,7 +84,7 @@ String _groupAr(String intPart) {
   return buf.toString();
 }
 
-/// رقم بأرقام عربي-هندية وفواصل عربية: 62000 -> «٦٢٬٠٠٠»، ٢٫٥ -> «٢٫٥».
+/// رقم بأرقام عربي-هندية وفاصلة آلاف عادية: 62000 -> «٦٢,٠٠٠»، ٢٫٥ -> «٢٫٥».
 ///
 /// التنسيق الوحيد للأرقام في التطبيق: [formatEgp] للفلوس، [formatCountAr]
 /// للأعداد، و[arDigits] للنصوص اللي فيها أرقام. مفيش فورمت تاني بيبني فواصل
@@ -95,9 +95,13 @@ String formatNumberAr(num? n, {int decimals = 0}) {
   final dot = s.indexOf('.');
   final intPart = dot < 0 ? s : s.substring(0, dot);
   final frac = dot < 0 ? '' : s.substring(dot + 1);
+  // فاصل الآلاف فاصلة عادية (,) على السطر — مش الفاصلة العربية اللي بتطلع
+  // فوق في الخط. الجزء الرقمي بيتجمع كل ٣ أرقام.
   var out = _groupAr(intPart);
   if (frac.isNotEmpty) out += kDecimalSep + frac;
-  return toArabicDigits(out);
+  // الجزء الرقمي بيتعزل LTR عشان ما يتقلبش جوه سطر عربي. العزل على الرقم
+  // بس — «ج.م» والنص اللي حواليه بيفضلوا في اتجاههم.
+  return ltrIsolate(toArabicDigits(out));
 }
 
 /// Arabic-Indic digits + thousands separator + ج.م.
@@ -111,7 +115,11 @@ String formatEgp(num? amount) {
 }
 
 /// LTR isolate marks so dimension strings like 300x260x60 never reverse.
-String ltrIsolate(String text) => '\u2066$text\u2069';
+String ltrIsolate(String text) {
+  // متعزولش حاجة متعزولة خلاص: من غير كده العزل بيتكرر جوه بعضه.
+  if (text.startsWith('\u2066') && text.endsWith('\u2069')) return text;
+  return '\u2066$text\u2069';
+}
 
 /// موبايل لاتيني ومجموعات مقروءة: 010 2345 6789 — رقم التليفون استثناء من
 /// قاعدة الأرقام العربي-هندية (ADR 004)، ومعزول LTR جوه السطر العربي.

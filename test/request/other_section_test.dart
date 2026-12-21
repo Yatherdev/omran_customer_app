@@ -10,7 +10,7 @@ void main() {
   final other = omranSections.firstWhere((s) => s.id == 'other');
 
   test('كارت «أخرى» بيوصف القسم بكلام العميل', () {
-    expect(other.caption, 'أي حاجة مش من الأقسام: كرسي، رف، أي حاجة');
+    expect(other.caption, 'فكرتك تبدأ من هنا');
     expect(other.captionOverride, isNull);
   });
 

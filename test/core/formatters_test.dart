@@ -23,16 +23,16 @@ void main() {
   });
 
   test('المبلغ بأرقام عربي وبفواصل، والفاضي بيرجع فاضي', () {
-    expect(formatEgp(19280), '١٩٬٢٨٠\u00A0ج.م');
-    expect(formatEgp(500), '٥٠٠\u00A0ج.م');
+    expect(formatEgp(19280), '\u2066١٩,٢٨٠\u2069\u00A0ج.م');
+    expect(formatEgp(500), '\u2066٥٠٠\u2069\u00A0ج.م');
     expect(formatEgp(null), '');
   });
 
   test('الفواصل العربية هي التنسيق الوحيد في التطبيق', () {
-    expect(formatNumberAr(62000), '٦٢٬٠٠٠');
-    expect(formatNumberAr(2.5, decimals: 1), '٢٫٥');
+    expect(formatNumberAr(62000), '\u2066٦٢,٠٠٠\u2069');
+    expect(formatNumberAr(2.5, decimals: 1), '\u2066٢٫٥\u2069');
     expect(formatNumberAr(null), '—');
-    expect(kThousandsSep, '٬');
+    expect(kThousandsSep, ',');
     expect(kDecimalSep, '٫');
   });
 

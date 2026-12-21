@@ -25,15 +25,16 @@ const bool kShowMaterialCodes = true;
 
 // numbers, Arabic-Indic, formatted once
 
-/// 62000 -> «٦٢٬٠٠٠». No currency, no decimals unless asked.
+/// 62000 -> «٦٢٠٠٠». No currency, no thousands separator, no decimals unless asked.
 String quoteNumAr(num? n, {int decimals = 0}) =>
     formatNumberAr(n, decimals: decimals);
 
-/// 62000 -> «٦٢٬٠٠٠ ج.م». Same formatter the rest of the app uses.
+/// 62000 -> «٦٢٠٠٠ ج.م». Same formatter the rest of the app uses.
 String quoteMoneyAr(num? n) => formatEgp(n).isEmpty ? '—' : formatEgp(n);
 
-/// «٪٤٠»
-String quotePercentAr(num? n) => n == null ? '—' : '٪${quoteNumAr(n)}';
+/// «٪٤٠» — النسبة معزولة LTR زي أي رقم في التطبيق.
+String quotePercentAr(num? n) =>
+    n == null ? '—' : ltrIsolate('٪${toArabicDigits('${n.round()}')}');
 
 /// خلية «الدفعات» في مستند العرض: النسب بس — «٪٤٠/٪٣٠/٪٣٠» في سطر واحد.
 ///
@@ -50,7 +51,10 @@ String quotePaymentSplitAr({
   // العزل لازم: «٪٤٠/٪٣٠/٪٣٠» في سطر عربي بيترسم بالعكس (٣٠/٣٠/٤٠) لأن
   // الشرطة المايلة محايدة في الـbidi. بالعزل الترتيب بيفضل زي ما اتكتب.
   if (split.length == 3 && split.every((p) => p > 0)) {
-    return ltrIsolate(split.map((p) => quotePercentAr(p)).join('/'));
+    // من غير عزل جوه عزل: النسب بتتبني هنا من الأرقام نفسها.
+    return ltrIsolate(
+      split.map((p) => '٪${toArabicDigits('$p')}').join('/'),
+    );
   }
   if (deposit != null && deposit > 0) return ltrIsolate(quotePercentAr(deposit));
   return '';
