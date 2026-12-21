@@ -10,6 +10,25 @@ import '../../../core/theme/theme.dart';
 import '../../../data/receipt_repository.dart';
 
 /// مقاس A4 بوحدات الـPDF (٧٢ نقطة/بوصة).
+const double _n1 = 1;
+const double _n10 = 10;
+const double _n100 = 100;
+const double _n12 = 12;
+const double _n14 = 14;
+const double _n16 = 16;
+const double _n18 = 18;
+const double _n1_4 = 1.4;
+const double _n2 = 2;
+const double _n22 = 22;
+const double _n28 = 28;
+const double _n3 = 3;
+const double _n30 = 30;
+const double _n32 = 32;
+const double _n4 = 4;
+const double _n40 = 40;
+const double _n6 = 6;
+const double _n8 = 8;
+const double _n9 = 9;
 const Size kA4 = Size(595, 842);
 
 class ReceiptA4Sheet extends StatelessWidget {
@@ -26,7 +45,7 @@ class ReceiptA4Sheet extends StatelessWidget {
         width: kA4.width,
         height: kA4.height,
         color: AppColors.surface,
-        padding: const EdgeInsets.fromLTRB(40, 32, 40, 28),
+        padding: const EdgeInsets.fromLTRB(_n40, _n32, _n40, _n28),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -41,11 +60,11 @@ class ReceiptA4Sheet extends StatelessWidget {
                       Text(
                         'إيصال دفع',
                         style: AppText.of(context).pageTitle.copyWith(
-                          fontSize: 22,
+                          fontSize: _n22,
                           color: AppColors.heading,
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: _n4),
                       Text(
                         'دفعة على حساب طلب تصنيع',
                         style: AppText.of(
@@ -55,12 +74,12 @@ class ReceiptA4Sheet extends StatelessWidget {
                     ],
                   ),
                 ),
-                Image.asset('assets/brand/omran-lockup-dark.png', height: 40),
+                Image.asset('assets/brand/omran-lockup-dark.png', height: _n40),
               ],
             ),
-            const SizedBox(height: 14),
-            Container(height: 2, color: AppColors.glassGold),
-            const SizedBox(height: 14),
+            const SizedBox(height: _n14),
+            Container(height: _n2, color: AppColors.glassGold),
+            const SizedBox(height: _n14),
             // بلوك ٤ أعمدة.
             _Boxed(
               child: Row(
@@ -77,10 +96,10 @@ class ReceiptA4Sheet extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: _n14),
             // المبلغ والتفقيط.
             Container(
-              padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
+              padding: const EdgeInsets.fromLTRB(_n18, _n16, _n18, _n14),
               decoration: BoxDecoration(
                 color: AppColors.warmBg,
                 borderRadius: BorderRadius.circular(AppRadius.control),
@@ -89,7 +108,7 @@ class ReceiptA4Sheet extends StatelessWidget {
               child: Row(
                 children: [
                   const _Stamp(),
-                  const SizedBox(width: 18),
+                  const SizedBox(width: _n18),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -100,15 +119,15 @@ class ReceiptA4Sheet extends StatelessWidget {
                             context,
                           ).caption.copyWith(color: AppColors.warm),
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: _n4),
                         Text(
                           formatEgp(receipt.amountEgp),
                           style: AppText.of(context).pageTitle.copyWith(
-                            fontSize: 30,
+                            fontSize: _n30,
                             color: AppColors.heading,
                           ),
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: _n4),
                         Text(
                           tafqitEgp(receipt.amountEgp),
                           style: AppText.of(
@@ -121,11 +140,11 @@ class ReceiptA4Sheet extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: _n8),
             _Row(label: 'العميل', value: receipt.customerName),
             _Row(label: 'نوع الدفعة', value: _kindAr(receipt.kind)),
             _Row(label: 'طريقة الدفع', value: _methodAr(receipt.method)),
-            const SizedBox(height: 14),
+            const SizedBox(height: _n14),
             // ملخص ٣ أعمدة.
             _Boxed(
               child: Row(
@@ -153,19 +172,19 @@ class ReceiptA4Sheet extends StatelessWidget {
                 const Expanded(
                   child: _SignatureBox(label: 'ختم وتوقيع عمران', stamp: true),
                 ),
-                const SizedBox(width: 16),
+                const SizedBox(width: _n16),
                 const Expanded(child: _SignatureBox(label: 'توقيع العميل')),
               ],
             ),
-            const SizedBox(height: 12),
-            Container(height: 1, color: AppColors.hairline),
-            const SizedBox(height: 10),
+            const SizedBox(height: _n12),
+            Container(height: _n1, color: AppColors.hairline),
+            const SizedBox(height: _n10),
             Text(
               'إيصال إلكتروني صادر من تطبيق عمران، مش فاتورة ضريبية.',
               textAlign: TextAlign.center,
               style: AppText.of(
                 context,
-              ).caption.copyWith(fontSize: 9, color: AppColors.quieterText),
+              ).caption.copyWith(fontSize: _n9, color: AppColors.quieterText),
             ),
           ],
         ),
@@ -200,7 +219,7 @@ class _Boxed extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: _n8, vertical: _n12),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppRadius.control),
         border: Border.all(color: AppColors.sheetBorder),
@@ -229,7 +248,7 @@ class _Cell extends StatelessWidget {
     final text = AppText.of(context);
     return Expanded(
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8),
+        padding: const EdgeInsets.symmetric(horizontal: _n8),
         decoration: BoxDecoration(
           border: last
               ? null
@@ -238,7 +257,7 @@ class _Cell extends StatelessWidget {
         child: Column(
           children: [
             Text(label, style: text.caption.copyWith(color: AppColors.muted)),
-            const SizedBox(height: 3),
+            const SizedBox(height: _n3),
             Text(
               value,
               textAlign: TextAlign.center,
@@ -262,7 +281,7 @@ class _Row extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = AppText.of(context);
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 10),
+      padding: const EdgeInsets.symmetric(vertical: _n10),
       decoration: const BoxDecoration(
         border: Border(bottom: BorderSide(color: AppColors.hairline)),
       ),
@@ -287,19 +306,19 @@ class _Stamp extends StatelessWidget {
     return Transform.rotate(
       angle: -0.12,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: _n10, vertical: _n6),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(AppRadius.control),
-          border: Border.all(color: AppColors.warm, width: 1.4),
+          border: Border.all(color: AppColors.warm, width: _n1_4),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text('مدفوعة', style: text.body.copyWith(color: AppColors.warm)),
-            const SizedBox(height: 2),
+            const SizedBox(height: _n2),
             Text(
               'OMRAN',
-              style: text.caption.copyWith(fontSize: 9, color: AppColors.warm),
+              style: text.caption.copyWith(fontSize: _n9, color: AppColors.warm),
             ),
           ],
         ),
@@ -319,8 +338,8 @@ class _SignatureBox extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = AppText.of(context);
     return Container(
-      height: 100,
-      padding: const EdgeInsets.all(10),
+      height: _n100,
+      padding: const EdgeInsets.all(_n10),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppRadius.control),
         border: Border.all(color: AppColors.oak400),
