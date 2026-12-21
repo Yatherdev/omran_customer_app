@@ -72,22 +72,27 @@ class AppFlowBody extends StatelessWidget {
               backgroundColor: AppColors.stepTrack,
             ),
           ),
+        // الفوتر: ارتفاعه من محتواه، وتحته المساحة الآمنة للجهاز — مفيش
+        // ارتفاع ثابت بيزق المحتوى بره الشاشة.
         if (primary != null || secondary != null)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpace.screenPadding,
-              AppSpace.x2,
-              AppSpace.screenPadding,
-              AppSpace.x4,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (primary != null) primary!,
-                if (primary != null && secondary != null)
-                  const SizedBox(height: AppSpace.blockGap),
-                if (secondary != null) secondary!,
-              ],
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpace.screenPadding,
+                AppSpace.x2,
+                AppSpace.screenPadding,
+                AppSpace.x4,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (primary != null) primary!,
+                  if (primary != null && secondary != null)
+                    const SizedBox(height: AppSpace.blockGap),
+                  if (secondary != null) secondary!,
+                ],
+              ),
             ),
           ),
       ],

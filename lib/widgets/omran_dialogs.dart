@@ -139,6 +139,14 @@ class OmranDialog extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // النص الطويل (زي شروط العقد) بيسكرول جوه الدايلوج، والزرار
+              // بيفضل ظاهر — مفيش overflow مهما كان طول النص أو مقاس الخط.
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
               Container(
                 width: 44,
                 height: 44,
@@ -185,6 +193,10 @@ class OmranDialog extends StatelessWidget {
                   ),
                 ),
               ],
+                    ],
+                  ),
+                ),
+              ),
               const SizedBox(height: AppSpace.s18),
               if (primaryLabel != null)
                 _DialogButton(

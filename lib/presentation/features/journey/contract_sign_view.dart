@@ -236,7 +236,11 @@ class ContractSignView extends StatelessWidget {
             ],
           ),
         ),
-        Container(
+        // الشريط السفلي: ارتفاعه من محتواه، وتحته مساحة آمنة للجهاز.
+        // مفيش ارتفاع ثابت بيزق المحتوى بره الشاشة.
+        SafeArea(
+          top: false,
+          child: Container(
           padding: const EdgeInsets.fromLTRB(
             AppSpace.screenPadding,
             AppSpace.s10,
@@ -250,8 +254,8 @@ class ContractSignView extends StatelessWidget {
           child: Row(
             children: [
               Expanded(
-                child: SizedBox(
-                  height: AppSize.button,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: AppSize.button),
                   child: FilledButton(
                     onPressed: busy ? null : onSign,
                     style: FilledButton.styleFrom(
@@ -280,8 +284,8 @@ class ContractSignView extends StatelessWidget {
               ),
               const SizedBox(width: AppSpace.s8),
               Expanded(
-                child: SizedBox(
-                  height: AppSize.button,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: AppSize.button),
                   child: OutlinedButton.icon(
                     onPressed: onRead,
                     icon: const Icon(Icons.description_outlined,
@@ -304,6 +308,7 @@ class ContractSignView extends StatelessWidget {
               ),
             ],
           ),
+        ),
         ),
       ],
     );

@@ -58,7 +58,9 @@ void main() {
   _sealNumberTests();
 
   test('الثابت والتحويل بيرجّعوا نفس الـ١١ رقم', () {
-    expect(WorkshopInfo.vodafoneCash, '٠١٥٠٧١١٦٣١٥');
+    // الرقم بيتعرض لاتيني (استثناء ADR 004)، والتحويل لنفس الأرقام.
+    expect(WorkshopInfo.vodafoneCash, '01507116315');
+    expect(WorkshopInfo.vodafoneCashDial, '01507116315');
     expect(arDigits('01507116315'), '٠١٥٠٧١١٦٣١٥');
     expect(WorkshopInfo.vodafoneCash.length, 11);
   });

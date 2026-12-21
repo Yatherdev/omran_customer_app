@@ -349,7 +349,10 @@ class _SignSheetState extends State<_SignSheet> {
       child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),
-          child: Column(
+          // المحتوى بيسكرول: الكيبورد بياكل نص الشاشة، فالشيت مابيطلعش
+          // بره الشاشة ولا يعمل overflow.
+          child: SingleChildScrollView(
+            child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -398,6 +401,7 @@ class _SignSheetState extends State<_SignSheet> {
               const SizedBox(height: 12),
               AppButton(label: 'وقّع العقد', onPressed: _confirm),
             ],
+          ),
           ),
         ),
       ),
