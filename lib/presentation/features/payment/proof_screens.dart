@@ -324,7 +324,11 @@ class ProofReviewScreen extends ConsumerWidget {
             error: paymentAsync.error!,
             stack: paymentAsync.stackTrace,
           ),
-          onRetry: () => ref.invalidate(depositPaymentProvider(requestId)),
+          onRetry: () {
+            // نفس حاجة الشاشة بتراقبها: الدفعة نفسها (مش العربون بس).
+            ref.invalidate(orderPaymentProvider(paymentId));
+            ref.invalidate(depositPaymentProvider(requestId));
+          },
         ),
       );
     }
@@ -391,7 +395,7 @@ class ProofReviewScreen extends ConsumerWidget {
               const SizedBox(height: 8),
               Text(
                 'بنراجع التحويل وبنأكدلك في أقرب وقت، '
-                'غالبًا خلال ${hours.isEmpty ? 24 : hours} ساعة',
+                'غالبًا خلال ${toArabicDigits('${hours.isEmpty ? 24 : hours}')} ساعة',
                 textAlign: TextAlign.center,
                 style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
               ),

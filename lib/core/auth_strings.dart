@@ -64,6 +64,7 @@ abstract final class AuthStrings {
 
   // field validation
   static const vEmailEmpty = 'اكتب إيميلك';
+  static const vEmailInvalid = 'الإيميل مش مظبوط — اتأكد من الصيغة.';
   static const vEmailMalformed = 'الإيميل ده مش صحيح';
   static const vPasswordEmpty = 'اكتب كلمة السر';
   static const vNameEmpty = 'اكتب اسمك';
@@ -159,5 +160,13 @@ abstract final class AuthStrings {
 }
 
 /// فحص الإيميل في شاشات الدخول والتسجيل والنسيان. نفس الفحص في التلاتة.
-String? emailFieldError(String value) =>
-    value.trim().isEmpty ? AuthStrings.vEmailEmpty : null;
+/// فاضي → رسالة الفراغ، وصيغة غلط → رسالة الصيغة (بدل ما تتبعت للسيرفر
+/// وترجع برسالة عامة).
+final RegExp _emailPattern = RegExp(r'^[\w.+-]+@[\w-]+\.[\w.-]{2,}$');
+
+String? emailFieldError(String value) {
+  final v = value.trim();
+  if (v.isEmpty) return AuthStrings.vEmailEmpty;
+  if (!_emailPattern.hasMatch(v)) return AuthStrings.vEmailInvalid;
+  return null;
+}

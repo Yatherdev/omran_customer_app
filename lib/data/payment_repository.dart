@@ -205,11 +205,15 @@ class PaymentRepository {
 
   /// Latest payment row for a request (deposit obligation).
   Future<OrderPayment?> fetchDepositPayment(String requestId) async {
+    // العربون بيتكرر مع كل نسخة عرض (القيد الفريد على request_id + version_id
+    // + kind)، فبناخد أحدث عربون بدل maybeSingle اللي بيرمي على أكتر من صف.
     final rows = await _client
         .from('order_payments')
         .select()
         .eq('request_id', requestId)
         .eq('kind', 'deposit')
+        .order('created_at', ascending: false)
+        .limit(1)
         .maybeSingle();
     if (rows == null) return null;
     return OrderPayment.fromJson(rows);

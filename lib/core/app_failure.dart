@@ -83,6 +83,38 @@ class KnownCode {
 }
 
 const Map<String, KnownCode> kProjectCodes = <String, KnownCode>{
+  // المعاينة والمقاسات (inspection_flow).
+  'inspection_exists': KnownCode(
+    'INSP',
+    'عندك طلب معاينة شغّال بالفعل — استنى تأكيد الميعاد أو الغيه الأول.',
+    AppFailureKind.conflict,
+  ),
+  'inspection_already_done': KnownCode(
+    'INSP-DONE',
+    'المعاينة اتعملت خلاص، مش محتاج تحجز تاني.',
+    AppFailureKind.conflict,
+  ),
+  'inspection_not_cancellable': KnownCode(
+    'INSP-STATE',
+    'المعاينة اتأكدت أو خلصت — مش ممكن تتلغي من هنا. كلّمنا في المحادثة.',
+    AppFailureKind.conflict,
+  ),
+  'not_inspection': KnownCode(
+    'INSP-KIND',
+    'الحجز ده مش معاينة.',
+    AppFailureKind.validation,
+  ),
+  'address_required': KnownCode(
+    'ADDR',
+    'اكتب العنوان اللي المعاينة تروحه.',
+    AppFailureKind.validation,
+    retryable: true,
+  ),
+  'delivery_not_recorded': KnownCode(
+    'DELIV',
+    'التسليم لسه متسجلش عند عمران — التقييم بيفتح بعد التسليم.',
+    AppFailureKind.conflict,
+  ),
   // الدفعات
   'pay_split_missing': KnownCode(
     'PAY-SPLIT',

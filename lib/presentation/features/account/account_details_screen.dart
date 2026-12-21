@@ -70,14 +70,12 @@ class _AccountDetailsScreenState extends ConsumerState<AccountDetailsScreen> {
   }
 
   void _markDirty() {
-    if (!_dirty &&
-        (_name.text != _initialName ||
-            _phone.text != _initialPhone ||
-            _area.text != _initialArea ||
-            _email.text != _initialEmail ||
-            _birthDate != _initialBirth)) {
-      setState(() => _dirty = true);
-    }
+    final dirty = _name.text != _initialName ||
+        _phone.text != _initialPhone ||
+        _area.text != _initialArea ||
+        _email.text != _initialEmail ||
+        _birthDate != _initialBirth;
+    if (dirty != _dirty) setState(() => _dirty = dirty);
   }
 
   Future<void> _pickBirthDate() async {

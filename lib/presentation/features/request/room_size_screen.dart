@@ -118,6 +118,9 @@ class _RoomSizeScreenState extends ConsumerState<RoomSizeScreen> {
         final row = _room.fields[f.key];
         if (row is Map && row['value_cm'] is num) {
           _controller(f.key).text = (row['value_cm'] as num).toString();
+        } else if (row is Map && row['source'] == 'unknown') {
+          // العميل قال «مش عارف»: مفيش تقدير يتكتب مكانه.
+          continue;
         } else if (f.defaultCm != null) {
           _controller(f.key).text = f.defaultCm.toString();
           _ctl.setField(

@@ -12,6 +12,7 @@ import '../../../core/kit/app_sections.dart';
 import '../../../data/catalog_repository.dart';
 import '../../../data/models.dart';
 import '../../../data/request_repository.dart';
+import 'room_category.dart';
 import 'room_journey.dart';
 import 'section_content.dart';
 
@@ -29,13 +30,15 @@ Future<String?> startSingleSection({
   try {
     final name = section.title.trim();
     final rows = await ref.read(catalogRepositoryProvider).fetchCategories();
-    final byName = <String, Category>{
-      for (final c in rows) c.nameAr.trim(): c,
-    };
     // القسم لازم يكون له فئة في الداتابيز قبل ما نحفظ أي حاجة، وإلا الطلب
     // بيتسجل من غير قسم ورسالة الخطأ تبقى عامة.
-    final category = byName[name];
-    if (category == null || category.id.isEmpty) {
+    // نفس البحث المطبَّع اللي في شاشة اختيار الأوضة (همزات/تشكيل/مسافات)،
+    // وإلا أي فرق كتابة بيخلي القسم «مش متاح» رغم إنه موجود.
+    final index = CategoryIndex(<String, String>{
+      for (final c in rows) c.nameAr: c.id,
+    });
+    final categoryId = index.idFor(name, roomKey: roomKeyFor(name)) ?? '';
+    if (categoryId.isEmpty) {
       // مش خطأ شبكة: القسم نفسه مش موجود في الكتالوج، وبيتسجل بكوده عشان
       // نعرف أي قسم اللي ناقص.
       AppErrorReporter.instance.report(
@@ -49,7 +52,6 @@ Future<String?> startSingleSection({
       );
       return 'القسم «$name» مش متاح دلوقتي، جرّب تاني بعد شوية.';
     }
-    final categoryId = category.id;
     final room = PickedRoom(
       roomKey: roomKeyFor(name),
       categoryId: categoryId,

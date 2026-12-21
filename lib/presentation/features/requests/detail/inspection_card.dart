@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/app_failure.dart';
 import '../../../../core/formatters.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../data/inspection_repository.dart';
@@ -248,7 +249,7 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
       useSafeArea: true,
       backgroundColor: Colors.transparent,
       builder: (_) => _InspectionSheet(
-        initialAddress: (widget.request['address_text'] as String?) ??
+        initialAddress: (widget.request['area_text'] as String?) ??
             (widget.request['address'] as String?) ??
             '',
       ),
@@ -273,10 +274,11 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
       if (mounted) {
         showOmranToast(context, 'تم إرسال طلب المعاينة، والشركة هتأكد الميعاد.');
       }
-    } catch (_) {
-      if (mounted) {
-        showOmranToast(context, 'مش قادرين نحجز المعاينة دلوقتي، جرّب تاني.');
-      }
+    } catch (e) {
+      // كود الخادم (inspection_exists / bad_date / address_required …) ليه
+      // رسالة عربية محددة في failureFrom، والعميل لازم يعرف غلطه في إيه.
+      final failure = failureFrom(e, operation: 'request_inspection');
+      if (mounted) showOmranToast(context, failure.message);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -289,8 +291,9 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
       await ref.read(inspectionRepositoryProvider).cancel(bookingId);
       ref.invalidate(requestInspectionProvider(widget.requestId));
       if (mounted) showOmranToast(context, 'اتلغت المعاينة.');
-    } catch (_) {
-      if (mounted) showOmranToast(context, 'مش قادرين نلغي المعاينة دلوقتي.');
+    } catch (e) {
+      final failure = failureFrom(e, operation: 'cancel_inspection');
+      if (mounted) showOmranToast(context, failure.message);
     } finally {
       if (mounted) setState(() => _busy = false);
     }

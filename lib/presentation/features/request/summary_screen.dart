@@ -23,6 +23,7 @@ import '../../../widgets/app_section_label.dart';
 import '../../../widgets/app_skeleton.dart';
 import '../../../widgets/app_summary_row.dart';
 import '../../../widgets/app_thumb_strip.dart';
+import '../../../core/app_failure.dart';
 import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/formatters.dart';
@@ -198,7 +199,11 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
         pushOnce(context, '/request/${widget.requestId}/sent');
         return;
       }
-      setState(() => _error = failure.messageAr);
+      // فشل الشبكة بيشغّل بانر «مفيش نت» بدل رسالة عامة.
+      setState(() {
+        _error = failure.messageAr;
+        _offline = failureFrom(e).kind == AppFailureKind.offline;
+      });
     } finally {
       if (mounted) setState(() => _submitting = false);
     }

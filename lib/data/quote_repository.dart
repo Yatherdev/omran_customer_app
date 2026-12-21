@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../core/error_log.dart';
 import 'auth_repository.dart';
 import 'models.dart';
 
@@ -214,7 +215,9 @@ class QuoteRepository {
             'p_version_id': versionId,
           })) as String? ??
           '';
-    } catch (_) {
+    } catch (e) {
+      // الهيدر بيفضل من غير اسم الورشة، لكن الفشل لازم يبان في السجل.
+      logError('quote_repository.get_quote_issuer', e);
       issuer = '';
     }
 
