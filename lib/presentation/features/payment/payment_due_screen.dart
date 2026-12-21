@@ -150,13 +150,19 @@ class PaymentDueScreen extends ConsumerWidget {
                         ),
                       ),
                     ),
-                    Text(
-                      '${arDigits(paidPct)}٪ مدفوع',
-                      style: AppText.of(context).caption.copyWith(
-                            color: paidPct >= 40
-                                ? AppColors.onDarkSoft
-                                : AppColors.heading,
-                          ),
+                    // النسبة على خلفية بيضا صغيرة عشان تتقرا فوق الجزء المدفوع وفوق الفاضي.
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        '${arDigits(paidPct)}٪ مدفوع',
+                        style: AppText.of(context)
+                            .caption
+                            .copyWith(color: AppColors.heading),
+                      ),
                     ),
                   ],
                 ),
