@@ -96,5 +96,5 @@ final class AppPrint {
 
   /// رقم كبير في الإيصال — ٤٠ / ٨٠٠
   TextStyle get amount => _step(
-      size: 40, weight: 7, family: AppText.kufi, height: 1.2, letterSpacing: -1);
+      size: 40, weight: 8, family: AppText.kufi, height: 1.2, letterSpacing: -1);
 }

@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -13,8 +12,8 @@ import 'package:share_plus/share_plus.dart';
 import '../../../core/error_log.dart';
 import '../../../core/formatters.dart';
 import '../../../core/kit/app_glyphs.dart';
+import '../../../core/tafqit.dart';
 import '../../../core/theme/theme.dart';
-import '../../../core/workshop_info.dart';
 import '../../../data/receipt_repository.dart';
 import '../../../widgets/feedback.dart';
 import '../../../widgets/app_skeleton.dart';
@@ -135,130 +134,159 @@ class _ReceiptSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // المعادلة لازم تقفل دايمًا: إجمالي الطلب − المدفوع = المتبقي.
+    assert(
+      (receipt.orderTotalEgp - receipt.orderPaidEgp - receipt.orderRemainingEgp)
+              .abs() <
+          0.01,
+      'الإيصال مش متوازن: ${receipt.orderTotalEgp} - '
+      '${receipt.orderPaidEgp} != ${receipt.orderRemainingEgp}',
+    );
     final s = Sizes.of(context);
     final text = AppPrint.of(context);
-    final company = receipt.companyName.isEmpty
-        ? WorkshopInfo.name
-        : receipt.companyName;
-    final address = receipt.companyAddress.isEmpty
-        ? WorkshopInfo.address
-        : receipt.companyAddress;
+    final date = formatDateAr(receipt.paidAt ?? receipt.issuedAt);
 
-    return GlassCard(
-      radius: AppRadius.glassSheet,
-      fill: AppColors.glassCardStrong,
-      shadows: AppShadow.glassSheet,
-      padding: EdgeInsets.zero,
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: s.radius(AppRadius.glassSheet),
+        border: Border.all(color: AppColors.sheetBorder),
+      ),
+      padding: EdgeInsetsDirectional.fromSTEB(
+          s.d(16), s.d(16), s.d(16), s.d(16)),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: EdgeInsetsDirectional.fromSTEB(
-                s.d(20), s.d(22), s.d(20), s.d(20)),
-            child: Column(
-              children: [
-                Image.asset(
-                  'assets/brand/omran-lockup-dark.png',
-                  height: s.d(AppSize.glassLogo),
-                ),
-                SizedBox(height: s.d(10)),
-                Text(company, style: text.title.copyWith(color: AppColors.glassInk), textAlign: TextAlign.center),
-                SizedBox(height: s.d(6)),
-                Text(address, style: text.meta.copyWith(color: AppColors.glassSoft), textAlign: TextAlign.center),
-                Text(
-                  '${ltrIsolate(WorkshopInfo.phone1Dial)} • '
-                  '${ltrIsolate(WorkshopInfo.phone2Dial)}',
-                  style: text.meta.copyWith(color: AppColors.glassSoft),
-                  textAlign: TextAlign.center,
-                ),
-              ],
-            ),
-          ),
-          const _Perforation(),
-          Padding(
-            padding: EdgeInsetsDirectional.fromSTEB(
-                s.d(20), s.d(18), s.d(20), s.d(20)),
-            child: Column(
-              children: [
-                Row(
+          // الترويسة: العنوان يمين واللوجو شمال، وتحتها الخط الذهبي.
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('إيصال دفع', style: text.title.copyWith(color: AppColors.heading)),
-                          SizedBox(height: s.d(5)),
-                          Text(
-                            'رقم الإيصال ${ltrIsolate(receipt.receiptNo)} • طلب ${ltrIsolate(receipt.orderNumber)}',
-                            style: text.meta.copyWith(color: AppColors.glassSoft),
-                          ),
-                        ],
-                      ),
+                    Text(
+                      'إيصال دفع',
+                      style: text.title.copyWith(color: AppColors.heading),
                     ),
-                    const _OkChip(label: 'مدفوعة'),
+                    SizedBox(height: s.d(4)),
+                    Text(
+                      'دفعة على حساب طلب تصنيع',
+                      style: text.meta.copyWith(color: AppColors.muted),
+                    ),
                   ],
                 ),
-                SizedBox(height: s.d(14)),
-                _Kv(label: 'التاريخ', value: formatDateAr(receipt.paidAt ?? receipt.issuedAt)),
-                _Kv(label: 'العميل', value: receipt.customerName),
-                _Kv(label: 'نوع الدفعة', value: _kindAr(receipt.kind)),
-                _Kv(label: 'طريقة الدفع', value: _methodAr(receipt.method)),
-                SizedBox(height: s.d(16)),
-                Container(
-                  width: double.infinity,
-                  padding: EdgeInsetsDirectional.fromSTEB(
-                      s.d(18), s.d(18), s.d(18), s.d(16)),
-                  decoration: BoxDecoration(
-                    borderRadius: s.radius(AppRadius.glassAmount),
-                    border: Border.all(color: AppColors.glassBorder),
-                    gradient: const LinearGradient(
-                      begin: Alignment(0.86, -1),
-                      end: Alignment(-0.86, 1),
-                      colors: [
-                        AppColors.glassAmountTop,
-                        AppColors.glassAmountMid,
-                        AppColors.glassAmountBottom,
-                      ],
-                      stops: [0, 0.55, 1],
-                    ),
-                  ),
+              ),
+              SizedBox(width: s.d(10)),
+              Image.asset(
+                'assets/brand/omran-lockup-dark.png',
+                height: s.d(AppSize.glassLogo),
+              ),
+            ],
+          ),
+          SizedBox(height: s.d(12)),
+          Container(height: s.d(1.5), color: AppColors.glassGold),
+          SizedBox(height: s.d(14)),
+          // شبكة ٢×٢: رقم الإيصال والحالة يمين، رقم الطلب والتاريخ شمال.
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: _Field(
+                  label: 'رقم الإيصال',
+                  value: receipt.receiptNo,
+                  center: true,
+                ),
+              ),
+              Expanded(
+                child: _Field(
+                  label: 'رقم الطلب',
+                  value: receipt.orderNumber,
+                  center: true,
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: s.d(12)),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: _Field(
+                  label: 'الحالة',
+                  value: 'مدفوعة',
+                  valueColor: AppColors.deepSuccess,
+                  center: true,
+                ),
+              ),
+              Expanded(
+                child: _Field(
+                  label: 'التاريخ',
+                  value: date,
+                  center: true,
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: s.d(14)),
+          // بلوك المبلغ: المبلغ والتفقيط، والختم على الشمال.
+          Container(
+            padding: EdgeInsetsDirectional.fromSTEB(
+                s.d(14), s.d(14), s.d(14), s.d(12)),
+            decoration: BoxDecoration(
+              color: AppColors.warmBg,
+              borderRadius: s.radius(AppRadius.glassAmount),
+              border: Border.all(color: AppColors.warmBorder),
+            ),
+            child: Row(
+              children: [
+                const _PaidStamp(),
+                SizedBox(width: s.d(12)),
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('المبلغ المدفوع', style: text.meta.copyWith(color: AppColors.glassFaint)),
-                      SizedBox(height: s.d(6)),
-                      // المبالغ الكبيرة بتصغّر بدل ما تعدّي بره الكارت.
+                      Text(
+                        'المبلغ المدفوع',
+                        style: text.meta.copyWith(color: AppColors.warm),
+                      ),
+                      SizedBox(height: s.d(4)),
                       FittedBox(
                         fit: BoxFit.scaleDown,
                         alignment: AlignmentDirectional.centerStart,
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.baseline,
-                          textBaseline: TextBaseline.alphabetic,
-                          children: [
-                            Text(ltrIsolate(formatNumberAr(receipt.amountEgp)),
-                                style: text.amount.copyWith(color: AppColors.primary)),
-                            SizedBox(width: s.d(6)),
-                            Text('ج.م', style: text.meta.copyWith(color: AppColors.glassGold)),
-                          ],
+                        child: Text(
+                          formatEgp(receipt.amountEgp),
+                          style: text.amount.copyWith(
+                            color: AppColors.heading,
+                            fontFamily: AppText.sans,
+                          ),
                         ),
                       ),
-                      SizedBox(height: s.d(7)),
+                      SizedBox(height: s.d(4)),
                       Text(
-                        'من إجمالي ${ltrIsolate(formatNumberAr(receipt.orderTotalEgp))} ج.م • '
-                        'متبقي ${ltrIsolate(formatNumberAr(receipt.orderRemainingEgp))} ج.م',
-                        style: text.meta.copyWith(color: AppColors.glassFaint),
+                        tafqitEgp(receipt.amountEgp),
+                        style: text.meta.copyWith(color: AppColors.muted),
                       ),
                     ],
                   ),
                 ),
-                SizedBox(height: s.d(16)),
-                Text(
-                  'إيصال إلكتروني صادر من تطبيق عمران، مش فاتورة ضريبية.',
-                  style: text.tiny.copyWith(color: AppColors.glassMeta),
-                  textAlign: TextAlign.center,
-                ),
               ],
             ),
+          ),
+          SizedBox(height: s.d(6)),
+          _Kv(label: 'العميل', value: receipt.customerName),
+          _Kv(label: 'نوع الدفعة', value: _kindAr(receipt.kind)),
+          _Kv(label: 'طريقة الدفع', value: _methodAr(receipt.method)),
+          _Kv(label: 'إجمالي الطلب', value: formatEgp(receipt.orderTotalEgp)),
+          _Kv(
+            label: 'المتبقي بعد الدفعة',
+            value: formatEgp(receipt.orderRemainingEgp),
+          ),
+          SizedBox(height: s.d(12)),
+          Text(
+            'إيصال إلكتروني صادر من تطبيق عمران، مش فاتورة ضريبية.',
+            style: text.tiny.copyWith(color: AppColors.quieterText),
+            textAlign: TextAlign.center,
           ),
         ],
       ),
@@ -277,10 +305,82 @@ class _ReceiptSheet extends StatelessWidget {
         null || '' => 'مش متسجلة',
         'vodafone_cash' || 'vodafone' => 'فودافون كاش',
         'instapay' => 'إنستاباي',
-        'cash' => 'كاش',
+        'cash' || 'cash_at_workshop' => 'كاش',
         'bank' || 'transfer' => 'تحويل بنكي',
         _ => method,
       };
+}
+
+/// خانة بعنوان صغير فوق وقيمة تحتها.
+class _Field extends StatelessWidget {
+  const _Field({
+    required this.label,
+    required this.value,
+    this.center = false,
+    this.valueColor,
+  });
+
+  final String label;
+  final String value;
+  final bool center;
+  final Color? valueColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Sizes.of(context);
+    final text = AppPrint.of(context);
+    return Column(
+      crossAxisAlignment:
+          center ? CrossAxisAlignment.center : CrossAxisAlignment.end,
+      children: [
+        Text(label, style: text.meta.copyWith(color: AppColors.muted)),
+        SizedBox(height: s.d(3)),
+        Text(
+          value,
+          style: text.body.copyWith(
+            color: valueColor ?? AppColors.heading,
+          ),
+          textAlign: center ? TextAlign.center : TextAlign.end,
+        ),
+      ],
+    );
+  }
+}
+
+/// ختم «مدفوعة» المائل على بلوك المبلغ.
+class _PaidStamp extends StatelessWidget {
+  const _PaidStamp();
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Sizes.of(context);
+    final text = AppPrint.of(context);
+    return Transform.rotate(
+      angle: -0.12,
+      child: Container(
+        padding: EdgeInsetsDirectional.symmetric(
+            horizontal: s.d(10), vertical: s.d(8)),
+        decoration: BoxDecoration(
+          borderRadius: s.radius(AppRadius.control),
+          border: Border.all(color: AppColors.warm, width: 1.2),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'مدفوعة',
+              style: text.tiny.copyWith(color: AppColors.warm),
+            ),
+            SizedBox(height: s.d(2)),
+            Text(
+              'OMRAN',
+              style: text.tiny.copyWith(color: AppColors.warm),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _Kv extends StatelessWidget {
@@ -315,70 +415,5 @@ class _Kv extends StatelessWidget {
   }
 }
 
-class _OkChip extends StatelessWidget {
-  const _OkChip({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final s = Sizes.of(context);
-    return Container(
-      padding: EdgeInsetsDirectional.symmetric(horizontal: s.d(12), vertical: s.d(5)),
-      decoration: BoxDecoration(
-        color: AppColors.glassOkFill,
-        borderRadius: s.radius(AppRadius.glassPill),
-        border: Border.all(color: AppColors.glassOkLine),
-      ),
-      child: Text(label, style: AppPrint.of(context).tiny.copyWith(color: AppColors.success)),
-    );
-  }
-}
 
 /// خط التقطيع المنقّط بين ترويسة الشركة وباقي الإيصال.
-class _Perforation extends StatelessWidget {
-  const _Perforation();
-
-  @override
-  Widget build(BuildContext context) {
-    final s = Sizes.of(context);
-    return SizedBox(
-      height: s.d(1),
-      width: double.infinity,
-      child: CustomPaint(
-        painter: _DashPainter(
-          color: AppColors.glassPerforation,
-          dash: s.d(7),
-          gap: s.d(5),
-        ),
-      ),
-    );
-  }
-}
-
-class _DashPainter extends CustomPainter {
-  const _DashPainter({required this.color, required this.dash, required this.gap});
-
-  final Color color;
-  final double dash;
-  final double gap;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..strokeWidth = size.height;
-    final y = size.height / 2;
-    for (var x = 0.0; x < size.width; x += dash + gap) {
-      canvas.drawLine(
-        Offset(x, y),
-        Offset(math.min(x + dash, size.width), y),
-        paint,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_DashPainter old) =>
-      old.color != color || old.dash != dash || old.gap != gap;
-}
