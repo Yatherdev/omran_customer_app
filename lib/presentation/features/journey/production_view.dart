@@ -14,7 +14,7 @@ class OmranStage {
 
   final String title;
 
-  /// done / current / next
+  /// done / current / next / skipped
   final String state;
   final String? note;
 
@@ -176,7 +176,11 @@ class _StageRow extends StatelessWidget {
   Widget build(BuildContext context) {
     // المرحلة اللي لسه ما بدأتش بتقول «لسه ما بدأ» بدل ما تسيب سطر فاضي.
     final stateLabel = stage.dateLabel ??
-        (stage.state == 'next' ? 'لسه ما بدأ' : null);
+        switch (stage.state) {
+          'next' => 'لسه ما بدأ',
+          'skipped' => 'اتخطّت',
+          _ => null,
+        };
     final done = stage.state == 'done';
     final current = stage.state == 'current';
     final fill = done

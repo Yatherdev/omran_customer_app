@@ -122,6 +122,9 @@ class _ProductionBody extends ConsumerWidget {
     final lead = (data['lead_days'] as num?)?.toInt() ?? 0;
     final elapsed = (data['elapsed_days'] as num?)?.toInt() ?? 0;
     final delivery = formatDateAr(data['delivery_date'] as String?);
+    // الورشة بتسجل أي مرحلة مش بالترتيب، فممكن التسليم يتسجل والتصنيع لأ.
+    final lastRecorded =
+        _visibleStages.lastIndexWhere((key) => byKey[key] != null);
 
     return ProductionView(
       progressLabel: 'مدة التنفيذ',
@@ -131,11 +134,12 @@ class _ProductionBody extends ConsumerWidget {
       progress: lead > 0 ? elapsed / lead : 0,
       progressNote: delivery.isEmpty ? null : 'التسليم المتوقع $delivery',
       stages: [
-        for (final key in _visibleStages)
-          _stageOf(context, ref, key, byKey[key]),
+        for (var i = 0; i < _visibleStages.length; i++)
+          _stageOf(context, ref, _visibleStages[i], byKey[_visibleStages[i]],
+              // أي مرحلة قبل آخر مرحلة متسجلة وملهاش سجل = الورشة عدّتها.
+              skipped: i < lastRecorded),
       ],
       onChat: onChat,
-      footNote: 'كل مرحلة بتتصوّر من الورشة قبل ما اللي بعدها تبدأ',
     );
   }
 
@@ -143,7 +147,8 @@ class _ProductionBody extends ConsumerWidget {
   /// التاريخ بيتكتب زي ما الورشة سجلته، ومن غير كلام عن «خلص» لأن
   /// الداتا بتقول إن المرحلة بدأت بس.
   OmranStage _stageOf(BuildContext context, WidgetRef ref, String key,
-      Map<dynamic, dynamic>? record) {
+      Map<dynamic, dynamic>? record,
+      {bool skipped = false}) {
     final happenedOn = formatDateAr(record?['happened_on'] as String?);
     final photos = (record?['photos'] as List? ?? const [])
         .whereType<Map<dynamic, dynamic>>()
@@ -155,7 +160,7 @@ class _ProductionBody extends ConsumerWidget {
     final note = (record?['note'] as String?)?.trim();
     return OmranStage(
       title: _stageTitles[key] ?? key,
-      state: record == null ? 'next' : 'current',
+      state: record == null ? (skipped ? 'skipped' : 'next') : 'current',
       note: (note == null || note.isEmpty) ? null : note,
       dateLabel: happenedOn.isEmpty ? null : happenedOn,
       photos: [for (final url in urls) NetworkImage(url)],
