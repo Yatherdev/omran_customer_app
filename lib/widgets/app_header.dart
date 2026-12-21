@@ -49,14 +49,17 @@ class AppHeader extends StatelessWidget {
         // العنوان في منتصف الشاشة فعلًا: الطبقة اللي في النص ليها نفس
         // المسافة على الاتجاهين، فالوسط هو وسط العرض الكامل — مش وسط
         // المساحة اللي بعد زرار الرجوع. الزرار والإجراء فوقها على الجانبين.
-        child: Stack(
+        child: SizedBox(
+          width: double.infinity,
+          child: Stack(
           alignment: AlignmentDirectional.center,
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSize.backTap + AppSpace.blockGap - _backInset,
               ),
-              child: Column(
+              child: Center(
+                child: Column(
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.center,
@@ -77,6 +80,7 @@ class AppHeader extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                 ],
+              ),
               ),
             ),
             Positioned.fill(
@@ -106,6 +110,7 @@ class AppHeader extends StatelessWidget {
             ),
           ],
         ),
+          ),
         ),
         ),
         const _OfflineStrip(),
