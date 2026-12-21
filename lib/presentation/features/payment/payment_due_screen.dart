@@ -197,7 +197,7 @@ class PaymentDueScreen extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
             decoration: BoxDecoration(
-              color: AppColors.accentSoft,
+              color: AppColors.warmBg,
               borderRadius: BorderRadius.circular(22),
               border: Border.all(color: AppColors.warmBorder),
             ),
@@ -231,14 +231,21 @@ class PaymentDueScreen extends ConsumerWidget {
                 const Divider(height: 1, color: AppColors.warmBorder),
                 const SizedBox(height: 10),
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
                   children: [
-                    Expanded(
-                      child: _MoneyCell(
-                        label: 'المطلوب',
-                        value: formatEgp(next.amountEgp),
-                        align: CrossAxisAlignment.start,
-                        big: true,
-                      ),
+                    Text(
+                      'المطلوب',
+                      style: AppText.of(context)
+                          .caption
+                          .copyWith(color: AppColors.muted),
+                    ),
+                    const Spacer(),
+                    Text(
+                      formatEgp(next.amountEgp),
+                      style: AppText.of(context)
+                          .pageTitle
+                          .copyWith(color: AppColors.heading),
                     ),
                   ],
                 ),
@@ -328,13 +335,11 @@ class _MoneyCell extends StatelessWidget {
     required this.label,
     required this.value,
     required this.align,
-    this.big = false,
   });
 
   final String label;
   final String value;
   final CrossAxisAlignment align;
-  final bool big;
 
   @override
   Widget build(BuildContext context) {
@@ -346,15 +351,14 @@ class _MoneyCell extends StatelessWidget {
         const SizedBox(height: 2),
         Text(
           value,
-          style: (big ? text.pageTitle : text.cardTitle)
-              .copyWith(color: AppColors.heading),
+          style: text.cardTitle.copyWith(color: AppColors.heading),
         ),
       ],
     );
   }
 }
 
-/// دفعة جاية: كارت بخط تايم لاين على اليمين ودايرة متقطّعة (لسه مجاتش).
+/// دفعة جاية: خط تايم لاين على اليمين، ودايرة متقطّعة على حرفه (لسه مجاتش).
 class _UpcomingRow extends StatelessWidget {
   const _UpcomingRow({required this.row, required this.last});
 
@@ -368,18 +372,16 @@ class _UpcomingRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // الخط الرأسي الرفيع بين الكروت.
-          SizedBox(
+          // الخط الرأسي اللي بيوصل الدواير ببعضها.
+          Container(
             width: 2,
-            child: last
-                ? const SizedBox.shrink()
-                : Container(color: AppColors.hairline),
+            color: last ? Colors.transparent : AppColors.hairline,
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
           Expanded(
             child: Container(
               margin: const EdgeInsets.only(bottom: 10),
-              padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+              padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 12, 12),
               decoration: BoxDecoration(
                 color: AppColors.surface,
                 borderRadius: BorderRadius.circular(16),
@@ -387,6 +389,8 @@ class _UpcomingRow extends StatelessWidget {
               ),
               child: Row(
                 children: [
+                  const _DashedCircle(),
+                  const SizedBox(width: 10),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -408,11 +412,8 @@ class _UpcomingRow extends StatelessWidget {
                   const SizedBox(width: 8),
                   Text(
                     formatEgp(row.amountEgp),
-                    style:
-                        text.cardTitle.copyWith(color: AppColors.heading),
+                    style: text.cardTitle.copyWith(color: AppColors.heading),
                   ),
-                  const SizedBox(width: 10),
-                  const _DashedCircle(),
                 ],
               ),
             ),
