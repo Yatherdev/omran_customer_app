@@ -1,11 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-/// Every colour in the app. No widget holds a Color value of its own.
-///
-/// One value per name. Two names with the same value are aliases kept for the
-/// screens that already use them, marked at the bottom of the file.
 abstract final class AppColors {
-  // Surfaces.
   static const Color page = Color(0xFFF0EDE9);
   static const Color surface = Color(0xFFFCFBF9);
   static const Color cardTop = Color(0xFFF7F4F0);
@@ -17,7 +12,6 @@ abstract final class AppColors {
   static const Color dividerSoft = Color(0xFFEFE9E0);
   static const Color skeleton = Color(0xFFE8E2D9);
 
-  // Text.
   static const Color heading = Color(0xFF2A1D14);
   static const Color body = Color(0xFF4E4034);
   static const Color muted = Color(0xFF655548);
@@ -27,7 +21,6 @@ abstract final class AppColors {
   static const Color onPrimary = Color(0xFFFFFFFF);
   static const Color onAccent = Color(0xFFF6EEE0);
 
-  // Brand.
   static const Color primary = Color(0xFF4E3423);
   static const Color accent = Color(0xFF7C5530);
   static const Color accentPressed = Color(0xFF3E2917);
@@ -42,7 +35,6 @@ abstract final class AppColors {
   static const Color heroGradientStart = primary;
   static const Color heroGradientEnd = accent;
 
-  // Semantic.
   static const Color success = Color(0xFF3F6B4A);
   static const Color successTint = Color(0xFFE8EFE8);
   static const Color successBg = Color(0xFFF2F7F3);
@@ -60,13 +52,17 @@ abstract final class AppColors {
   static const Color dangerBorder = Color(0xFFE7C9C1);
   static const Color approvedTint = Color(0xFFFBF1E7);
   static const Color approvedBorder = Color(0xFFEFDCC8);
+
+  static const Color ctaTop = Color(0xFF6B4A32);
+  static const Color ctaBottom = primary;
+  static const Color ctaSoft = Color(0xFFFBF6EE);
+  static const Color ctaBorder = Color(0xFFDCC9B2);
+  static const Color stepTint = Color(0xFFF4EDE2);
   static const Color fastestChipBg = Color(0xFFF4EEDF);
 
-  // Navigation.
   static const Color navIdle = Color(0xFF6E5F51);
   static const Color navActive = Color(0xFF4E3423);
 
-  // Overlays and lines.
   static const Color scrim = Color(0x991A140F);
   static const Color shadow = Color(0x1A2A1D14);
   static const Color shadowSegmented = Color(0x142A1D14);
@@ -95,12 +91,10 @@ abstract final class AppColors {
   static const Color sentBadgeShadow = Color(0xB249311F);
   static const Color productionCurrentBorder = Color(0xFFF0E2D2);
 
-  // Illustration palette. Product art only, never UI.
   static const Color oak = Color(0xFF6B4528);
   static const Color oakMid = Color(0xFF8A5B38);
   static const Color oakHighlight = Color(0xFFC9A27A);
 
-  // Warm neutral ramp, 100 light to 900 dark.
   static const Color oak100 = page;
   static const Color oak200 = inputFill;
   static const Color oak300 = hairline;
@@ -111,7 +105,6 @@ abstract final class AppColors {
   static const Color oak800 = Color(0xFF3A2C22);
   static const Color oak900 = heading;
 
-  // Calm green ramp, anchored on success.
   static const Color sage100 = successTint;
   static const Color sage200 = Color(0xFFDDE7DE);
   static const Color sage300 = Color(0xFFC9D8CB);
@@ -122,7 +115,6 @@ abstract final class AppColors {
   static const Color sage800 = Color(0xFF35593D);
   static const Color sage900 = Color(0xFF2A4530);
 
-  // Warm alert ramp, anchored on warning and error.
   static const Color clay100 = errorTint;
   static const Color clay200 = errorBorder;
   static const Color clay300 = Color(0xFFE2BCAE);
@@ -133,8 +125,6 @@ abstract final class AppColors {
   static const Color clay800 = Color(0xFF8A341F);
   static const Color clay900 = Color(0xFF5C2415);
 
-  // Aliases. Same value as the role above them, kept for the screens that
-  // already read them. They are removed when the screens move to the role name.
   static const Color white = Color(0xFFFFFFFF);
   static const Color ground = page;
   static const Color paper = white;
@@ -172,7 +162,6 @@ abstract final class AppColors {
   static const Color orangeChipBg = warningTint;
   static const Color orangeChipText = warning;
 
-  // Orders list, measured from the approved screen.
   static const Color ordersTrack = Color(0xFFEAE5DD);
   static const Color ordersInk = Color(0xFF2B2520);
   static const Color ordersInkSoft = Color(0xFF6F665C);
@@ -180,7 +169,6 @@ abstract final class AppColors {
   static const Color ordersStatus = Color(0xFF5F7A6A);
   static const Color ordersChevron = Color(0xFFA9A199);
 
-  // Receipt screen.
   static const Color surfaceCanvasDeep = Color(0xFFE7E1D8);
   static const Color surfaceCard = Color(0xFFFCFBF9);
   static const Color textPrimary = Color(0xFF241F1B);
@@ -192,7 +180,6 @@ abstract final class AppColors {
   static const Color onBrand = Color(0xFFFBF7F1);
   static const Color receiptStepBorder = Color(0xFFDED4C8);
 
-  // Glass language. Every value measured from the approved screens.
   static const Color glassPageTop = Color(0xFFFDFAF4);
   static const Color glassPageMid = Color(0xFFF8F2E8);
   static const Color glassPageBottom = Color(0xFFF3EADA);
