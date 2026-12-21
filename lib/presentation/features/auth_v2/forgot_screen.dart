@@ -37,7 +37,10 @@ class _ForgotScreenState extends ConsumerState<ForgotScreen> {
     _emailTouched = true;
     _emailError = emailFieldError(_email.text);
     setState(() {});
-    if (_emailError != null) return;
+    if (_emailError != null) {
+      showAuthToast(context, _emailError!);
+      return;
+    }
 
     setState(() {
       _loading = true;
@@ -91,7 +94,7 @@ class _ForgotScreenState extends ConsumerState<ForgotScreen> {
           const SizedBox(height: AuthDims.taglineGapForgot),
           AuthEmailField(
             controller: _email,
-            error: _emailError,
+            error: null,
             enabled: !_loading,
             showLabel: false,
             prefixIcon: Icons.mail_outline_rounded,

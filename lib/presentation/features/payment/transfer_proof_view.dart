@@ -133,14 +133,26 @@ class TransferProofView extends StatelessWidget {
                     for (var i = 0; i < methods.length; i++)
                       InkWell(
                         onTap: () => onMethod(methods[i].id),
-                        child: OmranKvLine(
-                          label: methods[i].label,
-                          value: methods[i].selected
-                              ? 'مختار'
-                              : (methods[i].value.isEmpty
-                                  ? '—'
-                                  : methods[i].value),
-                          last: i == methods.length - 1,
+                        // الرقم بيفضل ظاهر دايمًا، والاختيار بيتعلّم بعلامة صح.
+                        child: Row(
+                          children: [
+                            if (methods[i].selected)
+                              const Padding(
+                                padding: EdgeInsetsDirectional.only(
+                                    end: AppSpace.s6),
+                                child: Icon(Icons.check,
+                                    size: 16, color: AppColors.success),
+                              ),
+                            Expanded(
+                              child: OmranKvLine(
+                                label: methods[i].label,
+                                value: methods[i].value.isEmpty
+                                    ? '—'
+                                    : methods[i].value,
+                                last: i == methods.length - 1,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                   ],

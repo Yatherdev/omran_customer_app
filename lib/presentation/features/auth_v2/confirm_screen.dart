@@ -80,10 +80,8 @@ class _ConfirmScreenState extends ConsumerState<ConfirmScreen> {
     final token = _code.text;
     if (_loading) return;
     if (token.length < 6) {
-      setState(() {
-        _otpError = true;
-        _otpErrorText = AuthStrings.confirmIncomplete;
-      });
+      // الرسالة توست، ومفيش نص خطأ تحت الخانات.
+      showAuthToast(context, AuthStrings.confirmIncomplete);
       return;
     }
     setState(() {
@@ -156,7 +154,7 @@ class _ConfirmScreenState extends ConsumerState<ConfirmScreen> {
           AuthOtpRow(
             controller: _code,
             focusNode: _codeFocus,
-            error: _otpError,
+            error: false,
             enabled: !_loading,
             autofocus: true,
             onChanged: _onCodeChanged,
@@ -195,7 +193,7 @@ style: AppText.of(context).button.copyWith(color: AppColors.heading),
           AuthPrimaryButton(
             label: AuthStrings.confirmButton,
             loading: _loading,
-            enabled: _code.text.length == 6 && !_loading,
+            enabled: !_loading,
             onPressed: _submit,
           ),
           const SizedBox(height: AppSpace.x5),

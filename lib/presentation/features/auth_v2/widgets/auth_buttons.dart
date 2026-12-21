@@ -34,7 +34,12 @@ class _AuthPrimaryButtonState extends State<AuthPrimaryButton> {
   @override
   Widget build(BuildContext context) {
     final disabled = !widget.enabled;
-    final bg = _pressed ? AppColors.accentPressed : AppColors.primary;
+    // الزرار المقفول لازم يبان مقفول: خلفية باهتة ونص رمادي.
+    final bg = disabled
+        ? AppColors.primary.withValues(alpha: 0.32)
+        : _pressed
+            ? AppColors.accentPressed
+            : AppColors.primary;
     return GestureDetector(
       onTapDown: disabled || widget.loading
           ? null
@@ -67,7 +72,11 @@ class _AuthPrimaryButtonState extends State<AuthPrimaryButton> {
                 )
               : Text(
                   widget.label,
-                  style: AppText.of(context).button.copyWith(color: AppColors.onAccent),
+                  style: AppText.of(context).button.copyWith(
+                        color: disabled
+                            ? AppColors.onAccent.withValues(alpha: 0.75)
+                            : AppColors.onAccent,
+                      ),
                 ),
         ),
       ),

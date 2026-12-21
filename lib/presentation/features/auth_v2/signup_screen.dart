@@ -98,7 +98,14 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
 
   Future<void> _signup() async {
     if (_loading) return;
-    if (!_validate()) return;
+    if (!_validate()) {
+      showAuthToast(
+        context,
+        _nameError ?? _emailError ?? _passwordError ?? _confirmError ??
+            'كمّل بياناتك.',
+      );
+      return;
+    }
     setState(() {
       _loading = true;
     });
@@ -266,7 +273,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
           AuthField(
             controller: _name,
             label: AuthStrings.nameLabel,
-            error: _nameError,
+            error: null,
             enabled: !_loading,
             showLabel: false,
             prefixIcon: Icons.person_outline_rounded,
@@ -281,7 +288,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
           const SizedBox(height: AuthDims.fieldGap),
           AuthEmailField(
             controller: _email,
-            error: _emailError,
+            error: null,
             enabled: !_loading,
             showLabel: false,
             prefixIcon: Icons.mail_outline_rounded,
@@ -294,7 +301,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
           AuthField(
             controller: _password,
             label: AuthStrings.passwordLabel,
-            error: _passwordError,
+            error: null,
             obscure: true,
             enabled: !_loading,
             showLabel: false,
@@ -312,7 +319,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
           AuthField(
             controller: _confirm,
             label: AuthStrings.confirmPasswordLabel,
-            error: _confirmError,
+            error: null,
             obscure: true,
             enabled: !_loading,
             showLabel: false,

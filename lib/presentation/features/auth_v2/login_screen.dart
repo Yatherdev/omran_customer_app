@@ -25,8 +25,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   String? _emailError;
   String? _passwordError;
   bool _loading = false;
-  bool _emailOk = false;
-  bool _passwordOk = false;
   bool _emailTouched = false;
   bool _passwordTouched = false;
   String? _socialLoading; // 'google' | 'facebook'
@@ -52,7 +50,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   Future<void> _login() async {
     if (_loading) return;
-    if (!_validate()) return;
+    if (!_validate()) {
+      showAuthToast(context, _emailError ?? _passwordError ?? 'كمّل بياناتك.');
+      return;
+    }
     setState(() {
       _loading = true;
     });
@@ -141,13 +142,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           const SizedBox(height: AuthDims.taglineGapLogin),
           AuthEmailField(
             controller: _email,
-            error: _emailError,
+            error: null,
             enabled: !_loading,
             showLabel: false,
             prefixIcon: Icons.mail_outline_rounded,
             textInputAction: TextInputAction.next,
             onChanged: (v) {
-              _emailOk = v.trim().isNotEmpty;
               if (_emailTouched) _emailError = emailFieldError(v);
               setState(() {});
             },
@@ -163,7 +163,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           AuthField(
             label: AuthStrings.passwordLabel,
             controller: _password,
-            error: _passwordError,
+            error: null,
             obscure: true,
             enabled: !_loading,
             showLabel: false,
@@ -171,7 +171,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             hint: AuthStrings.passwordHintDots,
             autofillHints: const [AutofillHints.password],
             onChanged: (v) {
-              _passwordOk = v.isNotEmpty;
               if (_passwordTouched) {
                 _passwordError = _passwordErrorFor(v);
               }
@@ -205,7 +204,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           AuthPrimaryButton(
             label: AuthStrings.loginButton,
             loading: _loading,
-            enabled: _emailOk && _passwordOk,
+            enabled: !_loading,
             onPressed: _login,
           ),
           const SizedBox(height: AuthDims.dividerGapLogin),

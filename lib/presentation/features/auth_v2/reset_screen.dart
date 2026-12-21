@@ -77,7 +77,10 @@ class _ResetScreenState extends ConsumerState<ResetScreen> {
       context.push('/auth/forgot');
       return;
     }
-    if (!_validate()) return;
+    if (!_validate()) {
+      showAuthToast(context, _newError ?? _confirmError ?? 'راجع كلمة السر.');
+      return;
+    }
     setState(() {
       _loading = true;
     });
@@ -135,7 +138,7 @@ class _ResetScreenState extends ConsumerState<ResetScreen> {
           AuthField(
             controller: _newPassword,
             label: AuthStrings.newPasswordLabel,
-            error: _newError,
+            error: null,
             obscure: true,
             enabled: !_loading,
             showLabel: false,
@@ -163,7 +166,7 @@ class _ResetScreenState extends ConsumerState<ResetScreen> {
           AuthField(
             controller: _confirm,
             label: AuthStrings.confirmPasswordLabel,
-            error: _confirmError,
+            error: null,
             obscure: true,
             showPasswordToggle: false,
             enabled: !_loading,
