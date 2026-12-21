@@ -19,7 +19,7 @@ class SplashScreen extends ConsumerStatefulWidget {
 class _SplashScreenState extends ConsumerState<SplashScreen> {
   // Single source for the reveal length: the lockup animation and the
   // minimum on-screen time are the same number.
-  static const int _revealMs = 5000;
+  static const int _revealMs = 1500;
 
   bool _revealDone = false;
   bool _sessionDone = false;

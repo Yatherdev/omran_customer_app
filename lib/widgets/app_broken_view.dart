@@ -108,8 +108,7 @@ class AppBrokenView extends StatelessWidget {
                       ),
                       SizedBox(height: tight ? 2 : AppSpace.x1),
                       Text(
-                        'الشاشة دي وقعت مشكلة مش متوقعة. جرّب تاني، ولو فضلت.'
-                        'أعد تشغيل الشاشة.',
+                        'الشاشة دي وقعت مشكلة مش متوقعة. جرّب تاني، ولو فضلت أعد تشغيل الشاشة.',
                         textAlign: TextAlign.center,
                         style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.ink2),
                       ),
