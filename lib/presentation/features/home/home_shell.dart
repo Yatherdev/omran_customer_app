@@ -9,6 +9,7 @@ import '../../../core/kit/app_icons.dart';
 import '../../../core/kit/app_sections.dart';
 import '../../../widgets/bottom_nav.dart';
 import '../../../widgets/app_card.dart';
+import '../../../core/formatters.dart';
 import '../../../widgets/hero_carousel.dart';
 import '../../../widgets/hero_logo_badge.dart';
 import '../../../widgets/open_order_button.dart';
@@ -467,7 +468,7 @@ class _StepProgress extends StatelessWidget {
                       ? const Icon(Icons.check,
                           size: 15, color: AppColors.white)
                       : Text(
-                          '${i + 1}',
+                          arDigits(i + 1),
                           style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
                             color: i == currentStage
                                 ? AppColors.onPrimary

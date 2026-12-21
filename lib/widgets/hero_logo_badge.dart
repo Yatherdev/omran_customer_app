@@ -10,12 +10,12 @@ class HeroLogoBadge extends StatelessWidget {
   /// Width of the hero card, used so the logo scales with the card.
   final double cardWidth;
 
-  /// Full OMRAN lockup for light ink.
-  static const String _lockup = 'assets/brand/omran-lockup-light.svg';
+  /// Full OMRAN lockup, white ink for the dark hero card.
+  static const String _lockup = 'assets/brand/omran-lockup-light-ink.svg';
 
   @override
   Widget build(BuildContext context) {
-    final double width = cardWidth * 0.22;
+    final double width = cardWidth * 0.27;
     return IgnorePointer(
       child: Container(
         width: width,

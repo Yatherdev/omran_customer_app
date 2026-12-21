@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/theme.dart';
+import '../../../widgets/omran_kit.dart';
 import '../../../widgets/omran_surfaces.dart';
 
 /// بند في ملخص الطلب (أوضة/منتج + كمية + مبلغ). أي حقل فاضي بيتشال،
@@ -383,7 +384,7 @@ class _ContractHero extends StatelessWidget {
             label: 'العميل',
             value: customerName,
             side: 'الطرف التاني',
-            meta: customerPhone,
+            meta: customerPhone == null ? null : omranPhone(customerPhone!),
             last: true,
           ),
         ],

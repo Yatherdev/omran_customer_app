@@ -74,7 +74,10 @@ class AccountHubView extends StatelessWidget {
   /// أول حرف من الاسم — اللي جوه الأفاتار.
   String get _initial {
     final n = name.trim();
-    return n.isEmpty ? '؟' : n.characters.first.toUpperCase();
+    if (n.isEmpty) return '؟';
+    final c = n.characters.first;
+    // الحروف اللاتينية بس هي اللي بتتكبر؛ العربي «أ» لو اتكبرت بتتحول لـ«ا».
+    return RegExp(r'[a-zA-Z]').hasMatch(c) ? c.toUpperCase() : c;
   }
 
   @override
@@ -139,7 +142,7 @@ class AccountHubView extends StatelessWidget {
         const SizedBox(height: AppSpace.s4),
         Center(
           child: Text(
-            omranLtr(phone),
+            omranPhone(phone),
             textAlign: TextAlign.center,
             style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.muted),
           ),

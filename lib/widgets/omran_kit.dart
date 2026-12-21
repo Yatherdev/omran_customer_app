@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/formatters.dart';
 import '../core/kit/app_icons.dart';
 import '../core/theme/theme.dart';
 
@@ -614,6 +615,10 @@ abstract final class OmranKitIcons {
 
 /// رقم أو كود لاتيني جوه نص عربي.
 String omranLtr(String value) => '\u2066$value\u2069';
+
+/// رقم تليفون للعرض: أرقام عربية-هندية جوه عزل اتجاهي، عشان الرقم ما يتقلبش
+/// حروفه في نص عربي. نفس الشكل في كل الشاشات.
+String omranPhone(String value) => omranLtr(arDigits(value));
 
 /// علامة التسليم: ساعة وهي بتبعت، علامة صح لما تتبعت، صحّين لما تتسلّم،
 /// وصحّين بلون العلامة لما تتقرأ.
