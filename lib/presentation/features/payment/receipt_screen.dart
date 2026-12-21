@@ -11,13 +11,13 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../../core/error_log.dart';
 import '../../../core/formatters.dart';
-import '../../../core/kit/app_glyphs.dart';
 import '../../../core/tafqit.dart';
 import '../../../core/theme/theme.dart';
 import '../../../data/receipt_repository.dart';
+import 'receipt_a4_sheet.dart';
 import '../../../widgets/feedback.dart';
 import '../../../widgets/app_skeleton.dart';
-import '../glass/glass_kit.dart';
+import '../../../widgets/omran_back_button.dart';
 import '../../../widgets/omran_dialogs.dart';
 
 /// إيصال دفع: ورقة واحدة ببيانات الشركة والدفعة، وزرار تنزيل ومشاركة.
@@ -69,7 +69,8 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
       );
     } catch (e) {
       logError('receipt_screen._export', e);
-      if (mounted) showOmranToast(context, 'مش قادرين نجهّز الإيصال، جرّب تاني.');
+      if (mounted)
+        showOmranToast(context, 'مش قادرين نجهّز الإيصال، جرّب تاني.');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -79,9 +80,21 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
   Widget build(BuildContext context) {
     final s = Sizes.of(context);
     final async = ref.watch(receiptProvider(widget.paymentId));
-    return GlassScaffold(
-      title: 'إيصال دفع',
-      child: async.when(
+    return Scaffold(
+      backgroundColor: AppColors.page,
+      appBar: AppBar(
+        leading: const Padding(
+          padding: EdgeInsetsDirectional.only(start: 12),
+          child: OmranBackButton(),
+        ),
+        leadingWidth: 56,
+        toolbarHeight: 56,
+        backgroundColor: AppColors.surface,
+        foregroundColor: AppColors.heading,
+        title: const Text('إيصال دفع'),
+        centerTitle: true,
+      ),
+      body: async.when(
         loading: () => const Padding(
           padding: EdgeInsets.all(AppSpace.screenPadding),
           child: AppSkeletonList(rows: 3),
@@ -90,36 +103,55 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
           title: 'مش قادرين نحمّل الإيصال',
           onRetry: () => ref.invalidate(receiptProvider(widget.paymentId)),
         ),
-        data: (receipt) => ListView(
-          padding: EdgeInsetsDirectional.fromSTEB(
-            s.d(AppSpace.glassPadH),
-            s.d(8),
-            s.d(AppSpace.glassPadH),
-            s.d(32),
-          ),
+        data: (receipt) => Stack(
+          clipBehavior: Clip.none,
           children: [
-            RepaintBoundary(
-              key: _sheet,
-              child: _ReceiptSheet(receipt: receipt),
-            ),
-            SizedBox(height: s.d(AppSpace.glassGapTight)),
-            Row(
+            ListView(
+              padding: EdgeInsetsDirectional.fromSTEB(
+                s.d(AppSpace.glassPadH),
+                s.d(8),
+                s.d(AppSpace.glassPadH),
+                s.d(32),
+              ),
               children: [
-                GlassPillButton(
-                  label: 'تنزيل PDF',
-                  glyph: const AppGlyph.lucide(AppGlyphs.download),
-                  busy: _busy,
-                  onPressed: _export,
-                ),
-                SizedBox(width: s.d(12)),
-                GlassPillButton(
-                  label: 'مشاركة',
-                  glyph: const AppGlyph.lucide(AppGlyphs.share),
-                  filled: false,
-                  busy: _busy,
-                  onPressed: _export,
+                _ReceiptSheet(receipt: receipt),
+                SizedBox(height: s.d(AppSpace.glassGapTight)),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _PillButton(
+                        label: 'تنزيل PDF',
+                        icon: Icons.download_outlined,
+                        filled: true,
+                        busy: _busy,
+                        onPressed: _export,
+                      ),
+                    ),
+                    SizedBox(width: s.d(12)),
+                    Expanded(
+                      child: _PillButton(
+                        label: 'مشاركة',
+                        icon: Icons.ios_share,
+                        filled: false,
+                        busy: _busy,
+                        onPressed: _export,
+                      ),
+                    ),
+                  ],
                 ),
               ],
+            ),
+            // الورقة اللي بتتصوّر PDF: مرسومة بره الشاشة.
+            Positioned(
+              left: -kA4.width - 40,
+              top: 0,
+              child: RepaintBoundary(
+                key: _sheet,
+                // الورقة المطبوعة مش بتكبر مع إعداد حجم الخط في التليفون.
+                child: MediaQuery.withNoTextScaling(
+                  child: ReceiptA4Sheet(receipt: receipt),
+                ),
+              ),
             ),
           ],
         ),
@@ -127,6 +159,70 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
     );
   }
 }
+
+/// زرار بعرض نص الشاشة: أيقونة مادية ونص.
+class _PillButton extends StatelessWidget {
+  const _PillButton({
+    required this.label,
+    required this.icon,
+    required this.filled,
+    required this.onPressed,
+    this.busy = false,
+  });
+
+  final String label;
+  final IconData icon;
+  final bool filled;
+  final VoidCallback? onPressed;
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Sizes.of(context);
+    final ink = filled ? AppColors.onDarkSoft : AppColors.primary;
+    return SizedBox(
+      height: s.d(AppSize.glassButton),
+      child: Material(
+        color: filled ? AppColors.primary : AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+          onTap: busy ? null : onPressed,
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppRadius.pill),
+              border: filled ? null : Border.all(color: AppColors.sheetBorder),
+            ),
+            child: Center(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (busy)
+                    SizedBox(
+                      width: s.d(16),
+                      height: s.d(16),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: ink,
+                      ),
+                    )
+                  else
+                    Icon(icon, size: s.d(18), color: ink),
+                  SizedBox(width: s.d(8)),
+                  Text(
+                    label,
+                    style: AppText.of(context).body.copyWith(color: ink),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _ReceiptSheet extends StatelessWidget {
   const _ReceiptSheet({required this.receipt});
 
@@ -153,7 +249,11 @@ class _ReceiptSheet extends StatelessWidget {
         border: Border.all(color: AppColors.sheetBorder),
       ),
       padding: EdgeInsetsDirectional.fromSTEB(
-          s.d(16), s.d(16), s.d(16), s.d(16)),
+        s.d(16),
+        s.d(16),
+        s.d(16),
+        s.d(16),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -220,11 +320,7 @@ class _ReceiptSheet extends StatelessWidget {
                 ),
               ),
               Expanded(
-                child: _Field(
-                  label: 'التاريخ',
-                  value: date,
-                  center: true,
-                ),
+                child: _Field(label: 'التاريخ', value: date, center: true),
               ),
             ],
           ),
@@ -232,7 +328,11 @@ class _ReceiptSheet extends StatelessWidget {
           // بلوك المبلغ: المبلغ والتفقيط، والختم على الشمال.
           Container(
             padding: EdgeInsetsDirectional.fromSTEB(
-                s.d(14), s.d(14), s.d(14), s.d(12)),
+              s.d(14),
+              s.d(14),
+              s.d(14),
+              s.d(12),
+            ),
             decoration: BoxDecoration(
               color: AppColors.warmBg,
               borderRadius: s.radius(AppRadius.glassAmount),
@@ -294,21 +394,21 @@ class _ReceiptSheet extends StatelessWidget {
   }
 
   static String _kindAr(String kind) => switch (kind) {
-        'deposit' => 'الدفعة الأولى',
-        'making' => 'دفعة التصنيع',
-        'delivery' => 'دفعة التسليم',
-        'balance' => 'الدفعة النهائية',
-        _ => 'دفعة',
-      };
+    'deposit' => 'الدفعة الأولى',
+    'making' => 'دفعة التصنيع',
+    'delivery' => 'دفعة التسليم',
+    'balance' => 'الدفعة النهائية',
+    _ => 'دفعة',
+  };
 
   static String _methodAr(String? method) => switch (method) {
-        null || '' => 'مش متسجلة',
-        'vodafone_cash' || 'vodafone' => 'فودافون كاش',
-        'instapay' => 'إنستاباي',
-        'cash' || 'cash_at_workshop' => 'كاش',
-        'bank' || 'transfer' => 'تحويل بنكي',
-        _ => method,
-      };
+    null || '' => 'مش متسجلة',
+    'vodafone_cash' || 'vodafone' => 'فودافون كاش',
+    'instapay' => 'إنستاباي',
+    'cash' || 'cash_at_workshop' => 'كاش',
+    'bank' || 'transfer' => 'تحويل بنكي',
+    _ => method,
+  };
 }
 
 /// خانة بعنوان صغير فوق وقيمة تحتها.
@@ -330,16 +430,15 @@ class _Field extends StatelessWidget {
     final s = Sizes.of(context);
     final text = AppPrint.of(context);
     return Column(
-      crossAxisAlignment:
-          center ? CrossAxisAlignment.center : CrossAxisAlignment.end,
+      crossAxisAlignment: center
+          ? CrossAxisAlignment.center
+          : CrossAxisAlignment.end,
       children: [
         Text(label, style: text.meta.copyWith(color: AppColors.muted)),
         SizedBox(height: s.d(3)),
         Text(
           value,
-          style: text.body.copyWith(
-            color: valueColor ?? AppColors.heading,
-          ),
+          style: text.body.copyWith(color: valueColor ?? AppColors.heading),
           textAlign: center ? TextAlign.center : TextAlign.end,
         ),
       ],
@@ -359,7 +458,9 @@ class _PaidStamp extends StatelessWidget {
       angle: -0.12,
       child: Container(
         padding: EdgeInsetsDirectional.symmetric(
-            horizontal: s.d(10), vertical: s.d(8)),
+          horizontal: s.d(10),
+          vertical: s.d(8),
+        ),
         decoration: BoxDecoration(
           borderRadius: s.radius(AppRadius.control),
           border: Border.all(color: AppColors.warm, width: 1.2),
@@ -367,15 +468,9 @@ class _PaidStamp extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              'مدفوعة',
-              style: text.tiny.copyWith(color: AppColors.warm),
-            ),
+            Text('مدفوعة', style: text.tiny.copyWith(color: AppColors.warm)),
             SizedBox(height: s.d(2)),
-            Text(
-              'OMRAN',
-              style: text.tiny.copyWith(color: AppColors.warm),
-            ),
+            Text('OMRAN', style: text.tiny.copyWith(color: AppColors.warm)),
           ],
         ),
       ),
@@ -414,6 +509,5 @@ class _Kv extends StatelessWidget {
     );
   }
 }
-
 
 /// خط التقطيع المنقّط بين ترويسة الشركة وباقي الإيصال.

@@ -1,25 +1,13 @@
 // صورة مرجعية لشاشة الإيصالات.
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../support/fonts.dart';
 import 'package:omran/core/theme/theme.dart';
 import 'package:omran/data/finance_repository.dart';
 import 'package:omran/presentation/features/account/receipts_screen.dart';
-
-Future<void> _fonts() async {
-  for (final s in <List<String>>[
-    ['NotoSansArabic', 'assets/fonts/NotoSansArabic-Regular.ttf'],
-    ['NotoSansArabic', 'assets/fonts/NotoSansArabic-Bold.ttf'],
-    ['Amiri', 'assets/fonts/Amiri-Bold.ttf'],
-  ]) {
-    final l = FontLoader(s[0]);
-    l.addFont(Future.value(ByteData.view(File(s[1]).readAsBytesSync().buffer)));
-    await l.load();
-  }
-}
 
 FinanceSnapshot _snap(List<FinancePaymentRow> rows) => FinanceSnapshot(
       contractedEgp: 100000,
@@ -76,7 +64,7 @@ const receipts = <FinancePaymentRow>[
 
 void main() {
   testWidgets('شاشة الإيصالات', (tester) async {
-    await _fonts();
+    await loadAppFonts();
     await tester.binding.setSurfaceSize(const Size(390, 844));
     await tester.pumpWidget(_host(receipts));
     await tester.pumpAndSettle();
@@ -88,7 +76,7 @@ void main() {
   });
 
   testWidgets('شاشة الإيصالات فاضية', (tester) async {
-    await _fonts();
+    await loadAppFonts();
     await tester.binding.setSurfaceSize(const Size(360, 800));
     await tester.pumpWidget(_host(const <FinancePaymentRow>[]));
     await tester.pumpAndSettle();

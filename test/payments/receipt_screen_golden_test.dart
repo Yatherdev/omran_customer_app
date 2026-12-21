@@ -1,25 +1,13 @@
 // صورة مرجعية لشاشة الإيصال (الاتجاه أ).
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../support/fonts.dart';
 import 'package:omran/core/theme/theme.dart';
 import 'package:omran/data/receipt_repository.dart';
 import 'package:omran/presentation/features/payment/receipt_screen.dart';
-
-Future<void> _fonts() async {
-  for (final s in <List<String>>[
-    ['NotoSansArabic', 'assets/fonts/NotoSansArabic-Regular.ttf'],
-    ['NotoSansArabic', 'assets/fonts/NotoSansArabic-Bold.ttf'],
-    ['Amiri', 'assets/fonts/Amiri-Bold.ttf'],
-  ]) {
-    final l = FontLoader(s[0]);
-    l.addFont(Future.value(ByteData.view(File(s[1]).readAsBytesSync().buffer)));
-    await l.load();
-  }
-}
 
 const receipt = PaymentReceipt(
   receiptNo: 'RC-01028',
@@ -60,7 +48,7 @@ Widget _host({Size size = const Size(390, 844), double scale = 1}) =>
 
 void main() {
   testWidgets('الإيصال — الاتجاه أ', (tester) async {
-    await _fonts();
+    await loadAppFonts();
     await tester.binding.setSurfaceSize(const Size(390, 844));
     await tester.pumpWidget(_host());
     await tester.pumpAndSettle();
@@ -71,7 +59,7 @@ void main() {
 
   for (final size in const [Size(360, 800), Size(320, 568)]) {
     testWidgets('الإيصال ${size.width.toInt()}', (tester) async {
-      await _fonts();
+      await loadAppFonts();
       await tester.binding.setSurfaceSize(size);
       await tester.pumpWidget(_host(size: size, scale: 1.3));
       await tester.pumpAndSettle();

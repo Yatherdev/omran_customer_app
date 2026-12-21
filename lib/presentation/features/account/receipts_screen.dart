@@ -136,21 +136,27 @@ class _ReceiptCard extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    row.titleAr,
-                    style: text.cardTitle.copyWith(color: AppColors.heading),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    formatDateAr(row.paidAt),
-                    style: text.caption.copyWith(color: AppColors.muted),
-                  ),
-                ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      row.titleAr,
+                      style: text.cardTitle.copyWith(color: AppColors.heading),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      formatDateAr(row.paidAt),
+                      style: text.caption.copyWith(color: AppColors.muted),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
               ),
-              const Spacer(),
+              const SizedBox(width: 8),
               Text(
                 formatEgp(row.amountEgp),
                 style: text.cardTitle.copyWith(color: AppColors.heading),
