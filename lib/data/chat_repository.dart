@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -60,7 +59,8 @@ class OrderThread {
 /// محادثة دعم مربوطة بالطلب:
 /// - الملخص بيتقرا لوحده
 /// - إيصالات (sent/delivered/read)، ومؤشر كتابة عبر presence
-/// - مرفقات صورة/ملف من bucket المحادثة
+/// - نص بس: مفيش إرسال صور ولا ملفات (قرار أحمد)، والمرفقات القديمة
+///   مابتعرضش
 /// - الرسايل النظامية بتتعرض لوحدها؛ الملاحظات الداخلية مبتوصلش للعميل
 /// - إرسال idempotent عبر client_msg_id
 /// مفتاح الرسالة الواحدة.
@@ -90,13 +90,6 @@ abstract interface class ChatApi {
   Future<String> attachmentUrl(String path);
   Future<String> sendMessage(String conversationId, String body,
       {String? clientMsgId});
-  Future<String> sendAttachment(
-    String conversationId,
-    File file, {
-    required String kind,
-    String? caption,
-    String? clientMsgId,
-  });
   Future<void> markDelivered(String conversationId);
   Future<void> markRead(String conversationId);
   Future<void> rateConversation(String conversationId, int rating);
@@ -285,30 +278,6 @@ class ChatRepository implements ChatApi {
       'p_conversation_id': conversationId,
       'p_body': body,
       'p_kind': 'text',
-      'p_client_msg_id': clientMsgId ?? _uuid.v4(),
-    });
-    return res;
-  }
-
-  /// Upload + send an image or file attachment.
-  @override
-  Future<String> sendAttachment(
-    String conversationId,
-    File file, {
-    required String kind, // 'image' | 'file'
-    String? caption,
-    String? clientMsgId,
-  }) async {
-    final ext = file.path.split('.').last;
-    final path = '$conversationId/${_uuid.v4()}.$ext';
-    await _client.storage
-        .from('chat-media')
-        .upload(path, file, fileOptions: const FileOptions(upsert: false));
-    final res = await _client.rpc<String>('send_chat_message', params: {
-      'p_conversation_id': conversationId,
-      'p_body': caption,
-      'p_kind': kind,
-      'p_media_path': path,
       'p_client_msg_id': clientMsgId ?? _uuid.v4(),
     });
     return res;

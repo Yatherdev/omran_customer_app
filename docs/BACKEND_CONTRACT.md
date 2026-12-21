@@ -205,9 +205,9 @@ RPCs (SECURITY DEFINER) — never direct inserts from clients.
 | RPC | Caller | Purpose |
 |---|---|---|
 | `ensure_request_conversation(p_request_id)` | customer | get-or-create the order conversation |
-| `send_chat_message(p_conversation_id, p_body, p_kind, p_media_path, p_client_msg_id, p_internal)` | both | send; **idempotent** on `client_msg_id` (retry-safe); `kind` ∈ text/image/file/quote_card/minutes/system; `internal=true` = staff-only note (RLS hides from customer) |
+| `send_chat_message(p_conversation_id, p_body, p_kind, p_media_path, p_client_msg_id, p_internal)` | both | send; **idempotent** on `client_msg_id` (retry-safe); **text only** — `kind` ∈ text/quote_card/minutes/system, any `image`/`file` or non-null `p_media_path` raises `attachments_disabled`; body required; raises `conversation_closed` on a closed conversation; `internal=true` = staff-only note (RLS hides from customer) |
 | `mark_conversation_delivered(p_conversation_id)` | recipient | incoming → delivered |
-| `mark_conversation_read(p_conversation_id)` | recipient | incoming → read (`read_at` on messages) |
+| `mark_conversation_read(p_conversation_id)` | recipient | incoming → read (`read_at` on messages) **and** the caller's own `chat_reply` notifications for that conversation → read |
 | `set_conversation_topic(p_conversation_id, p_topic)` | customer | quick-reply topic (payment/change/delivery/complaint/other) |
 | `close_conversation(p_conversation_id, p_reason)` | staff | status→closed, `closed_at`, system message |
 | `rate_conversation(p_conversation_id, p_rating)` | customer | 1–5, only when closed, once |
@@ -217,8 +217,13 @@ RPCs (SECURITY DEFINER) — never direct inserts from clients.
 `conversations`: `topic`, `status` (open/waiting_customer/waiting_staff/
 resolved/closed), `assigned_to`, `sla_due_at`, `rating`, `rated_at`,
 `closed_at`, `handled_by`, `handler_name`.
-`messages`: `kind`, `body`, `media_path` (chat-media bucket, signed URLs),
-`internal`, `client_msg_id`, `delivered_at`, `read_at`, `payload`.
+`messages`: `kind`, `body`, `media_path` (chat-media bucket — legacy rows only;
+the apps neither send nor display attachments), `internal`, `client_msg_id`,
+`delivered_at`, `read_at`, `payload`.
+
+Chat is text-only by Ahmed's decision: no images, no files, no attachments on
+either side. `messages_customer_insert` (the direct-insert fallback) allows
+`kind='text'` with `media_path is null` in an open conversation only.
 
 ### Trigger behaviour (migration 09)
 
