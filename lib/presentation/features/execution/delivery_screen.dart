@@ -161,7 +161,8 @@ class _DeliveryScreenState extends ConsumerState<DeliveryScreen> {
                 hint: 'إيه اللي عجبك وإيه اللي ممكن يتحسن',
                 maxLines: 3,
               ),
-              onComplaint: () => context.push('/account/complaint?kind=صيانة'),
+              onComplaint: () => context.push(
+                    '/account/complaint?kind=صيانة&request=${widget.requestId}'),
             );
           },
         ),

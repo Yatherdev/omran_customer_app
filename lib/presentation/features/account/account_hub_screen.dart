@@ -82,7 +82,6 @@ class AccountHubScreen extends ConsumerWidget {
                   phone2.trim().isEmpty ? WorkshopInfo.phone2Dial : phone2,
                   whatsapp: false,
                 ),
-                onSupport: () => context.push('/account/complaint'),
                 onLogout: () => _confirmLogout(context, ref),
                 onDelete: () => _confirmDelete(context, ref),
                 onPrivacy: () => _openPrivacy(context),

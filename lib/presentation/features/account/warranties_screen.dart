@@ -100,7 +100,8 @@ class _WarrantyRow extends StatelessWidget {
     final tone = item.isActive ? AppColors.success : AppColors.error;
     final days = item.isActive ? item.daysLeft.clamp(0, 100000) : 0;
     return InkWell(
-      onTap: () => context.push('/account/complaint?kind=صيانة'),
+      onTap: () => context.push(
+            '/account/complaint?kind=صيانة&request=${item.requestId}'),
       child: Padding(
         padding: EdgeInsetsDirectional.symmetric(
             vertical: s.d(AppSpace.glassRowPadVTight)),

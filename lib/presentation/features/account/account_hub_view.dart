@@ -29,7 +29,6 @@ class AccountHubView extends StatelessWidget {
     required this.onCall,
     this.onCallSecond,
     this.phone2 = '',
-    required this.onSupport,
     required this.onLogout,
     required this.onDelete,
     required this.onPrivacy,
@@ -59,7 +58,6 @@ class AccountHubView extends StatelessWidget {
   final VoidCallback onWhatsapp;
   final VoidCallback onCall;
   final VoidCallback? onCallSecond;
-  final VoidCallback onSupport;
   final VoidCallback onLogout;
   final VoidCallback onDelete;
 
