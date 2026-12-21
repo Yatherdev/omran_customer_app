@@ -69,7 +69,7 @@ class _FinanceBody extends StatelessWidget {
               onTap: () {
                 final due = snapshot.firstDue;
                 if (due != null) {
-                  context.push('/request/${due.requestId}/payments');
+                  context.push('/pay/${due.requestId}/proof');
                 }
               },
             ),
@@ -77,13 +77,18 @@ class _FinanceBody extends StatelessWidget {
             GlassQuickAction(
               glyph: const AppGlyph.svg(OmranIcons.list),
               label: 'الدفعات',
-              onTap: () => context.go('/requests'),
+              onTap: () {
+                final due = snapshot.firstDue;
+                if (due != null) {
+                  context.push('/request/${due.requestId}/payments');
+                }
+              },
             ),
             SizedBox(width: s.d(11)),
             GlassQuickAction(
               glyph: const AppGlyph.lucide(AppGlyphs.receipt),
               label: 'الإيصالات',
-              onTap: () => context.go('/requests'),
+              onTap: () => context.push('/account/receipts'),
             ),
             SizedBox(width: s.d(11)),
             GlassQuickAction(

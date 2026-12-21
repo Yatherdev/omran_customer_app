@@ -19,6 +19,7 @@ import 'features/account/account_details_screen.dart';
 import 'features/account/change_password_screen.dart';
 import 'features/account/language_screen.dart';
 import 'features/finance/finance_screen.dart';
+import 'features/account/receipts_screen.dart';
 import 'features/auth/profile_screen.dart';
 import 'features/auth_v2/confirm_screen.dart';
 import 'features/auth_v2/forgot_screen.dart';
@@ -456,6 +457,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/account/finance',
         builder: (_, __) => const FinanceScreen(),
+      ),
+      GoRoute(
+        path: '/account/receipts',
+        builder: (_, __) => const ReceiptsScreen(),
       ),
       GoRoute(
         path: '/payment/:paymentId/receipt',
