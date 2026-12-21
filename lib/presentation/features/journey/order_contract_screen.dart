@@ -21,6 +21,7 @@ import 'contract_sign_view.dart';
 import '../../../widgets/omran_surfaces.dart';
 import '../quote_doc/quote_document.dart';
 import '../../../widgets/app_refresh.dart';
+import 'contract_terms_screen.dart';
 
 final _contractProvider = FutureProvider.family<Map<String, dynamic>, String>((
   ref,
@@ -230,22 +231,24 @@ class _ContractBody extends StatelessWidget {
           ? '${formatDateAr(c['signed_at'] as String?)} · ${c['signature_device'] ?? ''}'
           : null,
       busy: busy,
-      onRead: () => _showTerms(context, c['terms']),
+      onRead: () => _showTerms(
+        context,
+        c['terms'],
+        data['order_number'] as String?,
+      ),
       onSign: onSign,
     );
   }
 
-  /// «اقرأ العقد»: نص الشروط زي ما هو من العقد، أو رسالة لو مش موجود.
-  void _showTerms(BuildContext context, dynamic terms) {
-    final text = (terms as String? ?? '').trim();
-    showOmranResult(
-      context,
-      title: 'شروط العقد',
-      message: text.isEmpty
-          ? 'الشروط متسجلة في العقد اللي فوق. أي استفسار كلّم الورشة.'
-          : text,
-      tone: OmranDialogTone.confirm,
-      buttonLabel: 'تمام',
+  /// «اقرأ العقد»: صفحة شروط كاملة بنفس نص العقد.
+  void _showTerms(BuildContext context, dynamic terms, String? orderNumber) {
+    Navigator.of(context, rootNavigator: true).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => ContractTermsScreen(
+          terms: terms as String? ?? '',
+          orderNumber: orderNumber,
+        ),
+      ),
     );
   }
 
