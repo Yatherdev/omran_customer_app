@@ -135,11 +135,13 @@ class _JourneyRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final done = index < step - 1;
     final current = index == step - 1;
-    final baseH = context.sizes.d(7.6 * Sizes.designWidth / 100).clamp(30, 38).toDouble();
+    final baseH = context.sizes.d(AppSize.journeyRow);
     // السطر الفرعي (ملاحظة المراجعة) بيزوّد ارتفاع الصف بس لما يكون موجود.
-    final rowH = subtitle == null ? baseH : baseH + context.sizes.d(5.5 * Sizes.designWidth / 100).clamp(20, 26);
-    final dotColW = context.sizes.d(4 * Sizes.designWidth / 100).clamp(13, 16).toDouble();
-    final dotSize = current ? context.sizes.d(3.4 * Sizes.designWidth / 100).clamp(11, 14).toDouble() : context.sizes.d(2.2 * Sizes.designWidth / 100).clamp(7, 9).toDouble();
+    final rowH = subtitle == null ? baseH : baseH + AppSpace.s24;
+    final dotColW = context.sizes.d(AppSize.journeyDotCol);
+    final dotSize = current
+        ? context.sizes.d(AppSize.journeyDotCurrent)
+        : context.sizes.d(AppSize.journeyDot);
     final centerY = rowH / 2;
 
     // لون كل نص خط: اللي فوق النقطة بلون الخطوة اللي قبله، واللي تحتها
@@ -168,13 +170,13 @@ class _JourneyRow extends StatelessWidget {
                           Container(
                             height: rowH / 2,
                             width: 2,
-                            color: topDone ? AppColors.primary : AppColors.border2,
+                            color: topDone ? AppColors.primary : AppColors.inputBorder,
                           ),
                         if (!last)
                           Container(
                             height: rowH / 2,
                             width: 2,
-                            color: bottomDone ? AppColors.primary : AppColors.border2,
+                            color: bottomDone ? AppColors.primary : AppColors.inputBorder,
                           ),
                       ],
                     ),
@@ -183,7 +185,7 @@ class _JourneyRow extends StatelessWidget {
               ],
             ),
           ),
-          SizedBox(width: context.sizes.d(2.4 * Sizes.designWidth / 100).clamp(7, 11)),
+          const SizedBox(width: AppSpace.s8),
           Expanded(
             child: Row(
               children: [
@@ -205,7 +207,7 @@ class _JourneyRow extends StatelessWidget {
                         ),
                       ),
                       if (subtitle != null) ...[
-                        SizedBox(height: context.sizes.d(0.8 * Sizes.designWidth / 100).clamp(2, 4)),
+                        const SizedBox(height: AppSpace.s2),
                         Text(
                           subtitle!,
                           maxLines: 2,
@@ -216,21 +218,26 @@ class _JourneyRow extends StatelessWidget {
                     ],
                   ),
                 ),
-                SizedBox(width: context.sizes.d(2 * Sizes.designWidth / 100).clamp(6, 10)),
-                Expanded(child: Container(height: 1, color: AppColors.divider)),
-                SizedBox(width: context.sizes.d(2 * Sizes.designWidth / 100).clamp(6, 10)),
-                Text(
-                  done
-                      ? 'تم'
-                      : current
-                      ? (onTap != null ? 'اضغط هنا' : 'الآن')
-                      : 'لم يبدأ',
-                  style: AppText.of(context).caption.copyWith(
-                    color: done
-                        ? AppColors.ink2
+                const SizedBox(width: AppSpace.s8),
+                Expanded(child: Container(height: 1, color: AppColors.inputBorder)),
+                const SizedBox(width: AppSpace.s8),
+                // خانة الحالة بعرض ثابت، فكل الشرطات بتخلص عند نفس الخط.
+                SizedBox(
+                  width: AppSize.journeyStatus,
+                  child: Text(
+                    done
+                        ? 'تم'
                         : current
-                        ? AppColors.orange
-                        : AppColors.ink3,
+                        ? (onTap != null ? 'اضغط هنا' : 'الآن')
+                        : 'لم يبدأ',
+                    textAlign: TextAlign.end,
+                    style: AppText.of(context).caption.copyWith(
+                      color: done
+                          ? AppColors.ink2
+                          : current
+                          ? AppColors.orange
+                          : AppColors.ink3,
+                    ),
                   ),
                 ),
               ],
@@ -389,13 +396,13 @@ class _CellsCard extends StatelessWidget {
     final isSingle = rooms.length <= 1;
     final showPhotos = photoCount > 0;
 
-    final gap = SizedBox(width: context.sizes.d(2.4 * Sizes.designWidth / 100).clamp(7, 11));
+    const gap = SizedBox(width: AppSpace.s8);
     return Container(
       margin: EdgeInsets.symmetric(horizontal: AppSpace.rowPadH),
-      padding: EdgeInsets.all(context.sizes.d(2.6 * Sizes.designWidth / 100).clamp(8, 12)),
+      padding: const EdgeInsets.all(AppSpace.s8),
       decoration: BoxDecoration(
         color: AppColors.accentSoft,
-        borderRadius: BorderRadius.circular(context.sizes.d(4 * Sizes.designWidth / 100).clamp(12, 18)),
+        borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(color: AppColors.border2),
       ),
       child: Row(
@@ -433,7 +440,7 @@ class _Cell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(context.sizes.d(3.4 * Sizes.designWidth / 100).clamp(10, 14));
+    final radius = BorderRadius.circular(AppRadius.tile);
     return Material(
       color: AppColors.paperAlt,
       borderRadius: radius,
@@ -441,9 +448,9 @@ class _Cell extends StatelessWidget {
         borderRadius: radius,
         onTap: onTap,
         child: Container(
-          padding: EdgeInsets.symmetric(
-            vertical: context.sizes.d(2.7 * Sizes.designWidth / 100).clamp(8, 12),
-            horizontal: context.sizes.d(1.6 * Sizes.designWidth / 100).clamp(4, 7),
+          padding: const EdgeInsets.symmetric(
+            vertical: AppSpace.s10,
+            horizontal: AppSpace.s6,
           ),
           decoration: BoxDecoration(
             borderRadius: radius,
@@ -458,7 +465,7 @@ class _Cell extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: AppText.of(context).caption.copyWith(color: AppColors.ink2),
               ),
-              SizedBox(height: context.sizes.d(1.4 * Sizes.designWidth / 100).clamp(4, 7)),
+              const SizedBox(height: AppSpace.s4),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -467,13 +474,16 @@ class _Cell extends StatelessWidget {
                       value,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppText.of(context).caption.copyWith(color: AppColors.ink),
+                      style: AppText.of(context).body.copyWith(
+                        color: AppColors.ink,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
-                  SizedBox(width: context.sizes.d(1.2 * Sizes.designWidth / 100).clamp(3, 5)),
-                  Icon(
+                  const SizedBox(width: AppSpace.s4),
+                  const Icon(
                     Icons.chevron_right,
-                    size: context.sizes.d(3 * Sizes.designWidth / 100).clamp(10, 13),
+                    size: AppIconSize.sm,
                     color: AppColors.orange,
                   ),
                 ],

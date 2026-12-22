@@ -89,6 +89,14 @@ abstract final class AppSize {
   static const double cta = 52;
   static const double dayChip = 74;
   static const double dayChipRow = 76;
+
+  // شريط مراحل الطلب: ارتفاع الصف، عمود النقط، النقطة العادية والحالية،
+  // وعرض خانة الحالة اللي كل الشرطات بتخلص عندها.
+  static const double journeyRow = 36;
+  static const double journeyDotCol = 16;
+  static const double journeyDot = 8;
+  static const double journeyDotCurrent = 14;
+  static const double journeyStatus = 64;
   static const double iconButton = 34;
   static const double tabBar = 62;
   static const double stepBarHeight = 4;
