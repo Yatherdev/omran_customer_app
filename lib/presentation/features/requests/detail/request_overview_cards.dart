@@ -150,12 +150,8 @@ class _JourneyRow extends StatelessWidget {
     // بلون الخطوة دي — عشان «تم» يخلّي الخط البني يوصل للنقطة الجاية.
     final topDone = index - 1 < step - 1 && index > 0;
     final bottomDone = index < step - 1 && !last;
-    final topColor = first
-        ? const Color(0x00000000)
-        : (topDone ? AppColors.primary : AppColors.inputBorder);
-    final bottomColor = last
-        ? const Color(0x00000000)
-        : (bottomDone ? AppColors.primary : AppColors.inputBorder);
+    final topColor = topDone ? AppColors.primary : AppColors.inputBorder;
+    final bottomColor = bottomDone ? AppColors.primary : AppColors.inputBorder;
 
     final caption = AppText.of(context).caption;
     // نص ارتفاع سطر الكابشن عشان الشرطة الأفقية تفضل في نص أول سطر،
@@ -175,7 +171,10 @@ class _JourneyRow extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Center(
-                      child: Container(width: 2, color: topColor),
+                      // أول مرحلة مالهاش خط فوقها.
+                      child: first
+                          ? const SizedBox.shrink()
+                          : Container(width: 2, color: topColor),
                     ),
                   ),
                   SizedBox(
@@ -185,7 +184,10 @@ class _JourneyRow extends StatelessWidget {
                   ),
                   Expanded(
                     child: Center(
-                      child: Container(width: 2, color: bottomColor),
+                      // آخر مرحلة مالهاش خط تحتها.
+                      child: last
+                          ? const SizedBox.shrink()
+                          : Container(width: 2, color: bottomColor),
                     ),
                   ),
                 ],
