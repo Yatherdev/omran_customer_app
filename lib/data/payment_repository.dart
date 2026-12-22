@@ -64,8 +64,10 @@ class PaymentRepository {
   /// دفعات الطلب كلها — المبلغ والنسبة والحالة وسبب الرفض.
   /// الاستحقاق (`due_now`) جاي من الداتابيز، الواجهة مابتحسبهوش.
   Future<List<OrderPaymentRow>> fetchOrderPayments(String requestId) async {
-    final res = await _client
-        .rpc<dynamic>('get_order_payments', params: {'p_request_id': requestId});
+    final res = await _client.rpc<dynamic>(
+      'get_order_payments',
+      params: {'p_request_id': requestId},
+    );
     return [
       for (final row in (res as List? ?? const []))
         OrderPaymentRow.fromJson(Map<String, dynamic>.from(row as Map)),
@@ -136,11 +138,7 @@ class PaymentRepository {
   }) async {
     final res = await _client.rpc<dynamic>(
       'submit_order',
-      params: {
-        'p_version_id': versionId,
-        'p_method': method,
-        'p_terms': terms,
-      },
+      params: {'p_version_id': versionId, 'p_method': method, 'p_terms': terms},
     );
     final m = Map<String, dynamic>.from(res as Map);
     return SubmitOrderResult(
@@ -165,7 +163,9 @@ class PaymentRepository {
     if (uid == null) throw StateError('not signed in');
     final fileName = '${const Uuid().v4()}.jpg';
     final path = '$uid/$requestId/$fileName';
-    await _client.storage.from('payment-proofs').uploadBinary(
+    await _client.storage
+        .from('payment-proofs')
+        .uploadBinary(
           path,
           bytes,
           fileOptions: const FileOptions(contentType: 'image/jpeg'),
@@ -178,6 +178,35 @@ class PaymentRepository {
         'p_reference': reference,
       },
     );
+  }
+
+  /// إثباتات التحويل اللي العميل رفعها على دفعات الطلب — الرقم المرجعي
+  /// والصورة وحالة كل إثبات. القراءة محمية بسياسة المالك على
+  /// `payment_proofs`، فبترجع إثباتات العميل بس.
+  Future<List<PaymentProofRow>> fetchPaymentProofs(
+    List<String> paymentIds,
+  ) async {
+    if (paymentIds.isEmpty) return const [];
+    final rows = await _client
+        .from('payment_proofs')
+        .select(
+          'id, payment_id, storage_path, reference, state, reject_reason, created_at',
+        )
+        .inFilter('payment_id', paymentIds)
+        .order('created_at', ascending: false);
+    return [for (final r in rows) PaymentProofRow.fromJson(r)];
+  }
+
+  /// لينك موقّع لصورة الإثبات — البكت خاص، فالصورة مش بتتقرا غير بلينك
+  /// مؤقت بيتم تجديده مع كل فتحة.
+  Future<String> signedProofUrl(
+    String storagePath, {
+    int seconds = 3600,
+  }) async {
+    if (storagePath.isEmpty) return '';
+    return _client.storage
+        .from('payment-proofs')
+        .createSignedUrl(storagePath, seconds);
   }
 
   /// دفعة واحدة بمعرّفها — شاشة «تم رفع التحويل» بتعرض الدفعة اللي
@@ -218,13 +247,11 @@ class PaymentRepository {
     if (rows == null) return null;
     return OrderPayment.fromJson(rows);
   }
-
 }
 
 final paymentRepositoryProvider = Provider<PaymentRepository>(
   (ref) => PaymentRepository(ref.watch(supabaseClientProvider)),
 );
-
 
 class QuoteDocItem {
   const QuoteDocItem({
@@ -287,6 +314,7 @@ class QuoteSnapshot {
   final double installation;
   final double total;
   final List<QuoteDocItem> items;
+
   /// الدفعات التلاتة زي ما الموظف كتبها في العرض. null = لسه متكتبتش.
   final int? payFirstPercent;
   final int? payMakingPercent;
@@ -303,7 +331,9 @@ class QuoteSnapshot {
 
   /// مجموع النسب — لازم ١٠٠.
   int get splitTotal =>
-      (payFirstPercent ?? 0) + (payMakingPercent ?? 0) + (payDeliveryPercent ?? 0);
+      (payFirstPercent ?? 0) +
+      (payMakingPercent ?? 0) +
+      (payDeliveryPercent ?? 0);
 
   bool get splitIsValid => hasSplit && splitTotal == 100;
 
@@ -355,13 +385,13 @@ class OrderPayment {
   final String state;
 
   factory OrderPayment.fromJson(Map<String, dynamic> j) => OrderPayment(
-        id: j['id'] as String,
-        requestId: j['request_id'] as String,
-        kind: j['kind'] as String,
-        amountEgp: (j['amount_egp'] as num).toDouble(),
-        method: j['method'] as String?,
-        state: j['state'] as String,
-      );
+    id: j['id'] as String,
+    requestId: j['request_id'] as String,
+    kind: j['kind'] as String,
+    amountEgp: (j['amount_egp'] as num).toDouble(),
+    method: j['method'] as String?,
+    state: j['state'] as String,
+  );
 }
 
 /// دفعة واحدة من دفعات الطلب: المبلغ، النسبة، والحالة اللي الداتابيز بتحسبها.
@@ -389,16 +419,16 @@ class OrderPaymentRow {
   final String? paidAt;
 
   factory OrderPaymentRow.fromJson(Map<String, dynamic> j) => OrderPaymentRow(
-        id: j['id'] as String? ?? '',
-        kind: j['kind'] as String? ?? '',
-        amountEgp: (j['amount_egp'] as num?)?.toDouble() ?? 0,
-        percent: (j['percent'] as num?)?.toInt(),
-        state: j['state'] as String? ?? 'due',
-        rejectReason: (j['reject_reason'] as String?)?.trim(),
-        dueNow: j['due_now'] == true,
-        dueAt: j['due_at']?.toString(),
-        paidAt: j['paid_at']?.toString(),
-      );
+    id: j['id'] as String? ?? '',
+    kind: j['kind'] as String? ?? '',
+    amountEgp: (j['amount_egp'] as num?)?.toDouble() ?? 0,
+    percent: (j['percent'] as num?)?.toInt(),
+    state: j['state'] as String? ?? 'due',
+    rejectReason: (j['reject_reason'] as String?)?.trim(),
+    dueNow: j['due_now'] == true,
+    dueAt: j['due_at']?.toString(),
+    paidAt: j['paid_at']?.toString(),
+  );
 
   /// اسم الدفعة اللي العميل بيشوفه، من المكان الواحد في `payment_names`.
   String get titleAr => paymentKindTitle(kind);
@@ -406,13 +436,57 @@ class OrderPaymentRow {
   String get subtitleAr => paymentKindStage(kind);
 
   String get stateAr => switch (state) {
-        'due' => 'مستحقة',
-        'under_review' => 'بانتظار تأكيد الورشة',
-        'paid' => 'مدفوعة',
-        'rejected' => 'محتاج ترفع تاني',
-        'cancelled' => 'ملغية',
-        _ => '',
-      };
+    'due' => 'مستحقة',
+    'under_review' => 'بانتظار تأكيد الورشة',
+    'paid' => 'مدفوعة',
+    'rejected' => 'محتاج ترفع تاني',
+    'cancelled' => 'ملغية',
+    _ => '',
+  };
+}
+
+/// إثبات تحويل واحد على دفعة: الصورة، الرقم المرجعي اللي العميل كتبه،
+/// وحالة الإثبات عند الورشة.
+class PaymentProofRow {
+  const PaymentProofRow({
+    required this.id,
+    required this.paymentId,
+    required this.storagePath,
+    required this.reference,
+    required this.state,
+    required this.rejectReason,
+    required this.createdAt,
+  });
+
+  final String id;
+  final String paymentId;
+  final String storagePath;
+
+  /// الرقم اللي العميل كتبه من تطبيق البنك/المحفظة. فاضي = مكتبهوش.
+  final String reference;
+  final String state;
+  final String rejectReason;
+  final String? createdAt;
+
+  factory PaymentProofRow.fromJson(Map<String, dynamic> j) => PaymentProofRow(
+    id: j['id'] as String? ?? '',
+    paymentId: j['payment_id'] as String? ?? '',
+    storagePath: j['storage_path'] as String? ?? '',
+    reference: (j['reference'] as String? ?? '').trim(),
+    state: j['state'] as String? ?? 'under_review',
+    rejectReason: (j['reject_reason'] as String? ?? '').trim(),
+    createdAt: j['created_at']?.toString(),
+  );
+
+  bool get hasReference => reference.isNotEmpty;
+  bool get hasImage => storagePath.isNotEmpty;
+
+  String get stateAr => switch (state) {
+    'under_review' => 'بانتظار تأكيد الورشة',
+    'approved' => 'مقبول',
+    'rejected' => 'مرفوض',
+    _ => '',
+  };
 }
 
 /// استرداد على دفعة: المبلغ والسبب والتاريخ. العميل بيشوفه في شاشة الدفعات.
@@ -432,12 +506,12 @@ class OrderRefundRow {
   final String? createdAt;
 
   factory OrderRefundRow.fromJson(Map<String, dynamic> j) => OrderRefundRow(
-        id: j['id'] as String? ?? '',
-        paymentKind: j['payment_kind'] as String? ?? '',
-        amountEgp: (j['amount_egp'] as num?)?.toDouble() ?? 0,
-        reason: j['reason'] as String? ?? '',
-        createdAt: j['created_at']?.toString(),
-      );
+    id: j['id'] as String? ?? '',
+    paymentKind: j['payment_kind'] as String? ?? '',
+    amountEgp: (j['amount_egp'] as num?)?.toDouble() ?? 0,
+    reason: j['reason'] as String? ?? '',
+    createdAt: j['created_at']?.toString(),
+  );
 
   /// اسم الدفعة اللي الاسترداد عليها، بنفس أسماء الدفعات.
   String get paymentTitleAr => paymentKindTitle(paymentKind);
