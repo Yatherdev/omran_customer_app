@@ -29,6 +29,13 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
   int _page = 0;
   bool _busy = false;
 
+  /// حد الطلب كله — صور التصميم وصور المكان مع بعض.
+  static const int _maxPhotos = 8;
+
+  /// حد صور المكان، نفس حد بلوك «صور المكان» في نفس الشاشة
+  /// (space_photos_block) عشان الرقم يبقى واحد في المكانين.
+  static const int _maxPlacePhotos = 4;
+
   @override
   void initState() {
     super.initState();
@@ -172,10 +179,17 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
     if (id == null || _busy) return;
     setState(() => _busy = true);
     try {
-      const maxPhotos = 8;
-      final remaining = maxPhotos - _photos.length;
+      final isPlace = _onPlaceTab;
+      final remaining = isPlace
+          ? _maxPlacePhotos - _photosOf(_placeTab).length
+          : _maxPhotos - _photos.length;
       if (remaining <= 0) {
-        showOmranToast(context, 'الحد ٨ صور للطلب');
+        showOmranToast(
+          context,
+          isPlace
+              ? 'الحد ${arDigits(_maxPlacePhotos)} صور للمكان'
+              : 'الحد ${arDigits(_maxPhotos)} صور للطلب',
+        );
         setState(() => _busy = false);
         return;
       }
@@ -186,7 +200,6 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
           .take(remaining)
           .toList();
       if (picked.isEmpty || !mounted) return;
-      final isPlace = _onPlaceTab;
       final body = isPlace
           ? 'ستضاف إلى صور المكان، وبتوصل للورشة مع طلبك.'
           : 'ستضاف إلى صور التصميم.';
