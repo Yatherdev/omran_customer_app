@@ -170,10 +170,18 @@ class _AlbumPage extends StatelessWidget {
             const SizedBox(width: AppSpace.s18),
             Expanded(
               flex: 2,
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [...head, ...tail],
+              child: LayoutBuilder(
+                // لو المحتوى أقصر من الشاشة بيتوسّط رأسيًا، فمفيش فراغ ميت
+                // تحت العمود، ولو أطول بيسكرول عادي.
+                builder: (context, box) => SingleChildScrollView(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: box.maxHeight),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [...head, ...tail],
+                    ),
+                  ),
                 ),
               ),
             ),

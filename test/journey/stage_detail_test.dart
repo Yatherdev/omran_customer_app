@@ -28,25 +28,30 @@ class _FakeJourney implements JourneyRepository {
 
 final Map<String, ui.Image> _decoded = <String, ui.Image>{};
 
+// الريندر لازم يبان بصورة حقيقية: صورة من الطلب نفسه للهيرو، وصور من
+// أصول التطبيق للمصغّرات — عشان مايبانش إن الصور اختفت.
+const _fixtureFiles = <String>[
+  'test/journey/fixtures/hero.jpg',
+  'assets/sections/bedroom.png',
+  'assets/sections/closet.png',
+  'assets/sections/kitchen.png',
+];
+
 Future<void> _decodeFixtures() async {
-  for (final n in <int>[1, 2, 3, 4]) {
+  for (var i = 0; i < _fixtureFiles.length; i++) {
     final codec = await ui.instantiateImageCodec(
-      File('test/journey/fixtures/photo$n.png').readAsBytesSync(),
+      File(_fixtureFiles[i]).readAsBytesSync(),
     );
     final frame = await codec.getNextFrame();
-    _decoded['$n'] = frame.image;
+    _decoded['${i + 1}'] = frame.image;
   }
 }
 
 ui.Image _imageFor(String url) {
-  final n = url.contains('b')
-      ? '2'
-      : url.contains('c')
-      ? '3'
-      : url.contains('d')
-      ? '4'
-      : '1';
-  return _decoded[n]!;
+  // الحرف من آخر المسار — «example.com» فيه حرف c، فالبحث في الرابط كله بيغلط.
+  final match = RegExp(r'([abcd])\.jpg').firstMatch(url);
+  final letter = match?.group(1) ?? 'a';
+  return _decoded['${'abcd'.indexOf(letter) + 1}']!;
 }
 
 Map<String, dynamic> _photo(String id) => <String, dynamic>{
