@@ -8,6 +8,7 @@ library;
 /// The contract's payment rows, straight from `get_order_contract.payments`.
 /// Amount, percent, state and due_now are the database's; nothing here is
 /// calculated.
+import '../../../core/json_num.dart';
 List<Map<String, dynamic>> contractPaymentRows(Map<dynamic, dynamic> c) {
   final raw = c['payments'];
   if (raw is List && raw.isNotEmpty) {
@@ -18,11 +19,11 @@ List<Map<String, dynamic>> contractPaymentRows(Map<dynamic, dynamic> c) {
   }
   // Contracts issued before the three-stage migration only froze a deposit and
   // a balance. Show those two rather than an empty sheet.
-  final total = (c['total_egp'] as num?) ?? 0;
-  final deposit = (c['deposit_egp'] as num?) ?? 0;
+  final total = (asNum(c['total_egp']) ?? 0);
+  final deposit = (asNum(c['deposit_egp']) ?? 0);
   // الرصيد اللي العقد وقّعه، مش طرح في Dart. العقد القديم اللي مالوش رصيد
   // محفوظ بيفضل على الفرق بين الإجمالي والمقدم.
-  final balance = (c['balance_egp'] as num?) ?? (total - deposit);
+  final balance = asNum(c['balance_egp']) ?? (total - deposit);
   return [
     {
       'kind': 'deposit',

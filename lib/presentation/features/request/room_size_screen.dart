@@ -19,6 +19,7 @@ import 'journey_controller.dart';
 import 'section_content.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_dialogs.dart';
+import '../../../core/json_num.dart';
 
 class RoomSizeScreen extends ConsumerStatefulWidget {
   const RoomSizeScreen({
@@ -117,7 +118,7 @@ class _RoomSizeScreenState extends ConsumerState<RoomSizeScreen> {
       for (final f in _defs) {
         final row = _room.fields[f.key];
         if (row is Map && row['value_cm'] is num) {
-          _controller(f.key).text = (row['value_cm'] as num).toString();
+          _controller(f.key).text = asNum(row['value_cm'])!.toString();
         } else if (row is Map && row['source'] == 'unknown') {
           // العميل قال «مش عارف»: مفيش تقدير يتكتب مكانه.
           continue;

@@ -79,9 +79,9 @@ class _RoomPhotosState extends ConsumerState<_RoomPhotos> {
                             for (var k = 0; k < annotations.length; k++) ...[
                               Builder(
                                 builder: (_) {
-                                  final px = (annotations[k]['x'] as num?)
+                                  final px = asNum(annotations[k]['x'])
                                       ?.toDouble();
-                                  final py = (annotations[k]['y'] as num?)
+                                  final py = asNum(annotations[k]['y'])
                                       ?.toDouble();
                                   if (px == null || py == null) {
                                     return const SizedBox.shrink();
@@ -482,7 +482,7 @@ class _ChangeCard extends StatelessWidget {
       'declined' => ('رجعنا للمقاس الأصلي', AppColors.muted, AppColors.cardTop),
       _ => ('مستني موافقتك', AppColors.warning, AppColors.warningTint),
     };
-    final saving = change['saving_egp'] as num?;
+    final saving = asNum(change['saving_egp']);
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surface,

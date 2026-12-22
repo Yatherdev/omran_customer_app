@@ -23,6 +23,7 @@ import '../../../widgets/omran_surfaces.dart';
 import '../quote_doc/quote_document.dart';
 import '../../../widgets/app_refresh.dart';
 import 'contract_terms_screen.dart';
+import '../../../core/json_num.dart';
 
 final _contractProvider = FutureProvider.autoDispose.family<Map<String, dynamic>, String>((
   ref,
@@ -180,7 +181,7 @@ class _ContractBody extends StatelessWidget {
 
     // عقد لسه متكوّنش: الدالة بترجّع غلاف بالرقم وباقي الحقول فاضية. الشاشة
     // بتعرض «لسه بيتجهّز» بدل صفوف فاضية أو «٠ ج.م».
-    final ready = c != null && (c['total_egp'] as num?) != null;
+    final ready = c != null && asNum(c['total_egp']) != null;
 
     if (!ready) {
       return ListView(
@@ -218,7 +219,7 @@ class _ContractBody extends StatelessWidget {
       deliveryLabel: formatDateAr(c['delivery_date'] as String?),
       quoteRef: c['offer_number'] as String?,
       lines: _lines(c),
-      total: formatNumberAr(c['total_egp'] as num),
+      total: formatNumberAr(asNum(c['total_egp'])!),
       payments: _paymentRows(c),
       stats: _stats(c),
       afterSign: const [
@@ -261,14 +262,14 @@ class _ContractBody extends StatelessWidget {
         OmranContractLine(
           title: (it['title'] as String? ?? '').trim(),
           // الكمية الصحيحة تطلع «١» مش «١٫٠».
-          qty: (it['qty'] as num?) != null && (it['qty'] as num) > 0
-              ? ((it['qty'] as num) == (it['qty'] as num).roundToDouble()
-                  ? formatNumberAr(it['qty'] as num)
-                  : formatNumberAr(it['qty'] as num, decimals: 1))
+          qty: asNum(it['qty']) != null && asNum(it['qty'])! > 0
+              ? (asNum(it['qty'])! == asNum(it['qty'])!.roundToDouble()
+                  ? formatNumberAr(asNum(it['qty'])!)
+                  : formatNumberAr(asNum(it['qty'])!, decimals: 1))
               : null,
           // الرقم لوحده — «ج.م» مكتوبة مرة واحدة في عنوان العمود.
-          amount: (it['amount'] as num?) != null && (it['amount'] as num) > 0
-              ? formatNumberAr(it['amount'] as num)
+          amount: asNum(it['amount']) != null && asNum(it['amount'])! > 0
+              ? formatNumberAr(asNum(it['amount'])!)
               : null,
         ),
     ].where((l) => l.title.isNotEmpty).toList();
@@ -279,15 +280,15 @@ class _ContractBody extends StatelessWidget {
     final raw = (c['payments'] as List?) ?? const [];
     return <OmranContractPayment>[
       for (final p in raw.whereType<Map<dynamic, dynamic>>())
-        if ((p['amount_egp'] as num?) != null && (p['amount_egp'] as num) > 0)
+        if (asNum(p['amount_egp']) != null && asNum(p['amount_egp'])! > 0)
           OmranContractPayment(
             title: _paymentTitle(Map<String, dynamic>.from(p)),
             note: paymentKindStage(p['kind'] as String? ?? '').isEmpty
                 ? null
                 : paymentKindStage(p['kind'] as String? ?? ''),
-            amount: formatNumberAr(p['amount_egp'] as num),
-            percent: (p['percent'] as num?) != null
-                ? quotePercentAr(p['percent'] as num)
+            amount: formatNumberAr(asNum(p['amount_egp'])!),
+            percent: asNum(p['percent']) != null
+                ? quotePercentAr(asNum(p['percent'])!)
                 : null,
             state: p['state'] == null ? 'لسه' : _paymentState(Map<String, dynamic>.from(p)),
             tone: _paymentState(Map<String, dynamic>.from(p)) == 'مدفوعة'
@@ -300,12 +301,12 @@ class _ContractBody extends StatelessWidget {
   /// خانات الأرقام: مدة التنفيذ والضمان والاستبدال — اللي مش في البيانات بيتشال.
   List<OmranContractStat> _stats(Map<dynamic, dynamic> c) {
     final out = <OmranContractStat>[];
-    final lead = c['lead_days'] as num?;
+    final lead = asNum(c['lead_days']);
     if (lead != null && lead > 0) {
       out.add(OmranContractStat(
           value: formatCountAr(lead), label: 'يوم تنفيذ'));
     }
-    final w = c['warranty_months'] as num?;
+    final w = asNum(c['warranty_months']);
     final wt = (c['warranty_text'] as String? ?? '').trim();
     if (w != null && w > 0) {
       out.add(OmranContractStat(
@@ -313,7 +314,7 @@ class _ContractBody extends StatelessWidget {
     } else if (wt.isNotEmpty) {
       out.add(OmranContractStat(value: wt, label: 'ضمان'));
     }
-    final r = c['replacement_days'] as num?;
+    final r = asNum(c['replacement_days']);
     if (r != null && r > 0) {
       out.add(OmranContractStat(
           value: formatCountAr(r), label: 'يوم استبدال'));

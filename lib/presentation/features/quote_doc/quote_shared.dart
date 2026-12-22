@@ -12,6 +12,7 @@ import '../../../data/quote_repository.dart';
 import 'quote_document.dart';
 import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/json_num.dart';
 
 
 /// كارت أبيض بحواف مستديرة على أرضية الصفحة.
@@ -644,11 +645,11 @@ class QuoteHistoryRow {
         versionId: j['version_id'] as String? ?? '',
         offerNumber: j['offer_number'] as String? ?? '',
         roomName: (j['room_name'] as String? ?? '').trim(),
-        versionNo: (j['version_no'] as num?)?.toInt() ?? 1,
+        versionNo: asInt(j['version_no'], 1),
         status: j['status'] as String? ?? '',
         issuedAt: DateTime.tryParse(j['issued_at']?.toString() ?? ''),
         validUntil: j['valid_until']?.toString(),
-        total: (j['total'] as num?)?.toDouble() ?? 0,
+        total: asDouble(j['total'], 0),
         isCurrent: j['is_current'] == true,
         cancelledReason: (j['cancelled_reason'] as String?)?.trim(),
       );
