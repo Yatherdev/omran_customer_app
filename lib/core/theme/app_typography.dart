@@ -56,6 +56,22 @@ final class AppText {
       _role(size: 14, lineHeight: 20, weight: FontWeight.w600);
 }
 
+/// مقاسات نص مفردة للبطاقات الكثيفة (بطاقة المعاينة).
+///
+/// مش سلّم تاني ومش بديل عن [AppText]: الدور هو اللي بيتكتب في الشاشات.
+/// المقاسات اللي هنا أجزاء صغيرة في بطاقة واحدة محتاجة حجم مش من الست
+/// أدوار، وبنسميها عشان حارس التوكنز يمنع أي `fontSize:` برقم خام جديد.
+/// اللي يستخدم حجم منها ياخده بالاسم ده، مش يكتب الرقم تاني.
+abstract final class AppFont {
+  static const double s12 = 12;
+  static const double s13 = 13;
+  static const double s14 = 14;
+  static const double s15 = 15;
+  static const double s16 = 16;
+  static const double s17 = 17;
+  static const double s18 = 18;
+}
+
 /// سلم الطباعة: الورقة A4 والإيصال والعقد بس.
 ///
 /// مش جزء من سلم التطبيق: المقاسات هنا متظبطة على صفحة مطبوعة، ومابتتغيّرش

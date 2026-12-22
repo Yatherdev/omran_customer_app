@@ -228,14 +228,14 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
                 ),
                 child: Icon(icon, size: 22, color: tint),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpace.s12),
               Expanded(
                 child: Text(
                   title,
                   textAlign: TextAlign.end,
                   style: text.body.copyWith(
                     color: AppColors.heading,
-                    fontSize: 17,
+                    fontSize: AppFont.s17,
                     fontWeight: FontWeight.w700,
                     height: 1.45,
                   ),
@@ -244,28 +244,28 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
             ],
           ),
           for (final line in lines) ...[
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpace.s10),
             Text(
               line,
               style: text.caption.copyWith(color: AppColors.body, height: 1.6),
             ),
           ],
-          if (steps.isNotEmpty) const SizedBox(height: 18),
+          if (steps.isNotEmpty) const SizedBox(height: AppSpace.s18),
           for (var i = 0; i < steps.length; i++)
             Padding(
               padding: EdgeInsets.only(bottom: i == steps.length - 1 ? 0 : 14),
               child: _InspectionStep(index: i + 1, label: steps[i]),
             ),
           if (primary != null) ...[
-            const SizedBox(height: 20),
+            const SizedBox(height: AppSpace.s20),
             primary,
           ],
           if (secondary != null) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.s12),
             secondary,
           ],
           if (actions.isNotEmpty) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.s12),
             Wrap(spacing: 8, runSpacing: 8, children: actions),
           ],
         ],
@@ -479,16 +479,16 @@ class _InspectionSheetState extends State<_InspectionSheet> {
           children: [
             Text('احجز معاينة',
                 style: text.sectionTitle.copyWith(color: AppColors.heading)),
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpace.s4),
             Text('اختار اليوم اللي يناسبك، واكتب عنوان المعاينة.',
                 style: text.caption.copyWith(color: AppColors.muted)),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.s12),
             SizedBox(
               height: 76,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: days.length + 1,
-                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                separatorBuilder: (_, __) => const SizedBox(width: AppSpace.s8),
                 itemBuilder: (context, i) {
                   if (i == 0) return _customChip(text);
                   final day = days[i - 1];
@@ -498,13 +498,13 @@ class _InspectionSheetState extends State<_InspectionSheet> {
                       _customDay = false;
                       _date = day;
                     }),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadius.tile),
                     child: Container(
                       width: 74,
                       padding: const EdgeInsets.symmetric(vertical: 8),
                       decoration: BoxDecoration(
                         color: selected ? AppColors.accentGold : AppColors.paperAlt,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppRadius.tile),
                         border: Border.all(
                           color: selected
                               ? AppColors.accentGold
@@ -517,14 +517,14 @@ class _InspectionSheetState extends State<_InspectionSheet> {
                           Text(
                             toArabicDigits('${day.day}'),
                             style: text.body.copyWith(
-                              color: selected ? Colors.white : AppColors.heading,
+                              color: selected ? AppColors.white : AppColors.heading,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
                           Text(
                             _InspectionCardState._monthName(day.month),
                             style: text.caption.copyWith(
-                              color: selected ? Colors.white : AppColors.muted,
+                              color: selected ? AppColors.white : AppColors.muted,
                             ),
                           ),
                         ],
@@ -535,7 +535,7 @@ class _InspectionSheetState extends State<_InspectionSheet> {
               ),
             ),
             if (_customDay) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.s12),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -551,7 +551,7 @@ class _InspectionSheetState extends State<_InspectionSheet> {
                       active: _customDate != null,
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: AppSpace.s10),
                   Expanded(
                     child: _pickField(
                       label: 'الوقت',
@@ -562,13 +562,13 @@ class _InspectionSheetState extends State<_InspectionSheet> {
                   ),
                 ],
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: AppSpace.s6),
               Text(
                 'لو الميعاد مش من المتاح، اكتب اللي يناسبك وهنأكده معاك.',
                 style: text.caption.copyWith(color: AppColors.muted),
               ),
             ],
-            const SizedBox(height: 14),
+            const SizedBox(height: AppSpace.s14),
             TextField(
               controller: _address,
               maxLines: 2,
@@ -577,7 +577,7 @@ class _InspectionSheetState extends State<_InspectionSheet> {
                 hintText: 'المدينة، الشارع، رقم العمارة، الدور',
               ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpace.s10),
             TextField(
               controller: _note,
               decoration: const InputDecoration(
@@ -585,7 +585,7 @@ class _InspectionSheetState extends State<_InspectionSheet> {
                 hintText: 'مثال: بعد العصر، أو فيلا ورا مسجد',
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpace.s16),
             AppButton(
               label: 'أكد المعاينة',
               onPressed: () {
@@ -618,13 +618,13 @@ class _InspectionSheetState extends State<_InspectionSheet> {
   Widget _customChip(AppText text) {
     return InkWell(
       onTap: () => setState(() => _customDay = true),
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppRadius.tile),
       child: Container(
         width: 74,
         padding: const EdgeInsets.symmetric(vertical: 8),
         decoration: BoxDecoration(
           color: _customDay ? AppColors.accentGold : AppColors.paper,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.tile),
           border: Border.all(color: AppColors.accentGold),
         ),
         child: Column(
@@ -633,12 +633,12 @@ class _InspectionSheetState extends State<_InspectionSheet> {
             Icon(
               Icons.add,
               size: 18,
-              color: _customDay ? Colors.white : AppColors.accentGold,
+              color: _customDay ? AppColors.white : AppColors.accentGold,
             ),
             Text(
               'ميعاد تاني',
               style: text.caption.copyWith(
-                color: _customDay ? Colors.white : AppColors.accentGold,
+                color: _customDay ? AppColors.white : AppColors.accentGold,
               ),
             ),
           ],
@@ -658,16 +658,16 @@ class _InspectionSheetState extends State<_InspectionSheet> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(label, style: text.caption.copyWith(color: AppColors.muted)),
-        const SizedBox(height: 6),
+        const SizedBox(height: AppSpace.s6),
         InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.tile),
           child: Container(
             height: 48,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: AppColors.inputFill,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.tile),
               border: Border.all(
                 color: active ? AppColors.accentGold : AppColors.inputBorder,
                 width: active ? 1.6 : 1,
@@ -886,7 +886,7 @@ class _MeasurementsSheetState extends ConsumerState<_MeasurementsSheet> {
                             style: text.caption.copyWith(
                               color: AppColors.brass,
                               fontWeight: FontWeight.w700,
-                              fontSize: 13,
+                              fontSize: AppFont.s13,
                             ),
                           ),
                         ],
@@ -955,7 +955,7 @@ class _MeasurementsSheetState extends ConsumerState<_MeasurementsSheet> {
               style: text.body.copyWith(
                 color: AppColors.heading,
                 fontWeight: FontWeight.w700,
-                fontSize: 14,
+                fontSize: AppFont.s14,
               ),
             ),
           ),
@@ -1042,12 +1042,12 @@ class _InspectionStep extends StatelessWidget {
             label,
             style: text.caption.copyWith(
               color: AppColors.body,
-              fontSize: 15,
+              fontSize: AppFont.s15,
               height: 1.5,
             ),
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: AppSpace.s12),
         Container(
           width: 28,
           height: 28,
@@ -1061,7 +1061,7 @@ class _InspectionStep extends StatelessWidget {
             _numerals[(index - 1).clamp(0, _numerals.length - 1)],
             style: text.caption.copyWith(
               color: AppColors.labelSection,
-              fontSize: 12,
+              fontSize: AppFont.s12,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -1133,7 +1133,7 @@ class _InspectionCta extends StatelessWidget {
                     label,
                     style: AppText.of(context).button.copyWith(
                           color: AppColors.onPrimary,
-                          fontSize: 18,
+                          fontSize: AppFont.s18,
                           fontWeight: FontWeight.w700,
                         ),
                   ),
@@ -1176,7 +1176,7 @@ class _InspectionSecondaryCta extends StatelessWidget {
               label,
               style: AppText.of(context).button.copyWith(
                     color: AppColors.accent,
-                    fontSize: 16,
+                    fontSize: AppFont.s16,
                     fontWeight: FontWeight.w700,
                   ),
             ),
