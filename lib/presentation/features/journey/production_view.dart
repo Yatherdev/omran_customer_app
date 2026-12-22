@@ -333,13 +333,17 @@ class _ProgressHero extends StatelessWidget {
           ),
           if (showProgress) ...[
             const SizedBox(height: AppSpace.s12),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(AppRadius.pill),
-              child: LinearProgressIndicator(
-                value: progress.clamp(0.0, 1.0),
-                minHeight: 8,
-                backgroundColor: const Color(0x33FFFFFF),
-                valueColor: const AlwaysStoppedAnimation(Color(0xFFE7C79B)),
+            Directionality(
+              // عربي: الشريط بيتملا من اليمين.
+              textDirection: TextDirection.rtl,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(AppRadius.pill),
+                child: LinearProgressIndicator(
+                  value: progress.clamp(0.0, 1.0),
+                  minHeight: 8,
+                  backgroundColor: const Color(0x33FFFFFF),
+                  valueColor: const AlwaysStoppedAnimation(Color(0xFFE7C79B)),
+                ),
               ),
             ),
           ],
@@ -816,14 +820,18 @@ class _TimelineDirection extends StatelessWidget {
               ),
               if (showProgress) ...[
                 const SizedBox(height: AppSpace.s10),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(AppRadius.pill),
-                  child: LinearProgressIndicator(
-                    value: progress.clamp(0.0, 1.0),
-                    minHeight: 6,
-                    backgroundColor: AppColors.stepTrack,
-                    valueColor: const AlwaysStoppedAnimation(
-                      AppColors.stepDone,
+                Directionality(
+                  // عربي: الشريط بيتملا من اليمين.
+                  textDirection: TextDirection.rtl,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                    child: LinearProgressIndicator(
+                      value: progress.clamp(0.0, 1.0),
+                      minHeight: 6,
+                      backgroundColor: AppColors.stepTrack,
+                      valueColor: const AlwaysStoppedAnimation(
+                        AppColors.stepDone,
+                      ),
                     ),
                   ),
                 ),
@@ -1124,7 +1132,11 @@ class _DaysDirection extends StatelessWidget {
               ),
               if (showProgress && total > 0) ...[
                 const SizedBox(height: AppSpace.s12),
-                _DaysGrid(total: total, day: day),
+                Directionality(
+                  // عربي: يوم ١ على اليمين.
+                  textDirection: TextDirection.rtl,
+                  child: _DaysGrid(total: total, day: day),
+                ),
               ],
               if (progressNote != null) ...[
                 const SizedBox(height: AppSpace.s10),

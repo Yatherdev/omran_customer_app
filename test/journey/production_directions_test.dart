@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 import 'package:omran/core/theme/theme.dart';
+import 'package:omran/presentation/features/journey/journey_shared.dart';
 import 'package:omran/presentation/features/journey/production_data.dart';
 import 'package:omran/presentation/features/journey/production_view.dart';
 
@@ -37,32 +38,35 @@ List<ProductionStage> _stages() => const [
 ];
 
 Widget _host(ProductionDirection direction) => MaterialApp(
-  home: Scaffold(
-    backgroundColor: AppColors.surfaceCanvasDeep,
-    appBar: AppBar(
-      backgroundColor: AppColors.surface,
-      title: const Text('التنفيذ والتسليم'),
-    ),
-    body: ProductionView(
-      direction: direction,
-      progressLabel: 'مدة التنفيذ',
-      progressValue: 'يوم ١ من ٣٠',
-      progress: 1 / 30,
-      progressNote: 'فاضل ٢٩ يوم · التسليم المتوقع ٢١ يناير ٢٠٢٧',
-      currentTitle: 'التصنيع',
-      currentSubtitle: 'بدأت ٢٢ ديسمبر ٢٠٢٦',
-      currentNote: 'تم توفير الخامات ودخول الشغل الى الورشه',
-      nextLine: 'بعدها: التشطيب — المتوقع ٥ يناير ٢٠٢٧',
-      facts: const [
-        ('رقم الطلب', 'OM-001170'),
-        ('بداية التنفيذ', '٢٢ ديسمبر ٢٠٢٦'),
-        ('التسليم المتوقع', '٢١ يناير ٢٠٢٧'),
-      ],
-      stages: _stages(),
-      onChat: () {},
-      onStageTap: (_) {},
-      dayNumber: 1,
-      totalDays: 30,
+  home: Directionality(
+    textDirection: TextDirection.rtl,
+    child: Scaffold(
+      backgroundColor: AppColors.page,
+      appBar: const JourneyAppBar(
+        title: 'التنفيذ والتسليم',
+        reference: 'OM-001170',
+      ),
+      body: ProductionView(
+        direction: direction,
+        progressLabel: 'مدة التنفيذ',
+        progressValue: 'يوم ١ من ٣٠',
+        progress: 1 / 30,
+        progressNote: 'فاضل ٢٩ يوم · التسليم المتوقع ٢١ يناير ٢٠٢٧',
+        currentTitle: 'التصنيع',
+        currentSubtitle: 'بدأت ٢٢ ديسمبر ٢٠٢٦',
+        currentNote: 'تم توفير الخامات ودخول الشغل الى الورشه',
+        nextLine: 'بعدها: التشطيب — المتوقع ٥ يناير ٢٠٢٧',
+        facts: const [
+          ('رقم الطلب', 'OM-001170'),
+          ('بداية التنفيذ', '٢٢ ديسمبر ٢٠٢٦'),
+          ('التسليم المتوقع', '٢١ يناير ٢٠٢٧'),
+        ],
+        stages: _stages(),
+        onChat: () {},
+        onStageTap: (_) {},
+        dayNumber: 1,
+        totalDays: 30,
+      ),
     ),
   ),
   theme: buildAppTheme(
