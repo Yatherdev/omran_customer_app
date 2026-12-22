@@ -20,6 +20,7 @@ import '../../../core/theme/theme.dart';
 import '../../../widgets/app_refresh.dart';
 import '../../../widgets/dashed_border.dart';
 import '../../../widgets/paid_progress_bar.dart';
+import '../../../core/json_num.dart';
 
 class PaymentDueScreen extends ConsumerWidget {
   const PaymentDueScreen({super.key, required this.requestId});
@@ -108,7 +109,7 @@ class PaymentDueScreen extends ConsumerWidget {
       for (final r in rows)
         if (r.state == 'paid') r,
     ];
-    num egpOf(String key) => (cost[key] as num?) ?? 0;
+    num egpOf(String key) => (asNum(cost[key]) ?? 0);
     final total = egpOf('total_egp');
     final paid = egpOf('paid_egp');
     final remaining = egpOf('remaining_egp');
