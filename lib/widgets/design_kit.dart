@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -291,7 +290,7 @@ class DayRing extends StatelessWidget {
   final String? label;
   final double size;
 
-  static const double _stroke = 7;
+  static const double _stroke = 11;
 
   @override
   Widget build(BuildContext context) {
@@ -315,21 +314,32 @@ class DayRing extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpace.s2),
               ],
-              Text(
-                center,
-                style: text.numeral.copyWith(
-                  color: AppColors.heading,
-                  fontSize: size * 0.28,
-                  height: 1.05,
-                ),
+              // الرقم وكلمة «من ٣٠» في نفس السطر، مش تحت بعض.
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Text(
+                    center,
+                    style: text.numeral.copyWith(
+                      color: AppColors.heading,
+                      fontSize: size * 0.24,
+                      height: 1.05,
+                    ),
+                  ),
+                  if (caption != null) ...[
+                    const SizedBox(width: AppSpace.s4),
+                    Text(
+                      caption!,
+                      style: text.label.copyWith(
+                        color: AppColors.faint,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ],
               ),
-              if (caption != null) ...[
-                const SizedBox(height: AppSpace.s4),
-                Text(
-                  caption!,
-                  style: text.label.copyWith(color: AppColors.faint),
-                ),
-              ],
             ],
           ),
         ),
@@ -375,20 +385,6 @@ class _RingPainter extends CustomPainter {
         colors: const [AppColors.amberSoft, AppColors.amber],
       ).createShader(rect);
     canvas.drawArc(rect, start, sweep, false, arc);
-    // نقطة صغيرة عند نهاية القوس: تبان مقصودة حتى لو النسبة صغيرة.
-    final radius = rect.width / 2;
-    final dotRadius = stroke * 0.85;
-    // النقطة على نفس مسار الدايرة، ومزحلقة بعد نهاية القوس بقدر نص قطرها
-    // عشان تبان نقطة منفصلة مش جزء مدموج في القوس.
-    final end = start + sweep + (dotRadius * 1.45) / radius;
-    canvas.drawCircle(
-      Offset(
-        rect.center.dx + radius * math.cos(end),
-        rect.center.dy + radius * math.sin(end),
-      ),
-      dotRadius,
-      Paint()..color = AppColors.amberDeep,
-    );
   }
 
   @override

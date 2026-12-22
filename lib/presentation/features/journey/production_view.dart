@@ -76,9 +76,41 @@ class ProductionView extends StatelessWidget {
   String get _ringCenter =>
       dayNumber == null ? progressValue : formatCountAr(dayNumber!);
 
-  /// «من ٣٠» تحت الرقم.
-  String? get _ringCaption =>
-      totalDays == null ? null : 'من ${formatCountAr(totalDays!)}';
+  ProductionStage? get _currentStage {
+    for (final s in stages) {
+      if (s.state == StageState.current) return s;
+    }
+    return null;
+  }
+
+  /// «١. التصنيع» — رقم المرحلة واسمها.
+  String get _currentHeadline {
+    final i = _currentStage == null ? -1 : stages.indexOf(_currentStage!);
+    final n = i < 0 ? '' : '${formatCountAr(i + 1)}. ';
+    return '$n${currentTitle ?? progressLabel}';
+  }
+
+  /// «المرحلة الأولى · التصنيع»
+  String get _currentLine {
+    final i = _currentStage == null ? -1 : stages.indexOf(_currentStage!);
+    if (i < 0) return currentTitle ?? progressLabel;
+    const names = ['الأولى', 'التانية', 'التالتة', 'الرابعة', 'الخامسة'];
+    final word = i < names.length ? names[i] : formatCountAr(i + 1);
+    return 'المرحلة $word · ${currentTitle ?? progressLabel}';
+  }
+
+  String? get _currentStarted {
+    final s = _currentStage;
+    final d = s == null ? null : formatDateAr(s.happenedOn);
+    return d == null || d.isEmpty ? null : d;
+  }
+
+  /// أول تلات بيانات: رقم الطلب، بداية التنفيذ، التسليم المتوقع.
+  List<(String, String)> get _threeFacts =>
+      facts.length <= 3 ? facts : facts.sublist(0, 3);
+
+  List<(String, String)> get _restFacts =>
+      facts.length <= 3 ? const [] : facts.sublist(3);
 
   @override
   Widget build(BuildContext context) {
@@ -97,95 +129,83 @@ class ProductionView extends StatelessWidget {
             AppSpace.s32,
           ),
           children: [
-            HeroCard(
-              image: heroImage,
-              label: 'المرحلة الحالية',
-              title: currentTitle ?? progressLabel,
-              sub: currentSubtitle,
-              topTrailing: heroBadge == null || heroBadge!.isEmpty
-                  ? null
-                  : OnImageBadge(text: heroBadge!),
-            ),
-            const SizedBox(height: AppSpace.s12),
-            // عدّاد الأيام: نقطة الارتكاز البصرية الأولى في الصفحة.
-            SurfaceCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (showProgress) ...[
-                    Center(
-                      child: DayRing(
-                        key: const ValueKey('duration_bar'),
-                        value: progress,
-                        label: dayNumber == null ? null : 'يوم',
-                        center: _ringCenter,
-                        caption: _ringCaption,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpace.s14),
-                  ] else ...[
-                    Center(
-                      child: Text(
-                        progressValue,
-                        style: text.pageTitle.copyWith(
-                          color: AppColors.heading,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: AppSpace.s6),
-                  ],
-                  if (progressNote != null && progressNote!.trim().isNotEmpty)
-                    Text(
-                      progressNote!.trim(),
-                      textAlign: TextAlign.center,
-                      style: text.label.copyWith(
-                        color: AppColors.faint,
-                        height: 1.7,
-                      ),
-                    ),
-                ],
+            // الدايرة أول حاجة تحت الهيدر: مفيش هيرو في صفحة التنفيذ،
+            // وصورة الطلب مكانها صفحة المرحلة.
+            if (showProgress) ...[
+              Center(
+                child: DayRing(
+                  key: const ValueKey('duration_bar'),
+                  value: progress,
+                  label: dayNumber == null ? null : 'يوم',
+                  center: _ringCenter,
+                  caption: totalDays == null
+                      ? null
+                      : 'من ${toArabicDigits('$totalDays')}',
+                  size: 208,
+                ),
               ),
-            ),
-            if (currentTitle != null) ...[
               const SizedBox(height: AppSpace.s12),
+              Text(
+                _currentLine,
+                textAlign: TextAlign.center,
+                style: text.pageTitle.copyWith(color: AppColors.heading),
+              ),
+              const SizedBox(height: AppSpace.s4),
+              Text(
+                progressNote?.trim().isNotEmpty == true
+                    ? progressNote!.trim()
+                    : progressLabel,
+                textAlign: TextAlign.center,
+                style: text.label.copyWith(color: AppColors.faint),
+              ),
+            ] else ...[
+              Text(
+                progressValue,
+                textAlign: TextAlign.center,
+                style: text.numeral.copyWith(color: AppColors.heading),
+              ),
+              if (progressNote != null &&
+                  progressNote!.trim().isNotEmpty) ...[
+                const SizedBox(height: AppSpace.s6),
+                Text(
+                  progressNote!.trim(),
+                  textAlign: TextAlign.center,
+                  style: text.label.copyWith(color: AppColors.faint),
+                ),
+              ],
+            ],
+            if (currentTitle != null) ...[
+              const SizedBox(height: AppSpace.s16),
+              // كارت الحالة الحالية: الرقم والاسم، البداية، ملاحظة الورشة،
+              // وآخر سطر يقول المرحلة الجاية وموعدها المتوقع.
               SurfaceCard(
+                onTap: onStageTap == null || _currentStage == null
+                    ? null
+                    : () => onStageTap!(_currentStage!),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Row(
-                      children: [
-                        const TintedIcon(
-                          icon: Icons.handyman_outlined,
-                          color: AppColors.amberDeep,
-                          tint: AppColors.amberTint,
-                        ),
-                        const SizedBox(width: AppSpace.s12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const SheetLabel('المرحلة الحالية'),
-                              const SizedBox(height: AppSpace.s2),
-                              Text(
-                                currentTitle!,
-                                style: text.pageTitle.copyWith(
-                                  color: AppColors.heading,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const StatusBadge(text: 'شغالة دلوقتي'),
-                      ],
+                    Text(
+                      _currentHeadline,
+                      style: text.pageTitle.copyWith(color: AppColors.heading),
                     ),
+                    if (_currentStarted != null) ...[
+                      const SizedBox(height: AppSpace.s4),
+                      Text(
+                        'بدأت ${_currentStarted!}',
+                        style: text.label.copyWith(color: AppColors.faint),
+                      ),
+                    ],
                     if (currentNote != null &&
                         currentNote!.trim().isNotEmpty) ...[
-                      const SizedBox(height: AppSpace.s10),
+                      const SizedBox(height: AppSpace.s12),
+                      const SheetLabel('ملاحظة الورشة'),
+                      const SizedBox(height: AppSpace.s6),
                       Text(
                         currentNote!.trim(),
                         style: text.bodyLarge.copyWith(
                           color: AppColors.body,
-                          height: 1.8,
+                          height: 1.85,
                         ),
                       ),
                     ],
@@ -214,72 +234,152 @@ class ProductionView extends StatelessWidget {
                         ],
                       ),
                     ],
-                  ],
-                ),
-              ),
-            ],
-            if (stages.isNotEmpty) ...[
-              const SizedBox(height: AppSpace.s12),
-              SurfaceCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const CardHead(title: 'المراحل'),
-                    const SizedBox(height: AppSpace.s10),
-                    for (var i = 0; i < stages.length; i++)
-                      _StageRow(
-                        stage: stages[i],
-                        index: i + 1,
-                        onTap: onStageTap == null
-                            ? null
-                            : () => onStageTap!(stages[i]),
+                    if (nextLine != null && nextLine!.trim().isNotEmpty) ...[
+                      const SizedBox(height: AppSpace.s12),
+                      const Divider(height: 1, color: AppColors.hairline),
+                      const SizedBox(height: AppSpace.s10),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              nextLine!.trim(),
+                              style: text.label.copyWith(
+                                color: AppColors.body,
+                              ),
+                            ),
+                          ),
+                          const Icon(
+                            Icons.chevron_left,
+                            size: 18,
+                            color: AppColors.faint,
+                          ),
+                        ],
                       ),
+                    ],
                   ],
                 ),
               ),
             ],
             if (facts.isNotEmpty) ...[
-              const SizedBox(height: AppSpace.s12),
+              const SizedBox(height: AppSpace.s16),
+              // بيانات الطلب: تلات أعمدة في سطر واحد، مش كارت لستة صفوف.
               SurfaceCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const CardHead(title: 'بيانات الطلب'),
-                    const SizedBox(height: AppSpace.s8),
-                    for (final fact in facts)
-                      SheetRow(
-                        label: fact.$1,
-                        value: fact.$2,
-                        labelStyle: text.label.copyWith(color: AppColors.faint),
-                        valueStyle: text.bodyLarge.copyWith(
-                          color: AppColors.heading,
-                        ),
+                    IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          for (var i = 0; i < _threeFacts.length; i++) ...[
+                            if (i > 0)
+                              const VerticalDivider(
+                                width: AppSpace.s16,
+                                thickness: 1,
+                                color: AppColors.hairline,
+                              ),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    _threeFacts[i].$1,
+                                    style: text.label.copyWith(
+                                      color: AppColors.faint,
+                                    ),
+                                  ),
+                                  const SizedBox(height: AppSpace.s4),
+                                  Text(
+                                    _threeFacts[i].$2,
+                                    style: text.bodyLarge.copyWith(
+                                      color: AppColors.heading,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
+                    ),
+                    if (_restFacts.isNotEmpty) ...[
+                      const SizedBox(height: AppSpace.s10),
+                      const Divider(height: 1, color: AppColors.hairline),
+                      const SizedBox(height: AppSpace.s10),
+                      Text(
+                        _restFacts
+                            .map((f) => '${f.$1}: ${f.$2}')
+                            .join('  ·  '),
+                        style: text.label.copyWith(color: AppColors.faint),
+                      ),
+                    ],
                   ],
                 ),
               ),
             ],
+            if (stages.isNotEmpty) ...[
+              const SizedBox(height: AppSpace.s16),
+              // مراحل المشروع: خط زمني رأسي بالأرقام بدل الستيبر الأفقي
+              // وبدل كارت الشارات.
+              Text(
+                'مراحل المشروع',
+                style: text.pageTitle.copyWith(color: AppColors.heading),
+              ),
+              const SizedBox(height: AppSpace.s12),
+              for (var i = 0; i < stages.length; i++)
+                _TimelineRow(
+                  stage: stages[i],
+                  index: i + 1,
+                  last: i == stages.length - 1,
+                  onTap: onStageTap == null
+                      ? null
+                      : () => onStageTap!(stages[i]),
+                ),
+            ],
             const SizedBox(height: AppSpace.s16),
+            // الزرار الأساسي: تدرّج عنبري من عائلة البراند، بعرض الشاشة.
             SizedBox(
               height: 54,
-              child: FilledButton.icon(
-                onPressed: onChat,
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppRadius.pill),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    begin: AlignmentDirectional.centerStart,
+                    end: AlignmentDirectional.centerEnd,
+                    colors: [AppColors.amberSoft, AppColors.amberDeep],
                   ),
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x33A9761F),
+                      blurRadius: 18,
+                      offset: Offset(0, 8),
+                    ),
+                  ],
                 ),
-                icon: const Icon(
-                  Icons.chat_bubble_outline,
-                  size: AppIconSize.base,
-                  color: AppColors.onPrimary,
-                ),
-                label: Text(
-                  'افتح محادثة الفني',
-                  style: AppText.of(
-                    context,
-                  ).button.copyWith(color: AppColors.onPrimary),
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: onChat,
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(
+                          Icons.chat_bubble_outline,
+                          size: AppIconSize.base,
+                          color: AppColors.onPrimary,
+                        ),
+                        const SizedBox(width: AppSpace.s8),
+                        Text(
+                          'افتح محادثة الفني',
+                          style: AppText.of(
+                            context,
+                          ).button.copyWith(color: AppColors.onPrimary),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -326,99 +426,104 @@ class ProductionView extends StatelessWidget {
   }
 }
 
-/// سطر مرحلة: أيقونة في دايرة ملوّنة، الاسم، والحالة في بادج بلونها.
-class _StageRow extends StatelessWidget {
-  const _StageRow({required this.stage, required this.index, this.onTap});
+/// صف في الخط الزمني الرأسي: رقم المرحلة في دايرة، خط رأسي بينهم،
+/// والاسم وتحته تاريخ التنفيذ والانتهاء المتوقع.
+class _TimelineRow extends StatelessWidget {
+  const _TimelineRow({
+    required this.stage,
+    required this.index,
+    required this.last,
+    this.onTap,
+  });
 
   final ProductionStage stage;
   final int index;
+  final bool last;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
     final current = stage.state == StageState.current;
-    final (
-      IconData icon,
-      Color color,
-      Color tint,
-      String badge,
-    ) = switch (stage.state) {
-      StageState.done => (
-        Icons.check_rounded,
-        AppColors.success,
-        AppColors.greenTint,
-        'خلصت',
-      ),
-      StageState.current => (
-        Icons.handyman_outlined,
-        AppColors.amberDeep,
-        AppColors.amberTint,
-        'شغالة دلوقتي',
-      ),
-      StageState.skipped => (
-        Icons.remove_rounded,
-        AppColors.faint,
-        AppColors.inputFill,
-        stage.stateAr,
-      ),
-      StageState.next => (
-        Icons.schedule_outlined,
-        AppColors.muted,
-        AppColors.inputFill,
-        'لسه ما بدأتش',
-      ),
-    };
-    final row = Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpace.s6),
-      child: SizedBox(
-        // ارتفاع ثابت: كل الصفوف على نفس المستوى سواء فيها تاريخ أو لأ.
-        // ٥٤ يسيب مساحة لسطر العنوان + سطر التاريخ من غير ما يتقص أي حرف.
-        height: 54,
-        child: Row(
-          children: [
-            TintedIcon(icon: icon, color: color, tint: tint, size: 34),
-            const SizedBox(width: AppSpace.s10),
-            Expanded(
+    final done = stage.state == StageState.done;
+    final started = formatDateAr(stage.happenedOn);
+    final expected = formatDateAr(stage.expectedOn);
+    final row = IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // عمود الرقم والخط.
+          SizedBox(
+            width: 30,
+            child: Column(
+              children: [
+                Container(
+                  width: 30,
+                  height: 30,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: current || done
+                        ? const LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [AppColors.amberSoft, AppColors.amberDeep],
+                          )
+                        : null,
+                    color: current || done ? null : AppColors.inputFill,
+                    border: current || done
+                        ? null
+                        : Border.all(color: AppColors.hairline),
+                  ),
+                  child: Text(
+                    formatCountAr(index),
+                    style: text.label.copyWith(
+                      color: current || done
+                          ? AppColors.onPrimary
+                          : AppColors.faint,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                if (!last)
+                  Expanded(
+                    child: Container(
+                      width: 2,
+                      margin: const EdgeInsets.symmetric(vertical: 4),
+                      color: AppColors.hairline,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpace.s12),
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(bottom: last ? 0 : AppSpace.s16),
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     stage.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                     style: text.bodyLarge.copyWith(
                       color: current ? AppColors.heading : AppColors.body,
                       fontWeight: current ? FontWeight.w700 : FontWeight.w500,
                     ),
                   ),
-                  if (_subLine(stage).isNotEmpty)
-                    Text(
-                      _subLine(stage),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.label.copyWith(color: AppColors.faint),
-                    ),
+                  const SizedBox(height: AppSpace.s2),
+                  Text(
+                    'تاريخ التنفيذ: ${started.isEmpty ? 'لم تبدأ بعد' : started}',
+                    style: text.label.copyWith(color: AppColors.faint),
+                  ),
+                  Text(
+                    'الانتهاء المتوقع: ${expected.isEmpty ? 'لم يُحدد بعد' : expected}',
+                    style: text.label.copyWith(color: AppColors.faint),
+                  ),
                 ],
               ),
             ),
-            const SizedBox(width: AppSpace.s8),
-            // عمود الشارات: نفس العرض ونفس المحاذاة في كل صف.
-            SizedBox(
-              width: 126,
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: StatusBadge(
-                  text: badge,
-                  color: color,
-                  tint: tint,
-                  dot: stage.state == StageState.current,
-                ),
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
     if (onTap == null) return row;
@@ -427,13 +532,5 @@ class _StageRow extends StatelessWidget {
       borderRadius: BorderRadius.circular(AppRadius.row),
       child: row,
     );
-  }
-
-  /// سطر تحت اسم المرحلة: تاريخها، مش شارة الحالة.
-  static String _subLine(ProductionStage stage) {
-    final done = stage.state == StageState.done;
-    final date = formatDateAr(done ? stage.happenedOn : stage.expectedOn);
-    if (date.isEmpty) return '';
-    return done ? date : 'المتوقع $date';
   }
 }
