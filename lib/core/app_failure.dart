@@ -94,6 +94,11 @@ const Map<String, KnownCode> kProjectCodes = <String, KnownCode>{
     'المعاينة اتعملت خلاص، مش محتاج تحجز تاني.',
     AppFailureKind.conflict,
   ),
+  'inspection_locked': KnownCode(
+    'INSP-24H',
+    'الميعاد قرب (أقل من ٢٤ ساعة) — كلّمنا في المحادثة والشركة هتعيد الجدولة.',
+    AppFailureKind.conflict,
+  ),
   'inspection_not_cancellable': KnownCode(
     'INSP-STATE',
     'المعاينة اتأكدت أو خلصت — مش ممكن تتلغي من هنا. كلّمنا في المحادثة.',

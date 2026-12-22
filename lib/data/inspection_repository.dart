@@ -11,16 +11,14 @@ class InspectionRepository {
   final SupabaseClient _client;
 
   Future<Map<String, dynamic>?> latest(String requestId) async {
-    final row = await _client
-        .from('bookings')
-        .select('id, status, scheduled_date, scheduled_time, address_ar, '
-            'note, staff_note, requested_by, outcome_note, completed_at')
-        .eq('request_id', requestId)
-        .eq('kind', 'inspection')
-        .order('created_at', ascending: false)
-        .limit(1)
-        .maybeSingle();
-    return row == null ? null : Map<String, dynamic>.from(row);
+    // الحالة بتيجي محسوبة من الداتابيز: الميعاد اللي عدّى من غير تنفيذ
+    // بيرجع 'missed'، ومعاه can_change/can_cancel لقفل الـ٢٤ ساعة.
+    final rows = await _client.rpc<dynamic>(
+      'customer_inspection_state',
+      params: {'p_request_id': requestId},
+    );
+    if (rows is! List || rows.isEmpty) return null;
+    return Map<String, dynamic>.from(rows.first as Map);
   }
 
   Future<void> request(

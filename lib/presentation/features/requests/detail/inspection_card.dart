@@ -69,6 +69,32 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
     final pending =
         bookingStatus == 'requested' || bookingStatus == 'confirmed';
     final done = bookingStatus == 'done';
+    final missed = bookingStatus == 'missed';
+    final canChange = row?['can_change'] != false;
+    final canCancel = row?['can_cancel'] != false;
+
+    if (missed) {
+      // الميعاد عدّى من غير تنفيذ: بنقولها صريح وبنطلب ميعاد جديد.
+      return _shell(
+        icon: Icons.event_busy_outlined,
+        tint: AppColors.warm,
+        title: 'الميعاد فات',
+        lines: [
+          if (row?['scheduled_date'] != null)
+            'كان يوم ${_dayLabel(row!['scheduled_date'] as String)}',
+          'المعاينة ماتنفذتش في الميعاد ده. اطلب ميعاد جديد ونأكدلك.',
+        ],
+        actions: [
+          AppButtonSecondary(
+            label: 'اطلب ميعاد جديد',
+            expand: false,
+            onPressed: _busy
+                ? null
+                : () => _openSheet(cancelFirst: row),
+          ),
+        ],
+      );
+    }
 
     if (done) {
       return _shell(
@@ -101,17 +127,22 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
               : 'في انتظار تأكيد الشركة للميعاد.',
         ],
         actions: [
-          AppButtonSecondary(
-            label: 'تغيير الميعاد',
-            expand: false,
-            onPressed: _busy ? null : () => _openSheet(cancelFirst: row),
-          ),
-          if (!isConfirmed)
+          // التغيير والإلغاء من العميل قبل ٢٤ ساعة من الميعاد. بعد كده
+          // السطر بيوضّح إن الشركة هي اللي بتعيد الجدولة.
+          if (canChange)
+            AppButtonSecondary(
+              label: 'تغيير الميعاد',
+              expand: false,
+              onPressed: _busy ? null : () => _openSheet(cancelFirst: row),
+            ),
+          if (!isConfirmed && canCancel)
             AppButtonSecondary(
               label: 'إلغاء',
               expand: false,
               onPressed: _busy ? null : () => _cancel(row?['id'] as String?),
             ),
+          if (!canChange)
+            const _LockedNote(),
         ],
       );
     }
@@ -1152,6 +1183,19 @@ class _InspectionSecondaryCta extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// سطر بيوضّح إن الميعاد قرب والشركة هي اللي بتعيد جدولته.
+class _LockedNote extends StatelessWidget {
+  const _LockedNote();
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      'الميعاد قرب (أقل من ٢٤ ساعة) — كلّمنا في المحادثة والشركة هتعيد الجدولة.',
+      style: AppText.of(context).caption.copyWith(color: AppColors.muted),
     );
   }
 }
