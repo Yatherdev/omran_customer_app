@@ -16,6 +16,7 @@ import '../../../widgets/omran_dialogs.dart';
 import 'journey_shared.dart';
 import 'production_data.dart';
 import 'production_view.dart';
+import '../../../core/json_num.dart';
 
 /// حالة الطلب: الطلب المتسلّم مش محتاج شريط مدة، محتاج يقول اتسلّم إمتى.
 final _requestStatusProvider = FutureProvider.autoDispose
@@ -103,12 +104,12 @@ class _ProductionBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final lead = (data['lead_days'] as num?)?.toInt() ?? 0;
-    final elapsed = (data['elapsed_days'] as num?)?.toInt() ?? 0;
+    final lead = asInt(data['lead_days'], 0);
+    final elapsed = asInt(data['elapsed_days'], 0);
     final delivery = formatDateAr(data['delivery_date'] as String?);
     final orderNumber = (data['order_number'] as String? ?? '').trim();
     final engineer = (data['engineer_name'] as String? ?? '').trim();
-    final hours = (data['engineer_hours'] as num?)?.toInt();
+    final hours = asIntOrNull(data['engineer_hours']);
     // الطلب اللي اتسلّم خلاص: مفيش معنى لشريط «١ من ١٥ يوم».
     final status =
         ref.watch(_requestStatusProvider(requestId)).valueOrNull ?? '';
