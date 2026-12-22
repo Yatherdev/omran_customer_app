@@ -495,9 +495,8 @@ class _RingPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..shader = _cachedShader;
     canvas.drawArc(rect, start, sweep, false, arc);
-    // نقطة صغيرة عند نهاية القوس: تخلّي البداية تبان مقصودة مش بقعة.
-    // القوس القصير جدًا (يوم واحد) بيبان لوحده من غير نقطة معلّقة بعيد عنه.
-    if (sweep < 0.28) return;
+    // نوب صغيرة عند نهاية القوس: تخليها تبان علامة مقصودة مهما كانت
+    // النسبة — حتى ١ من ٣٠ (١٢ درجة) بتتقري كقوس مش كلطخة.
     final radius = rect.width / 2;
     final end = start + sweep;
     canvas.drawCircle(
@@ -505,7 +504,7 @@ class _RingPainter extends CustomPainter {
         rect.center.dx + radius * math.cos(end),
         rect.center.dy + radius * math.sin(end),
       ),
-      4,
+      5,
       Paint()..color = AppColors.accent,
     );
   }

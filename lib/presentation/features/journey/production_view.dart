@@ -457,7 +457,7 @@ class _TimelineRow extends StatelessWidget {
           stage.title,
           style: text.bodyLarge.copyWith(
             color: current || done ? AppColors.heading : AppColors.body,
-            fontWeight: current ? FontWeight.w700 : FontWeight.w500,
+            fontWeight: FontWeight.w500,
           ),
         ),
         const SizedBox(height: AppSpace.s2),
@@ -467,11 +467,8 @@ class _TimelineRow extends StatelessWidget {
             style: text.label.copyWith(color: AppColors.faint),
           )
         else if (current) ...[
-          if (started.isNotEmpty)
-            Text(
-              'بدأت $started',
-              style: text.label.copyWith(color: AppColors.faint),
-            ),
+          // «بدأت …» موجودة في كارت المرحلة الحالية، فمش بنكررها هنا:
+          // العقدة بتقول المتوقع بس.
           if (expected.isNotEmpty)
             Text(
               'المتوقع $expected',
