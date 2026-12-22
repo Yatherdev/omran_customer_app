@@ -197,29 +197,20 @@ class PaymentDueScreen extends ConsumerWidget {
                       context.push('/pay/$requestId/proof?payment=${next.id}'),
                 ),
               for (var i = 0; i < upcoming.length; i++)
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: (proofs[upcoming[i].id] ??
-                                  const <PaymentProofRow>[])
-                              .isNotEmpty
-                          ? PaymentRecordTile(
-                              row: upcoming[i],
-                              proofs: proofs[upcoming[i].id]!,
-                              onUpload: () => context.push(
-                                '/pay/$requestId/proof?payment=${upcoming[i].id}',
-                              ),
-                            )
-                          : _UpcomingRow(row: upcoming[i]),
-                    ),
-                    const SizedBox(width: AppSpace.s8),
-                    const Padding(
-                      padding: EdgeInsets.only(top: AppSpace.s2),
-                      child: _StatusMark(done: false),
-                    ),
-                  ],
-                ),
+                (proofs[upcoming[i].id] ?? const <PaymentProofRow>[])
+                        .isNotEmpty
+                    ? PaymentRecordTile(
+                        row: upcoming[i],
+                        proofs: proofs[upcoming[i].id]!,
+                        onUpload: () => context.push(
+                          '/pay/$requestId/proof?payment=${upcoming[i].id}',
+                        ),
+                        mark: const _StatusMark(done: false),
+                      )
+                    : _UpcomingRow(
+                        row: upcoming[i],
+                        mark: const _StatusMark(done: false),
+                      ),
             ],
           ),
         ],
@@ -229,22 +220,11 @@ class PaymentDueScreen extends ConsumerWidget {
             title: 'الدفعات المسجلة',
             children: [
               for (final row in recorded)
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: PaymentRecordTile(
-                        row: row,
-                        proofs: proofs[row.id] ?? const <PaymentProofRow>[],
-                        showUploadAction: false,
-                      ),
-                    ),
-                    const SizedBox(width: AppSpace.s8),
-                    const Padding(
-                      padding: EdgeInsets.only(top: AppSpace.s2),
-                      child: _StatusMark(done: true),
-                    ),
-                  ],
+                PaymentRecordTile(
+                  row: row,
+                  proofs: proofs[row.id] ?? const <PaymentProofRow>[],
+                  showUploadAction: false,
+                  mark: const _StatusMark(done: true),
                 ),
             ],
           ),
@@ -339,9 +319,10 @@ class _RowsCard extends StatelessWidget {
 
 /// دفعة جاية: صف بسيط — الاسم، النسبة، والمبلغ.
 class _UpcomingRow extends StatelessWidget {
-  const _UpcomingRow({required this.row});
+  const _UpcomingRow({required this.row, required this.mark});
 
   final OrderPaymentRow row;
+  final Widget mark;
 
   @override
   Widget build(BuildContext context) {
@@ -354,26 +335,20 @@ class _UpcomingRow extends StatelessWidget {
         AppSpace.s12,
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const TintedIcon(
-            icon: Icons.schedule_outlined,
-            color: AppColors.muted,
-            tint: AppColors.inputFill,
-            size: 34,
-          ),
-          const SizedBox(width: AppSpace.s12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   row.titleAr,
-                  style: text.bodyLarge.copyWith(color: AppColors.body),
+                  style: text.cardTitle.copyWith(color: AppColors.heading),
                 ),
-                const SizedBox(height: AppSpace.s2),
+                const SizedBox(height: AppSpace.s3),
                 Text(
                   '${row.subtitleAr} · ${quotePercentAr(row.percent)}',
-                  style: text.label.copyWith(color: AppColors.faint),
+                  style: text.caption.copyWith(color: AppColors.muted),
                 ),
               ],
             ),
@@ -381,15 +356,16 @@ class _UpcomingRow extends StatelessWidget {
           const SizedBox(width: AppSpace.s8),
           Text(
             formatEgp(row.amountEgp),
-            style: text.bodyLarge.copyWith(color: AppColors.heading),
+            style: text.cardTitle.copyWith(color: AppColors.heading),
           ),
+          const SizedBox(width: AppSpace.s8),
+          mark,
         ],
       ),
     );
   }
 }
 
-/// استرداد على دفعة: المبلغ والسبب. العميل بيشوفه مع الدفعات.
 class _RefundTile extends StatelessWidget {
   const _RefundTile({required this.refund});
 
@@ -582,7 +558,12 @@ class _DueRow extends StatelessWidget {
     final text = AppText.of(context);
     final rejected = row.state == 'rejected';
     return Container(
-      padding: const EdgeInsets.all(AppSpace.s12),
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        AppSpace.s16,
+        AppSpace.s12,
+        AppSpace.s16,
+        AppSpace.s12,
+      ),
       decoration: BoxDecoration(
         color: AppColors.amberTint,
         borderRadius: BorderRadius.circular(16),
@@ -601,70 +582,63 @@ class _DueRow extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            '${row.titleAr} (${quotePercentAr(row.percent)})',
-                            style: text.body.copyWith(
-                              color: AppColors.heading,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 13.5,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: AppSpace.s8),
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            formatEgp(row.amountEgp),
-                            style: text.body.copyWith(
-                              color: AppColors.heading,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 13.5,
-                            ),
-                          ),
-                        ),
-                      ],
+                    Text(
+                      row.titleAr,
+                      style: text.cardTitle.copyWith(color: AppColors.heading),
                     ),
-                    const SizedBox(height: AppSpace.s4),
+                    const SizedBox(height: AppSpace.s3),
                     Text(
                       rejected
                           ? (row.rejectReason ?? '').trim().isEmpty
                                 ? 'الإثبات اترفض — ارفع واحد تاني'
                                 : 'مرفوضة: ${row.rejectReason!.trim()}'
-                          : row.subtitleAr,
-                      style: text.label.copyWith(
-                        color: rejected ? AppColors.danger : AppColors.faint,
+                          : '${row.subtitleAr} · ${quotePercentAr(row.percent)}',
+                      style: text.caption.copyWith(
+                        color: rejected ? AppColors.danger : AppColors.muted,
                       ),
                     ),
                   ],
                 ),
               ),
               const SizedBox(width: AppSpace.s8),
-              Padding(
-                padding: const EdgeInsets.only(top: AppSpace.s2),
-                child: Container(
-                  width: 22,
-                  height: 22,
-                  decoration: const BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: AppColors.amber,
-                  ),
-                  child: const Icon(
-                    Icons.schedule_rounded,
-                    size: 13,
-                    color: AppColors.white,
-                  ),
+              Text(
+                formatEgp(row.amountEgp),
+                style: text.cardTitle.copyWith(color: AppColors.heading),
+              ),
+              const SizedBox(width: AppSpace.s8),
+              Container(
+                width: 22,
+                height: 22,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColors.amber,
+                ),
+                child: const Icon(
+                  Icons.schedule_rounded,
+                  size: 13,
+                  color: AppColors.white,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: AppSpace.s10),
           if (proofs.isNotEmpty) ...[
             const SizedBox(height: AppSpace.s6),
             _ProofLine(proof: proofs.first),
           ],
+          const SizedBox(height: AppSpace.s10),
+          SizedBox(
+            height: 40,
+            child: AmberGradientButton(
+              label: rejected
+                  ? 'ارفع إثبات تاني'
+                  : proofs.isEmpty
+                  ? 'ارفع إثبات الدفع'
+                  : 'إثبات مرفوع — ارفع غيره',
+              onPressed: onUpload,
+              height: 40,
+              showIcon: false,
+            ),
+          ),
           if (row.kind == 'deposit') ...[
             const SizedBox(height: AppSpace.s2),
             Center(
@@ -684,19 +658,6 @@ class _DueRow extends StatelessWidget {
               ),
             ),
           ],
-          SizedBox(
-            height: 40,
-            child: AmberGradientButton(
-              label: rejected
-                  ? 'ارفع إثبات تاني'
-                  : proofs.isEmpty
-                  ? 'ارفع إثبات الدفع'
-                  : 'إثبات مرفوع — ارفع غيره',
-              onPressed: onUpload,
-              height: 40,
-              showIcon: false,
-            ),
-          ),
         ],
       ),
     );

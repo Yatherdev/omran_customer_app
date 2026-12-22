@@ -46,6 +46,7 @@ class PaymentRecordTile extends ConsumerWidget {
     super.key,
     required this.row,
     this.proofs = const <PaymentProofRow>[],
+    this.mark,
     this.onUpload,
     this.showUploadAction = true,
   });
@@ -54,6 +55,9 @@ class PaymentRecordTile extends ConsumerWidget {
 
   /// إثباتات الدفعة، الأحدث الأول.
   final List<PaymentProofRow> proofs;
+
+  /// علامة الحالة في نفس عمود كل الصفوف.
+  final Widget? mark;
 
   /// بيروح لشاشة رفع الإثبات لنفس الدفعة. null = مفيش زرار.
   final VoidCallback? onUpload;
@@ -114,7 +118,7 @@ class PaymentRecordTile extends ConsumerWidget {
                     formatEgp(row.amountEgp),
                     style: text.cardTitle.copyWith(color: AppColors.heading),
                   ),
-                  if (row.stateAr.isNotEmpty) ...[
+                  if (row.stateAr.isNotEmpty && mark == null) ...[
                     const SizedBox(height: AppSpace.s3),
                     Text(
                       row.stateAr,
@@ -129,6 +133,10 @@ class PaymentRecordTile extends ConsumerWidget {
                   ],
                 ],
               ),
+              if (mark != null) ...[
+                const SizedBox(width: AppSpace.s8),
+                mark!,
+              ],
             ],
           ),
           if (paidDate.isNotEmpty && row.state == 'paid') ...[
