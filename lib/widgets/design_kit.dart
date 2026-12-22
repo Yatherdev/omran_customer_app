@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -294,7 +295,7 @@ class DayRing extends StatelessWidget {
   final String? footer;
   final double size;
 
-  static const double _stroke = 11;
+  static const double _stroke = 8;
 
   @override
   Widget build(BuildContext context) {
@@ -318,31 +319,43 @@ class DayRing extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpace.s2),
               ],
-              // الرقم وكلمة «من ٣٠» في نفس السطر، مش تحت بعض.
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  Text(
-                    center,
-                    style: text.numeral.copyWith(
-                      color: AppColors.heading,
-                      fontSize: size * 0.24,
-                      height: 1.05,
-                    ),
-                  ),
-                  if (caption != null) ...[
-                    const SizedBox(width: AppSpace.s4),
+              // الرقم وكلمة «من ٣٠» في نفس السطر، مش تحت بعض، وبنفس الحجم
+              // والوزن عشان يتقروا كسطر واحد.
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: size * 0.16),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
                     Text(
-                      caption!,
-                      style: text.label.copyWith(
-                        color: AppColors.faint,
-                        fontWeight: FontWeight.w600,
+                      center,
+                      maxLines: 1,
+                      style: text.numeral.copyWith(
+                        color: AppColors.heading,
+                        fontSize: 28,
+                        fontWeight: FontWeight.w700,
+                        height: 1.15,
                       ),
                     ),
+                    if (caption != null) ...[
+                      const SizedBox(width: AppSpace.s4),
+                      Text(
+                        caption!,
+                        maxLines: 1,
+                        style: text.numeral.copyWith(
+                          color: AppColors.heading,
+                          fontSize: 28,
+                          fontWeight: FontWeight.w700,
+                          height: 1.15,
+                        ),
+                      ),
+                    ],
                   ],
-                ],
+                  ),
+                ),
               ),
               if (footer != null) ...[
                 const SizedBox(height: AppSpace.s4),
@@ -398,9 +411,25 @@ class _RingPainter extends CustomPainter {
       ..shader = SweepGradient(
         startAngle: start,
         endAngle: start + sweep,
-        colors: const [AppColors.amberSoft, AppColors.amber],
+        colors: [
+          AppColors.amber.withValues(alpha: 0.06),
+          AppColors.amber.withValues(alpha: 0.55),
+          AppColors.amber,
+        ],
+        stops: const [0.0, 0.55, 1.0],
       ).createShader(rect);
     canvas.drawArc(rect, start, sweep, false, arc);
+    // نقطة صغيرة عند نهاية القوس: تخلّي البداية تبان مقصودة مش بقعة.
+    final radius = rect.width / 2;
+    final end = start + sweep;
+    canvas.drawCircle(
+      Offset(
+        rect.center.dx + radius * math.cos(end),
+        rect.center.dy + radius * math.sin(end),
+      ),
+      4,
+      Paint()..color = AppColors.amberDeep,
+    );
   }
 
   @override
@@ -412,13 +441,17 @@ class AmberGradientButton extends StatelessWidget {
   const AmberGradientButton({
     super.key,
     required this.label,
-    required this.icon,
+    this.icon,
     required this.onPressed,
     this.height = 54,
+    this.showIcon = false,
   });
 
   final String label;
-  final IconData icon;
+  final IconData? icon;
+
+  /// الأيقونة بتتشال افتراضيًا: الزرار بيكفي فيه النص.
+  final bool showIcon;
   final VoidCallback? onPressed;
   final double height;
 
@@ -450,8 +483,14 @@ class AmberGradientButton extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(icon, size: AppIconSize.base, color: AppColors.onPrimary),
-                const SizedBox(width: AppSpace.s8),
+                if (showIcon && icon != null) ...[
+                  Icon(
+                    icon,
+                    size: AppIconSize.base,
+                    color: AppColors.onPrimary,
+                  ),
+                  const SizedBox(width: AppSpace.s8),
+                ],
                 Text(
                   label,
                   style: AppText.of(

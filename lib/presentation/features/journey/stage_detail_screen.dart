@@ -599,7 +599,6 @@ class _ChatBar extends ConsumerWidget {
         decoration: const BoxDecoration(color: AppColors.canvasBottom),
         child: AmberGradientButton(
           label: 'تواصل مع المهندس الفني',
-          icon: Icons.chat_bubble_outline,
           onPressed: () => _openChat(context, ref),
         ),
       ),

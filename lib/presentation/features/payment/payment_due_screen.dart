@@ -184,143 +184,18 @@ class PaymentDueScreen extends ConsumerWidget {
             ],
           ),
         ),
-        if (next != null) ...[
-          const SizedBox(height: AppSpace.s12),
-          SurfaceCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    TintedIcon(
-                      icon: next.state == 'rejected'
-                          ? Icons.error_outline_rounded
-                          : Icons.payments_outlined,
-                      color: next.state == 'rejected'
-                          ? AppColors.danger
-                          : AppColors.amberDeep,
-                      tint: next.state == 'rejected'
-                          ? AppColors.redTint
-                          : AppColors.amberTint,
-                    ),
-                    const SizedBox(width: AppSpace.s12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'مستحقة عليك دلوقتي',
-                            textAlign: TextAlign.start,
-                            style: AppText.of(
-                              context,
-                            ).caption.copyWith(color: AppColors.amberDeep),
-                          ),
-                          const SizedBox(height: AppSpace.s2),
-                          Text(
-                            next.titleAr,
-                            textAlign: TextAlign.start,
-                            style: AppText.of(
-                              context,
-                            ).pageTitle.copyWith(color: AppColors.heading),
-                          ),
-                        ],
-                      ),
-                    ),
-                    StatusBadge(
-                      text: next.state == 'rejected' ? 'مرفوضة' : 'مستحقة',
-                      color: next.state == 'rejected'
-                          ? AppColors.danger
-                          : AppColors.amberDeep,
-                      tint: next.state == 'rejected'
-                          ? AppColors.redTint
-                          : AppColors.amberTint,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpace.s4),
-                Text(
-                  '${next.subtitleAr} · ${quotePercentAr(next.percent)} من إجمالي العرض',
-                  textAlign: TextAlign.start,
-                  style: AppText.of(
-                    context,
-                  ).caption.copyWith(color: AppColors.muted),
-                ),
-                if ((next.rejectReason ?? '').trim().isNotEmpty) ...[
-                  const SizedBox(height: AppSpace.s4),
-                  Text(
-                    next.rejectReason!.trim(),
-                    textAlign: TextAlign.start,
-                    style: AppText.of(
-                      context,
-                    ).caption.copyWith(color: AppColors.danger),
-                  ),
-                ],
-                const SizedBox(height: AppSpace.s12),
-                // «المطلوب» والمبلغ جنب بعض على اليمين: رقم واحد بيتقري في سطر
-                // واحد، مش ليبيل في طرف ورقم في الطرف التاني.
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  children: [
-                    Text(
-                      formatEgp(next.amountEgp),
-                      style: AppText.of(context).numeral.copyWith(
-                        fontSize: 26,
-                        color: AppColors.heading,
-                      ),
-                    ),
-                    const SizedBox(width: AppSpace.s8),
-                    Text(
-                      'المطلوب',
-                      style: AppText.of(
-                        context,
-                      ).label.copyWith(color: AppColors.faint),
-                    ),
-                    const Spacer(),
-                  ],
-                ),
-                const SizedBox(height: AppSpace.s10),
-                _PrimaryAction(
-                  label: next.state == 'rejected'
-                      ? 'ارفع إثبات تاني'
-                      : 'ارفع إثبات الدفع',
-                  icon: Icons.file_upload_outlined,
-                  onTap: () =>
-                      context.push('/pay/$requestId/proof?payment=${next.id}'),
-                ),
-                if ((proofs[next.id] ?? const <PaymentProofRow>[])
-                    .isNotEmpty) ...[
-                  const SizedBox(height: AppSpace.s8),
-                  _ProofLine(proof: proofs[next.id]!.first),
-                ],
-                if (next.kind == 'deposit') ...[
-                  const SizedBox(height: AppSpace.s2),
-                  Center(
-                    child: TextButton(
-                      onPressed: () => showWorkshopVisitDialog(context),
-                      style: TextButton.styleFrom(
-                        minimumSize: Size.zero,
-                        padding: const EdgeInsets.symmetric(vertical: 6),
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
-                      child: Text(
-                        'أو ادفع كاش في الورشة',
-                        style: AppText.of(
-                          context,
-                        ).caption.copyWith(color: AppColors.muted),
-                      ),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ],
-        if (upcoming.isNotEmpty) ...[
+        if (upcoming.isNotEmpty || next != null) ...[
           const SizedBox(height: AppSpace.s12),
           _RowsCard(
             title: 'الدفعات القادمة',
             children: [
+              if (next != null)
+                _DueRow(
+                  row: next,
+                  proofs: proofs[next.id] ?? const <PaymentProofRow>[],
+                  onUpload: () =>
+                      context.push('/pay/$requestId/proof?payment=${next.id}'),
+                ),
               for (var i = 0; i < upcoming.length; i++)
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -565,49 +440,6 @@ class _RefundTile extends StatelessWidget {
   }
 }
 
-class _PrimaryAction extends StatelessWidget {
-  const _PrimaryAction({required this.label, required this.onTap, this.icon});
-
-  final String label;
-  final VoidCallback onTap;
-  final IconData? icon;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 48,
-      width: double.infinity,
-      child: Material(
-        color: AppColors.amberDeep,
-        borderRadius: BorderRadius.circular(AppRadius.pill),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(AppRadius.pill),
-          child: Center(
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  label,
-                  style: AppText.of(
-                    context,
-                  ).body.copyWith(color: AppColors.onDarkSoft),
-                ),
-                if (icon != null) ...[
-                  const SizedBox(width: AppSpace.s8),
-                  Icon(icon, size: 18, color: AppColors.onDarkSoft),
-                ],
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// سطر الإثبات اللي تحت الدفعة المستحقة: الحالة، والرقم المرجعي اللي
-/// العميل كتبه، وزرار يفتح صورة التحويل.
 class _ProofLine extends ConsumerWidget {
   const _ProofLine({required this.proof});
 
@@ -728,6 +560,145 @@ class _StatusMark extends StatelessWidget {
       child: done
           ? const Icon(Icons.check_rounded, size: 14, color: AppColors.success)
           : null,
+    );
+  }
+}
+
+/// الدفعة المستحقة: أول عنصر في «الدفعات القادمة»، بحدود عنبرية خفيفة
+/// وخلفية دافية وعلامة حالة عنبرية — مش كارت منفصل بلغة تانية.
+class _DueRow extends StatelessWidget {
+  const _DueRow({
+    required this.row,
+    required this.proofs,
+    required this.onUpload,
+  });
+
+  final OrderPaymentRow row;
+  final List<PaymentProofRow> proofs;
+  final VoidCallback onUpload;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppText.of(context);
+    final rejected = row.state == 'rejected';
+    return Container(
+      padding: const EdgeInsets.all(AppSpace.s12),
+      decoration: BoxDecoration(
+        color: AppColors.amberTint,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: AppColors.amber.withValues(alpha: 0.35),
+          width: 1.2,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            '${row.titleAr} (${quotePercentAr(row.percent)})',
+                            style: text.body.copyWith(
+                              color: AppColors.heading,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13.5,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: AppSpace.s8),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            formatEgp(row.amountEgp),
+                            style: text.body.copyWith(
+                              color: AppColors.heading,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13.5,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpace.s4),
+                    Text(
+                      rejected
+                          ? (row.rejectReason ?? '').trim().isEmpty
+                                ? 'الإثبات اترفض — ارفع واحد تاني'
+                                : 'مرفوضة: ${row.rejectReason!.trim()}'
+                          : row.subtitleAr,
+                      style: text.label.copyWith(
+                        color: rejected ? AppColors.danger : AppColors.faint,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpace.s8),
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpace.s2),
+                child: Container(
+                  width: 22,
+                  height: 22,
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: AppColors.amber,
+                  ),
+                  child: const Icon(
+                    Icons.schedule_rounded,
+                    size: 13,
+                    color: AppColors.white,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpace.s10),
+          if (proofs.isNotEmpty) ...[
+            const SizedBox(height: AppSpace.s6),
+            _ProofLine(proof: proofs.first),
+          ],
+          if (row.kind == 'deposit') ...[
+            const SizedBox(height: AppSpace.s2),
+            Center(
+              child: TextButton(
+                onPressed: () => showWorkshopVisitDialog(context),
+                style: TextButton.styleFrom(
+                  minimumSize: Size.zero,
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                child: Text(
+                  'أو ادفع كاش في الورشة',
+                  style: AppText.of(
+                    context,
+                  ).caption.copyWith(color: AppColors.body),
+                ),
+              ),
+            ),
+          ],
+          SizedBox(
+            height: 40,
+            child: AmberGradientButton(
+              label: rejected
+                  ? 'ارفع إثبات تاني'
+                  : proofs.isEmpty
+                  ? 'ارفع إثبات الدفع'
+                  : 'إثبات مرفوع — ارفع غيره',
+              onPressed: onUpload,
+              height: 40,
+              showIcon: false,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

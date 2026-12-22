@@ -415,7 +415,6 @@ class ProductionView extends StatelessWidget {
             const SizedBox(height: AppSpace.s16),
             AmberGradientButton(
               label: 'تواصل مع المشرف الفني',
-              icon: Icons.chat_bubble_outline,
               onPressed: onChat,
             ),
             if (onDelivery != null) ...[

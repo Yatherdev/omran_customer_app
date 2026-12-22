@@ -76,7 +76,9 @@ void main() {
     await tester.pumpAndSettle();
 
     // الدفعة المستحقة دلوقتي معروضة لوحدها فوق.
-    expect(find.text('مستحقة عليك دلوقتي'), findsOneWidget);
+    // الدفعة المستحقة بقت أول عنصر جوه «الدفعات القادمة».
+    expect(find.text('الدفعات القادمة'), findsOneWidget);
+    expect(find.text('ارفع إثبات الدفع'), findsWidgets);
     expect(find.text('ارفع إثبات الدفع'), findsOneWidget);
     // والدفعات القادمة الجاية تحت.
     expect(find.text('الدفعات القادمة'), findsOneWidget);

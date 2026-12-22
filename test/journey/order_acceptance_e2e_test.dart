@@ -242,7 +242,8 @@ void main() {
     await tester.pumpAndSettle();
 
     // الدفعة المستحقة دلوقتي هي التصنيع، والمقدم المدفوع تحت مع إثباته.
-    expect(find.text('مستحقة عليك دلوقتي'), findsOneWidget);
+    // الدفعة المستحقة بقت أول عنصر جوه «الدفعات القادمة» بلغة الصفحة.
+    expect(find.text('ارفع إثبات الدفع'), findsWidgets);
     await tester.scrollUntilVisible(find.text('الدفعات المسجلة'), 140);
     expect(find.text('7734129'), findsOneWidget);
     expect(find.text('شوف صورة الإثبات'), findsOneWidget);
