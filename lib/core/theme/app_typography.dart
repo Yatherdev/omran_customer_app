@@ -18,6 +18,7 @@ final class AppText {
   static AppText of(BuildContext context) => AppText(Sizes.of(context));
 
   static const String kufi = 'NotoKufiArabic';
+  static const String amiri = 'Amiri';
   static const String sans = 'NotoSansArabic';
 
   TextStyle _role({
@@ -31,6 +32,20 @@ final class AppText {
         fontWeight: weight,
         height: lineHeight / size,
       );
+
+  /// عرض كبير (Amiri): عبارة الصفحة الأساسية — ٣٠ / ٤٤
+  TextStyle get display => _role(
+        size: 30,
+        lineHeight: 44,
+        weight: FontWeight.w700,
+      ).copyWith(fontFamily: amiri);
+
+  /// عرض صغير (Amiri): عنوان المرحلة الحالية — ٢١ / ٣٢
+  TextStyle get displaySmall => _role(
+        size: 21,
+        lineHeight: 32,
+        weight: FontWeight.w700,
+      ).copyWith(fontFamily: amiri);
 
   /// عنوان صفحة — ١٩ / ٧٠٠ / ٢٨
   TextStyle get pageTitle =>
