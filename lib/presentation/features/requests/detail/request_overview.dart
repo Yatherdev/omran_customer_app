@@ -458,8 +458,6 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
         singleRoomName: _singleRoomValue,
         photos: _photos,
         urls: _urls,
-        canEdit: const {'draft', 'rejected'}
-            .contains(widget.request['status'] as String? ?? ''),
         onChanged: _onPhotosChanged,
       ),
     );

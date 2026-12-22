@@ -36,7 +36,7 @@ class PhotoSheetView extends StatelessWidget {
 
   final List<OmranSheetPhoto> photos;
   final String countLine;
-  /// بيبقوا null لما تعديل الصور مش مسموح في حالة الطلب (بعد الإرسال).
+  /// null لو الشيت بيستعرض الصور بس من غير أزرار (مثلاً في شاشة قراءة فقط).
   final VoidCallback? onAdd;
   final VoidCallback? onDelete;
   final String title;
