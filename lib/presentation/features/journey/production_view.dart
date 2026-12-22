@@ -121,83 +121,60 @@ class ProductionView extends StatelessWidget {
             // الدايرة أول حاجة تحت الهيدر: مفيش هيرو في صفحة التنفيذ،
             // وصورة الطلب مكانها صفحة المرحلة.
             if (showProgress) ...[
-              const SizedBox(height: AppSpace.s6),
-              Row(
-                children: [
-                  if (daysLeft != null && daysLeft!.trim().isNotEmpty)
-                    SizedBox(
-                      width: 86,
+              const SizedBox(height: AppSpace.s12),
+              // الدايرة على الشمال، وعلى اليمين كاردين زجاجيين بنفس الحجم:
+              // فاضل أيام، والتسليم المتوقع. مجموع ارتفاعهم = ارتفاع الدايرة.
+              SizedBox(
+                height: 168,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: AlignmentDirectional.centerStart,
-                            child: Text(
-                              'فاضل',
-                              style: text.label.copyWith(
-                                color: AppColors.faint,
+                          if (daysLeft != null && daysLeft!.trim().isNotEmpty)
+                            Expanded(
+                              child: _GlassStat(
+                                label: 'فاضل',
+                                value: daysLeft!.trim(),
                               ),
                             ),
-                          ),
-                          const SizedBox(height: 2),
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: AlignmentDirectional.centerStart,
-                            child: Text(
-                              daysLeft!.trim(),
-                              maxLines: 1,
-                              style: text.label.copyWith(
-                                color: AppColors.heading,
-                                fontWeight: FontWeight.w600,
+                          if (daysLeft != null &&
+                              daysLeft!.trim().isNotEmpty &&
+                              deliveryDate != null &&
+                              deliveryDate!.trim().isNotEmpty)
+                            const SizedBox(height: AppSpace.s12),
+                          if (deliveryDate != null &&
+                              deliveryDate!.trim().isNotEmpty)
+                            Expanded(
+                              child: _GlassStat(
+                                label: 'التسليم المتوقع',
+                                value: deliveryDate!.trim(),
                               ),
                             ),
-                          ),
                         ],
                       ),
                     ),
-                  Expanded(
-                    child: Center(
-                      child: DayRing(
-                        key: const ValueKey('duration_bar'),
-                        value: progress,
-                        label: dayNumber == null ? null : 'يوم',
-                        center: _ringCenter,
-                        caption: totalDays == null
-                            ? null
-                            : 'من ${formatCountAr(totalDays!)}',
-                        size: 168,
-                      ),
-                    ),
-                  ),
-                  if (deliveryDate != null && deliveryDate!.trim().isNotEmpty)
+                    const SizedBox(width: AppSpace.s12),
                     SizedBox(
-                      width: 86,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'التسليم\nالمتوقع',
-                            maxLines: 2,
-                            style: text.label.copyWith(
-                              color: AppColors.faint,
-                              height: 1.3,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            deliveryDate!.trim(),
-                            maxLines: 2,
-                            style: text.label.copyWith(
-                              color: AppColors.heading,
-                              fontWeight: FontWeight.w600,
-                              height: 1.35,
-                            ),
-                          ),
-                        ],
+                      width: 160,
+                      child: Center(
+                        child: DayRing(
+                          key: const ValueKey('duration_bar'),
+                          value: progress,
+                          label: dayNumber == null ? null : 'يوم',
+                          center: _ringCenter,
+                          caption: totalDays == null
+                              ? null
+                              : 'من ${formatCountAr(totalDays!)}',
+                          size: 160,
+                          countTo: dayNumber,
+                        ),
                       ),
                     ),
-                ],
+                  ],
+                ),
               ),
             ] else ...[
               Text(
@@ -349,6 +326,63 @@ class ProductionView extends StatelessWidget {
   }
 }
 
+/// كارد زجاجي كريمي: خلفية أغمق من الصفحة بدرجة بشفافية خفيفة، حدود
+/// رفيعة فاتحة، وظل ناعم — بيبان زجاج مش بلوك مسطح.
+class _GlassStat extends StatelessWidget {
+  const _GlassStat({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppText.of(context);
+    return Container(
+      padding: const EdgeInsetsDirectional.symmetric(
+        horizontal: AppSpace.s12,
+        vertical: AppSpace.s10,
+      ),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: AlignmentDirectional.topCenter,
+          end: AlignmentDirectional.bottomCenter,
+          colors: [
+            AppColors.accentSoft.withValues(alpha: 0.97),
+            AppColors.inputFill.withValues(alpha: 0.86),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        border: Border.all(color: AppColors.hairline.withValues(alpha: 0.9)),
+        boxShadow: const [
+          BoxShadow(
+            color: AppColors.cardLift,
+            blurRadius: 14,
+            offset: Offset(0, 4),
+          ),
+        ],
+      ),
+      // المحتوى بيصغر بدل ما يفيض لما الخط يتكبّر.
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.centerStart,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: text.label.copyWith(color: AppColors.faint)),
+            const SizedBox(height: AppSpace.s4),
+            Text(
+              value,
+              maxLines: 1,
+              style: text.pageTitle.copyWith(color: AppColors.heading),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// الخط الزمني الرأسي: رقم المرحلة في دايرة، وخط باهت ورا الدواير.
 ///
 /// كل صف بعرض الصفحة وبنفس الحشو الداخلي، فالدايرة والمحتوى على عمود واحد.
@@ -367,9 +401,9 @@ class _Timeline extends StatelessWidget {
         // الخط من نص أول دايرة لنص آخر دايرة، ورا الكارت فمابيظهرش تحته.
         if (stages.length > 1)
           PositionedDirectional(
-            start: AppSpace.s16 + 14,
-            top: AppSpace.s12 + 15,
-            bottom: AppSpace.s12 + 15,
+            start: AppSpace.s16 + 15,
+            top: AppSpace.s12 + 16,
+            bottom: AppSpace.s12 + 16,
             child: Container(width: 2, color: AppColors.hairline),
           ),
         Column(
@@ -466,8 +500,8 @@ class _TimelineRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 30,
-            height: 30,
+            width: 32,
+            height: 32,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
@@ -480,12 +514,26 @@ class _TimelineRow extends StatelessWidget {
                   : null,
               color: current || done ? null : AppColors.inputFill,
               border: current || done
-                  ? null
-                  : Border.all(color: AppColors.hairline),
+                  ? Border.all(
+                      color: current
+                          ? AppColors.accentSoft
+                          : AppColors.ctaTop,
+                      width: current ? 2.5 : 1.5,
+                    )
+                  : Border.all(color: AppColors.hairline, width: 1.5),
+              boxShadow: current
+                  ? [
+                      BoxShadow(
+                        color: AppColors.primary.withValues(alpha: 0.28),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
+                      ),
+                    ]
+                  : null,
             ),
             child: Text(
               formatCountAr(index),
-              style: text.label.copyWith(
+              style: text.cardTitle.copyWith(
                 color: current || done ? AppColors.onAccent : AppColors.faint,
                 fontWeight: FontWeight.w700,
               ),

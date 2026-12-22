@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../core/formatters.dart';
 import '../core/theme/theme.dart';
 
 /// خلفية الصفحة: تدرّج دافي هادي من الكريمي للبيج، مش لون سادة.
@@ -268,7 +269,11 @@ class OnImageBadge extends StatelessWidget {
 }
 
 /// عدّاد الأيام: دايرة كبيرة، مسار فاتح وجزء منجز بلون البراند بتدرّج خفيف.
-class DayRing extends StatelessWidget {
+///
+/// لما `countTo` يتحدد، القوس والرقم بيتحرّكوا مع بعض في ٥ ثواني بـeaseOutCubic
+/// (مش لوب) وبعدها بيثبتوا. الحركة جوه الودجت نفسه، فالصفحة مش بتتبني كل فريم.
+/// ولو المستخدم قافل الأنيميشن في النظام، القيمة النهائية بتظهر على طول.
+class DayRing extends StatefulWidget {
   const DayRing({
     super.key,
     required this.value,
@@ -277,12 +282,13 @@ class DayRing extends StatelessWidget {
     this.label,
     this.footer,
     this.size = 190,
+    this.countTo,
   });
 
   /// من ٠ لـ١.
   final double value;
 
-  /// الرقم الكبير في نص الدايرة.
+  /// الرقم الكبير في نص الدايرة (لما مفيش عدّ).
   final String center;
 
   /// السطر الصغير تحته: «من ٣٠».
@@ -295,74 +301,139 @@ class DayRing extends StatelessWidget {
   final String? footer;
   final double size;
 
+  /// الرقم اللي العدّ بيوصله. null = مفيش عدّ والرقم ثابت.
+  final int? countTo;
+
   static const double _stroke = 8;
+  static const Duration _duration = Duration(seconds: 5);
+
+  @override
+  State<DayRing> createState() => _DayRingState();
+}
+
+class _DayRingState extends State<DayRing>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: DayRing._duration,
+  );
+  late final Animation<double> _curved = CurvedAnimation(
+    parent: _controller,
+    curve: Curves.easeOutCubic,
+  );
+  bool _started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    final reduceMotion =
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    if (widget.countTo == null || reduceMotion) {
+      _controller.value = 1;
+    } else {
+      _controller.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
+    final size = widget.size;
     return SizedBox(
       width: size,
       height: size,
-      child: CustomPaint(
-        painter: _RingPainter(value: value.clamp(0.0, 1.0)),
-        child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (label != null) ...[
-                Text(
-                  label!,
-                  style: text.label.copyWith(color: AppColors.faint),
-                ),
-                const SizedBox(height: AppSpace.s2),
-              ],
-              // الرقم وكلمة «من ٣٠» في نفس السطر، مش تحت بعض، وبنفس الحجم
-              // والوزن عشان يتقروا كسطر واحد.
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: size * 0.16),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  children: [
+      child: RepaintBoundary(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            // القوس لوحده: بيتعاد رسمه بس لما الزاوية تتغيّر، وجوه
+            // RepaintBoundary فمابيرسمش باقي الصفحة.
+            AnimatedBuilder(
+              animation: _curved,
+              builder: (context, _) {
+                final v = (widget.value * _curved.value).clamp(0.0, 1.0);
+                return CustomPaint(
+                  painter: _RingPainter(
+                    value: v,
+                    repaintKey: (v * 360).round(),
+                  ),
+                );
+              },
+            ),
+            // الرقم لوحده: نص صغير بيتغيّر من نفس قيمة الـcontroller.
+            Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (widget.label != null) ...[
                     Text(
-                      center,
-                      maxLines: 1,
-                      style: text.heroTitle.copyWith(
-                        color: AppColors.heading,
-                        height: 1.15,
+                      widget.label!,
+                      style: text.label.copyWith(color: AppColors.faint),
+                    ),
+                    const SizedBox(height: AppSpace.s2),
+                  ],
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: size * 0.16),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.baseline,
+                        textBaseline: TextBaseline.alphabetic,
+                        children: [
+                          AnimatedBuilder(
+                            animation: _curved,
+                            builder: (context, _) => Text(
+                              widget.countTo == null
+                                  ? widget.center
+                                  : formatCountAr(
+                                      (widget.countTo! * _curved.value).round(),
+                                    ),
+                              maxLines: 1,
+                              style: text.heroTitle.copyWith(
+                                color: AppColors.heading,
+                                height: 1.15,
+                              ),
+                            ),
+                          ),
+                          if (widget.caption != null) ...[
+                            const SizedBox(width: AppSpace.s4),
+                            Text(
+                              widget.caption!,
+                              maxLines: 1,
+                              style: text.heroTitle.copyWith(
+                                color: AppColors.heading,
+                                height: 1.15,
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
                     ),
-                    if (caption != null) ...[
-                      const SizedBox(width: AppSpace.s4),
-                      Text(
-                        caption!,
-                        maxLines: 1,
-                        style: text.heroTitle.copyWith(
-                          color: AppColors.heading,
-                          height: 1.15,
-                        ),
+                  ),
+                  if (widget.footer != null) ...[
+                    const SizedBox(height: AppSpace.s4),
+                    Text(
+                      widget.footer!,
+                      textAlign: TextAlign.center,
+                      style: text.caption.copyWith(
+                        color: AppColors.faint,
+                        height: 1.5,
                       ),
-                    ],
+                    ),
                   ],
-                  ),
-                ),
+                ],
               ),
-              if (footer != null) ...[
-                const SizedBox(height: AppSpace.s4),
-                Text(
-                  footer!,
-                  textAlign: TextAlign.center,
-                  style: text.caption.copyWith(
-                    color: AppColors.faint,
-                    height: 1.5,
-                  ),
-                ),
-              ],
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -370,9 +441,18 @@ class DayRing extends StatelessWidget {
 }
 
 class _RingPainter extends CustomPainter {
-  const _RingPainter({required this.value});
+  _RingPainter({required this.value, required this.repaintKey});
 
   final double value;
+
+  /// مفتاح الرسم: بيتغيّر بس لما الزاوية تتغيّر بشكل ملحوظ، فمفيش repaint
+  /// من غير سبب.
+  final int repaintKey;
+
+  // الشيدر بيتعمل مرة وبيتعاد استخدامه طول ما الزاوية في نفس الشريحة،
+  // فمفيش شيدر جديد كل فريم.
+  static Shader? _cachedShader;
+  static int _cachedKey = -1;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -396,11 +476,8 @@ class _RingPainter extends CustomPainter {
     final sweep = 6.28318530718 * value;
     // التدرّج على طول القوس نفسه: دافي في الأول وبني البراند في الآخر،
     // عشان القوس القصير يبان لون دافي مش بقعة غامقة.
-    final arc = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke
-      ..strokeCap = StrokeCap.round
-      ..shader = SweepGradient(
+    if (_cachedShader == null || _cachedKey != repaintKey) {
+      _cachedShader = SweepGradient(
         startAngle: start,
         endAngle: start + sweep,
         colors: [
@@ -410,6 +487,13 @@ class _RingPainter extends CustomPainter {
         ],
         stops: const [0.0, 0.55, 1.0],
       ).createShader(rect);
+      _cachedKey = repaintKey;
+    }
+    final arc = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..strokeCap = StrokeCap.round
+      ..shader = _cachedShader;
     canvas.drawArc(rect, start, sweep, false, arc);
     // نقطة صغيرة عند نهاية القوس: تخلّي البداية تبان مقصودة مش بقعة.
     // القوس القصير جدًا (يوم واحد) بيبان لوحده من غير نقطة معلّقة بعيد عنه.
@@ -427,7 +511,8 @@ class _RingPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_RingPainter oldDelegate) => oldDelegate.value != value;
+  bool shouldRepaint(_RingPainter oldDelegate) =>
+      oldDelegate.repaintKey != repaintKey;
 }
 
 /// الزرار الأساسي: تدرّج عنبري من عائلة البراند، بعرض الشاشة، وأيقونة شات.

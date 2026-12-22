@@ -177,7 +177,8 @@ void main() {
     // مفيش صف شيبس ولا سطر «بعدها» — الخط الزمني هو مصدر المراحل وتواريخها.
     expect(find.textContaining('بعدها'), findsNothing);
     expect(find.text('رقم الطلب'), findsNothing);
-    expect(find.text('التسليم المتوقع'), findsNothing);
+    // التسليم المتوقع بقى في كارد زجاجي جنب الدايرة.
+    expect(find.text('التسليم المتوقع'), findsOneWidget);
   });
 
   testWidgets('الضغط على المرحلة بيفتح صفحتها', (tester) async {
