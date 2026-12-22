@@ -83,6 +83,12 @@ abstract final class AppSize {
   static const double statusBar = 44;
   static const double header = 48;
   static const double button = 48;
+
+  // زر الإجراء في كارت المعاينة وشيتاته: الأساسي والثانوي بنفس الطول،
+  // وشريط أيام المعاينة عرضه من نفس السلم.
+  static const double cta = 52;
+  static const double dayChip = 74;
+  static const double dayChipRow = 76;
   static const double iconButton = 34;
   static const double tabBar = 62;
   static const double stepBarHeight = 4;

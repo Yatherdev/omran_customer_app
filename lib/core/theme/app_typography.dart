@@ -70,6 +70,9 @@ abstract final class AppFont {
   static const double s16 = 16;
   static const double s17 = 17;
   static const double s18 = 18;
+
+  /// نص زر الإجراء الأساسي في كارت المعاينة — ١٨ / ٧٠٠.
+  static const double ctaLabel = 18;
 }
 
 /// سلم الطباعة: الورقة A4 والإيصال والعقد بس.

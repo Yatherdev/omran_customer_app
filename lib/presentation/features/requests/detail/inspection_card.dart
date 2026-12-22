@@ -5,7 +5,6 @@ import '../../../../core/app_failure.dart';
 import '../../../../core/formatters.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../data/inspection_repository.dart';
-import '../../../../widgets/app_button.dart';
 import '../../../../widgets/omran_dialogs.dart';
 import 'space_photos_block.dart';
 
@@ -56,7 +55,7 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
         return Directionality(
           textDirection: TextDirection.rtl,
           child: Padding(
-            padding: const EdgeInsets.only(top: 12),
+            padding: const EdgeInsets.only(top: AppSpace.s12),
             child: content,
           ),
         );
@@ -248,7 +247,7 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
               style: text.body.copyWith(color: AppColors.body),
             ),
           ],
-          if (steps.isNotEmpty) const SizedBox(height: AppSpace.s14),
+          if (steps.isNotEmpty) const SizedBox(height: AppSpace.s16),
           for (var i = 0; i < steps.length; i++)
             Padding(
               padding: EdgeInsets.only(
@@ -264,7 +263,7 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
             secondary,
           ],
           if (actions.isNotEmpty) ...[
-            const SizedBox(height: AppSpace.s14),
+            const SizedBox(height: AppSpace.s16),
             Wrap(
               spacing: AppSpace.s8,
               runSpacing: AppSpace.s8,
@@ -472,22 +471,27 @@ class _InspectionSheetState extends State<_InspectionSheet> {
       ),
       decoration: const BoxDecoration(
         color: AppColors.paper,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.sheetTop)),
       ),
       child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 24),
+        padding: const EdgeInsetsDirectional.fromSTEB(
+          AppSpace.screenPadding,
+          AppSpace.screenPadding,
+          AppSpace.screenPadding,
+          AppSpace.s24,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('احجز معاينة',
                 style: text.sectionTitle.copyWith(color: AppColors.heading)),
-            const SizedBox(height: AppSpace.s4),
+            const SizedBox(height: AppSpace.s8),
             Text('اختار اليوم اللي يناسبك، واكتب عنوان المعاينة.',
                 style: text.caption.copyWith(color: AppColors.muted)),
-            const SizedBox(height: AppSpace.s12),
+            const SizedBox(height: AppSpace.s16),
             SizedBox(
-              height: 76,
+              height: AppSize.dayChipRow,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: days.length + 1,
@@ -503,8 +507,8 @@ class _InspectionSheetState extends State<_InspectionSheet> {
                     }),
                     borderRadius: BorderRadius.circular(AppRadius.tile),
                     child: Container(
-                      width: 74,
-                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      width: AppSize.dayChip,
+                      padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
                       decoration: BoxDecoration(
                         color: selected ? AppColors.accentGold : AppColors.paperAlt,
                         borderRadius: BorderRadius.circular(AppRadius.tile),
@@ -571,7 +575,7 @@ class _InspectionSheetState extends State<_InspectionSheet> {
                 style: text.caption.copyWith(color: AppColors.muted),
               ),
             ],
-            const SizedBox(height: AppSpace.s14),
+            const SizedBox(height: AppSpace.s16),
             TextField(
               controller: _address,
               maxLines: 2,
@@ -593,8 +597,9 @@ class _InspectionSheetState extends State<_InspectionSheet> {
               ),
             ),
             const SizedBox(height: AppSpace.s16),
-            AppButton(
+            _InspectionCta(
               label: 'أكد المعاينة',
+              icon: Icons.check_rounded,
               onPressed: () {
                 final address = _address.text.trim();
                 if (_customDay && _customDate == null) {
@@ -627,8 +632,8 @@ class _InspectionSheetState extends State<_InspectionSheet> {
       onTap: () => setState(() => _customDay = true),
       borderRadius: BorderRadius.circular(AppRadius.tile),
       child: Container(
-        width: 74,
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        width: AppSize.dayChip,
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
         decoration: BoxDecoration(
           color: _customDay ? AppColors.accentGold : AppColors.paper,
           borderRadius: BorderRadius.circular(AppRadius.tile),
@@ -639,7 +644,7 @@ class _InspectionSheetState extends State<_InspectionSheet> {
           children: [
             Icon(
               Icons.add,
-              size: 18,
+              size: AppIconSize.base,
               color: _customDay ? AppColors.white : AppColors.accentGold,
             ),
             Text(
@@ -840,12 +845,12 @@ class _MeasurementsSheetState extends ConsumerState<_MeasurementsSheet> {
                 ),
               ],
             ),
-            const SizedBox(height: AppSpace.s6),
+            const SizedBox(height: AppSpace.s8),
             Text(
               'اكتب المقاسات بالسنتيمتر. ولو المقاسات واضحة مش هنحتاج معاينة.',
               style: text.caption.copyWith(color: AppColors.muted),
             ),
-            const SizedBox(height: AppSpace.s18),
+            const SizedBox(height: AppSpace.s16),
             Text('الجدران',
                 style: text.caption.copyWith(
                   color: AppColors.muted,
@@ -891,10 +896,9 @@ class _MeasurementsSheetState extends ConsumerState<_MeasurementsSheet> {
                           const SizedBox(width: AppSpace.s6),
                           Text(
                             'ضيف جدار',
-                            style: text.caption.copyWith(
+                            style: text.body.copyWith(
                               color: AppColors.brass,
                               fontWeight: FontWeight.w700,
-                              fontSize: AppFont.s13,
                             ),
                           ),
                         ],
@@ -904,9 +908,9 @@ class _MeasurementsSheetState extends ConsumerState<_MeasurementsSheet> {
                 ],
               ),
             ),
-            const SizedBox(height: AppSpace.s18),
+            const SizedBox(height: AppSpace.s16),
             SpacePhotosBlock(requestId: widget.requestId),
-            const SizedBox(height: AppSpace.s18),
+            const SizedBox(height: AppSpace.s16),
             Text('ملاحظات',
                 style: text.caption.copyWith(
                   color: AppColors.muted,
@@ -938,7 +942,7 @@ class _MeasurementsSheetState extends ConsumerState<_MeasurementsSheet> {
                 ),
               ),
             ),
-            const SizedBox(height: AppSpace.s18),
+            const SizedBox(height: AppSpace.s16),
             _InspectionCta(
               label: 'احفظ المقاسات',
               icon: Icons.check_rounded,
@@ -965,7 +969,6 @@ class _MeasurementsSheetState extends ConsumerState<_MeasurementsSheet> {
               style: text.body.copyWith(
                 color: AppColors.heading,
                 fontWeight: FontWeight.w700,
-                fontSize: AppFont.s14,
               ),
             ),
           ),
@@ -1008,7 +1011,7 @@ class _MeasurementsSheetState extends ConsumerState<_MeasurementsSheet> {
             child: row.added
                 ? InkWell(
                     onTap: () => _removeRow(row),
-                    borderRadius: BorderRadius.circular(AppRadius.card),
+                    borderRadius: BorderRadius.circular(AppRadius.tile),
                     child: const Padding(
                       padding: EdgeInsets.all(AppSpace.s6),
                       child: Icon(Icons.close,
@@ -1070,7 +1073,6 @@ class _InspectionStep extends StatelessWidget {
             _numerals[(index - 1).clamp(0, _numerals.length - 1)],
             style: text.caption.copyWith(
               color: AppColors.labelSection,
-              fontSize: AppFont.s12,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -1097,7 +1099,8 @@ class _InspectionCta extends StatelessWidget {
   Widget build(BuildContext context) {
     final enabled = onPressed != null && !loading;
     return SizedBox(
-      height: 52,
+      width: double.infinity,
+      height: AppSize.cta,
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: enabled ? null : AppColors.chip,
@@ -1142,13 +1145,13 @@ class _InspectionCta extends StatelessWidget {
                     label,
                     style: AppText.of(context).button.copyWith(
                           color: AppColors.onPrimary,
-                          fontSize: AppFont.s18,
+                          fontSize: AppFont.ctaLabel,
                           fontWeight: FontWeight.w700,
                         ),
                   ),
                 PositionedDirectional(
-                  start: 20,
-                  child: Icon(icon, size: 20, color: AppColors.onPrimary),
+                  start: AppSpace.s20,
+                  child: Icon(icon, size: AppIconSize.lg, color: AppColors.onPrimary),
                 ),
               ],
             ),
@@ -1176,7 +1179,7 @@ class _InspectionSecondaryCta extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: AppSize.button,
+      height: AppSize.cta,
       width: expand ? double.infinity : null,
       child: Material(
         color: AppColors.ctaSoft,
