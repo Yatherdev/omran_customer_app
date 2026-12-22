@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'auth_repository.dart';
 import 'realtime_db_tick.dart';
 import '../core/workshop_info.dart';
+import '../core/json_num.dart';
 
 /// RPC access for the order journey screens.
 /// Every screen makes exactly one call; the server composes the snapshot.
@@ -38,9 +39,7 @@ class JourneyRepository {
   Future<int> sendReplies(String requestId) async {
     final res = await _client.rpc<dynamic>('send_review_replies',
         params: {'p_request_id': requestId});
-    return (Map<String, dynamic>.from(res as Map)['sent'] as num?)
-            ?.toInt() ??
-        0;
+    return asInt(Map<String, dynamic>.from(res as Map)['sent']);
   }
 
   /// العميل بيقفل مرحلة المراجعة لما تكون ملاحظات من غير طلب تعديل.

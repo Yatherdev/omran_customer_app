@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 
 import 'auth_repository.dart';
 import '../core/payment_names.dart';
+import '../core/json_num.dart';
 
 /// Quotation & payment flow repository — thin wrappers over the
 /// security-definer RPCs. The app never computes money or writes a status.
@@ -23,8 +24,8 @@ class PaymentRepository {
         QuoteDocItem(
           title: i['title'] as String? ?? '',
           spec: i['spec'] as String? ?? '',
-          quantity: (i['quantity'] as num?)?.toInt() ?? 1,
-          lineTotal: (i['line_total'] as num?)?.toDouble() ?? 0,
+          quantity: asInt(i['quantity'], 1),
+          lineTotal: asDouble(i['line_total'], 0),
         ),
     ];
     return QuoteSnapshot(
@@ -38,20 +39,20 @@ class PaymentRepository {
       clientName: j['client_name'] as String? ?? '',
       clientPhone: j['client_phone'] as String? ?? '',
       category: j['category'] as String? ?? '',
-      subtotal: (j['subtotal'] as num?)?.toDouble() ?? 0,
-      transport: (j['transport'] as num?)?.toDouble() ?? 0,
-      installation: (j['installation'] as num?)?.toDouble() ?? 0,
-      total: (j['total'] as num?)?.toDouble() ?? 0,
+      subtotal: asDouble(j['subtotal'], 0),
+      transport: asDouble(j['transport'], 0),
+      installation: asDouble(j['installation'], 0),
+      total: asDouble(j['total'], 0),
       items: items,
-      payFirstPercent: (j['pay_first_percent'] as num?)?.toInt(),
-      payMakingPercent: (j['pay_making_percent'] as num?)?.toInt(),
-      payDeliveryPercent: (j['pay_delivery_percent'] as num?)?.toInt(),
-      payFirstEgp: (j['pay_first_egp'] as num?)?.toDouble(),
-      payMakingEgp: (j['pay_making_egp'] as num?)?.toDouble(),
-      payDeliveryEgp: (j['pay_delivery_egp'] as num?)?.toDouble(),
-      depositPercent: (j['deposit_percent'] as num?)?.toInt(),
-      depositEgp: (j['deposit_egp'] as num?)?.toDouble(),
-      balanceEgp: (j['balance_egp'] as num?)?.toDouble(),
+      payFirstPercent: asIntOrNull(j['pay_first_percent']),
+      payMakingPercent: asIntOrNull(j['pay_making_percent']),
+      payDeliveryPercent: asIntOrNull(j['pay_delivery_percent']),
+      payFirstEgp: asDoubleOrNull(j['pay_first_egp']),
+      payMakingEgp: asDoubleOrNull(j['pay_making_egp']),
+      payDeliveryEgp: asDoubleOrNull(j['pay_delivery_egp']),
+      depositPercent: asIntOrNull(j['deposit_percent']),
+      depositEgp: asDoubleOrNull(j['deposit_egp']),
+      balanceEgp: asDoubleOrNull(j['balance_egp']),
       termsAr: j['terms_ar'] as String?,
       issuerName: j['issuer_name'] as String? ?? '',
       status: j['status'] as String? ?? '',
@@ -96,8 +97,8 @@ class PaymentRepository {
       if (id.isEmpty) continue;
       out[id] = DuePayment(
         requestId: id,
-        count: (m['count'] as num?)?.toInt() ?? 1,
-        totalEgp: (m['total_egp'] as num?)?.toDouble() ?? 0,
+        count: asInt(m['count'], 1),
+        totalEgp: asDouble(m['total_egp'], 0),
       );
     }
     return out;
@@ -144,8 +145,8 @@ class PaymentRepository {
     return SubmitOrderResult(
       orderId: m['order_id'] as String,
       paymentId: m['payment_id'] as String,
-      deposit: (m['deposit'] as num).toDouble(),
-      balance: m['balance'] == null ? null : (m['balance'] as num).toDouble(),
+      deposit: asNum(m['deposit'])!.toDouble(),
+      balance: m['balance'] == null ? null : asNum(m['balance'])!.toDouble(),
       method: m['method'] as String? ?? method,
       idempotent: m['idempotent'] as bool? ?? false,
     );
@@ -388,7 +389,7 @@ class OrderPayment {
     id: j['id'] as String,
     requestId: j['request_id'] as String,
     kind: j['kind'] as String,
-    amountEgp: (j['amount_egp'] as num).toDouble(),
+    amountEgp: asNum(j['amount_egp'])!.toDouble(),
     method: j['method'] as String?,
     state: j['state'] as String,
   );
@@ -421,8 +422,8 @@ class OrderPaymentRow {
   factory OrderPaymentRow.fromJson(Map<String, dynamic> j) => OrderPaymentRow(
     id: j['id'] as String? ?? '',
     kind: j['kind'] as String? ?? '',
-    amountEgp: (j['amount_egp'] as num?)?.toDouble() ?? 0,
-    percent: (j['percent'] as num?)?.toInt(),
+    amountEgp: asDouble(j['amount_egp'], 0),
+    percent: asIntOrNull(j['percent']),
     state: j['state'] as String? ?? 'due',
     rejectReason: (j['reject_reason'] as String?)?.trim(),
     dueNow: j['due_now'] == true,
@@ -508,7 +509,7 @@ class OrderRefundRow {
   factory OrderRefundRow.fromJson(Map<String, dynamic> j) => OrderRefundRow(
     id: j['id'] as String? ?? '',
     paymentKind: j['payment_kind'] as String? ?? '',
-    amountEgp: (j['amount_egp'] as num?)?.toDouble() ?? 0,
+    amountEgp: asDouble(j['amount_egp'], 0),
     reason: j['reason'] as String? ?? '',
     createdAt: j['created_at']?.toString(),
   );

@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../core/error_log.dart';
 import 'auth_repository.dart';
 import 'models.dart';
+import '../core/json_num.dart';
 
 /// Quotes, verification and contracts for the customer app.
 /// Status changes go through RPCs only (quote_respond) - same pattern as submit_request.
@@ -87,30 +88,30 @@ class QuoteRepository {
           kind: i['kind'] as String? ?? 'other',
           title: i['title'] as String? ?? '',
           spec: (i['spec'] as Map?)?.cast<String, dynamic>() ?? const {},
-          qty: (i['qty'] as num?)?.toDouble() ?? 1,
+          qty: asDouble(i['qty'], 1),
           unit: i['unit'] as String?,
-          unitPrice: (i['unit_price'] as num?)?.toDouble() ?? 0,
-          lineTotal: (i['line_total'] as num?)?.toDouble() ?? 0,
+          unitPrice: asDouble(i['unit_price'], 0),
+          lineTotal: asDouble(i['line_total'], 0),
           availabilityStatus: i['availability_status'] as String?,
           feasibilityStatus: i['feasibility_status'] as String?,
           availabilityReason: availReasons[i['id']],
           feasibilityReason: feasReasons[i['id']],
-          sort: i['sort'] as int? ?? 0,
+          sort: asInt(i['sort'], 0),
         ),
     ]..sort((a, b) => a.sort.compareTo(b.sort));
 
     return (
       version: QuoteVersion(
         id: v['id'] as String,
-        versionNo: v['version_no'] as int? ?? 1,
+        versionNo: asInt(v['version_no'], 1),
         status: v['status'] as String? ?? 'draft',
         validUntil: v['valid_until'] as String?,
         paymentTerms: v['payment_terms'] as String?,
         warrantyTerms: v['warranty_terms'] as String?,
-        subtotal: (v['subtotal'] as num?)?.toDouble() ?? 0,
-        transport: (v['transport'] as num?)?.toDouble() ?? 0,
-        installation: (v['installation'] as num?)?.toDouble() ?? 0,
-        total: (v['total'] as num?)?.toDouble() ?? 0,
+        subtotal: asDouble(v['subtotal'], 0),
+        transport: asDouble(v['transport'], 0),
+        installation: asDouble(v['installation'], 0),
+        total: asDouble(v['total'], 0),
         customerResponse: v['customer_response'] as String?,
         items: items,
       ),
