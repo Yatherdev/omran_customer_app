@@ -67,6 +67,7 @@ abstract final class AppRadius {
   static const double noteThumb = 10;
   static const double iconSquare = 9;
   static const double row = 10;
+  static const double hintBar = 3;
   static const double sheetTop = 24;
   static const double glassHero = 34;
   static const double glassCard = 28;
@@ -96,6 +97,12 @@ abstract final class AppSize {
   static const double rowMax = 60;
   static const double radio = 16;
   static const double numCircle = 22;
+
+  // شريط خطوات كارت الهينت في الرئيسية: دايرة الخطوة، عرض اللابل تحتها،
+  // وسمك الشريط اللي بين الخطوتين.
+  static const double stepNode = 26;
+  static const double stepLabelWidth = 74;
+  static const double hintBar = 6;
   static const double sheetFade = 62;
   static const double glassIconSquare = 46;
   static const double glassQuick = 58;
