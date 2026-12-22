@@ -85,12 +85,10 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
           'المعاينة ماتنفذتش في الميعاد ده. اطلب ميعاد جديد ونأكدلك.',
         ],
         actions: [
-          AppButtonSecondary(
+          _InspectionSecondaryCta(
             label: 'اطلب ميعاد جديد',
             expand: false,
-            onPressed: _busy
-                ? null
-                : () => _openSheet(cancelFirst: row),
+            onPressed: _busy ? null : () => _openSheet(cancelFirst: row),
           ),
         ],
       );
@@ -130,13 +128,13 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
           // التغيير والإلغاء من العميل قبل ٢٤ ساعة من الميعاد. بعد كده
           // السطر بيوضّح إن الشركة هي اللي بتعيد الجدولة.
           if (canChange)
-            AppButtonSecondary(
+            _InspectionSecondaryCta(
               label: 'تغيير الميعاد',
               expand: false,
               onPressed: _busy ? null : () => _openSheet(cancelFirst: row),
             ),
           if (!isConfirmed && canCancel)
-            AppButtonSecondary(
+            _InspectionSecondaryCta(
               label: 'إلغاء',
               expand: false,
               onPressed: _busy ? null : () => _cancel(row?['id'] as String?),
@@ -183,7 +181,7 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
           'السعر اللي وصلك تقديري. لو حابب، احجز معاينة والمهندس يشوف المكان ويأكد المقاسات.',
         ],
         actions: [
-          AppButtonSecondary(
+          _InspectionSecondaryCta(
             label: 'احجز معاينة',
             expand: false,
             onPressed: _busy ? null : () => _openSheet(),
@@ -1162,34 +1160,44 @@ class _InspectionCta extends StatelessWidget {
 }
 
 class _InspectionSecondaryCta extends StatelessWidget {
-  const _InspectionSecondaryCta({required this.label, this.onPressed});
+  const _InspectionSecondaryCta({
+    required this.label,
+    this.onPressed,
+    this.expand = true,
+  });
 
   final String label;
   final VoidCallback? onPressed;
 
+  /// true: زر بعرض البطاقة (زر تاني تحت الـCTA الأساسي).
+  /// false: زر بعرض الكلام بس، وبيتساب على أول السطر جوه الـWrap.
+  final bool expand;
+
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 48,
+      height: AppSize.button,
+      width: expand ? double.infinity : null,
       child: Material(
         color: AppColors.ctaSoft,
-        borderRadius: BorderRadius.circular(15),
+        borderRadius: BorderRadius.circular(AppRadius.button),
         child: InkWell(
-          borderRadius: BorderRadius.circular(15),
+          borderRadius: BorderRadius.circular(AppRadius.button),
           onTap: onPressed,
           child: Container(
-            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.s20),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(15),
+              borderRadius: BorderRadius.circular(AppRadius.button),
               border: Border.all(color: AppColors.ctaBorder),
             ),
-            child: Text(
-              label,
-              style: AppText.of(context).button.copyWith(
-                    color: AppColors.accent,
-                    fontSize: AppFont.s16,
-                    fontWeight: FontWeight.w700,
-                  ),
+            child: Center(
+              widthFactor: expand ? null : 1,
+              child: Text(
+                label,
+                style: AppText.of(context).button.copyWith(
+                      color: AppColors.accent,
+                    ),
+              ),
             ),
           ),
         ),
