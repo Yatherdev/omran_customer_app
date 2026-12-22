@@ -106,29 +106,36 @@ class _AlbumPage extends StatelessWidget {
     const bottomSpace = AppSpace.s24;
 
     if (tablet) {
-      return LayoutBuilder(
-        builder: (context, box) {
-          // الجاليري بيملا ارتفاع الشاشة المتاح، فالتابلت مش بيسيب فراغ.
-          final galleryHeight = (box.maxHeight - 120).clamp(320.0, 1200.0);
-          return SingleChildScrollView(
-            padding: const EdgeInsetsDirectional.fromSTEB(
-              AppSpace.screenPadding,
-              AppSpace.s14,
-              AppSpace.screenPadding,
-              bottomSpace,
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      // تابلت: الجاليري بيملا العمود الشمال لآخر الشاشة، والكروت بتملا اليمين.
+      return Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(
+          AppSpace.screenPadding,
+          AppSpace.s14,
+          AppSpace.screenPadding,
+          bottomSpace,
+        ),
+        child: LayoutBuilder(
+          builder: (context, box) {
+            const thumbsHeight = 0.0;
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(
                   flex: 3,
                   child: Column(
                     children: [
-                      _Gallery(urls: urls, imageFor: imageFor, height: 420),
-                      if (urls.isNotEmpty) ...[
-                        const SizedBox(height: AppSpace.s10),
-                        _Thumbs(urls: urls, imageFor: imageFor),
-                      ],
+                      Expanded(
+                        child: urls.isEmpty
+                            ? _NoPhotos(state: stage.state)
+                            : _Gallery(
+                                urls: urls,
+                                imageFor: imageFor,
+                                height: (box.maxHeight - thumbsHeight).clamp(
+                                  240.0,
+                                  2000.0,
+                                ),
+                              ),
+                      ),
                     ],
                   ),
                 ),
@@ -136,31 +143,45 @@ class _AlbumPage extends StatelessWidget {
                 Expanded(
                   flex: 2,
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _TitleBlock(
-                        stage: stage,
-                        index: index,
-                        count: stages.length,
-                        orderNumber: orderNumber,
-                        onDark: false,
+                      Expanded(
+                        child: SingleChildScrollView(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _TitleBlock(
+                                stage: stage,
+                                index: index,
+                                count: stages.length,
+                                orderNumber: orderNumber,
+                                onDark: false,
+                              ),
+                              const SizedBox(height: AppSpace.s14),
+                              _JourneyStrip(stages: stages),
+                              if (stage.note != null &&
+                                  stage.note!.isNotEmpty) ...[
+                                const SizedBox(height: AppSpace.s12),
+                                _NoteCard(note: stage.note!),
+                              ],
+                              if (stage.delayReason != null &&
+                                  stage.delayReason!.isNotEmpty) ...[
+                                const SizedBox(height: AppSpace.s12),
+                                _DelayCard(reason: stage.delayReason!),
+                              ],
+                              const SizedBox(height: AppSpace.s12),
+                              _DatesCard(stage: stage),
+                              if (_upcoming(stages).isNotEmpty) ...[
+                                const SizedBox(height: AppSpace.s12),
+                                _UpcomingCard(stages: _upcoming(stages)),
+                              ],
+                            ],
+                          ),
+                        ),
                       ),
-                      const SizedBox(height: AppSpace.s14),
-                      _JourneyStrip(stages: stages),
-                      if (stage.note != null && stage.note!.isNotEmpty) ...[
+                      if (urls.isNotEmpty) ...[
                         const SizedBox(height: AppSpace.s12),
-                        _NoteCard(note: stage.note!),
-                      ],
-                      if (stage.delayReason != null &&
-                          stage.delayReason!.isNotEmpty) ...[
-                        const SizedBox(height: AppSpace.s12),
-                        _DelayCard(reason: stage.delayReason!),
-                      ],
-                      const SizedBox(height: AppSpace.s12),
-                      _DatesCard(stage: stage),
-                      if (_upcoming(stages).isNotEmpty) ...[
-                        const SizedBox(height: AppSpace.s12),
-                        _UpcomingCard(stages: _upcoming(stages)),
+                        _Thumbs(urls: urls, imageFor: imageFor),
                       ],
                       const SizedBox(height: AppSpace.s12),
                       const _UpdateHint(),
@@ -168,9 +189,9 @@ class _AlbumPage extends StatelessWidget {
                   ),
                 ),
               ],
-            ),
-          );
-        },
+            );
+          },
+        ),
       );
     }
 
@@ -255,11 +276,15 @@ class _AlbumPage extends StatelessWidget {
           const SizedBox(height: AppSpace.s6),
           _Thumbs(urls: urls, imageFor: imageFor),
         ],
-        const SizedBox(height: AppSpace.s14),
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: AppSpace.screenPadding),
-          child: _UpdateHint(),
-        ),
+        if (_upcoming(stages).isNotEmpty) ...[
+          const SizedBox(height: AppSpace.s12),
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpace.screenPadding,
+            ),
+            child: _UpcomingCard(stages: _upcoming(stages)),
+          ),
+        ],
       ],
     );
   }
@@ -301,7 +326,7 @@ class _HeroState extends State<_Hero> {
   Widget build(BuildContext context) {
     final text = AppText.of(context);
     return SizedBox(
-      height: 340,
+      height: 240,
       child: Stack(
         fit: StackFit.expand,
         children: [
@@ -512,7 +537,6 @@ class _JourneyStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = AppText.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpace.s12,
