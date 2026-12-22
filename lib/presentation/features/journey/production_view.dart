@@ -211,9 +211,14 @@ class ProductionView extends StatelessWidget {
                     ),
                     if (_currentStarted != null) ...[
                       const SizedBox(height: AppSpace.s4),
-                      Text(
-                        'بدأت ${_currentStarted!}',
-                        style: text.label.copyWith(color: AppColors.faint),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(
+                          'بدأت ${_currentStarted!}',
+                          maxLines: 1,
+                          style: text.label.copyWith(color: AppColors.faint),
+                        ),
                       ),
                     ],
                     if (currentNote != null &&
@@ -337,6 +342,16 @@ class _GlassStat extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
+    // زجاج كريمي أغمق من الصفحة بدرجتين: خلطة ١٢٪ من البني على الكريمي،
+    // بشفافية ٠.٩، ولمعة بيضا ٧٪ من فوق لتحت.
+    final base =
+        Color.lerp(AppColors.canvas, AppColors.accent, 0.12)!
+            .withValues(alpha: 0.9);
+    final sheen =
+        Color.alphaBlend(
+          AppColors.white.withValues(alpha: 0.07),
+          base,
+        ).withValues(alpha: 0.9);
     return Container(
       padding: const EdgeInsetsDirectional.symmetric(
         horizontal: AppSpace.s12,
@@ -346,10 +361,7 @@ class _GlassStat extends StatelessWidget {
         gradient: LinearGradient(
           begin: AlignmentDirectional.topCenter,
           end: AlignmentDirectional.bottomCenter,
-          colors: [
-            AppColors.accentSoft.withValues(alpha: 0.97),
-            AppColors.inputFill.withValues(alpha: 0.86),
-          ],
+          colors: [sheen, base],
         ),
         borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(color: AppColors.hairline.withValues(alpha: 0.9)),
@@ -374,7 +386,7 @@ class _GlassStat extends StatelessWidget {
             Text(
               value,
               maxLines: 1,
-              style: text.pageTitle.copyWith(color: AppColors.heading),
+              style: text.pageTitle.copyWith(color: AppColors.primary),
             ),
           ],
         ),
