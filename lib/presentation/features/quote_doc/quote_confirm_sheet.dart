@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:go_router/go_router.dart';
+
+import '../../../core/error_log.dart';
+import '../../../data/chat_repository.dart';
 import '../../../data/payment_repository.dart';
 import 'quote_document.dart';
 import 'quote_shared.dart';
@@ -25,6 +29,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
   String _method = 'vodafone_cash';
   bool _terms = false;
   bool _busy = false;
+  bool _teamBusy = false;
   String? _error;
 
   /// الزرار مقفول لحد ما العميل يوافق على الشروط.
@@ -86,6 +91,29 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
     }
   }
 
+  /// «كلّم الفريق» كانت كلام من غير زرار. دلوقتي بتفتح محادثة الطلب نفسها،
+  /// فالعميل عنده طريق حقيقي يطلب بيه تقسيم الدفعات.
+  Future<void> _openTeamChat() async {
+    if (_teamBusy) return;
+    setState(() => _teamBusy = true);
+    final router = GoRouter.of(context);
+    try {
+      final id = await ref
+          .read(chatRepositoryProvider)
+          .openRequestChat(widget.snapshot.requestId);
+      if (!mounted) return;
+      Navigator.of(context).pop();
+      if (id.isNotEmpty) router.push('/chat/$id');
+    } catch (e) {
+      logError('quote_confirm_sheet._openTeamChat', e);
+      if (!mounted) return;
+      setState(() {
+        _teamBusy = false;
+        _error = failureFrom(e, operation: 'open_request_chat').message;
+      });
+    }
+  }
+
   /// شيت الشروط: نص `quote_terms_ar` من الداتابيز. لو النص فاضي مفيش لينك
   /// أصلاً، فما بيفتحش صفحة فاضية.
   void _openTerms() {
@@ -108,6 +136,10 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
     final s = widget.snapshot;
     final deposit = s.depositEgp ?? 0;
     final total = s.total;
+    // العرض من غير تقسيم دفعات مش قابل للاعتماد: بنقولها قبل ما يدوس،
+    // وبنعطيه طريق يطلب بيه التقسيم بدل ما يقف على رسالة.
+    final splitMissing = !s.hasSplit || !s.splitIsValid;
+    final canPay = _canPay && !splitMissing;
     return Container(
       decoration: const BoxDecoration(
         color: AppColors.surface,
@@ -171,12 +203,16 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                   children: [
                     Text(
                       'تأكيد الطلب',
-                      style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading),
+                      style: AppText.of(
+                        context,
+                      ).sectionTitle.copyWith(color: AppColors.heading),
                     ),
                     const SizedBox(height: 12),
                     Text(
                       'هتدفع الدفعة الأولى دلوقتي عشان نبدأ التنفيذ.',
-                      style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
+                      style: AppText.of(
+                        context,
+                      ).caption.copyWith(color: AppColors.quietText),
                     ),
                     const SizedBox(height: 22),
                     // كتلة واحدة على اليمين: الرقم ووحدته في سطر واحد،
@@ -191,9 +227,9 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                           maxLines: 1,
                           softWrap: false,
                           // نفس خط الأرقام اللي في باقي التطبيق.
-                          style: AppText.of(context)
-                              .pageTitle
-                              .copyWith(color: AppColors.primary),
+                          style: AppText.of(
+                            context,
+                          ).pageTitle.copyWith(color: AppColors.primary),
                         ),
                         const SizedBox(width: 5),
                         Text(
@@ -201,9 +237,9 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                           maxLines: 1,
                           softWrap: false,
                           // الوحدة بحجم مقروء، مش لازقة صغيرة.
-                          style: AppText.of(context)
-                              .sectionTitle
-                              .copyWith(color: AppColors.quietText),
+                          style: AppText.of(
+                            context,
+                          ).sectionTitle.copyWith(color: AppColors.quietText),
                         ),
                       ],
                     ),
@@ -211,7 +247,9 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                     Text(
                       'الدفعة الأولى من ${quoteNumAr(3)} دفعات · من إجمالي '
                       '${quoteMoneyAr(total)}',
-                      style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
+                      style: AppText.of(
+                        context,
+                      ).caption.copyWith(color: AppColors.quietText),
                     ),
                   ],
                 ),
@@ -270,7 +308,9 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                       Expanded(
                         child: Text(
                           'أوافق على شروط التنفيذ والاستبدال',
-                          style: AppText.of(context).caption.copyWith(color: AppColors.body),
+                          style: AppText.of(
+                            context,
+                          ).caption.copyWith(color: AppColors.body),
                         ),
                       ),
                     ],
@@ -287,7 +327,9 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                       padding: const EdgeInsets.symmetric(vertical: 4),
                       child: Text(
                         'الشروط والأحكام',
-                        style: AppText.of(context).caption.copyWith(color: AppColors.primary),
+                        style: AppText.of(
+                          context,
+                        ).caption.copyWith(color: AppColors.primary),
                       ),
                     ),
                   ),
@@ -297,10 +339,10 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                 width: double.infinity,
                 height: 50,
                 child: Material(
-                  color: _canPay ? AppColors.primary : AppColors.sheetBorder,
+                  color: canPay ? AppColors.primary : AppColors.sheetBorder,
                   borderRadius: BorderRadius.circular(14),
                   child: InkWell(
-                    onTap: _canPay ? _submit : null,
+                    onTap: canPay ? _submit : null,
                     borderRadius: BorderRadius.circular(14),
                     child: Center(
                       child: _busy
@@ -315,7 +357,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                           : Text(
                               'ادفع الدفعة الأولى وابدأ التنفيذ',
                               style: AppText.of(context).sectionTitle.copyWith(
-                                color: _canPay
+                                color: canPay
                                     ? AppColors.onDarkSoft
                                     : AppColors.quietText,
                               ),
@@ -324,18 +366,65 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                   ),
                 ),
               ),
+              if (splitMissing) ...[
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 12, 10),
+                  decoration: BoxDecoration(
+                    color: AppColors.warmBg,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppColors.warmBorder),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        s.hasSplit
+                            ? 'نسب الدفعات في العرض مش مظبوطة، فمش هينفع نبدأ التنفيذ قبل ما الورشة تظبطها.'
+                            : 'العرض لسه مش متقسم دفعات، فمش هينفع نبدأ التنفيذ قبل ما الورشة تكتب نسب الدفعات.',
+                        style: AppText.of(
+                          context,
+                        ).caption.copyWith(color: AppColors.heading),
+                      ),
+                      const SizedBox(height: 2),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: TextButton.icon(
+                          onPressed: _teamBusy ? null : _openTeamChat,
+                          icon: const Icon(Icons.chat_bubble_outline, size: 16),
+                          label: Text(
+                            'كلّم الفريق في المحادثة',
+                            style: AppText.of(
+                              context,
+                            ).caption.copyWith(color: AppColors.primary),
+                          ),
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 4),
+                            minimumSize: Size.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
               if (_error != null) ...[
                 const SizedBox(height: 8),
                 Text(
                   _error!,
                   textAlign: TextAlign.center,
-                  style: AppText.of(context).caption.copyWith(color: AppColors.deepError),
+                  style: AppText.of(
+                    context,
+                  ).caption.copyWith(color: AppColors.deepError),
                 ),
               ],
               const SizedBox(height: 10),
               Text.rich(
                 TextSpan(
-                  style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
+                  style: AppText.of(
+                    context,
+                  ).caption.copyWith(color: AppColors.quietText),
                   children: [
                     TextSpan(text: 'بالتأكيد أنت موافق على شروط التنفيذ و'),
                     TextSpan(
@@ -425,9 +514,9 @@ class _MethodRow extends StatelessWidget {
                       Flexible(
                         child: Text(
                           title,
-                          style: AppText.of(context)
-                              .cardTitle
-                              .copyWith(color: AppColors.heading),
+                          style: AppText.of(
+                            context,
+                          ).cardTitle.copyWith(color: AppColors.heading),
                         ),
                       ),
                       if (fastest) ...[
@@ -444,9 +533,9 @@ class _MethodRow extends StatelessWidget {
                           ),
                           child: Text(
                             'الأسرع',
-                            style: AppText.of(context)
-                                .caption
-                                .copyWith(color: AppColors.labelSection),
+                            style: AppText.of(
+                              context,
+                            ).caption.copyWith(color: AppColors.labelSection),
                           ),
                         ),
                       ],
@@ -455,7 +544,9 @@ class _MethodRow extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
+                    style: AppText.of(
+                      context,
+                    ).caption.copyWith(color: AppColors.quietText),
                   ),
                 ],
               ),
@@ -501,14 +592,18 @@ class _TermsSheet extends StatelessWidget {
             const SizedBox(height: 14),
             Text(
               'الشروط والأحكام',
-              style: AppText.of(context).cardTitle.copyWith(color: AppColors.heading),
+              style: AppText.of(
+                context,
+              ).cardTitle.copyWith(color: AppColors.heading),
             ),
             const SizedBox(height: 10),
             Flexible(
               child: SingleChildScrollView(
                 child: Text(
                   text,
-                  style: AppText.of(context).caption.copyWith(color: AppColors.body),
+                  style: AppText.of(
+                    context,
+                  ).caption.copyWith(color: AppColors.body),
                 ),
               ),
             ),
@@ -525,7 +620,9 @@ class _TermsSheet extends StatelessWidget {
                   child: Center(
                     child: Text(
                       'تمام',
-                      style: AppText.of(context).cardTitle.copyWith(color: AppColors.onDarkSoft),
+                      style: AppText.of(
+                        context,
+                      ).cardTitle.copyWith(color: AppColors.onDarkSoft),
                     ),
                   ),
                 ),
