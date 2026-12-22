@@ -78,8 +78,8 @@ void main() {
     // الدفعة المستحقة دلوقتي معروضة لوحدها فوق.
     expect(find.text('مستحقة عليك دلوقتي'), findsOneWidget);
     expect(find.text('ارفع إثبات الدفع'), findsOneWidget);
-    // وباقي الدفعات الجاية تحت.
-    expect(find.text('باقي الدفعات'), findsOneWidget);
+    // والدفعات القادمة الجاية تحت.
+    expect(find.text('الدفعات القادمة'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('دفعة التسليم'), 120);
     expect(find.text('دفعة التسليم'), findsOneWidget);
   });

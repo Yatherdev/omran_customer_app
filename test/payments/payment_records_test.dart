@@ -79,9 +79,9 @@ void main() {
     await tester.pumpWidget(_screen(rows, proofs));
     await tester.pumpAndSettle();
 
-    // القسم اللي كان ناقص: الدفعة المدفوعة ظاهرة تحت «مدفوعات مسجلة».
-    await tester.scrollUntilVisible(find.text('مدفوعات مسجلة'), 120);
-    expect(find.text('مدفوعات مسجلة'), findsOneWidget);
+    // القسم اللي كان ناقص: الدفعة المدفوعة ظاهرة تحت «الدفعات المسجلة».
+    await tester.scrollUntilVisible(find.text('الدفعات المسجلة'), 120);
+    expect(find.text('الدفعات المسجلة'), findsOneWidget);
     expect(find.text('الدفعة الأولى'), findsWidgets);
     // رقم عملية التحويل اللي العميل كتبه وقت الرفع.
     expect(find.text('7734129'), findsOneWidget);
@@ -97,8 +97,8 @@ void main() {
     await tester.pumpWidget(_screen(rows, const {}));
     await tester.pumpAndSettle();
 
-    await tester.scrollUntilVisible(find.text('مدفوعات مسجلة'), 120);
-    expect(find.text('مدفوعات مسجلة'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('الدفعات المسجلة'), 120);
+    expect(find.text('الدفعات المسجلة'), findsOneWidget);
     // مفيش سطر رقم ولا زرار صورة لما مفيش إثبات مرفوع.
     expect(find.text('مفيش رقم متسجل'), findsNothing);
     expect(find.text('شوف صورة الإثبات'), findsNothing);

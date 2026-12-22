@@ -14,6 +14,8 @@ class ProductionView extends StatelessWidget {
   const ProductionView({
     super.key,
     required this.progressLabel,
+    this.daysLeft,
+    this.deliveryDate,
     required this.progressValue,
     required this.progress,
     this.progressNote,
@@ -43,6 +45,12 @@ class ProductionView extends StatelessWidget {
 
   final int? dayNumber;
   final int? totalDays;
+
+  /// «فاضل ٢٩ يوم» — جنب الدايرة على اليمين.
+  final String? daysLeft;
+
+  /// «٢١ يناير ٢٠٢٧» — جنب الدايرة على الشمال.
+  final String? deliveryDate;
 
   final String progressLabel;
   final String progressValue;
@@ -83,20 +91,25 @@ class ProductionView extends StatelessWidget {
     return null;
   }
 
+  /// «المرحلة الأولى / التصنيع» جوه الدايرة.
+  String? get _ringFooter {
+    if (currentTitle == null) return null;
+    return '$_stageOrdinal\n$currentTitle';
+  }
+
+  String get _stageOrdinal {
+    final i = _currentStage == null ? -1 : stages.indexOf(_currentStage!);
+    if (i < 0) return 'المرحلة الحالية';
+    const names = ['الأولى', 'التانية', 'التالتة', 'الرابعة', 'الخامسة'];
+    final word = i < names.length ? names[i] : formatCountAr(i + 1);
+    return 'المرحلة $word';
+  }
+
   /// «١. التصنيع» — رقم المرحلة واسمها.
   String get _currentHeadline {
     final i = _currentStage == null ? -1 : stages.indexOf(_currentStage!);
     final n = i < 0 ? '' : '${formatCountAr(i + 1)}. ';
     return '$n${currentTitle ?? progressLabel}';
-  }
-
-  /// «المرحلة الأولى · التصنيع»
-  String get _currentLine {
-    final i = _currentStage == null ? -1 : stages.indexOf(_currentStage!);
-    if (i < 0) return currentTitle ?? progressLabel;
-    const names = ['الأولى', 'التانية', 'التالتة', 'الرابعة', 'الخامسة'];
-    final word = i < names.length ? names[i] : formatCountAr(i + 1);
-    return 'المرحلة $word · ${currentTitle ?? progressLabel}';
   }
 
   String? get _currentStarted {
@@ -132,31 +145,88 @@ class ProductionView extends StatelessWidget {
             // الدايرة أول حاجة تحت الهيدر: مفيش هيرو في صفحة التنفيذ،
             // وصورة الطلب مكانها صفحة المرحلة.
             if (showProgress) ...[
-              Center(
-                child: DayRing(
-                  key: const ValueKey('duration_bar'),
-                  value: progress,
-                  label: dayNumber == null ? null : 'يوم',
-                  center: _ringCenter,
-                  caption: totalDays == null
-                      ? null
-                      : 'من ${toArabicDigits('$totalDays')}',
-                  size: 208,
-                ),
-              ),
-              const SizedBox(height: AppSpace.s12),
-              Text(
-                _currentLine,
-                textAlign: TextAlign.center,
-                style: text.pageTitle.copyWith(color: AppColors.heading),
-              ),
-              const SizedBox(height: AppSpace.s4),
-              Text(
-                progressNote?.trim().isNotEmpty == true
-                    ? progressNote!.trim()
-                    : progressLabel,
-                textAlign: TextAlign.center,
-                style: text.label.copyWith(color: AppColors.faint),
+              const SizedBox(height: AppSpace.s6),
+              Row(
+                children: [
+                  if (daysLeft != null && daysLeft!.trim().isNotEmpty)
+                    SizedBox(
+                      width: 86,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: AlignmentDirectional.centerStart,
+                            child: Text(
+                              'فاضل',
+                              style: text.label.copyWith(
+                                color: AppColors.faint,
+                                fontSize: 10.5,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: AlignmentDirectional.centerStart,
+                            child: Text(
+                              daysLeft!.trim(),
+                              maxLines: 1,
+                              style: text.label.copyWith(
+                                color: AppColors.heading,
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  Expanded(
+                    child: Center(
+                      child: DayRing(
+                        key: const ValueKey('duration_bar'),
+                        value: progress,
+                        label: dayNumber == null ? null : 'يوم',
+                        center: _ringCenter,
+                        caption: totalDays == null
+                            ? null
+                            : 'من ${formatCountAr(totalDays!)}',
+                        footer: _ringFooter,
+                        size: 168,
+                      ),
+                    ),
+                  ),
+                  if (deliveryDate != null && deliveryDate!.trim().isNotEmpty)
+                    SizedBox(
+                      width: 86,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'التسليم\nالمتوقع',
+                            maxLines: 2,
+                            style: text.label.copyWith(
+                              color: AppColors.faint,
+                              fontSize: 10.5,
+                              height: 1.3,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            deliveryDate!.trim(),
+                            maxLines: 2,
+                            style: text.label.copyWith(
+                              color: AppColors.heading,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              height: 1.35,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
               ),
             ] else ...[
               Text(
@@ -185,6 +255,8 @@ class ProductionView extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    const SheetLabel('المرحلة الحالية'),
+                    const SizedBox(height: AppSpace.s4),
                     Text(
                       _currentHeadline,
                       style: text.pageTitle.copyWith(color: AppColors.heading),
@@ -198,6 +270,8 @@ class ProductionView extends StatelessWidget {
                     ],
                     if (currentNote != null &&
                         currentNote!.trim().isNotEmpty) ...[
+                      const SizedBox(height: AppSpace.s12),
+                      const Divider(height: 1, color: AppColors.hairline),
                       const SizedBox(height: AppSpace.s12),
                       const SheetLabel('ملاحظة الورشة'),
                       const SizedBox(height: AppSpace.s6),
@@ -260,63 +334,64 @@ class ProductionView extends StatelessWidget {
                 ),
               ),
             ],
-            if (facts.isNotEmpty) ...[
-              const SizedBox(height: AppSpace.s16),
-              // بيانات الطلب: تلات أعمدة في سطر واحد، مش كارت لستة صفوف.
-              SurfaceCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    IntrinsicHeight(
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          for (var i = 0; i < _threeFacts.length; i++) ...[
-                            if (i > 0)
-                              const VerticalDivider(
-                                width: AppSpace.s16,
-                                thickness: 1,
-                                color: AppColors.hairline,
+            if (_threeFacts.isNotEmpty) ...[
+              const SizedBox(height: AppSpace.s14),
+              // تلات شيبس صغيرة جنب بعض — مش كارت لستة صفوف.
+              Row(
+                children: [
+                  for (var i = 0; i < _threeFacts.length; i++) ...[
+                    if (i > 0) const SizedBox(width: AppSpace.s8),
+                    Expanded(
+                      child: Container(
+                        padding: const EdgeInsetsDirectional.symmetric(
+                          horizontal: AppSpace.s10,
+                          vertical: AppSpace.s8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.card,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: AppColors.hairline),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              _threeFacts[i].$1,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: text.label.copyWith(
+                                color: AppColors.faint,
+                                fontSize: 11,
                               ),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    _threeFacts[i].$1,
-                                    style: text.label.copyWith(
-                                      color: AppColors.faint,
-                                    ),
-                                  ),
-                                  const SizedBox(height: AppSpace.s4),
-                                  Text(
-                                    _threeFacts[i].$2,
-                                    style: text.bodyLarge.copyWith(
-                                      color: AppColors.heading,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ],
+                            ),
+                            const SizedBox(height: AppSpace.s4),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: AlignmentDirectional.centerStart,
+                              child: Text(
+                                _threeFacts[i].$2,
+                                maxLines: 1,
+                                style: text.label.copyWith(
+                                  color: AppColors.heading,
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
                           ],
-                        ],
+                        ),
                       ),
                     ),
-                    if (_restFacts.isNotEmpty) ...[
-                      const SizedBox(height: AppSpace.s10),
-                      const Divider(height: 1, color: AppColors.hairline),
-                      const SizedBox(height: AppSpace.s10),
-                      Text(
-                        _restFacts
-                            .map((f) => '${f.$1}: ${f.$2}')
-                            .join('  ·  '),
-                        style: text.label.copyWith(color: AppColors.faint),
-                      ),
-                    ],
                   ],
-                ),
+                ],
               ),
+              if (_restFacts.isNotEmpty) ...[
+                const SizedBox(height: AppSpace.s8),
+                Text(
+                  _restFacts.map((f) => '${f.$1}: ${f.$2}').join('  ·  '),
+                  style: text.label.copyWith(color: AppColors.faint),
+                ),
+              ],
             ],
             if (stages.isNotEmpty) ...[
               const SizedBox(height: AppSpace.s16),
@@ -338,50 +413,10 @@ class ProductionView extends StatelessWidget {
                 ),
             ],
             const SizedBox(height: AppSpace.s16),
-            // الزرار الأساسي: تدرّج عنبري من عائلة البراند، بعرض الشاشة.
-            SizedBox(
-              height: 54,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    begin: AlignmentDirectional.centerStart,
-                    end: AlignmentDirectional.centerEnd,
-                    colors: [AppColors.amberSoft, AppColors.amberDeep],
-                  ),
-                  borderRadius: BorderRadius.circular(AppRadius.pill),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0x33A9761F),
-                      blurRadius: 18,
-                      offset: Offset(0, 8),
-                    ),
-                  ],
-                ),
-                child: Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    onTap: onChat,
-                    borderRadius: BorderRadius.circular(AppRadius.pill),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(
-                          Icons.chat_bubble_outline,
-                          size: AppIconSize.base,
-                          color: AppColors.onPrimary,
-                        ),
-                        const SizedBox(width: AppSpace.s8),
-                        Text(
-                          'افتح محادثة الفني',
-                          style: AppText.of(
-                            context,
-                          ).button.copyWith(color: AppColors.onPrimary),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
+            AmberGradientButton(
+              label: 'تواصل مع المشرف الفني',
+              icon: Icons.chat_bubble_outline,
+              onPressed: onChat,
             ),
             if (onDelivery != null) ...[
               const SizedBox(height: AppSpace.s10),
@@ -426,8 +461,9 @@ class ProductionView extends StatelessWidget {
   }
 }
 
-/// صف في الخط الزمني الرأسي: رقم المرحلة في دايرة، خط رأسي بينهم،
-/// والاسم وتحته تاريخ التنفيذ والانتهاء المتوقع.
+/// صف في الخط الزمني الرأسي: رقم المرحلة في دايرة، خط واصل بينهم.
+/// المرحلة الحالية بتاخد كارت بحدود عنبرية وشارة عدد الصور، والباقي صفوف
+/// عادية بتقول «لم تبدأ بعد».
 class _TimelineRow extends StatelessWidget {
   const _TimelineRow({
     required this.stage,
@@ -448,11 +484,51 @@ class _TimelineRow extends StatelessWidget {
     final done = stage.state == StageState.done;
     final started = formatDateAr(stage.happenedOn);
     final expected = formatDateAr(stage.expectedOn);
+
+    final body = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          stage.title,
+          style: text.bodyLarge.copyWith(
+            color: current || done ? AppColors.heading : AppColors.body,
+            fontWeight: current ? FontWeight.w700 : FontWeight.w500,
+          ),
+        ),
+        const SizedBox(height: AppSpace.s2),
+        if (done && started.isNotEmpty)
+          Text(
+            'خلصت $started',
+            style: text.label.copyWith(color: AppColors.faint),
+          )
+        else if (current) ...[
+          if (started.isNotEmpty)
+            Text(
+              'بدأت $started',
+              style: text.label.copyWith(color: AppColors.faint),
+            ),
+          if (expected.isNotEmpty)
+            Text(
+              'المتوقع $expected',
+              style: text.label.copyWith(color: AppColors.faint),
+            ),
+        ] else if (stage.state == StageState.skipped)
+          Text(
+            'اتخطّت',
+            style: text.label.copyWith(color: AppColors.faint),
+          )
+        else
+          Text(
+            'لم تبدأ بعد',
+            style: text.label.copyWith(color: AppColors.faint),
+          ),
+      ],
+    );
+
     final row = IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // عمود الرقم والخط.
           SizedBox(
             width: 30,
             child: Column(
@@ -499,28 +575,74 @@ class _TimelineRow extends StatelessWidget {
           const SizedBox(width: AppSpace.s12),
           Expanded(
             child: Padding(
-              padding: EdgeInsets.only(bottom: last ? 0 : AppSpace.s16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    stage.title,
-                    style: text.bodyLarge.copyWith(
-                      color: current ? AppColors.heading : AppColors.body,
-                      fontWeight: current ? FontWeight.w700 : FontWeight.w500,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpace.s2),
-                  Text(
-                    'تاريخ التنفيذ: ${started.isEmpty ? 'لم تبدأ بعد' : started}',
-                    style: text.label.copyWith(color: AppColors.faint),
-                  ),
-                  Text(
-                    'الانتهاء المتوقع: ${expected.isEmpty ? 'لم يُحدد بعد' : expected}',
-                    style: text.label.copyWith(color: AppColors.faint),
-                  ),
-                ],
-              ),
+              padding: EdgeInsets.only(bottom: last ? 0 : AppSpace.s14),
+              child: current
+                  ? Container(
+                      padding: const EdgeInsetsDirectional.fromSTEB(
+                        AppSpace.s12,
+                        AppSpace.s10,
+                        AppSpace.s12,
+                        AppSpace.s10,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.card,
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(
+                          color: AppColors.amber.withValues(alpha: 0.55),
+                          width: 1.4,
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(child: body),
+                              if (stage.hasPhotos) ...[
+                                const SizedBox(width: AppSpace.s8),
+                                Container(
+                                  padding: const EdgeInsetsDirectional.symmetric(
+                                    horizontal: AppSpace.s8,
+                                    vertical: AppSpace.s3,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.amberTint,
+                                    borderRadius: BorderRadius.circular(
+                                      AppRadius.pill,
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(
+                                        Icons.photo_library_outlined,
+                                        size: 13,
+                                        color: AppColors.amberDeep,
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        '${formatCountAr(stage.photos.length)} صورة',
+                                        style: text.label.copyWith(
+                                          color: AppColors.amberDeep,
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                              const Icon(
+                                Icons.chevron_left,
+                                size: 18,
+                                color: AppColors.faint,
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    )
+                  : body,
             ),
           ),
         ],

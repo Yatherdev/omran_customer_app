@@ -152,7 +152,9 @@ void main() {
     // الدايرة: رقم اليوم في النص و«من ٣٠» تحته.
     expect(find.text('١'), findsWidgets);
     expect(find.text('من ٣٠'), findsOneWidget);
-    expect(find.textContaining('فاضل ٢٩ يوم'), findsOneWidget);
+    // «فاضل» ليبيل و«٢٩ يوم» قيمته جنب الدايرة على اليمين.
+    expect(find.text('فاضل'), findsOneWidget);
+    expect(find.text('٢٩ يوم'), findsOneWidget);
     // عدّاد الأيام: دايرة كبيرة وفي نصها رقم اليوم و«من ٣٠».
     expect(find.byKey(const ValueKey('duration_bar')), findsOneWidget);
     expect(find.text('من ٣٠'), findsOneWidget);

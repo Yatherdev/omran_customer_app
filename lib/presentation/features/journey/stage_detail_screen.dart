@@ -43,7 +43,7 @@ class StageDetailScreen extends ConsumerWidget {
       // نفس هيدر صفحة «التنفيذ والتسليم»: العنوان ورقم الطلب تحته.
       appBar: JourneyAppBar(
         title: 'التنفيذ والتسليم',
-        subtitle: orderNumber.isEmpty ? null : orderNumber,
+        reference: orderNumber.isEmpty ? null : orderNumber,
         background: AppColors.canvasTop,
       ),
       body: WarmBackdrop(
@@ -73,7 +73,6 @@ class StageDetailScreen extends ConsumerWidget {
               index: index,
               urls: urls,
               imageFor: ref.watch(stageImageBuilderProvider),
-              orderNumber: (data['order_number'] as String? ?? '').trim(),
             );
           },
         ),
@@ -82,11 +81,6 @@ class StageDetailScreen extends ConsumerWidget {
     );
   }
 }
-
-const double _cardRadius = 24;
-
-TextStyle _label(BuildContext context) =>
-    AppText.of(context).label.copyWith(color: AppColors.faint);
 
 /// كارت الصفحة: نفس كارت «التنفيذ والتسليم» — أبيض على أرضية كريمية.
 Widget _card(BuildContext context, Widget child) => SurfaceCard(child: child);
@@ -98,7 +92,6 @@ class _AlbumPage extends StatelessWidget {
     required this.index,
     required this.urls,
     required this.imageFor,
-    required this.orderNumber,
   });
 
   final ProductionStage stage;
@@ -106,129 +99,76 @@ class _AlbumPage extends StatelessWidget {
   final int index;
   final List<String> urls;
   final StageImageBuilder imageFor;
-  final String orderNumber;
 
   @override
   Widget build(BuildContext context) {
+    final text = AppText.of(context);
     final width = MediaQuery.sizeOf(context).width;
-    final tablet = width >= 640;
-    // مساحة تحت عشان الزرار الثابت ما يغطي آخر حاجة في الصفحة.
+    // على التابلت المحتوى بيتوسّط بعرض مقروء.
+    final side = width >= 640 ? (width - 620) / 2 : AppSpace.s16;
     const bottomSpace = 96.0;
     final happened = formatDateAr(stage.happenedOn);
     final expected = formatDateAr(stage.expectedOn);
-    final statusLine = [
-      stage.stateAr,
-      if (happened.isNotEmpty) 'بدأت $happened',
-    ].join(' · ');
-
-    final blocks = <Widget>[
-      // شريط المراحل جوه كارت زي باقي الصفحة.
-      _card(
-        context,
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const CardHead(title: 'المراحل'),
-            const SizedBox(height: AppSpace.s10),
-            _Stepper(stages: stages),
-          ],
-        ),
-      ),
-      if ((stage.note ?? '').trim().isNotEmpty ||
-          happened.isNotEmpty ||
-          expected.isNotEmpty) ...[
-        const SizedBox(height: AppSpace.s12),
-        _card(
-          context,
-          _NoteAndDates(
-            note: (stage.note ?? '').trim(),
-            happened: happened,
-            expected: expected,
-            delayReason: stage.delayReason,
-          ),
-        ),
-      ],
-    ];
-
-    if (tablet) {
-      // تابلت: الصور بتملا العمود اليمين، والمعلومات بعرض ثابت على الشمال.
-      return Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(
-          AppSpace.screenPadding,
-          AppSpace.s14,
-          AppSpace.screenPadding,
-          bottomSpace,
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: Column(
-                children: [
-                  LayoutBuilder(
-                    builder: (context, box) => HeroCard(
-                      height: (box.maxHeight * 0.62).clamp(280.0, 460.0),
-                      label:
-                          'المرحلة ${formatCountAr(index + 1)} من ${formatCountAr(stages.length)}',
-                      title: stage.title,
-                      sub: statusLine,
-                      image: urls.isEmpty
-                          ? null
-                          : _Gallery(urls: urls, imageFor: imageFor),
-                      topTrailing: urls.isEmpty
-                          ? null
-                          : OnImageBadge(
-                              text:
-                                  '${formatCountAr(1)} من ${formatCountAr(urls.length)}',
-                            ),
-                    ),
-                  ),
-                  if (urls.isNotEmpty) ...[
-                    const SizedBox(height: AppSpace.s12),
-                    _Thumbs(urls: urls, imageFor: imageFor),
-                  ],
-                ],
-              ),
-            ),
-            const SizedBox(width: AppSpace.s18),
-            SizedBox(
-              width: 340,
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: blocks,
-                ),
-              ),
-            ),
-          ],
-        ),
-      );
-    }
+    final note = (stage.note ?? '').trim();
 
     return ListView(
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        AppSpace.s16,
-        AppSpace.s12,
-        AppSpace.s16,
+      padding: EdgeInsetsDirectional.fromSTEB(
+        side,
+        AppSpace.s10,
+        side,
         bottomSpace,
       ),
       children: [
-        HeroCard(
-          label:
-              'المرحلة ${formatCountAr(index + 1)} من ${formatCountAr(stages.length)}',
-          title: stage.title,
-          sub: statusLine,
-          image: urls.isEmpty ? null : _Gallery(urls: urls, imageFor: imageFor),
-          topTrailing: urls.isEmpty
-              ? null
-              : OnImageBadge(
-                  text: '${formatCountAr(1)} من ${formatCountAr(urls.length)}',
-                ),
-        ),
+        _StagePills(stages: stages, index: index),
         const SizedBox(height: AppSpace.s12),
-        ...blocks,
-        if (urls.isEmpty) ...[
+        _StagePhoto(urls: urls, imageFor: imageFor, date: happened),
+        if (note.isNotEmpty) ...[
+          const SizedBox(height: AppSpace.s16),
+          Text(
+            'ملاحظات ورشة ${stage.title}',
+            style: text.pageTitle.copyWith(color: AppColors.heading),
+          ),
+          const SizedBox(height: AppSpace.s10),
+          _NoteBubble(note: note),
+        ],
+        if (happened.isNotEmpty || expected.isNotEmpty) ...[
+          const SizedBox(height: AppSpace.s14),
+          _DatesCard(happened: happened, expected: expected),
+        ],
+        if (stage.delayReason != null &&
+            stage.delayReason!.trim().isNotEmpty) ...[
           const SizedBox(height: AppSpace.s12),
+          _card(
+            context,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const TintedIcon(
+                  icon: Icons.schedule_outlined,
+                  color: AppColors.error,
+                  tint: AppColors.redTint,
+                ),
+                const SizedBox(width: AppSpace.s12),
+                Expanded(
+                  child: Text(
+                    'سبب التأخير: ${stage.delayReason!.trim()}',
+                    style: text.body.copyWith(
+                      color: AppColors.error,
+                      height: 1.7,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+        const SizedBox(height: AppSpace.s16),
+        Text(
+          'توثيق المرحلة',
+          style: text.pageTitle.copyWith(color: AppColors.heading),
+        ),
+        const SizedBox(height: AppSpace.s10),
+        if (urls.isEmpty)
           _card(
             context,
             Row(
@@ -242,285 +182,327 @@ class _AlbumPage extends StatelessWidget {
                 Expanded(
                   child: Text(
                     'الورشة لسه ما رفعتش صور للمرحلة دي',
-                    style: AppText.of(
-                      context,
-                    ).body.copyWith(color: AppColors.heading, height: 1.6),
+                    style: text.body.copyWith(
+                      color: AppColors.heading,
+                      height: 1.6,
+                    ),
                   ),
                 ),
               ],
             ),
-          ),
-        ],
-        if (urls.isNotEmpty) ...[
-          const SizedBox(height: AppSpace.s12),
-          _card(
-            context,
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    Text(
-                      'صور المرحلة',
-                      style: AppText.of(
-                        context,
-                      ).pageTitle.copyWith(color: AppColors.heading),
-                    ),
-                    const SizedBox(width: AppSpace.s8),
-                    StatusBadge(
-                      text: formatCountAr(urls.length),
-                      color: AppColors.amberDeep,
-                      tint: AppColors.amberTint,
-                      dot: false,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpace.s10),
-                _Thumbs(urls: urls, imageFor: imageFor),
-              ],
-            ),
-          ),
-        ],
+          )
+        else
+          _Thumbs(urls: urls, imageFor: imageFor),
         const SizedBox(height: AppSpace.s12),
         Text(
           'الصور والملاحظات بتتحدّث أول ما الورشة تنزّلها',
-          style: AppText.of(
-            context,
-          ).label.copyWith(color: AppColors.faint, height: 1.6),
+          style: text.label.copyWith(color: AppColors.faint, height: 1.6),
         ),
       ],
     );
   }
 }
 
-/// شريط المراحل: نقط صغيرة وخط رفيع، والحالية هي الوحيدة العريضة.
-class _Stepper extends StatelessWidget {
-  const _Stepper({required this.stages});
+/// شريط المراحل: بليل رمادي فاتح، المرحلة الحالية بليل عنبري متدرج
+/// والباقي نص باهت، وبينهم سهم صغير.
+class _StagePills extends StatelessWidget {
+  const _StagePills({required this.stages, required this.index});
+
   final List<ProductionStage> stages;
+  final int index;
 
   @override
   Widget build(BuildContext context) {
+    final text = AppText.of(context);
+    return Container(
+      padding: const EdgeInsets.all(AppSpace.s4),
+      decoration: BoxDecoration(
+        color: AppColors.inputFill,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+      ),
+      child: Row(
+        children: [
+          for (var i = 0; i < stages.length; i++) ...[
+            if (i > 0)
+              const Padding(
+                padding: EdgeInsetsDirectional.symmetric(
+                  horizontal: AppSpace.s2,
+                ),
+                child: Icon(
+                  Icons.chevron_left,
+                  size: 15,
+                  color: AppColors.faint,
+                ),
+              ),
+            Expanded(
+              child: Container(
+                padding: const EdgeInsetsDirectional.symmetric(
+                  horizontal: AppSpace.s8,
+                  vertical: AppSpace.s8,
+                ),
+                decoration: BoxDecoration(
+                  gradient: i == index
+                      ? const LinearGradient(
+                          begin: AlignmentDirectional.centerStart,
+                          end: AlignmentDirectional.centerEnd,
+                          colors: [AppColors.amberSoft, AppColors.amberDeep],
+                        )
+                      : null,
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                ),
+                child: Text(
+                  '${formatCountAr(i + 1)}. ${stages[i].title}',
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.label.copyWith(
+                    color: i == index ? AppColors.onPrimary : AppColors.faint,
+                    fontWeight: i == index ? FontWeight.w700 : FontWeight.w500,
+                    fontSize: 12.5,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// صورة المرحلة الكبيرة: شارة عدد الصور فوق على الشمال، والتاريخ تحت على الشمال.
+class _StagePhoto extends StatelessWidget {
+  const _StagePhoto({
+    required this.urls,
+    required this.imageFor,
+    required this.date,
+  });
+
+  final List<String> urls;
+  final StageImageBuilder imageFor;
+  final String date;
+
+  @override
+  Widget build(BuildContext context) {
+    if (urls.isEmpty) {
+      return Container(
+        height: 210,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(22),
+          gradient: const LinearGradient(
+            begin: AlignmentDirectional.topStart,
+            end: AlignmentDirectional.bottomEnd,
+            colors: [AppColors.amberTint, AppColors.canvasBottom],
+          ),
+        ),
+        child: const Center(
+          child: TintedIcon(
+            icon: Icons.photo_camera_outlined,
+            color: AppColors.amberDeep,
+            tint: AppColors.card,
+            size: 46,
+          ),
+        ),
+      );
+    }
+    return AspectRatio(
+      aspectRatio: 4 / 3,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(22),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            GestureDetector(
+              onTap: () => openPhotoViewer(
+                context,
+                urls: urls,
+                initial: 0,
+                imageBuilder: imageFor,
+              ),
+              child: imageFor(urls[0]),
+            ),
+            PositionedDirectional(
+              top: AppSpace.s10,
+              start: AppSpace.s10,
+              child: _PhotoChip(
+                icon: Icons.photo_library_outlined,
+                text: urls.length == 1
+                    ? 'صورة واحدة'
+                    : '${formatCountAr(urls.length)} صور',
+              ),
+            ),
+            if (date.isNotEmpty)
+              PositionedDirectional(
+                bottom: AppSpace.s10,
+                start: AppSpace.s10,
+                child: _PhotoChip(
+                  icon: Icons.calendar_today_outlined,
+                  text: date,
+                  small: true,
+                ),
+              ),
+            if (urls.length > 1)
+              PositionedDirectional(
+                bottom: AppSpace.s10,
+                end: AppSpace.s10,
+                child: _PhotoChip(
+                  icon: Icons.swipe_left_outlined,
+                  text: 'اسحب',
+                  small: true,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PhotoChip extends StatelessWidget {
+  const _PhotoChip({required this.icon, required this.text, this.small = false});
+
+  final IconData icon;
+  final String text;
+  final bool small;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsetsDirectional.symmetric(
+        horizontal: AppSpace.s8,
+        vertical: AppSpace.s4,
+      ),
+      decoration: BoxDecoration(
+        color: const Color(0x8C1B1408),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: small ? 12 : 13, color: AppColors.white),
+          const SizedBox(width: 5),
+          Text(
+            text,
+            style: AppText.of(context).label.copyWith(
+              color: AppColors.white,
+              fontSize: small ? 11 : 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// فقاعة ملاحظة الورشة، وصورة المهندس على اليمين.
+class _NoteBubble extends StatelessWidget {
+  const _NoteBubble({required this.note});
+
+  final String note;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppText.of(context);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (var i = 0; i < stages.length; i++) ...[
-          if (i > 0)
-            Expanded(
-              child: Padding(
-                // الخط في نص الدايرة بالظبط.
-                padding: const EdgeInsets.only(top: 13),
-                child: Container(
-                  height: 2,
-                  decoration: BoxDecoration(
-                    color: stages[i - 1].state == StageState.done
-                        ? AppColors.primary
-                        : AppColors.stepTrack,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
+        Expanded(
+          child: Container(
+            padding: const EdgeInsets.all(AppSpace.s12),
+            decoration: BoxDecoration(
+              color: AppColors.inputFill,
+              borderRadius: const BorderRadiusDirectional.only(
+                topStart: Radius.circular(16),
+                topEnd: Radius.circular(16),
+                bottomEnd: Radius.circular(16),
+                bottomStart: Radius.circular(4),
               ),
             ),
-          _Station(stage: stages[i]),
-        ],
+            child: Text(
+              note,
+              style: text.body.copyWith(color: AppColors.heading, height: 1.8),
+            ),
+          ),
+        ),
+        const SizedBox(width: AppSpace.s8),
+        Container(
+          width: 40,
+          height: 40,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: AppColors.card,
+            border: Border.all(color: AppColors.hairline),
+          ),
+          child: const Icon(
+            Icons.person_outline,
+            size: 20,
+            color: AppColors.amberDeep,
+          ),
+        ),
       ],
     );
   }
 }
 
-class _Station extends StatelessWidget {
-  const _Station({required this.stage});
-  final ProductionStage stage;
+/// كارت عمودين: تاريخ البدء والتسليم المتوقع.
+class _DatesCard extends StatelessWidget {
+  const _DatesCard({required this.happened, required this.expected});
 
-  @override
-  Widget build(BuildContext context) {
-    final text = AppText.of(context);
-    final now = stage.state == StageState.current;
-    final done = stage.state == StageState.done;
-    final date = formatDateAr(done ? stage.happenedOn : stage.expectedOn);
-    final (
-      Color dot,
-      Color ring,
-      Color ink,
-      IconData icon,
-    ) = switch (stage.state) {
-      StageState.done => (
-        AppColors.primary,
-        AppColors.primary,
-        AppColors.heading,
-        Icons.check_rounded,
-      ),
-      StageState.current => (
-        AppColors.amberTint,
-        AppColors.amber,
-        AppColors.amberDeep,
-        Icons.handyman_outlined,
-      ),
-      StageState.skipped => (
-        AppColors.inputFill,
-        AppColors.stepTrack,
-        AppColors.faint,
-        Icons.remove_rounded,
-      ),
-      StageState.next => (
-        AppColors.inputFill,
-        AppColors.stepTrack,
-        AppColors.faint,
-        Icons.schedule_outlined,
-      ),
-    };
-    return SizedBox(
-      width: 84,
-      child: Column(
-        children: [
-          Container(
-            width: 28,
-            height: 28,
-            decoration: BoxDecoration(
-              color: dot,
-              shape: BoxShape.circle,
-              border: Border.all(color: ring, width: done ? 0 : 2),
-            ),
-            child: Icon(icon, size: 15, color: done ? AppColors.white : ink),
-          ),
-          const SizedBox(height: AppSpace.s8),
-          Text(
-            stage.title,
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            style: text.label.copyWith(
-              color: now || done ? AppColors.heading : AppColors.faint,
-              fontWeight: now || done ? FontWeight.w700 : FontWeight.w500,
-              fontSize: 13,
-            ),
-          ),
-          if (date.isNotEmpty) ...[
-            const SizedBox(height: AppSpace.s2),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                date,
-                maxLines: 1,
-                style: text.label.copyWith(
-                  color: now ? AppColors.amberDeep : AppColors.faint,
-                  fontSize: 11,
-                ),
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-/// ملاحظة الورشة والتواريخ في كارت واحد.
-class _NoteAndDates extends StatelessWidget {
-  const _NoteAndDates({
-    required this.note,
-    required this.happened,
-    required this.expected,
-    this.delayReason,
-  });
-
-  final String note;
   final String happened;
   final String expected;
-  final String? delayReason;
 
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (note.isNotEmpty) ...[
-          const CardHead(title: 'ملاحظة الورشة'),
-          const SizedBox(height: AppSpace.s8),
+    Widget col(String label, String value) => Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
           Text(
-            note,
-            style: text.bodyLarge.copyWith(color: AppColors.body, height: 1.8),
+            label,
+            style: text.label.copyWith(color: AppColors.faint, fontSize: 11),
+          ),
+          const SizedBox(height: AppSpace.s4),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              value,
+              maxLines: 1,
+              style: text.body.copyWith(
+                color: AppColors.heading,
+                fontWeight: FontWeight.w700,
+                fontSize: 13.5,
+              ),
+            ),
           ),
         ],
-        if (delayReason != null && delayReason!.trim().isNotEmpty) ...[
-          const SizedBox(height: AppSpace.s10),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Icon(
-                Icons.schedule_outlined,
-                size: AppIconSize.md,
-                color: AppColors.danger,
-              ),
-              const SizedBox(width: AppSpace.s6),
-              Expanded(
-                child: Text(
-                  'سبب التأخير: ${delayReason!.trim()}',
-                  style: text.label.copyWith(
-                    color: AppColors.danger,
-                    height: 1.7,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
-        if (note.isNotEmpty || delayReason != null) ...[
-          const SizedBox(height: AppSpace.s14),
-          Container(height: 1, color: AppColors.hairline),
-          const SizedBox(height: AppSpace.s12),
-        ],
-        Row(
+      ),
+    );
+    return SurfaceCard(
+      child: IntrinsicHeight(
+        child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: _Fact(label: 'بدأت', value: happened, alignStart: true),
+            col('تاريخ البدء', happened.isEmpty ? 'لم تبدأ بعد' : happened),
+            const VerticalDivider(
+              width: AppSpace.s16,
+              thickness: 1,
+              color: AppColors.hairline,
             ),
-            Expanded(
-              child: _Fact(
-                label: 'المتوقع',
-                value: expected,
-                alignStart: false,
-              ),
+            col(
+              'التسليم المتوقع',
+              expected.isEmpty ? 'لم يُحدد بعد' : expected,
             ),
           ],
         ),
-      ],
+      ),
     );
   }
 }
 
-class _Fact extends StatelessWidget {
-  const _Fact({
-    required this.label,
-    required this.value,
-    required this.alignStart,
-  });
-
-  final String label;
-  final String value;
-  final bool alignStart;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = AppText.of(context);
-    return Column(
-      crossAxisAlignment: alignStart
-          ? CrossAxisAlignment.start
-          : CrossAxisAlignment.end,
-      children: [
-        Text(label, style: _label(context)),
-        const SizedBox(height: AppSpace.s3),
-        Text(
-          value.isEmpty ? '—' : value,
-          textAlign: alignStart ? TextAlign.start : TextAlign.end,
-          style: text.bodyLarge.copyWith(color: AppColors.heading),
-        ),
-      ],
-    );
-  }
-}
-
-/// مصغّرات الصور: الضغط بيفتح الصورة نفسها في العارض.
 class _Thumbs extends StatelessWidget {
   const _Thumbs({required this.urls, required this.imageFor});
   final List<String> urls;
@@ -528,51 +510,53 @@ class _Thumbs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final text = AppText.of(context);
+    // تلات صور في الشاشة، والرابعة بتقول كام صورة كمان.
+    final shown = urls.length > 3 ? 3 : urls.length;
+    final extra = urls.length - shown;
     return SizedBox(
       height: 96,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        itemCount: urls.length,
+        itemCount: shown,
         separatorBuilder: (_, __) => const SizedBox(width: AppSpace.s10),
-        itemBuilder: (_, i) => GestureDetector(
-          onTap: () => openPhotoViewer(
-            context,
-            urls: urls,
-            initial: i,
-            imageBuilder: imageFor,
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(AppRadius.tile),
-            child: SizedBox(width: 96, height: 96, child: imageFor(urls[i])),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// جاليري بمساحة: بيتستخدم في التابلت.
-class _Gallery extends StatelessWidget {
-  const _Gallery({required this.urls, required this.imageFor});
-
-  final List<String> urls;
-  final StageImageBuilder imageFor;
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(_cardRadius),
-      child: PageView.builder(
-        itemCount: urls.length,
-        itemBuilder: (_, i) => GestureDetector(
-          onTap: () => openPhotoViewer(
-            context,
-            urls: urls,
-            initial: i,
-            imageBuilder: imageFor,
-          ),
-          child: imageFor(urls[i]),
-        ),
+        itemBuilder: (_, i) {
+          final last = i == shown - 1 && extra > 0;
+          return GestureDetector(
+            onTap: () => openPhotoViewer(
+              context,
+              urls: urls,
+              initial: i,
+              imageBuilder: imageFor,
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(AppRadius.tile),
+              child: SizedBox(
+                width: 96,
+                height: 96,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    imageFor(urls[i]),
+                    if (last)
+                      Container(
+                        color: const Color(0x99120D05),
+                        alignment: Alignment.center,
+                        child: Text(
+                          '+${formatCountAr(extra)} صورة',
+                          style: text.label.copyWith(
+                            color: AppColors.white,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
       ),
     );
   }
@@ -613,28 +597,10 @@ class _ChatBar extends ConsumerWidget {
           AppSpace.s10,
         ),
         decoration: const BoxDecoration(color: AppColors.canvasBottom),
-        child: SizedBox(
-          height: 50,
-          child: FilledButton.icon(
-            onPressed: () => _openChat(context, ref),
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppRadius.pill),
-              ),
-            ),
-            icon: const Icon(
-              Icons.chat_bubble_outline,
-              size: AppIconSize.md,
-              color: AppColors.onPrimary,
-            ),
-            label: Text(
-              'افتح محادثة الفني',
-              style: AppText.of(
-                context,
-              ).button.copyWith(color: AppColors.onPrimary),
-            ),
-          ),
+        child: AmberGradientButton(
+          label: 'تواصل مع المهندس الفني',
+          icon: Icons.chat_bubble_outline,
+          onPressed: () => _openChat(context, ref),
         ),
       ),
     );

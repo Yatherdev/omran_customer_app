@@ -38,8 +38,12 @@ class JourneyAppBar extends StatelessWidget implements PreferredSizeWidget {
       backgroundColor: background ?? AppColors.page,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
-      centerTitle: !stacked,
-      titleSpacing: stacked ? 0 : NavigationToolbar.kMiddleSpacing,
+      centerTitle: !stacked && (reference == null || reference!.isEmpty),
+      titleSpacing: stacked
+          ? 0
+          : (reference != null && reference!.isNotEmpty
+                ? AppSpace.s8
+                : NavigationToolbar.kMiddleSpacing),
       leadingWidth: 56,
       leading: const Padding(
         padding: EdgeInsetsDirectional.only(start: 12),
@@ -67,13 +71,16 @@ class JourneyAppBar extends StatelessWidget implements PreferredSizeWidget {
             )
           : Column(
               mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(title,
                     maxLines: 1,
                     softWrap: false,
                     overflow: TextOverflow.ellipsis,
-                    style: AppText.of(context).body.copyWith(color: AppColors.body).copyWith( color: AppColors.heading)),
-                if (subtitle != null)
+                    style: AppText.of(context)
+                        .pageTitle
+                        .copyWith(color: AppColors.heading)),
+                if (subtitle != null && (reference == null || reference!.isEmpty))
                   Text(subtitle!,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -82,17 +89,32 @@ class JourneyAppBar extends StatelessWidget implements PreferredSizeWidget {
               ],
             ),
       actions: [
+        // كود الطلب في شيب صغير على الشمال، والعنوان على اليمين.
         if (!stacked && reference != null && reference!.isNotEmpty)
           Padding(
             padding: const EdgeInsetsDirectional.only(end: 16),
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 120),
-                child: Text(reference!,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.of(context).caption.copyWith(color: AppColors.muted)
-                        .copyWith(color: AppColors.disabledText)),
+                constraints: const BoxConstraints(maxWidth: 130),
+                child: Container(
+                  padding: const EdgeInsetsDirectional.symmetric(
+                    horizontal: AppSpace.s10,
+                    vertical: AppSpace.s4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.inputFill,
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                  ),
+                  child: Text(reference!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.of(context)
+                          .caption
+                          .copyWith(
+                            color: AppColors.body,
+                            fontWeight: FontWeight.w600,
+                          )),
+                ),
               ),
             ),
           ),

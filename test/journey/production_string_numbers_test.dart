@@ -111,9 +111,10 @@ void main() {
     expect(find.text('OM-001170'), findsWidgets);
     // المدة اتقرأت من النص: عدّاد الأيام دايرة برقم اليوم و«من ٣٠».
     expect(find.byKey(const ValueKey('duration_bar')), findsOneWidget);
-    expect(find.text('١'), findsOneWidget);
+    expect(find.text('١'), findsWidgets);
     expect(find.text('من ٣٠'), findsOneWidget);
-    expect(find.textContaining('فاضل ٢٩ يوم'), findsOneWidget);
+    expect(find.text('فاضل'), findsOneWidget);
+    expect(find.text('٢٩ يوم'), findsOneWidget);
     // المرحلة الحالية: عنوانها ظاهر في بلوكها وفي القايمة.
     expect(find.text('التصنيع'), findsWidgets);
   });

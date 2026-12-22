@@ -104,26 +104,26 @@ void main() {
     await pump(tester, _data(['handover']));
     expect(tester.takeException(), isNull);
     expect(find.text('اتخطّت'), findsNWidgets(2));
-    expect(find.text('لسه ما بدأتش'), findsNothing);
+    expect(find.text('لم تبدأ بعد'), findsNothing);
   });
 
   testWidgets('التصنيع متسجل: الباقي «لسه ما بدأ» ومفيش «اتخطّت»', (tester) async {
     await pump(tester, _data(['manufacturing']));
     expect(find.text('اتخطّت'), findsNothing);
-    expect(find.text('لسه ما بدأتش'), findsNWidgets(2));
+    expect(find.text('لم تبدأ بعد'), findsNWidgets(2));
   });
 
   testWidgets('التصنيع والتسليم متسجلين: التشطيب بس هو اللي «اتخطّت»',
       (tester) async {
     await pump(tester, _data(['manufacturing', 'handover']));
     expect(find.text('اتخطّت'), findsOneWidget);
-    expect(find.text('لسه ما بدأتش'), findsNothing);
+    expect(find.text('لم تبدأ بعد'), findsNothing);
   });
 
   testWidgets('مفيش سجل خالص: التلاتة «لسه ما بدأ»', (tester) async {
     await pump(tester, _data(const []));
     expect(find.text('اتخطّت'), findsNothing);
-    expect(find.text('لسه ما بدأتش'), findsNWidgets(3));
+    expect(find.text('لم تبدأ بعد'), findsNWidgets(3));
   });
 
   testWidgets('الترتيب ثابت ومفيش وعد بترتيب إجباري تحت الشاشة', (tester) async {

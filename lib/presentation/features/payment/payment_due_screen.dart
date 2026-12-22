@@ -21,7 +21,6 @@ import 'payment_record_tile.dart';
 import 'workshop_visit_dialog.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/app_refresh.dart';
-import '../../../widgets/paid_progress_bar.dart';
 import '../../../core/json_num.dart';
 
 class PaymentDueScreen extends ConsumerWidget {
@@ -58,10 +57,10 @@ class PaymentDueScreen extends ConsumerWidget {
         : ref.watch(stageImageBuilderProvider)(heroUrls.first);
     return Scaffold(
       backgroundColor: AppColors.canvasTop,
-      // نفس هيدر صفحات الطلب: العنوان ورقم الطلب تحته.
+      // نفس هيدر صفحات الطلب: العنوان على اليمين والكود في شيب على الشمال.
       appBar: JourneyAppBar(
-        title: 'الدفعات',
-        subtitle: orderNumber.isEmpty ? null : orderNumber,
+        title: 'الحالة المالية والدفعات',
+        reference: orderNumber.isEmpty ? null : orderNumber,
         background: AppColors.canvasTop,
       ),
       body: WarmBackdrop(
@@ -123,58 +122,68 @@ class PaymentDueScreen extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 28),
       children: [
-        // الهيرو: صورة الطلب، والمتبقي بخط الواجهة الكبير.
-        HeroCard(
-          image: heroImage,
-          label: 'دفعات الطلب',
-          title: 'متبقي ${formatEgp(remaining)}',
-          sub: total > 0
-              ? 'مدفوع ${formatEgp(paid)} من ${formatEgp(total)}'
-              : null,
-        ),
-        if (total > 0) ...[
-          const SizedBox(height: AppSpace.s12),
-          SurfaceCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    const TintedIcon(
-                      icon: Icons.account_balance_wallet_outlined,
-                      color: AppColors.amberDeep,
-                      tint: AppColors.amberTint,
-                    ),
-                    const SizedBox(width: AppSpace.s12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const SheetLabel('حالة السداد'),
-                          const SizedBox(height: AppSpace.s2),
-                          Text(
-                            '${formatEgp(paid)} من ${formatEgp(total)}',
-                            style: AppText.of(
-                              context,
-                            ).bodyLarge.copyWith(color: AppColors.heading),
-                          ),
-                        ],
-                      ),
-                    ),
-                    StatusBadge(
-                      text: '${formatCountAr(paidPct)}٪ مدفوع',
-                      color: AppColors.amberDeep,
-                      tint: AppColors.amberTint,
-                      dot: false,
-                    ),
-                  ],
+        // كارت واحد: دايرة النسبة، المتبقي، وعمودين مدفوع/إجمالي.
+        SurfaceCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (total > 0)
+                Center(
+                  child: DayRing(
+                    value: total <= 0 ? 0 : paid / total,
+                    center: '٪${formatCountAr(paidPct)}',
+                    footer: 'مدفوع',
+                    size: 168,
+                  ),
                 ),
+              const SizedBox(height: AppSpace.s12),
+              Text(
+                'المتبقي',
+                textAlign: TextAlign.center,
+                style: AppText.of(
+                  context,
+                ).label.copyWith(color: AppColors.faint),
+              ),
+              const SizedBox(height: AppSpace.s4),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  formatEgp(remaining),
+                  textAlign: TextAlign.center,
+                  style: AppText.of(context).numeral.copyWith(
+                    fontSize: 30,
+                    color: AppColors.heading,
+                  ),
+                ),
+              ),
+              if (total > 0) ...[
                 const SizedBox(height: AppSpace.s14),
-                PaidProgressBar(paidPct: paidPct, showLabel: false),
+                const Divider(height: 1, color: AppColors.hairline),
+                const SizedBox(height: AppSpace.s12),
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _MoneyColumn(
+                        label: 'المدفوع',
+                        value: formatEgp(paid),
+                      ),
+                      const VerticalDivider(
+                        width: AppSpace.s16,
+                        thickness: 1,
+                        color: AppColors.hairline,
+                      ),
+                      _MoneyColumn(
+                        label: 'إجمالي الطلب',
+                        value: formatEgp(total),
+                      ),
+                    ],
+                  ),
+                ),
               ],
-            ),
+            ],
           ),
-        ],
+        ),
         if (next != null) ...[
           const SizedBox(height: AppSpace.s12),
           SurfaceCard(
@@ -310,33 +319,57 @@ class PaymentDueScreen extends ConsumerWidget {
         if (upcoming.isNotEmpty) ...[
           const SizedBox(height: AppSpace.s12),
           _RowsCard(
-            title: 'باقي الدفعات',
+            title: 'الدفعات القادمة',
             children: [
               for (var i = 0; i < upcoming.length; i++)
-                if ((proofs[upcoming[i].id] ?? const <PaymentProofRow>[])
-                    .isNotEmpty)
-                  PaymentRecordTile(
-                    row: upcoming[i],
-                    proofs: proofs[upcoming[i].id]!,
-                    onUpload: () => context.push(
-                      '/pay/$requestId/proof?payment=${upcoming[i].id}',
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: (proofs[upcoming[i].id] ??
+                                  const <PaymentProofRow>[])
+                              .isNotEmpty
+                          ? PaymentRecordTile(
+                              row: upcoming[i],
+                              proofs: proofs[upcoming[i].id]!,
+                              onUpload: () => context.push(
+                                '/pay/$requestId/proof?payment=${upcoming[i].id}',
+                              ),
+                            )
+                          : _UpcomingRow(row: upcoming[i]),
                     ),
-                  )
-                else
-                  _UpcomingRow(row: upcoming[i]),
+                    const SizedBox(width: AppSpace.s8),
+                    const Padding(
+                      padding: EdgeInsets.only(top: AppSpace.s2),
+                      child: _StatusMark(done: false),
+                    ),
+                  ],
+                ),
             ],
           ),
         ],
         if (recorded.isNotEmpty) ...[
           const SizedBox(height: AppSpace.s12),
           _RowsCard(
-            title: 'مدفوعات مسجلة',
+            title: 'الدفعات المسجلة',
             children: [
               for (final row in recorded)
-                PaymentRecordTile(
-                  row: row,
-                  proofs: proofs[row.id] ?? const <PaymentProofRow>[],
-                  showUploadAction: false,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: PaymentRecordTile(
+                        row: row,
+                        proofs: proofs[row.id] ?? const <PaymentProofRow>[],
+                        showUploadAction: false,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpace.s8),
+                    const Padding(
+                      padding: EdgeInsets.only(top: AppSpace.s2),
+                      child: _StatusMark(done: true),
+                    ),
+                  ],
                 ),
             ],
           ),
@@ -352,6 +385,24 @@ class PaymentDueScreen extends ConsumerWidget {
               ).caption.copyWith(color: AppColors.quieterText),
             ),
           ),
+        const SizedBox(height: AppSpace.s16),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(
+              Icons.verified_user_outlined,
+              size: 15,
+              color: AppColors.faint,
+            ),
+            const SizedBox(width: AppSpace.s6),
+            Text(
+              'المدفوعات موثقة ومحمية بالكامل',
+              style: AppText.of(
+                context,
+              ).label.copyWith(color: AppColors.faint),
+            ),
+          ],
+        ),
         if (refunds.isNotEmpty) ...[
           const SizedBox(height: AppSpace.s20),
           Text(
@@ -527,11 +578,11 @@ class _PrimaryAction extends StatelessWidget {
       height: 48,
       width: double.infinity,
       child: Material(
-        color: AppColors.primary,
-        borderRadius: BorderRadius.circular(12),
+        color: AppColors.amberDeep,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.pill),
           child: Center(
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -616,6 +667,67 @@ class _ProofLine extends ConsumerWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// عمود في كارت الفلوس: ليبيل باهت وقيمة تحته.
+class _MoneyColumn extends StatelessWidget {
+  const _MoneyColumn({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppText.of(context);
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: text.label.copyWith(color: AppColors.faint, fontSize: 11),
+          ),
+          const SizedBox(height: AppSpace.s4),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              value,
+              maxLines: 1,
+              style: text.body.copyWith(
+                color: AppColors.heading,
+                fontWeight: FontWeight.w700,
+                fontSize: 13.5,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// علامة حالة الدفعة: صح أخضر للمسددة، ودايرة فاضية للمستحقة.
+class _StatusMark extends StatelessWidget {
+  const _StatusMark({required this.done});
+
+  final bool done;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 22,
+      height: 22,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: done ? AppColors.successTint : Colors.transparent,
+        border: done ? null : Border.all(color: AppColors.hairline, width: 1.6),
+      ),
+      child: done
+          ? const Icon(Icons.check_rounded, size: 14, color: AppColors.success)
+          : null,
     );
   }
 }

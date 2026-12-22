@@ -10,12 +10,20 @@ import 'package:intl/date_symbol_data_local.dart';
 
 import 'package:omran/core/theme/theme.dart';
 import 'package:omran/data/journey_repository.dart';
+import 'package:omran/data/payment_repository.dart';
 import 'package:omran/data/realtime.dart';
 import 'package:omran/presentation/features/journey/production_data.dart';
 import 'package:omran/presentation/features/journey/stage_detail_screen.dart';
 import 'package:omran/widgets/app_photo_viewer.dart';
 
 import '../support/fonts.dart';
+
+class _FakePayments implements PaymentRepository {
+  @override
+  Future<String> fetchOrderNumber(String requestId) async => 'OM-001170';
+  @override
+  dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
+}
 
 class _FakeJourney implements JourneyRepository {
   _FakeJourney(this.data);
@@ -87,6 +95,7 @@ Widget _host({
         (ref) => _FakeJourney(_data(photos: photos)),
       ),
       realtimeClientProvider.overrideWithValue(null),
+      paymentRepositoryProvider.overrideWith((ref) => _FakePayments()),
       stageImageBuilderProvider.overrideWithValue(
         (url) => SizedBox.expand(
           child: RawImage(image: _imageFor(url), fit: BoxFit.cover),
@@ -128,15 +137,16 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
-    // العدّاد الحقيقي: ٤ صور.
-    expect(find.text('١ من ٢'), findsOneWidget);
-    expect(find.text('التصنيع'), findsWidgets);
-    expect(find.textContaining('شغالة دلوقتي'), findsOneWidget);
-    expect(find.text('ملاحظة الورشة'), findsOneWidget);
+    // العدّاد الحقيقي على الصورة: ٢ صور.
+    expect(find.text('٢ صور'), findsOneWidget);
+    expect(find.textContaining('١. التصنيع'), findsWidgets);
+    expect(find.text('ملاحظات ورشة التصنيع'), findsOneWidget);
     expect(find.textContaining('قص الخشب'), findsOneWidget);
-    expect(find.text('صور المرحلة'), findsOneWidget);
+    expect(find.text('توثيق المرحلة'), findsOneWidget);
+    expect(find.text('تاريخ البدء'), findsOneWidget);
+    expect(find.text('التسليم المتوقع'), findsOneWidget);
     // زرار المحادثة ظاهر وثابت.
-    expect(find.text('افتح محادثة الفني'), findsOneWidget);
+    expect(find.text('تواصل مع المهندس الفني'), findsOneWidget);
   });
 
   testWidgets('الضغط على الصورة بيفتح العارض بملء الشاشة', (tester) async {
@@ -144,27 +154,26 @@ void main() {
     await tester.pumpWidget(_host());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byType(PageView).first);
+    // الصورة الكبيرة بتفتح العارض بملء الشاشة.
+    await tester.tap(find.byType(AspectRatio).first);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.byType(AppPhotoViewer), findsOneWidget);
-    // عدّاد العارض + زرار الإغلاق.
-    expect(find.text('١ من ٢'), findsOneWidget);
     expect(find.byTooltip('إغلاق'), findsOneWidget);
 
     // الإغلاق بيرجّع لنفس الشاشة.
     await tester.tap(find.byTooltip('إغلاق'));
     await tester.pumpAndSettle();
     expect(find.byType(AppPhotoViewer), findsNothing);
-    expect(find.text('ملاحظة الورشة'), findsOneWidget);
+    expect(find.text('ملاحظات ورشة التصنيع'), findsOneWidget);
   });
 
   testWidgets('دبل تاب بيقرّب ودبل تاب تاني بيرجّع', (tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     await tester.pumpWidget(_host());
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(PageView).first);
+    await tester.tap(find.byType(AspectRatio).first);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
@@ -182,8 +191,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('الورشة لسه ما رفعتش صور للمرحلة دي'), findsOneWidget);
-    expect(find.text('صور المرحلة'), findsNothing);
-    expect(find.textContaining(' من '), findsWidgets);
+    expect(find.text('توثيق المرحلة'), findsOneWidget);
+    // مفيش شارة عدد صور ولا «+N صورة» لما مفيش صور.
+    expect(find.text('٢ صور'), findsNothing);
+    expect(find.textContaining('+'), findsNothing);
   });
 
   testWidgets('صورة مرجعية ٣٩٠', (tester) async {

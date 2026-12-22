@@ -76,8 +76,8 @@ class OrderProductionScreen extends ConsumerWidget {
         backgroundColor: AppColors.canvasTop,
         appBar: JourneyAppBar(
           title: 'التنفيذ والتسليم',
-          // رقم الطلب تحت العنوان في كل صفحات الطلب — نفس الشكل.
-          subtitle: snap.value?['order_number'] as String?,
+          // رقم الطلب في شيب صغير على الشمال، والعنوان على اليمين.
+          reference: snap.value?['order_number'] as String?,
           background: AppColors.canvasTop,
         ),
         body: snap.when(
@@ -198,6 +198,10 @@ class _ProductionBody extends ConsumerWidget {
       progress: progress,
       showProgress: !isDone,
       progressNote: note,
+      daysLeft: isDone || lead <= 0
+          ? null
+          : '${formatCountAr((lead - dayNo).clamp(0, lead))} يوم',
+      deliveryDate: delivery.isEmpty ? null : delivery,
       currentTitle: isDone ? null : current?.title,
       currentSubtitle: current == null
           ? null

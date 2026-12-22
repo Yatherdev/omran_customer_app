@@ -274,6 +274,7 @@ class DayRing extends StatelessWidget {
     required this.center,
     this.caption,
     this.label,
+    this.footer,
     this.size = 190,
   });
 
@@ -288,6 +289,9 @@ class DayRing extends StatelessWidget {
 
   /// السطر الصغير فوق الرقم: «يوم».
   final String? label;
+
+  /// سطر صغير تحت الرقم: «المرحلة الأولى / التصنيع».
+  final String? footer;
   final double size;
 
   static const double _stroke = 11;
@@ -340,6 +344,18 @@ class DayRing extends StatelessWidget {
                   ],
                 ],
               ),
+              if (footer != null) ...[
+                const SizedBox(height: AppSpace.s4),
+                Text(
+                  footer!,
+                  textAlign: TextAlign.center,
+                  style: text.label.copyWith(
+                    color: AppColors.faint,
+                    fontSize: 11,
+                    height: 1.5,
+                  ),
+                ),
+              ],
             ],
           ),
         ),
@@ -389,4 +405,64 @@ class _RingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_RingPainter oldDelegate) => oldDelegate.value != value;
+}
+
+/// الزرار الأساسي: تدرّج عنبري من عائلة البراند، بعرض الشاشة، وأيقونة شات.
+class AmberGradientButton extends StatelessWidget {
+  const AmberGradientButton({
+    super.key,
+    required this.label,
+    required this.icon,
+    required this.onPressed,
+    this.height = 54,
+  });
+
+  final String label;
+  final IconData icon;
+  final VoidCallback? onPressed;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: height,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            begin: AlignmentDirectional.centerStart,
+            end: AlignmentDirectional.centerEnd,
+            colors: [AppColors.amberSoft, AppColors.amberDeep],
+          ),
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x26A9761F),
+              blurRadius: 12,
+              offset: Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onPressed,
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, size: AppIconSize.base, color: AppColors.onPrimary),
+                const SizedBox(width: AppSpace.s8),
+                Text(
+                  label,
+                  style: AppText.of(
+                    context,
+                  ).button.copyWith(color: AppColors.onPrimary),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
