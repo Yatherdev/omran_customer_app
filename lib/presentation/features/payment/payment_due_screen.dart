@@ -4,6 +4,7 @@
 // ولما يبقى جاهز للتسليم بتظهر دفعة التسليم. الاستحقاق نفسه جاي من الداتابيز
 // (`due_now`)، والشاشة بتعرض وبتنفّذ بس.
 import 'package:flutter/material.dart';
+import '../../../widgets/surface_card.dart';
 import '../../../widgets/app_loading_bar.dart';
 import '../../../widgets/omran_back_button.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -40,7 +41,7 @@ class PaymentDueScreen extends ConsumerWidget {
     final orderNumber =
         ref.watch(orderNumberProvider(requestId)).valueOrNull ?? '';
     return Scaffold(
-      backgroundColor: AppColors.page,
+      backgroundColor: AppColors.canvas,
       appBar: AppBar(
         leading: const Padding(
           padding: EdgeInsetsDirectional.only(start: 12),
@@ -48,7 +49,7 @@ class PaymentDueScreen extends ConsumerWidget {
         ),
         leadingWidth: 56,
         toolbarHeight: orderNumber.isEmpty ? 48 : 64,
-        backgroundColor: AppColors.surface,
+        backgroundColor: AppColors.canvas,
         foregroundColor: AppColors.heading,
         title: Column(
           mainAxisSize: MainAxisSize.min,
@@ -119,32 +120,17 @@ class PaymentDueScreen extends ConsumerWidget {
       padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 28),
       children: [
         // كارت المتبقي: الرقم الكبير، الشريط، وسطر واحد يقول مدفوع من إجمالي.
-        Container(
-          padding: const EdgeInsetsDirectional.fromSTEB(
-            AppSpace.s16,
-            AppSpace.s14,
-            AppSpace.s16,
-            AppSpace.s16,
-          ),
-          decoration: BoxDecoration(
-            color: AppColors.primary,
-            borderRadius: BorderRadius.circular(20),
-          ),
+        SurfaceCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                'المتبقي',
-                style: AppText.of(
-                  context,
-                ).label.copyWith(color: AppColors.onAccent.withValues(alpha: 0.72)),
-              ),
-              const SizedBox(height: AppSpace.s4),
+              const SheetLabel('المتبقي'),
+              const SizedBox(height: AppSpace.s6),
               Text(
                 formatEgp(remaining),
                 style: AppText.of(
                   context,
-                ).display.copyWith(color: AppColors.onPrimary),
+                ).display.copyWith(color: AppColors.heading),
               ),
               if (total > 0) ...[
                 const SizedBox(height: AppSpace.s14),
@@ -152,9 +138,9 @@ class PaymentDueScreen extends ConsumerWidget {
                 const SizedBox(height: AppSpace.s10),
                 Text(
                   'مدفوع ${formatEgp(paid)} من ${formatEgp(total)}',
-                  style: AppText.of(context).label.copyWith(
-                    color: AppColors.onAccent.withValues(alpha: 0.72),
-                  ),
+                  style: AppText.of(
+                    context,
+                  ).label.copyWith(color: AppColors.faint, height: 1.7),
                 ),
               ],
             ],
@@ -162,13 +148,7 @@ class PaymentDueScreen extends ConsumerWidget {
         ),
         if (next != null) ...[
           const SizedBox(height: AppSpace.s12),
-          Container(
-            padding: const EdgeInsets.all(AppSpace.s16),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppColors.hairline),
-            ),
+          SurfaceCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -206,25 +186,26 @@ class PaymentDueScreen extends ConsumerWidget {
                   ),
                 ],
                 const SizedBox(height: AppSpace.s12),
-                const Divider(height: 1, color: AppColors.warmBorder),
-                const SizedBox(height: AppSpace.s10),
+                // «المطلوب» والمبلغ جنب بعض على اليمين: رقم واحد بيتقري في سطر
+                // واحد، مش ليبيل في طرف ورقم في الطرف التاني.
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.baseline,
                   textBaseline: TextBaseline.alphabetic,
                   children: [
                     Text(
-                      'المطلوب',
-                      style: AppText.of(
-                        context,
-                      ).caption.copyWith(color: AppColors.muted),
-                    ),
-                    const Spacer(),
-                    Text(
                       formatEgp(next.amountEgp),
                       style: AppText.of(
                         context,
-                      ).pageTitle.copyWith(color: AppColors.heading),
+                      ).displaySmall.copyWith(color: AppColors.heading),
                     ),
+                    const SizedBox(width: AppSpace.s8),
+                    Text(
+                      'المطلوب',
+                      style: AppText.of(
+                        context,
+                      ).label.copyWith(color: AppColors.faint),
+                    ),
+                    const Spacer(),
                   ],
                 ),
                 const SizedBox(height: AppSpace.s10),
@@ -336,18 +317,12 @@ class _RowsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rows = <Widget>[];
-    for (var i = 0; i < children.length; i++) {
-      if (i > 0) {
-        rows.add(const Divider(height: 1, color: AppColors.dividerSoft));
-      }
-      rows.add(children[i]);
-    }
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.hairline),
+    return SurfaceCard(
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        0,
+        AppSpace.s16,
+        0,
+        AppSpace.s10,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -356,18 +331,18 @@ class _RowsCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(
                 AppSpace.s16,
-                AppSpace.s12,
+                0,
                 AppSpace.s16,
-                AppSpace.s4,
+                AppSpace.s6,
               ),
               child: Text(
                 title!,
                 style: AppText.of(
                   context,
-                ).sectionTitle.copyWith(color: AppColors.heading),
+                ).pageTitle.copyWith(color: AppColors.heading),
               ),
             ),
-          ...rows,
+          ...children,
         ],
       ),
     );

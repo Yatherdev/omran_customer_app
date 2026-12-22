@@ -2,18 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
+import '../../../widgets/surface_card.dart';
 import 'production_data.dart';
 
-/// شكلين لأول صفحة «التنفيذ والتسليم» — نفس البيانات، تركيب مختلف.
-/// مفيش كارت غامق في أي منهم؛ الغامق في الزرار بس.
-enum ProductionDirection {
-  /// (١) شبكة الصفوف: كل حاجة على شبكة واحدة، من غير كروت.
-  rows,
-
-  /// (٢) الورقة الواحدة: كارت واحد أبيض، وكل سطر ليبيل وقيمة على نفس الشبكة.
-  sheet,
-}
-
+/// صفحة «التنفيذ والتسليم».
+///
+/// أرضية كريمية وكروت بيضا: المدة، المرحلة الحالية، المراحل، وبيانات الطلب.
+/// الغامق في الزرار والشريط بس — مفيش بلوك غامق في الصفحة.
 class ProductionView extends StatelessWidget {
   const ProductionView({
     super.key,
@@ -33,12 +28,9 @@ class ProductionView extends StatelessWidget {
     this.facts = const <(String, String)>[],
     this.onStageTap,
     this.footNote,
-    this.direction = ProductionDirection.rows,
     this.dayNumber,
     this.totalDays,
   });
-
-  final ProductionDirection direction;
 
   /// رقم اليوم الحالي من المدة (يوم ١ = أول يوم)، وعدد أيام المدة.
   final int? dayNumber;
@@ -74,43 +66,125 @@ class ProductionView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final text = AppText.of(context);
     return ListView(
       padding: const EdgeInsetsDirectional.fromSTEB(
-        AppSpace.s20,
         AppSpace.s16,
-        AppSpace.s20,
+        AppSpace.s14,
+        AppSpace.s16,
         AppSpace.s32,
       ),
       children: [
-        if (direction == ProductionDirection.rows)
-          _RowsShape(
-            progressLabel: progressLabel,
-            progressValue: progressValue,
-            progress: progress,
-            progressNote: progressNote,
-            showProgress: showProgress,
-            stages: stages,
-            currentTitle: currentTitle,
-            currentNote: currentNote,
-            currentDelayReason: currentDelayReason,
-            facts: facts,
-            onStageTap: onStageTap,
-          )
-        else
-          _SheetShape(
-            progressLabel: progressLabel,
-            progressValue: progressValue,
-            progress: progress,
-            progressNote: progressNote,
-            showProgress: showProgress,
-            stages: stages,
-            currentTitle: currentTitle,
-            currentNote: currentNote,
-            currentDelayReason: currentDelayReason,
-            facts: facts,
-            onStageTap: onStageTap,
+        SurfaceCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SheetLabel(progressLabel),
+              const SizedBox(height: AppSpace.s6),
+              Text(
+                progressValue,
+                style: text.display.copyWith(color: AppColors.heading),
+              ),
+              if (showProgress) ...[
+                const SizedBox(height: AppSpace.s14),
+                ThinBar(
+                  key: const ValueKey('duration_bar'),
+                  value: progress,
+                  fillKey: const ValueKey('duration_fill'),
+                ),
+              ],
+              if (progressNote != null && progressNote!.trim().isNotEmpty) ...[
+                const SizedBox(height: AppSpace.s10),
+                Text(
+                  progressNote!.trim(),
+                  style: text.label.copyWith(
+                    color: AppColors.faint,
+                    height: 1.7,
+                  ),
+                ),
+              ],
+            ],
           ),
-        const SizedBox(height: AppSpace.s24),
+        ),
+        if (currentTitle != null) ...[
+          const SizedBox(height: AppSpace.s10),
+          SurfaceCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SheetLabel('المرحلة الحالية'),
+                const SizedBox(height: AppSpace.s6),
+                Text(
+                  currentTitle!,
+                  style: text.pageTitle.copyWith(color: AppColors.heading),
+                ),
+                if (currentNote != null && currentNote!.trim().isNotEmpty) ...[
+                  const SizedBox(height: AppSpace.s6),
+                  Text(
+                    currentNote!.trim(),
+                    style: text.bodyLarge.copyWith(
+                      color: AppColors.body,
+                      height: 1.8,
+                    ),
+                  ),
+                ],
+                if (currentDelayReason != null &&
+                    currentDelayReason!.trim().isNotEmpty) ...[
+                  const SizedBox(height: AppSpace.s8),
+                  Text(
+                    'سبب التأخير: ${currentDelayReason!.trim()}',
+                    style: text.label.copyWith(
+                      color: AppColors.danger,
+                      height: 1.7,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+        if (stages.isNotEmpty) ...[
+          const SizedBox(height: AppSpace.s10),
+          SurfaceCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const CardHead(title: 'المراحل'),
+                const SizedBox(height: AppSpace.s8),
+                for (var i = 0; i < stages.length; i++)
+                  _StageRow(
+                    stage: stages[i],
+                    index: i + 1,
+                    onTap: onStageTap == null
+                        ? null
+                        : () => onStageTap!(stages[i]),
+                  ),
+              ],
+            ),
+          ),
+        ],
+        if (facts.isNotEmpty) ...[
+          const SizedBox(height: AppSpace.s10),
+          SurfaceCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const CardHead(title: 'بيانات الطلب'),
+                const SizedBox(height: AppSpace.s8),
+                for (final fact in facts)
+                  _GridRow(
+                    label: fact.$1,
+                    value: fact.$2,
+                    labelStyle: text.label.copyWith(color: AppColors.faint),
+                    valueStyle: text.bodyLarge.copyWith(
+                      color: AppColors.heading,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+        const SizedBox(height: AppSpace.s16),
         SizedBox(
           height: 52,
           child: FilledButton.icon(
@@ -161,7 +235,7 @@ class ProductionView extends StatelessWidget {
           ),
         ],
         if (footNote != null) ...[
-          const SizedBox(height: AppSpace.s12),
+          const SizedBox(height: AppSpace.s10),
           Text(
             footNote!,
             textAlign: TextAlign.center,
@@ -175,277 +249,51 @@ class ProductionView extends StatelessWidget {
   }
 }
 
-// ---------------------------------------------------------------------------
-// (١) شبكة الصفوف — كل حاجة على نفس المحورين، ومن غير كروت خالص.
-// ---------------------------------------------------------------------------
+/// سطر مرحلة: رقم في عمود ثابت على اليمين، الاسم، والحالة على الشمال.
+class _StageRow extends StatelessWidget {
+  const _StageRow({required this.stage, required this.index, this.onTap});
 
-class _RowsShape extends StatelessWidget {
-  const _RowsShape({
-    required this.progressLabel,
-    required this.progressValue,
-    required this.progress,
-    required this.showProgress,
-    required this.stages,
-    required this.facts,
-    this.progressNote,
-    this.currentTitle,
-    this.currentNote,
-    this.currentDelayReason,
-    this.onStageTap,
-  });
-
-  final String progressLabel;
-  final String progressValue;
-  final double progress;
-  final bool showProgress;
-  final String? progressNote;
-  final List<ProductionStage> stages;
-  final String? currentTitle;
-  final String? currentNote;
-  final String? currentDelayReason;
-  final List<(String, String)> facts;
-  final ValueChanged<ProductionStage>? onStageTap;
+  final ProductionStage stage;
+  final int index;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          progressLabel,
-          style: text.label.copyWith(color: AppColors.faint),
-        ),
-        const SizedBox(height: AppSpace.s6),
-        Text(
-          progressValue,
-          style: text.display.copyWith(color: AppColors.heading),
-        ),
-        if (showProgress) ...[
-          const SizedBox(height: AppSpace.s12),
-          _ThinBar(value: progress),
-        ],
-        if (progressNote != null) ...[
-          const SizedBox(height: AppSpace.s10),
-          Text(
-            progressNote!,
-            style: text.label.copyWith(color: AppColors.faint, height: 1.7),
-          ),
-        ],
-        if (currentTitle != null) ...[
-          const SizedBox(height: AppSpace.s28),
-          Text(
-            'المرحلة الحالية',
-            style: text.label.copyWith(color: AppColors.faint),
-          ),
-          const SizedBox(height: AppSpace.s6),
-          Text(
-            currentTitle!,
-            style: text.pageTitle.copyWith(color: AppColors.heading),
-          ),
-          if (currentNote != null && currentNote!.trim().isNotEmpty) ...[
-            const SizedBox(height: AppSpace.s6),
-            Text(
-              currentNote!.trim(),
-              style: text.bodyLarge.copyWith(
-                color: AppColors.body,
-                height: 1.8,
-              ),
-            ),
-          ],
-          if (currentDelayReason != null &&
-              currentDelayReason!.trim().isNotEmpty) ...[
-            const SizedBox(height: AppSpace.s6),
-            Text(
-              'سبب التأخير: ${currentDelayReason!.trim()}',
-              style: text.label.copyWith(
-                color: AppColors.danger,
-                height: 1.7,
-              ),
-            ),
-          ],
-        ],
-        const SizedBox(height: AppSpace.s28),
-        Text('المراحل', style: text.label.copyWith(color: AppColors.faint)),
-        const SizedBox(height: AppSpace.s8),
-        for (final stage in stages)
-          _GridRow(
-            index: stages.indexOf(stage) + 1,
-            label: stage.title,
-            value: _stageStatus(stage),
-            strong: stage.state == StageState.current,
-            onTap: onStageTap == null ? null : () => onStageTap!(stage),
-          ),
-        if (facts.isNotEmpty) ...[
-          const SizedBox(height: AppSpace.s28),
-          Text(
-            'بيانات الطلب',
-            style: text.label.copyWith(color: AppColors.faint),
-          ),
-          const SizedBox(height: AppSpace.s8),
-          for (final fact in facts)
-            _GridRow(label: fact.$1, value: fact.$2),
-        ],
-      ],
-    );
-  }
-}
-
-// ---------------------------------------------------------------------------
-// (٢) الورقة الواحدة — كارت واحد أبيض، وكل سطر ليبيل وقيمة على نفس الشبكة.
-// ---------------------------------------------------------------------------
-
-class _SheetShape extends StatelessWidget {
-  const _SheetShape({
-    required this.progressLabel,
-    required this.progressValue,
-    required this.progress,
-    required this.showProgress,
-    required this.stages,
-    required this.facts,
-    this.progressNote,
-    this.currentTitle,
-    this.currentNote,
-    this.currentDelayReason,
-    this.onStageTap,
-  });
-
-  final String progressLabel;
-  final String progressValue;
-  final double progress;
-  final bool showProgress;
-  final String? progressNote;
-  final List<ProductionStage> stages;
-  final String? currentTitle;
-  final String? currentNote;
-  final String? currentDelayReason;
-  final List<(String, String)> facts;
-  final ValueChanged<ProductionStage>? onStageTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = AppText.of(context);
-    return Container(
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        AppSpace.s18,
-        AppSpace.s18,
-        AppSpace.s18,
-        AppSpace.s18,
+    final current = stage.state == StageState.current;
+    return _GridRow(
+      index: formatCountAr(index),
+      label: stage.title,
+      value: _stageStatus(stage),
+      onTap: onTap,
+      labelStyle: text.bodyLarge.copyWith(
+        color: current ? AppColors.heading : AppColors.body,
+        fontWeight: current ? FontWeight.w600 : FontWeight.w400,
       ),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.hairline),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // سطر المدة: الليبل على اليمين والرقم على الشمال، على نفس خط الأساس.
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(
-                progressLabel,
-                style: text.label.copyWith(color: AppColors.faint),
-              ),
-              const Spacer(),
-              Text(
-                progressValue,
-                style: text.display.copyWith(color: AppColors.heading),
-              ),
-            ],
-          ),
-          if (showProgress) ...[
-            const SizedBox(height: AppSpace.s12),
-            _ThinBar(value: progress),
-          ],
-          if (progressNote != null) ...[
-            const SizedBox(height: AppSpace.s10),
-            Text(
-              progressNote!,
-              textAlign: TextAlign.start,
-              style: text.label.copyWith(color: AppColors.faint, height: 1.7),
-            ),
-          ],
-          if (currentTitle != null) ...[
-            const SizedBox(height: AppSpace.s24),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              children: [
-                Text(
-                  'المرحلة الحالية',
-                  style: text.label.copyWith(color: AppColors.faint),
-                ),
-                const Spacer(),
-                Text(
-                  currentTitle!,
-                  style: text.pageTitle.copyWith(color: AppColors.heading),
-                ),
-              ],
-            ),
-            if (currentNote != null && currentNote!.trim().isNotEmpty) ...[
-              const SizedBox(height: AppSpace.s8),
-              Text(
-                currentNote!.trim(),
-                style: text.bodyLarge.copyWith(
-                  color: AppColors.body,
-                  height: 1.8,
-                ),
-              ),
-            ],
-            if (currentDelayReason != null &&
-                currentDelayReason!.trim().isNotEmpty) ...[
-              const SizedBox(height: AppSpace.s6),
-              Text(
-                'سبب التأخير: ${currentDelayReason!.trim()}',
-                style: text.label.copyWith(
-                  color: AppColors.danger,
-                  height: 1.7,
-                ),
-              ),
-            ],
-          ],
-          const SizedBox(height: AppSpace.s24),
-          for (final stage in stages)
-            _GridRow(
-              index: stages.indexOf(stage) + 1,
-              label: stage.title,
-              value: _stageStatus(stage),
-              strong: stage.state == StageState.current,
-              onTap: onStageTap == null ? null : () => onStageTap!(stage),
-            ),
-          if (facts.isNotEmpty) ...[
-            const SizedBox(height: AppSpace.s16),
-            for (final fact in facts)
-              _GridRow(label: fact.$1, value: fact.$2),
-          ],
-        ],
+      valueStyle: text.label.copyWith(
+        color: current ? AppColors.primary : AppColors.faint,
       ),
     );
   }
 }
 
-// ---------------------------------------------------------------------------
-// أجزاء مشتركة: صف واحد على الشبكة، وشريط رفيع.
-// ---------------------------------------------------------------------------
-
-/// صف واحد: رقم (اختياري) في عمود ثابت، الليبل على اليمين، والقيمة على الشمال
-/// على نفس خط الأساس. مفيش خطوط فاصلة — المسافة هي اللي بتفصل.
+/// سطر واحد على شبكة الصفحة: عمود رقم ثابت، الليبل على اليمين، والقيمة في
+/// عمود ثابت على الشمال — كل القيَم بتبدأ من نفس الإكس في كل الكروت.
 class _GridRow extends StatelessWidget {
   const _GridRow({
     required this.label,
     required this.value,
     this.index,
-    this.strong = false,
+    this.labelStyle,
+    this.valueStyle,
     this.onTap,
   });
 
   final String label;
   final String value;
-  final int? index;
-  final bool strong;
+  final String? index;
+  final TextStyle? labelStyle;
+  final TextStyle? valueStyle;
   final VoidCallback? onTap;
 
   static const double _indexWidth = 26;
@@ -455,7 +303,7 @@ class _GridRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = AppText.of(context);
     final row = Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpace.s10),
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.s6),
       child: Table(
         textBaseline: TextBaseline.alphabetic,
         columnWidths: const <int, TableColumnWidth>{
@@ -466,29 +314,23 @@ class _GridRow extends StatelessWidget {
         children: [
           TableRow(
             children: [
-              // عمود الأرقام دايمًا موجود، فالعناوين مصطفة على محور واحد.
               Text(
-                index == null ? '' : formatCountAr(index!),
-                style: text.label.copyWith(
-                  color: strong ? AppColors.primary : AppColors.faint,
-                ),
+                index ?? '',
+                style: text.label.copyWith(color: AppColors.faint),
               ),
               Padding(
                 padding: const EdgeInsetsDirectional.only(end: AppSpace.s12),
                 child: Text(
                   label,
-                  style:
-                      (strong ? text.sectionTitle : text.bodyLarge).copyWith(
-                        color: strong ? AppColors.heading : AppColors.body,
-                      ),
+                  style: labelStyle ?? text.bodyLarge.copyWith(
+                    color: AppColors.body,
+                  ),
                 ),
               ),
               Text(
                 value,
                 textAlign: TextAlign.start,
-                style: text.label.copyWith(
-                  color: strong ? AppColors.primary : AppColors.faint,
-                ),
+                style: valueStyle ?? text.label.copyWith(color: AppColors.faint),
               ),
             ],
           ),
@@ -513,54 +355,4 @@ String _stageStatus(ProductionStage stage) {
     StageState.skipped => stage.stateAr,
     StageState.next => expected.isEmpty ? stage.stateAr : 'المتوقع $expected',
   };
-}
-
-class _ThinBar extends StatelessWidget {
-  const _ThinBar({required this.value});
-
-  final double value;
-
-  static const double _minFill = 18;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final track = constraints.maxWidth;
-        final fill = (track * value.clamp(0.0, 1.0)).clamp(
-          track < _minFill ? track : _minFill,
-          track,
-        );
-        return SizedBox(
-          key: const ValueKey('duration_bar'),
-          height: 5,
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: AppColors.hairline,
-                    borderRadius: BorderRadius.circular(AppRadius.pill),
-                  ),
-                ),
-              ),
-              PositionedDirectional(
-                start: 0,
-                top: 0,
-                bottom: 0,
-                width: fill,
-                child: DecoratedBox(
-                  key: const ValueKey('duration_fill'),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary,
-                    borderRadius: BorderRadius.circular(AppRadius.pill),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
 }

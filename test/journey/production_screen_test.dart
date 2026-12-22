@@ -98,6 +98,11 @@ Widget _host({
         Sizes(width: size.width, height: size.height, scale: 1, textScale: 1),
       ),
       debugShowCheckedModeBanner: false,
+      // الشاشة عربية RTL: الريندر لازم يمشي في نفس اتجاه التطبيق.
+      builder: (context, child) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: child ?? const SizedBox.shrink(),
+      ),
     ),
   );
 }

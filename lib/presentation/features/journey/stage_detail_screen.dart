@@ -15,6 +15,7 @@ import '../../../data/chat_repository.dart';
 import '../../../widgets/omran_dialogs.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/app_loading_bar.dart';
+import '../../../widgets/surface_card.dart';
 import '../../../widgets/app_photo_viewer.dart';
 import '../../../widgets/feedback.dart';
 import 'journey_shared.dart';
@@ -34,9 +35,12 @@ class StageDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(orderStagesProvider(requestId));
     return Scaffold(
-      backgroundColor: AppColors.page,
+      backgroundColor: AppColors.canvas,
       // نفس هيدر صفحة «التنفيذ والتسليم»: عنوان الصفحة الأب، والرجوع من نفس المكان.
-      appBar: const JourneyAppBar(title: 'التنفيذ والتسليم'),
+      appBar: const JourneyAppBar(
+        title: 'التنفيذ والتسليم',
+        background: AppColors.canvas,
+      ),
       body: async.when(
         loading: () => const AppLoadingBar(),
         error: (_, __) => AppErrorState(
@@ -72,21 +76,14 @@ class StageDetailScreen extends ConsumerWidget {
   }
 }
 
-const double _cardRadius = 20;
+const double _cardRadius = 24;
 
 TextStyle _label(BuildContext context) =>
     AppText.of(context).label.copyWith(color: AppColors.faint);
 
-/// كارت الصفحة: نفس حدود وRadius كروت صفحة «التنفيذ والتسليم».
-Widget _card(BuildContext context, Widget child) => Container(
-  padding: const EdgeInsets.all(AppSpace.s16),
-  decoration: BoxDecoration(
-    color: AppColors.surface,
-    borderRadius: BorderRadius.circular(_cardRadius),
-    border: Border.all(color: AppColors.hairline),
-  ),
-  child: child,
-);
+/// كارت الصفحة: نفس كارت «التنفيذ والتسليم» — أبيض على أرضية كريمية.
+Widget _card(BuildContext context, Widget child) =>
+    SurfaceCard(child: child);
 
 class _AlbumPage extends StatelessWidget {
   const _AlbumPage({
@@ -260,39 +257,40 @@ class _IdentityCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
-    final soft = AppColors.onAccent.withValues(alpha: 0.72);
-    return Container(
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        AppSpace.s16,
-        AppSpace.s14,
-        AppSpace.s16,
-        AppSpace.s16,
-      ),
-      decoration: BoxDecoration(
-        color: AppColors.primary,
-        borderRadius: BorderRadius.circular(_cardRadius),
-      ),
+    return SurfaceCard(
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              Text(
-                'المرحلة ${formatCountAr(index + 1)} من ${formatCountAr(count)}',
-                style: text.label.copyWith(color: soft),
+              Expanded(
+                child: Text(
+                  'المرحلة ${formatCountAr(index + 1)} من ${formatCountAr(count)}',
+                  style: text.label.copyWith(color: AppColors.faint),
+                ),
               ),
-              const Spacer(),
               if (orderNumber.isNotEmpty)
-                Text(orderNumber, style: text.label.copyWith(color: soft)),
+                Text(
+                  orderNumber,
+                  style: text.label.copyWith(color: AppColors.faint),
+                ),
             ],
           ),
           const SizedBox(height: AppSpace.s6),
           Text(
             stage.title,
-            style: text.display.copyWith(color: AppColors.onPrimary),
+            style: text.displaySmall.copyWith(color: AppColors.heading),
           ),
-          const SizedBox(height: AppSpace.s4),
-          Text(statusLine, style: text.label.copyWith(color: soft)),
+          if (statusLine.trim().isNotEmpty) ...[
+            const SizedBox(height: AppSpace.s4),
+            Text(
+              statusLine,
+              style: text.label.copyWith(
+                color: AppColors.primary,
+                height: 1.7,
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -493,11 +491,7 @@ class _NoteAndDates extends StatelessWidget {
             ],
           ),
         ],
-        if (note.isNotEmpty) ...[
-          const SizedBox(height: AppSpace.s14),
-          const Divider(height: 1, color: AppColors.dividerSoft),
-          const SizedBox(height: AppSpace.s12),
-        ],
+        if (note.isNotEmpty) const SizedBox(height: AppSpace.s14),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -676,7 +670,7 @@ class _ChatBar extends ConsumerWidget {
           AppSpace.screenPadding,
           AppSpace.s10,
         ),
-        decoration: const BoxDecoration(color: AppColors.page),
+        decoration: const BoxDecoration(color: AppColors.canvas),
         child: SizedBox(
           height: 50,
           child: FilledButton.icon(

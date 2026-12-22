@@ -34,13 +34,13 @@ class PaidProgressBar extends StatelessWidget {
           track,
         );
         final bar = SizedBox(
-          height: showLabel ? 20 : 4,
+          height: showLabel ? 20 : 6,
           child: Stack(
             children: [
               Positioned.fill(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: showLabel ? AppColors.inputFill : AppColors.hairline,
+                    color: showLabel ? AppColors.inputFill : AppColors.barTrack,
                     borderRadius: BorderRadius.circular(10),
                   ),
                 ),

@@ -91,6 +91,13 @@ abstract final class AppColors {
   static const Color sentBadgeShadow = Color(0xB249311F);
   static const Color productionCurrentBorder = Color(0xFFF0E2D2);
 
+  // ورقة التنفيذ والدفعات والمرحلة: أرضية كريمية فاتحة وكروت بيضا ناصعة
+  // فوقها، فالكارت بيفصل نفسه بالفرق ده مش بحدود تقيلة.
+  static const Color canvas = Color(0xFFF7F3EC);
+  static const Color card = Color(0xFFFFFFFF);
+  static const Color cardLift = Color(0x0F2A1D14);
+  static const Color barTrack = Color(0xFFEDE5D9);
+
   static const Color oak = Color(0xFF6B4528);
   static const Color oakMid = Color(0xFF8A5B38);
   static const Color oakHighlight = Color(0xFFC9A27A);

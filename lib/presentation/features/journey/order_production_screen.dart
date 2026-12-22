@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/app_failure.dart';
+import '../../../core/theme/theme.dart';
 import '../../../core/error_log.dart';
 import '../../../core/formatters.dart';
 import '../../../data/chat_repository.dart';
@@ -71,9 +72,11 @@ class OrderProductionScreen extends ConsumerWidget {
       ],
       onEvent: () => ref.invalidate(orderStagesProvider(requestId)),
       child: Scaffold(
+        backgroundColor: AppColors.canvas,
         appBar: JourneyAppBar(
           title: 'التنفيذ والتسليم',
           reference: snap.value?['order_number'] as String?,
+          background: AppColors.canvas,
         ),
         body: snap.when(
           loading: () => const AppLoadingBar(),

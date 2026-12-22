@@ -13,7 +13,8 @@ class JourneyAppBar extends StatelessWidget implements PreferredSizeWidget {
       required this.title,
       this.reference,
       this.subtitle,
-      this.stacked = false});
+      this.stacked = false,
+      this.background});
 
   final String title;
   final String? reference;
@@ -24,13 +25,17 @@ class JourneyAppBar extends StatelessWidget implements PreferredSizeWidget {
   /// افتراضيًا false، فمفيش شاشة تانية بتتغير.
   final bool stacked;
 
+  /// لون الهيدر. افتراضيًا ورقة التطبيق، والشاشات اللي على الأرضية الكريمية
+  /// بتعدّيه عشان مايبانش خط فاصل بين الهيدر والصفحة.
+  final Color? background;
+
   @override
   Size get preferredSize => Size.fromHeight(stacked ? 66 : 48);
 
   @override
   Widget build(BuildContext context) {
     return AppBar(
-      backgroundColor: AppColors.page,
+      backgroundColor: background ?? AppColors.page,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       centerTitle: !stacked,
