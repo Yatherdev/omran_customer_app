@@ -13,9 +13,9 @@ import 'payment_data.dart';
 import '../../../core/formatters.dart';
 import '../../../widgets/feedback.dart';
 import '../../../core/app_error_reporter.dart';
+import '../../../core/app_failure.dart';
 import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';
-
 
 class PaymentProofScreen extends ConsumerStatefulWidget {
   const PaymentProofScreen({
@@ -55,13 +55,17 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
     } on PlatformException catch (e) {
       if (!mounted) return;
       // إذن الصور مرفوض: العميل هو اللي بيفتح الإعدادات.
-      final denied = e.code.contains('access_denied') ||
-          e.code.contains('permission');
-      setState(() => _error = denied
-          ? 'التطبيق محتاج إذن الصور. افتح إعدادات الموبايل واسمح بيه.'
-          : 'مش قادرين نفتح صور الموبايل، جرّب تاني.');
+      final denied =
+          e.code.contains('access_denied') || e.code.contains('permission');
+      setState(
+        () => _error = denied
+            ? 'التطبيق محتاج إذن الصور. افتح إعدادات الموبايل واسمح بيه.'
+            : 'مش قادرين نفتح صور الموبايل، جرّب تاني.',
+      );
     } catch (e) {
-      if (mounted) setState(() => _error = 'مش قادرين نفتح صور الموبايل، جرّب تاني.');
+      if (mounted) {
+        setState(() => _error = 'مش قادرين نفتح صور الموبايل، جرّب تاني.');
+      }
     }
   }
 
@@ -74,7 +78,9 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
     });
     try {
       final bytes = await img.readAsBytes();
-      await ref.read(paymentRepositoryProvider).submitPaymentProof(
+      await ref
+          .read(paymentRepositoryProvider)
+          .submitPaymentProof(
             paymentId: widget.paymentId,
             requestId: widget.requestId,
             bytes: bytes,
@@ -98,7 +104,8 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
       if (mounted) {
         setState(() {
           _busy = false;
-          _error = 'مش قادرين نرفع الصورة، جرّب تاني.';
+          // سبب الرفض الحقيقي من السيرفر بدل رسالة عامة.
+          _error = failureFrom(e, operation: 'submit_payment_proof').message;
         });
       }
     }
@@ -139,14 +146,25 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.add_a_photo_outlined,
-                            size: 28, color: AppColors.accent),
+                        Icon(
+                          Icons.add_a_photo_outlined,
+                          size: 28,
+                          color: AppColors.accent,
+                        ),
                         SizedBox(height: 8),
-                        Text('اضغط وارفع صورة التحويل',
-                            style: AppText.of(context).caption.copyWith(color: AppColors.heading)),
+                        Text(
+                          'اضغط وارفع صورة التحويل',
+                          style: AppText.of(
+                            context,
+                          ).caption.copyWith(color: AppColors.heading),
+                        ),
                         SizedBox(height: 4),
-                        Text('تقدر ترفع صورة واحدة',
-                            style: AppText.of(context).caption.copyWith(color: AppColors.quietText)),
+                        Text(
+                          'تقدر ترفع صورة واحدة',
+                          style: AppText.of(
+                            context,
+                          ).caption.copyWith(color: AppColors.quietText),
+                        ),
                       ],
                     ),
                   )
@@ -163,8 +181,11 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
                           errorBuilder: (_, __, ___) => Container(
                             height: 220,
                             color: AppColors.cardTop,
-                            child: const Icon(Icons.image,
-                                size: 40, color: AppColors.quietText),
+                            child: const Icon(
+                              Icons.image,
+                              size: 40,
+                              color: AppColors.quietText,
+                            ),
                           ),
                         ),
                       ),
@@ -183,8 +204,11 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
                                 color: AppColors.proofCloseBg,
                                 shape: BoxShape.circle,
                               ),
-                              child: const Icon(Icons.close,
-                                  size: 14, color: AppColors.surface),
+                              child: const Icon(
+                                Icons.close,
+                                size: 14,
+                                color: AppColors.surface,
+                              ),
                             ),
                           ),
                         ),
@@ -193,8 +217,12 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
                   ),
           ),
           const SizedBox(height: 16),
-          Text('رقم عملية التحويل (اختياري)',
-              style: AppText.of(context).caption.copyWith(color: AppColors.quietText)),
+          Text(
+            'رقم عملية التحويل (اختياري)',
+            style: AppText.of(
+              context,
+            ).caption.copyWith(color: AppColors.quietText),
+          ),
           const SizedBox(height: 6),
           TextField(
             controller: _refController,
@@ -203,8 +231,10 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
             decoration: InputDecoration(
               filled: true,
               fillColor: AppColors.surface,
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 12,
+              ),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(11),
                 borderSide: const BorderSide(color: AppColors.quietLine),
@@ -217,8 +247,12 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
           ),
           if (_error != null) ...[
             const SizedBox(height: 8),
-            Text(_error!,
-                style: AppText.of(context).caption.copyWith(color: AppColors.deepError)),
+            Text(
+              _error!,
+              style: AppText.of(
+                context,
+              ).caption.copyWith(color: AppColors.deepError),
+            ),
           ],
           const SizedBox(height: 24),
         ],
@@ -247,9 +281,16 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
                       width: 18,
                       height: 18,
                       child: CircularProgressIndicator(
-                          strokeWidth: 2, color: AppColors.onDarkSoft))
-                  : Text('ابعت الإثبات',
-                      style: AppText.of(context).cardTitle.copyWith(color: AppColors.onDarkSoft)),
+                        strokeWidth: 2,
+                        color: AppColors.onDarkSoft,
+                      ),
+                    )
+                  : Text(
+                      'ابعت الإثبات',
+                      style: AppText.of(
+                        context,
+                      ).cardTitle.copyWith(color: AppColors.onDarkSoft),
+                    ),
             ),
           ),
         ),
@@ -281,19 +322,23 @@ class ProofReviewScreen extends ConsumerWidget {
     final orderNumber = ref.watch(orderNumberProvider(requestId)).valueOrNull;
     final config = ref.watch(publicConfigProvider).valueOrNull;
     final hours = configValue(config, 'proof_hold_hours');
-    final whatsapp = configValueOr(config, 'whatsapp', WorkshopInfo.whatsappDial);
+    final whatsapp = configValueOr(
+      config,
+      'whatsapp',
+      WorkshopInfo.whatsappDial,
+    );
 
     // 1) بيتحمّل: قبل كده كان «المبلغ ٠ ج.م» بيظهر وهو بيتحمّل.
     if (paymentAsync.isLoading && !paymentAsync.hasValue) {
       return Scaffold(
         backgroundColor: AppColors.page,
         appBar: AppBar(
-        leading: const Padding(
-          padding: EdgeInsetsDirectional.only(start: 12),
-          child: OmranBackButton(),
-        ),
-        leadingWidth: 56,
-        toolbarHeight: 48,
+          leading: const Padding(
+            padding: EdgeInsetsDirectional.only(start: 12),
+            child: OmranBackButton(),
+          ),
+          leadingWidth: 56,
+          toolbarHeight: 48,
           backgroundColor: AppColors.surface,
           automaticallyImplyLeading: false,
           title: const Text('إرسال التحويل'),
@@ -307,12 +352,12 @@ class ProofReviewScreen extends ConsumerWidget {
       return Scaffold(
         backgroundColor: AppColors.page,
         appBar: AppBar(
-        leading: const Padding(
-          padding: EdgeInsetsDirectional.only(start: 12),
-          child: OmranBackButton(),
-        ),
-        leadingWidth: 56,
-        toolbarHeight: 48,
+          leading: const Padding(
+            padding: EdgeInsetsDirectional.only(start: 12),
+            child: OmranBackButton(),
+          ),
+          leadingWidth: 56,
+          toolbarHeight: 48,
           backgroundColor: AppColors.surface,
           automaticallyImplyLeading: false,
           title: const Text('إرسال التحويل'),
@@ -338,19 +383,20 @@ class ProofReviewScreen extends ConsumerWidget {
       return Scaffold(
         backgroundColor: AppColors.page,
         appBar: AppBar(
-        leading: const Padding(
-          padding: EdgeInsetsDirectional.only(start: 12),
-          child: OmranBackButton(),
-        ),
-        leadingWidth: 56,
-        toolbarHeight: 48,
+          leading: const Padding(
+            padding: EdgeInsetsDirectional.only(start: 12),
+            child: OmranBackButton(),
+          ),
+          leadingWidth: 56,
+          toolbarHeight: 48,
           backgroundColor: AppColors.surface,
           automaticallyImplyLeading: false,
           title: const Text('إرسال التحويل'),
         ),
         body: AppEmptyState(
           title: 'مفيش تحويل مسجل',
-          message: 'مفيش دفعة مربوطة بالطلب ده دلوقتي. '
+          message:
+              'مفيش دفعة مربوطة بالطلب ده دلوقتي. '
               'افتح صفحة دفعات الطلب وشوف المطلوب منك.',
           icon: Icons.receipt_long_outlined,
           actionLabel: 'دفعات الطلب',
@@ -386,49 +432,60 @@ class ProofReviewScreen extends ConsumerWidget {
                   shape: BoxShape.circle,
                   border: Border.all(color: AppColors.dashedLine),
                 ),
-                child: const Icon(Icons.schedule,
-                    size: 24, color: AppColors.accent),
+                child: const Icon(
+                  Icons.schedule,
+                  size: 24,
+                  color: AppColors.accent,
+                ),
               ),
               const SizedBox(height: 20),
               Text(
-                  payment.method == 'cash_at_workshop'
-                      ? 'سجّلنا إنك هتدفع كاش في الورشة'
-                      : payment.state == 'under_review'
-                          ? 'تم رفع التحويل'
-                          : 'لسه محتاج ترفع صورة التحويل',
-                  style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading)),
+                payment.method == 'cash_at_workshop'
+                    ? 'سجّلنا إنك هتدفع كاش في الورشة'
+                    : payment.state == 'under_review'
+                    ? 'تم رفع التحويل'
+                    : 'لسه محتاج ترفع صورة التحويل',
+                style: AppText.of(
+                  context,
+                ).pageTitle.copyWith(color: AppColors.heading),
+              ),
               const SizedBox(height: 8),
               Text(
                 payment.method == 'cash_at_workshop'
                     ? 'هتدفع في الورشة وقت الاستلام، ومش محتاج ترفع أي حاجة.'
                     : payment.state == 'under_review'
-                        ? 'بنراجع التحويل وبنأكدلك في أقرب وقت، '
-                            'غالبًا خلال ${toArabicDigits('${hours.isEmpty ? 24 : hours}')} ساعة'
-                        : 'من غير صورة التحويل مش قادرين نأكد الدفعة.',
+                    ? 'بنراجع التحويل وبنأكدلك في أقرب وقت، '
+                          'غالبًا خلال ${toArabicDigits('${hours.isEmpty ? 24 : hours}')} ساعة'
+                    : 'من غير صورة التحويل مش قادرين نأكد الدفعة.',
                 textAlign: TextAlign.center,
-                style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
+                style: AppText.of(
+                  context,
+                ).caption.copyWith(color: AppColors.quietText),
               ),
               const SizedBox(height: 24),
               PaymentCard(
                 child: Column(
                   children: [
                     _SummaryRow(
-                        label: 'المبلغ',
-                        value: egpText(payment.amountEgp)),
+                      label: 'المبلغ',
+                      value: egpText(payment.amountEgp),
+                    ),
                     const Divider(height: 1, color: AppColors.rowLine),
                     _SummaryRow(
-                        label: 'الطريقة',
-                        value: payment.method == 'vodafone_cash'
-                            ? 'فودافون كاش'
-                            : payment.method == 'instapay'
-                                ? 'إنستاباي'
-                                : 'كاش في الورشة'),
+                      label: 'الطريقة',
+                      value: payment.method == 'vodafone_cash'
+                          ? 'فودافون كاش'
+                          : payment.method == 'instapay'
+                          ? 'إنستاباي'
+                          : 'كاش في الورشة',
+                    ),
                     const Divider(height: 1, color: AppColors.rowLine),
                     _SummaryRow(
-                        label: 'رقم الطلب',
-                        value: (orderNumber ?? '').isEmpty
-                            ? ltrIsolate(orderRef(requestId))
-                            : orderNumber!),
+                      label: 'رقم الطلب',
+                      value: (orderNumber ?? '').isEmpty
+                          ? ltrIsolate(orderRef(requestId))
+                          : orderNumber!,
+                    ),
                   ],
                 ),
               ),
@@ -444,8 +501,12 @@ class ProofReviewScreen extends ConsumerWidget {
                       borderRadius: BorderRadius.circular(14),
                     ),
                   ),
-                  child: Text('رجوع للطلب',
-                      style: AppText.of(context).body.copyWith(color: AppColors.onDarkSoft)),
+                  child: Text(
+                    'رجوع للطلب',
+                    style: AppText.of(
+                      context,
+                    ).body.copyWith(color: AppColors.onDarkSoft),
+                  ),
                 ),
               ),
               if (whatsapp.isNotEmpty) ...[
@@ -455,8 +516,12 @@ class ProofReviewScreen extends ConsumerWidget {
                     Uri.parse('https://wa.me/$whatsapp'),
                     mode: LaunchMode.externalApplication,
                   ),
-                  child: Text('كلّمنا على واتساب',
-                      style: AppText.of(context).caption.copyWith(color: AppColors.primary)),
+                  child: Text(
+                    'كلّمنا على واتساب',
+                    style: AppText.of(
+                      context,
+                    ).caption.copyWith(color: AppColors.primary),
+                  ),
                 ),
               ],
             ],
@@ -479,17 +544,24 @@ class _SummaryRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 10),
       child: Row(
         children: [
-          Text(label,
-              style: AppText.of(context).caption.copyWith(color: AppColors.quietText)),
+          Text(
+            label,
+            style: AppText.of(
+              context,
+            ).caption.copyWith(color: AppColors.quietText),
+          ),
           const Spacer(),
           Directionality(
             textDirection: ui.TextDirection.ltr,
-            child: Text(value,
-                style: AppText.of(context).body.copyWith(color: AppColors.heading)),
+            child: Text(
+              value,
+              style: AppText.of(
+                context,
+              ).body.copyWith(color: AppColors.heading),
+            ),
           ),
         ],
       ),
     );
   }
 }
-

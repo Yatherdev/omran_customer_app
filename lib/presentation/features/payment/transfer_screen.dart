@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/workshop_info.dart';
 import '../../../widgets/feedback.dart';
 import '../../../core/app_error_reporter.dart';
+import '../../../core/app_failure.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../core/error_log.dart';
@@ -13,7 +14,6 @@ import 'payment_data.dart';
 import 'transfer_proof_view.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_dialogs.dart';
-
 
 class TransferInstructionsScreen extends ConsumerStatefulWidget {
   const TransferInstructionsScreen({
@@ -26,8 +26,7 @@ class TransferInstructionsScreen extends ConsumerStatefulWidget {
   final String method; // 'vodafone_cash' | 'instapay'
 
   @override
-  ConsumerState<TransferInstructionsScreen> createState() =>
-      _TransferState();
+  ConsumerState<TransferInstructionsScreen> createState() => _TransferState();
 }
 
 class _TransferState extends ConsumerState<TransferInstructionsScreen> {
@@ -77,7 +76,9 @@ class _TransferState extends ConsumerState<TransferInstructionsScreen> {
     setState(() => _busy = true);
     try {
       final bytes = await img.readAsBytes();
-      await ref.read(paymentRepositoryProvider).submitPaymentProof(
+      await ref
+          .read(paymentRepositoryProvider)
+          .submitPaymentProof(
             paymentId: pay.id,
             requestId: requestId,
             bytes: bytes,
@@ -88,25 +89,26 @@ class _TransferState extends ConsumerState<TransferInstructionsScreen> {
       ref.invalidate(depositPaymentProvider(requestId));
       ref.invalidate(orderPaymentProvider(pay.id));
       if (mounted) {
-        context.pushReplacement(
-          '/pay/$requestId/review?payment=${pay.id}',
-        );
+        context.pushReplacement('/pay/$requestId/review?payment=${pay.id}');
       }
     } catch (e) {
       logError('transfer_screen._send', e);
       if (mounted) {
         setState(() => _busy = false);
-        showOmranToast(context, 'مش قادرين نرفع الصورة، جرّب تاني.');
+        showOmranToast(
+          context,
+          failureFrom(e, operation: 'submit_payment_proof').message,
+        );
       }
     }
   }
 
   /// نفس الشريط العلوي في الحالات الأربعة، عشان الشكل ما يتغيرش.
   AppBar _bar() => AppBar(
-        backgroundColor: AppColors.surface,
-        title: Text(_isVodafone ? 'فودافون كاش' : 'إنستاباي'),
-        iconTheme: const IconThemeData(color: AppColors.heading),
-      );
+    backgroundColor: AppColors.surface,
+    title: Text(_isVodafone ? 'فودافون كاش' : 'إنستاباي'),
+    iconTheme: const IconThemeData(color: AppColors.heading),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -163,7 +165,8 @@ class _TransferState extends ConsumerState<TransferInstructionsScreen> {
         appBar: _bar(),
         body: AppEmptyState(
           title: 'مفيش دفعة مستحقة',
-          message: 'مفيش مبلغ مطلوب على الطلب ده دلوقتي. '
+          message:
+              'مفيش مبلغ مطلوب على الطلب ده دلوقتي. '
               'أي دفعة جديدة هتظهر في صفحة دفعات الطلب.',
           icon: Icons.payments_outlined,
           actionLabel: 'دفعات الطلب',
