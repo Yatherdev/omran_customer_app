@@ -833,7 +833,8 @@ class _MeasurementsSheetState extends ConsumerState<_MeasurementsSheet> {
                 Expanded(
                   child: Text(
                     'مقاساتك الحقيقية',
-                    textAlign: TextAlign.end,
+                    textAlign: TextAlign.right,
+                    textDirection: TextDirection.rtl,
                     style: text.sectionTitle.copyWith(color: AppColors.heading),
                   ),
                 ),
@@ -983,7 +984,7 @@ class _MeasurementsSheetState extends ConsumerState<_MeasurementsSheet> {
                 Expanded(
                   child: TextField(
                     controller: row.controller,
-                    textAlign: TextAlign.end,
+                    textAlign: TextAlign.right,
                     textDirection: TextDirection.rtl,
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
