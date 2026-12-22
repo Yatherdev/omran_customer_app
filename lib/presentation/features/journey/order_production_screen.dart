@@ -133,8 +133,10 @@ class _ProductionBody extends ConsumerWidget {
     );
 
     // اليوم الحالي من المدة: أول يوم هو «يوم ١» مش «يوم ٠».
-    final dayNo = elapsed < 0 ? 0 : elapsed + 1;
-    final remaining = lead > 0 ? (lead - elapsed).clamp(0, lead) : 0;
+    final dayNo = elapsed < 0 ? 1 : elapsed + 1;
+    // «يوم ١ من ٣٠» معناها إن يوم واحد عدّى، فالفاضل ٢٩ — نفس الحساب،
+    // مفيش رقمين بيتناقضوا على الشاشة.
+    final remaining = lead > 0 ? (lead - dayNo).clamp(0, lead) : 0;
     final String value;
     final String? note;
     if (isDone) {
@@ -195,6 +197,8 @@ class _ProductionBody extends ConsumerWidget {
       onDelivery: readyForDelivery
           ? () => context.push('/request/$requestId/delivery')
           : null,
+      dayNumber: lead > 0 ? dayNo : null,
+      totalDays: lead > 0 ? lead : null,
     );
   }
 }

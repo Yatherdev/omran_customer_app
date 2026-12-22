@@ -109,14 +109,14 @@ void main() {
     HttpOverrides.global = _TestImages();
   });
 
-  testWidgets('المدة بلغة العميل: يوم ١ من ٣٠ وفاضل ٣٠ يوم', (tester) async {
+  testWidgets('المدة بلغة العميل: يوم ١ من ٣٠ وفاضل ٢٩ يوم', (tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     await tester.pumpWidget(_host());
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
     expect(find.text('يوم ١ من ٣٠'), findsOneWidget);
-    expect(find.textContaining('فاضل ٣٠ يوم'), findsOneWidget);
+    expect(find.textContaining('فاضل ٢٩ يوم'), findsOneWidget);
     // الشريط مش فاضي: التنفيذ بدأ.
     final bar = tester.widget<LinearProgressIndicator>(
       find.byType(LinearProgressIndicator),
@@ -130,7 +130,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('شغالين دلوقتي'), findsOneWidget);
-    expect(find.text('دلوقتي'), findsOneWidget);
+    // المرحلة الحالية بتتعرّف في مكان واحد (الكارت)، والقايمة بتعدّد المراحل.
+    expect(find.text('التصنيع'), findsWidgets);
+    expect(find.text('التشطيب'), findsOneWidget);
     expect(find.textContaining('بعدها: التشطيب'), findsOneWidget);
     expect(find.textContaining('قص الخشب'), findsWidgets);
     // وملخص الطلب فيه رقم الطلب والتسليم المتوقع.
