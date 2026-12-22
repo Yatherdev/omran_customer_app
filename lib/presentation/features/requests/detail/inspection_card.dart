@@ -247,6 +247,8 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
             const SizedBox(height: AppSpace.s10),
             Text(
               line,
+              textAlign: TextAlign.right,
+              textDirection: TextDirection.rtl,
               style: text.caption.copyWith(color: AppColors.body, height: 1.6),
             ),
           ],
@@ -572,6 +574,8 @@ class _InspectionSheetState extends State<_InspectionSheet> {
             TextField(
               controller: _address,
               maxLines: 2,
+              textAlign: TextAlign.right,
+              textDirection: TextDirection.rtl,
               decoration: const InputDecoration(
                 labelText: 'عنوان المعاينة',
                 hintText: 'المدينة، الشارع، رقم العمارة، الدور',
@@ -580,6 +584,8 @@ class _InspectionSheetState extends State<_InspectionSheet> {
             const SizedBox(height: AppSpace.s10),
             TextField(
               controller: _note,
+              textAlign: TextAlign.right,
+              textDirection: TextDirection.rtl,
               decoration: const InputDecoration(
                 labelText: 'ملاحظة (اختياري)',
                 hintText: 'مثال: بعد العصر، أو فيلا ورا مسجد',
@@ -919,6 +925,8 @@ class _MeasurementsSheetState extends ConsumerState<_MeasurementsSheet> {
                 controller: _note,
                 maxLines: 3,
                 minLines: 2,
+                textAlign: TextAlign.right,
+                textDirection: TextDirection.rtl,
                 style: text.body.copyWith(color: AppColors.heading),
                 decoration: InputDecoration(
                   border: InputBorder.none,
@@ -975,6 +983,7 @@ class _MeasurementsSheetState extends ConsumerState<_MeasurementsSheet> {
                   child: TextField(
                     controller: row.controller,
                     textAlign: TextAlign.end,
+                    textDirection: TextDirection.rtl,
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
                     style: text.body.copyWith(
@@ -1040,6 +1049,8 @@ class _InspectionStep extends StatelessWidget {
         Expanded(
           child: Text(
             label,
+            textAlign: TextAlign.right,
+            textDirection: TextDirection.rtl,
             style: text.caption.copyWith(
               color: AppColors.body,
               fontSize: AppFont.s15,
