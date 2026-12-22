@@ -117,6 +117,7 @@ class ProductionView extends StatelessWidget {
                       child: DayRing(
                         key: const ValueKey('duration_bar'),
                         value: progress,
+                        label: dayNumber == null ? null : 'يوم',
                         center: _ringCenter,
                         caption: _ringCaption,
                       ),
@@ -369,40 +370,55 @@ class _StageRow extends StatelessWidget {
       ),
     };
     final row = Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpace.s7),
-      child: Row(
-        children: [
-          TintedIcon(icon: icon, color: color, tint: tint, size: 34),
-          const SizedBox(width: AppSpace.s10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  stage.title,
-                  style: text.bodyLarge.copyWith(
-                    color: current ? AppColors.heading : AppColors.body,
-                    fontWeight: current ? FontWeight.w700 : FontWeight.w500,
-                  ),
-                ),
-                // التاريخ ما يغيبش عن أي مرحلة: اللي خلصت بتاريخها، واللي جاية
-                // بالتاريخ المتوقع.
-                if (_subLine(stage).isNotEmpty)
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.s6),
+      child: SizedBox(
+        // ارتفاع ثابت: كل الصفوف على نفس المستوى سواء فيها تاريخ أو لأ.
+        // ٥٤ يسيب مساحة لسطر العنوان + سطر التاريخ من غير ما يتقص أي حرف.
+        height: 54,
+        child: Row(
+          children: [
+            TintedIcon(icon: icon, color: color, tint: tint, size: 34),
+            const SizedBox(width: AppSpace.s10),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   Text(
-                    _subLine(stage),
-                    style: text.label.copyWith(color: AppColors.faint),
+                    stage.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.bodyLarge.copyWith(
+                      color: current ? AppColors.heading : AppColors.body,
+                      fontWeight: current ? FontWeight.w700 : FontWeight.w500,
+                    ),
                   ),
-              ],
+                  if (_subLine(stage).isNotEmpty)
+                    Text(
+                      _subLine(stage),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.label.copyWith(color: AppColors.faint),
+                    ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(width: AppSpace.s8),
-          StatusBadge(
-            text: badge,
-            color: color,
-            tint: tint,
-            dot: stage.state == StageState.current,
-          ),
-        ],
+            const SizedBox(width: AppSpace.s8),
+            // عمود الشارات: نفس العرض ونفس المحاذاة في كل صف.
+            SizedBox(
+              width: 126,
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: StatusBadge(
+                  text: badge,
+                  color: color,
+                  tint: tint,
+                  dot: stage.state == StageState.current,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
     if (onTap == null) return row;

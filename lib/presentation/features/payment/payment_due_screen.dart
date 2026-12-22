@@ -7,13 +7,13 @@ import 'package:flutter/material.dart';
 import '../../../widgets/design_kit.dart';
 import '../../../widgets/surface_card.dart';
 import '../../../widgets/app_loading_bar.dart';
-import '../../../widgets/omran_back_button.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/formatters.dart';
 import '../../../widgets/feedback.dart';
 import '../../../data/journey_repository.dart';
+import '../journey/journey_shared.dart';
 import '../journey/production_data.dart';
 import '../quote_doc/quote_document.dart';
 import 'payment_data.dart';
@@ -21,7 +21,6 @@ import 'payment_record_tile.dart';
 import 'workshop_visit_dialog.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/app_refresh.dart';
-import '../../../widgets/dashed_border.dart';
 import '../../../widgets/paid_progress_bar.dart';
 import '../../../core/json_num.dart';
 
@@ -59,29 +58,11 @@ class PaymentDueScreen extends ConsumerWidget {
         : ref.watch(stageImageBuilderProvider)(heroUrls.first);
     return Scaffold(
       backgroundColor: AppColors.canvasTop,
-      appBar: AppBar(
-        leading: const Padding(
-          padding: EdgeInsetsDirectional.only(start: 12),
-          child: OmranBackButton(),
-        ),
-        leadingWidth: 56,
-        toolbarHeight: orderNumber.isEmpty ? 48 : 64,
-        backgroundColor: AppColors.canvasTop,
-        foregroundColor: AppColors.heading,
-        title: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text('الدفعات'),
-            if (orderNumber.isNotEmpty)
-              Text(
-                orderNumber,
-                style: AppText.of(
-                  context,
-                ).caption.copyWith(color: AppColors.muted),
-              ),
-          ],
-        ),
-        centerTitle: true,
+      // نفس هيدر صفحات الطلب: العنوان ورقم الطلب تحته.
+      appBar: JourneyAppBar(
+        title: 'الدفعات',
+        subtitle: orderNumber.isEmpty ? null : orderNumber,
+        background: AppColors.canvasTop,
       ),
       body: WarmBackdrop(
         child: AppRefresh(
@@ -150,9 +131,6 @@ class PaymentDueScreen extends ConsumerWidget {
           sub: total > 0
               ? 'مدفوع ${formatEgp(paid)} من ${formatEgp(total)}'
               : null,
-          topTrailing: orderNumber.isEmpty
-              ? null
-              : OnImageBadge(text: orderNumber),
         ),
         if (total > 0) ...[
           const SizedBox(height: AppSpace.s12),
@@ -451,7 +429,12 @@ class _UpcomingRow extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const _DashedCircle(),
+          const TintedIcon(
+            icon: Icons.schedule_outlined,
+            color: AppColors.muted,
+            tint: AppColors.inputFill,
+            size: 34,
+          ),
           const SizedBox(width: AppSpace.s12),
           Expanded(
             child: Column(
@@ -475,25 +458,6 @@ class _UpcomingRow extends StatelessWidget {
             style: text.bodyLarge.copyWith(color: AppColors.heading),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// دايرة متقطّعة: الدفعة لسه مجاتش.
-class _DashedCircle extends StatelessWidget {
-  const _DashedCircle();
-
-  @override
-  Widget build(BuildContext context) {
-    return CustomPaint(
-      size: const Size(22, 22),
-      painter: const DashedBorderPainter(
-        color: AppColors.oak400,
-        radius: 11,
-        strokeWidth: 1.4,
-        dash: 3,
-        gap: 3,
       ),
     );
   }

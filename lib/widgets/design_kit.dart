@@ -148,19 +148,13 @@ class _HeroFallback extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // من غير صورة: أرضية دافية هادية بس — مفيش أيقونة كبيرة ولا بلوك غامق.
     return const DecoratedBox(
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [AppColors.heroFallbackTop, AppColors.heroFallbackBottom],
-        ),
-      ),
-      child: Align(
-        alignment: AlignmentDirectional.topEnd,
-        child: Padding(
-          padding: EdgeInsets.all(AppSpace.s20),
-          child: Icon(Icons.chair_outlined, size: 64, color: Color(0x66FFFFFF)),
         ),
       ),
     );
@@ -280,6 +274,7 @@ class DayRing extends StatelessWidget {
     required this.value,
     required this.center,
     this.caption,
+    this.label,
     this.size = 190,
   });
 
@@ -291,9 +286,12 @@ class DayRing extends StatelessWidget {
 
   /// السطر الصغير تحته: «من ٣٠».
   final String? caption;
+
+  /// السطر الصغير فوق الرقم: «يوم».
+  final String? label;
   final double size;
 
-  static const double _stroke = 13;
+  static const double _stroke = 7;
 
   @override
   Widget build(BuildContext context) {
@@ -307,6 +305,16 @@ class DayRing extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              if (label != null) ...[
+                Text(
+                  label!,
+                  style: text.label.copyWith(
+                    color: AppColors.faint,
+                    fontSize: 12,
+                  ),
+                ),
+                const SizedBox(height: AppSpace.s2),
+              ],
               Text(
                 center,
                 style: text.numeral.copyWith(
@@ -368,14 +376,17 @@ class _RingPainter extends CustomPainter {
       ).createShader(rect);
     canvas.drawArc(rect, start, sweep, false, arc);
     // نقطة صغيرة عند نهاية القوس: تبان مقصودة حتى لو النسبة صغيرة.
-    final end = start + sweep;
     final radius = rect.width / 2;
+    final dotRadius = stroke * 0.85;
+    // النقطة على نفس مسار الدايرة، ومزحلقة بعد نهاية القوس بقدر نص قطرها
+    // عشان تبان نقطة منفصلة مش جزء مدموج في القوس.
+    final end = start + sweep + (dotRadius * 1.45) / radius;
     canvas.drawCircle(
       Offset(
         rect.center.dx + radius * math.cos(end),
         rect.center.dy + radius * math.sin(end),
       ),
-      stroke * 0.72,
+      dotRadius,
       Paint()..color = AppColors.amberDeep,
     );
   }

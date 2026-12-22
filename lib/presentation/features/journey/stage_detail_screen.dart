@@ -19,6 +19,7 @@ import '../../../widgets/design_kit.dart';
 import '../../../widgets/surface_card.dart';
 import '../../../widgets/app_photo_viewer.dart';
 import '../../../widgets/feedback.dart';
+import '../payment/payment_data.dart';
 import 'journey_shared.dart';
 import 'production_data.dart';
 
@@ -35,11 +36,14 @@ class StageDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(orderStagesProvider(requestId));
+    final orderNumber =
+        ref.watch(orderNumberProvider(requestId)).valueOrNull ?? '';
     return Scaffold(
       backgroundColor: AppColors.canvasTop,
-      // نفس هيدر صفحة «التنفيذ والتسليم»: عنوان الصفحة الأب، والرجوع من نفس المكان.
-      appBar: const JourneyAppBar(
+      // نفس هيدر صفحة «التنفيذ والتسليم»: العنوان ورقم الطلب تحته.
+      appBar: JourneyAppBar(
         title: 'التنفيذ والتسليم',
+        subtitle: orderNumber.isEmpty ? null : orderNumber,
         background: AppColors.canvasTop,
       ),
       body: WarmBackdrop(
@@ -337,7 +341,7 @@ class _Station extends StatelessWidget {
       Color dot,
       Color ring,
       Color ink,
-      IconData? icon,
+      IconData icon,
     ) = switch (stage.state) {
       StageState.done => (
         AppColors.primary,

@@ -76,7 +76,8 @@ class OrderProductionScreen extends ConsumerWidget {
         backgroundColor: AppColors.canvasTop,
         appBar: JourneyAppBar(
           title: 'التنفيذ والتسليم',
-          reference: snap.value?['order_number'] as String?,
+          // رقم الطلب تحت العنوان في كل صفحات الطلب — نفس الشكل.
+          subtitle: snap.value?['order_number'] as String?,
           background: AppColors.canvasTop,
         ),
         body: snap.when(
@@ -190,7 +191,8 @@ class _ProductionBody extends ConsumerWidget {
       heroImage: heroUrls.isEmpty
           ? null
           : ref.watch(stageImageBuilderProvider)(heroUrls.first),
-      heroBadge: orderNumber,
+      // رقم الطلب بقى في الهيدر تحت العنوان — مش مكرر فوق الصورة.
+      heroBadge: null,
       progressLabel: isDone ? 'التسليم' : 'مدة التنفيذ',
       progressValue: value,
       progress: progress,
