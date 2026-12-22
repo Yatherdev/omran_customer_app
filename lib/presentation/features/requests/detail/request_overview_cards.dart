@@ -48,7 +48,7 @@ class JourneyTimeline extends StatelessWidget {
     this.stepCount = 6,
     this.onStageTap,
     this.interactiveStages = const <int>{},
-    this.subtitleFor,
+    this.statusFor,
   });
 
   /// الخطوة الحالية من ١ لآخر خطوة ظاهرة.
@@ -64,7 +64,8 @@ class JourneyTimeline extends StatelessWidget {
   final Set<int> interactiveStages;
 
   /// سطر فرعي اختياري تحت اسم الخطوة (زي ملاحظة المراجعة).
-  final String? Function(int index)? subtitleFor;
+  /// نص الحالة اللي بيتكتب مكان «تم»/«الآن»/«لم يبدأ» لو المرحلة محتاجة توضيح.
+  final String? Function(int index)? statusFor;
 
   /// ست مراحل بأسمائها. الأربع الأولى بتظهر دايماً، و«الدفع» و«التصنيع
   /// والتسليم» بيظهروا بعد ما العقد يتوقّع.
@@ -100,7 +101,7 @@ class JourneyTimeline extends StatelessWidget {
               step: step,
               first: i == 0,
               last: i == stepCount - 1,
-              subtitle: subtitleFor?.call(i),
+              statusOverride: statusFor?.call(i),
               onTap:
                   onStageTap != null &&
                       interactiveStages.contains(i) &&
@@ -122,7 +123,7 @@ class _JourneyRow extends StatelessWidget {
     required this.step,
     required this.first,
     required this.last,
-    this.subtitle,
+    this.statusOverride,
     this.onTap,
   });
 
@@ -131,7 +132,7 @@ class _JourneyRow extends StatelessWidget {
   final int step;
   final bool first;
   final bool last;
-  final String? subtitle;
+  final String? statusOverride;
   final VoidCallback? onTap;
 
   @override
@@ -211,14 +212,6 @@ class _JourneyRow extends StatelessWidget {
                                 : AppColors.ink3,
                           ),
                         ),
-                        if (subtitle != null) ...[
-                          const SizedBox(height: AppSpace.s2),
-                          Text(
-                            subtitle!,
-                            // الملاحظة بتتعرض كاملة — السطر بيكبر معاها.
-                            style: caption.copyWith(color: AppColors.ink2),
-                          ),
-                        ],
                       ],
                     ),
                   ),
@@ -234,11 +227,13 @@ class _JourneyRow extends StatelessWidget {
                   SizedBox(
                     width: AppSize.journeyStatus,
                     child: Text(
-                      done
-                          ? 'تم'
-                          : current
-                          ? (onTap != null ? 'اضغط هنا' : 'الآن')
-                          : 'لم يبدأ',
+                      // الحالة الغالبة (زي «محتاج توضيح») بتتكتب هنا مكان «تم».
+                      statusOverride ??
+                          (done
+                              ? 'تم'
+                              : current
+                              ? (onTap != null ? 'اضغط هنا' : 'الآن')
+                              : 'لم يبدأ'),
                       textAlign: TextAlign.end,
                       style: caption.copyWith(
                         color: done

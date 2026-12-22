@@ -45,7 +45,7 @@ void main() {
           width,
           JourneyTimeline(
             step: 3,
-            subtitleFor: (i) => i == 1 ? 'محتاج توضيح' : null,
+            statusFor: (i) => i == 1 ? 'محتاج توضيح' : null,
             interactiveStages: const <int>{1},
             onStageTap: (_) {},
           ),
@@ -55,7 +55,7 @@ void main() {
 
       // مفيش أوفر فلو.
       expect(tester.takeException(), isNull);
-      // التلميح كلمتين وبيتعرض كامل.
+      // الحالة بتتكتب في عمود الحالة مكان «تم» — مفيش سطر تحتها.
       expect(find.text('محتاج توضيح'), findsOneWidget);
       // اسم المرحلة مايتقصّش.
       expect(find.text('مراجعة فنية'), findsOneWidget);
@@ -73,7 +73,7 @@ void main() {
         360,
         JourneyTimeline(
           step: 3,
-          subtitleFor: (i) => i == 1 ? 'محتاج توضيح' : null,
+          statusFor: (i) => i == 1 ? 'محتاج توضيح' : null,
         ),
       ),
     );

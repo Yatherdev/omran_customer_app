@@ -215,7 +215,7 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
 
   /// تلميح قصير تحت اسم المرحلة في الخط — مش نص الملاحظة.
   /// الملاحظة نفسها بتتقرا في شاشة المراجعة، مش هنا.
-  String? _reviewSubtitle(Map<String, dynamic>? data) {
+  String? _reviewHint(Map<String, dynamic>? data) {
     if (data == null) return null;
     final changes = data['changes'] as List? ?? const [];
     for (final c in changes) {
@@ -381,7 +381,7 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
             stepCount: stepState.count,
             onStageTap: _openStage,
             interactiveStages: const {1, 2, 3, 4, 5},
-            subtitleFor: (i) => i == 1 ? _reviewSubtitle(reviewData) : null,
+            statusFor: (i) => i == 1 ? _reviewHint(reviewData) : null,
           ),
         ),
         if (requestId != null)
