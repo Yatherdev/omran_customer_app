@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../../core/app_failure.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,29 +25,27 @@ import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_dialogs.dart';
 import '../../../widgets/app_refresh.dart';
 
-final _messagesProvider =
-    FutureProvider.autoDispose.family<List<ChatMessage>, String>(
-  (ref, conversationId) {
-    ref.watch(realtimeDbTickProvider);
-    return ref.watch(chatRepositoryProvider).fetchMessages(conversationId);
-  },
-);
+final _messagesProvider = FutureProvider.autoDispose
+    .family<List<ChatMessage>, String>((ref, conversationId) {
+      ref.watch(realtimeDbTickProvider);
+      return ref.watch(chatRepositoryProvider).fetchMessages(conversationId);
+    });
 
-final _conversationProvider =
-    FutureProvider.autoDispose.family<Conversation?, String>(
-  (ref, conversationId) {
-    ref.watch(realtimeDbTickProvider);
-    return ref.watch(chatRepositoryProvider).fetchConversation(conversationId);
-  },
-);
+final _conversationProvider = FutureProvider.autoDispose
+    .family<Conversation?, String>((ref, conversationId) {
+      ref.watch(realtimeDbTickProvider);
+      return ref
+          .watch(chatRepositoryProvider)
+          .fetchConversation(conversationId);
+    });
 
 /// ملخص الطلب اللي المحادثة بتاعته: الاسم، الرقم، الحالة.
-final _orderSummaryProvider =
-    FutureProvider.autoDispose.family<Map<String, dynamic>?, String?>(
-  (ref, requestId) => requestId == null
-      ? Future.value()
-      : ref.watch(requestRepositoryProvider).fetchRequest(requestId),
-);
+final _orderSummaryProvider = FutureProvider.autoDispose
+    .family<Map<String, dynamic>?, String?>(
+      (ref, requestId) => requestId == null
+          ? Future.value()
+          : ref.watch(requestRepositoryProvider).fetchRequest(requestId),
+    );
 
 /// الخبير المسؤول عن الطلب (اسمه في هيدر المحادثة).
 final _expertProvider = FutureProvider.autoDispose.family<String?, String>(
@@ -75,12 +74,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
   late final _sendKey = PendingSendKey(() => _uuid.v4());
   static const _uuid = Uuid();
 
-  String get _uid =>
-      ref.read(authRepositoryProvider).currentUserId ?? '';
+  String get _uid => ref.read(authRepositoryProvider).currentUserId ?? '';
   RealtimeChannel? _msgChannel;
   RealtimeChannel? _typingChannel;
   Timer? _typingDebounce;
   bool _staffTyping = false;
+
   /// عدد الرسايل اللي اتعلمت مقروء عند آخر نداء.
   int _markedReadCount = -1;
 
@@ -98,9 +97,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
 
   Future<void> _markDelivered() async {
     try {
-      await ref.read(chatRepositoryProvider).markDelivered(
-            widget.conversationId,
-          );
+      await ref
+          .read(chatRepositoryProvider)
+          .markDelivered(widget.conversationId);
     } catch (e) {
       logError('chat_screen._markDelivered', e);
     }
@@ -138,9 +137,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     // typing via presence — the staff app tracks the same channel name
     _typingChannel = api.typingChannel(widget.conversationId);
     _typingChannel!.onPresenceSync((payload) {
-      final typing = _typingChannel!.presenceState().any((state) =>
-          state.presences.any((p) =>
-              p.payload['typing'] == true && p.payload['uid'] != _uid));
+      final typing = _typingChannel!.presenceState().any(
+        (state) => state.presences.any(
+          (p) => p.payload['typing'] == true && p.payload['uid'] != _uid,
+        ),
+      );
       if (typing != _staffTyping && mounted) {
         setState(() => _staffTyping = typing);
       }
@@ -151,8 +152,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
       }
     });
   }
-
-
 
   /// رجوع من الخلفية: بنقرا الرسايل من جديد، لأن الشات مابيوصلهوش push.
   @override
@@ -195,11 +194,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     setState(() => _sending = true);
     final clientMsgId = _sendKey.value;
     try {
-      await ref.read(chatRepositoryProvider).sendMessage(
-            widget.conversationId,
-            text,
-            clientMsgId: clientMsgId,
-          );
+      await ref
+          .read(chatRepositoryProvider)
+          .sendMessage(widget.conversationId, text, clientMsgId: clientMsgId);
       _sendKey.clear();
       _input.clear();
       _typingChannel?.track({'typing': false, 'uid': _uid});
@@ -207,7 +204,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     } catch (e) {
       logError('chat_screen._send', e);
       if (mounted) {
-        showOmranToast(context, 'مش قادرين نبعت الرسالة، جرّب تاني.');
+        showOmranToast(
+          context,
+          failureFrom(e, operation: 'send_chat_message').message,
+        );
       }
     } finally {
       if (mounted) setState(() => _sending = false);
@@ -227,7 +227,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     return t.isEmpty ? null : t;
   }
 
-
   Future<void> _rate(int stars) async {
     try {
       await ref
@@ -243,7 +242,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
           e is PostgrestException && e.message.contains('already_rated');
       showOmranToast(
         context,
-        already ? 'التقييم اتسجل قبل كده' : 'مش قادرين نسجل التقييم، جرّب تاني.',
+        already
+            ? 'التقييم اتسجل قبل كده'
+            : 'مش قادرين نسجل التقييم، جرّب تاني.',
       );
     }
   }
@@ -274,8 +275,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                 error: (_, __) => Center(
                   child: AppErrorState(
                     title: 'مش قادرين نحمّل الرسائل',
-                    onRetry: () => ref
-                        .invalidate(_messagesProvider(widget.conversationId)),
+                    onRetry: () => ref.invalidate(
+                      _messagesProvider(widget.conversationId),
+                    ),
                   ),
                 ),
                 data: (items) {
@@ -292,8 +294,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                               ? 'ابعت سؤالك وهنرد عليك من الفريق.'
                               : 'ابدأ الكلام مع الخبير المسؤول عن طلبك.',
                           textAlign: TextAlign.center,
-                          style: AppText.of(context)
-                              .body.copyWith(color: AppColors.body)
+                          style: AppText.of(context).body
+                              .copyWith(color: AppColors.body)
                               .copyWith(color: AppColors.muted),
                         ),
                       ),
@@ -304,27 +306,31 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                   String? lastDay;
                   for (final m in items) {
                     final day = _dayKey(m.createdAt);
-                    final label = day != lastDay ? _dayLabel(m.createdAt) : null;
+                    final label = day != lastDay
+                        ? _dayLabel(m.createdAt)
+                        : null;
                     lastDay = day;
                     final path = m.mediaPath;
                     final url = (path == null || path.isEmpty)
                         ? null
                         : ref
-                            .watch(chatAttachmentUrlProvider(path))
-                            .valueOrNull;
-                    messages.add(OmranChatMessage(
-                      text: m.body ?? '',
-                      mine: m.mine,
-                      time: _timeLabel(m.createdAt),
-                      dayLabel: label,
-                      delivery: _deliveryOf(m),
-                      image: (m.kind == 'image' && url != null)
-                          ? NetworkImage(url)
-                          : null,
-                      fileName: m.kind == 'file'
-                          ? path?.split('/').last
-                          : null,
-                    ));
+                              .watch(chatAttachmentUrlProvider(path))
+                              .valueOrNull;
+                    messages.add(
+                      OmranChatMessage(
+                        text: m.body ?? '',
+                        mine: m.mine,
+                        time: _timeLabel(m.createdAt),
+                        dayLabel: label,
+                        delivery: _deliveryOf(m),
+                        image: (m.kind == 'image' && url != null)
+                            ? NetworkImage(url)
+                            : null,
+                        fileName: m.kind == 'file'
+                            ? path?.split('/').last
+                            : null,
+                      ),
+                    );
                   }
                   return AppRefresh(
                     onRefresh: () async {
@@ -359,7 +365,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
   }
 
   /// الرسايل مع فاصل اليوم: String = عنوان اليوم، ChatMessage = رسالة.
-
 }
 
 String _dayKey(String iso) {
@@ -421,7 +426,9 @@ class ChatHeader extends ConsumerWidget {
                   textAlign: TextAlign.center,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading),
+                  style: AppText.of(
+                    context,
+                  ).sectionTitle.copyWith(color: AppColors.heading),
                 ),
                 if (parts.isNotEmpty) ...[
                   const SizedBox(height: 2),
@@ -430,7 +437,9 @@ class ChatHeader extends ConsumerWidget {
                     textAlign: TextAlign.center,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.muted),
+                    style: AppText.of(context).caption
+                        .copyWith(color: AppColors.muted)
+                        .copyWith(color: AppColors.muted),
                   ),
                 ],
               ],
@@ -466,8 +475,10 @@ class ChatHeader extends ConsumerWidget {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.report_gmailerrorred_outlined,
-                  color: AppColors.textBrown),
+              leading: const Icon(
+                Icons.report_gmailerrorred_outlined,
+                color: AppColors.textBrown,
+              ),
               title: const Text('إبلاغ عن مشكلة'),
               onTap: () {
                 Navigator.pop(ctx);
@@ -521,7 +532,10 @@ class _RatingBar extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('المحادثة اتقفلت — قيّم الخدمة', style: AppText.of(context).body.copyWith(color: AppColors.body)),
+          Text(
+            'المحادثة اتقفلت — قيّم الخدمة',
+            style: AppText.of(context).body.copyWith(color: AppColors.body),
+          ),
           const SizedBox(height: AppSpace.x2),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,

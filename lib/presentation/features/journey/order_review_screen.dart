@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/app_failure.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -27,28 +28,28 @@ import '../../../widgets/app_refresh.dart';
 part 'order_review_notes.dart';
 part 'order_review_photos.dart';
 
-final _reviewProvider = FutureProvider.autoDispose.family<Map<String, dynamic>, String>(
-  (ref, id) {
-    ref.watch(realtimeDbTickProvider);
-    return ref.watch(journeyRepositoryProvider).review(id);
-  },
-);
+final _reviewProvider = FutureProvider.autoDispose
+    .family<Map<String, dynamic>, String>((ref, id) {
+      ref.watch(realtimeDbTickProvider);
+      return ref.watch(journeyRepositoryProvider).review(id);
+    });
 
 /// Signed URLs for every photo path in a room, keyed by the paths joined
 /// with newlines (stable provider key).
-final _reviewPhotoUrlsProvider = FutureProvider.autoDispose.family<Map<String, String>, String>((ref, key) async {
-  final catalog = ref.watch(catalogRepositoryProvider);
-  final out = <String, String>{};
-  for (final p in key.split('\n')) {
-    if (p.trim().isEmpty) continue;
-    try {
-      out[p] = await catalog.signedUrl('request-media', p);
-    } catch (e) {
-      logError('order_review_screen._reviewPhotoUrlsProvider', e);
-    }
-  }
-  return out;
-});
+final _reviewPhotoUrlsProvider = FutureProvider.autoDispose
+    .family<Map<String, String>, String>((ref, key) async {
+      final catalog = ref.watch(catalogRepositoryProvider);
+      final out = <String, String>{};
+      for (final p in key.split('\n')) {
+        if (p.trim().isEmpty) continue;
+        try {
+          out[p] = await catalog.signedUrl('request-media', p);
+        } catch (e) {
+          logError('order_review_screen._reviewPhotoUrlsProvider', e);
+        }
+      }
+      return out;
+    });
 
 /// قيمة العدّاد: «—» بدل صفر، عشان الخانة ما تطلعش نقطة أو فاضية.
 String _countOrDash(int n) => n > 0 ? formatCountAr(n) : '—';
@@ -80,7 +81,12 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
       ref.invalidate(_reviewProvider(widget.requestId));
     } catch (e) {
       logError('order_review_screen._respond', e);
-      if (mounted) showOmranToast(context, 'حصلت مشكلة، جرّب تاني.');
+      if (mounted) {
+        showOmranToast(
+          context,
+          failureFrom(e, operation: 'respond_to_change').message,
+        );
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -91,9 +97,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
     if (_busy) return;
     setState(() => _busy = true);
     try {
-      await ref
-          .read(journeyRepositoryProvider)
-          .approveReview(widget.requestId);
+      await ref.read(journeyRepositoryProvider).approveReview(widget.requestId);
       if (!mounted) return;
       showOmranToast(context, 'وصل طلبك للفني، هيبعتلك عرض السعر');
       context.pop();
@@ -148,22 +152,24 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
             _reviewProvider(widget.requestId),
           ]),
           child: snap.when(
-          loading: () => const AppLoadingBar(),
-          error: (_, __) => AppErrorState(
+            loading: () => const AppLoadingBar(),
+            error: (_, __) => AppErrorState(
               title: 'مش قادرين نحمّل المراجعة',
-              onRetry: () =>
-                  ref.invalidate(_reviewProvider(widget.requestId))),
-          data: (d) => _ReviewBody(
-            data: d,
-            requestId: widget.requestId,
-            busy: _busy,
-            onRespond: _respond,
-            onRequestQuote: _requestQuote,
-            // مدة المراجعة من app_config، ومفيش رقم افتراضي في الواجهة.
-            turnaroundHours:
-                ref.watch(opsConfigProvider).valueOrNull?.quoteTurnaroundHours,
+              onRetry: () => ref.invalidate(_reviewProvider(widget.requestId)),
+            ),
+            data: (d) => _ReviewBody(
+              data: d,
+              requestId: widget.requestId,
+              busy: _busy,
+              onRespond: _respond,
+              onRequestQuote: _requestQuote,
+              // مدة المراجعة من app_config، ومفيش رقم افتراضي في الواجهة.
+              turnaroundHours: ref
+                  .watch(opsConfigProvider)
+                  .valueOrNull
+                  ?.quoteTurnaroundHours,
+            ),
           ),
-        ),
         ),
       ),
     );
@@ -171,13 +177,14 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
 }
 
 class _ReviewBody extends StatelessWidget {
-  const _ReviewBody(
-      {required this.data,
-      required this.requestId,
-      required this.busy,
-      required this.onRespond,
-      required this.onRequestQuote,
-      required this.turnaroundHours});
+  const _ReviewBody({
+    required this.data,
+    required this.requestId,
+    required this.busy,
+    required this.onRespond,
+    required this.onRequestQuote,
+    required this.turnaroundHours,
+  });
   final Map<String, dynamic> data;
   final String requestId;
   final bool busy;
@@ -191,13 +198,13 @@ class _ReviewBody extends StatelessWidget {
 
   static bool _anyReply(Map<String, dynamic> data) {
     bool chkList(List<dynamic>? l) =>
-        l != null &&
-            l.whereType<Map<String, dynamic>>().any(_hasReply);
+        l != null && l.whereType<Map<String, dynamic>>().any(_hasReply);
     for (final n in (data['general_notes'] as List? ?? const [])) {
       if (n is Map<String, dynamic> && _hasReply(n)) return true;
     }
-    for (final r in (data['rooms'] as List? ?? const [])
-        .whereType<Map<String, dynamic>>()) {
+    for (final r
+        in (data['rooms'] as List? ?? const [])
+            .whereType<Map<String, dynamic>>()) {
       if (chkList(r['notes'] as List?)) return true;
     }
     return false;
@@ -234,8 +241,9 @@ class _ReviewBody extends StatelessWidget {
       if (((r['notes'] as List?) ?? const []).isNotEmpty) {
         hasContent = true;
       }
-      for (final p in ((r['photos'] as List?) ?? const [])
-          .whereType<Map<String, dynamic>>()) {
+      for (final p
+          in ((r['photos'] as List?) ?? const [])
+              .whereType<Map<String, dynamic>>()) {
         if (((p['annotations'] as List?) ?? const []).isNotEmpty) {
           hasContent = true;
         }
@@ -249,8 +257,12 @@ class _ReviewBody extends StatelessWidget {
       for (final r in rooms) {
         photos += ((r['photos'] as List?) ?? const []).length;
       }
-      final section = AppText.of(context).sectionTitle.copyWith(color: AppColors.heading);
-      final caption = AppText.of(context).caption.copyWith(color: AppColors.muted);
+      final section = AppText.of(
+        context,
+      ).sectionTitle.copyWith(color: AppColors.heading);
+      final caption = AppText.of(
+        context,
+      ).caption.copyWith(color: AppColors.muted);
       return ListView(
         padding: const EdgeInsets.all(AppSpace.screenPadding),
         children: [
@@ -268,8 +280,8 @@ class _ReviewBody extends StatelessWidget {
                 const SizedBox(height: AppSpace.x2),
                 Text(
                   _waitingLine(),
-                  style: AppText.of(context)
-                      .body.copyWith(color: AppColors.body)
+                  style: AppText.of(context).body
+                      .copyWith(color: AppColors.body)
                       .copyWith(color: AppColors.muted),
                 ),
               ],
@@ -287,33 +299,30 @@ class _ReviewBody extends StatelessWidget {
           // مفيش أوض = مفيش حاجة نقول إنها وصلت: الكارت بيتشال بدل ما
           // يعرض أصفار (الصفر العربي-هندي شكله نقطة) أو شرطات.
           if (rooms.isNotEmpty) ...[
-          OmranSurface(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('إيه اللي وصلنا منك', style: section),
-                const SizedBox(height: AppSpace.x2),
-                Row(
-                  children: [
-                    OmranStatTile(
-                      value: _countOrDash(rooms.length),
-                      label: rooms.length <= 1 ? 'قطعة' : 'قطع',
-                    ),
-                    const SizedBox(width: 7),
-                    OmranStatTile(
-                      value: _countOrDash(photos),
-                      label: 'صور',
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpace.x1),
-                const OmranKeyValueRow(
-                  label: 'المراجعة',
-                  value: 'بيتم قبل التصنيع',
-                ),
-              ],
+            OmranSurface(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('إيه اللي وصلنا منك', style: section),
+                  const SizedBox(height: AppSpace.x2),
+                  Row(
+                    children: [
+                      OmranStatTile(
+                        value: _countOrDash(rooms.length),
+                        label: rooms.length <= 1 ? 'قطعة' : 'قطع',
+                      ),
+                      const SizedBox(width: 7),
+                      OmranStatTile(value: _countOrDash(photos), label: 'صور'),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpace.x1),
+                  const OmranKeyValueRow(
+                    label: 'المراجعة',
+                    value: 'بيتم قبل التصنيع',
+                  ),
+                ],
+              ),
             ),
-          ),
           ],
           const SizedBox(height: AppSpace.x3),
           OmranSurface(
@@ -360,13 +369,18 @@ class _ReviewBody extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('المراجعة خلصت من غير ملاحظات',
-                          style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading)),
+                      Text(
+                        'المراجعة خلصت من غير ملاحظات',
+                        style: AppText.of(
+                          context,
+                        ).sectionTitle.copyWith(color: AppColors.heading),
+                      ),
                       const SizedBox(height: AppSpace.x2),
                       Text(
                         'الخبير راجع الطلب ومفيش حاجة محتاجة تعديل.',
-                        style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
-                            color: AppColors.muted),
+                        style: AppText.of(context).caption
+                            .copyWith(color: AppColors.muted)
+                            .copyWith(color: AppColors.muted),
                       ),
                     ],
                   ),
@@ -380,15 +394,15 @@ class _ReviewBody extends StatelessWidget {
                 ],
                 for (final room in rooms) ...[
                   _RoomBlock(
-                      room: room,
-                      requestId: requestId,
-                      compact: compact),
+                    room: room,
+                    requestId: requestId,
+                    compact: compact,
+                  ),
                   SizedBox(height: gap),
                 ],
               ],
               for (final c in changes) ...[
-                _ChangeCard(
-                    change: c, busy: busy, onRespond: onRespond),
+                _ChangeCard(change: c, busy: busy, onRespond: onRespond),
                 SizedBox(height: gap),
               ],
             ],

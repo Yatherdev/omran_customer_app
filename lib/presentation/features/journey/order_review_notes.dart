@@ -1,7 +1,5 @@
 part of 'order_review_screen.dart';
 
-
-
 class _ReviewerCard extends StatelessWidget {
   const _ReviewerCard({required this.review});
   final Map<String, dynamic> review;
@@ -21,8 +19,9 @@ class _ReviewerCard extends StatelessWidget {
             backgroundColor: AppColors.primary,
             child: Text(
               name.characters.first,
-              style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
-                  color: AppColors.onAccent),
+              style: AppText.of(context).caption
+                  .copyWith(color: AppColors.muted)
+                  .copyWith(color: AppColors.onAccent),
             ),
           ),
           const SizedBox(width: 10),
@@ -30,24 +29,36 @@ class _ReviewerCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(name,
-                    style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
-                        color: AppColors.heading)),
-                Text('خبير في فريق عمران · راجع طلبك',
-                    style: AppText.of(context).caption.copyWith(color: AppColors.muted)
-                        .copyWith(color: AppColors.disabledText)),
+                Text(
+                  name,
+                  style: AppText.of(context).caption
+                      .copyWith(color: AppColors.muted)
+                      .copyWith(color: AppColors.heading),
+                ),
+                Text(
+                  'خبير في فريق عمران · راجع طلبك',
+                  style: AppText.of(context).caption
+                      .copyWith(color: AppColors.muted)
+                      .copyWith(color: AppColors.disabledText),
+                ),
               ],
             ),
           ),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(date,
-                  style: AppText.of(context).caption.copyWith(color: AppColors.muted)
-                      .copyWith(color: AppColors.disabledText)),
-              Text(time,
-                  style: AppText.of(context).caption.copyWith(color: AppColors.muted)
-                      .copyWith(color: AppColors.disabledText)),
+              Text(
+                date,
+                style: AppText.of(context).caption
+                    .copyWith(color: AppColors.muted)
+                    .copyWith(color: AppColors.disabledText),
+              ),
+              Text(
+                time,
+                style: AppText.of(context).caption
+                    .copyWith(color: AppColors.muted)
+                    .copyWith(color: AppColors.disabledText),
+              ),
             ],
           ),
         ],
@@ -55,7 +66,6 @@ class _ReviewerCard extends StatelessWidget {
     );
   }
 }
-
 
 class _GeneralNotesCard extends StatelessWidget {
   const _GeneralNotesCard({required this.notes});
@@ -70,15 +80,19 @@ class _GeneralNotesCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                  child: Text('ملاحظات عامة على الطلب',
-                      style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading))),
+                child: Text(
+                  'ملاحظات عامة على الطلب',
+                  style: AppText.of(
+                    context,
+                  ).sectionTitle.copyWith(color: AppColors.heading),
+                ),
+              ),
               const JourneyChip(label: 'على الطلب كله'),
             ],
           ),
           const SizedBox(height: AppSpace.x2),
           for (var i = 0; i < notes.length; i++) ...[
-            if (i > 0)
-              const Divider(height: 1, color: AppColors.rowLine),
+            if (i > 0) const Divider(height: 1, color: AppColors.rowLine),
             _NoteLine(text: notes[i]['body'] as String? ?? ''),
           ],
         ],
@@ -95,13 +109,15 @@ class _NoteLine extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 7),
-      child: Text(text,
-          style: AppText.of(context).caption.copyWith(color: AppColors.muted)
-              .copyWith(color: AppColors.muted)),
+      child: Text(
+        text,
+        style: AppText.of(context).caption
+            .copyWith(color: AppColors.muted)
+            .copyWith(color: AppColors.muted),
+      ),
     );
   }
 }
-
 
 IconData _roomIcon(String name) {
   if (name.contains('مطبخ')) return Icons.kitchen_outlined;
@@ -118,16 +134,17 @@ IconData _roomIcon(String name) {
 }
 
 String _notesCountLabel(int n) => switch (n) {
-      1 => 'ملاحظة واحدة',
-      2 => 'ملاحظتين',
-      _ => '${formatCountAr(n)} ملاحظات',
-    };
+  1 => 'ملاحظة واحدة',
+  2 => 'ملاحظتين',
+  _ => '${formatCountAr(n)} ملاحظات',
+};
 
 class _RoomBlock extends StatelessWidget {
-  const _RoomBlock(
-      {required this.room,
-      required this.requestId,
-      required this.compact});
+  const _RoomBlock({
+    required this.room,
+    required this.requestId,
+    required this.compact,
+  });
   final Map<String, dynamic> room;
   final String requestId;
   final bool compact;
@@ -160,11 +177,21 @@ class _RoomBlock extends StatelessWidget {
                   color: AppColors.inputFill,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Icon(_roomIcon(name),
-                    size: 17, color: AppColors.primary),
+                child: Icon(
+                  _roomIcon(name),
+                  size: 17,
+                  color: AppColors.primary,
+                ),
               ),
               const SizedBox(width: 8),
-              Expanded(child: Text(name, style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading))),
+              Expanded(
+                child: Text(
+                  name,
+                  style: AppText.of(
+                    context,
+                  ).sectionTitle.copyWith(color: AppColors.heading),
+                ),
+              ),
               if (notes.isNotEmpty)
                 JourneyChip(label: _notesCountLabel(notes.length)),
             ],
@@ -181,14 +208,14 @@ class _RoomBlock extends StatelessWidget {
                     shape: BoxShape.circle,
                     color: AppColors.oakHighlight,
                   ),
-                  child: const Icon(Icons.check,
-                      size: 13, color: Colors.white),
+                  child: const Icon(Icons.check, size: 13, color: Colors.white),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'الخبير راجع $lineName ومفيش عليها ملاحظات. مفيش تعديل مطلوب، والطلب زي ما هو.',
-                    style: AppText.of(context).caption.copyWith(color: AppColors.muted)
+                    style: AppText.of(context).caption
+                        .copyWith(color: AppColors.muted)
                         .copyWith(color: AppColors.muted),
                   ),
                 ),
@@ -196,8 +223,7 @@ class _RoomBlock extends StatelessWidget {
             )
           else
             for (var i = 0; i < notes.length; i++) ...[
-              if (i > 0)
-                const Divider(height: 1, color: AppColors.rowLine),
+              if (i > 0) const Divider(height: 1, color: AppColors.rowLine),
               _RoomNote(note: notes[i], requestId: requestId),
             ],
           if (photos.isNotEmpty) ...[
@@ -205,16 +231,18 @@ class _RoomBlock extends StatelessWidget {
             _RoomPhotos(photos: photos),
           ] else ...[
             SizedBox(height: innerGap),
-            Text('مفيش صور مرفوعة للأوضة دي.',
-                style: AppText.of(context).caption.copyWith(color: AppColors.muted)
-                    .copyWith(color: AppColors.disabledText)),
+            Text(
+              'مفيش صور مرفوعة للأوضة دي.',
+              style: AppText.of(context).caption
+                  .copyWith(color: AppColors.muted)
+                  .copyWith(color: AppColors.disabledText),
+            ),
           ],
         ],
       ),
     );
   }
 }
-
 
 class _RoomNote extends ConsumerStatefulWidget {
   const _RoomNote({required this.note, required this.requestId});
@@ -231,14 +259,14 @@ class _RoomNoteState extends ConsumerState<_RoomNote> {
   late final TextEditingController _controller;
 
   String get _noteId => widget.note['id'] as String? ?? '';
-  Map<String, dynamic>? get _reply => widget.note['reply'] as Map<String, dynamic>?;
+  Map<String, dynamic>? get _reply =>
+      widget.note['reply'] as Map<String, dynamic>?;
   bool get _hasReply => _reply != null;
 
   @override
   void initState() {
     super.initState();
-    _controller =
-        TextEditingController(text: _reply?['body'] as String? ?? '');
+    _controller = TextEditingController(text: _reply?['body'] as String? ?? '');
   }
 
   @override
@@ -252,14 +280,17 @@ class _RoomNoteState extends ConsumerState<_RoomNote> {
     if (body.isEmpty || _saving) return;
     setState(() => _saving = true);
     try {
-      await ref
-          .read(journeyRepositoryProvider)
-          .saveNoteReply(_noteId, body);
+      await ref.read(journeyRepositoryProvider).saveNoteReply(_noteId, body);
       ref.invalidate(_reviewProvider(widget.requestId));
       if (mounted) setState(() => _editing = false);
     } catch (e) {
       logError('order_review_screen._RoomNote._save', e);
-      if (mounted) showOmranToast(context, 'حصلت مشكلة، جرّب تاني.');
+      if (mounted) {
+        showOmranToast(
+          context,
+          failureFrom(e, operation: 'save_note_reply').message,
+        );
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -274,33 +305,36 @@ class _RoomNoteState extends ConsumerState<_RoomNote> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text.rich(
-            TextSpan(children: [
-              TextSpan(
+            TextSpan(
+              children: [
+                TextSpan(
                   text: body,
-                  style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
-                      color: AppColors.muted)),
-              if (!_editing)
-                WidgetSpan(
-                  alignment: PlaceholderAlignment.baseline,
-                  baseline: TextBaseline.alphabetic,
-                  child: GestureDetector(
-                    onTap: () => setState(() {
-                      _editing = true;
-                      _controller.text =
-                          _reply?['body'] as String? ?? '';
-                    }),
-                    child: Padding(
-                      padding: const EdgeInsetsDirectional.only(
-                          start: 6),
-                      child: Text(
-                        _hasReply ? 'تعديل' : 'رد',
-                        style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
-                            color: AppColors.muted),
+                  style: AppText.of(context).caption
+                      .copyWith(color: AppColors.muted)
+                      .copyWith(color: AppColors.muted),
+                ),
+                if (!_editing)
+                  WidgetSpan(
+                    alignment: PlaceholderAlignment.baseline,
+                    baseline: TextBaseline.alphabetic,
+                    child: GestureDetector(
+                      onTap: () => setState(() {
+                        _editing = true;
+                        _controller.text = _reply?['body'] as String? ?? '';
+                      }),
+                      child: Padding(
+                        padding: const EdgeInsetsDirectional.only(start: 6),
+                        child: Text(
+                          _hasReply ? 'تعديل' : 'رد',
+                          style: AppText.of(context).caption
+                              .copyWith(color: AppColors.muted)
+                              .copyWith(color: AppColors.muted),
+                        ),
                       ),
                     ),
                   ),
-                ),
-            ]),
+              ],
+            ),
           ),
           if (_editing) ...[
             const SizedBox(height: 8),
@@ -320,9 +354,7 @@ class _RoomNoteState extends ConsumerState<_RoomNote> {
                   label: 'احفظ الملاحظة',
                   expand: false,
                   loading: _saving,
-                  onPressed: _controller.text.trim().isEmpty
-                      ? null
-                      : _save,
+                  onPressed: _controller.text.trim().isEmpty ? null : _save,
                 ),
               ],
             ),
@@ -330,8 +362,7 @@ class _RoomNoteState extends ConsumerState<_RoomNote> {
             const SizedBox(height: 8),
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(
-                  horizontal: 10, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               decoration: BoxDecoration(
                 color: AppColors.inputFill,
                 borderRadius: BorderRadius.circular(12),
@@ -339,13 +370,19 @@ class _RoomNoteState extends ConsumerState<_RoomNote> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('ردك المحفوظ',
-                      style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
-                          color: AppColors.labelSection)),
+                  Text(
+                    'ردك المحفوظ',
+                    style: AppText.of(context).caption
+                        .copyWith(color: AppColors.muted)
+                        .copyWith(color: AppColors.labelSection),
+                  ),
                   const SizedBox(height: 2),
-                  Text(_reply!['body'] as String? ?? '',
-                      style: AppText.of(context).caption.copyWith(color: AppColors.muted)
-                          .copyWith(color: AppColors.body)),
+                  Text(
+                    _reply!['body'] as String? ?? '',
+                    style: AppText.of(context).caption
+                        .copyWith(color: AppColors.muted)
+                        .copyWith(color: AppColors.body),
+                  ),
                 ],
               ),
             ),

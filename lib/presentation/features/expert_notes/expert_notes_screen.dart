@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/app_failure.dart';
 import '../../../widgets/app_loading_bar.dart';
 import '../../../widgets/omran_back_button.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,13 +15,14 @@ import '../../../widgets/omran_dialogs.dart';
 import 'expert_notes_view.dart';
 import '../../../widgets/app_refresh.dart';
 
-final _notesProvider = FutureProvider.autoDispose.family<
-    List<({RequestPhoto photo, List<PhotoAnnotation> notes})>, String>(
-  (ref, requestId) {
-    ref.watch(realtimeDbTickProvider);
-    return ref.watch(quoteRepositoryProvider).fetchAnnotatedPhotos(requestId);
-  },
-);
+final _notesProvider = FutureProvider.autoDispose
+    .family<List<({RequestPhoto photo, List<PhotoAnnotation> notes})>, String>((
+      ref,
+      requestId,
+    ) {
+      ref.watch(realtimeDbTickProvider);
+      return ref.watch(quoteRepositoryProvider).fetchAnnotatedPhotos(requestId);
+    });
 
 final _signedUrlProvider = FutureProvider.autoDispose.family<String, String>(
   (ref, path) =>
@@ -45,54 +47,59 @@ class ExpertNotesScreen extends ConsumerWidget {
           child: OmranBackButton(),
         ),
         leadingWidth: 56,
-        toolbarHeight: 48,title: const Text('ملاحظات الخبير')),
+        toolbarHeight: 48,
+        title: const Text('ملاحظات الخبير'),
+      ),
       body: AppRefresh(
-        onRefresh: () => refreshAll(ref, <ProviderOrFamily>[
-          _notesProvider(requestId),
-        ]),
+        onRefresh: () =>
+            refreshAll(ref, <ProviderOrFamily>[_notesProvider(requestId)]),
         child: notes.when(
-        loading: () => const AppLoadingBar(),
-        error: (_, __) => AppErrorState(
-          title: 'مش قادرين نحمّل الملاحظات',
-          onRetry: () => ref.invalidate(_notesProvider(requestId)),
-        ),
-        data: (items) {
-          final groups = <OmranPhotoNotes>[];
-          for (var i = 0; i < items.length; i++) {
-            final item = items[i];
-            final url = ref
-                    .watch(_signedUrlProvider(item.photo.storagePath))
-                    .valueOrNull ??
-                '';
-            groups.add(OmranPhotoNotes(
-              index: i + 1,
-              imageUrl: url,
-              notes: [
-                for (var n = 0; n < item.notes.length; n++)
-                  OmranExpertNote(
-                    id: item.notes[n].id,
-                    title: 'ملاحظة ${arDigits(n + 1)}',
-                    meta: 'أوضة ${arDigits(item.photo.roomIndex + 1)} · '
-                        'صورة ${arDigits(i + 1)}',
-                    body: item.notes[n].text,
-                    reply: item.notes[n].reply,
-                  ),
-              ],
-              pins: [
-                for (var n = 0; n < item.notes.length; n++)
-                  OmranNotePin(
-                    number: n + 1,
-                    dx: item.notes[n].x,
-                    dy: item.notes[n].y,
-                  ),
-              ],
-            ));
-          }
-          return ExpertNotesView(
-            groups: groups,
-            onReply: (group, note) => _replyTo(context, ref, items, note),
-          );
-        },
+          loading: () => const AppLoadingBar(),
+          error: (_, __) => AppErrorState(
+            title: 'مش قادرين نحمّل الملاحظات',
+            onRetry: () => ref.invalidate(_notesProvider(requestId)),
+          ),
+          data: (items) {
+            final groups = <OmranPhotoNotes>[];
+            for (var i = 0; i < items.length; i++) {
+              final item = items[i];
+              final url =
+                  ref
+                      .watch(_signedUrlProvider(item.photo.storagePath))
+                      .valueOrNull ??
+                  '';
+              groups.add(
+                OmranPhotoNotes(
+                  index: i + 1,
+                  imageUrl: url,
+                  notes: [
+                    for (var n = 0; n < item.notes.length; n++)
+                      OmranExpertNote(
+                        id: item.notes[n].id,
+                        title: 'ملاحظة ${arDigits(n + 1)}',
+                        meta:
+                            'أوضة ${arDigits(item.photo.roomIndex + 1)} · '
+                            'صورة ${arDigits(i + 1)}',
+                        body: item.notes[n].text,
+                        reply: item.notes[n].reply,
+                      ),
+                  ],
+                  pins: [
+                    for (var n = 0; n < item.notes.length; n++)
+                      OmranNotePin(
+                        number: n + 1,
+                        dx: item.notes[n].x,
+                        dy: item.notes[n].y,
+                      ),
+                  ],
+                ),
+              );
+            }
+            return ExpertNotesView(
+              groups: groups,
+              onReply: (group, note) => _replyTo(context, ref, items, note),
+            );
+          },
         ),
       ),
     );
@@ -132,9 +139,11 @@ class ExpertNotesScreen extends ConsumerWidget {
     } catch (e) {
       logError('expert_notes_screen._replyTo', e);
       if (context.mounted) {
-        showOmranToast(context, 'حصلت مشكلة، جرّب تاني.');
+        showOmranToast(
+          context,
+          failureFrom(e, operation: 'reply_photo_annotation').message,
+        );
       }
     }
   }
 }
-

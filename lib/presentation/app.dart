@@ -50,6 +50,7 @@ import 'features/payment/proof_screens.dart';
 import 'features/payment/transfer_screen.dart';
 import 'features/journey/order_contract_screen.dart';
 import 'features/journey/order_production_screen.dart';
+import 'features/journey/stage_detail_screen.dart';
 import 'features/journey/order_review_screen.dart';
 import 'features/quote_doc/quote_approved_screen.dart';
 import 'features/quote_doc/quote_arrival_screen.dart';
@@ -130,9 +131,9 @@ final routerProvider = Provider<GoRouter>((ref) {
     // مسار مش معروف: صفحة عربية بدل صفحة الخطأ الافتراضية بتاعة الراوتر.
     errorBuilder: (BuildContext context, GoRouterState state) =>
         AppRouteNotFoundPage(
-      location: state.uri.toString(),
-      onHome: () => context.go('/home'),
-    ),
+          location: state.uri.toString(),
+          onHome: () => context.go('/home'),
+        ),
     redirect: (context, state) {
       final loc = state.matchedLocation;
       // The splash gates itself and navigates to '/' when done.
@@ -148,8 +149,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       final onAuthFlow = loc.startsWith('/auth/');
       // Legal pages are static copy; the signup terms line links to them
       // before a session exists.
-      final publicLegal = loc == '/account/legal/terms' ||
-          loc == '/account/legal/privacy';
+      final publicLegal =
+          loc == '/account/legal/terms' || loc == '/account/legal/privacy';
       if (!loggedIn && !onAuthFlow && !publicLegal) return '/auth/login';
       if (loggedIn &&
           onAuthFlow &&
@@ -158,10 +159,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         return profileReady && !profileComplete ? '/profile' : '/home';
       }
       // بروفايل ناقص = ممنوع أي مكان تاني غير شاشة إكمال البيانات.
-      if (loggedIn &&
-          profileReady &&
-          !profileComplete &&
-          loc != '/profile') {
+      if (loggedIn && profileReady && !profileComplete && loc != '/profile') {
         return '/profile';
       }
       return null;
@@ -194,8 +192,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/auth/reset', builder: (_, __) => const ResetScreen()),
       GoRoute(
         path: '/auth/success',
-        builder: (_, state) =>
-            SuccessScreen(email: state.extra as String?),
+        builder: (_, state) => SuccessScreen(email: state.extra as String?),
       ),
       GoRoute(path: '/profile', builder: (_, __) => const ProfileScreen()),
       GoRoute(
@@ -298,9 +295,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/request/:id/budget',
-        builder: (_, state) => OrderBudgetScreen(
-          requestId: state.pathParameters['id']!,
-        ),
+        builder: (_, state) =>
+            OrderBudgetScreen(requestId: state.pathParameters['id']!),
       ),
       // Request detail (status, rejection reason, resubmit).
       GoRoute(
@@ -379,7 +375,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       // العرض نفسها. أي لينك قديم بيروح لصفحة العرض الحالية.
       GoRoute(
         path: '/request/:id/versions',
-        redirect: (_, state) => '/request/${state.pathParameters['id']}/quote-doc',
+        redirect: (_, state) =>
+            '/request/${state.pathParameters['id']}/quote-doc',
       ),
       // قايمة عروض الطلب — صف لكل أوضة. أوضة واحدة مابتعديش من هنا.
       GoRoute(
@@ -402,6 +399,14 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/order/:id/production',
         builder: (_, state) =>
             OrderProductionScreen(requestId: state.pathParameters['id']!),
+      ),
+      // صفحة مرحلة واحدة: العميل بيدخلها من كارت المرحلة في التنفيذ.
+      GoRoute(
+        path: '/order/:id/stage/:key',
+        builder: (_, state) => StageDetailScreen(
+          requestId: state.pathParameters['id']!,
+          stageKey: state.pathParameters['key']!,
+        ),
       ),
       GoRoute(
         path: '/pay/:requestId/vodafone',
@@ -475,10 +480,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           requestId: state.uri.queryParameters['request'],
         ),
       ),
-      GoRoute(
-        path: '/account/about',
-        builder: (_, __) => const AboutScreen(),
-      ),
+      GoRoute(path: '/account/about', builder: (_, __) => const AboutScreen()),
       GoRoute(
         path: '/account/legal/replacement',
         builder: (_, __) => const LegalScreen(

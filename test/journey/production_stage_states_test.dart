@@ -104,26 +104,26 @@ void main() {
     await pump(tester, _data(['handover']));
     expect(tester.takeException(), isNull);
     expect(find.text('اتخطّت'), findsNWidgets(2));
-    expect(find.text('لسه ما بدأ'), findsNothing);
+    expect(find.text('لسه ما بدأتش'), findsNothing);
   });
 
   testWidgets('التصنيع متسجل: الباقي «لسه ما بدأ» ومفيش «اتخطّت»', (tester) async {
     await pump(tester, _data(['manufacturing']));
     expect(find.text('اتخطّت'), findsNothing);
-    expect(find.text('لسه ما بدأ'), findsNWidgets(2));
+    expect(find.text('لسه ما بدأتش'), findsNWidgets(2));
   });
 
   testWidgets('التصنيع والتسليم متسجلين: التشطيب بس هو اللي «اتخطّت»',
       (tester) async {
     await pump(tester, _data(['manufacturing', 'handover']));
     expect(find.text('اتخطّت'), findsOneWidget);
-    expect(find.text('لسه ما بدأ'), findsNothing);
+    expect(find.text('لسه ما بدأتش'), findsNothing);
   });
 
   testWidgets('مفيش سجل خالص: التلاتة «لسه ما بدأ»', (tester) async {
     await pump(tester, _data(const []));
     expect(find.text('اتخطّت'), findsNothing);
-    expect(find.text('لسه ما بدأ'), findsNWidgets(3));
+    expect(find.text('لسه ما بدأتش'), findsNWidgets(3));
   });
 
   testWidgets('الترتيب ثابت ومفيش وعد بترتيب إجباري تحت الشاشة', (tester) async {
@@ -133,7 +133,9 @@ void main() {
         .map((t) => t.data)
         .where((d) => d == 'التصنيع' || d == 'التشطيب' || d == 'التسليم')
         .toList();
-    expect(titles, ['التصنيع', 'التشطيب', 'التسليم']);
+    // عنوان المرحلة الحالية بيتكرر فوق في كارت «شغالين دلوقتي»، فبنتحقق من
+    // ترتيب صفوف المراحل نفسها.
+    expect(titles.sublist(titles.length - 3), ['التصنيع', 'التشطيب', 'التسليم']);
     expect(find.textContaining('قبل ما اللي بعدها تبدأ'), findsNothing);
   });
 
@@ -142,7 +144,7 @@ void main() {
         status: 'delivered');
     expect(tester.takeException(), isNull);
     expect(find.textContaining('اتسلّم في'), findsOneWidget);
-    expect(find.textContaining('من ١٥ يوم'), findsNothing);
+    expect(find.textContaining('من ١٥'), findsNothing);
     expect(find.byType(LinearProgressIndicator), findsNothing);
     expect(find.text('مدة التنفيذ'), findsNothing);
   });
@@ -156,7 +158,7 @@ void main() {
 
   testWidgets('الطلب اللي لسه شغال: الشريط زي ما هو', (tester) async {
     await pump(tester, _data(['manufacturing']));
-    expect(find.textContaining('من ١٥ يوم'), findsOneWidget);
+    expect(find.textContaining('من ١٥'), findsOneWidget);
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
     expect(find.textContaining('اتسلّم في'), findsNothing);
   });

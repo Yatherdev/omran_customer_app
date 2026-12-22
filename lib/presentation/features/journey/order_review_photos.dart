@@ -1,7 +1,5 @@
 part of 'order_review_screen.dart';
 
-
-
 class _RoomPhotos extends ConsumerStatefulWidget {
   const _RoomPhotos({required this.photos});
   final List<Map<String, dynamic>> photos;
@@ -22,27 +20,26 @@ class _RoomPhotosState extends ConsumerState<_RoomPhotos> {
 
   void _go(int i) {
     if (i < 0 || i >= widget.photos.length) return;
-    _controller.animateToPage(i,
-        duration: const Duration(milliseconds: 250),
-        curve: Curves.easeOut);
+    _controller.animateToPage(
+      i,
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOut,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final photos = widget.photos;
     if (photos.isEmpty) return const SizedBox.shrink();
-    final paths = [
-      for (final p in photos) p['storage_path'] as String? ?? ''
-    ];
-    final urls = ref
-            .watch(_reviewPhotoUrlsProvider(paths.join('\n')))
-            .valueOrNull ??
+    final paths = [for (final p in photos) p['storage_path'] as String? ?? ''];
+    final urls =
+        ref.watch(_reviewPhotoUrlsProvider(paths.join('\n'))).valueOrNull ??
         const <String, String>{};
     final single = photos.length == 1;
     final totalAnnotations = photos.fold<int>(
-        0,
-        (a, p) =>
-            a + ((p['annotations'] as List?) ?? const []).length);
+      0,
+      (a, p) => a + ((p['annotations'] as List?) ?? const []).length,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -73,37 +70,35 @@ class _RoomPhotosState extends ConsumerState<_RoomPhotos> {
                         initial: i,
                       ),
                       child: LayoutBuilder(
-                      builder: (ctx, c) => Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          urls[path] != null
-                              ? AppImage(url: urls[path]!, fit: BoxFit.cover)
-                              : Container(color: AppColors.oak200),
-                          for (var k = 0;
-                              k < annotations.length;
-                              k++) ...[
-                            Builder(builder: (_) {
-                              final px =
-                                  (annotations[k]['x'] as num?)
+                        builder: (ctx, c) => Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            urls[path] != null
+                                ? AppImage(url: urls[path]!, fit: BoxFit.cover)
+                                : Container(color: AppColors.oak200),
+                            for (var k = 0; k < annotations.length; k++) ...[
+                              Builder(
+                                builder: (_) {
+                                  final px = (annotations[k]['x'] as num?)
                                       ?.toDouble();
-                              final py =
-                                  (annotations[k]['y'] as num?)
+                                  final py = (annotations[k]['y'] as num?)
                                       ?.toDouble();
-                              if (px == null || py == null) {
-                                return const SizedBox.shrink();
-                              }
-                              // نفس حساب شاشة ملاحظات الخبير: pin_math
-                              // بتظبط النسبة الغلط على حد الصورة.
-                              return Positioned(
-                                left: pinLeft(px, c.maxWidth, 26),
-                                top: pinTop(py, c.maxHeight, 26),
-                                child: _Pin(number: k + 1),
-                              );
-                            }),
+                                  if (px == null || py == null) {
+                                    return const SizedBox.shrink();
+                                  }
+                                  // نفس حساب شاشة ملاحظات الخبير: pin_math
+                                  // بتظبط النسبة الغلط على حد الصورة.
+                                  return Positioned(
+                                    left: pinLeft(px, c.maxWidth, 26),
+                                    top: pinTop(py, c.maxHeight, 26),
+                                    child: _Pin(number: k + 1),
+                                  );
+                                },
+                              ),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
-                    ),
                     );
                   },
                 ),
@@ -145,7 +140,8 @@ class _RoomPhotosState extends ConsumerState<_RoomPhotos> {
             children: [
               Text(
                 'صورة ${formatCountAr(_index + 1)} من ${formatCountAr(photos.length)}',
-                style: AppText.of(context).caption.copyWith(color: AppColors.muted)
+                style: AppText.of(context).caption
+                    .copyWith(color: AppColors.muted)
                     .copyWith(color: AppColors.disabledText),
               ),
               const Spacer(),
@@ -155,9 +151,7 @@ class _RoomPhotosState extends ConsumerState<_RoomPhotos> {
                   height: 6,
                   margin: const EdgeInsetsDirectional.only(start: 4),
                   decoration: BoxDecoration(
-                    color: i == _index
-                        ? AppColors.primary
-                        : AppColors.oak400,
+                    color: i == _index ? AppColors.primary : AppColors.oak400,
                     borderRadius: BorderRadius.circular(3),
                   ),
                 ),
@@ -166,9 +160,12 @@ class _RoomPhotosState extends ConsumerState<_RoomPhotos> {
         ],
         const SizedBox(height: 8),
         if (totalAnnotations == 0)
-          Text('مفيش تعليقات على الصور في الأوضة دي.',
-              style: AppText.of(context).caption.copyWith(color: AppColors.muted)
-                  .copyWith(color: AppColors.disabledText))
+          Text(
+            'مفيش تعليقات على الصور في الأوضة دي.',
+            style: AppText.of(context).caption
+                .copyWith(color: AppColors.muted)
+                .copyWith(color: AppColors.disabledText),
+          )
         else
           _PhotoAnnotations(photo: photos[_index]),
       ],
@@ -191,9 +188,12 @@ class _Pin extends StatelessWidget {
         border: Border.all(color: Colors.white, width: 2),
       ),
       alignment: Alignment.center,
-      child: Text('$number',
-          style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
-              color: AppColors.onAccent)),
+      child: Text(
+        '$number',
+        style: AppText.of(context).caption
+            .copyWith(color: AppColors.muted)
+            .copyWith(color: AppColors.onAccent),
+      ),
     );
   }
 }
@@ -216,24 +216,24 @@ class _RailArrow extends StatelessWidget {
       button: true,
       label: label,
       child: GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: Container(
-        width: 34,
-        height: 34,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          shape: BoxShape.circle,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.12),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
-            ),
-          ],
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Container(
+          width: 34,
+          height: 34,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.12),
+                blurRadius: 6,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Icon(icon, size: 20, color: AppColors.primary),
         ),
-        child: Icon(icon, size: 20, color: AppColors.primary),
-      ),
       ),
     );
   }
@@ -255,9 +255,12 @@ class _PhotoAnnotations extends StatelessWidget {
         const SizedBox(height: 8),
         Align(
           alignment: AlignmentDirectional.centerStart,
-          child: Text('تعليقات على الصورة دي',
-              style: AppText.of(context).caption.copyWith(color: AppColors.muted)
-                  .copyWith(color: AppColors.disabledText)),
+          child: Text(
+            'تعليقات على الصورة دي',
+            style: AppText.of(context).caption
+                .copyWith(color: AppColors.muted)
+                .copyWith(color: AppColors.disabledText),
+          ),
         ),
         const SizedBox(height: 6),
         for (var i = 0; i < annotations.length; i++) ...[
@@ -274,32 +277,42 @@ class _PhotoAnnotations extends StatelessWidget {
                     shape: BoxShape.circle,
                   ),
                   alignment: Alignment.center,
-                  child: Text('${i + 1}',
-                      style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
-                          color: AppColors.onAccent)),
+                  child: Text(
+                    '${i + 1}',
+                    style: AppText.of(context).caption
+                        .copyWith(color: AppColors.muted)
+                        .copyWith(color: AppColors.onAccent),
+                  ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(annotations[i]['text'] as String? ?? '',
-                          style: AppText.of(context).caption.copyWith(color: AppColors.muted)
-                              .copyWith(color: AppColors.muted)),
-                      Builder(builder: (_) {
-                        final reply =
-                            (annotations[i]['reply'] as String? ?? '')
-                                .trim();
-                        if (reply.isEmpty) {
-                          return const SizedBox.shrink();
-                        }
-                        return Padding(
-                          padding: const EdgeInsets.only(top: 2),
-                          child: Text('ردك: $reply',
-                              style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
-                                  color: AppColors.muted)),
-                        );
-                      }),
+                      Text(
+                        annotations[i]['text'] as String? ?? '',
+                        style: AppText.of(context).caption
+                            .copyWith(color: AppColors.muted)
+                            .copyWith(color: AppColors.muted),
+                      ),
+                      Builder(
+                        builder: (_) {
+                          final reply =
+                              (annotations[i]['reply'] as String? ?? '').trim();
+                          if (reply.isEmpty) {
+                            return const SizedBox.shrink();
+                          }
+                          return Padding(
+                            padding: const EdgeInsets.only(top: 2),
+                            child: Text(
+                              'ردك: $reply',
+                              style: AppText.of(context).caption
+                                  .copyWith(color: AppColors.muted)
+                                  .copyWith(color: AppColors.muted),
+                            ),
+                          );
+                        },
+                      ),
                     ],
                   ),
                 ),
@@ -311,7 +324,6 @@ class _PhotoAnnotations extends StatelessWidget {
     );
   }
 }
-
 
 class _ReviewFooter extends ConsumerStatefulWidget {
   const _ReviewFooter({
@@ -346,7 +358,12 @@ class _ReviewFooterState extends ConsumerState<_ReviewFooter> {
       ref.invalidate(_reviewProvider(widget.requestId));
     } catch (e) {
       logError('order_review_screen._ReviewFooter._send', e);
-      if (mounted) showOmranToast(context, 'حصلت مشكلة، جرّب تاني.');
+      if (mounted) {
+        showOmranToast(
+          context,
+          failureFrom(e, operation: 'send_note_replies').message,
+        );
+      }
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -373,7 +390,8 @@ class _ReviewFooterState extends ConsumerState<_ReviewFooter> {
                     ? Text(
                         'الردود اللي بتحفظها على الملاحظات بتتبعت للفني كلها مرة واحدة',
                         textAlign: TextAlign.center,
-                        style: AppText.of(context).caption.copyWith(color: AppColors.muted)
+                        style: AppText.of(context).caption
+                            .copyWith(color: AppColors.muted)
                             .copyWith(color: AppColors.muted),
                       )
                     : null,
@@ -436,19 +454,22 @@ class _DisabledSend extends StatelessWidget {
         color: AppColors.cardBottom,
         borderRadius: BorderRadius.circular(12),
       ),
-      child: Text('إرسال تعليقي للفني',
-          style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
-              color: AppColors.disabledText)),
+      child: Text(
+        'إرسال تعليقي للفني',
+        style: AppText.of(context).caption
+            .copyWith(color: AppColors.muted)
+            .copyWith(color: AppColors.disabledText),
+      ),
     );
   }
 }
 
-
 class _ChangeCard extends StatelessWidget {
-  const _ChangeCard(
-      {required this.change,
-      required this.busy,
-      required this.onRespond});
+  const _ChangeCard({
+    required this.change,
+    required this.busy,
+    required this.onRespond,
+  });
   final Map<String, dynamic> change;
   final bool busy;
   final Future<void> Function(String, bool) onRespond;
@@ -466,10 +487,12 @@ class _ChangeCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: const BorderDirectional(start: BorderSide(color: AppColors.accent, width: 3),
-            top: BorderSide(color: AppColors.hairline),
-            end: BorderSide(color: AppColors.hairline),
-            bottom: BorderSide(color: AppColors.hairline)),
+        border: const BorderDirectional(
+          start: BorderSide(color: AppColors.accent, width: 3),
+          top: BorderSide(color: AppColors.hairline),
+          end: BorderSide(color: AppColors.hairline),
+          bottom: BorderSide(color: AppColors.hairline),
+        ),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
       child: Column(
@@ -477,37 +500,52 @@ class _ChangeCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text('تغيير مطلوب', style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading)),
+              Text(
+                'تغيير مطلوب',
+                style: AppText.of(
+                  context,
+                ).sectionTitle.copyWith(color: AppColors.heading),
+              ),
               const Spacer(),
               JourneyChip(label: chip, fg: fg, bg: bg),
             ],
           ),
           const SizedBox(height: AppSpace.x2),
           Text.rich(
-            TextSpan(children: [
-              TextSpan(text: 'هنغيّر المقاس من '),
-              TextSpan(
-                  text: change['from'] as String? ?? '',
-                  style: const TextStyle(fontWeight: FontWeight.w700)),
-              TextSpan(text: ' لـ '),
-              TextSpan(
-                  text: change['to'] as String? ?? '',
-                  style: const TextStyle(fontWeight: FontWeight.w700)),
-              if (saving != null) ...[
-                const TextSpan(text: ' — هيوفّر '),
+            TextSpan(
+              children: [
+                TextSpan(text: 'هنغيّر المقاس من '),
                 TextSpan(
+                  text: change['from'] as String? ?? '',
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                TextSpan(text: ' لـ '),
+                TextSpan(
+                  text: change['to'] as String? ?? '',
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                if (saving != null) ...[
+                  const TextSpan(text: ' — هيوفّر '),
+                  TextSpan(
                     text: formatEgp(saving),
-                    style: const TextStyle(fontWeight: FontWeight.w700)),
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ],
               ],
-            ]),
-            style: AppText.of(context).caption.copyWith(color: AppColors.muted)
+            ),
+            style: AppText.of(context).caption
+                .copyWith(color: AppColors.muted)
                 .copyWith(color: AppColors.muted),
           ),
           const SizedBox(height: 6),
           const Divider(height: 1, color: AppColors.rowLine),
           const SizedBox(height: 6),
-          Text('لو مش موافق مش هيتعمل أي تغيير والطلب يفضل زي ما هو.',
-              style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.disabledText)),
+          Text(
+            'لو مش موافق مش هيتعمل أي تغيير والطلب يفضل زي ما هو.',
+            style: AppText.of(context).caption
+                .copyWith(color: AppColors.muted)
+                .copyWith(color: AppColors.disabledText),
+          ),
           if (state == 'pending' || state == null) ...[
             const SizedBox(height: 10),
             Row(
@@ -517,8 +555,7 @@ class _ChangeCard extends StatelessWidget {
                   child: AppButton(
                     label: 'موافق على التعديل',
                     loading: busy,
-                    onPressed: () =>
-                        onRespond(change['id'] as String, true),
+                    onPressed: () => onRespond(change['id'] as String, true),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -527,8 +564,7 @@ class _ChangeCard extends StatelessWidget {
                     label: 'ارفض التعديل',
                     onPressed: busy
                         ? null
-                        : () =>
-                            onRespond(change['id'] as String, false),
+                        : () => onRespond(change['id'] as String, false),
                   ),
                 ),
               ],

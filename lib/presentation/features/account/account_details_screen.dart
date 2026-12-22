@@ -1,4 +1,5 @@
 import '../../../core/formatters.dart';
+import '../../../core/app_failure.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -70,7 +71,8 @@ class _AccountDetailsScreenState extends ConsumerState<AccountDetailsScreen> {
   }
 
   void _markDirty() {
-    final dirty = _name.text != _initialName ||
+    final dirty =
+        _name.text != _initialName ||
         _phone.text != _initialPhone ||
         _area.text != _initialArea ||
         _email.text != _initialEmail ||
@@ -152,7 +154,7 @@ class _AccountDetailsScreenState extends ConsumerState<AccountDetailsScreen> {
       logError('account_details_screen._save', e);
       setState(() {
         _saving = false;
-        _error = 'حصلت مشكلة، جرّب تاني.';
+        _error = failureFrom(e, operation: 'save_profile').message;
       });
     }
   }
@@ -218,7 +220,9 @@ class _AccountDetailsScreenState extends ConsumerState<AccountDetailsScreen> {
                         children: [
                           Text(
                             'تاريخ الميلاد',
-                            style: AppText.of(context).body.copyWith(color: AppColors.body),
+                            style: AppText.of(
+                              context,
+                            ).body.copyWith(color: AppColors.body),
                           ),
                           const SizedBox(height: AppSpace.x1),
                           InkWell(
@@ -237,11 +241,13 @@ class _AccountDetailsScreenState extends ConsumerState<AccountDetailsScreen> {
                               ),
                               child: Text(
                                 birthLabel,
-                                style: AppText.of(context).body.copyWith(color: AppColors.body).copyWith(
-                                  color: _birthDate == null
-                                      ? AppColors.oak500
-                                      : AppColors.deepText,
-                                ),
+                                style: AppText.of(context).body
+                                    .copyWith(color: AppColors.body)
+                                    .copyWith(
+                                      color: _birthDate == null
+                                          ? AppColors.oak500
+                                          : AppColors.deepText,
+                                    ),
                               ),
                             ),
                           ),
