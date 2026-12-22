@@ -15,6 +15,12 @@ enum ProductionDirection {
 
   /// شبكة الأيام: الشهر كله باين كخلايا، والمراحل كروت تحته.
   days,
+
+  /// هادي: صفحة نصية، مساحات بيضا، وخطوط رفيعة بدل الكروت.
+  calmText,
+
+  /// هادي بهامش: عنوان صغير في الهامش لكل قسم، والمحتوى جنبه.
+  calmMargin,
 }
 
 /// «التنفيذ والتسليم»: قصة واحدة مقروءة من فوق لتحت —
@@ -42,7 +48,7 @@ class ProductionView extends StatelessWidget {
     this.facts = const <(String, String)>[],
     this.onStageTap,
     this.footNote,
-    this.direction = ProductionDirection.hero,
+    this.direction = ProductionDirection.calmText,
     this.dayNumber,
     this.totalDays,
   });
@@ -100,6 +106,46 @@ class ProductionView extends StatelessWidget {
         ? null
         : 'المرحلة ${formatCountAr(recorded)} من ${formatCountAr(stages.length)}';
 
+    if (direction == ProductionDirection.calmText) {
+      return _CalmTextDirection(
+        progressLabel: progressLabel,
+        progressValue: progressValue,
+        progress: progress,
+        progressNote: progressNote,
+        showProgress: showProgress,
+        stages: stages,
+        currentTitle: currentTitle,
+        currentSubtitle: currentSubtitle,
+        currentNote: currentNote,
+        currentDelayReason: currentDelayReason,
+        nextLine: nextLine,
+        facts: facts,
+        onChat: onChat,
+        onDelivery: onDelivery,
+        onStageTap: onStageTap,
+        footNote: footNote,
+      );
+    }
+    if (direction == ProductionDirection.calmMargin) {
+      return _CalmMarginDirection(
+        progressLabel: progressLabel,
+        progressValue: progressValue,
+        progress: progress,
+        progressNote: progressNote,
+        showProgress: showProgress,
+        stages: stages,
+        currentTitle: currentTitle,
+        currentSubtitle: currentSubtitle,
+        currentNote: currentNote,
+        currentDelayReason: currentDelayReason,
+        nextLine: nextLine,
+        facts: facts,
+        onChat: onChat,
+        onDelivery: onDelivery,
+        onStageTap: onStageTap,
+        footNote: footNote,
+      );
+    }
     if (direction == ProductionDirection.timeline) {
       return _TimelineDirection(
         progressLabel: progressLabel,
@@ -1382,6 +1428,537 @@ class _StageCardRow extends StatelessWidget {
               color: AppColors.faint,
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// اتجاه هادي (د): صفحة نصية — مساحة بيضا، خطوط رفيعة، وبراون واحد.
+// ---------------------------------------------------------------------------
+
+const _calmPad = AppSpace.s24;
+
+/// خط العرض الكبير: Amiri (نسخ كلاسيكي) — مربوط في التطبيق ومحمّل في التستات.
+const _displayFamily = 'Amiri';
+
+TextStyle _calmDisplay(BuildContext context, {double size = 34}) =>
+    AppText.of(context).pageTitle.copyWith(
+      fontFamily: _displayFamily,
+      fontSize: size,
+      height: 1.5,
+      fontWeight: FontWeight.w700,
+      color: AppColors.heading,
+    );
+
+TextStyle _calmTitle(BuildContext context, {double size = 25}) =>
+    AppText.of(context).sectionTitle.copyWith(
+      fontFamily: _displayFamily,
+      fontSize: size,
+      height: 1.6,
+      fontWeight: FontWeight.w700,
+      color: AppColors.heading,
+    );
+
+/// ليبل صغير فوق كل قيمة — نفس المقاس والمكان في كل الصفحة.
+TextStyle _calmLabel(BuildContext context) => AppText.of(
+  context,
+).caption.copyWith(fontSize: 11.5, height: 1.7, color: AppColors.faint);
+
+/// قيمة: بني غامق، مش رمادي.
+TextStyle _calmValue(BuildContext context) => AppText.of(
+  context,
+).body.copyWith(fontSize: 14, height: 1.9, color: AppColors.heading);
+
+/// خط فاصل رفيع بدل حدود الكروت.
+Widget _rule() => Container(height: 1, color: AppColors.dividerSoft);
+
+class _CalmTextDirection extends StatelessWidget {
+  const _CalmTextDirection({
+    required this.progressLabel,
+    required this.progressValue,
+    required this.progress,
+    required this.showProgress,
+    required this.stages,
+    required this.onChat,
+    this.progressNote,
+    this.currentTitle,
+    this.currentSubtitle,
+    this.currentNote,
+    this.currentDelayReason,
+    this.nextLine,
+    this.facts = const <(String, String)>[],
+    this.onDelivery,
+    this.onStageTap,
+    this.footNote,
+  });
+
+  final String progressLabel;
+  final String progressValue;
+  final double progress;
+  final bool showProgress;
+  final String? progressNote;
+  final List<ProductionStage> stages;
+  final String? currentTitle;
+  final String? currentSubtitle;
+  final String? currentNote;
+  final String? currentDelayReason;
+  final String? nextLine;
+  final List<(String, String)> facts;
+  final VoidCallback onChat;
+  final VoidCallback? onDelivery;
+  final ValueChanged<ProductionStage>? onStageTap;
+  final String? footNote;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppText.of(context);
+    return ListView(
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        _calmPad,
+        AppSpace.s16,
+        _calmPad,
+        AppSpace.s48,
+      ),
+      children: [
+        Text(progressLabel, style: _calmLabel(context)),
+        const SizedBox(height: AppSpace.s6),
+        Text(progressValue, style: _calmDisplay(context)),
+        if (showProgress) ...[
+          const SizedBox(height: AppSpace.s12),
+          _CalmProgress(value: progress),
+        ],
+        if (progressNote != null) ...[
+          const SizedBox(height: AppSpace.s12),
+          Text(
+            progressNote!,
+            style: text.caption.copyWith(color: AppColors.muted, height: 1.6),
+          ),
+        ],
+        const SizedBox(height: AppSpace.s24),
+        _rule(),
+        const SizedBox(height: AppSpace.s20),
+        if (currentTitle != null) ...[
+          Text(currentTitle!, style: _calmTitle(context)),
+          if (currentSubtitle != null) ...[
+            const SizedBox(height: AppSpace.s4),
+            Text(
+              currentSubtitle!,
+              style: text.caption.copyWith(color: AppColors.faint),
+            ),
+          ],
+          if (currentNote != null && currentNote!.isNotEmpty) ...[
+            const SizedBox(height: AppSpace.s10),
+            Text(
+              currentNote!,
+              style: text.body.copyWith(color: AppColors.body, height: 1.7),
+            ),
+          ],
+          if (currentDelayReason != null) ...[
+            const SizedBox(height: AppSpace.s6),
+            Text(
+              'سبب التأخير: $currentDelayReason',
+              style: text.caption.copyWith(color: AppColors.danger),
+            ),
+          ],
+          if (nextLine != null) ...[
+            const SizedBox(height: AppSpace.s10),
+            Text(
+              nextLine!,
+              style: text.caption.copyWith(color: AppColors.faint),
+            ),
+          ],
+          const SizedBox(height: AppSpace.s20),
+          _rule(),
+        ],
+        const SizedBox(height: AppSpace.s8),
+        for (var i = 0; i < stages.length; i++) ...[
+          _CalmStageRow(
+            stage: stages[i],
+            onTap: onStageTap == null ? null : () => onStageTap!(stages[i]),
+          ),
+          if (i != stages.length - 1) _rule(),
+        ],
+        const SizedBox(height: AppSpace.s20),
+        if (facts.isNotEmpty) ...[
+          _rule(),
+          const SizedBox(height: AppSpace.s16),
+          _CalmFacts(facts: facts),
+          const SizedBox(height: AppSpace.s16),
+        ],
+        _rule(),
+        const SizedBox(height: AppSpace.s8),
+        _CalmAction(
+          icon: Icons.chat_bubble_outline,
+          label: 'محادثة الفني',
+          onTap: onChat,
+        ),
+        if (onDelivery != null)
+          _CalmAction(
+            icon: Icons.local_shipping_outlined,
+            label: 'الاستلام والتقييم',
+            onTap: onDelivery!,
+            accent: true,
+          ),
+        if (footNote != null) ...[
+          const SizedBox(height: AppSpace.s8),
+          Text(footNote!, style: text.caption.copyWith(color: AppColors.faint)),
+        ],
+      ],
+    );
+  }
+}
+
+/// صف مرحلة بلا صندوق: اسم، حالة، وسهم — والخط الفاصل بينه وبين اللي بعده.
+class _CalmStageRow extends StatelessWidget {
+  const _CalmStageRow({required this.stage, this.onTap});
+
+  final ProductionStage stage;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppText.of(context);
+    final isCurrent = stage.state == StageState.current;
+    final state = formatDateAr(stage.happenedOn).isEmpty
+        ? stage.stateAr
+        : 'بدأت ${formatDateAr(stage.happenedOn)}';
+
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.s14),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    stage.title,
+                    style: text.body.copyWith(
+                      color: AppColors.heading,
+                      fontWeight: isCurrent ? FontWeight.w600 : FontWeight.w400,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpace.s3),
+                  Text(
+                    state,
+                    style: text.caption.copyWith(
+                      color: isCurrent ? AppColors.primary : AppColors.faint,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (stage.hasPhotos)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(end: AppSpace.s8),
+                child: Text(
+                  '${formatCountAr(stage.photos.length)} صورة',
+                  style: text.caption.copyWith(color: AppColors.faint),
+                ),
+              ),
+            if (stage.isOpenable)
+              const Icon(
+                Icons.chevron_left,
+                size: AppIconSize.md,
+                color: AppColors.faint,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// الحقائق كسطرين هادين، مش شبكة.
+class _CalmFacts extends StatelessWidget {
+  const _CalmFacts({required this.facts});
+
+  final List<(String, String)> facts;
+
+  @override
+  Widget build(BuildContext context) {
+    // شبكة عمودين: نفس مكان الليبل والقيمة في كل خلية.
+    final rows = <Widget>[];
+    for (var i = 0; i < facts.length; i += 2) {
+      final a = facts[i];
+      final b = i + 1 < facts.length ? facts[i + 1] : null;
+      rows.add(
+        Padding(
+          padding: EdgeInsets.only(top: i == 0 ? 0 : AppSpace.s10),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(a.$1, style: _calmLabel(context)),
+                    const SizedBox(height: AppSpace.s2),
+                    Text(a.$2, style: _calmValue(context)),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpace.s16),
+              Expanded(
+                child: b == null
+                    ? const SizedBox.shrink()
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(b.$1, style: _calmLabel(context)),
+                          const SizedBox(height: AppSpace.s2),
+                          Text(b.$2, style: _calmValue(context)),
+                        ],
+                      ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: rows);
+  }
+}
+
+/// فعل واحد كنص وسهم، بدون كارت.
+class _CalmAction extends StatelessWidget {
+  const _CalmAction({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.accent = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final bool accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppText.of(context);
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.s14),
+        child: Row(
+          children: [
+            Icon(
+              icon,
+              size: AppIconSize.sm,
+              color: accent ? AppColors.primary : AppColors.muted,
+            ),
+            const SizedBox(width: AppSpace.s10),
+            Expanded(
+              child: Text(
+                label,
+                style: text.body.copyWith(
+                  color: accent ? AppColors.primary : AppColors.body,
+                  fontWeight: accent ? FontWeight.w600 : FontWeight.w400,
+                ),
+              ),
+            ),
+            const Icon(
+              Icons.chevron_left,
+              size: AppIconSize.md,
+              color: AppColors.faint,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// اتجاه هادي (هـ): نفس الهدوء، بهامش فيه عنوان صغير لكل قسم.
+// ---------------------------------------------------------------------------
+
+class _CalmMarginDirection extends StatelessWidget {
+  const _CalmMarginDirection({
+    required this.progressLabel,
+    required this.progressValue,
+    required this.progress,
+    required this.showProgress,
+    required this.stages,
+    required this.onChat,
+    this.progressNote,
+    this.currentTitle,
+    this.currentSubtitle,
+    this.currentNote,
+    this.currentDelayReason,
+    this.nextLine,
+    this.facts = const <(String, String)>[],
+    this.onDelivery,
+    this.onStageTap,
+    this.footNote,
+  });
+
+  final String progressLabel;
+  final String progressValue;
+  final double progress;
+  final bool showProgress;
+  final String? progressNote;
+  final List<ProductionStage> stages;
+  final String? currentTitle;
+  final String? currentSubtitle;
+  final String? currentNote;
+  final String? currentDelayReason;
+  final String? nextLine;
+  final List<(String, String)> facts;
+  final VoidCallback onChat;
+  final VoidCallback? onDelivery;
+  final ValueChanged<ProductionStage>? onStageTap;
+  final String? footNote;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppText.of(context);
+
+    Widget block(String label, Widget child) => Padding(
+      padding: const EdgeInsets.only(top: AppSpace.s20),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 76,
+            child: Text(
+              label,
+              style: text.caption.copyWith(color: AppColors.faint),
+            ),
+          ),
+          const SizedBox(width: AppSpace.s12),
+          Expanded(child: child),
+        ],
+      ),
+    );
+
+    return ListView(
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        _calmPad,
+        AppSpace.s20,
+        _calmPad,
+        AppSpace.s48,
+      ),
+      children: [
+        Text(progressValue, style: _calmDisplay(context)),
+        if (showProgress) ...[
+          const SizedBox(height: AppSpace.s12),
+          _CalmProgress(value: progress),
+        ],
+        if (progressNote != null) ...[
+          const SizedBox(height: AppSpace.s12),
+          Text(
+            progressNote!,
+            style: text.caption.copyWith(color: AppColors.muted, height: 1.6),
+          ),
+        ],
+        if (currentTitle != null)
+          block(
+            'الحالية',
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(currentTitle!, style: _calmTitle(context)),
+                if (currentSubtitle != null) ...[
+                  const SizedBox(height: AppSpace.s4),
+                  Text(
+                    currentSubtitle!,
+                    style: text.caption.copyWith(color: AppColors.faint),
+                  ),
+                ],
+                if (currentNote != null && currentNote!.isNotEmpty) ...[
+                  const SizedBox(height: AppSpace.s10),
+                  Text(
+                    currentNote!,
+                    style: text.body.copyWith(
+                      color: AppColors.body,
+                      height: 1.7,
+                    ),
+                  ),
+                ],
+                if (currentDelayReason != null) ...[
+                  const SizedBox(height: AppSpace.s6),
+                  Text(
+                    'سبب التأخير: $currentDelayReason',
+                    style: text.caption.copyWith(color: AppColors.danger),
+                  ),
+                ],
+                if (nextLine != null) ...[
+                  const SizedBox(height: AppSpace.s10),
+                  Text(
+                    nextLine!,
+                    style: text.caption.copyWith(color: AppColors.faint),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        block(
+          'المراحل',
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var i = 0; i < stages.length; i++) ...[
+                _CalmStageRow(
+                  stage: stages[i],
+                  onTap: onStageTap == null
+                      ? null
+                      : () => onStageTap!(stages[i]),
+                ),
+                if (i != stages.length - 1) _rule(),
+              ],
+            ],
+          ),
+        ),
+        if (facts.isNotEmpty) block('الطلب', _CalmFacts(facts: facts)),
+        Padding(
+          padding: const EdgeInsets.only(top: AppSpace.s20),
+          child: _rule(),
+        ),
+        _CalmAction(
+          icon: Icons.chat_bubble_outline,
+          label: 'محادثة الفني',
+          onTap: onChat,
+        ),
+        if (onDelivery != null)
+          _CalmAction(
+            icon: Icons.local_shipping_outlined,
+            label: 'الاستلام والتقييم',
+            onTap: onDelivery!,
+            accent: true,
+          ),
+        if (footNote != null) ...[
+          const SizedBox(height: AppSpace.s8),
+          Text(footNote!, style: text.caption.copyWith(color: AppColors.faint)),
+        ],
+      ],
+    );
+  }
+}
+
+/// شريط تقدم رفيع وحاد الطرفين — عنصر واحد، مش عنصرين.
+class _CalmProgress extends StatelessWidget {
+  const _CalmProgress({required this.value});
+
+  final double value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(2),
+        child: LinearProgressIndicator(
+          // أول يوم: الجزء المليان ليه حد أدنى باين، والأرقام فوق هي الحقيقة.
+          value: value.clamp(0.03, 1.0),
+          minHeight: 4,
+          backgroundColor: AppColors.hairline,
+          valueColor: const AlwaysStoppedAnimation(AppColors.primary),
         ),
       ),
     );

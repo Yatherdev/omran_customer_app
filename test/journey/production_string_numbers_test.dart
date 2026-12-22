@@ -116,7 +116,8 @@ void main() {
       find.byType(LinearProgressIndicator),
     );
     expect(bar.value, greaterThan(0));
-    expect(find.text('شغالين دلوقتي'), findsOneWidget);
+    // المرحلة الحالية: عنوانها ظاهر في بلوكها وفي القايمة.
+    expect(find.text('التصنيع'), findsWidgets);
   });
 
   testWidgets('حقل رقمي بايظ مايوقّعش الشاشة', (tester) async {

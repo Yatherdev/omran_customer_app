@@ -129,7 +129,8 @@ void main() {
     await tester.pumpWidget(_host());
     await tester.pumpAndSettle();
 
-    expect(find.text('شغالين دلوقتي'), findsOneWidget);
+    // المرحلة الحالية: عنوانها ظاهر في بلوكها وفي القايمة.
+    expect(find.text('التصنيع'), findsWidgets);
     // المرحلة الحالية بتتعرّف في مكان واحد (الكارت)، والقايمة بتعدّد المراحل.
     expect(find.text('التصنيع'), findsWidgets);
     expect(find.text('التشطيب'), findsOneWidget);
