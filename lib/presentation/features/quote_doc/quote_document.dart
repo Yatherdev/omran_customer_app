@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/workshop_info.dart';
+import '../../../core/json_num.dart';
 
 
 part 'quote_document_sections_a.dart';
@@ -130,7 +131,7 @@ class QuoteDocLine {
   factory QuoteDocLine.fromJson(Map<String, dynamic> j) => QuoteDocLine(
         title: (j['title'] as String? ?? '').trim(),
         basisLine: (j['basis_line'] as String? ?? '').trim(),
-        amount: (j['line_total'] as num?)?.toDouble() ?? 0,
+        amount: asDouble(j['line_total'], 0),
       );
 }
 
@@ -303,7 +304,7 @@ class QuoteDocumentData {
         QuoteDocLine.fromJson((i as Map).cast<String, dynamic>()),
     ];
     // الإجمالي لازم يظهر دايمًا: لو الـRPC مارجّعوش، بنجمعه من بنود العرض.
-    final total = (quote['total'] as num?)?.toDouble() ??
+    final total = asDoubleOrNull(quote['total']) ??
         items.fold<double>(0, (sum, line) => sum + line.amount);
     final rawMaterials = (quote['materials'] as List?) ?? const [];
     final rawTerms = (quote['terms'] as List?) ?? const [];
@@ -319,10 +320,10 @@ class QuoteDocumentData {
       executionPeriod: (quote['execution_period'] as String? ?? '').trim(),
       warranty: (quote['warranty_terms'] as String? ?? '').trim(),
       payments: quotePaymentSplitAr(
-        first: (quote['pay_first_percent'] as num?)?.toInt(),
-        making: (quote['pay_making_percent'] as num?)?.toInt(),
-        delivery: (quote['pay_delivery_percent'] as num?)?.toInt(),
-        deposit: (quote['deposit_percent'] as num?)?.toInt(),
+        first: asIntOrNull(quote['pay_first_percent']),
+        making: asIntOrNull(quote['pay_making_percent']),
+        delivery: asIntOrNull(quote['pay_delivery_percent']),
+        deposit: asIntOrNull(quote['deposit_percent']),
       ),
       pricingConfidence: quote['pricing_confidence'] as String?,
       items: items,
@@ -331,9 +332,9 @@ class QuoteDocumentData {
           QuoteDocMaterial.fromJson((m as Map).cast<String, dynamic>()),
       ],
       total: total,
-      depositPercent: (quote['deposit_percent'] as num?)?.toInt(),
-      depositEgp: (quote['deposit_egp'] as num?)?.toDouble(),
-      balanceEgp: (quote['balance_egp'] as num?)?.toDouble(),
+      depositPercent: asIntOrNull(quote['deposit_percent']),
+      depositEgp: asDoubleOrNull(quote['deposit_egp']),
+      balanceEgp: asDoubleOrNull(quote['balance_egp']),
       vatNote: (quote['vat_note'] as String? ?? '').trim(),
       terms: [for (final t in rawTerms) t.toString()],
       exclusions: (quote['exclusions'] as String? ?? '').trim(),
@@ -345,12 +346,12 @@ class QuoteDocumentData {
             isCurrent: h['is_current'] == true,
           ),
       ],
-      payFirstPercent: (quote['pay_first_percent'] as num?)?.toInt(),
-      payMakingPercent: (quote['pay_making_percent'] as num?)?.toInt(),
-      payDeliveryPercent: (quote['pay_delivery_percent'] as num?)?.toInt(),
-      payFirstEgp: (quote['pay_first_egp'] as num?)?.toDouble(),
-      payMakingEgp: (quote['pay_making_egp'] as num?)?.toDouble(),
-      payDeliveryEgp: (quote['pay_delivery_egp'] as num?)?.toDouble(),
+      payFirstPercent: asIntOrNull(quote['pay_first_percent']),
+      payMakingPercent: asIntOrNull(quote['pay_making_percent']),
+      payDeliveryPercent: asIntOrNull(quote['pay_delivery_percent']),
+      payFirstEgp: asDoubleOrNull(quote['pay_first_egp']),
+      payMakingEgp: asDoubleOrNull(quote['pay_making_egp']),
+      payDeliveryEgp: asDoubleOrNull(quote['pay_delivery_egp']),
       versionStatus: (quote['version_status'] as String? ?? ''),
       // اسم الشركة من إعدادات القاعدة، والنص الثابت لو الإعداد فاضي.
       companyName: (company['name'] as String? ?? '').trim().isEmpty
