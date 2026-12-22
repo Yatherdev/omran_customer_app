@@ -152,40 +152,35 @@ class _AlbumPage extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Expanded(
-                        child: LayoutBuilder(
-                          builder: (context, inner) => SingleChildScrollView(
-                            child: ConstrainedBox(
-                              constraints: BoxConstraints(
-                                minHeight: inner.maxHeight,
+                        child: SingleChildScrollView(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _TitleBlock(
+                                stage: stage,
+                                index: index,
+                                count: stages.length,
+                                orderNumber: orderNumber,
+                                onDark: false,
                               ),
-                              child: Column(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  _TitleBlock(
-                                    stage: stage,
-                                    index: index,
-                                    count: stages.length,
-                                    orderNumber: orderNumber,
-                                    onDark: false,
-                                  ),
-                                  _JourneyStrip(stages: stages),
-                                  if (stage.note != null &&
-                                      stage.note!.isNotEmpty) ...[
-                                    _NoteCard(note: stage.note!),
-                                  ],
-                                  if (stage.delayReason != null &&
-                                      stage.delayReason!.isNotEmpty) ...[
-                                    _DelayCard(reason: stage.delayReason!),
-                                  ],
-                                  _DatesCard(stage: stage),
-                                  if (_upcoming(stages).isNotEmpty) ...[
-                                    _UpcomingCard(stages: _upcoming(stages)),
-                                  ],
-                                ],
-                              ),
-                            ),
+                              const SizedBox(height: AppSpace.s12),
+                              _JourneyStrip(stages: stages),
+                              if (stage.note != null &&
+                                  stage.note!.isNotEmpty) ...[
+                                const SizedBox(height: AppSpace.s12),
+                                _NoteCard(note: stage.note!),
+                              ],
+                              if (stage.delayReason != null &&
+                                  stage.delayReason!.isNotEmpty) ...[
+                                _DelayCard(reason: stage.delayReason!),
+                              ],
+                              const SizedBox(height: AppSpace.s12),
+                              _DatesCard(stage: stage),
+                              if (_upcoming(stages).isNotEmpty) ...[
+                                const SizedBox(height: AppSpace.s12),
+                                _UpcomingCard(stages: _upcoming(stages)),
+                              ],
+                            ],
                           ),
                         ),
                       ),
