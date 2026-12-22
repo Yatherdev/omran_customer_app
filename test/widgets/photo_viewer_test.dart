@@ -5,21 +5,21 @@ import 'package:omran/core/theme/theme.dart';
 import 'package:omran/widgets/app_photo_viewer.dart';
 
 Widget _host(List<String> urls, {int initial = 0}) => MaterialApp(
-      theme: buildAppTheme(
-        const Sizes(width: 390, height: 844, scale: 1, textScale: 1),
-      ),
-      home: Builder(
-        builder: (context) => Scaffold(
-          body: Center(
-            child: TextButton(
-              onPressed: () =>
-                  openPhotoViewer(context, urls: urls, initial: initial),
-              child: const Text('افتح'),
-            ),
-          ),
+  theme: buildAppTheme(
+    const Sizes(width: 390, height: 844, scale: 1, textScale: 1),
+  ),
+  home: Builder(
+    builder: (context) => Scaffold(
+      body: Center(
+        child: TextButton(
+          onPressed: () =>
+              openPhotoViewer(context, urls: urls, initial: initial),
+          child: const Text('افتح'),
         ),
       ),
-    );
+    ),
+  ),
+);
 
 void main() {
   testWidgets('بيعدّ الصور ويقفل بالضغط', (tester) async {
@@ -31,8 +31,9 @@ void main() {
     // العدّاد على الصورة التانية.
     expect(find.text('٢ من ٣'), findsOneWidget);
 
-    // الضغط على الخلفية بيقفل.
+    // الضغط على الخلفية بيقفل. (الضغطة بتستنى مدة الدبل تاب الأول.)
     await tester.tapAt(const Offset(195, 700));
+    await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
     expect(find.text('٢ من ٣'), findsNothing);
     expect(find.text('افتح'), findsOneWidget);
