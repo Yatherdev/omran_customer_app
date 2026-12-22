@@ -1,4 +1,4 @@
-// ريندر صفحة «التنفيذ والتسليم» — الاتجاه المدموج على ٣٩٠.
+// شكلين لأول صفحة «التنفيذ والتسليم» على ٣٩٠ — نفس البيانات، تركيب مختلف.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -37,7 +37,7 @@ List<ProductionStage> _stages() => const [
   ),
 ];
 
-Widget _host() => MaterialApp(
+Widget _host(ProductionDirection direction) => MaterialApp(
   home: Directionality(
     textDirection: TextDirection.rtl,
     child: Scaffold(
@@ -47,12 +47,12 @@ Widget _host() => MaterialApp(
         reference: 'OM-001170',
       ),
       body: ProductionView(
+        direction: direction,
         progressLabel: 'مدة التنفيذ',
         progressValue: 'يوم ١ من ٣٠',
         progress: 1 / 30,
         progressNote: 'فاضل ٢٩ يوم · التسليم المتوقع ٢١ يناير ٢٠٢٧',
         currentTitle: 'التصنيع',
-        currentSubtitle: 'بدأت ٢٢ ديسمبر ٢٠٢٦',
         currentNote: 'تم توفير الخامات ودخول الشغل الى الورشه',
         facts: const [
           ('رقم الطلب', 'OM-001170'),
@@ -79,17 +79,22 @@ void main() {
     await loadAppFonts();
   });
 
-  testWidgets('ريندر الاتجاه المدموج', (tester) async {
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.binding.setSurfaceSize(const Size(390, 844));
-    await tester.pumpWidget(_host());
-    await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
-    await expectLater(
-      find.byType(MaterialApp),
-      matchesGoldenFile('../goldens/production_merged_390.png'),
-    );
-  });
+  for (final entry in const {
+    ProductionDirection.rows: 'shape_rows',
+    ProductionDirection.sheet: 'shape_sheet',
+  }.entries) {
+    testWidgets('ريندر ${entry.value}', (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      await tester.pumpWidget(_host(entry.key));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('../goldens/${entry.value}_390.png'),
+      );
+    });
+  }
 }
