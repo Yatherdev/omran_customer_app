@@ -12,7 +12,13 @@ class AppLoadingBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // من غير Expanded: الشريط بيتحط كـbody جوه AppFlowBody، والـbody بيقعد
+    // جوه ListView بارتفاع مفتوح — وExpanded جوه ارتفاع مفتوح بيفشل
+    // (RenderFlex children have non-zero flex but incoming height constraints
+    // are unbounded). في المساحة المفتوحة الشريط بياخد ارتفاعه بس، ولو الأب
+    // إدّاه ارتفاع مقفول الـColumn بيتمدد لوحده من غير Expanded.
     return Column(
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SizedBox(
@@ -23,7 +29,6 @@ class AppLoadingBar extends StatelessWidget {
             color: AppColors.primary,
           ),
         ),
-        const Expanded(child: SizedBox()),
       ],
     );
   }
