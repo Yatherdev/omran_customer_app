@@ -184,6 +184,9 @@ void main() {
   });
 
   testWidgets('صورة مرجعية ٣٩٠', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.binding.setSurfaceSize(const Size(390, 844));
     await tester.pumpWidget(_host());
     await tester.pumpAndSettle();
@@ -196,6 +199,9 @@ void main() {
 
   testWidgets('صورة مرجعية تابلت', (tester) async {
     const size = Size(834, 1112);
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.binding.setSurfaceSize(size);
     await tester.pumpWidget(_host(size: size));
     await tester.pumpAndSettle();
