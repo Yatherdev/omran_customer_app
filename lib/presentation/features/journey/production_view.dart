@@ -547,6 +547,8 @@ class _CalmMarginDirection extends StatelessWidget {
         AppSpace.s48,
       ),
       children: [
+        Text(progressLabel, style: _calmLabel(context)),
+        const SizedBox(height: AppSpace.s6),
         Text(progressValue, style: _calmDisplay(context)),
         if (showProgress) ...[
           const SizedBox(height: AppSpace.s12),
