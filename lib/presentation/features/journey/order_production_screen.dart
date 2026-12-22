@@ -168,8 +168,10 @@ class _ProductionBody extends ConsumerWidget {
       if (orderNumber.isNotEmpty) ('رقم الطلب', orderNumber),
       if (startOn.isNotEmpty) ('بداية التنفيذ', startOn),
       if (delivery.isNotEmpty) ('التسليم المتوقع', delivery),
-      if (engineer.isNotEmpty)
-        ('مهندس التنفيذ', hours == null ? engineer : '$engineer · $hours ساعة'),
+      if (engineer.isNotEmpty) ('مهندس التنفيذ', engineer),
+      // الساعات معلومة لوحدها: مش ملزوقة في الاسم.
+      if (engineer.isNotEmpty && hours != null && hours > 0)
+        ('ساعات المهندس', '${formatCountAr(hours)} ساعة'),
     ];
 
     return ProductionView(

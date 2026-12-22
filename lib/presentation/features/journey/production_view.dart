@@ -94,7 +94,7 @@ class ProductionView extends StatelessWidget {
                 ),
               ],
               if (progressNote != null && progressNote!.trim().isNotEmpty) ...[
-                const SizedBox(height: AppSpace.s10),
+                const SizedBox(height: AppSpace.s8),
                 Text(
                   progressNote!.trim(),
                   style: text.label.copyWith(
@@ -107,7 +107,7 @@ class ProductionView extends StatelessWidget {
           ),
         ),
         if (currentTitle != null) ...[
-          const SizedBox(height: AppSpace.s10),
+          const SizedBox(height: AppSpace.s8),
           SurfaceCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -144,7 +144,7 @@ class ProductionView extends StatelessWidget {
           ),
         ],
         if (stages.isNotEmpty) ...[
-          const SizedBox(height: AppSpace.s10),
+          const SizedBox(height: AppSpace.s8),
           SurfaceCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -164,7 +164,7 @@ class ProductionView extends StatelessWidget {
           ),
         ],
         if (facts.isNotEmpty) ...[
-          const SizedBox(height: AppSpace.s10),
+          const SizedBox(height: AppSpace.s8),
           SurfaceCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -209,7 +209,7 @@ class ProductionView extends StatelessWidget {
           ),
         ),
         if (onDelivery != null) ...[
-          const SizedBox(height: AppSpace.s10),
+          const SizedBox(height: AppSpace.s8),
           SizedBox(
             height: 52,
             child: OutlinedButton.icon(
@@ -235,7 +235,7 @@ class ProductionView extends StatelessWidget {
           ),
         ],
         if (footNote != null) ...[
-          const SizedBox(height: AppSpace.s10),
+          const SizedBox(height: AppSpace.s8),
           Text(
             footNote!,
             textAlign: TextAlign.center,
@@ -249,7 +249,8 @@ class ProductionView extends StatelessWidget {
   }
 }
 
-/// سطر مرحلة: رقم في عمود ثابت على اليمين، الاسم، والحالة على الشمال.
+/// سطر مرحلة: الرقم جنب الاسم، والحالة جنبه على نفس السطر — مفيش فراغ
+/// في النص بينهم، والباقي على الشمال سايب.
 class _StageRow extends StatelessWidget {
   const _StageRow({required this.stage, required this.index, this.onTap});
 
@@ -261,10 +262,30 @@ class _StageRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = AppText.of(context);
     final current = stage.state == StageState.current;
+    final status = _stageStatus(stage);
     return _GridRow(
       index: formatCountAr(index),
       label: stage.title,
-      value: _stageStatus(stage),
+      value: status.word,
+      valueWidget: status.date == null
+          ? null
+          : Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: status.word,
+                    style: text.label.copyWith(color: AppColors.faint),
+                  ),
+                  TextSpan(
+                    text: ' · ${status.date}',
+                    style: text.label.copyWith(
+                      color: current ? AppColors.primary : AppColors.body,
+                    ),
+                  ),
+                ],
+              ),
+              textAlign: TextAlign.start,
+            ),
       onTap: onTap,
       labelStyle: text.bodyLarge.copyWith(
         color: current ? AppColors.heading : AppColors.body,
@@ -277,8 +298,8 @@ class _StageRow extends StatelessWidget {
   }
 }
 
-/// سطر واحد على شبكة الصفحة: عمود رقم ثابت، الليبل على اليمين، والقيمة في
-/// عمود ثابت على الشمال — كل القيَم بتبدأ من نفس الإكس في كل الكروت.
+/// سطر واحد: رقم (اختياري) على اليمين، الاسم جنبه، والقيمة جنب الاسم —
+/// مش في أقصى الشمال. الصفحة كلها على نفس المحور ده.
 class _GridRow extends StatelessWidget {
   const _GridRow({
     required this.label,
@@ -286,6 +307,7 @@ class _GridRow extends StatelessWidget {
     this.index,
     this.labelStyle,
     this.valueStyle,
+    this.valueWidget,
     this.onTap,
   });
 
@@ -294,45 +316,49 @@ class _GridRow extends StatelessWidget {
   final String? index;
   final TextStyle? labelStyle;
   final TextStyle? valueStyle;
+
+  /// بديل القيمة لما تبقى أكتر من كلمة بلونين.
+  final Widget? valueWidget;
   final VoidCallback? onTap;
 
-  static const double _indexWidth = 26;
-  static const double _valueWidth = 168;
+  static const double _indexWidth = 22;
+  static const double _labelWidth = 112;
 
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
     final row = Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpace.s6),
-      child: Table(
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.s4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.baseline,
         textBaseline: TextBaseline.alphabetic,
-        columnWidths: const <int, TableColumnWidth>{
-          0: FixedColumnWidth(_indexWidth),
-          1: FlexColumnWidth(),
-          2: FixedColumnWidth(_valueWidth),
-        },
         children: [
-          TableRow(
-            children: [
-              Text(
-                index ?? '',
-                style: text.label.copyWith(color: AppColors.faint),
-              ),
-              Padding(
-                padding: const EdgeInsetsDirectional.only(end: AppSpace.s12),
-                child: Text(
-                  label,
-                  style: labelStyle ?? text.bodyLarge.copyWith(
-                    color: AppColors.body,
-                  ),
+          SizedBox(
+            width: _indexWidth,
+            child: Text(
+              index ?? '',
+              style: text.label.copyWith(color: AppColors.faint),
+            ),
+          ),
+          const SizedBox(width: AppSpace.s4),
+          SizedBox(
+            width: _labelWidth,
+            child: Text(
+              label,
+              maxLines: 2,
+              style: labelStyle ?? text.bodyLarge.copyWith(color: AppColors.body),
+            ),
+          ),
+          const SizedBox(width: AppSpace.s10),
+          Flexible(
+            child:
+                valueWidget ??
+                Text(
+                  value,
+                  textAlign: TextAlign.start,
+                  style:
+                      valueStyle ?? text.label.copyWith(color: AppColors.faint),
                 ),
-              ),
-              Text(
-                value,
-                textAlign: TextAlign.start,
-                style: valueStyle ?? text.label.copyWith(color: AppColors.faint),
-              ),
-            ],
           ),
         ],
       ),
@@ -346,13 +372,26 @@ class _GridRow extends StatelessWidget {
   }
 }
 
-String _stageStatus(ProductionStage stage) {
+({String word, String? date}) _stageStatus(ProductionStage stage) {
   final happened = formatDateAr(stage.happenedOn);
   final expected = formatDateAr(stage.expectedOn);
   return switch (stage.state) {
-    StageState.done => happened.isEmpty ? stage.stateAr : 'خلصت $happened',
-    StageState.current => 'شغالة دلوقتي',
-    StageState.skipped => stage.stateAr,
-    StageState.next => expected.isEmpty ? stage.stateAr : 'المتوقع $expected',
+    // خلصت: الحالة والتاريخ اللي خلصت فيه.
+    StageState.done => (
+      word: happened.isEmpty ? stage.stateAr : 'خلصت',
+      date: happened.isEmpty ? null : happened,
+    ),
+    // شغالة دلوقتي: تاريخ الخلاص المتوقع ليها لو الورشة حددته.
+    StageState.current => (
+      word: 'شغالة دلوقتي',
+      date: expected.isEmpty ? null : expected,
+    ),
+    StageState.skipped => (word: stage.stateAr, date: null),
+    // لسه ما بدأتش: الحالة كلمة صغيرة، والتاريخ المتوقع جنبها — معلومة
+    // كانت بتتشال قبل كده.
+    StageState.next => (
+      word: stage.stateAr,
+      date: expected.isEmpty ? null : expected,
+    ),
   };
 }

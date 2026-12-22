@@ -124,7 +124,19 @@ class _AlbumPage extends StatelessWidget {
         statusLine: statusLine,
       ),
       const SizedBox(height: AppSpace.s10),
-      _card(context, _Stepper(stages: stages)),
+      // شريط المراحل جوه كارت زي باقي الصفحة، وبحشو أوسع عشان مايبانش شريط
+      // سايب على الخلفية.
+      _card(
+        context,
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const CardHead(title: 'المراحل'),
+            const SizedBox(height: AppSpace.s10),
+            _Stepper(stages: stages),
+          ],
+        ),
+      ),
       if ((stage.note ?? '').trim().isNotEmpty ||
           happened.isNotEmpty ||
           expected.isNotEmpty) ...[
