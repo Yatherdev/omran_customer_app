@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
+import '../../../widgets/design_kit.dart';
 import '../../../widgets/surface_card.dart';
 import 'production_data.dart';
 
 /// صفحة «التنفيذ والتسليم».
 ///
-/// أرضية كريمية وكروت بيضا: المدة، المرحلة الحالية، المراحل، وبيانات الطلب.
-/// الغامق في الزرار والشريط بس — مفيش بلوك غامق في الصفحة.
+/// هيرو بصورة الطلب، وتحته كروت بيضا: المدة، المرحلة الحالية، المراحل،
+/// وبيانات الطلب. الغامق في الزرار بس، والباقي دافي وملوّن بلون دالّته.
 class ProductionView extends StatelessWidget {
   const ProductionView({
     super.key,
@@ -28,11 +29,18 @@ class ProductionView extends StatelessWidget {
     this.facts = const <(String, String)>[],
     this.onStageTap,
     this.footNote,
+    this.heroImage,
+    this.heroBadge,
     this.dayNumber,
     this.totalDays,
   });
 
-  /// رقم اليوم الحالي من المدة (يوم ١ = أول يوم)، وعدد أيام المدة.
+  /// صورة الهيرو (أول صورة للمرحلة الحالية). من غيرها بيظهر بديل دافي.
+  final Widget? heroImage;
+
+  /// بادج على الصورة: رقم الطلب.
+  final String? heroBadge;
+
   final int? dayNumber;
   final int? totalDays;
 
@@ -64,193 +72,260 @@ class ProductionView extends StatelessWidget {
   final ValueChanged<ProductionStage>? onStageTap;
   final String? footNote;
 
+  /// رقم اليوم لوحده في نص الدايرة.
+  String get _ringCenter =>
+      dayNumber == null ? progressValue : formatCountAr(dayNumber!);
+
+  /// «من ٣٠» تحت الرقم.
+  String? get _ringCaption =>
+      totalDays == null ? null : 'من ${formatCountAr(totalDays!)}';
+
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
-    return ListView(
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        AppSpace.s16,
-        AppSpace.s14,
-        AppSpace.s16,
-        AppSpace.s32,
-      ),
-      children: [
-        SurfaceCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SheetLabel(progressLabel),
-              const SizedBox(height: AppSpace.s6),
-              Text(
-                progressValue,
-                style: text.display.copyWith(color: AppColors.heading),
+    // على التابلت المحتوى بيتوسّط بعرض مقروء، مش كارت عريض بملء الشاشة.
+    return LayoutBuilder(
+      builder: (context, box) {
+        final side = box.maxWidth > 700
+            ? (box.maxWidth - 620) / 2
+            : AppSpace.s16;
+        return ListView(
+          padding: EdgeInsetsDirectional.fromSTEB(
+            side,
+            AppSpace.s12,
+            side,
+            AppSpace.s32,
+          ),
+          children: [
+            HeroCard(
+              image: heroImage,
+              label: 'المرحلة الحالية',
+              title: currentTitle ?? progressLabel,
+              sub: currentSubtitle,
+              topTrailing: heroBadge == null || heroBadge!.isEmpty
+                  ? null
+                  : OnImageBadge(text: heroBadge!),
+            ),
+            const SizedBox(height: AppSpace.s12),
+            // عدّاد الأيام: نقطة الارتكاز البصرية الأولى في الصفحة.
+            SurfaceCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (showProgress) ...[
+                    Center(
+                      child: DayRing(
+                        key: const ValueKey('duration_bar'),
+                        value: progress,
+                        center: _ringCenter,
+                        caption: _ringCaption,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpace.s14),
+                  ] else ...[
+                    Center(
+                      child: Text(
+                        progressValue,
+                        style: text.pageTitle.copyWith(
+                          color: AppColors.heading,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpace.s6),
+                  ],
+                  if (progressNote != null && progressNote!.trim().isNotEmpty)
+                    Text(
+                      progressNote!.trim(),
+                      textAlign: TextAlign.center,
+                      style: text.label.copyWith(
+                        color: AppColors.faint,
+                        height: 1.7,
+                      ),
+                    ),
+                ],
               ),
-              if (showProgress) ...[
-                const SizedBox(height: AppSpace.s14),
-                ThinBar(
-                  key: const ValueKey('duration_bar'),
-                  value: progress,
-                  fillKey: const ValueKey('duration_fill'),
+            ),
+            if (currentTitle != null) ...[
+              const SizedBox(height: AppSpace.s12),
+              SurfaceCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        const TintedIcon(
+                          icon: Icons.handyman_outlined,
+                          color: AppColors.amberDeep,
+                          tint: AppColors.amberTint,
+                        ),
+                        const SizedBox(width: AppSpace.s12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const SheetLabel('المرحلة الحالية'),
+                              const SizedBox(height: AppSpace.s2),
+                              Text(
+                                currentTitle!,
+                                style: text.pageTitle.copyWith(
+                                  color: AppColors.heading,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const StatusBadge(text: 'شغالة دلوقتي'),
+                      ],
+                    ),
+                    if (currentNote != null &&
+                        currentNote!.trim().isNotEmpty) ...[
+                      const SizedBox(height: AppSpace.s10),
+                      Text(
+                        currentNote!.trim(),
+                        style: text.bodyLarge.copyWith(
+                          color: AppColors.body,
+                          height: 1.8,
+                        ),
+                      ),
+                    ],
+                    if (currentDelayReason != null &&
+                        currentDelayReason!.trim().isNotEmpty) ...[
+                      const SizedBox(height: AppSpace.s10),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const TintedIcon(
+                            icon: Icons.schedule_outlined,
+                            color: AppColors.error,
+                            tint: AppColors.redTint,
+                            size: 30,
+                          ),
+                          const SizedBox(width: AppSpace.s8),
+                          Expanded(
+                            child: Text(
+                              'سبب التأخير: ${currentDelayReason!.trim()}',
+                              style: text.label.copyWith(
+                                color: AppColors.error,
+                                height: 1.7,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ],
                 ),
-              ],
-              if (progressNote != null && progressNote!.trim().isNotEmpty) ...[
-                const SizedBox(height: AppSpace.s8),
-                Text(
-                  progressNote!.trim(),
-                  style: text.label.copyWith(
-                    color: AppColors.faint,
-                    height: 1.7,
-                  ),
-                ),
-              ],
+              ),
             ],
-          ),
-        ),
-        if (currentTitle != null) ...[
-          const SizedBox(height: AppSpace.s8),
-          SurfaceCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SheetLabel('المرحلة الحالية'),
-                const SizedBox(height: AppSpace.s6),
-                Text(
-                  currentTitle!,
-                  style: text.pageTitle.copyWith(color: AppColors.heading),
-                ),
-                if (currentNote != null && currentNote!.trim().isNotEmpty) ...[
-                  const SizedBox(height: AppSpace.s6),
-                  Text(
-                    currentNote!.trim(),
-                    style: text.bodyLarge.copyWith(
-                      color: AppColors.body,
-                      height: 1.8,
-                    ),
-                  ),
-                ],
-                if (currentDelayReason != null &&
-                    currentDelayReason!.trim().isNotEmpty) ...[
-                  const SizedBox(height: AppSpace.s8),
-                  Text(
-                    'سبب التأخير: ${currentDelayReason!.trim()}',
-                    style: text.label.copyWith(
-                      color: AppColors.danger,
-                      height: 1.7,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ],
-        if (stages.isNotEmpty) ...[
-          const SizedBox(height: AppSpace.s8),
-          SurfaceCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const CardHead(title: 'المراحل'),
-                const SizedBox(height: AppSpace.s8),
-                for (var i = 0; i < stages.length; i++)
-                  _StageRow(
-                    stage: stages[i],
-                    index: i + 1,
-                    onTap: onStageTap == null
-                        ? null
-                        : () => onStageTap!(stages[i]),
-                  ),
-              ],
-            ),
-          ),
-        ],
-        if (facts.isNotEmpty) ...[
-          const SizedBox(height: AppSpace.s8),
-          SurfaceCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const CardHead(title: 'بيانات الطلب'),
-                const SizedBox(height: AppSpace.s8),
-                for (final fact in facts)
-                  _GridRow(
-                    label: fact.$1,
-                    value: fact.$2,
-                    labelStyle: text.label.copyWith(color: AppColors.faint),
-                    valueStyle: text.bodyLarge.copyWith(
-                      color: AppColors.heading,
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ],
-        const SizedBox(height: AppSpace.s16),
-        SizedBox(
-          height: 52,
-          child: FilledButton.icon(
-            onPressed: onChat,
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppRadius.pill),
-              ),
-            ),
-            icon: const Icon(
-              Icons.chat_bubble_outline,
-              size: AppIconSize.base,
-              color: AppColors.onPrimary,
-            ),
-            label: Text(
-              'افتح محادثة الفني',
-              style: AppText.of(
-                context,
-              ).button.copyWith(color: AppColors.onPrimary),
-            ),
-          ),
-        ),
-        if (onDelivery != null) ...[
-          const SizedBox(height: AppSpace.s8),
-          SizedBox(
-            height: 52,
-            child: OutlinedButton.icon(
-              onPressed: onDelivery,
-              style: OutlinedButton.styleFrom(
-                side: const BorderSide(color: AppColors.hairline),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppRadius.pill),
+            if (stages.isNotEmpty) ...[
+              const SizedBox(height: AppSpace.s12),
+              SurfaceCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const CardHead(title: 'المراحل'),
+                    const SizedBox(height: AppSpace.s10),
+                    for (var i = 0; i < stages.length; i++)
+                      _StageRow(
+                        stage: stages[i],
+                        index: i + 1,
+                        onTap: onStageTap == null
+                            ? null
+                            : () => onStageTap!(stages[i]),
+                      ),
+                  ],
                 ),
               ),
-              icon: const Icon(
-                Icons.local_shipping_outlined,
-                size: AppIconSize.base,
-                color: AppColors.heading,
+            ],
+            if (facts.isNotEmpty) ...[
+              const SizedBox(height: AppSpace.s12),
+              SurfaceCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const CardHead(title: 'بيانات الطلب'),
+                    const SizedBox(height: AppSpace.s8),
+                    for (final fact in facts)
+                      SheetRow(
+                        label: fact.$1,
+                        value: fact.$2,
+                        labelStyle: text.label.copyWith(color: AppColors.faint),
+                        valueStyle: text.bodyLarge.copyWith(
+                          color: AppColors.heading,
+                        ),
+                      ),
+                  ],
+                ),
               ),
-              label: Text(
-                'الاستلام والتقييم',
+            ],
+            const SizedBox(height: AppSpace.s16),
+            SizedBox(
+              height: 54,
+              child: FilledButton.icon(
+                onPressed: onChat,
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                  ),
+                ),
+                icon: const Icon(
+                  Icons.chat_bubble_outline,
+                  size: AppIconSize.base,
+                  color: AppColors.onPrimary,
+                ),
+                label: Text(
+                  'افتح محادثة الفني',
+                  style: AppText.of(
+                    context,
+                  ).button.copyWith(color: AppColors.onPrimary),
+                ),
+              ),
+            ),
+            if (onDelivery != null) ...[
+              const SizedBox(height: AppSpace.s10),
+              SizedBox(
+                height: 52,
+                child: OutlinedButton.icon(
+                  onPressed: onDelivery,
+                  style: OutlinedButton.styleFrom(
+                    side: const BorderSide(color: AppColors.hairline),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                    ),
+                  ),
+                  icon: const Icon(
+                    Icons.local_shipping_outlined,
+                    size: AppIconSize.base,
+                    color: AppColors.heading,
+                  ),
+                  label: Text(
+                    'الاستلام والتقييم',
+                    style: AppText.of(
+                      context,
+                    ).button.copyWith(color: AppColors.heading),
+                  ),
+                ),
+              ),
+            ],
+            if (footNote != null) ...[
+              const SizedBox(height: AppSpace.s12),
+              Text(
+                footNote!,
+                textAlign: TextAlign.center,
                 style: AppText.of(
                   context,
-                ).button.copyWith(color: AppColors.heading),
+                ).label.copyWith(color: AppColors.faint),
               ),
-            ),
-          ),
-        ],
-        if (footNote != null) ...[
-          const SizedBox(height: AppSpace.s8),
-          Text(
-            footNote!,
-            textAlign: TextAlign.center,
-            style: AppText.of(
-              context,
-            ).label.copyWith(color: AppColors.faint),
-          ),
-        ],
-      ],
+            ],
+          ],
+        );
+      },
     );
   }
 }
 
-/// سطر مرحلة: الرقم جنب الاسم، والحالة جنبه على نفس السطر — مفيش فراغ
-/// في النص بينهم، والباقي على الشمال سايب.
+/// سطر مرحلة: أيقونة في دايرة ملوّنة، الاسم، والحالة في بادج بلونها.
 class _StageRow extends StatelessWidget {
   const _StageRow({required this.stage, required this.index, this.onTap});
 
@@ -262,103 +337,69 @@ class _StageRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = AppText.of(context);
     final current = stage.state == StageState.current;
-    final status = _stageStatus(stage);
-    return _GridRow(
-      index: formatCountAr(index),
-      label: stage.title,
-      value: status.word,
-      valueWidget: status.date == null
-          ? null
-          : Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(
-                    text: status.word,
+    final (
+      IconData icon,
+      Color color,
+      Color tint,
+      String badge,
+    ) = switch (stage.state) {
+      StageState.done => (
+        Icons.check_rounded,
+        AppColors.success,
+        AppColors.greenTint,
+        _dateOr(stage.happenedOn, 'خلصت'),
+      ),
+      StageState.current => (
+        Icons.handyman_outlined,
+        AppColors.amberDeep,
+        AppColors.amberTint,
+        'شغالة دلوقتي',
+      ),
+      StageState.skipped => (
+        Icons.remove_rounded,
+        AppColors.faint,
+        AppColors.inputFill,
+        stage.stateAr,
+      ),
+      StageState.next => (
+        Icons.schedule_outlined,
+        AppColors.muted,
+        AppColors.inputFill,
+        _dateOr(stage.expectedOn, 'لسه ما بدأتش'),
+      ),
+    };
+    final row = Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.s7),
+      child: Row(
+        children: [
+          TintedIcon(icon: icon, color: color, tint: tint, size: 34),
+          const SizedBox(width: AppSpace.s10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  stage.title,
+                  style: text.bodyLarge.copyWith(
+                    color: current ? AppColors.heading : AppColors.body,
+                    fontWeight: current ? FontWeight.w700 : FontWeight.w500,
+                  ),
+                ),
+                if (stage.state == StageState.next &&
+                    formatDateAr(stage.expectedOn).isNotEmpty)
+                  Text(
+                    'المتوقع ${formatDateAr(stage.expectedOn)}',
                     style: text.label.copyWith(color: AppColors.faint),
                   ),
-                  TextSpan(
-                    text: ' · ${status.date}',
-                    style: text.label.copyWith(
-                      color: current ? AppColors.primary : AppColors.body,
-                    ),
-                  ),
-                ],
-              ),
-              textAlign: TextAlign.start,
-            ),
-      onTap: onTap,
-      labelStyle: text.bodyLarge.copyWith(
-        color: current ? AppColors.heading : AppColors.body,
-        fontWeight: current ? FontWeight.w600 : FontWeight.w400,
-      ),
-      valueStyle: text.label.copyWith(
-        color: current ? AppColors.primary : AppColors.faint,
-      ),
-    );
-  }
-}
-
-/// سطر واحد: رقم (اختياري) على اليمين، الاسم جنبه، والقيمة جنب الاسم —
-/// مش في أقصى الشمال. الصفحة كلها على نفس المحور ده.
-class _GridRow extends StatelessWidget {
-  const _GridRow({
-    required this.label,
-    required this.value,
-    this.index,
-    this.labelStyle,
-    this.valueStyle,
-    this.valueWidget,
-    this.onTap,
-  });
-
-  final String label;
-  final String value;
-  final String? index;
-  final TextStyle? labelStyle;
-  final TextStyle? valueStyle;
-
-  /// بديل القيمة لما تبقى أكتر من كلمة بلونين.
-  final Widget? valueWidget;
-  final VoidCallback? onTap;
-
-  static const double _indexWidth = 22;
-  static const double _labelWidth = 112;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = AppText.of(context);
-    final row = Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpace.s4),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.baseline,
-        textBaseline: TextBaseline.alphabetic,
-        children: [
-          SizedBox(
-            width: _indexWidth,
-            child: Text(
-              index ?? '',
-              style: text.label.copyWith(color: AppColors.faint),
+              ],
             ),
           ),
-          const SizedBox(width: AppSpace.s4),
-          SizedBox(
-            width: _labelWidth,
-            child: Text(
-              label,
-              maxLines: 2,
-              style: labelStyle ?? text.bodyLarge.copyWith(color: AppColors.body),
-            ),
-          ),
-          const SizedBox(width: AppSpace.s10),
-          Flexible(
-            child:
-                valueWidget ??
-                Text(
-                  value,
-                  textAlign: TextAlign.start,
-                  style:
-                      valueStyle ?? text.label.copyWith(color: AppColors.faint),
-                ),
+          const SizedBox(width: AppSpace.s8),
+          StatusBadge(
+            text: badge,
+            color: color,
+            tint: tint,
+            dot: stage.state == StageState.current,
           ),
         ],
       ),
@@ -370,28 +411,9 @@ class _GridRow extends StatelessWidget {
       child: row,
     );
   }
-}
 
-({String word, String? date}) _stageStatus(ProductionStage stage) {
-  final happened = formatDateAr(stage.happenedOn);
-  final expected = formatDateAr(stage.expectedOn);
-  return switch (stage.state) {
-    // خلصت: الحالة والتاريخ اللي خلصت فيه.
-    StageState.done => (
-      word: happened.isEmpty ? stage.stateAr : 'خلصت',
-      date: happened.isEmpty ? null : happened,
-    ),
-    // شغالة دلوقتي: تاريخ الخلاص المتوقع ليها لو الورشة حددته.
-    StageState.current => (
-      word: 'شغالة دلوقتي',
-      date: expected.isEmpty ? null : expected,
-    ),
-    StageState.skipped => (word: stage.stateAr, date: null),
-    // لسه ما بدأتش: الحالة كلمة صغيرة، والتاريخ المتوقع جنبها — معلومة
-    // كانت بتتشال قبل كده.
-    StageState.next => (
-      word: stage.stateAr,
-      date: expected.isEmpty ? null : expected,
-    ),
-  };
+  static String _dateOr(String? iso, String fallback) {
+    final date = formatDateAr(iso);
+    return date.isEmpty ? fallback : date;
+  }
 }

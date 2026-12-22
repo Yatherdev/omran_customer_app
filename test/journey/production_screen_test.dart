@@ -3,6 +3,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,6 +18,7 @@ import 'package:omran/data/models.dart';
 import 'package:omran/data/realtime.dart';
 import 'package:omran/data/request_repository.dart';
 import 'package:omran/presentation/features/journey/order_production_screen.dart';
+import 'package:omran/presentation/features/journey/production_data.dart';
 
 import '../support/fonts.dart';
 
@@ -37,6 +39,22 @@ class _FakeRequests implements RequestRepository {
       <String, dynamic>{'id': id, 'status': status};
   @override
   dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
+}
+
+final Map<String, ui.Image> _decoded = <String, ui.Image>{};
+
+Future<void> _decodeFixtures() async {
+  const files = <String>[
+    'test/journey/fixtures/hero.jpg',
+    'test/journey/fixtures/hero2.jpg',
+  ];
+  for (var i = 0; i < files.length; i++) {
+    final codec = await ui.instantiateImageCodec(
+      File(files[i]).readAsBytesSync(),
+    );
+    final frame = await codec.getNextFrame();
+    _decoded['${i + 1}'] = frame.image;
+  }
 }
 
 class _FakeDelivery implements DeliveryRepository {
@@ -60,7 +78,9 @@ Map<String, dynamic> _data() => <String, dynamic>{
       'happened_on': '2026-12-22',
       'expected_on': '2027-01-05',
       'note': 'قص الخشب وتركيب الهيكل جوه الورشة',
-      'photos': <Map<String, dynamic>>[],
+      'photos': <Map<String, dynamic>>[
+        <String, dynamic>{'id': 'a', 'path': 'uid/r1/a.jpg', 'position': 1},
+      ],
     },
   ],
 };
@@ -79,6 +99,14 @@ Widget _host({
       ),
       deliveryRepositoryProvider.overrideWith((ref) => _FakeDelivery()),
       realtimeClientProvider.overrideWithValue(null),
+      stagePhotoUrlsProvider.overrideWith(
+        (ref, args) async => <String>['https://example.com/a.jpg'],
+      ),
+      stageImageBuilderProvider.overrideWithValue(
+        (url) => SizedBox.expand(
+          child: RawImage(image: _decoded['1'], fit: BoxFit.cover),
+        ),
+      ),
     ],
     child: MaterialApp.router(
       routerConfig:
@@ -111,6 +139,7 @@ void main() {
   setUpAll(() async {
     await initializeDateFormatting('ar');
     await loadAppFonts();
+    await _decodeFixtures();
     HttpOverrides.global = _TestImages();
   });
 
@@ -120,14 +149,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
-    expect(find.text('يوم ١ من ٣٠'), findsOneWidget);
+    // الدايرة: رقم اليوم في النص و«من ٣٠» تحته.
+    expect(find.text('١'), findsWidgets);
+    expect(find.text('من ٣٠'), findsOneWidget);
     expect(find.textContaining('فاضل ٢٩ يوم'), findsOneWidget);
-    // الشريط مش فاضي: التنفيذ بدأ.
+    // عدّاد الأيام: دايرة كبيرة وفي نصها رقم اليوم و«من ٣٠».
     expect(find.byKey(const ValueKey('duration_bar')), findsOneWidget);
-    expect(
-      tester.getSize(find.byKey(const ValueKey('duration_fill'))).width,
-      greaterThan(0),
-    );
+    expect(find.text('من ٣٠'), findsOneWidget);
   });
 
   testWidgets('المرحلة الحالية واضحة واللي بعدها بتاريخها', (tester) async {
@@ -142,7 +170,8 @@ void main() {
     expect(find.text('التشطيب'), findsOneWidget);
     expect(find.textContaining('المتوقع'), findsWidgets);
     expect(find.textContaining('قص الخشب'), findsWidgets);
-    // وملخص الطلب فيه رقم الطلب والتسليم المتوقع.
+    // وملخص الطلب تحت، فبننزل له.
+    await tester.scrollUntilVisible(find.text('رقم الطلب'), 240);
     expect(find.text('رقم الطلب'), findsOneWidget);
     expect(find.text('التسليم المتوقع'), findsOneWidget);
   });

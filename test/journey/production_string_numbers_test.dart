@@ -109,14 +109,11 @@ void main() {
     expect(tester.takeException(), isNull);
     // الطلب ظاهر — مش حالة خطأ.
     expect(find.text('OM-001170'), findsWidgets);
-    // المدة اتقرأت من النص: يوم ١ من ٣٠.
-    expect(find.textContaining('يوم ١ من ٣٠'), findsOneWidget);
-    // شريط التقدم مش فاضي.
+    // المدة اتقرأت من النص: عدّاد الأيام دايرة برقم اليوم و«من ٣٠».
     expect(find.byKey(const ValueKey('duration_bar')), findsOneWidget);
-    expect(
-      tester.getSize(find.byKey(const ValueKey('duration_fill'))).width,
-      greaterThan(0),
-    );
+    expect(find.text('١'), findsOneWidget);
+    expect(find.text('من ٣٠'), findsOneWidget);
+    expect(find.textContaining('فاضل ٢٩ يوم'), findsOneWidget);
     // المرحلة الحالية: عنوانها ظاهر في بلوكها وفي القايمة.
     expect(find.text('التصنيع'), findsWidgets);
   });

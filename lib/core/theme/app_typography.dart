@@ -47,6 +47,14 @@ final class AppText {
         weight: FontWeight.w700,
       ).copyWith(fontFamily: amiri);
 
+  /// رقم كبير بخط الواجهة — ٣٤ / ٧٠٠: المبالغ والأرقام الكبيرة.
+  TextStyle get numeral =>
+      _role(size: 34, lineHeight: 46, weight: FontWeight.w700);
+
+  /// عنوان الهيرو فوق الصورة — ٢٦ / ٧٠٠ / ٣٦
+  TextStyle get heroTitle =>
+      _role(size: 26, lineHeight: 36, weight: FontWeight.w700);
+
   /// عنوان صفحة — ١٩ / ٧٠٠ / ٢٨
   TextStyle get pageTitle =>
       _role(size: 19, lineHeight: 28, weight: FontWeight.w700);

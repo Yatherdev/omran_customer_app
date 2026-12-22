@@ -561,6 +561,9 @@ void main() {
         scale: 1.3,
       );
       expect(tester.takeException(), isNull);
+      // عدّاد الأيام أول حاجة، وقايمة المراحل تحته — بننزل لها.
+      expect(find.byKey(const ValueKey('duration_bar')), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('التصنيع'), 200);
       expect(find.text('التصنيع'), findsWidgets);
     });
 

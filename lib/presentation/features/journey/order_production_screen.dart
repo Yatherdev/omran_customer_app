@@ -15,6 +15,7 @@ import '../../../widgets/feedback.dart';
 import '../../../widgets/live_refresh.dart';
 import '../../../widgets/omran_dialogs.dart';
 import 'journey_shared.dart';
+import '../../../widgets/design_kit.dart';
 import 'production_data.dart';
 import 'production_view.dart';
 import '../../../core/json_num.dart';
@@ -72,11 +73,11 @@ class OrderProductionScreen extends ConsumerWidget {
       ],
       onEvent: () => ref.invalidate(orderStagesProvider(requestId)),
       child: Scaffold(
-        backgroundColor: AppColors.canvas,
+        backgroundColor: AppColors.canvasTop,
         appBar: JourneyAppBar(
           title: 'التنفيذ والتسليم',
           reference: snap.value?['order_number'] as String?,
-          background: AppColors.canvas,
+          background: AppColors.canvasTop,
         ),
         body: snap.when(
           loading: () => const AppLoadingBar(),
@@ -84,10 +85,12 @@ class OrderProductionScreen extends ConsumerWidget {
             title: 'مش قادرين نحمّل مراحل الإنتاج',
             onRetry: () => ref.invalidate(orderStagesProvider(requestId)),
           ),
-          data: (d) => _ProductionBody(
+          data: (d) => WarmBackdrop(
+            child: _ProductionBody(
             data: d,
             requestId: requestId,
-            onChat: () => _openChat(context, ref),
+              onChat: () => _openChat(context, ref),
+            ),
           ),
         ),
       ),
@@ -174,7 +177,20 @@ class _ProductionBody extends ConsumerWidget {
         ('ساعات المهندس', '${formatCountAr(hours)} ساعة'),
     ];
 
+    final currentStage = currentStageOf(stages);
+    final heroUrls =
+        currentStage == null
+        ? const <String>[]
+        : ref
+                  .watch(stagePhotoUrlsProvider((requestId, currentStage.key)))
+                  .valueOrNull ??
+              const <String>[];
+
     return ProductionView(
+      heroImage: heroUrls.isEmpty
+          ? null
+          : ref.watch(stageImageBuilderProvider)(heroUrls.first),
+      heroBadge: orderNumber,
       progressLabel: isDone ? 'التسليم' : 'مدة التنفيذ',
       progressValue: value,
       progress: progress,

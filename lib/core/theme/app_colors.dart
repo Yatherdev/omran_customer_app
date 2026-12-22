@@ -91,6 +91,22 @@ abstract final class AppColors {
   static const Color sentBadgeShadow = Color(0xB249311F);
   static const Color productionCurrentBorder = Color(0xFFF0E2D2);
 
+  // نظام الشكل: خلفية دافية بتدرّج، تدرّجات الصور، وألوان دالّة للبادجات.
+  static const Color canvasTop = Color(0xFFFDF8F0);
+  static const Color canvasBottom = Color(0xFFF5E8D7);
+  /// دافي أفتح من الـ amber — بداية قوس عدّاد الأيام.
+  static const Color amberSoft = Color(0xFFE3A05A);
+  static const Color amber = Color(0xFFC8742C);
+  static const Color amberTint = Color(0xFFFBEFE1);
+  static const Color amberDeep = Color(0xFF9A5518);
+  static const Color greenTint = Color(0xFFE9F2EA);
+  static const Color redTint = Color(0xFFFBEBE6);
+  static const Color heroFallbackTop = Color(0xFFF3E2CA);
+  static const Color heroFallbackBottom = Color(0xFFE4C6A0);
+  static const Color heroFadeTop = Color(0x002A1608);
+  static const Color heroFadeBottom = Color(0xD92A1608);
+  static const Color chipOnImage = Color(0x33FFFFFF);
+
   // ورقة التنفيذ والدفعات والمرحلة: أرضية كريمية فاتحة وكروت بيضا ناصعة
   // فوقها، فالكارت بيفصل نفسه بالفرق ده مش بحدود تقيلة.
   static const Color canvas = Color(0xFFF7F3EC);

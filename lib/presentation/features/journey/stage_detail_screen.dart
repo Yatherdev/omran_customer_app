@@ -15,6 +15,7 @@ import '../../../data/chat_repository.dart';
 import '../../../widgets/omran_dialogs.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/app_loading_bar.dart';
+import '../../../widgets/design_kit.dart';
 import '../../../widgets/surface_card.dart';
 import '../../../widgets/app_photo_viewer.dart';
 import '../../../widgets/feedback.dart';
@@ -35,41 +36,43 @@ class StageDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(orderStagesProvider(requestId));
     return Scaffold(
-      backgroundColor: AppColors.canvas,
+      backgroundColor: AppColors.canvasTop,
       // نفس هيدر صفحة «التنفيذ والتسليم»: عنوان الصفحة الأب، والرجوع من نفس المكان.
       appBar: const JourneyAppBar(
         title: 'التنفيذ والتسليم',
-        background: AppColors.canvas,
+        background: AppColors.canvasTop,
       ),
-      body: async.when(
-        loading: () => const AppLoadingBar(),
-        error: (_, __) => AppErrorState(
-          title: 'مش قادرين نحمّل المرحلة',
-          onRetry: () => ref.invalidate(orderStagesProvider(requestId)),
-        ),
-        data: (data) {
-          final stages = buildStages(data);
-          final index = stages.indexWhere((s) => s.key == stageKey);
-          if (index < 0) {
-            return const AppEmptyState(
-              title: 'المرحلة مش موجودة',
-              message: 'المرحلة دي مش جزء من الطلب.',
+      body: WarmBackdrop(
+        child: async.when(
+          loading: () => const AppLoadingBar(),
+          error: (_, __) => AppErrorState(
+            title: 'مش قادرين نحمّل المرحلة',
+            onRetry: () => ref.invalidate(orderStagesProvider(requestId)),
+          ),
+          data: (data) {
+            final stages = buildStages(data);
+            final index = stages.indexWhere((s) => s.key == stageKey);
+            if (index < 0) {
+              return const AppEmptyState(
+                title: 'المرحلة مش موجودة',
+                message: 'المرحلة دي مش جزء من الطلب.',
+              );
+            }
+            final urls =
+                ref
+                    .watch(stagePhotoUrlsProvider((requestId, stageKey)))
+                    .valueOrNull ??
+                const <String>[];
+            return _AlbumPage(
+              stage: stages[index],
+              stages: stages,
+              index: index,
+              urls: urls,
+              imageFor: ref.watch(stageImageBuilderProvider),
+              orderNumber: (data['order_number'] as String? ?? '').trim(),
             );
-          }
-          final urls =
-              ref
-                  .watch(stagePhotoUrlsProvider((requestId, stageKey)))
-                  .valueOrNull ??
-              const <String>[];
-          return _AlbumPage(
-            stage: stages[index],
-            stages: stages,
-            index: index,
-            urls: urls,
-            imageFor: ref.watch(stageImageBuilderProvider),
-            orderNumber: (data['order_number'] as String? ?? '').trim(),
-          );
-        },
+          },
+        ),
       ),
       bottomNavigationBar: _ChatBar(requestId: requestId),
     );
@@ -82,8 +85,7 @@ TextStyle _label(BuildContext context) =>
     AppText.of(context).label.copyWith(color: AppColors.faint);
 
 /// كارت الصفحة: نفس كارت «التنفيذ والتسليم» — أبيض على أرضية كريمية.
-Widget _card(BuildContext context, Widget child) =>
-    SurfaceCard(child: child);
+Widget _card(BuildContext context, Widget child) => SurfaceCard(child: child);
 
 class _AlbumPage extends StatelessWidget {
   const _AlbumPage({
@@ -116,16 +118,7 @@ class _AlbumPage extends StatelessWidget {
     ].join(' · ');
 
     final blocks = <Widget>[
-      _IdentityCard(
-        stage: stage,
-        index: index,
-        count: stages.length,
-        orderNumber: orderNumber,
-        statusLine: statusLine,
-      ),
-      const SizedBox(height: AppSpace.s10),
-      // شريط المراحل جوه كارت زي باقي الصفحة، وبحشو أوسع عشان مايبانش شريط
-      // سايب على الخلفية.
+      // شريط المراحل جوه كارت زي باقي الصفحة.
       _card(
         context,
         Column(
@@ -140,7 +133,7 @@ class _AlbumPage extends StatelessWidget {
       if ((stage.note ?? '').trim().isNotEmpty ||
           happened.isNotEmpty ||
           expected.isNotEmpty) ...[
-        const SizedBox(height: AppSpace.s10),
+        const SizedBox(height: AppSpace.s12),
         _card(
           context,
           _NoteAndDates(
@@ -168,22 +161,26 @@ class _AlbumPage extends StatelessWidget {
             Expanded(
               child: Column(
                 children: [
-                  Expanded(
-                    child: LayoutBuilder(
-                      // ارتفاع الجاليري محدود: تكبيره لآخر الشاشة بيكبّر
-                      // الصورة أكتر من دقتها، فبتطلع مشوشة.
-                      builder: (context, box) => Center(
-                        child: SizedBox(
-                          height: (box.maxHeight * 0.78).clamp(320.0, 560.0),
-                          child: urls.isEmpty
-                              ? _NoPhotos(state: stage.state)
-                              : _Gallery(urls: urls, imageFor: imageFor),
-                        ),
-                      ),
+                  LayoutBuilder(
+                    builder: (context, box) => HeroCard(
+                      height: (box.maxHeight * 0.62).clamp(280.0, 460.0),
+                      label:
+                          'المرحلة ${formatCountAr(index + 1)} من ${formatCountAr(stages.length)}',
+                      title: stage.title,
+                      sub: statusLine,
+                      image: urls.isEmpty
+                          ? null
+                          : _Gallery(urls: urls, imageFor: imageFor),
+                      topTrailing: urls.isEmpty
+                          ? null
+                          : OnImageBadge(
+                              text:
+                                  '${formatCountAr(1)} من ${formatCountAr(urls.length)}',
+                            ),
                     ),
                   ),
                   if (urls.isNotEmpty) ...[
-                    const SizedBox(height: AppSpace.s10),
+                    const SizedBox(height: AppSpace.s12),
                     _Thumbs(urls: urls, imageFor: imageFor),
                   ],
                 ],
@@ -206,37 +203,71 @@ class _AlbumPage extends StatelessWidget {
 
     return ListView(
       padding: const EdgeInsetsDirectional.fromSTEB(
-        AppSpace.screenPadding,
+        AppSpace.s16,
         AppSpace.s12,
-        AppSpace.screenPadding,
+        AppSpace.s16,
         bottomSpace,
       ),
       children: [
-        if (urls.isNotEmpty)
-          _Hero(urls: urls, imageFor: imageFor)
-        else
-          _NoPhotos(state: stage.state),
+        HeroCard(
+          label:
+              'المرحلة ${formatCountAr(index + 1)} من ${formatCountAr(stages.length)}',
+          title: stage.title,
+          sub: statusLine,
+          image: urls.isEmpty ? null : _Gallery(urls: urls, imageFor: imageFor),
+          topTrailing: urls.isEmpty
+              ? null
+              : OnImageBadge(
+                  text: '${formatCountAr(1)} من ${formatCountAr(urls.length)}',
+                ),
+        ),
         const SizedBox(height: AppSpace.s12),
         ...blocks,
+        if (urls.isEmpty) ...[
+          const SizedBox(height: AppSpace.s12),
+          _card(
+            context,
+            Row(
+              children: [
+                const TintedIcon(
+                  icon: Icons.photo_camera_outlined,
+                  color: AppColors.amberDeep,
+                  tint: AppColors.amberTint,
+                ),
+                const SizedBox(width: AppSpace.s12),
+                Expanded(
+                  child: Text(
+                    'الورشة لسه ما رفعتش صور للمرحلة دي',
+                    style: AppText.of(
+                      context,
+                    ).body.copyWith(color: AppColors.heading, height: 1.6),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
         if (urls.isNotEmpty) ...[
           const SizedBox(height: AppSpace.s12),
-          Row(
-            children: [
-              Text(
-                'صور المرحلة',
-                style: AppText.of(
-                  context,
-                ).sectionTitle.copyWith(color: AppColors.heading),
-              ),
-              const SizedBox(width: AppSpace.s8),
-              Text(
-                formatCountAr(urls.length),
-                style: _label(context),
-              ),
-            ],
+          _card(
+            context,
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                CardHead(
+                  title: 'صور المرحلة',
+                  trailing: StatusBadge(
+                    text: formatCountAr(urls.length),
+                    color: AppColors.amberDeep,
+                    tint: AppColors.amberTint,
+                    dot: false,
+                  ),
+                ),
+                const SizedBox(height: AppSpace.s10),
+                _Thumbs(urls: urls, imageFor: imageFor),
+              ],
+            ),
           ),
-          const SizedBox(height: AppSpace.s10),
-          _Thumbs(urls: urls, imageFor: imageFor),
         ],
         const SizedBox(height: AppSpace.s12),
         Text(
@@ -250,140 +281,6 @@ class _AlbumPage extends StatelessWidget {
   }
 }
 
-/// كارت المرحلة: مكانها في الرحلة، رقم الطلب، اسمها، وحالتها.
-class _IdentityCard extends StatelessWidget {
-  const _IdentityCard({
-    required this.stage,
-    required this.index,
-    required this.count,
-    required this.orderNumber,
-    required this.statusLine,
-  });
-
-  final ProductionStage stage;
-  final int index;
-  final int count;
-  final String orderNumber;
-  final String statusLine;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = AppText.of(context);
-    return SurfaceCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'المرحلة ${formatCountAr(index + 1)} من ${formatCountAr(count)}',
-                  style: text.label.copyWith(color: AppColors.faint),
-                ),
-              ),
-              if (orderNumber.isNotEmpty)
-                Text(
-                  orderNumber,
-                  style: text.label.copyWith(color: AppColors.faint),
-                ),
-            ],
-          ),
-          const SizedBox(height: AppSpace.s6),
-          Text(
-            stage.title,
-            style: text.displaySmall.copyWith(color: AppColors.heading),
-          ),
-          if (statusLine.trim().isNotEmpty) ...[
-            const SizedBox(height: AppSpace.s4),
-            Text(
-              statusLine,
-              style: text.label.copyWith(
-                color: AppColors.primary,
-                height: 1.7,
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-/// الهيرو: صورة المرحلة بملء العرض، والعدّاد بس فوقها.
-class _Hero extends StatefulWidget {
-  const _Hero({required this.urls, required this.imageFor});
-
-  final List<String> urls;
-  final StageImageBuilder imageFor;
-
-  @override
-  State<_Hero> createState() => _HeroState();
-}
-
-class _HeroState extends State<_Hero> {
-  final _pages = PageController();
-  int _index = 0;
-
-  @override
-  void dispose() {
-    _pages.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(_cardRadius),
-      child: SizedBox(
-        height: 190,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            PageView.builder(
-              controller: _pages,
-              itemCount: widget.urls.length,
-              onPageChanged: (i) => setState(() => _index = i),
-              itemBuilder: (_, i) => GestureDetector(
-                onTap: () => openPhotoViewer(
-                  context,
-                  urls: widget.urls,
-                  initial: i,
-                  imageBuilder: widget.imageFor,
-                ),
-                child: widget.imageFor(widget.urls[i]),
-              ),
-            ),
-            if (widget.urls.length > 1)
-              PositionedDirectional(
-                top: AppSpace.s12,
-                end: AppSpace.s12,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpace.s10,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    // غامق كفاية إنه يتقرا فوق جدار أبيض وفوق خشب غامق.
-                    color: AppColors.heading.withValues(alpha: 0.72),
-                    borderRadius: BorderRadius.circular(AppRadius.pill),
-                  ),
-                  child: Text(
-                    // «١ من ٤» مش «١ / ٤»: الشرطة المايلة بتقلب الترتيب في RTL.
-                    '${formatCountAr(_index + 1)} من '
-                    '${formatCountAr(widget.urls.length)}',
-                    style: AppText.of(
-                      context,
-                    ).label.copyWith(color: AppColors.onDarkSoft),
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 /// شريط المراحل: نقط صغيرة وخط رفيع، والحالية هي الوحيدة العريضة.
 class _Stepper extends StatelessWidget {
   const _Stepper({required this.stages});
@@ -392,17 +289,22 @@ class _Stepper extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (var i = 0; i < stages.length; i++) ...[
           if (i > 0)
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.only(bottom: 26),
+                // الخط في نص الدايرة بالظبط.
+                padding: const EdgeInsets.only(top: 13),
                 child: Container(
-                  height: 1,
-                  color: stages[i - 1].state == StageState.done
-                      ? AppColors.primary
-                      : AppColors.hairline,
+                  height: 2,
+                  decoration: BoxDecoration(
+                    color: stages[i - 1].state == StageState.done
+                        ? AppColors.primary
+                        : AppColors.stepTrack,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
                 ),
               ),
             ),
@@ -422,29 +324,79 @@ class _Station extends StatelessWidget {
     final text = AppText.of(context);
     final now = stage.state == StageState.current;
     final done = stage.state == StageState.done;
-    return Column(
-      children: [
-        Container(
-          width: 14,
-          height: 14,
-          decoration: BoxDecoration(
-            color: done ? AppColors.primary : AppColors.surface,
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: now || done ? AppColors.primary : AppColors.stepTrack,
-              width: now ? 3 : 1,
+    final date = formatDateAr(done ? stage.happenedOn : stage.expectedOn);
+    final (
+      Color dot,
+      Color ring,
+      Color ink,
+      IconData? icon,
+    ) = switch (stage.state) {
+      StageState.done => (
+        AppColors.primary,
+        AppColors.primary,
+        AppColors.heading,
+        Icons.check_rounded,
+      ),
+      StageState.current => (
+        AppColors.amberTint,
+        AppColors.amber,
+        AppColors.amberDeep,
+        Icons.handyman_outlined,
+      ),
+      StageState.skipped => (
+        AppColors.inputFill,
+        AppColors.stepTrack,
+        AppColors.faint,
+        Icons.remove_rounded,
+      ),
+      StageState.next => (
+        AppColors.inputFill,
+        AppColors.stepTrack,
+        AppColors.faint,
+        Icons.schedule_outlined,
+      ),
+    };
+    return SizedBox(
+      width: 84,
+      child: Column(
+        children: [
+          Container(
+            width: 28,
+            height: 28,
+            decoration: BoxDecoration(
+              color: dot,
+              shape: BoxShape.circle,
+              border: Border.all(color: ring, width: done ? 0 : 2),
+            ),
+            child: Icon(icon, size: 15, color: done ? AppColors.white : ink),
+          ),
+          const SizedBox(height: AppSpace.s8),
+          Text(
+            stage.title,
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            style: text.label.copyWith(
+              color: now || done ? AppColors.heading : AppColors.faint,
+              fontWeight: now || done ? FontWeight.w700 : FontWeight.w500,
+              fontSize: 13,
             ),
           ),
-        ),
-        const SizedBox(height: AppSpace.s8),
-        Text(
-          stage.title,
-          style: text.label.copyWith(
-            color: now ? AppColors.heading : AppColors.faint,
-            fontWeight: now ? FontWeight.w700 : FontWeight.w400,
-          ),
-        ),
-      ],
+          if (date.isNotEmpty) ...[
+            const SizedBox(height: AppSpace.s2),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                date,
+                maxLines: 1,
+                style: text.label.copyWith(
+                  color: now ? AppColors.amberDeep : AppColors.faint,
+                  fontSize: 11,
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
@@ -470,14 +422,11 @@ class _NoteAndDates extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (note.isNotEmpty) ...[
-          Text('ملاحظة الورشة', style: _label(context)),
+          const CardHead(title: 'ملاحظة الورشة'),
           const SizedBox(height: AppSpace.s8),
           Text(
             note,
-            style: text.bodyLarge.copyWith(
-              color: AppColors.body,
-              height: 1.8,
-            ),
+            style: text.bodyLarge.copyWith(color: AppColors.body, height: 1.8),
           ),
         ],
         if (delayReason != null && delayReason!.trim().isNotEmpty) ...[
@@ -503,7 +452,11 @@ class _NoteAndDates extends StatelessWidget {
             ],
           ),
         ],
-        if (note.isNotEmpty) const SizedBox(height: AppSpace.s14),
+        if (note.isNotEmpty || delayReason != null) ...[
+          const SizedBox(height: AppSpace.s14),
+          Container(height: 1, color: AppColors.hairline),
+          const SizedBox(height: AppSpace.s12),
+        ],
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -511,7 +464,11 @@ class _NoteAndDates extends StatelessWidget {
               child: _Fact(label: 'بدأت', value: happened, alignStart: true),
             ),
             Expanded(
-              child: _Fact(label: 'المتوقع', value: expected, alignStart: false),
+              child: _Fact(
+                label: 'المتوقع',
+                value: expected,
+                alignStart: false,
+              ),
             ),
           ],
         ),
@@ -560,11 +517,11 @@ class _Thumbs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 64,
+      height: 96,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: urls.length,
-        separatorBuilder: (_, __) => const SizedBox(width: AppSpace.s8),
+        separatorBuilder: (_, __) => const SizedBox(width: AppSpace.s10),
         itemBuilder: (_, i) => GestureDetector(
           onTap: () => openPhotoViewer(
             context,
@@ -574,48 +531,9 @@ class _Thumbs extends StatelessWidget {
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(AppRadius.tile),
-            child: SizedBox(width: 64, height: 64, child: imageFor(urls[i])),
+            child: SizedBox(width: 96, height: 96, child: imageFor(urls[i])),
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// مفيش صور للمرحلة: حالة مصممة، مش فراغ.
-class _NoPhotos extends StatelessWidget {
-  const _NoPhotos({required this.state});
-  final StageState state;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = AppText.of(context);
-    final waiting = state == StageState.next;
-    return _card(
-      context,
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Icon(
-            Icons.photo_camera_back_outlined,
-            size: AppIconSize.lg,
-            color: AppColors.faint,
-          ),
-          const SizedBox(height: AppSpace.s10),
-          Text(
-            waiting
-                ? 'المرحلة دي لسه ما بدأتش'
-                : 'الورشة لسه ما رفعتش صور للمرحلة دي',
-            style: text.bodyLarge.copyWith(color: AppColors.heading),
-          ),
-          const SizedBox(height: AppSpace.s4),
-          Text(
-            waiting
-                ? 'أول ما تبدأ، صور الشغل هتظهر هنا.'
-                : 'كل صورة الورشة بترفعها بتظهر هنا أول ما تنزل.',
-            style: text.label.copyWith(color: AppColors.faint, height: 1.7),
-          ),
-        ],
       ),
     );
   }
@@ -656,9 +574,9 @@ class _ChatBar extends ConsumerWidget {
   /// نفس مسار محادثة الطلب اللي في شاشة التنفيذ.
   Future<void> _openChat(BuildContext context, WidgetRef ref) async {
     try {
-      final id = await ref.read(chatRepositoryProvider).openRequestChat(
-        requestId,
-      );
+      final id = await ref
+          .read(chatRepositoryProvider)
+          .openRequestChat(requestId);
       if (!context.mounted) return;
       if (id.isNotEmpty) context.push('/chat/$id');
     } catch (e) {
@@ -682,7 +600,7 @@ class _ChatBar extends ConsumerWidget {
           AppSpace.screenPadding,
           AppSpace.s10,
         ),
-        decoration: const BoxDecoration(color: AppColors.canvas),
+        decoration: const BoxDecoration(color: AppColors.canvasBottom),
         child: SizedBox(
           height: 50,
           child: FilledButton.icon(
