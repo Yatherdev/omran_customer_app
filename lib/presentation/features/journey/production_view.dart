@@ -169,6 +169,25 @@ TextStyle _calmTitle(BuildContext context) =>
 TextStyle _calmLabel(BuildContext context) =>
     AppText.of(context).caption.copyWith(color: AppColors.faint);
 
+/// عنوان قسم في اتجاه الهامش: أصغر من العنوان الرئيسي، ومش بينافسه.
+TextStyle _calmGutter(BuildContext context) => AppText.of(context).caption
+    .copyWith(color: AppColors.faint, fontSize: 11, letterSpacing: 0.4);
+
+/// اسم المرحلة الحالية في اتجاه الهامش — نفس مقاس باقي المحتوى، مش عنوان كبير.
+TextStyle _calmSectionTitle(BuildContext context) => AppText.of(context).body
+    .copyWith(
+      color: AppColors.heading,
+      fontWeight: FontWeight.w600,
+      fontSize: 17,
+      height: 1.6,
+    );
+
+/// المرحلة الحالية بتتعرض لوحدها فوق، فالقايمة مبتعرضهاش تاني.
+List<ProductionStage> _listedStages(List<ProductionStage> stages) => [
+  for (final s in stages)
+    if (s.state != StageState.current) s,
+];
+
 /// قيمة: بني غامق، مش رمادي.
 TextStyle _calmValue(BuildContext context) =>
     AppText.of(context).body.copyWith(color: AppColors.heading, height: 1.9);
@@ -216,6 +235,7 @@ class _CalmTextDirection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
+    final listedStages = _listedStages(stages);
     return ListView(
       padding: const EdgeInsetsDirectional.fromSTEB(
         _calmPad,
@@ -264,23 +284,22 @@ class _CalmTextDirection extends StatelessWidget {
               style: text.caption.copyWith(color: AppColors.danger),
             ),
           ],
-          if (nextLine != null) ...[
-            const SizedBox(height: AppSpace.s10),
-            Text(
-              nextLine!,
-              style: text.caption.copyWith(color: AppColors.faint),
-            ),
-          ],
           const SizedBox(height: AppSpace.s20),
           _rule(),
         ],
-        const SizedBox(height: AppSpace.s8),
-        for (var i = 0; i < stages.length; i++) ...[
-          _CalmStageRow(
-            stage: stages[i],
-            onTap: onStageTap == null ? null : () => onStageTap!(stages[i]),
-          ),
-          if (i != stages.length - 1) _rule(),
+        if (listedStages.isNotEmpty) ...[
+          const SizedBox(height: AppSpace.s16),
+          Text('المراحل الجاية', style: _calmLabel(context)),
+          const SizedBox(height: AppSpace.s2),
+          for (var i = 0; i < listedStages.length; i++) ...[
+            _CalmStageRow(
+              stage: listedStages[i],
+              onTap: onStageTap == null
+                  ? null
+                  : () => onStageTap!(listedStages[i]),
+            ),
+            if (i != listedStages.length - 1) _rule(),
+          ],
         ],
         const SizedBox(height: AppSpace.s20),
         if (facts.isNotEmpty) ...[
@@ -323,9 +342,16 @@ class _CalmStageRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = AppText.of(context);
     final isCurrent = stage.state == StageState.current;
-    final state = formatDateAr(stage.happenedOn).isEmpty
-        ? stage.stateAr
-        : 'بدأت ${formatDateAr(stage.happenedOn)}';
+    // المرحلة الحالية بتتعرض فوق بتفاصيلها، فالسطر ده بيقول حالة الباقي بس —
+    // خلصت في كذا، أو المتوقع كذا — من غير ما يكرر اللي فوق.
+    final happened = formatDateAr(stage.happenedOn);
+    final expected = formatDateAr(stage.expectedOn);
+    final state = switch (stage.state) {
+      StageState.done => happened.isEmpty ? stage.stateAr : 'خلصت $happened',
+      StageState.current => stage.stateAr,
+      StageState.skipped => stage.stateAr,
+      StageState.next => expected.isEmpty ? stage.stateAr : 'المتوقع $expected',
+    };
 
     return InkWell(
       onTap: onTap,
@@ -520,18 +546,19 @@ class _CalmMarginDirection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
+    final listedStages = _listedStages(stages);
 
+    // الليبل في الهامش اليمين، ومحاذى بالأساس (baseline) لأول سطر في القسم
+    // عشان يقعد معاه بالظبط، مش يطفو في النص.
     Widget block(String label, Widget child) => Padding(
       padding: const EdgeInsets.only(top: AppSpace.s20),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
         children: [
           SizedBox(
-            width: 76,
-            child: Text(
-              label,
-              style: text.caption.copyWith(color: AppColors.faint),
-            ),
+            width: 72,
+            child: Text(label, style: _calmGutter(context)),
           ),
           const SizedBox(width: AppSpace.s12),
           Expanded(child: child),
@@ -563,11 +590,11 @@ class _CalmMarginDirection extends StatelessWidget {
         ],
         if (currentTitle != null)
           block(
-            'الحالية',
+            'المرحلة الحالية',
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(currentTitle!, style: _calmTitle(context)),
+                Text(currentTitle!, style: _calmSectionTitle(context)),
                 if (currentSubtitle != null) ...[
                   const SizedBox(height: AppSpace.s4),
                   Text(
@@ -592,33 +619,27 @@ class _CalmMarginDirection extends StatelessWidget {
                     style: text.caption.copyWith(color: AppColors.danger),
                   ),
                 ],
-                if (nextLine != null) ...[
-                  const SizedBox(height: AppSpace.s10),
-                  Text(
-                    nextLine!,
-                    style: text.caption.copyWith(color: AppColors.faint),
+              ],
+            ),
+          ),
+        if (listedStages.isNotEmpty)
+          block(
+            'المراحل الجاية',
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (var i = 0; i < listedStages.length; i++) ...[
+                  _CalmStageRow(
+                    stage: listedStages[i],
+                    onTap: onStageTap == null
+                        ? null
+                        : () => onStageTap!(listedStages[i]),
                   ),
+                  if (i != listedStages.length - 1) _rule(),
                 ],
               ],
             ),
           ),
-        block(
-          'المراحل',
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (var i = 0; i < stages.length; i++) ...[
-                _CalmStageRow(
-                  stage: stages[i],
-                  onTap: onStageTap == null
-                      ? null
-                      : () => onStageTap!(stages[i]),
-                ),
-                if (i != stages.length - 1) _rule(),
-              ],
-            ],
-          ),
-        ),
         if (facts.isNotEmpty) block('الطلب', _CalmFacts(facts: facts)),
         Padding(
           padding: const EdgeInsets.only(top: AppSpace.s20),
@@ -646,25 +667,53 @@ class _CalmMarginDirection extends StatelessWidget {
 }
 
 /// شريط تقدم رفيع وحاد الطرفين — عنصر واحد، مش عنصرين.
+///
+/// أول أيام الطلب النسبة صغيرة جدًا (٣٪ مثلًا)، فالشريط من غير حد أدنى بيبان
+/// كخربشة مقطوعة. الحد الأدنى ده بيخليه يبان كبداية حقيقية، والأرقام فوق هي الحقيقة.
 class _CalmProgress extends StatelessWidget {
   const _CalmProgress({required this.value});
 
   final double value;
 
+  static const double _minFill = 18;
+
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppRadius.pill),
-        child: LinearProgressIndicator(
-          // أول يوم: الجزء المليان ليه حد أدنى باين، والأرقام فوق هي الحقيقة.
-          value: value.clamp(0.03, 1.0),
-          minHeight: 4,
-          backgroundColor: AppColors.hairline,
-          valueColor: const AlwaysStoppedAnimation(AppColors.primary),
-        ),
-      ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final track = constraints.maxWidth;
+        final fill = (track * value.clamp(0.0, 1.0)).clamp(
+          track < _minFill ? track : _minFill,
+          track,
+        );
+        return SizedBox(
+          height: 4,
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: AppColors.hairline,
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                  ),
+                ),
+              ),
+              PositionedDirectional(
+                start: 0,
+                top: 0,
+                bottom: 0,
+                width: fill,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: AppColors.primary,
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

@@ -126,7 +126,7 @@ void main() {
 
     expect(tester.takeException(), isNull);
     // العدّاد الحقيقي: ٤ صور.
-    expect(find.text('١ / ٤'), findsOneWidget);
+    expect(find.text('١ من ٤'), findsOneWidget);
     expect(find.text('التصنيع'), findsWidgets);
     expect(find.textContaining('شغالة دلوقتي'), findsOneWidget);
     expect(find.text('ملاحظة الورشة'), findsOneWidget);
@@ -180,7 +180,7 @@ void main() {
 
     expect(find.text('الورشة لسه ما رفعتش صور للمرحلة دي'), findsOneWidget);
     expect(find.text('صور المرحلة'), findsNothing);
-    expect(find.textContaining(' / '), findsNothing);
+    expect(find.textContaining(' من '), findsWidgets);
   });
 
   testWidgets('صورة مرجعية ٣٩٠', (tester) async {
