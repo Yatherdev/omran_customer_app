@@ -178,7 +178,7 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
       return _shell(
         icon: Icons.straighten_outlined,
         tint: AppColors.muted,
-        title: 'تحب نظبط السعر النهائي بمعاينة؟',
+        title: 'تحب نظبط السعر النهائي؟',
         lines: const [
           'السعر اللي وصلك تقديري. لو حابب، احجز معاينة والمهندس يشوف المكان ويأكد المقاسات.',
         ],
@@ -208,7 +208,7 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
     final text = AppText.of(context);
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(AppSpace.s18),
       decoration: BoxDecoration(
         color: AppColors.paper,
         borderRadius: BorderRadius.circular(AppRadius.card),
@@ -217,58 +217,62 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // رأس البطاقة بنفس رأس شيت المقاسات اللي بتفتح منها: مربع ٣٨
+          // بلون الخطوة، والأيقونة بلون الحالة جواه. المربع والعنوان في نص
+          // ارتفاع بعض، مش المربع طايح تحت السطر الأول.
           Row(
             children: [
               Container(
-                width: 44,
-                height: 44,
+                width: AppSize.sheetHeadTile,
+                height: AppSize.sheetHeadTile,
                 decoration: BoxDecoration(
-                  color: tint.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(13),
+                  color: AppColors.stepTint,
+                  borderRadius: BorderRadius.circular(AppRadius.tile),
                 ),
-                child: Icon(icon, size: 22, color: tint),
+                child: Icon(icon, size: AppSize.sheetHeadGlyph, color: tint),
               ),
               const SizedBox(width: AppSpace.s12),
               Expanded(
                 child: Text(
                   title,
-                  textAlign: TextAlign.end,
-                  style: text.body.copyWith(
-                    color: AppColors.heading,
-                    fontSize: AppFont.s17,
-                    fontWeight: FontWeight.w700,
-                    height: 1.45,
-                  ),
+                  textAlign: TextAlign.right,
+                  textDirection: TextDirection.rtl,
+                  style: text.sectionTitle.copyWith(color: AppColors.heading),
                 ),
               ),
             ],
           ),
           for (final line in lines) ...[
-            const SizedBox(height: AppSpace.s10),
+            const SizedBox(height: AppSpace.s8),
             Text(
               line,
               textAlign: TextAlign.right,
               textDirection: TextDirection.rtl,
-              style: text.caption.copyWith(color: AppColors.body, height: 1.6),
+              style: text.body.copyWith(color: AppColors.body),
             ),
           ],
-          if (steps.isNotEmpty) const SizedBox(height: AppSpace.s18),
+          if (steps.isNotEmpty) const SizedBox(height: AppSpace.s14),
           for (var i = 0; i < steps.length; i++)
             Padding(
-              padding: EdgeInsets.only(bottom: i == steps.length - 1 ? 0 : 14),
+              padding: EdgeInsets.only(
+                  bottom: i == steps.length - 1 ? 0 : AppSpace.s12),
               child: _InspectionStep(index: i + 1, label: steps[i]),
             ),
           if (primary != null) ...[
-            const SizedBox(height: AppSpace.s20),
+            const SizedBox(height: AppSpace.s16),
             primary,
           ],
           if (secondary != null) ...[
-            const SizedBox(height: AppSpace.s12),
+            const SizedBox(height: AppSpace.s10),
             secondary,
           ],
           if (actions.isNotEmpty) ...[
-            const SizedBox(height: AppSpace.s12),
-            Wrap(spacing: 8, runSpacing: 8, children: actions),
+            const SizedBox(height: AppSpace.s14),
+            Wrap(
+              spacing: AppSpace.s8,
+              runSpacing: AppSpace.s8,
+              children: actions,
+            ),
           ],
         ],
       ),
@@ -1051,17 +1055,13 @@ class _InspectionStep extends StatelessWidget {
             label,
             textAlign: TextAlign.right,
             textDirection: TextDirection.rtl,
-            style: text.caption.copyWith(
-              color: AppColors.body,
-              fontSize: AppFont.s15,
-              height: 1.5,
-            ),
+            style: text.body.copyWith(color: AppColors.body),
           ),
         ),
         const SizedBox(width: AppSpace.s12),
         Container(
-          width: 28,
-          height: 28,
+          width: AppSize.stepNode,
+          height: AppSize.stepNode,
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: AppColors.stepTint,
