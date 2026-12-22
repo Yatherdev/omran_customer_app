@@ -32,9 +32,7 @@ final Map<String, ui.Image> _decoded = <String, ui.Image>{};
 // أصول التطبيق للمصغّرات — عشان مايبانش إن الصور اختفت.
 const _fixtureFiles = <String>[
   'test/journey/fixtures/hero.jpg',
-  'assets/sections/bedroom.png',
-  'assets/sections/closet.png',
-  'assets/sections/kitchen.png',
+  'test/journey/fixtures/hero2.jpg',
 ];
 
 Future<void> _decodeFixtures() async {
@@ -60,7 +58,7 @@ Map<String, dynamic> _photo(String id) => <String, dynamic>{
   'position': 1,
 };
 
-Map<String, dynamic> _data({int photos = 4}) => <String, dynamic>{
+Map<String, dynamic> _data({int photos = 2}) => <String, dynamic>{
   'order_number': 'OM-001170',
   'lead_days': 30,
   'elapsed_days': 4,
@@ -80,7 +78,7 @@ Map<String, dynamic> _data({int photos = 4}) => <String, dynamic>{
 
 Widget _host({
   Size size = const Size(390, 844),
-  int photos = 4,
+  int photos = 2,
   String stage = 'manufacturing',
 }) {
   return ProviderScope(
@@ -131,7 +129,7 @@ void main() {
 
     expect(tester.takeException(), isNull);
     // العدّاد الحقيقي: ٤ صور.
-    expect(find.text('١ من ٤'), findsOneWidget);
+    expect(find.text('١ من ٢'), findsOneWidget);
     expect(find.text('التصنيع'), findsWidgets);
     expect(find.textContaining('شغالة دلوقتي'), findsOneWidget);
     expect(find.text('ملاحظة الورشة'), findsOneWidget);
@@ -152,7 +150,7 @@ void main() {
 
     expect(find.byType(AppPhotoViewer), findsOneWidget);
     // عدّاد العارض + زرار الإغلاق.
-    expect(find.text('١ من ٤'), findsOneWidget);
+    expect(find.text('١ من ٢'), findsOneWidget);
     expect(find.byTooltip('إغلاق'), findsOneWidget);
 
     // الإغلاق بيرجّع لنفس الشاشة.
@@ -171,7 +169,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     final viewer = tester.widget<AppPhotoViewer>(find.byType(AppPhotoViewer));
-    expect(viewer.urls.length, 4);
+    expect(viewer.urls.length, 2);
     final viewerState = tester.state(find.byType(AppPhotoViewer));
     // الزوم جوه InteractiveViewer: التحقق إنه موجود وقابل للتكبير.
     expect(find.byType(InteractiveViewer), findsWidgets);

@@ -7,51 +7,76 @@ import '../core/theme/theme.dart';
 ///
 /// واحد للدفعات وللحساب المالي — الشكل لازم يفضل نفسه في المكانين.
 class PaidProgressBar extends StatelessWidget {
-  const PaidProgressBar({super.key, required this.paidPct});
+  const PaidProgressBar({
+    super.key,
+    required this.paidPct,
+    this.showLabel = true,
+  });
 
   /// النسبة بالكامل (٠ إلى ١٠٠).
   final int paidPct;
 
+  /// النسبة جوه الشريط. لو false، الشريط بيرجع رفيع والنسبة بتتكتب في سطر
+  /// فوقه — الشكل الهادي اللي صفحة الدفعات بتستخدمه.
+  final bool showLabel;
+
+  static const double _minFill = 18;
+
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 20,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Container(
-            decoration: BoxDecoration(
-              color: AppColors.inputFill,
-              borderRadius: BorderRadius.circular(10),
-            ),
-          ),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: FractionallySizedBox(
-              widthFactor: (paidPct / 100).clamp(0.0, 1.0),
-              child: Container(
-                height: 20,
-                decoration: BoxDecoration(
-                  color: AppColors.primary,
-                  borderRadius: BorderRadius.circular(10),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final track = constraints.maxWidth;
+        final fill = (track * (paidPct / 100).clamp(0.0, 1.0)).clamp(
+          track < _minFill ? track : _minFill,
+          track,
+        );
+        final bar = SizedBox(
+          height: showLabel ? 20 : 4,
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: showLabel ? AppColors.inputFill : AppColors.hairline,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
               ),
-            ),
+              PositionedDirectional(
+                start: 0,
+                top: 0,
+                bottom: 0,
+                width: fill,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: AppColors.primary,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              ),
+              if (showLabel)
+                Center(
+                  // النسبة على خلفية بيضا صغيرة عشان تتقرا فوق الجزء المدفوع وفوق الفاضي.
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      '${arDigits(paidPct)}٪ مدفوع',
+                      style: AppText.of(
+                        context,
+                      ).caption.copyWith(color: AppColors.heading),
+                    ),
+                  ),
+                ),
+            ],
           ),
-          // النسبة على خلفية بيضا صغيرة عشان تتقرا فوق الجزء المدفوع وفوق الفاضي.
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Text(
-              '${arDigits(paidPct)}٪ مدفوع',
-              style: AppText.of(context).caption.copyWith(color: AppColors.heading),
-            ),
-          ),
-        ],
-      ),
+        );
+        return bar;
+      },
     );
   }
 }

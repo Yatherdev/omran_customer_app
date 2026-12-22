@@ -152,7 +152,7 @@ class PaymentRecordTile extends ConsumerWidget {
                 const SizedBox(width: AppSpace.s8),
                 Expanded(
                   child: Text(
-                    proof.hasReference ? proof.reference : 'مفيش رقم متسجل',
+                    proof.hasReference ? proof.reference : 'الإثبات مرفوع، والرقم لسه ما اتسجلش',
                     textAlign: TextAlign.start,
                     style: text.caption.copyWith(
                       color: proof.hasReference

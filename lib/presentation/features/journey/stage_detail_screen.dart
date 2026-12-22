@@ -102,7 +102,7 @@ class _AlbumPage extends StatelessWidget {
     final width = MediaQuery.sizeOf(context).width;
     final tablet = width >= 640;
     // مساحة تحت عشان الزرار الثابت ما يغطي آخر حاجة في الصفحة.
-    const bottomSpace = AppSpace.s24;
+    const bottomSpace = 96.0;
     final next = _upcoming(stages);
 
     final head = <Widget>[
@@ -150,13 +150,21 @@ class _AlbumPage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
-              flex: 3,
               child: Column(
                 children: [
                   Expanded(
-                    child: urls.isEmpty
-                        ? _NoPhotos(state: stage.state)
-                        : _Gallery(urls: urls, imageFor: imageFor),
+                    child: LayoutBuilder(
+                      // ارتفاع الجاليري محدود: تكبيره لآخر الشاشة بيكبّر
+                      // الصورة أكتر من دقتها، فبتطلع مشوشة.
+                      builder: (context, box) => Center(
+                        child: SizedBox(
+                          height: (box.maxHeight * 0.78).clamp(320.0, 560.0),
+                          child: urls.isEmpty
+                              ? _NoPhotos(state: stage.state)
+                              : _Gallery(urls: urls, imageFor: imageFor),
+                        ),
+                      ),
+                    ),
                   ),
                   if (urls.isNotEmpty) ...[
                     const SizedBox(height: AppSpace.s10),
@@ -168,20 +176,12 @@ class _AlbumPage extends StatelessWidget {
               ),
             ),
             const SizedBox(width: AppSpace.s18),
-            Expanded(
-              flex: 2,
-              child: LayoutBuilder(
-                // لو المحتوى أقصر من الشاشة بيتوسّط رأسيًا، فمفيش فراغ ميت
-                // تحت العمود، ولو أطول بيسكرول عادي.
-                builder: (context, box) => SingleChildScrollView(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(minHeight: box.maxHeight),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [...head, ...tail],
-                    ),
-                  ),
+            SizedBox(
+              width: 340,
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [...head, ...tail],
                 ),
               ),
             ),
@@ -272,7 +272,7 @@ class _HeroState extends State<_Hero> {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 300,
+      height: 240,
       child: Stack(
         fit: StackFit.expand,
         children: [
