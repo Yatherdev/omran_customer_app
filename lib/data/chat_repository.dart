@@ -7,6 +7,7 @@ import 'package:uuid/uuid.dart';
 
 import 'auth_repository.dart';
 import 'models.dart';
+import '../core/json_num.dart';
 
 /// محادثة واحدة لكل طلب.
 ///
@@ -227,7 +228,7 @@ class ChatRepository implements ChatApi {
       requestId: c['request_id'] as String?,
       status: c['status'] as String? ?? 'open',
       topic: c['topic'] as String?,
-      rating: (c['rating'] as num?)?.toInt(),
+      rating: asIntOrNull(c['rating']),
       closedAt: c['closed_at'] as String?,
     );
   }

@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'auth_repository.dart';
 import 'realtime_db_tick.dart';
+import '../core/json_num.dart';
 
 /// ضمانات العميل: صف لكل قسم بعداد أيام جاي من السيرفر.
 class WarrantyRepository {
@@ -61,10 +62,10 @@ class SectionWarranty {
         requestId: j['request_id'] as String? ?? '',
         orderNumber: j['order_number'] as String? ?? '',
         titleAr: j['title_ar'] as String? ?? 'قسم',
-        months: (j['months'] as num?)?.toInt() ?? 0,
+        months: asInt(j['months'], 0),
         startsOn: j['starts_on'] as String? ?? '',
         endsOn: j['ends_on'] as String? ?? '',
-        daysLeft: (j['days_left'] as num?)?.toInt() ?? 0,
+        daysLeft: asInt(j['days_left'], 0),
         state: switch (j['state']) {
           'expired' => WarrantyState.expired,
           'pending' => WarrantyState.pending,

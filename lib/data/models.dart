@@ -2,6 +2,7 @@
 /// Server is the source of truth; these mirror table rows.
 library;
 
+import '../core/json_num.dart';
 class Category {
   const Category({
     required this.id,
@@ -61,7 +62,7 @@ class FieldDef {
         labelAr: j['label_ar'] as String,
         hintAr: j['hint_ar'] as String?,
         required: j['required'] as bool? ?? false,
-        sort: j['sort'] as int? ?? 0,
+        sort: asInt(j['sort'], 0),
       );
 }
 
@@ -85,9 +86,9 @@ class FieldValue {
   factory FieldValue.fromJson(Map<String, dynamic> j) => FieldValue(
         fieldKey: j['field_key'] as String,
         labelAr: j['label_ar'] as String,
-        valueCm: (j['value_cm'] as num?)?.toDouble(),
+        valueCm: asDoubleOrNull(j['value_cm']),
         source: j['source'] as String? ?? 'unknown',
-        sort: j['sort'] as int? ?? 0,
+        sort: asInt(j['sort'], 0),
       );
 }
 
@@ -147,11 +148,11 @@ class CatalogColor {
     nameAr: j['name_ar'] as String,
     swatchPath: j['swatch_image_path'] as String?,
     hex: j['hex'] as String?,
-    thicknessMm: (j['thickness_mm'] as num?)?.toDouble(),
+    thicknessMm: asDoubleOrNull(j['thickness_mm']),
     sheetSize: j['sheet_size'] as String?,
     finish: j['finish'] as String?,
     texture: j['texture'] as String?,
-    boardPrice: (j['board_price'] as num?)?.toDouble(),
+    boardPrice: asDoubleOrNull(j['board_price']),
     priceUnit: j['price_unit'] as String?,
   );
 }
@@ -189,8 +190,8 @@ class RequestPhoto {
     storagePath: j['storage_path'] as String,
     thumbPath: j['thumb_path'] as String?,
     note: j['note'] as String?,
-    sort: j['sort'] as int? ?? 0,
-    roomIndex: (j['room_index'] as int?) ?? 0,
+    sort: asInt(j['sort'], 0),
+    roomIndex: asInt(j['room_index'], 0),
   );
 }
 
@@ -330,8 +331,8 @@ class PhotoAnnotation {
 
   factory PhotoAnnotation.fromJson(Map<String, dynamic> j) => PhotoAnnotation(
         id: j['id'] as String? ?? '',
-        x: (j['x'] as num?)?.toDouble() ?? 0,
-        y: (j['y'] as num?)?.toDouble() ?? 0,
+        x: asDouble(j['x'], 0),
+        y: asDouble(j['y'], 0),
         text: j['text'] as String? ?? '',
         reply: j['reply'] as String?,
         createdAt: j['created_at'] as String?,
@@ -366,7 +367,7 @@ class ProductionStage {
         id: j['id'] as String,
         nameAr: j['name_ar'] as String? ?? '',
         status: j['status'] as String? ?? 'pending',
-        sort: j['sort'] as int? ?? 0,
+        sort: asInt(j['sort'], 0),
         completedAt: j['completed_at'] as String?,
         eta: j['eta'] as String?,
         customerNote: j['customer_note'] as String?,
@@ -395,7 +396,7 @@ class ProductionPhoto {
         stageId: j['stage_id'] as String?,
         storagePath: j['storage_path'] as String,
         caption: j['caption'] as String?,
-        sort: j['sort'] as int? ?? 0,
+        sort: asInt(j['sort'], 0),
       );
 }
 
@@ -423,12 +424,12 @@ class Payment {
   factory Payment.fromJson(Map<String, dynamic> j) => Payment(
         id: j['id'] as String,
         label: j['label'] as String? ?? '',
-        amount: (j['amount'] as num?)?.toDouble() ?? 0,
+        amount: asDouble(j['amount'], 0),
         dueDate: j['due_date'] as String?,
         status: j['status'] as String? ?? 'upcoming',
         paidAt: j['paid_at'] as String?,
         receiptPath: j['receipt_path'] as String?,
-        sort: j['sort'] as int? ?? 0,
+        sort: asInt(j['sort'], 0),
       );
 }
 
@@ -478,8 +479,8 @@ class ChangeRequest {
   factory ChangeRequest.fromJson(Map<String, dynamic> j) => ChangeRequest(
         id: j['id'] as String,
         description: j['description'] as String? ?? '',
-        priceImpact: (j['price_impact'] as num?)?.toDouble(),
-        durationDays: j['duration_days'] as int?,
+        priceImpact: asDoubleOrNull(j['price_impact']),
+        durationDays: asIntOrNull(j['duration_days']),
         status: j['status'] as String? ?? 'pending_quote',
         staffNote: j['staff_note'] as String?,
         createdAt: j['created_at'] as String? ?? '',
@@ -508,9 +509,9 @@ class Delivery {
   factory Delivery.fromJson(Map<String, dynamic> j) => Delivery(
         id: j['id'] as String,
         deliveredAt: j['delivered_at'] as String? ?? '',
-        rating: j['rating'] as int?,
+        rating: asIntOrNull(j['rating']),
         review: j['review'] as String?,
-        warrantyMonths: j['warranty_months'] as int?,
+        warrantyMonths: asIntOrNull(j['warranty_months']),
         warrantyStart: j['warranty_start'] as String?,
         warrantyEnd: j['warranty_end'] as String?,
       );

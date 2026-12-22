@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'auth_repository.dart';
 import '../core/payment_names.dart';
 import 'realtime_db_tick.dart';
+import '../core/json_num.dart';
 
 /// قراءة واحدة لكل الصفحة المالية. مفيش أي حساب في الواجهة: كل رقم
 /// جاي من get_my_finance.
@@ -59,15 +60,15 @@ class FinanceSnapshot {
     final totals = Map<String, dynamic>.from(
       (json['totals'] as Map?) ?? const <String, dynamic>{},
     );
-    double n(Object? v) => (v as num?)?.toDouble() ?? 0;
+    double n(Object? v) => asDouble(v, 0);
     return FinanceSnapshot(
       contractedEgp: n(totals['contracted_egp']),
       paidEgp: n(totals['paid_egp']),
       remainingEgp: n(totals['remaining_egp']),
       dueNowEgp: n(totals['due_now_egp']),
-      dueNowCount: (totals['due_now_count'] as num?)?.toInt() ?? 0,
-      paymentsCount: (totals['payments_count'] as num?)?.toInt() ?? 0,
-      receiptsCount: (totals['receipts_count'] as num?)?.toInt() ?? 0,
+      dueNowCount: asInt(totals['due_now_count'], 0),
+      paymentsCount: asInt(totals['payments_count'], 0),
+      receiptsCount: asInt(totals['receipts_count'], 0),
       requests: [
         for (final row in (json['requests'] as List? ?? const []))
           FinanceRequestRow.fromJson(Map<String, dynamic>.from(row as Map)),
@@ -118,12 +119,12 @@ class FinanceRequestRow {
         orderNumber: j['order_number'] as String? ?? '',
         status: j['status'] as String? ?? '',
         titleAr: j['title_ar'] as String? ?? 'طلب',
-        roomsCount: (j['rooms_count'] as num?)?.toInt() ?? 0,
-        totalEgp: (j['total_egp'] as num?)?.toDouble() ?? 0,
-        paidEgp: (j['paid_egp'] as num?)?.toDouble() ?? 0,
-        remainingEgp: (j['remaining_egp'] as num?)?.toDouble() ?? 0,
-        dueNowEgp: (j['due_now_egp'] as num?)?.toDouble() ?? 0,
-        dueNowCount: (j['due_now_count'] as num?)?.toInt() ?? 0,
+        roomsCount: asInt(j['rooms_count'], 0),
+        totalEgp: asDouble(j['total_egp'], 0),
+        paidEgp: asDouble(j['paid_egp'], 0),
+        remainingEgp: asDouble(j['remaining_egp'], 0),
+        dueNowEgp: asDouble(j['due_now_egp'], 0),
+        dueNowCount: asInt(j['due_now_count'], 0),
         nextDueKind: j['next_due_kind'] as String?,
       );
 }
@@ -156,7 +157,7 @@ class FinancePaymentRow {
         requestId: j['request_id'] as String? ?? '',
         orderNumber: j['order_number'] as String? ?? '',
         kind: j['kind'] as String? ?? '',
-        amountEgp: (j['amount_egp'] as num?)?.toDouble() ?? 0,
+        amountEgp: asDouble(j['amount_egp'], 0),
         paidAt: j['paid_at'] as String?,
         hasReceipt: j['has_receipt'] == true,
         receiptNo: j['receipt_no'] as String?,

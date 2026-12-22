@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'auth_repository.dart';
 import '../core/payment_names.dart';
 import 'realtime_db_tick.dart';
+import '../core/json_num.dart';
 
 /// إيصال دفعة واحدة: كل البيانات جاية من get_payment_receipt.
 class ReceiptRepository {
@@ -78,7 +79,7 @@ class PaymentReceipt {
     final company = Map<String, dynamic>.from(
       (j['company'] as Map?) ?? const <String, dynamic>{},
     );
-    double n(Object? v) => (v as num?)?.toDouble() ?? 0;
+    double n(Object? v) => asDouble(v, 0);
     return PaymentReceipt(
       receiptNo: j['receipt_no'] as String? ?? '',
       issuedAt: j['issued_at'] as String?,
