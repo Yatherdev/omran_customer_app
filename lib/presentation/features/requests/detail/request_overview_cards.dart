@@ -22,7 +22,7 @@ class _StatusChip extends StatelessWidget {
       ),
       child: Text(
         label,
-        maxLines: 1,
+        // الحالة بتتعرض كاملة — بتلف لو الطول مش كفاية بدل ما تتقصّ.
         style: AppText.of(context).caption.copyWith(color: AppColors.orange),
       ),
     );
@@ -39,8 +39,11 @@ class _StatusChip extends StatelessWidget {
 }
 
 
-class _JourneyCard extends StatelessWidget {
-  const _JourneyCard({
+/// خط الرحلة اللي العميل بيتابعه: نقطة لكل مرحلة، والمرحلة الحالية
+/// والملاحظة اللي عليها. الطول بيزيد مع النص — مفيش ارتفاع ثابت يتقصّ.
+class JourneyTimeline extends StatelessWidget {
+  const JourneyTimeline({
+    super.key,
     required this.step,
     this.stepCount = 6,
     this.onStageTap,
@@ -135,115 +138,122 @@ class _JourneyRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final done = index < step - 1;
     final current = index == step - 1;
-    final baseH = context.sizes.d(AppSize.journeyRow);
-    // السطر الفرعي (ملاحظة المراجعة) بيزوّد ارتفاع الصف بس لما يكون موجود.
-    final rowH = subtitle == null ? baseH : baseH + AppSpace.s24;
+    // أقل ارتفاع للصف: نفس ارتفاع الصف القديم، والصف بيكبر لما النص يطول.
+    final minH = context.sizes.d(AppSize.journeyRow);
     final dotColW = context.sizes.d(AppSize.journeyDotCol);
     final dotSize = current
         ? context.sizes.d(AppSize.journeyDotCurrent)
         : context.sizes.d(AppSize.journeyDot);
-    final centerY = rowH / 2;
 
     // لون كل نص خط: اللي فوق النقطة بلون الخطوة اللي قبله، واللي تحتها
     // بلون الخطوة دي — عشان «تم» يخلّي الخط البني يوصل للنقطة الجاية.
     final topDone = index - 1 < step - 1 && index > 0;
     final bottomDone = index < step - 1 && !last;
+    final topColor = first
+        ? const Color(0x00000000)
+        : (topDone ? AppColors.primary : AppColors.inputBorder);
+    final bottomColor = last
+        ? const Color(0x00000000)
+        : (bottomDone ? AppColors.primary : AppColors.inputBorder);
 
-    final row = SizedBox(
-      height: rowH,
-      child: Row(
-        children: [
-          SizedBox(
-            width: dotColW,
-            child: Stack(
-              children: [
-                // الخط الرأسي ورا النقطة — بيكمّل من حافة الصف للتانية.
-                if (!first || !last)
-                  PositionedDirectional(
-                    start: 0,
-                    end: 0,
-                    top: first ? centerY : 0,
-                    bottom: last ? centerY : 0,
+    final caption = AppText.of(context).caption;
+    // نص ارتفاع سطر الكابشن عشان الشرطة الأفقية تفضل في نص أول سطر،
+    // مهما كان حجم الخط أو تكبير النص.
+    final lineTop =
+        MediaQuery.textScalerOf(context).scale(caption.fontSize ?? 12) / 2;
+
+    final row = ConstrainedBox(
+      constraints: BoxConstraints(minHeight: minH),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              width: dotColW,
+              child: Column(
+                children: [
+                  Expanded(
+                    child: Center(
+                      child: Container(width: 2, color: topColor),
+                    ),
+                  ),
+                  SizedBox(
+                    width: dotSize,
+                    height: dotSize,
+                    child: Center(child: _dot(dotSize, done, current)),
+                  ),
+                  Expanded(
+                    child: Center(
+                      child: Container(width: 2, color: bottomColor),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: AppSpace.s8),
+            Expanded(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
                     child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (!first)
-                          Container(
-                            height: rowH / 2,
-                            width: 2,
-                            color: topDone ? AppColors.primary : AppColors.inputBorder,
-                          ),
-                        if (!last)
-                          Container(
-                            height: rowH / 2,
-                            width: 2,
-                            color: bottomDone ? AppColors.primary : AppColors.inputBorder,
-                          ),
-                      ],
-                    ),
-                  ),
-                Center(child: _dot(dotSize, done, current)),
-              ],
-            ),
-          ),
-          const SizedBox(width: AppSpace.s8),
-          Expanded(
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppText.of(context).caption.copyWith(
-                          color: done
-                              ? AppColors.ink2
-                              : current
-                              ? AppColors.ink
-                              : AppColors.ink3,
-                        ),
-                      ),
-                      if (subtitle != null) ...[
-                        const SizedBox(height: AppSpace.s2),
                         Text(
-                          subtitle!,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppText.of(context).caption.copyWith(color: AppColors.ink2),
+                          label,
+                          // مفيش قص: الاسم بيلف لو الطول مش كفاية.
+                          style: caption.copyWith(
+                            color: done
+                                ? AppColors.ink2
+                                : current
+                                ? AppColors.ink
+                                : AppColors.ink3,
+                          ),
                         ),
+                        if (subtitle != null) ...[
+                          const SizedBox(height: AppSpace.s2),
+                          Text(
+                            subtitle!,
+                            // الملاحظة بتتعرض كاملة — السطر بيكبر معاها.
+                            style: caption.copyWith(color: AppColors.ink2),
+                          ),
+                        ],
                       ],
-                    ],
-                  ),
-                ),
-                const SizedBox(width: AppSpace.s8),
-                Expanded(child: Container(height: 1, color: AppColors.inputBorder)),
-                const SizedBox(width: AppSpace.s8),
-                // خانة الحالة بعرض ثابت، فكل الشرطات بتخلص عند نفس الخط.
-                SizedBox(
-                  width: AppSize.journeyStatus,
-                  child: Text(
-                    done
-                        ? 'تم'
-                        : current
-                        ? (onTap != null ? 'اضغط هنا' : 'الآن')
-                        : 'لم يبدأ',
-                    textAlign: TextAlign.end,
-                    style: AppText.of(context).caption.copyWith(
-                      color: done
-                          ? AppColors.ink2
-                          : current
-                          ? AppColors.orange
-                          : AppColors.ink3,
                     ),
                   ),
-                ),
-              ],
+                  const SizedBox(width: AppSpace.s8),
+                  Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.only(top: lineTop),
+                      child: Container(height: 1, color: AppColors.inputBorder),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpace.s8),
+                  // خانة الحالة بعرض ثابت، فكل الشرطات بتخلص عند نفس الخط.
+                  SizedBox(
+                    width: AppSize.journeyStatus,
+                    child: Text(
+                      done
+                          ? 'تم'
+                          : current
+                          ? (onTap != null ? 'اضغط هنا' : 'الآن')
+                          : 'لم يبدأ',
+                      textAlign: TextAlign.end,
+                      style: caption.copyWith(
+                        color: done
+                            ? AppColors.ink2
+                            : current
+                            ? AppColors.orange
+                            : AppColors.ink3,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
     if (onTap == null) return row;

@@ -213,6 +213,8 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
     return (count: count, current: current);
   }
 
+  /// تلميح قصير تحت اسم المرحلة في الخط — مش نص الملاحظة.
+  /// الملاحظة نفسها بتتقرا في شاشة المراجعة، مش هنا.
   String? _reviewSubtitle(Map<String, dynamic>? data) {
     if (data == null) return null;
     final changes = data['changes'] as List? ?? const [];
@@ -226,7 +228,7 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
       final notes = review['notes'] as List? ?? const [];
       if (notes.isNotEmpty && notes.first is Map) {
         final body = (notes.first as Map)['body'];
-        if (body is String && body.trim().isNotEmpty) return body;
+        if (body is String && body.trim().isNotEmpty) return 'محتاج توضيح';
       }
     }
     return null;
@@ -374,7 +376,7 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
         ],
         Padding(
           padding: EdgeInsets.symmetric(horizontal: AppSpace.rowPadH),
-          child: _JourneyCard(
+          child: JourneyTimeline(
             step: stepState.current,
             stepCount: stepState.count,
             onStageTap: _openStage,
