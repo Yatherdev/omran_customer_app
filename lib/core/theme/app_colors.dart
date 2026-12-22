@@ -94,7 +94,10 @@ abstract final class AppColors {
   // نظام الشكل: خلفية دافية بتدرّج، تدرّجات الصور، وألوان دالّة للبادجات.
   static const Color canvasTop = Color(0xFFFDF8F0);
   static const Color canvasBottom = Color(0xFFF5E8D7);
+
   /// دافي أفتح من الـ amber — بداية قوس عدّاد الأيام.
+  /// مسار الدايرة الفاضي — فاتح وواضح.
+  static const Color ringTrack = Color(0xFFF3EBDD);
   static const Color amberSoft = Color(0xFFE3A05A);
   static const Color amber = Color(0xFFC8742C);
   static const Color amberTint = Color(0xFFFBEFE1);

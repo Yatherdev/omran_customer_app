@@ -254,14 +254,22 @@ class _AlbumPage extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                CardHead(
-                  title: 'صور المرحلة',
-                  trailing: StatusBadge(
-                    text: formatCountAr(urls.length),
-                    color: AppColors.amberDeep,
-                    tint: AppColors.amberTint,
-                    dot: false,
-                  ),
+                Row(
+                  children: [
+                    Text(
+                      'صور المرحلة',
+                      style: AppText.of(
+                        context,
+                      ).pageTitle.copyWith(color: AppColors.heading),
+                    ),
+                    const SizedBox(width: AppSpace.s8),
+                    StatusBadge(
+                      text: formatCountAr(urls.length),
+                      color: AppColors.amberDeep,
+                      tint: AppColors.amberTint,
+                      dot: false,
+                    ),
+                  ],
                 ),
                 const SizedBox(height: AppSpace.s10),
                 _Thumbs(urls: urls, imageFor: imageFor),

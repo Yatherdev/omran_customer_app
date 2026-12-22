@@ -4,6 +4,7 @@
 // ولما يبقى جاهز للتسليم بتظهر دفعة التسليم. الاستحقاق نفسه جاي من الداتابيز
 // (`due_now`)، والشاشة بتعرض وبتنفّذ بس.
 import 'package:flutter/material.dart';
+import '../../../widgets/design_kit.dart';
 import '../../../widgets/surface_card.dart';
 import '../../../widgets/app_loading_bar.dart';
 import '../../../widgets/omran_back_button.dart';
@@ -13,6 +14,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/formatters.dart';
 import '../../../widgets/feedback.dart';
 import '../../../data/journey_repository.dart';
+import '../journey/production_data.dart';
 import '../quote_doc/quote_document.dart';
 import 'payment_data.dart';
 import 'payment_record_tile.dart';
@@ -40,8 +42,23 @@ class PaymentDueScreen extends ConsumerWidget {
         const <String, List<PaymentProofRow>>{};
     final orderNumber =
         ref.watch(orderNumberProvider(requestId)).valueOrNull ?? '';
+    // نفس صورة الطلب اللي في صفحة التنفيذ: الهيرو مش فراغ ولا صورة عشوائية.
+    final stagesData = ref.watch(orderStagesProvider(requestId)).valueOrNull;
+    final stageList = stagesData == null
+        ? const <ProductionStage>[]
+        : buildStages(stagesData);
+    final currentStage = currentStageOf(stageList);
+    final heroUrls = currentStage == null
+        ? const <String>[]
+        : ref
+                  .watch(stagePhotoUrlsProvider((requestId, currentStage.key)))
+                  .valueOrNull ??
+              const <String>[];
+    final heroImage = heroUrls.isEmpty
+        ? null
+        : ref.watch(stageImageBuilderProvider)(heroUrls.first);
     return Scaffold(
-      backgroundColor: AppColors.canvas,
+      backgroundColor: AppColors.canvasTop,
       appBar: AppBar(
         leading: const Padding(
           padding: EdgeInsetsDirectional.only(start: 12),
@@ -49,7 +66,7 @@ class PaymentDueScreen extends ConsumerWidget {
         ),
         leadingWidth: 56,
         toolbarHeight: orderNumber.isEmpty ? 48 : 64,
-        backgroundColor: AppColors.canvas,
+        backgroundColor: AppColors.canvasTop,
         foregroundColor: AppColors.heading,
         title: Column(
           mainAxisSize: MainAxisSize.min,
@@ -66,23 +83,27 @@ class PaymentDueScreen extends ConsumerWidget {
         ),
         centerTitle: true,
       ),
-      body: AppRefresh(
-        onRefresh: () =>
-            refreshAll(ref, <ProviderOrFamily>[myDuePaymentsProvider]),
-        child: async.when(
-          loading: () => const AppLoadingBar(),
-          error: (_, __) => AppErrorState(
-            title: 'مش قادرين نحمّل الدفعات',
-            onRetry: () => ref.invalidate(orderPaymentsProvider(requestId)),
-          ),
-          data: (rows) => _body(
-            context,
-            ref,
-            rows,
-            refunds,
-            proofs,
-            Map<String, dynamic>.from(
-              (journeyAsync.valueOrNull?['cost'] as Map?) ?? const {},
+      body: WarmBackdrop(
+        child: AppRefresh(
+          onRefresh: () =>
+              refreshAll(ref, <ProviderOrFamily>[myDuePaymentsProvider]),
+          child: async.when(
+            loading: () => const AppLoadingBar(),
+            error: (_, __) => AppErrorState(
+              title: 'مش قادرين نحمّل الدفعات',
+              onRetry: () => ref.invalidate(orderPaymentsProvider(requestId)),
+            ),
+            data: (rows) => _body(
+              context,
+              ref,
+              rows,
+              refunds,
+              proofs,
+              Map<String, dynamic>.from(
+                (journeyAsync.valueOrNull?['cost'] as Map?) ?? const {},
+              ),
+              heroImage,
+              orderNumber,
             ),
           ),
         ),
@@ -97,6 +118,8 @@ class PaymentDueScreen extends ConsumerWidget {
     List<OrderRefundRow> refunds,
     Map<String, List<PaymentProofRow>> proofs,
     Map<String, dynamic> cost,
+    Widget? heroImage,
+    String orderNumber,
   ) {
     final due = rows.where((r) => r.dueNow).toList();
     final next = due.isEmpty ? null : due.first;
@@ -119,53 +142,113 @@ class PaymentDueScreen extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 28),
       children: [
-        // كارت المتبقي: الرقم الكبير، الشريط، وسطر واحد يقول مدفوع من إجمالي.
-        SurfaceCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const SheetLabel('المتبقي'),
-              const SizedBox(height: AppSpace.s6),
-              Text(
-                formatEgp(remaining),
-                style: AppText.of(
-                  context,
-                ).display.copyWith(color: AppColors.heading),
-              ),
-              if (total > 0) ...[
+        // الهيرو: صورة الطلب، والمتبقي بخط الواجهة الكبير.
+        HeroCard(
+          image: heroImage,
+          label: 'دفعات الطلب',
+          title: 'متبقي ${formatEgp(remaining)}',
+          sub: total > 0
+              ? 'مدفوع ${formatEgp(paid)} من ${formatEgp(total)}'
+              : null,
+          topTrailing: orderNumber.isEmpty
+              ? null
+              : OnImageBadge(text: orderNumber),
+        ),
+        if (total > 0) ...[
+          const SizedBox(height: AppSpace.s12),
+          SurfaceCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    const TintedIcon(
+                      icon: Icons.account_balance_wallet_outlined,
+                      color: AppColors.amberDeep,
+                      tint: AppColors.amberTint,
+                    ),
+                    const SizedBox(width: AppSpace.s12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const SheetLabel('حالة السداد'),
+                          const SizedBox(height: AppSpace.s2),
+                          Text(
+                            '${formatEgp(paid)} من ${formatEgp(total)}',
+                            style: AppText.of(
+                              context,
+                            ).bodyLarge.copyWith(color: AppColors.heading),
+                          ),
+                        ],
+                      ),
+                    ),
+                    StatusBadge(
+                      text: '${formatCountAr(paidPct)}٪ مدفوع',
+                      color: AppColors.amberDeep,
+                      tint: AppColors.amberTint,
+                      dot: false,
+                    ),
+                  ],
+                ),
                 const SizedBox(height: AppSpace.s14),
                 PaidProgressBar(paidPct: paidPct, showLabel: false),
-                const SizedBox(height: AppSpace.s10),
-                Text(
-                  'مدفوع ${formatEgp(paid)} من ${formatEgp(total)}',
-                  style: AppText.of(
-                    context,
-                  ).label.copyWith(color: AppColors.faint, height: 1.7),
-                ),
               ],
-            ],
+            ),
           ),
-        ),
+        ],
         if (next != null) ...[
           const SizedBox(height: AppSpace.s12),
           SurfaceCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  'مستحقة عليك دلوقتي',
-                  textAlign: TextAlign.start,
-                  style: AppText.of(
-                    context,
-                  ).caption.copyWith(color: AppColors.warm),
-                ),
-                const SizedBox(height: AppSpace.s2),
-                Text(
-                  next.titleAr,
-                  textAlign: TextAlign.start,
-                  style: AppText.of(
-                    context,
-                  ).pageTitle.copyWith(color: AppColors.heading),
+                Row(
+                  children: [
+                    TintedIcon(
+                      icon: next.state == 'rejected'
+                          ? Icons.error_outline_rounded
+                          : Icons.payments_outlined,
+                      color: next.state == 'rejected'
+                          ? AppColors.danger
+                          : AppColors.amberDeep,
+                      tint: next.state == 'rejected'
+                          ? AppColors.redTint
+                          : AppColors.amberTint,
+                    ),
+                    const SizedBox(width: AppSpace.s12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'مستحقة عليك دلوقتي',
+                            textAlign: TextAlign.start,
+                            style: AppText.of(
+                              context,
+                            ).caption.copyWith(color: AppColors.amberDeep),
+                          ),
+                          const SizedBox(height: AppSpace.s2),
+                          Text(
+                            next.titleAr,
+                            textAlign: TextAlign.start,
+                            style: AppText.of(
+                              context,
+                            ).pageTitle.copyWith(color: AppColors.heading),
+                          ),
+                        ],
+                      ),
+                    ),
+                    StatusBadge(
+                      text: next.state == 'rejected' ? 'مرفوضة' : 'مستحقة',
+                      color: next.state == 'rejected'
+                          ? AppColors.danger
+                          : AppColors.amberDeep,
+                      tint: next.state == 'rejected'
+                          ? AppColors.redTint
+                          : AppColors.amberTint,
+                    ),
+                  ],
                 ),
                 const SizedBox(height: AppSpace.s4),
                 Text(
@@ -194,9 +277,10 @@ class PaymentDueScreen extends ConsumerWidget {
                   children: [
                     Text(
                       formatEgp(next.amountEgp),
-                      style: AppText.of(
-                        context,
-                      ).displaySmall.copyWith(color: AppColors.heading),
+                      style: AppText.of(context).numeral.copyWith(
+                        fontSize: 26,
+                        color: AppColors.heading,
+                      ),
                     ),
                     const SizedBox(width: AppSpace.s8),
                     Text(

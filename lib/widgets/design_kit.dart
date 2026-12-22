@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../core/theme/theme.dart';
@@ -49,6 +51,7 @@ class HeroCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
+    final hasImage = image != null;
     final content = SizedBox(
       height: height,
       width: double.infinity,
@@ -58,22 +61,25 @@ class HeroCard extends StatelessWidget {
           image ?? const _HeroFallback(),
           // التدرّج من تحت لفوق: النص يبان، والصورة تفضل هي البطل.
           // IgnorePointer: التدرّج زينة بس، مايمنعش الضغط على الصورة تحته.
-          const IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.bottomCenter,
-                  end: Alignment.topCenter,
-                  stops: [0, 0.55, 1],
-                  colors: [
-                    AppColors.heroFadeBottom,
-                    AppColors.heroFadeTop,
-                    AppColors.heroFadeTop,
-                  ],
+          // من غير صورة مفيش تدرّج غامق: الأرضية الدافية هي الخلفية،
+          // والنص بيبقى بالحبر الغامق — مش بلوك غامق.
+          if (hasImage)
+            const IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.bottomCenter,
+                    end: Alignment.topCenter,
+                    stops: [0, 0.55, 1],
+                    colors: [
+                      AppColors.heroFadeBottom,
+                      AppColors.heroFadeTop,
+                      AppColors.heroFadeTop,
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
           Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(
               AppSpace.s18,
@@ -93,14 +99,20 @@ class HeroCard extends StatelessWidget {
                 if (label != null)
                   Text(
                     label!,
-                    style: text.label.copyWith(color: const Color(0xD9FFFFFF)),
+                    style: text.label.copyWith(
+                      color: hasImage
+                          ? const Color(0xD9FFFFFF)
+                          : AppColors.amberDeep,
+                    ),
                   ),
                 const SizedBox(height: AppSpace.s4),
                 Text(
                   title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: text.heroTitle.copyWith(color: AppColors.white),
+                  style: text.heroTitle.copyWith(
+                    color: hasImage ? AppColors.white : AppColors.heading,
+                  ),
                 ),
                 if (sub != null && sub!.trim().isNotEmpty) ...[
                   const SizedBox(height: AppSpace.s6),
@@ -109,7 +121,9 @@ class HeroCard extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: text.label.copyWith(
-                      color: const Color(0xCCFFFFFF),
+                      color: hasImage
+                          ? const Color(0xCCFFFFFF)
+                          : AppColors.muted,
                       height: 1.7,
                     ),
                   ),
@@ -297,7 +311,7 @@ class DayRing extends StatelessWidget {
                 center,
                 style: text.numeral.copyWith(
                   color: AppColors.heading,
-                  fontSize: size * 0.31,
+                  fontSize: size * 0.28,
                   height: 1.05,
                 ),
               ),
@@ -334,7 +348,7 @@ class _RingPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke
       ..strokeCap = StrokeCap.round
-      ..color = AppColors.barTrack;
+      ..color = AppColors.ringTrack;
     canvas.drawArc(rect, 0, 6.28318530718, false, track);
 
     if (value <= 0) return;
@@ -353,6 +367,17 @@ class _RingPainter extends CustomPainter {
         colors: const [AppColors.amberSoft, AppColors.amber],
       ).createShader(rect);
     canvas.drawArc(rect, start, sweep, false, arc);
+    // نقطة صغيرة عند نهاية القوس: تبان مقصودة حتى لو النسبة صغيرة.
+    final end = start + sweep;
+    final radius = rect.width / 2;
+    canvas.drawCircle(
+      Offset(
+        rect.center.dx + radius * math.cos(end),
+        rect.center.dy + radius * math.sin(end),
+      ),
+      stroke * 0.72,
+      Paint()..color = AppColors.amberDeep,
+    );
   }
 
   @override

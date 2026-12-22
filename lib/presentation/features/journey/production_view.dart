@@ -347,7 +347,7 @@ class _StageRow extends StatelessWidget {
         Icons.check_rounded,
         AppColors.success,
         AppColors.greenTint,
-        _dateOr(stage.happenedOn, 'خلصت'),
+        'خلصت',
       ),
       StageState.current => (
         Icons.handyman_outlined,
@@ -365,7 +365,7 @@ class _StageRow extends StatelessWidget {
         Icons.schedule_outlined,
         AppColors.muted,
         AppColors.inputFill,
-        _dateOr(stage.expectedOn, 'لسه ما بدأتش'),
+        'لسه ما بدأتش',
       ),
     };
     final row = Padding(
@@ -385,10 +385,11 @@ class _StageRow extends StatelessWidget {
                     fontWeight: current ? FontWeight.w700 : FontWeight.w500,
                   ),
                 ),
-                if (stage.state == StageState.next &&
-                    formatDateAr(stage.expectedOn).isNotEmpty)
+                // التاريخ ما يغيبش عن أي مرحلة: اللي خلصت بتاريخها، واللي جاية
+                // بالتاريخ المتوقع.
+                if (_subLine(stage).isNotEmpty)
                   Text(
-                    'المتوقع ${formatDateAr(stage.expectedOn)}',
+                    _subLine(stage),
                     style: text.label.copyWith(color: AppColors.faint),
                   ),
               ],
@@ -412,8 +413,11 @@ class _StageRow extends StatelessWidget {
     );
   }
 
-  static String _dateOr(String? iso, String fallback) {
-    final date = formatDateAr(iso);
-    return date.isEmpty ? fallback : date;
+  /// سطر تحت اسم المرحلة: تاريخها، مش شارة الحالة.
+  static String _subLine(ProductionStage stage) {
+    final done = stage.state == StageState.done;
+    final date = formatDateAr(done ? stage.happenedOn : stage.expectedOn);
+    if (date.isEmpty) return '';
+    return done ? date : 'المتوقع $date';
   }
 }
