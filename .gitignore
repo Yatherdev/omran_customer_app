@@ -66,3 +66,4 @@ key.properties
 *.jks
 *.keystore
 *.p12
+test/*/failures/
