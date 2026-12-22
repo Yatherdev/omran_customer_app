@@ -106,68 +106,90 @@ class _AlbumPage extends StatelessWidget {
     const bottomSpace = AppSpace.s24;
 
     if (tablet) {
-      final galleryHeight = (MediaQuery.sizeOf(context).height * 0.62).clamp(
-        360.0,
-        620.0,
-      );
-      return SingleChildScrollView(
+      // تابلت: الجاليري بيملا العمود الشمال لآخر الشاشة، والكروت بتملا اليمين.
+      return Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(
           AppSpace.screenPadding,
           AppSpace.s14,
           AppSpace.screenPadding,
           bottomSpace,
         ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              flex: 3,
-              child: Column(
-                children: [
-                  _Gallery(urls: urls, imageFor: imageFor, height: 420),
-                  if (urls.isNotEmpty) ...[
-                    const SizedBox(height: AppSpace.s10),
-                    _Thumbs(urls: urls, imageFor: imageFor),
-                  ],
-                ],
-              ),
-            ),
-            const SizedBox(width: AppSpace.s18),
-            Expanded(
-              flex: 2,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _TitleBlock(
-                    stage: stage,
-                    index: index,
-                    count: stages.length,
-                    orderNumber: orderNumber,
-                    onDark: false,
+        child: LayoutBuilder(
+          builder: (context, box) {
+            const thumbsHeight = 150.0;
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  flex: 3,
+                  child: Column(
+                    children: [
+                      Expanded(
+                        child: urls.isEmpty
+                            ? _NoPhotos(state: stage.state)
+                            : _Gallery(
+                                urls: urls,
+                                imageFor: imageFor,
+                                height: (box.maxHeight - thumbsHeight).clamp(
+                                  240.0,
+                                  2000.0,
+                                ),
+                              ),
+                      ),
+                      if (urls.isNotEmpty) ...[
+                        const SizedBox(height: AppSpace.s10),
+                        _Thumbs(urls: urls, imageFor: imageFor),
+                      ],
+                      const SizedBox(height: AppSpace.s10),
+                      const _UpdateHint(),
+                    ],
                   ),
-                  const SizedBox(height: AppSpace.s14),
-                  _JourneyStrip(stages: stages),
-                  if (stage.note != null && stage.note!.isNotEmpty) ...[
-                    const SizedBox(height: AppSpace.s12),
-                    _NoteCard(note: stage.note!),
-                  ],
-                  if (stage.delayReason != null &&
-                      stage.delayReason!.isNotEmpty) ...[
-                    const SizedBox(height: AppSpace.s12),
-                    _DelayCard(reason: stage.delayReason!),
-                  ],
-                  const SizedBox(height: AppSpace.s12),
-                  _DatesCard(stage: stage),
-                  if (_upcoming(stages).isNotEmpty) ...[
-                    const SizedBox(height: AppSpace.s12),
-                    _UpcomingCard(stages: _upcoming(stages)),
-                  ],
-                  const SizedBox(height: AppSpace.s12),
-                  const _UpdateHint(),
-                ],
-              ),
-            ),
-          ],
+                ),
+                const SizedBox(width: AppSpace.s18),
+                Expanded(
+                  flex: 2,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: SingleChildScrollView(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _TitleBlock(
+                                stage: stage,
+                                index: index,
+                                count: stages.length,
+                                orderNumber: orderNumber,
+                                onDark: false,
+                              ),
+                              const SizedBox(height: AppSpace.s12),
+                              _JourneyStrip(stages: stages),
+                              if (stage.note != null &&
+                                  stage.note!.isNotEmpty) ...[
+                                const SizedBox(height: AppSpace.s12),
+                                _NoteCard(note: stage.note!),
+                              ],
+                              if (stage.delayReason != null &&
+                                  stage.delayReason!.isNotEmpty) ...[
+                                _DelayCard(reason: stage.delayReason!),
+                              ],
+                              const SizedBox(height: AppSpace.s12),
+                              _DatesCard(stage: stage),
+                              if (_upcoming(stages).isNotEmpty) ...[
+                                const SizedBox(height: AppSpace.s12),
+                                _UpcomingCard(stages: _upcoming(stages)),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       );
     }
@@ -253,11 +275,15 @@ class _AlbumPage extends StatelessWidget {
           const SizedBox(height: AppSpace.s6),
           _Thumbs(urls: urls, imageFor: imageFor),
         ],
-        const SizedBox(height: AppSpace.s14),
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: AppSpace.screenPadding),
-          child: _UpdateHint(),
-        ),
+        if (_upcoming(stages).isNotEmpty) ...[
+          const SizedBox(height: AppSpace.s12),
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpace.screenPadding,
+            ),
+            child: _UpcomingCard(stages: _upcoming(stages)),
+          ),
+        ],
       ],
     );
   }
@@ -299,7 +325,7 @@ class _HeroState extends State<_Hero> {
   Widget build(BuildContext context) {
     final text = AppText.of(context);
     return SizedBox(
-      height: 340,
+      height: 240,
       child: Stack(
         fit: StackFit.expand,
         children: [
@@ -385,10 +411,9 @@ class _TitleBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
-    final fg = onDark ? AppColors.onDarkSoft : AppColors.heading;
-    final soft = onDark
-        ? AppColors.onDarkSoft.withValues(alpha: 0.85)
-        : AppColors.muted;
+    // الكارت نفسه غامق في الحالتين (فوق الصورة أو ككارت)، فالنص دايمًا فاتح.
+    const fg = AppColors.onDarkSoft;
+    final soft = AppColors.onDarkSoft.withValues(alpha: 0.85);
     final happened = formatDateAr(stage.happenedOn);
     final expected = formatDateAr(stage.expectedOn);
 
@@ -420,16 +445,12 @@ class _TitleBlock extends StatelessWidget {
                 vertical: 2,
               ),
               decoration: BoxDecoration(
-                color: onDark
-                    ? AppColors.onDarkSoft.withValues(alpha: 0.22)
-                    : AppColors.accentSoft,
+                color: AppColors.onDarkSoft.withValues(alpha: 0.22),
                 borderRadius: BorderRadius.circular(AppRadius.pill),
               ),
               child: Text(
                 stage.stateAr,
-                style: text.caption.copyWith(
-                  color: onDark ? AppColors.onDarkSoft : AppColors.primary,
-                ),
+                style: text.caption.copyWith(color: AppColors.onDarkSoft),
               ),
             ),
             if (happened.isNotEmpty)
@@ -515,7 +536,6 @@ class _JourneyStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = AppText.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpace.s12,
