@@ -180,13 +180,12 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
         lines: const [
           'السعر اللي وصلك تقديري. لو حابب، احجز معاينة والمهندس يشوف المكان ويأكد المقاسات.',
         ],
-        actions: [
-          _InspectionSecondaryCta(
-            label: 'احجز معاينة',
-            expand: false,
-            onPressed: _busy ? null : () => _openSheet(),
-          ),
-        ],
+        primary: _InspectionCta(
+          label: 'احجز معاينة',
+          icon: Icons.calendar_today_outlined,
+          loading: _busy,
+          onPressed: _busy ? null : () => _openSheet(),
+        ),
       );
     }
 
