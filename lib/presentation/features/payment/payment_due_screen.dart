@@ -15,7 +15,6 @@ import '../../../widgets/feedback.dart';
 import '../../../data/journey_repository.dart';
 import '../journey/journey_shared.dart';
 import '../journey/production_data.dart';
-import '../quote_doc/quote_document.dart';
 import 'payment_data.dart';
 import 'payment_record_tile.dart';
 import 'workshop_visit_dialog.dart';
@@ -150,10 +149,9 @@ class PaymentDueScreen extends ConsumerWidget {
                 child: Text(
                   formatEgp(remaining),
                   textAlign: TextAlign.center,
-                  style: AppText.of(context).numeral.copyWith(
-                    fontSize: 30,
-                    color: AppColors.heading,
-                  ),
+                  style: AppText.of(
+                    context,
+                  ).numeral.copyWith(color: AppColors.heading),
                 ),
               ),
               if (total > 0) ...[
@@ -347,7 +345,7 @@ class _UpcomingRow extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpace.s3),
                 Text(
-                  '${row.subtitleAr} · ${quotePercentAr(row.percent)}',
+                  row.subtitleAr,
                   style: text.caption.copyWith(color: AppColors.muted),
                 ),
               ],
@@ -451,7 +449,7 @@ class _ProofLine extends ConsumerWidget {
           Text(
             proof.stateAr,
             style: text.caption.copyWith(
-              color: rejected ? AppColors.danger : AppColors.warm,
+              color: rejected ? AppColors.danger : AppColors.primary,
             ),
           ),
           if (proof.hasImage) ...[
@@ -495,7 +493,7 @@ class _MoneyColumn extends StatelessWidget {
         children: [
           Text(
             label,
-            style: text.label.copyWith(color: AppColors.faint, fontSize: 11),
+            style: text.caption.copyWith(color: AppColors.faint),
           ),
           const SizedBox(height: AppSpace.s4),
           FittedBox(
@@ -507,7 +505,6 @@ class _MoneyColumn extends StatelessWidget {
               style: text.body.copyWith(
                 color: AppColors.heading,
                 fontWeight: FontWeight.w700,
-                fontSize: 13.5,
               ),
             ),
           ),
@@ -565,10 +562,10 @@ class _DueRow extends StatelessWidget {
         AppSpace.s12,
       ),
       decoration: BoxDecoration(
-        color: AppColors.amberTint,
+        color: AppColors.accentSoft,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: AppColors.amber.withValues(alpha: 0.35),
+          color: AppColors.accent.withValues(alpha: 0.45),
           width: 1.2,
         ),
       ),
@@ -592,7 +589,7 @@ class _DueRow extends StatelessWidget {
                           ? (row.rejectReason ?? '').trim().isEmpty
                                 ? 'الإثبات اترفض — ارفع واحد تاني'
                                 : 'مرفوضة: ${row.rejectReason!.trim()}'
-                          : '${row.subtitleAr} · ${quotePercentAr(row.percent)}',
+                          : row.subtitleAr,
                       style: text.caption.copyWith(
                         color: rejected ? AppColors.danger : AppColors.muted,
                       ),
@@ -611,7 +608,7 @@ class _DueRow extends StatelessWidget {
                 height: 22,
                 decoration: const BoxDecoration(
                   shape: BoxShape.circle,
-                  color: AppColors.amber,
+                  color: AppColors.primary,
                 ),
                 child: const Icon(
                   Icons.schedule_rounded,

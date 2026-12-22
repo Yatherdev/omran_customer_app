@@ -160,7 +160,7 @@ void main() {
     expect(find.text('من ٣٠'), findsOneWidget);
   });
 
-  testWidgets('المرحلة الحالية واضحة واللي بعدها بتاريخها', (tester) async {
+  testWidgets('المرحلة الحالية واضحة ومهندسها جوه كارتـها', (tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     await tester.pumpWidget(_host());
     await tester.pumpAndSettle();
@@ -172,10 +172,12 @@ void main() {
     expect(find.text('التشطيب'), findsOneWidget);
     expect(find.textContaining('المتوقع'), findsWidgets);
     expect(find.textContaining('قص الخشب'), findsWidgets);
-    // وملخص الطلب تحت، فبننزل له.
-    await tester.scrollUntilVisible(find.text('رقم الطلب'), 240);
-    expect(find.text('رقم الطلب'), findsOneWidget);
-    expect(find.text('التسليم المتوقع'), findsOneWidget);
+    // المهندس وساعاته سطر باهت جوه كارت المرحلة الحالية، مش صف لوحده.
+    expect(find.textContaining('مهندس التنفيذ'), findsOneWidget);
+    // مفيش صف شيبس ولا سطر «بعدها» — الخط الزمني هو مصدر المراحل وتواريخها.
+    expect(find.textContaining('بعدها'), findsNothing);
+    expect(find.text('رقم الطلب'), findsNothing);
+    expect(find.text('التسليم المتوقع'), findsNothing);
   });
 
   testWidgets('الضغط على المرحلة بيفتح صفحتها', (tester) async {

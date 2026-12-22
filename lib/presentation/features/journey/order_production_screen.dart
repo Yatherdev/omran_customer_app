@@ -114,7 +114,6 @@ class _ProductionBody extends ConsumerWidget {
     final lead = asInt(data['lead_days'], 0);
     final elapsed = asInt(data['elapsed_days'], 0);
     final delivery = formatDateAr(data['delivery_date'] as String?);
-    final orderNumber = (data['order_number'] as String? ?? '').trim();
     final engineer = (data['engineer_name'] as String? ?? '').trim();
     final hours = asIntOrNull(data['engineer_hours']);
     // الطلب اللي اتسلّم خلاص: مفيش معنى لشريط «١ من ١٥ يوم».
@@ -128,17 +127,6 @@ class _ProductionBody extends ConsumerWidget {
 
     final stages = buildStages(data, allDone: isDone);
     final current = currentStageOf(stages);
-    final next = nextStageOf(stages);
-    final startOn = formatDateAr(
-      [
-        for (final s in stages)
-          if (formatDateAr(s.happenedOn).isNotEmpty) s.happenedOn,
-      ].fold<String?>(
-        null,
-        (min, d) => min == null || (d!.compareTo(min) < 0) ? d : min,
-      ),
-    );
-
     // اليوم الحالي من المدة: أول يوم هو «يوم ١» مش «يوم ٠».
     final dayNo = elapsed < 0 ? 1 : elapsed + 1;
     // «يوم ١ من ٣٠» معناها إن يوم واحد عدّى، فالفاضل ٢٩ — نفس الحساب،
@@ -168,15 +156,15 @@ class _ProductionBody extends ConsumerWidget {
     }
     final progress = dayProgress;
 
-    final facts = <(String, String)>[
-      if (orderNumber.isNotEmpty) ('رقم الطلب', orderNumber),
-      if (startOn.isNotEmpty) ('بداية التنفيذ', startOn),
-      if (delivery.isNotEmpty) ('التسليم المتوقع', delivery),
-      if (engineer.isNotEmpty) ('مهندس التنفيذ', engineer),
-      // الساعات معلومة لوحدها: مش ملزوقة في الاسم.
+    // مهندس التنفيذ وساعاته: سطر باهت جوه كارت المرحلة الحالية، مش صف لوحده.
+    final metaParts = <String>[
+      if (engineer.isNotEmpty) 'مهندس التنفيذ: $engineer',
       if (engineer.isNotEmpty && hours != null && hours > 0)
-        ('ساعات المهندس', '${formatCountAr(hours)} ساعة'),
+        '${formatCountAr(hours)} ساعة',
     ];
+    final currentMeta = isDone || metaParts.isEmpty
+        ? null
+        : metaParts.join(' · ');
 
     final currentStage = currentStageOf(stages);
     final heroUrls =
@@ -210,13 +198,7 @@ class _ProductionBody extends ConsumerWidget {
                 : 'بدأت ${formatDateAr(current.happenedOn)}'),
       currentNote: current?.note,
       currentDelayReason: current?.delayReason,
-      nextLine: isDone
-          ? null
-          : next == null
-          ? null
-          : 'بعدها: ${next.title}'
-                '${formatDateAr(next.expectedOn).isEmpty ? (delivery.isEmpty ? '' : ' — المتوقع $delivery') : ' — المتوقع ${formatDateAr(next.expectedOn)}'}',
-      facts: facts,
+      currentMeta: currentMeta,
       stages: stages,
       onChat: onChat,
       onStageTap: (stage) =>

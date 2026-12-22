@@ -55,11 +55,16 @@ class JourneyAppBar extends StatelessWidget implements PreferredSizeWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // السلم: عنوان الشاشة ٢٠/٧٠٠، والرقم ١٠/٤٠٠ تحته.
-                Text(title,
-                    maxLines: 1,
-                    softWrap: false,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading)),
+                // العنوان بيصغر بدل ما يتقطع على الشاشات الضيقة.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(title,
+                      maxLines: 1,
+                      softWrap: false,
+                      style:
+                          AppText.of(context).pageTitle.copyWith(color: AppColors.heading)),
+                ),
                 if (reference != null && reference!.isNotEmpty)
                   Text(reference!,
                       maxLines: 1,
@@ -73,13 +78,17 @@ class JourneyAppBar extends StatelessWidget implements PreferredSizeWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title,
-                    maxLines: 1,
-                    softWrap: false,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.of(context)
-                        .pageTitle
-                        .copyWith(color: AppColors.heading)),
+                // العنوان بيصغر بدل ما يتقطع على الشاشات الضيقة.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(title,
+                      maxLines: 1,
+                      softWrap: false,
+                      style: AppText.of(context)
+                          .pageTitle
+                          .copyWith(color: AppColors.heading)),
+                ),
                 if (subtitle != null && (reference == null || reference!.isEmpty))
                   Text(subtitle!,
                       maxLines: 1,

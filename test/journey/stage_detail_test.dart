@@ -131,22 +131,35 @@ void main() {
     await _decodeFixtures();
   });
 
-  testWidgets('الهيرو والمصغّرات والملاحظة والتواريخ', (tester) async {
+  testWidgets('الصورة الكبيرة هي المعرض والملاحظة والتواريخ', (tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     await tester.pumpWidget(_host());
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
-    // العدّاد الحقيقي على الصورة: ٢ صور.
-    expect(find.text('٢ صور'), findsOneWidget);
-    expect(find.textContaining('١. التصنيع'), findsWidgets);
+    // عنوان الصفحة من اسم المرحلة نفسه.
+    expect(find.text('تفاصيل مرحلة التصنيع'), findsOneWidget);
+    // العدّاد الحقيقي على الصورة: ١ من ٢.
+    expect(find.text('١ من ٢'), findsOneWidget);
+    expect(find.text('التصنيع'), findsWidgets);
     expect(find.text('ملاحظات ورشة التصنيع'), findsOneWidget);
     expect(find.textContaining('قص الخشب'), findsOneWidget);
-    expect(find.text('توثيق المرحلة'), findsOneWidget);
+    // مفيش جريد صور منفصل ولا زرار تحت.
+    expect(find.text('توثيق المرحلة'), findsNothing);
+    expect(find.text('تواصل مع المهندس الفني'), findsNothing);
     expect(find.text('تاريخ البدء'), findsOneWidget);
     expect(find.text('التسليم المتوقع'), findsOneWidget);
-    // زرار المحادثة ظاهر وثابت.
-    expect(find.text('تواصل مع المهندس الفني'), findsOneWidget);
+  });
+
+  testWidgets('الصور بتتسحب جوه الصورة الكبيرة', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    await tester.pumpWidget(_host());
+    await tester.pumpAndSettle();
+
+    expect(find.text('١ من ٢'), findsOneWidget);
+    await tester.drag(find.byType(PageView), const Offset(320, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('٢ من ٢'), findsOneWidget);
   });
 
   testWidgets('الضغط على الصورة بيفتح العارض بملء الشاشة', (tester) async {
@@ -191,9 +204,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('الورشة لسه ما رفعتش صور للمرحلة دي'), findsOneWidget);
-    expect(find.text('توثيق المرحلة'), findsOneWidget);
-    // مفيش شارة عدد صور ولا «+N صورة» لما مفيش صور.
-    expect(find.text('٢ صور'), findsNothing);
+    // مفيش شارة عدد صور ولا «اسحب» ولا «+N صورة» لما مفيش صور.
+    expect(find.text('١ من ٢'), findsNothing);
+    expect(find.text('اسحب'), findsNothing);
     expect(find.textContaining('+'), findsNothing);
   });
 

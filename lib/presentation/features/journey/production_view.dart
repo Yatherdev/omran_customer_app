@@ -27,8 +27,7 @@ class ProductionView extends StatelessWidget {
     this.currentSubtitle,
     this.currentNote,
     this.currentDelayReason,
-    this.nextLine,
-    this.facts = const <(String, String)>[],
+    this.currentMeta,
     this.onStageTap,
     this.footNote,
     this.heroImage,
@@ -71,10 +70,8 @@ class ProductionView extends StatelessWidget {
   final String? currentSubtitle;
   final String? currentNote;
   final String? currentDelayReason;
-  final String? nextLine;
-
-  /// ملخص الطلب: رقم الطلب، بداية التنفيذ، التسليم المتوقع، المهندس.
-  final List<(String, String)> facts;
+  /// سطر باهت جوه كارت المرحلة الحالية: مهندس التنفيذ وساعاته.
+  final String? currentMeta;
 
   /// الضغط على مرحلة بيفتح صفحتها (صورها وملاحظاتها).
   final ValueChanged<ProductionStage>? onStageTap;
@@ -91,20 +88,6 @@ class ProductionView extends StatelessWidget {
     return null;
   }
 
-  /// «المرحلة الأولى / التصنيع» جوه الدايرة.
-  String? get _ringFooter {
-    if (currentTitle == null) return null;
-    return '$_stageOrdinal\n$currentTitle';
-  }
-
-  String get _stageOrdinal {
-    final i = _currentStage == null ? -1 : stages.indexOf(_currentStage!);
-    if (i < 0) return 'المرحلة الحالية';
-    const names = ['الأولى', 'التانية', 'التالتة', 'الرابعة', 'الخامسة'];
-    final word = i < names.length ? names[i] : formatCountAr(i + 1);
-    return 'المرحلة $word';
-  }
-
   /// «١. التصنيع» — رقم المرحلة واسمها.
   String get _currentHeadline {
     final i = _currentStage == null ? -1 : stages.indexOf(_currentStage!);
@@ -117,13 +100,6 @@ class ProductionView extends StatelessWidget {
     final d = s == null ? null : formatDateAr(s.happenedOn);
     return d == null || d.isEmpty ? null : d;
   }
-
-  /// أول تلات بيانات: رقم الطلب، بداية التنفيذ، التسليم المتوقع.
-  List<(String, String)> get _threeFacts =>
-      facts.length <= 3 ? facts : facts.sublist(0, 3);
-
-  List<(String, String)> get _restFacts =>
-      facts.length <= 3 ? const [] : facts.sublist(3);
 
   @override
   Widget build(BuildContext context) {
@@ -161,7 +137,6 @@ class ProductionView extends StatelessWidget {
                               'فاضل',
                               style: text.label.copyWith(
                                 color: AppColors.faint,
-                                fontSize: 10.5,
                               ),
                             ),
                           ),
@@ -174,7 +149,6 @@ class ProductionView extends StatelessWidget {
                               maxLines: 1,
                               style: text.label.copyWith(
                                 color: AppColors.heading,
-                                fontSize: 11.5,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -192,7 +166,6 @@ class ProductionView extends StatelessWidget {
                         caption: totalDays == null
                             ? null
                             : 'من ${formatCountAr(totalDays!)}',
-                        footer: _ringFooter,
                         size: 168,
                       ),
                     ),
@@ -208,7 +181,6 @@ class ProductionView extends StatelessWidget {
                             maxLines: 2,
                             style: text.label.copyWith(
                               color: AppColors.faint,
-                              fontSize: 10.5,
                               height: 1.3,
                             ),
                           ),
@@ -218,7 +190,6 @@ class ProductionView extends StatelessWidget {
                             maxLines: 2,
                             style: text.label.copyWith(
                               color: AppColors.heading,
-                              fontSize: 11.5,
                               fontWeight: FontWeight.w600,
                               height: 1.35,
                             ),
@@ -245,7 +216,7 @@ class ProductionView extends StatelessWidget {
               ],
             ],
             if (currentTitle != null) ...[
-              const SizedBox(height: AppSpace.s16),
+              const SizedBox(height: AppSpace.s12),
               // كارت الحالة الحالية: الرقم والاسم، البداية، ملاحظة الورشة،
               // وآخر سطر يقول المرحلة الجاية وموعدها المتوقع.
               SurfaceCard(
@@ -308,111 +279,29 @@ class ProductionView extends StatelessWidget {
                         ],
                       ),
                     ],
-                    if (nextLine != null && nextLine!.trim().isNotEmpty) ...[
-                      const SizedBox(height: AppSpace.s12),
-                      const Divider(height: 1, color: AppColors.hairline),
+                    if (currentMeta != null && currentMeta!.trim().isNotEmpty) ...[
                       const SizedBox(height: AppSpace.s10),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              nextLine!.trim(),
-                              style: text.label.copyWith(
-                                color: AppColors.body,
-                              ),
-                            ),
-                          ),
-                          const Icon(
-                            Icons.chevron_left,
-                            size: 18,
-                            color: AppColors.faint,
-                          ),
-                        ],
+                      Text(
+                        currentMeta!.trim(),
+                        style: text.label.copyWith(color: AppColors.faint),
                       ),
                     ],
                   ],
                 ),
               ),
             ],
-            if (_threeFacts.isNotEmpty) ...[
-              const SizedBox(height: AppSpace.s14),
-              // تلات شيبس صغيرة جنب بعض — مش كارت لستة صفوف.
-              Row(
-                children: [
-                  for (var i = 0; i < _threeFacts.length; i++) ...[
-                    if (i > 0) const SizedBox(width: AppSpace.s8),
-                    Expanded(
-                      child: Container(
-                        padding: const EdgeInsetsDirectional.symmetric(
-                          horizontal: AppSpace.s10,
-                          vertical: AppSpace.s8,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.card,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: AppColors.hairline),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              _threeFacts[i].$1,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: text.label.copyWith(
-                                color: AppColors.faint,
-                                fontSize: 11,
-                              ),
-                            ),
-                            const SizedBox(height: AppSpace.s4),
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: AlignmentDirectional.centerStart,
-                              child: Text(
-                                _threeFacts[i].$2,
-                                maxLines: 1,
-                                style: text.label.copyWith(
-                                  color: AppColors.heading,
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-              if (_restFacts.isNotEmpty) ...[
-                const SizedBox(height: AppSpace.s8),
-                Text(
-                  _restFacts.map((f) => '${f.$1}: ${f.$2}').join('  ·  '),
-                  style: text.label.copyWith(color: AppColors.faint),
-                ),
-              ],
-            ],
             if (stages.isNotEmpty) ...[
-              const SizedBox(height: AppSpace.s16),
+              const SizedBox(height: AppSpace.s24),
               // مراحل المشروع: خط زمني رأسي بالأرقام بدل الستيبر الأفقي
               // وبدل كارت الشارات.
               Text(
                 'مراحل المشروع',
-                style: text.pageTitle.copyWith(color: AppColors.heading),
+                style: text.sectionTitle.copyWith(color: AppColors.heading),
               ),
               const SizedBox(height: AppSpace.s12),
-              for (var i = 0; i < stages.length; i++)
-                _TimelineRow(
-                  stage: stages[i],
-                  index: i + 1,
-                  last: i == stages.length - 1,
-                  onTap: onStageTap == null
-                      ? null
-                      : () => onStageTap!(stages[i]),
-                ),
+              _Timeline(stages: stages, onStageTap: onStageTap),
             ],
-            const SizedBox(height: AppSpace.s16),
+            const SizedBox(height: AppSpace.s20),
             AmberGradientButton(
               label: 'تواصل مع المشرف الفني',
               onPressed: onChat,
@@ -460,20 +349,51 @@ class ProductionView extends StatelessWidget {
   }
 }
 
-/// صف في الخط الزمني الرأسي: رقم المرحلة في دايرة، خط واصل بينهم.
-/// المرحلة الحالية بتاخد كارت بحدود عنبرية وشارة عدد الصور، والباقي صفوف
-/// عادية بتقول «لم تبدأ بعد».
+/// الخط الزمني الرأسي: رقم المرحلة في دايرة، وخط باهت ورا الدواير.
+///
+/// كل صف بعرض الصفحة وبنفس الحشو الداخلي، فالدايرة والمحتوى على عمود واحد.
+/// المرحلة الحالية بس هي اللي بتاخد كارت أبيض بنفس حواف وظل باقي الكروت،
+/// والباقي صفوف عادية بتقول «لم تبدأ بعد» من غير أي تاريخ مخترع.
+class _Timeline extends StatelessWidget {
+  const _Timeline({required this.stages, this.onStageTap});
+
+  final List<ProductionStage> stages;
+  final ValueChanged<ProductionStage>? onStageTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        // الخط من نص أول دايرة لنص آخر دايرة، ورا الكارت فمابيظهرش تحته.
+        if (stages.length > 1)
+          PositionedDirectional(
+            start: AppSpace.s16 + 14,
+            top: AppSpace.s12 + 15,
+            bottom: AppSpace.s12 + 15,
+            child: Container(width: 2, color: AppColors.hairline),
+          ),
+        Column(
+          children: [
+            for (var i = 0; i < stages.length; i++)
+              _TimelineRow(
+                stage: stages[i],
+                index: i + 1,
+                onTap: onStageTap == null
+                    ? null
+                    : () => onStageTap!(stages[i]),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
 class _TimelineRow extends StatelessWidget {
-  const _TimelineRow({
-    required this.stage,
-    required this.index,
-    required this.last,
-    this.onTap,
-  });
+  const _TimelineRow({required this.stage, required this.index, this.onTap});
 
   final ProductionStage stage;
   final int index;
-  final bool last;
   final VoidCallback? onTap;
 
   @override
@@ -484,7 +404,7 @@ class _TimelineRow extends StatelessWidget {
     final started = formatDateAr(stage.happenedOn);
     final expected = formatDateAr(stage.expectedOn);
 
-    final body = Column(
+    final info = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
@@ -524,134 +444,109 @@ class _TimelineRow extends StatelessWidget {
       ],
     );
 
-    final row = IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(
-            width: 30,
-            child: Column(
-              children: [
-                Container(
-                  width: 30,
-                  height: 30,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: current || done
-                        ? const LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [AppColors.amberSoft, AppColors.amberDeep],
-                          )
-                        : null,
-                    color: current || done ? null : AppColors.inputFill,
-                    border: current || done
-                        ? null
-                        : Border.all(color: AppColors.hairline),
-                  ),
-                  child: Text(
-                    formatCountAr(index),
-                    style: text.label.copyWith(
-                      color: current || done
-                          ? AppColors.onPrimary
-                          : AppColors.faint,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
+    final content = Container(
+      padding: const EdgeInsetsDirectional.symmetric(
+        horizontal: AppSpace.s16,
+        vertical: AppSpace.s12,
+      ),
+      decoration: current
+          ? BoxDecoration(
+              color: AppColors.card,
+              borderRadius: BorderRadius.circular(SurfaceCard.radius),
+              boxShadow: const [
+                BoxShadow(
+                  color: AppColors.cardLift,
+                  blurRadius: 18,
+                  offset: Offset(0, 6),
                 ),
-                if (!last)
-                  Expanded(
-                    child: Container(
-                      width: 2,
-                      margin: const EdgeInsets.symmetric(vertical: 4),
-                      color: AppColors.hairline,
-                    ),
-                  ),
               ],
+            )
+          : null,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 30,
+            height: 30,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: current || done
+                  ? const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [AppColors.ctaTop, AppColors.ctaBottom],
+                    )
+                  : null,
+              color: current || done ? null : AppColors.inputFill,
+              border: current || done
+                  ? null
+                  : Border.all(color: AppColors.hairline),
+            ),
+            child: Text(
+              formatCountAr(index),
+              style: text.label.copyWith(
+                color: current || done ? AppColors.onAccent : AppColors.faint,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
           const SizedBox(width: AppSpace.s12),
           Expanded(
             child: Padding(
-              padding: EdgeInsets.only(bottom: last ? 0 : AppSpace.s14),
-              child: current
-                  ? Container(
-                      padding: const EdgeInsetsDirectional.fromSTEB(
-                        AppSpace.s12,
-                        AppSpace.s10,
-                        AppSpace.s12,
-                        AppSpace.s10,
+              padding: const EdgeInsets.only(top: AppSpace.s4),
+              child: Row(
+                children: [
+                  Expanded(child: info),
+                  if (stage.hasPhotos) ...[
+                    const SizedBox(width: AppSpace.s8),
+                    Container(
+                      padding: const EdgeInsetsDirectional.symmetric(
+                        horizontal: AppSpace.s8,
+                        vertical: AppSpace.s3,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.card,
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(
-                          color: AppColors.amber.withValues(alpha: 0.55),
-                          width: 1.4,
-                        ),
+                        color: AppColors.accentSoft,
+                        borderRadius: BorderRadius.circular(AppRadius.pill),
                       ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          Row(
-                            children: [
-                              Expanded(child: body),
-                              if (stage.hasPhotos) ...[
-                                const SizedBox(width: AppSpace.s8),
-                                Container(
-                                  padding: const EdgeInsetsDirectional.symmetric(
-                                    horizontal: AppSpace.s8,
-                                    vertical: AppSpace.s3,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.amberTint,
-                                    borderRadius: BorderRadius.circular(
-                                      AppRadius.pill,
-                                    ),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      const Icon(
-                                        Icons.photo_library_outlined,
-                                        size: 13,
-                                        color: AppColors.amberDeep,
-                                      ),
-                                      const SizedBox(width: 4),
-                                      Text(
-                                        '${formatCountAr(stage.photos.length)} صورة',
-                                        style: text.label.copyWith(
-                                          color: AppColors.amberDeep,
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                              const Icon(
-                                Icons.chevron_left,
-                                size: 18,
-                                color: AppColors.faint,
-                              ),
-                            ],
+                          const Icon(
+                            Icons.photo_library_outlined,
+                            size: 13,
+                            color: AppColors.primary,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            '${formatCountAr(stage.photos.length)} صورة',
+                            style: text.caption.copyWith(
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ],
                       ),
-                    )
-                  : body,
+                    ),
+                  ],
+                  if (current)
+                    const Icon(
+                      Icons.chevron_left,
+                      size: 18,
+                      color: AppColors.faint,
+                    ),
+                ],
+              ),
             ),
           ),
         ],
       ),
     );
-    if (onTap == null) return row;
+    if (onTap == null) return content;
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(AppRadius.row),
-      child: row,
+      borderRadius: BorderRadius.circular(SurfaceCard.radius),
+      child: content,
     );
   }
 }

@@ -6,7 +6,6 @@ import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/app_photo_viewer.dart';
 import '../../../widgets/omran_dialogs.dart';
-import '../quote_doc/quote_document.dart';
 import 'payment_data.dart';
 
 /// بتفتح صورة إثبات التحويل بلينك موقّع مؤقت. لو اللينك فشل بتقول للعميل
@@ -102,9 +101,7 @@ class PaymentRecordTile extends ConsumerWidget {
                     ),
                     const SizedBox(height: AppSpace.s3),
                     Text(
-                      row.percent == null
-                          ? row.subtitleAr
-                          : '${row.subtitleAr} · ${quotePercentAr(row.percent)}',
+                      row.subtitleAr,
                       style: text.caption.copyWith(color: AppColors.muted),
                     ),
                   ],
@@ -127,7 +124,7 @@ class PaymentRecordTile extends ConsumerWidget {
                             ? AppColors.danger
                             : row.state == 'paid'
                             ? AppColors.deepSuccess
-                            : AppColors.warm,
+                            : AppColors.primary,
                       ),
                     ),
                   ],
@@ -177,7 +174,7 @@ class PaymentRecordTile extends ConsumerWidget {
                 style: text.caption.copyWith(
                   color: proof.state == 'rejected'
                       ? AppColors.danger
-                      : AppColors.warm,
+                      : AppColors.primary,
                 ),
               ),
             ],

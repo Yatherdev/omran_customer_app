@@ -101,8 +101,8 @@ class HeroCard extends StatelessWidget {
                     label!,
                     style: text.label.copyWith(
                       color: hasImage
-                          ? const Color(0xD9FFFFFF)
-                          : AppColors.amberDeep,
+                          ? AppColors.white.withValues(alpha: 0.85)
+                          : AppColors.primary,
                     ),
                   ),
                 const SizedBox(height: AppSpace.s4),
@@ -122,7 +122,7 @@ class HeroCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: text.label.copyWith(
                       color: hasImage
-                          ? const Color(0xCCFFFFFF)
+                          ? AppColors.white.withValues(alpha: 0.8)
                           : AppColors.muted,
                       height: 1.7,
                     ),
@@ -154,7 +154,7 @@ class _HeroFallback extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [AppColors.heroFallbackTop, AppColors.heroFallbackBottom],
+          colors: [AppColors.inputFill, AppColors.stepTrack],
         ),
       ),
     );
@@ -166,8 +166,8 @@ class TintedIcon extends StatelessWidget {
   const TintedIcon({
     super.key,
     required this.icon,
-    this.color = AppColors.amber,
-    this.tint = AppColors.amberTint,
+    this.color = AppColors.primary,
+    this.tint = AppColors.accentSoft,
     this.size = 42,
   });
 
@@ -192,8 +192,8 @@ class StatusBadge extends StatelessWidget {
   const StatusBadge({
     super.key,
     required this.text,
-    this.color = AppColors.amberDeep,
-    this.tint = AppColors.amberTint,
+    this.color = AppColors.primary,
+    this.tint = AppColors.accentSoft,
     this.dot = true,
   });
 
@@ -312,10 +312,7 @@ class DayRing extends StatelessWidget {
               if (label != null) ...[
                 Text(
                   label!,
-                  style: text.label.copyWith(
-                    color: AppColors.faint,
-                    fontSize: 12,
-                  ),
+                  style: text.label.copyWith(color: AppColors.faint),
                 ),
                 const SizedBox(height: AppSpace.s2),
               ],
@@ -333,10 +330,8 @@ class DayRing extends StatelessWidget {
                     Text(
                       center,
                       maxLines: 1,
-                      style: text.numeral.copyWith(
+                      style: text.heroTitle.copyWith(
                         color: AppColors.heading,
-                        fontSize: 28,
-                        fontWeight: FontWeight.w700,
                         height: 1.15,
                       ),
                     ),
@@ -345,10 +340,8 @@ class DayRing extends StatelessWidget {
                       Text(
                         caption!,
                         maxLines: 1,
-                        style: text.numeral.copyWith(
+                        style: text.heroTitle.copyWith(
                           color: AppColors.heading,
-                          fontSize: 28,
-                          fontWeight: FontWeight.w700,
                           height: 1.15,
                         ),
                       ),
@@ -362,9 +355,8 @@ class DayRing extends StatelessWidget {
                 Text(
                   footer!,
                   textAlign: TextAlign.center,
-                  style: text.label.copyWith(
+                  style: text.caption.copyWith(
                     color: AppColors.faint,
-                    fontSize: 11,
                     height: 1.5,
                   ),
                 ),
@@ -395,7 +387,7 @@ class _RingPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke
       ..strokeCap = StrokeCap.round
-      ..color = AppColors.ringTrack;
+      ..color = AppColors.stepTrack;
     canvas.drawArc(rect, 0, 6.28318530718, false, track);
 
     if (value <= 0) return;
@@ -412,14 +404,16 @@ class _RingPainter extends CustomPainter {
         startAngle: start,
         endAngle: start + sweep,
         colors: [
-          AppColors.amber.withValues(alpha: 0.06),
-          AppColors.amber.withValues(alpha: 0.55),
-          AppColors.amber,
+          AppColors.accent.withValues(alpha: 0.04),
+          AppColors.accent.withValues(alpha: 0.6),
+          AppColors.accent,
         ],
         stops: const [0.0, 0.55, 1.0],
       ).createShader(rect);
     canvas.drawArc(rect, start, sweep, false, arc);
     // نقطة صغيرة عند نهاية القوس: تخلّي البداية تبان مقصودة مش بقعة.
+    // القوس القصير جدًا (يوم واحد) بيبان لوحده من غير نقطة معلّقة بعيد عنه.
+    if (sweep < 0.28) return;
     final radius = rect.width / 2;
     final end = start + sweep;
     canvas.drawCircle(
@@ -428,7 +422,7 @@ class _RingPainter extends CustomPainter {
         rect.center.dy + radius * math.sin(end),
       ),
       4,
-      Paint()..color = AppColors.amberDeep,
+      Paint()..color = AppColors.accent,
     );
   }
 
@@ -464,14 +458,14 @@ class AmberGradientButton extends StatelessWidget {
           gradient: const LinearGradient(
             begin: AlignmentDirectional.centerStart,
             end: AlignmentDirectional.centerEnd,
-            colors: [AppColors.amberSoft, AppColors.amberDeep],
+            colors: [AppColors.ctaTop, AppColors.ctaBottom],
           ),
           borderRadius: BorderRadius.circular(AppRadius.pill),
-          boxShadow: const [
+          boxShadow: [
             BoxShadow(
-              color: Color(0x26A9761F),
+              color: AppColors.primary.withValues(alpha: 0.12),
               blurRadius: 12,
-              offset: Offset(0, 4),
+              offset: const Offset(0, 4),
             ),
           ],
         ),
