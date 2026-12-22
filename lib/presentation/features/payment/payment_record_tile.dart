@@ -97,7 +97,7 @@ class PaymentRecordTile extends ConsumerWidget {
                       row.titleAr,
                       style: text.cardTitle.copyWith(color: AppColors.heading),
                     ),
-                    const SizedBox(height: 3),
+                    const SizedBox(height: AppSpace.s3),
                     Text(
                       row.percent == null
                           ? row.subtitleAr
@@ -107,7 +107,7 @@ class PaymentRecordTile extends ConsumerWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpace.s8),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
@@ -116,7 +116,7 @@ class PaymentRecordTile extends ConsumerWidget {
                     style: text.cardTitle.copyWith(color: AppColors.heading),
                   ),
                   if (row.stateAr.isNotEmpty) ...[
-                    const SizedBox(height: 3),
+                    const SizedBox(height: AppSpace.s3),
                     Text(
                       row.stateAr,
                       style: text.caption.copyWith(
@@ -133,23 +133,23 @@ class PaymentRecordTile extends ConsumerWidget {
             ],
           ),
           if (paidDate.isNotEmpty && row.state == 'paid') ...[
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpace.s6),
             Text(
               'اتدفعت في $paidDate',
               style: text.caption.copyWith(color: AppColors.quietText),
             ),
           ],
           if (proof != null) ...[
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpace.s10),
             const Divider(height: 1, color: AppColors.hairline),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.s8),
             Row(
               children: [
                 Text(
                   'رقم عملية التحويل',
                   style: text.caption.copyWith(color: AppColors.muted),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpace.s8),
                 Expanded(
                   child: Text(
                     proof.hasReference ? proof.reference : 'مفيش رقم متسجل',
@@ -164,7 +164,7 @@ class PaymentRecordTile extends ConsumerWidget {
               ],
             ),
             if (proof.stateAr.isNotEmpty && row.state != 'paid') ...[
-              const SizedBox(height: 4),
+              const SizedBox(height: AppSpace.s4),
               Text(
                 'الإثبات: ${proof.stateAr}',
                 style: text.caption.copyWith(
@@ -175,14 +175,14 @@ class PaymentRecordTile extends ConsumerWidget {
               ),
             ],
             if (rejected && reason.isNotEmpty) ...[
-              const SizedBox(height: 4),
+              const SizedBox(height: AppSpace.s4),
               Text(
                 reason,
                 style: text.caption.copyWith(color: AppColors.danger),
               ),
             ],
             if (proof.hasImage) ...[
-              const SizedBox(height: 2),
+              const SizedBox(height: AppSpace.s2),
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: TextButton.icon(
@@ -202,7 +202,7 @@ class PaymentRecordTile extends ConsumerWidget {
             ],
           ],
           if (showUploadAction && onUpload != null) ...[
-            const SizedBox(height: 2),
+            const SizedBox(height: AppSpace.s2),
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: TextButton.icon(

@@ -135,7 +135,7 @@ class PaymentDueScreen extends ConsumerWidget {
                   context,
                 ).caption.copyWith(color: AppColors.primary),
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: AppSpace.s2),
               Text(
                 formatEgp(remaining),
                 textAlign: TextAlign.start,
@@ -143,10 +143,10 @@ class PaymentDueScreen extends ConsumerWidget {
                   context,
                 ).pageTitle.copyWith(color: AppColors.heading),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: AppSpace.s10),
               PaidProgressBar(paidPct: paidPct),
               const Divider(height: 1, color: AppColors.hairline),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.s12),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -170,7 +170,7 @@ class PaymentDueScreen extends ConsumerWidget {
           ),
         ),
         if (next != null) ...[
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpace.s14),
           Container(
             padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 14),
             decoration: BoxDecoration(
@@ -188,7 +188,7 @@ class PaymentDueScreen extends ConsumerWidget {
                     context,
                   ).caption.copyWith(color: AppColors.warm),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpace.s2),
                 Text(
                   next.titleAr,
                   textAlign: TextAlign.start,
@@ -196,7 +196,7 @@ class PaymentDueScreen extends ConsumerWidget {
                     context,
                   ).pageTitle.copyWith(color: AppColors.heading),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: AppSpace.s4),
                 Text(
                   '${next.subtitleAr} · ${quotePercentAr(next.percent)} من إجمالي العرض',
                   textAlign: TextAlign.start,
@@ -205,7 +205,7 @@ class PaymentDueScreen extends ConsumerWidget {
                   ).caption.copyWith(color: AppColors.muted),
                 ),
                 if ((next.rejectReason ?? '').trim().isNotEmpty) ...[
-                  const SizedBox(height: 4),
+                  const SizedBox(height: AppSpace.s4),
                   Text(
                     next.rejectReason!.trim(),
                     textAlign: TextAlign.start,
@@ -214,9 +214,9 @@ class PaymentDueScreen extends ConsumerWidget {
                     ).caption.copyWith(color: AppColors.danger),
                   ),
                 ],
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpace.s12),
                 const Divider(height: 1, color: AppColors.warmBorder),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpace.s10),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.baseline,
                   textBaseline: TextBaseline.alphabetic,
@@ -236,7 +236,7 @@ class PaymentDueScreen extends ConsumerWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpace.s10),
                 _PrimaryAction(
                   label: next.state == 'rejected'
                       ? 'ارفع إثبات تاني'
@@ -247,11 +247,11 @@ class PaymentDueScreen extends ConsumerWidget {
                 ),
                 if ((proofs[next.id] ?? const <PaymentProofRow>[])
                     .isNotEmpty) ...[
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpace.s8),
                   _ProofLine(proof: proofs[next.id]!.first),
                 ],
                 if (next.kind == 'deposit') ...[
-                  const SizedBox(height: 2),
+                  const SizedBox(height: AppSpace.s2),
                   Center(
                     child: TextButton(
                       onPressed: () => showWorkshopVisitDialog(context),
@@ -274,7 +274,7 @@ class PaymentDueScreen extends ConsumerWidget {
           ),
         ],
         if (upcoming.isNotEmpty) ...[
-          const SizedBox(height: 20),
+          const SizedBox(height: AppSpace.s20),
           Row(
             children: [
               Text(
@@ -283,13 +283,13 @@ class PaymentDueScreen extends ConsumerWidget {
                   context,
                 ).cardTitle.copyWith(color: AppColors.heading),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppSpace.s10),
               const Expanded(
                 child: Divider(color: AppColors.hairline, height: 1),
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpace.s10),
           for (var i = 0; i < upcoming.length; i++)
             if ((proofs[upcoming[i].id] ?? const <PaymentProofRow>[])
                 .isNotEmpty)
@@ -304,7 +304,7 @@ class PaymentDueScreen extends ConsumerWidget {
               _UpcomingRow(row: upcoming[i], last: i == upcoming.length - 1),
         ],
         if (recorded.isNotEmpty) ...[
-          const SizedBox(height: 20),
+          const SizedBox(height: AppSpace.s20),
           Row(
             children: [
               Text(
@@ -313,13 +313,13 @@ class PaymentDueScreen extends ConsumerWidget {
                   context,
                 ).cardTitle.copyWith(color: AppColors.heading),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppSpace.s10),
               const Expanded(
                 child: Divider(color: AppColors.hairline, height: 1),
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpace.s10),
           for (final row in recorded)
             PaymentRecordTile(
               row: row,
@@ -339,17 +339,17 @@ class PaymentDueScreen extends ConsumerWidget {
             ),
           ),
         if (refunds.isNotEmpty) ...[
-          const SizedBox(height: 20),
+          const SizedBox(height: AppSpace.s20),
           Text(
             'استردادات',
             style: AppText.of(
               context,
             ).caption.copyWith(color: AppColors.quietText),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpace.s8),
           for (final refund in refunds) ...[
             _RefundTile(refund: refund),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpace.s10),
           ],
         ],
       ],
@@ -376,7 +376,7 @@ class _MoneyCell extends StatelessWidget {
       crossAxisAlignment: align,
       children: [
         Text(label, style: text.caption.copyWith(color: AppColors.muted)),
-        const SizedBox(height: 2),
+        const SizedBox(height: AppSpace.s2),
         Text(value, style: text.cardTitle.copyWith(color: AppColors.heading)),
       ],
     );
@@ -402,7 +402,7 @@ class _UpcomingRow extends StatelessWidget {
             width: 2,
             color: last ? Colors.transparent : AppColors.hairline,
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpace.s8),
           Expanded(
             child: Container(
               margin: const EdgeInsets.only(bottom: 10),
@@ -415,7 +415,7 @@ class _UpcomingRow extends StatelessWidget {
               child: Row(
                 children: [
                   const _DashedCircle(),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: AppSpace.s10),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -426,7 +426,7 @@ class _UpcomingRow extends StatelessWidget {
                             color: AppColors.heading,
                           ),
                         ),
-                        const SizedBox(height: 3),
+                        const SizedBox(height: AppSpace.s3),
                         Text(
                           '${row.subtitleAr} · ${quotePercentAr(row.percent)}',
                           style: text.caption.copyWith(color: AppColors.muted),
@@ -434,7 +434,7 @@ class _UpcomingRow extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpace.s8),
                   Text(
                     formatEgp(row.amountEgp),
                     style: text.cardTitle.copyWith(color: AppColors.heading),
@@ -505,7 +505,7 @@ class _RefundTile extends StatelessWidget {
             ],
           ),
           if (refund.reason.trim().isNotEmpty) ...[
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpace.s4),
             Text(
               refund.reason,
               style: AppText.of(
@@ -548,7 +548,7 @@ class _PrimaryAction extends StatelessWidget {
                   ).body.copyWith(color: AppColors.onDarkSoft),
                 ),
                 if (icon != null) ...[
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpace.s8),
                   Icon(icon, size: 18, color: AppColors.onDarkSoft),
                 ],
               ],
@@ -593,7 +593,7 @@ class _ProofLine extends ConsumerWidget {
               ),
             ],
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: AppSpace.s2),
           Text(
             proof.stateAr,
             style: text.caption.copyWith(
@@ -601,7 +601,7 @@ class _ProofLine extends ConsumerWidget {
             ),
           ),
           if (proof.hasImage) ...[
-            const SizedBox(height: 2),
+            const SizedBox(height: AppSpace.s2),
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: TextButton.icon(

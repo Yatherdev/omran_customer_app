@@ -161,7 +161,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const SizedBox(height: 10),
+              const SizedBox(height: AppSpace.s10),
               Container(
                 width: 38,
                 height: 3,
@@ -170,7 +170,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpace.s16),
               Align(
                 alignment: AlignmentDirectional.centerEnd,
                 child: Semantics(
@@ -195,7 +195,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                   ),
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpace.s8),
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: Column(
@@ -207,7 +207,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                         context,
                       ).sectionTitle.copyWith(color: AppColors.heading),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppSpace.s12),
                     Text(
                       'هتدفع الدفعة الأولى دلوقتي عشان نبدأ التنفيذ.',
                       style: AppText.of(
@@ -231,7 +231,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                             context,
                           ).pageTitle.copyWith(color: AppColors.primary),
                         ),
-                        const SizedBox(width: 5),
+                        const SizedBox(width: AppSpace.s5),
                         Text(
                           'ج.م',
                           maxLines: 1,
@@ -243,7 +243,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: AppSpace.s6),
                     Text(
                       'الدفعة الأولى من ${quoteNumAr(3)} دفعات · من إجمالي '
                       '${quoteMoneyAr(total)}',
@@ -255,7 +255,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                 ),
               ),
               if (s.hasSplit) ...[
-                const SizedBox(height: 14),
+                const SizedBox(height: AppSpace.s14),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: BoxDecoration(
@@ -273,9 +273,9 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                     dueNow: 1,
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpace.s12),
               ] else
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpace.s16),
               for (final (id, title, sub, fastest) in _methods) ...[
                 _MethodRow(
                   id: id,
@@ -285,9 +285,9 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                   selected: _method == id,
                   onTap: _busy ? null : () => setState(() => _method = id),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpace.s8),
               ],
-              const SizedBox(height: 6),
+              const SizedBox(height: AppSpace.s6),
               InkWell(
                 onTap: _busy ? null : () => setState(() => _terms = !_terms),
                 borderRadius: BorderRadius.circular(8),
@@ -304,7 +304,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                             ? AppColors.primary
                             : AppColors.quieterText,
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: AppSpace.s8),
                       Expanded(
                         child: Text(
                           'أوافق على شروط التنفيذ والاستبدال',
@@ -334,7 +334,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                     ),
                   ),
                 ),
-              const SizedBox(height: 6),
+              const SizedBox(height: AppSpace.s6),
               SizedBox(
                 width: double.infinity,
                 height: 50,
@@ -367,7 +367,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                 ),
               ),
               if (splitMissing) ...[
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpace.s10),
                 Container(
                   padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 12, 10),
                   decoration: BoxDecoration(
@@ -386,7 +386,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                           context,
                         ).caption.copyWith(color: AppColors.heading),
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: AppSpace.s2),
                       Align(
                         alignment: AlignmentDirectional.centerStart,
                         child: TextButton.icon(
@@ -410,7 +410,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                 ),
               ],
               if (_error != null) ...[
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpace.s8),
                 Text(
                   _error!,
                   textAlign: TextAlign.center,
@@ -419,7 +419,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                   ).caption.copyWith(color: AppColors.deepError),
                 ),
               ],
-              const SizedBox(height: 10),
+              const SizedBox(height: AppSpace.s10),
               Text.rich(
                 TextSpan(
                   style: AppText.of(
@@ -502,7 +502,7 @@ class _MethodRow extends StatelessWidget {
                     )
                   : null,
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: AppSpace.s10),
             Expanded(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -520,7 +520,7 @@ class _MethodRow extends StatelessWidget {
                         ),
                       ),
                       if (fastest) ...[
-                        const SizedBox(width: 6),
+                        const SizedBox(width: AppSpace.s6),
                         Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 8,
@@ -541,7 +541,7 @@ class _MethodRow extends StatelessWidget {
                       ],
                     ],
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: AppSpace.s2),
                   Text(
                     subtitle,
                     style: AppText.of(
@@ -580,7 +580,7 @@ class _TermsSheet extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpace.s10),
             Container(
               width: 38,
               height: 3,
@@ -589,14 +589,14 @@ class _TermsSheet extends StatelessWidget {
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: AppSpace.s14),
             Text(
               'الشروط والأحكام',
               style: AppText.of(
                 context,
               ).cardTitle.copyWith(color: AppColors.heading),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpace.s10),
             Flexible(
               child: SingleChildScrollView(
                 child: Text(
@@ -607,7 +607,7 @@ class _TermsSheet extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpace.s10),
             SizedBox(
               width: double.infinity,
               height: 46,
