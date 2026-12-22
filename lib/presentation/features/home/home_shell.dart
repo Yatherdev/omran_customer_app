@@ -463,10 +463,15 @@ class _NoOrderHintCardState extends State<_NoOrderHintCard>
     super.dispose();
   }
 
+  /// الشريط بيمشي أسرع شوية من الدورة، وبيقف على الخطوة التالتة آخر كل
+  /// دورة قبل ما الدورة اللي بعدها تبدأ. من غير الوقفة دي الخطوة التالتة
+  /// بتعدّي في فريم واحد، ووسم «قيد التنفيذ» ما بيتشافش خالص.
+  static const double _peakLead = 2.4;
+
   /// 0 = لسه في أول خطوة، 1 = خلصت الخطوة الأولى، 2 = خلصت التلاتة.
   double get _progress {
     final cycle = (_controller.value * 2) % 1.0;
-    return Curves.easeInOut.transform(cycle) * 2;
+    return (Curves.easeInOut.transform(cycle) * _peakLead).clamp(0.0, 2.0);
   }
 
   @override
@@ -478,7 +483,9 @@ class _NoOrderHintCardState extends State<_NoOrderHintCard>
         animation: _controller,
         builder: (context, _) {
           final progress = _progress;
-          final stage = progress.round().clamp(0, 2).toInt();
+          // نفس الرقم اللي بيرسم الشريط هو اللي بيختار الوسم، عشان
+          // الاتنين ما يختلفوش في أي فريم: الخطوة الشغالة = floor(progress).
+          final stage = progress.floor().clamp(0, 2).toInt();
           final chipIsGold = stage == 1;
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
