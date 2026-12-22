@@ -383,14 +383,9 @@ class _Items extends StatelessWidget {
           ),
           Expanded(
             flex: 6,
-            child: Padding(
-              // فراغ بين اسم البند والبيان: العمودين ملزوقين في بعض من غير كده.
-              padding: const EdgeInsetsDirectional.only(start: 10, end: 6),
-              child: Text(
+            child: Text(
               basis,
-              // البيان بيتقرا من اليمين زي اسم البند: عمود واحد بيفضل على
-              // نفس الحافة في كل صف، فالعين بتنزل على الأرقام من غير تشتيت.
-              textAlign: TextAlign.start,
+              textAlign: TextAlign.center,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
@@ -399,7 +394,6 @@ class _Items extends StatelessWidget {
                 height: 1.316,
                 color: AppColors.quietText,
               ),
-            ),
             ),
           ),
           SizedBox(
