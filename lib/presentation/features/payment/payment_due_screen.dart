@@ -118,66 +118,56 @@ class PaymentDueScreen extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 28),
       children: [
-        // كارت المتبقي: المتبقي، مسار التقدم، وبعده مدفوع / إجمالي الطلب.
+        // كارت المتبقي: الرقم الكبير، الشريط، وسطر واحد يقول مدفوع من إجمالي.
         Container(
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 14),
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            AppSpace.s16,
+            AppSpace.s14,
+            AppSpace.s16,
+            AppSpace.s16,
+          ),
           decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: AppColors.sheetBorder),
+            color: AppColors.primary,
+            borderRadius: BorderRadius.circular(20),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
                 'المتبقي',
-                textAlign: TextAlign.start,
                 style: AppText.of(
                   context,
-                ).caption.copyWith(color: AppColors.primary),
+                ).label.copyWith(color: AppColors.onAccent.withValues(alpha: 0.72)),
               ),
-              const SizedBox(height: AppSpace.s2),
+              const SizedBox(height: AppSpace.s4),
               Text(
                 formatEgp(remaining),
-                textAlign: TextAlign.start,
                 style: AppText.of(
                   context,
-                ).pageTitle.copyWith(color: AppColors.heading),
+                ).display.copyWith(color: AppColors.onPrimary),
               ),
-              const SizedBox(height: AppSpace.s10),
-              PaidProgressBar(paidPct: paidPct),
-              const Divider(height: 1, color: AppColors.hairline),
-              const SizedBox(height: AppSpace.s12),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: _MoneyCell(
-                      label: 'مدفوع',
-                      value: formatEgp(paid),
-                      align: CrossAxisAlignment.start,
-                    ),
+              if (total > 0) ...[
+                const SizedBox(height: AppSpace.s14),
+                PaidProgressBar(paidPct: paidPct, showLabel: false),
+                const SizedBox(height: AppSpace.s10),
+                Text(
+                  'مدفوع ${formatEgp(paid)} من ${formatEgp(total)}',
+                  style: AppText.of(context).label.copyWith(
+                    color: AppColors.onAccent.withValues(alpha: 0.72),
                   ),
-                  Expanded(
-                    child: _MoneyCell(
-                      label: 'إجمالي الطلب',
-                      value: formatEgp(total),
-                      align: CrossAxisAlignment.end,
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ],
           ),
         ),
         if (next != null) ...[
-          const SizedBox(height: AppSpace.s14),
+          const SizedBox(height: AppSpace.s12),
           Container(
-            padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 14),
+            padding: const EdgeInsets.all(AppSpace.s16),
             decoration: BoxDecoration(
-              color: AppColors.warmBg,
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: AppColors.warmBorder),
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: AppColors.hairline),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -275,58 +265,38 @@ class PaymentDueScreen extends ConsumerWidget {
           ),
         ],
         if (upcoming.isNotEmpty) ...[
-          const SizedBox(height: AppSpace.s20),
-          Row(
+          const SizedBox(height: AppSpace.s12),
+          _RowsCard(
+            title: 'باقي الدفعات',
             children: [
-              Text(
-                'باقي الدفعات',
-                style: AppText.of(
-                  context,
-                ).cardTitle.copyWith(color: AppColors.heading),
-              ),
-              const SizedBox(width: AppSpace.s10),
-              const Expanded(
-                child: Divider(color: AppColors.hairline, height: 1),
-              ),
+              for (var i = 0; i < upcoming.length; i++)
+                if ((proofs[upcoming[i].id] ?? const <PaymentProofRow>[])
+                    .isNotEmpty)
+                  PaymentRecordTile(
+                    row: upcoming[i],
+                    proofs: proofs[upcoming[i].id]!,
+                    onUpload: () => context.push(
+                      '/pay/$requestId/proof?payment=${upcoming[i].id}',
+                    ),
+                  )
+                else
+                  _UpcomingRow(row: upcoming[i]),
             ],
           ),
-          const SizedBox(height: AppSpace.s10),
-          for (var i = 0; i < upcoming.length; i++)
-            if ((proofs[upcoming[i].id] ?? const <PaymentProofRow>[])
-                .isNotEmpty)
-              PaymentRecordTile(
-                row: upcoming[i],
-                proofs: proofs[upcoming[i].id]!,
-                onUpload: () => context.push(
-                  '/pay/$requestId/proof?payment=${upcoming[i].id}',
-                ),
-              )
-            else
-              _UpcomingRow(row: upcoming[i], last: i == upcoming.length - 1),
         ],
         if (recorded.isNotEmpty) ...[
-          const SizedBox(height: AppSpace.s20),
-          Row(
+          const SizedBox(height: AppSpace.s12),
+          _RowsCard(
+            title: 'مدفوعات مسجلة',
             children: [
-              Text(
-                'مدفوعات مسجلة',
-                style: AppText.of(
-                  context,
-                ).cardTitle.copyWith(color: AppColors.heading),
-              ),
-              const SizedBox(width: AppSpace.s10),
-              const Expanded(
-                child: Divider(color: AppColors.hairline, height: 1),
-              ),
+              for (final row in recorded)
+                PaymentRecordTile(
+                  row: row,
+                  proofs: proofs[row.id] ?? const <PaymentProofRow>[],
+                  showUploadAction: false,
+                ),
             ],
           ),
-          const SizedBox(height: AppSpace.s10),
-          for (final row in recorded)
-            PaymentRecordTile(
-              row: row,
-              proofs: proofs[row.id] ?? const <PaymentProofRow>[],
-              showUploadAction: false,
-            ),
         ],
         if (rows.isEmpty)
           Padding(
@@ -358,91 +328,92 @@ class PaymentDueScreen extends ConsumerWidget {
   }
 }
 
-/// خلية مبلغ: عنوان صغير فوق ومبلغ تحته.
-class _MoneyCell extends StatelessWidget {
-  const _MoneyCell({
-    required this.label,
-    required this.value,
-    required this.align,
-  });
-
-  final String label;
-  final String value;
-  final CrossAxisAlignment align;
+/// كارت الصفوف: حدود واحدة وخطوط رفيعة بين السطور، بدل كارت لكل صف.
+class _RowsCard extends StatelessWidget {
+  const _RowsCard({required this.children, this.title});
+  final List<Widget> children;
+  final String? title;
 
   @override
   Widget build(BuildContext context) {
-    final text = AppText.of(context);
-    return Column(
-      crossAxisAlignment: align,
-      children: [
-        Text(label, style: text.caption.copyWith(color: AppColors.muted)),
-        const SizedBox(height: AppSpace.s2),
-        Text(value, style: text.cardTitle.copyWith(color: AppColors.heading)),
-      ],
+    final rows = <Widget>[];
+    for (var i = 0; i < children.length; i++) {
+      if (i > 0) {
+        rows.add(const Divider(height: 1, color: AppColors.dividerSoft));
+      }
+      rows.add(children[i]);
+    }
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.hairline),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (title != null)
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                AppSpace.s16,
+                AppSpace.s12,
+                AppSpace.s16,
+                AppSpace.s4,
+              ),
+              child: Text(
+                title!,
+                style: AppText.of(
+                  context,
+                ).sectionTitle.copyWith(color: AppColors.heading),
+              ),
+            ),
+          ...rows,
+        ],
+      ),
     );
   }
 }
 
-/// دفعة جاية: خط تايم لاين على اليمين، ودايرة متقطّعة على حرفه (لسه مجاتش).
+/// دفعة جاية: صف بسيط — الاسم، النسبة، والمبلغ.
 class _UpcomingRow extends StatelessWidget {
-  const _UpcomingRow({required this.row, required this.last});
+  const _UpcomingRow({required this.row});
 
   final OrderPaymentRow row;
-  final bool last;
 
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
-    return IntrinsicHeight(
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        AppSpace.s16,
+        AppSpace.s12,
+        AppSpace.s16,
+        AppSpace.s12,
+      ),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // الخط الرأسي اللي بيوصل الدواير ببعضها.
-          Container(
-            width: 2,
-            color: last ? Colors.transparent : AppColors.hairline,
+          const _DashedCircle(),
+          const SizedBox(width: AppSpace.s12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  row.titleAr,
+                  style: text.bodyLarge.copyWith(color: AppColors.body),
+                ),
+                const SizedBox(height: AppSpace.s2),
+                Text(
+                  '${row.subtitleAr} · ${quotePercentAr(row.percent)}',
+                  style: text.label.copyWith(color: AppColors.faint),
+                ),
+              ],
+            ),
           ),
           const SizedBox(width: AppSpace.s8),
-          Expanded(
-            child: Container(
-              margin: const EdgeInsets.only(bottom: 10),
-              padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 12, 12),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.sheetBorder),
-              ),
-              child: Row(
-                children: [
-                  const _DashedCircle(),
-                  const SizedBox(width: AppSpace.s10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          row.titleAr,
-                          style: text.cardTitle.copyWith(
-                            color: AppColors.heading,
-                          ),
-                        ),
-                        const SizedBox(height: AppSpace.s3),
-                        Text(
-                          '${row.subtitleAr} · ${quotePercentAr(row.percent)}',
-                          style: text.caption.copyWith(color: AppColors.muted),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: AppSpace.s8),
-                  Text(
-                    formatEgp(row.amountEgp),
-                    style: text.cardTitle.copyWith(color: AppColors.heading),
-                  ),
-                ],
-              ),
-            ),
+          Text(
+            formatEgp(row.amountEgp),
+            style: text.bodyLarge.copyWith(color: AppColors.heading),
           ),
         ],
       ),
@@ -588,7 +559,7 @@ class _ProofLine extends ConsumerWidget {
                 child: Text(
                   proof.hasReference
                       ? 'إثبات مرفوع · رقم العملية ${proof.reference}'
-                      : 'إثبات مرفوع · مفيش رقم متسجل',
+                      : 'إثبات مرفوع · الرقم لسه ما اتسجّلش',
                   style: text.caption.copyWith(color: AppColors.heading),
                 ),
               ),

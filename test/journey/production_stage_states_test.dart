@@ -145,7 +145,7 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.textContaining('اتسلّم في'), findsOneWidget);
     expect(find.textContaining('من ١٥'), findsNothing);
-    expect(find.byType(LinearProgressIndicator), findsNothing);
+    expect(find.byKey(const ValueKey('duration_bar')), findsNothing);
     expect(find.text('مدة التنفيذ'), findsNothing);
   });
 
@@ -153,13 +153,13 @@ void main() {
     await pump(tester, _data(['manufacturing', 'finishing', 'handover']),
         status: 'closed');
     expect(find.textContaining('اتسلّم في'), findsOneWidget);
-    expect(find.byType(LinearProgressIndicator), findsNothing);
+    expect(find.byKey(const ValueKey('duration_bar')), findsNothing);
   });
 
   testWidgets('الطلب اللي لسه شغال: الشريط زي ما هو', (tester) async {
     await pump(tester, _data(['manufacturing']));
     expect(find.textContaining('من ١٥'), findsOneWidget);
-    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    expect(find.byKey(const ValueKey('duration_bar')), findsOneWidget);
     expect(find.textContaining('اتسلّم في'), findsNothing);
   });
 }

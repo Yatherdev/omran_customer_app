@@ -112,10 +112,11 @@ void main() {
     // المدة اتقرأت من النص: يوم ١ من ٣٠.
     expect(find.textContaining('يوم ١ من ٣٠'), findsOneWidget);
     // شريط التقدم مش فاضي.
-    final bar = tester.widget<LinearProgressIndicator>(
-      find.byType(LinearProgressIndicator),
+    expect(find.byKey(const ValueKey('duration_bar')), findsOneWidget);
+    expect(
+      tester.getSize(find.byKey(const ValueKey('duration_fill'))).width,
+      greaterThan(0),
     );
-    expect(bar.value, greaterThan(0));
     // المرحلة الحالية: عنوانها ظاهر في بلوكها وفي القايمة.
     expect(find.text('التصنيع'), findsWidgets);
   });

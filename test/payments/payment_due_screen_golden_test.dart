@@ -15,11 +15,11 @@ const rows = <OrderPaymentRow>[
       kind: 'deposit',
       amountEgp: 40000,
       percent: 40,
-      state: 'due',
+      state: 'paid',
       rejectReason: null,
-      dueNow: true,
+      dueNow: false,
       dueAt: null,
-      paidAt: null),
+      paidAt: '2026-12-20'),
   OrderPaymentRow(
       id: 'p2',
       kind: 'making',
@@ -27,7 +27,7 @@ const rows = <OrderPaymentRow>[
       percent: 30,
       state: 'due',
       rejectReason: null,
-      dueNow: false,
+      dueNow: true,
       dueAt: null,
       paidAt: null),
   OrderPaymentRow(
@@ -52,8 +52,8 @@ Widget _host({Size size = const Size(390, 844), double scale = 1}) =>
         orderJourneyProvider('r1').overrideWith((ref) async => <String, dynamic>{
               'cost': <String, dynamic>{
                 'total_egp': 100000,
-                'paid_egp': 0,
-                'remaining_egp': 100000,
+                'paid_egp': 40000,
+                'remaining_egp': 60000,
               },
             }),
       ],

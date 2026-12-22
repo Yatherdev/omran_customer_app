@@ -27,8 +27,10 @@ class PaidProgressBar extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final track = constraints.maxWidth;
+        // الحد الأدنى للشريط الرفيع بس: الشريط اللي جواه النسبة بيفضل زي ما هو.
+        final minFill = showLabel ? 0.0 : _minFill;
         final fill = (track * (paidPct / 100).clamp(0.0, 1.0)).clamp(
-          track < _minFill ? track : _minFill,
+          track < minFill ? track : minFill,
           track,
         );
         final bar = SizedBox(

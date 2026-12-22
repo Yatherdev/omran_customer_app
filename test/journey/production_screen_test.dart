@@ -118,10 +118,11 @@ void main() {
     expect(find.text('يوم ١ من ٣٠'), findsOneWidget);
     expect(find.textContaining('فاضل ٢٩ يوم'), findsOneWidget);
     // الشريط مش فاضي: التنفيذ بدأ.
-    final bar = tester.widget<LinearProgressIndicator>(
-      find.byType(LinearProgressIndicator),
+    expect(find.byKey(const ValueKey('duration_bar')), findsOneWidget);
+    expect(
+      tester.getSize(find.byKey(const ValueKey('duration_fill'))).width,
+      greaterThan(0),
     );
-    expect(bar.value, greaterThan(0));
   });
 
   testWidgets('المرحلة الحالية واضحة واللي بعدها بتاريخها', (tester) async {
@@ -134,7 +135,7 @@ void main() {
     // المرحلة الحالية بتتعرّف في مكان واحد (الكارت)، والقايمة بتعدّد المراحل.
     expect(find.text('التصنيع'), findsWidgets);
     expect(find.text('التشطيب'), findsOneWidget);
-    expect(find.textContaining('بعدها: التشطيب'), findsOneWidget);
+    expect(find.textContaining('المتوقع'), findsWidgets);
     expect(find.textContaining('قص الخشب'), findsWidgets);
     // وملخص الطلب فيه رقم الطلب والتسليم المتوقع.
     expect(find.text('رقم الطلب'), findsOneWidget);

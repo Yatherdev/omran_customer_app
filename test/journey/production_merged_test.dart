@@ -1,4 +1,4 @@
-// ريندرات الاتجاهين الهاديين لصفحة «التنفيذ والتسليم» على ٣٩٠.
+// ريندر صفحة «التنفيذ والتسليم» — الاتجاه المدموج على ٣٩٠.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -37,7 +37,7 @@ List<ProductionStage> _stages() => const [
   ),
 ];
 
-Widget _host(ProductionDirection direction) => MaterialApp(
+Widget _host() => MaterialApp(
   home: Directionality(
     textDirection: TextDirection.rtl,
     child: Scaffold(
@@ -47,7 +47,6 @@ Widget _host(ProductionDirection direction) => MaterialApp(
         reference: 'OM-001170',
       ),
       body: ProductionView(
-        direction: direction,
         progressLabel: 'مدة التنفيذ',
         progressValue: 'يوم ١ من ٣٠',
         progress: 1 / 30,
@@ -55,7 +54,6 @@ Widget _host(ProductionDirection direction) => MaterialApp(
         currentTitle: 'التصنيع',
         currentSubtitle: 'بدأت ٢٢ ديسمبر ٢٠٢٦',
         currentNote: 'تم توفير الخامات ودخول الشغل الى الورشه',
-        nextLine: 'بعدها: التشطيب — المتوقع ٥ يناير ٢٠٢٧',
         facts: const [
           ('رقم الطلب', 'OM-001170'),
           ('بداية التنفيذ', '٢٢ ديسمبر ٢٠٢٦'),
@@ -81,22 +79,17 @@ void main() {
     await loadAppFonts();
   });
 
-  for (final entry in const {
-    ProductionDirection.calmText: 'calm_d_text',
-    ProductionDirection.calmMargin: 'calm_e_margin',
-  }.entries) {
-    testWidgets('ريندر ${entry.value}', (tester) async {
-      tester.view.physicalSize = const Size(390, 844);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await tester.binding.setSurfaceSize(const Size(390, 844));
-      await tester.pumpWidget(_host(entry.key));
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
-      await expectLater(
-        find.byType(MaterialApp),
-        matchesGoldenFile('../goldens/${entry.value}_390.png'),
-      );
-    });
-  }
+  testWidgets('ريندر الاتجاه المدموج', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    await tester.pumpWidget(_host());
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('../goldens/production_merged_390.png'),
+    );
+  });
 }

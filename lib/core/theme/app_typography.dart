@@ -62,6 +62,14 @@ final class AppText {
   /// نص — ١٣ / ٤٠٠ / ٢٣
   TextStyle get body => _role(size: 13, lineHeight: 22, weight: FontWeight.w400);
 
+  /// نص كبير — ١٥ / ٤٠٠ / ٢٤: الملاحظات والقيم اللي بتتقرا بسرعة.
+  TextStyle get bodyLarge =>
+      _role(size: 15, lineHeight: 24, weight: FontWeight.w400);
+
+  /// ليبيل صغير — ١٢ / ٥٠٠ / ١٨: فوق القيم، والحالات القصيرة.
+  TextStyle get label =>
+      _role(size: 12, lineHeight: 18, weight: FontWeight.w500);
+
   /// ملاحظة صغيرة — ١١ / ٤٠٠ / ١٨
   TextStyle get caption =>
       _role(size: 11, lineHeight: 18, weight: FontWeight.w400);

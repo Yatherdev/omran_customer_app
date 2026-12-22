@@ -75,13 +75,12 @@ class PaymentRecordTile extends ConsumerWidget {
                 : (proof?.rejectReason ?? ''))
             .trim();
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 14, 12),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.sheetBorder),
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        AppSpace.s16,
+        AppSpace.s12,
+        AppSpace.s16,
+        AppSpace.s12,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
