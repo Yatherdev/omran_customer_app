@@ -126,7 +126,7 @@ class _AlbumPage extends StatelessWidget {
       children: [
         _StagePills(stages: stages, index: index),
         const SizedBox(height: AppSpace.s16),
-        _StagePhoto(urls: urls, imageFor: imageFor, date: happened),
+        _StagePhoto(urls: urls, imageFor: imageFor),
         if (note.isNotEmpty) ...[
           const SizedBox(height: AppSpace.s24),
           Text(
@@ -299,15 +299,10 @@ class _StagePills extends StatelessWidget {
 /// صورة المرحلة الكبيرة — وهي نفسها معرض الصور: الصور بتتسحب جواها،
 /// وشارة عدد الصور فوق على الشمال والتاريخ تحت على الشمال.
 class _StagePhoto extends StatefulWidget {
-  const _StagePhoto({
-    required this.urls,
-    required this.imageFor,
-    required this.date,
-  });
+  const _StagePhoto({required this.urls, required this.imageFor});
 
   final List<String> urls;
   final StageImageBuilder imageFor;
-  final String date;
 
   @override
   State<_StagePhoto> createState() => _StagePhotoState();
@@ -398,16 +393,6 @@ class _StagePhotoState extends State<_StagePhoto> {
                     : '${formatCountAr(_at + 1)} من ${formatCountAr(urls.length)}',
               ),
             ),
-            if (widget.date.isNotEmpty)
-              PositionedDirectional(
-                bottom: AppSpace.s10,
-                start: AppSpace.s10,
-                child: _PhotoChip(
-                  icon: Icons.calendar_today_outlined,
-                  text: widget.date,
-                  small: true,
-                ),
-              ),
             if (urls.length > 1)
               PositionedDirectional(
                 bottom: AppSpace.s10,

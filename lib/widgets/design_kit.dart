@@ -449,11 +449,6 @@ class _RingPainter extends CustomPainter {
   /// من غير سبب.
   final int repaintKey;
 
-  // الشيدر بيتعمل مرة وبيتعاد استخدامه طول ما الزاوية في نفس الشريحة،
-  // فمفيش شيدر جديد كل فريم.
-  static Shader? _cachedShader;
-  static int _cachedKey = -1;
-
   @override
   void paint(Canvas canvas, Size size) {
     final stroke = DayRing._stroke;
@@ -474,29 +469,15 @@ class _RingPainter extends CustomPainter {
     // البداية من فوق، والاتجاه مع عقارب الساعة.
     const start = -1.5707963267948966;
     final sweep = 6.28318530718 * value;
-    // التدرّج على طول القوس نفسه: دافي في الأول وبني البراند في الآخر،
-    // عشان القوس القصير يبان لون دافي مش بقعة غامقة.
-    if (_cachedShader == null || _cachedKey != repaintKey) {
-      _cachedShader = SweepGradient(
-        startAngle: start,
-        endAngle: start + sweep,
-        colors: [
-          AppColors.accent.withValues(alpha: 0.04),
-          AppColors.accent.withValues(alpha: 0.6),
-          AppColors.accent,
-        ],
-        stops: const [0.0, 0.55, 1.0],
-      ).createShader(rect);
-      _cachedKey = repaintKey;
-    }
+    // لون واحد صريح للقوس والنوب — من غير تدرّج، فالطرف بيبان متصل.
     final arc = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke
       ..strokeCap = StrokeCap.round
-      ..shader = _cachedShader;
+      ..color = AppColors.primary;
     canvas.drawArc(rect, start, sweep, false, arc);
-    // نوب صغيرة عند نهاية القوس: تخليها تبان علامة مقصودة مهما كانت
-    // النسبة — حتى ١ من ٣٠ (١٢ درجة) بتتقري كقوس مش كلطخة.
+    // نوب صغيرة عند نهاية القوس بنفس لونه بالظبط: تخلّيها تبان علامة
+    // مقصودة مهما كانت النسبة.
     final radius = rect.width / 2;
     final end = start + sweep;
     canvas.drawCircle(
@@ -505,7 +486,7 @@ class _RingPainter extends CustomPainter {
         rect.center.dy + radius * math.sin(end),
       ),
       5,
-      Paint()..color = AppColors.accent,
+      Paint()..color = AppColors.primary,
     );
   }
 
