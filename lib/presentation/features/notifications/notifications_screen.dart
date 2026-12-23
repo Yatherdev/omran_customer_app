@@ -1,4 +1,6 @@
-// إشعارات العميل: أحدثها فوق، والضغطة بتعلّم المقروء وتفتح الطلب أو المحادثة.
+// إشعارات العميل: مجمّعة تحت عناوين أيام («النهارده»، «إمبارح»، وبعدها
+// التاريخ)، كل صف بأيقونة نوعه على اليمين، عنوان بولد، سطر ثانوي، والوقت
+// على الشمال. الضغطة بتعلّم المقروء وتفتح الطلب أو المحادثة زي ما كانت.
 import 'package:flutter/material.dart';
 import '../../../widgets/app_loading_bar.dart';
 import '../../../widgets/omran_back_button.dart';
@@ -34,6 +36,78 @@ int? _notifId(Map<String, dynamic> n) {
   final raw = n['id'];
   if (raw is int) return raw;
   return int.tryParse('$raw');
+}
+
+/// عنوان اليوم اللي الإشعار بيتحته: «النهارده»، «إمبارح»، وبعد كده التاريخ.
+String _dayLabel(String? iso) {
+  final d = DateTime.tryParse(iso ?? '')?.toLocal();
+  if (d == null) return '';
+  final now = DateTime.now();
+  final today = DateTime(now.year, now.month, now.day);
+  final day = DateTime(d.year, d.month, d.day);
+  final diff = today.difference(day).inDays;
+  if (diff <= 0) return 'النهارده';
+  if (diff == 1) return 'إمبارح';
+  return formatDateAr(iso);
+}
+
+/// وقت الصف: «دلوقتي» و«من ٥ دقايق» للساعة الأخيرة، وبعدها الساعة نفسها
+/// («١٠:٣٠ ص») لأن عنوان اليوم فوقه بيقول اليوم. مفيش «من ٠ ساعات» ولا
+/// تكرار «امبارح / امبارح».
+String _whenLabel(String? iso) {
+  final then = DateTime.tryParse(iso ?? '')?.toLocal();
+  if (then == null) return '';
+  final diff = DateTime.now().difference(then);
+  // الوقت اللي في المستقبل (فرق ساعات السيرفر) بيتقرا «دلوقتي» مش رقم سالب.
+  if (diff.inMinutes < 1) return 'دلوقتي';
+  if (diff.inMinutes < 60) {
+    final m = diff.inMinutes;
+    if (m == 1) return 'من دقيقة';
+    if (m == 2) return 'من دقيقتين';
+    return 'من ${formatCountAr(m)} دقايق';
+  }
+  return formatTimeAr(iso);
+}
+
+/// أيقونة النوع ولونه: كل نوع له شكل مختلف بدل صف عام مكرر.
+({IconData icon, Color tint}) _lookFor(String type) {
+  if (type == 'chat_reply') {
+    return (icon: Icons.chat_bubble_outline, tint: AppColors.primary);
+  }
+  if (type == 'refund_recorded' || type.startsWith('payment')) {
+    return (icon: Icons.payments_outlined, tint: AppColors.warm);
+  }
+  if (type == 'quote_final' || type.startsWith('quote')) {
+    return (icon: Icons.receipt_long_outlined, tint: AppColors.accentGold);
+  }
+  if (type == 'measurements_saved' || type.startsWith('inspection')) {
+    return (icon: Icons.straighten_outlined, tint: AppColors.warm);
+  }
+  if (type == 'warranty_added') {
+    return (icon: Icons.verified_outlined, tint: AppColors.primary);
+  }
+  if (type.startsWith('booking')) {
+    return (icon: Icons.event_outlined, tint: AppColors.warm);
+  }
+  if (type == 'expert_assigned') {
+    return (icon: Icons.person_outline, tint: AppColors.primary);
+  }
+  if (type == 'complaint_update') {
+    return (icon: Icons.support_agent_outlined, tint: AppColors.warm);
+  }
+  if (type.startsWith('stage') || type.startsWith('request_')) {
+    return (icon: Icons.build_outlined, tint: AppColors.primary);
+  }
+  return (icon: Icons.notifications_none, tint: AppColors.muted);
+}
+
+/// عنصر في القايمة: عنوان يوم أو إشعار.
+class _Item {
+  const _Item.header(this.label) : row = null;
+  const _Item.row(this.row) : label = null;
+
+  final String? label;
+  final Map<String, dynamic>? row;
 }
 
 class NotificationsScreen extends ConsumerStatefulWidget {
@@ -129,115 +203,41 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
               message: 'أول ما يحصل جديد على طلبك هتلاقيه هنا',
             );
           }
+
+          // بنبني قايمة واحدة: عنوان يوم، وبعده إشعاراته.
+          final items = <_Item>[];
+          String? lastLabel;
+          for (final n in rows) {
+            final label = _dayLabel(n['created_at'] as String?);
+            if (label != lastLabel) {
+              items.add(_Item.header(label));
+              lastLabel = label;
+            }
+            items.add(_Item.row(n));
+          }
+
           return AppRefresh(
             onRefresh: () => refreshAll(ref, <ProviderOrFamily>[
               myNotificationsProvider,
             ]),
-            child: ListView.separated(
+            child: ListView.builder(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(AppSpace.screenPadding),
-              itemCount: rows.length,
-              separatorBuilder: (_, __) => const SizedBox(height: AppSpace.x2),
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                AppSpace.screenPadding,
+                AppSpace.s8,
+                AppSpace.screenPadding,
+                AppSpace.s24,
+              ),
+              itemCount: items.length,
               itemBuilder: (_, i) {
-                final n = rows[i];
-                final payload = (n['payload'] as Map?) ?? const {};
-                final isNew = n['read_at'] == null;
-                final requestId = payload['request_id'] as String?;
-                final convId = payload['conversation_id'] as String?;
-                final type = n['type'] as String? ?? '';
-                final id = _notifId(n);
-                return InkWell(
-                  onTap: () async {
-                    if (id != null) await _markRead(ref, [id]);
-                    if (!context.mounted) return;
-                    // إشعار التسليم بيفتح شاشة الاستلام والتقييم والضمان.
-                    // إشعار رد على المحادثة بيفتح المحادثة نفسها. الإشعارات
-                    // القديمة اللي مفيهاش conversation_id بندوّر على محادثة
-                    // الطلب من request_id، بدل ما نفتح الطلب.
-                    if (type == 'chat_reply') {
-                      final target =
-                          convId ??
-                          (requestId == null
-                              ? null
-                              : await _conversationFor(ref, requestId));
-                      if (!context.mounted) return;
-                      if (target != null) {
-                        context.push('/chat/$target');
-                        return;
-                      }
-                      if (requestId != null) {
-                        context.push('/request/$requestId');
-                      }
-                      return;
-                    }
-                    if (requestId != null && type == 'delivery_recorded') {
-                      context.push('/request/$requestId/delivery');
-                      return;
-                    }
-                    // إشعار العرض بيفتح شاشة العرض نفسها، مش الطلب.
-                    if (requestId != null && type.startsWith('payment')) {
-                      context.push('/request/$requestId/payments');
-                      return;
-                    }
-                    if (requestId != null && type.startsWith('quote')) {
-                      context.push('/request/$requestId/quote-ready');
-                    } else if (requestId != null) {
-                      context.push('/request/$requestId');
-                    } else if (convId != null) {
-                      context.push('/chat/$convId');
-                    }
-                  },
-                  child: AppCard(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          margin: const EdgeInsetsDirectional.only(top: 6, start: 8),
-                          width: 8,
-                          height: 8,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: isNew
-                                ? AppColors.primary
-                                : Colors.transparent,
-                          ),
-                        ),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                payload['title_ar'] as String? ??
-                                    'تحديث على طلبك',
-                                style: AppText.of(context).body.copyWith(color: AppColors.body),
-                              ),
-                              if ((payload['body_ar'] as String?)?.isNotEmpty ??
-                                  false) ...[
-                                const SizedBox(height: 4),
-                                Text(
-                                  payload['body_ar'] as String,
-                                  style: AppText.of(
-                                    context,
-                                  ).caption.copyWith(color: AppColors.ink2),
-                                ),
-                              ],
-                              // امتى: «من ٣ ساعات»، «امبارح»، وبعد أسبوع التاريخ.
-                              if (formatSinceAr(n['created_at'] as String?)
-                                  case final String since
-                                  when since.isNotEmpty) ...[
-                                const SizedBox(height: 6),
-                                Text(
-                                  since,
-                                  style: AppText.of(
-                                    context,
-                                  ).caption.copyWith(color: AppColors.muted),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
+                final item = items[i];
+                final label = item.label;
+                if (label != null) return _DayHeader(label: label);
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpace.s8),
+                  child: _NotificationRow(
+                    n: item.row!,
+                    onTap: () => _open(ref, item.row!),
                   ),
                 );
               },
@@ -245,6 +245,189 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
           );
         },
       ),
+    );
+  }
+
+  /// الضغطة: تعليم مقروء، وبعدها فتح الوجهة حسب النوع.
+  Future<void> _open(WidgetRef ref, Map<String, dynamic> n) async {
+    final payload = (n['payload'] as Map?) ?? const {};
+    final requestId = payload['request_id'] as String?;
+    final convId = payload['conversation_id'] as String?;
+    final type = n['type'] as String? ?? '';
+    final id = _notifId(n);
+    if (id != null) await _markRead(ref, [id]);
+    if (!mounted) return;
+    // إشعار التسليم بيفتح شاشة الاستلام والتقييم والضمان.
+    // إشعار رد على المحادثة بيفتح المحادثة نفسها. الإشعارات القديمة اللي
+    // مفيهاش conversation_id بندوّر على محادثة الطلب من request_id.
+    if (type == 'chat_reply') {
+      final target =
+          convId ?? (requestId == null ? null : await _conversationFor(ref, requestId));
+      if (!mounted) return;
+      if (target != null) {
+        context.push('/chat/$target');
+        return;
+      }
+      if (requestId != null) {
+        context.push('/request/$requestId');
+      }
+      return;
+    }
+    if (requestId != null && type == 'delivery_recorded') {
+      context.push('/request/$requestId/delivery');
+      return;
+    }
+    if (requestId != null && type.startsWith('payment')) {
+      context.push('/request/$requestId/payments');
+      return;
+    }
+    if (requestId != null && type.startsWith('quote')) {
+      context.push('/request/$requestId/quote-ready');
+    } else if (requestId != null) {
+      context.push('/request/$requestId');
+    } else if (convId != null) {
+      context.push('/chat/$convId');
+    }
+  }
+}
+
+/// عنوان يوم في القايمة: نص ثانوي هادي، مش عنوان بارز.
+class _DayHeader extends StatelessWidget {
+  const _DayHeader({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        AppSpace.s4,
+        AppSpace.s12,
+        AppSpace.s4,
+        AppSpace.s8,
+      ),
+      child: Text(
+        label,
+        style: AppText.of(context).caption.copyWith(
+              color: AppColors.muted,
+              fontWeight: FontWeight.w600,
+            ),
+      ),
+    );
+  }
+}
+
+/// صف إشعار: أيقونة النوع على اليمين، العنوان والسطر الثانوي، والوقت على
+/// الشمال، ونقطة صغيرة لو لسه مقروءش.
+class _NotificationRow extends StatelessWidget {
+  const _NotificationRow({required this.n, required this.onTap});
+
+  final Map<String, dynamic> n;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppText.of(context);
+    final payload = (n['payload'] as Map?) ?? const {};
+    final type = n['type'] as String? ?? '';
+    final look = _lookFor(type);
+    final isNew = n['read_at'] == null;
+    final body = (payload['body_ar'] as String?)?.trim() ?? '';
+    final title = (payload['title_ar'] as String?)?.trim();
+    final since = _whenLabel(n['created_at'] as String?);
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // على ٣٢٠ بنصغّر الأيقونة والحواف شوية عشان العنوان ياخد مساحته.
+        final narrow = constraints.maxWidth < 360;
+        final iconBox = narrow ? 36.0 : AppSize.glassIconSquare;
+        return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        child: AppCard(
+          padding: narrow
+              ? const EdgeInsets.symmetric(horizontal: 12, vertical: 10)
+              : const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // أيقونة النوع في مربع بلمسة لون خفيفة.
+              Container(
+                width: iconBox,
+                height: iconBox,
+                decoration: BoxDecoration(
+                  color: look.tint.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(AppRadius.tile),
+                ),
+                child: Icon(
+                  look.icon,
+                  size: narrow ? AppIconSize.base : AppIconSize.lg,
+                  color: look.tint,
+                ),
+              ),
+              SizedBox(width: narrow ? AppSpace.s8 : AppSpace.s12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          // العنوان بيلفّ على سطرين ومابيتقصّش أبدًا.
+                          child: Text(
+                            (title == null || title.isEmpty)
+                                ? 'تحديث على طلبك'
+                                : title,
+                            softWrap: true,
+                            style: text.cardTitle.copyWith(
+                              color: AppColors.heading,
+                            ),
+                          ),
+                        ),
+                        if (since.isNotEmpty) ...[
+                          const SizedBox(width: AppSpace.s8),
+                          Text(
+                            since,
+                            style: text.caption.copyWith(
+                              color: AppColors.muted,
+                            ),
+                          ),
+                        ],
+                        if (isNew) ...[
+                          const SizedBox(width: AppSpace.s6),
+                          Container(
+                            margin: const EdgeInsets.only(top: 6),
+                            width: 8,
+                            height: 8,
+                            decoration: const BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    if (body.isNotEmpty) ...[
+                      const SizedBox(height: AppSpace.s4),
+                      Text(
+                        body,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.caption.copyWith(color: AppColors.ink2),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+        );
+      },
     );
   }
 }
