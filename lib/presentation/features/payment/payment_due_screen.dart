@@ -14,7 +14,6 @@ import '../../../core/formatters.dart';
 import '../../../widgets/feedback.dart';
 import '../../../data/journey_repository.dart';
 import '../journey/journey_shared.dart';
-import '../journey/production_data.dart';
 import 'payment_data.dart';
 import 'payment_record_tile.dart';
 import 'workshop_visit_dialog.dart';
@@ -43,21 +42,6 @@ class PaymentDueScreen extends ConsumerWidget {
         const <String, List<PaymentProofRow>>{};
     final orderNumber =
         ref.watch(orderNumberProvider(requestId)).valueOrNull ?? '';
-    // نفس صورة الطلب اللي في صفحة التنفيذ: الهيرو مش فراغ ولا صورة عشوائية.
-    final stagesData = ref.watch(orderStagesProvider(requestId)).valueOrNull;
-    final stageList = stagesData == null
-        ? const <ProductionStage>[]
-        : buildStages(stagesData);
-    final currentStage = currentStageOf(stageList);
-    final heroUrls = currentStage == null
-        ? const <String>[]
-        : ref
-                  .watch(stagePhotoUrlsProvider((requestId, currentStage.key)))
-                  .valueOrNull ??
-              const <String>[];
-    final heroImage = heroUrls.isEmpty
-        ? null
-        : ref.watch(stageImageBuilderProvider)(heroUrls.first);
     return Scaffold(
       backgroundColor: AppColors.canvasTop,
       // نفس هيدر صفحات الطلب: العنوان على اليمين والكود في شيب على الشمال.
@@ -85,8 +69,6 @@ class PaymentDueScreen extends ConsumerWidget {
               Map<String, dynamic>.from(
                 (journeyAsync.valueOrNull?['cost'] as Map?) ?? const {},
               ),
-              heroImage,
-              orderNumber,
             ),
           ),
         ),
@@ -101,8 +83,6 @@ class PaymentDueScreen extends ConsumerWidget {
     List<OrderRefundRow> refunds,
     Map<String, List<PaymentProofRow>> proofs,
     Map<String, dynamic> costMap,
-    Widget? heroImage,
-    String orderNumber,
   ) {
     final sections = _PaymentSections.from(rows);
     final cost = _CostBreakdown.from(costMap);

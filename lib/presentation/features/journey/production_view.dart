@@ -56,23 +56,14 @@ class ProductionView extends StatelessWidget {
     required this.onChat,
     this.onDelivery,
     this.currentTitle,
-    this.currentSubtitle,
     this.currentNote,
     this.currentDelayReason,
     this.currentMeta,
     this.onStageTap,
     this.footNote,
-    this.heroImage,
-    this.heroBadge,
     this.dayNumber,
     this.totalDays,
   });
-
-  /// صورة الهيرو. صفحة التنفيذ مابتعرضهاش دلوقتي، ومكان الصورة صفحة المرحلة.
-  final Widget? heroImage;
-
-  /// بادج على الصورة: رقم الطلب.
-  final String? heroBadge;
 
   final int? dayNumber;
   final int? totalDays;
@@ -99,7 +90,6 @@ class ProductionView extends StatelessWidget {
   final VoidCallback? onDelivery;
 
   final String? currentTitle;
-  final String? currentSubtitle;
   final String? currentNote;
   final String? currentDelayReason;
 

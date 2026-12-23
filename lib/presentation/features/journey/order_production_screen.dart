@@ -232,20 +232,8 @@ class _ProductionBody extends ConsumerWidget {
 
     final stages = buildStages(data, allDone: isDone);
     final currentStage = currentStageOf(stages);
-    final heroUrls =
-        currentStage == null
-        ? const <String>[]
-        : ref
-                  .watch(stagePhotoUrlsProvider((requestId, currentStage.key)))
-                  .valueOrNull ??
-              const <String>[];
 
     return ProductionView(
-      heroImage: heroUrls.isEmpty
-          ? null
-          : ref.watch(stageImageBuilderProvider)(heroUrls.first),
-      // رقم الطلب في الهيدر — مش مكرر فوق الصورة.
-      heroBadge: null,
       progressLabel: isDone ? 'التسليم' : 'مدة التنفيذ',
       progressValue: summary.progressValue,
       progress: summary.progress,
@@ -256,11 +244,6 @@ class _ProductionBody extends ConsumerWidget {
           ? null
           : summary.deliveryDate,
       currentTitle: isDone ? null : currentStage?.title,
-      currentSubtitle: currentStage == null
-          ? null
-          : (formatDateAr(currentStage.happenedOn).isEmpty
-                ? null
-                : 'بدأت ${formatDateAr(currentStage.happenedOn)}'),
       currentNote: currentStage?.note,
       currentDelayReason: currentStage?.delayReason,
       currentMeta: isDone ? null : summary.engineerMeta,
