@@ -166,6 +166,9 @@ class _RoomSizeScreenState extends ConsumerState<RoomSizeScreen> {
     }
     // القيم اتكتبت في الكنترولر مع كل حرف. الحفظ في الخلفية والانتقال فوري.
     unawaited(_ctl.flush());
+    // الخطوة الجاية بتتجهّز (روابط صور الأوضة) والشريط شغال.
+    await _ctl.prepareStep(() => _ctl.warmPhotos(_journey.photosOf(widget.index)));
+    if (!mounted) return;
     pushOnce(context, '/request/${widget.requestId}/room/${widget.index}/notes');
   }
 

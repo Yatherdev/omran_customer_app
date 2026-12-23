@@ -17,6 +17,7 @@ import 'room_journey.dart';
 import 'journey_controller.dart';
 import 'journey_steps.dart';
 import '../../../core/theme/theme.dart';
+import '../../../widgets/app_loading_bar.dart';
 
 class RoomFlowShell extends ConsumerStatefulWidget {
   const RoomFlowShell({super.key, required this.state, required this.child});
@@ -131,6 +132,12 @@ class _RoomFlowShellState extends ConsumerState<RoomFlowShell> {
         : ref.watch(
             journeyControllerProvider(_requestId).select((s) => s.save),
           );
+    // الشريط بيظهر على الشاشة الحالية طول ما الخطوة الجاية بتتجهّز.
+    final preparing = _requestId.isEmpty
+        ? false
+        : ref.watch(
+            journeyControllerProvider(_requestId).select((s) => s.preparing),
+          );
 
     return PopScope(
       // زرار رجوع النظام بيحفظ قبل ما يقفل، زي زرار الهيدر.
@@ -150,6 +157,7 @@ class _RoomFlowShellState extends ConsumerState<RoomFlowShell> {
                 onBack: _back,
               ),
               _SaveLine(state: saving, onRetry: _flush),
+              if (preparing) const AppLoadingBar(),
               AppProgressSteps(
                 steps: plan.segments,
                 current: plan.segmentOf(step),

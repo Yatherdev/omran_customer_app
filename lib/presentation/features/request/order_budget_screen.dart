@@ -15,6 +15,7 @@ import '../../../widgets/app_flow_scaffold.dart';
 import '../../../widgets/app_hero.dart';
 import '../../../widgets/app_level_card.dart';
 import '../../../widgets/app_section_label.dart';
+import '../../../data/catalog_repository.dart';
 import 'journey_controller.dart';
 import 'journey_steps.dart';
 import 'section_content.dart';
@@ -91,6 +92,16 @@ class _OrderBudgetScreenState extends ConsumerState<OrderBudgetScreen> {
     );
     // الحفظ في الخلفية والانتقال فوري.
     unawaited(_ctl.flush());
+    // المراجعة بتتجهّز (روابط الصور والكتالوج) والشريط شغال، وبعدها بننتقل.
+    await _ctl.prepareStep(() async {
+      await _ctl.warmPhotos(_journey.photos);
+      try {
+        await ref.read(categoriesProvider.future);
+      } catch (_) {
+        // الكتالوج مش شرط للمراجعة: لو فشل بنكمّل والمراجعة بتقراه بنفسها.
+      }
+    });
+    if (!mounted) return;
     // الخطوة اللي بعد الميزانية في الخطة هي المراجعة.
     pushOnce(context, '/request/${widget.requestId}/review');
   }

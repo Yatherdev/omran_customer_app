@@ -74,6 +74,11 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
   @override
   void initState() {
     super.initState();
+    // بيانات الرحلة في الكنترولر خلاص: الشاشة بتفتح مليانة على طول،
+    // ومفيش فريم فاضي قبل ما القراءة ترجع.
+    _loading = !ref.read(journeyControllerProvider(widget.requestId ?? 'new')).loaded;
+    // روابط الصور اللي اتجهّزت قبل الانتقال: بتتفتح مليانة.
+    _urls.addAll(_ctl.photoUrls);
     _requestId = widget.requestId;
     _read();
   }

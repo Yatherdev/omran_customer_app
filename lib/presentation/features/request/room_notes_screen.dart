@@ -54,6 +54,8 @@ class _RoomNotesScreenState extends ConsumerState<RoomNotesScreen> {
   @override
   void initState() {
     super.initState();
+    // روابط الصور اللي اتجهّزت قبل الانتقال: بتتفتح مليانة.
+    _urls.addAll(_ctl.photoUrls);
     _notes.addListener(_onTyped);
     _read();
   }
@@ -95,11 +97,14 @@ class _RoomNotesScreenState extends ConsumerState<RoomNotesScreen> {
     }
   }
 
-  void _next() {
+  Future<void> _next() async {
     _ctl.setRoomNotes(widget.index, _notes.text);
     // الحفظ في الخلفية والانتقال فوري: البيانات في الكنترولر،
     // ولو الحفظ فشل بيرجع يحاول لوحده.
     unawaited(_ctl.flush());
+    // الخطوة الجاية بتتجهّز والشريط شغال، وبعدها بننتقل.
+    await _ctl.prepareStep(_ctl.ensureRead);
+    if (!mounted) return;
     // بعد الملاحظات: الأولويات والميزانية، وبعدها المراجعة. الرحلة أوضة
     // واحدة، فمفيش أوضة تانية بعدها. (المواعيد اتشالت من الرحلة.)
     pushOnce(context, '/request/${widget.requestId}/budget');

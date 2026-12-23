@@ -77,6 +77,11 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
   @override
   void initState() {
     super.initState();
+    // بيانات الرحلة في الكنترولر خلاص: الشاشة بتفتح مليانة على طول،
+    // ومفيش فريم فاضي قبل ما القراءة ترجع.
+    _loading = !ref.read(journeyControllerProvider(widget.requestId ?? 'new')).loaded;
+    // روابط الصور اللي اتجهّزت قبل الانتقال: بتتفتح مليانة.
+    _urls.addAll(_ctl.photoUrls);
     _requestId = widget.requestId;
     _read();
   }
@@ -231,7 +236,10 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
       if (!mounted) return;
       await _savePhotoIds(ids);
       if (!mounted) return;
-      // بعد الصور: «ملاحظات الصور»، خطوة لكل أوضة.
+      // بعد الصور: «ملاحظات الصور»، خطوة لكل أوضة. الشاشة الجاية بتتجهّز
+      // (روابط صورها) والشريط شغال، وبعدها بننتقل.
+      await _ctl.prepareStep(() => _ctl.warmPhotos(_photos));
+      if (!mounted) return;
       pushOnce(context, '/request/${widget.requestId}/room/${widget.index}/photo-notes');
     } catch (e) {
       logError('room_camera_screen._next', e);
