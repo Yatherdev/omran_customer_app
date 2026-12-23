@@ -10,6 +10,7 @@ import '../../../core/app_failure.dart';
 import '../../../core/error_log.dart';
 import '../../../core/kit/app_sections.dart';
 import '../../../data/catalog_repository.dart';
+import '../../../data/models.dart';
 import '../../../data/request_repository.dart';
 import 'room_category.dart';
 import 'room_journey.dart';
@@ -28,7 +29,15 @@ Future<String?> startSingleSection({
 }) async {
   try {
     final name = section.title.trim();
-    final rows = await ref.read(catalogRepositoryProvider).fetchCategories();
+    // الكتالوج بيتقري من الكاش لو موجود؛ ولو القراءة فشلت بنقراه تاني
+    // هنا عشان «القسم مش موجود» تبقى حقيقية مش نتيجة قراءة قديمة فشلت.
+    List<Category> rows;
+    try {
+      rows = await ref.read(categoriesProvider.future);
+    } catch (_) {
+      ref.invalidate(categoriesProvider);
+      rows = await ref.read(catalogRepositoryProvider).fetchCategories();
+    }
     // القسم لازم يكون له فئة في الداتابيز قبل ما نحفظ أي حاجة، وإلا الطلب
     // بيتسجل من غير قسم ورسالة الخطأ تبقى عامة.
     // نفس البحث المطبَّع اللي في شاشة اختيار الأوضة (همزات/تشكيل/مسافات)،

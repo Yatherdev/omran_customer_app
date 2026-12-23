@@ -145,9 +145,9 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
         _ctl.setPhotoNote(p.id, '');
       }
     }
-    // بنستنى الحفظ الحالي، ومابنمنعش الانتقال لو فشل.
-    await _ctl.flush();
-    if (!mounted) return;
+    // الحفظ في الخلفية والانتقال فوري: الكنترولر بيكمّل الحفظ وبيعيد
+    // المحاولة لو فشل، فمفيش استنى نداء شبكة قبل الانتقال.
+    unawaited(_ctl.flush());
     // الخطوة اللي بعد ملاحظات الصور في كل أوضة: مكان الأوضة.
     pushOnce(context, _placeRoute);
   }

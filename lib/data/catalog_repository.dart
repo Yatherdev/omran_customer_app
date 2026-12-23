@@ -85,3 +85,11 @@ class CatalogRepository {
 final catalogRepositoryProvider = Provider<CatalogRepository>(
   (ref) => CatalogRepository(ref.watch(supabaseClientProvider)),
 );
+
+/// كتالوج الأقسام: بيتقرا مرة واحدة ويفضل في الذاكرة طول الجلسة.
+///
+/// نفس الأقسام بتتطلب من اختيار الأوضة، ومن بداية الطلب، ومن المراجعة —
+/// قراءة واحدة بتكفي التلاتة بدل تلات رحلات شبكة.
+final categoriesProvider = FutureProvider<List<Category>>(
+  (ref) => ref.watch(catalogRepositoryProvider).fetchCategories(),
+);

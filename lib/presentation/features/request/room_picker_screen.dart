@@ -21,10 +21,6 @@ import '../../../core/error_log.dart';
 import '../../../widgets/omran_dialogs.dart';
 import 'sections_picker_view.dart';
 
-final _categoriesProvider = FutureProvider.autoDispose<List<Category>>(
-  (ref) => ref.watch(catalogRepositoryProvider).fetchCategories(),
-);
-
 class RoomPickerScreen extends ConsumerStatefulWidget {
   const RoomPickerScreen({super.key, this.requestId});
 
@@ -210,7 +206,7 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
   Widget build(BuildContext context) {
     // الاشتراك هنا هو اللي بيخلي علامة الاختيار والترقيم يظهروا فورًا.
     ref.watch(journeyControllerProvider(_key));
-    final async = ref.watch(_categoriesProvider);
+    final async = ref.watch(categoriesProvider);
     final plan = journeyPlan;
     final step = plan.stepOf(JourneyPlan.roomsKey);
     return async.when(
