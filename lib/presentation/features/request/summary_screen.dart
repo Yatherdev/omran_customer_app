@@ -56,6 +56,9 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
   @override
   void initState() {
     super.initState();
+    // بيانات الرحلة في الكنترولر خلاص: الشاشة بتفتح مليانة على طول،
+    // ومفيش فريم فاضي قبل ما القراءة ترجع.
+    _loading = !ref.read(journeyControllerProvider(widget.requestId)).loaded;
     _load();
   }
 

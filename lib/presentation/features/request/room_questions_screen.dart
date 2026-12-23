@@ -123,6 +123,9 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
   @override
   void initState() {
     super.initState();
+    // بيانات الرحلة في الكنترولر خلاص: الشاشة بتفتح مليانة على طول،
+    // ومفيش فريم فاضي قبل ما القراءة ترجع.
+    _loading = !ref.read(journeyControllerProvider(widget.requestId)).loaded;
     _read();
   }
 
@@ -212,10 +215,13 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
     });
   }
 
-  void _next() {
+  Future<void> _next() async {
     // الاختيار اتسجل في الحالة على طول. الحفظ في الخلفية (debounce)،
     // والانتقال فوري — من غير أي انتظار للشبكة.
     unawaited(_ctl.flush());
+    // الخطوة الجاية بتتجهّز والشريط شغال، وبعدها بننتقل.
+    await _ctl.prepareStep(_ctl.ensureRead);
+    if (!mounted) return;
     pushOnce(context, '/request/${widget.requestId}/room/${widget.index}/size');
   }
 

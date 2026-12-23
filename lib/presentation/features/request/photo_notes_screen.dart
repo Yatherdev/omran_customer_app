@@ -64,6 +64,11 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
   @override
   void initState() {
     super.initState();
+    // بيانات الرحلة في الكنترولر خلاص: الشاشة بتفتح مليانة على طول،
+    // ومفيش فريم فاضي قبل ما القراءة ترجع.
+    _loading = !ref.read(journeyControllerProvider(widget.requestId)).loaded;
+    // روابط الصور اللي اتجهّزت قبل الانتقال: بتتفتح مليانة.
+    _urls.addAll(_ctl.photoUrls);
     _load();
   }
 
@@ -148,6 +153,9 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
     // الحفظ في الخلفية والانتقال فوري: الكنترولر بيكمّل الحفظ وبيعيد
     // المحاولة لو فشل، فمفيش استنى نداء شبكة قبل الانتقال.
     unawaited(_ctl.flush());
+    // الخطوة الجاية بتتجهّز والشريط شغال، وبعدها بننتقل.
+    await _ctl.prepareStep(() => _ctl.warmPhotos(_journey.photos));
+    if (!mounted) return;
     // الخطوة اللي بعد ملاحظات الصور في كل أوضة: مكان الأوضة.
     pushOnce(context, _placeRoute);
   }

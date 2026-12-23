@@ -11,6 +11,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../data/catalog_repository.dart';
 import '../../../data/models.dart';
 import '../../../data/request_repository.dart';
 import 'room_journey.dart' show PickedRoom, roomsOf;
@@ -295,6 +296,7 @@ class JourneyState {
     this.error,
     this.loaded = false,
     this.readFailed = false,
+    this.preparing = false,
   });
 
   final String requestId;
@@ -310,6 +312,10 @@ class JourneyState {
   /// بدل «الأوضة مش موجودة، ابدأ من اختيار الأوضة»، و«جرّب تاني» بيقرا تاني
   /// فعلًا بدل ما يقرا الحالة اللي فشلت.
   final bool readFailed;
+
+  /// الخطوة الجاية بتتجهّز: الشاشة الحالية بتفضل مكانها والشريط شغال،
+  /// ومابننتقلش غير لما تكون جاهزة.
+  final bool preparing;
 
   /// أوضة بالرقم. الفهرس برّه المدى بيرجع أوضة فاضية بدل ما يرمي.
   RoomDraft room(int index) => index >= 0 && index < rooms.length
@@ -330,6 +336,7 @@ class JourneyState {
     String? error,
     bool? loaded,
     bool? readFailed,
+    bool? preparing,
     bool clearError = false,
   }) =>
       JourneyState(
@@ -342,6 +349,7 @@ class JourneyState {
         error: clearError ? null : (error ?? this.error),
         loaded: loaded ?? this.loaded,
         readFailed: readFailed ?? this.readFailed,
+        preparing: preparing ?? this.preparing,
       );
 }
 
@@ -370,9 +378,12 @@ class JourneyController extends FamilyNotifier<JourneyState, String> {
 
   JourneyStore get _store => ref.read(journeyStoreProvider);
 
+  bool _disposed = false;
+
   @override
   JourneyState build(String requestId) {
     ref.onDispose(() {
+      _disposed = true;
       _timer?.cancel();
       _retry?.cancel();
     });
@@ -671,6 +682,49 @@ class JourneyController extends FamilyNotifier<JourneyState, String> {
         ),
         project: true,
       );
+
+  // --- بوابة الانتقال -----------------------------------------------------
+
+  /// روابط الصور الموقّعة اللي اتجهّزت قبل الانتقال — الشاشة الجاية
+  /// بتقرا منها على طول، فبتفتح مليانة بدل ما تستنى الشبكة.
+  final Map<String, String> _photoUrls = <String, String>{};
+  Map<String, String> get photoUrls => _photoUrls;
+
+  /// بتوقّع روابط الصور قبل ما الشاشة اللي هتعرضها تتفتح.
+  Future<void> warmPhotos(Iterable<RequestPhoto> photos) async {
+    final missing = <RequestPhoto>[
+      for (final p in photos)
+        if (p.storagePath.isNotEmpty && !_photoUrls.containsKey(p.id)) p,
+    ];
+    if (missing.isEmpty) return;
+    final catalog = ref.read(catalogRepositoryProvider);
+    final signed = await catalog.signedUrls(
+      'request-media',
+      missing.map((p) => p.storagePath),
+    );
+    for (final p in missing) {
+      final url = signed[p.storagePath] ?? '';
+      if (url.isNotEmpty) _photoUrls[p.id] = url;
+    }
+  }
+
+
+  /// بتجهّز الخطوة الجاية والشاشة الحالية في مكانها.
+  ///
+  /// الشريط بيظهر طول ما التحضير شغال، والانتقال بيحصل بعد ما البيانات
+  /// تبقى جاهزة — فالشاشة الجاية بتتفتح مليانة على طول، مش فاضية.
+  Future<void> prepareStep(Future<void> Function() work) async {
+    if (state.preparing) return;
+    state = state.copyWith(preparing: true);
+    try {
+      await work();
+    } catch (_) {
+      // التحضير اللي يفشل مابيمنعش الانتقال: الشاشة الجاية عندها
+      // حالتها ورسالة الخطأ بتاعتها.
+    } finally {
+      if (!_disposed) state = state.copyWith(preparing: false);
+    }
+  }
 
   // --- الحفظ -------------------------------------------------------------
 
