@@ -103,11 +103,11 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
       return _shell(
         icon: Icons.edit_calendar_outlined,
         tint: AppColors.accentGold,
-        title: 'الشركة اقترحت ميعاد جديد',
+        title: 'ميعاد مقترح من الشركة',
         lines: [
-          'الميعاد المقترح: ${_whenLabel(row!['proposed_date'] as String?, row['proposed_time'] as String?)}',
+          'المقترح: ${_whenLabel(row!['proposed_date'] as String?, row['proposed_time'] as String?)}',
           if (row['scheduled_date'] != null)
-            'الميعاد الحالي: ${_whenLabel(row['scheduled_date'] as String?, row['scheduled_time'] as String?)}',
+            'الحالي: ${_whenLabel(row['scheduled_date'] as String?, row['scheduled_time'] as String?)}',
         ],
         primary: _InspectionCta(
           label: 'أوافق على الميعاد',
@@ -423,14 +423,18 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
     }
   }
 
-  /// «٣٠ ديسمبر ٢٠٢٦ · ١٠:٠٠ ص» — التاريخ والوقت في سطر واحد.
+  /// «٣٠ ديسمبر ٢٠٢٦، ١٠:٠٠ ص» — التاريخ والوقت قطعة واحدة مابتتقسمش.
+  ///
+  /// المسافات كلها غير قابلة للكسر، فالسطر مابيقفش بين اليوم والشهر ولا
+  /// بين الوقت و«ص/م» — مفيش حرف بيفضل لوحده في سطر.
   String _whenLabel(String? day, String? clock) {
-    final date = day == null ? '' : _dayLabel(day);
+    String solid(String v) => v.replaceAll(' ', '\u00A0');
+    final date = day == null ? '' : solid(_dayLabel(day));
     final time = clock == null || clock.trim().isEmpty
         ? ''
-        : formatTimeAr('${day ?? '2000-01-01'}T${clock.trim()}');
+        : solid(formatTimeAr('${day ?? '2000-01-01'}T${clock.trim()}'));
     if (time.isEmpty) return date;
-    return date.isEmpty ? time : '$date، $time';
+    return date.isEmpty ? time : '$date،\u00A0$time';
   }
 
   String _dayLabel(String? raw) {
