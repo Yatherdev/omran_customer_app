@@ -292,12 +292,21 @@ class _ReviewBody extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpace.x3),
-          const OmranSurface(
-            child: OmranWaitStepper(
-              doneLabel: 'استلمنا طلبك',
-              currentLabel: 'المراجعة الفنية',
-              nextLabel: 'عرض السعر',
-            ),
+          // على ٣٢٠ التلات أسماء الطويلة مابتدخلش في السطر: بنقصّر النص
+          // بدل ما نغيّر المقاس أو نكبّر الصف — والاسم الطويل بيفضل زي ما
+          // هو على أي عرض أوسع.
+          LayoutBuilder(
+            builder: (context, box) {
+              final tight = box.maxWidth < 300;
+              return OmranSurface(
+                child: OmranWaitStepper(
+                  doneLabel: tight ? 'الاستلام' : 'استلمنا طلبك',
+                  currentLabel: tight ? 'المراجعة' : 'المراجعة الفنية',
+                  nextLabel: tight ? 'العرض' : 'عرض السعر',
+                  labelWidth: tight ? 82 : 88,
+                ),
+              );
+            },
           ),
           const SizedBox(height: AppSpace.x3),
           // مفيش أوض = مفيش حاجة نقول إنها وصلت: الكارت بيتشال بدل ما
