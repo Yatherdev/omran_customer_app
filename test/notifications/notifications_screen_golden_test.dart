@@ -30,7 +30,7 @@ Future<void> _loadFonts() async {
 // تواريخ ثابتة: الشاشة بترسم «النهارده/إمبارح» حسب الساعة الحالية، فالجولدن
 // لازم يبقى على تواريخ قديمة عشان مايتغيّرش بكرة. حالات «دلوقتي» و«من ٥
 // دقايق» و«النهارده/إمبارح» ليها اختبارات سلوك منفصلة.
-String _at(String day, String time) => '${day}T${time}:00Z';
+String _at(String day, String time) => '${day}T$time:00Z';
 
 final _rows = <Map<String, dynamic>>[
   {
@@ -59,7 +59,7 @@ final _rows = <Map<String, dynamic>>[
   {
     'id': 4, 'type': 'refund_recorded', 'read_at': '2026-11-28T00:00:00Z', 'created_at': _at('2026-11-24', '16:45'),
     'payload': {'request_id': 'r1', 'title_ar': 'تم استرداد مبلغ',
-      'body_ar': 'اترد ⁦١٨,٦٠٠⁩ ج.م: دفعة مكررة.'},
+      'body_ar': 'اترد \u2066١٨,٦٠٠\u2069 ج.م: دفعة مكررة.'},
   },
   {
     'id': 3, 'type': 'warranty_added', 'read_at': '2026-11-28T00:00:00Z', 'created_at': _at('2026-11-21', '11:00'),
