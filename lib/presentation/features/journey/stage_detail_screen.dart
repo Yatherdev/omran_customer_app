@@ -505,11 +505,9 @@ class _PhotoChip extends StatelessWidget {
           const SizedBox(width: 5),
           Text(
             text,
-            style: AppText.of(context).label.copyWith(
-              color: AppColors.white,
-              fontSize: small ? 11 : 12,
-              fontWeight: FontWeight.w600,
-            ),
+            style: AppText.of(
+              context,
+            ).caption.copyWith(color: AppColors.white, fontWeight: FontWeight.w600),
           ),
         ],
       ),

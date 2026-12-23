@@ -17,6 +17,7 @@ const double _n12 = 12;
 const double _n14 = 14;
 const double _n16 = 16;
 const double _n18 = 18;
+const double _n19 = 19;
 const double _n1_4 = 1.4;
 const double _n2 = 2;
 const double _n22 = 22;
@@ -92,17 +93,20 @@ class ReceiptA4Sheet extends StatelessWidget {
                     children: [
                       Text(
                         'إيصال دفع',
+                        // ارتفاع السطر مثبّت على مقاس الورقة (٢٨/١٩) عشان
+                        // الورقة ماتتحركش مع سلم التطبيق.
                         style: AppText.of(context).pageTitle.copyWith(
                           fontSize: _n22,
+                          height: _n28 / _n19,
                           color: AppColors.heading,
                         ),
                       ),
                       const SizedBox(height: _n4),
                       Text(
                         'دفعة على حساب طلب تصنيع',
-                        style: AppText.of(
+                        style: AppPrint.of(
                           context,
-                        ).caption.copyWith(color: AppColors.muted),
+                        ).note.copyWith(color: AppColors.muted),
                       ),
                     ],
                   ),
@@ -146,24 +150,25 @@ class ReceiptA4Sheet extends StatelessWidget {
                       children: [
                         Text(
                           'المبلغ المدفوع',
-                          style: AppText.of(
+                          style: AppPrint.of(
                             context,
-                          ).caption.copyWith(color: AppColors.warm),
+                          ).note.copyWith(color: AppColors.warm),
                         ),
                         const SizedBox(height: _n4),
                         Text(
                           formatEgp(receipt.amountEgp),
                           style: AppText.of(context).pageTitle.copyWith(
                             fontSize: _n30,
+                            height: _n28 / _n19,
                             color: AppColors.heading,
                           ),
                         ),
                         const SizedBox(height: _n4),
                         Text(
                           tafqitEgp(receipt.amountEgp),
-                          style: AppText.of(
+                          style: AppPrint.of(
                             context,
-                          ).caption.copyWith(color: AppColors.muted),
+                          ).note.copyWith(color: AppColors.muted),
                         ),
                       ],
                     ),
@@ -213,9 +218,9 @@ class ReceiptA4Sheet extends StatelessWidget {
             Text(
               'إيصال إلكتروني صادر من تطبيق عمران، مش فاتورة ضريبية.',
               textAlign: TextAlign.center,
-              style: AppText.of(
+              style: AppPrint.of(
                 context,
-              ).caption.copyWith(fontSize: _n9, color: AppColors.quieterText),
+              ).note.copyWith(fontSize: _n9, color: AppColors.quieterText),
             ),
           ],
         ),
@@ -276,7 +281,7 @@ class _Cell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = AppText.of(context);
+    final paper = AppPrint.of(context);
     return Expanded(
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: _n8),
@@ -288,12 +293,12 @@ class _Cell extends StatelessWidget {
         ),
         child: Column(
           children: [
-            Text(label, style: text.caption.copyWith(color: AppColors.muted)),
+            Text(label, style: paper.note.copyWith(color: AppColors.muted)),
             const SizedBox(height: _n3),
             Text(
               value,
               textAlign: TextAlign.center,
-              style: text.body.copyWith(color: valueColor ?? AppColors.heading),
+              style: paper.line.copyWith(color: valueColor ?? AppColors.heading),
             ),
           ],
         ),
@@ -311,7 +316,7 @@ class _Row extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = AppText.of(context);
+    final paper = AppPrint.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(vertical: _n10),
       decoration: const BoxDecoration(
@@ -319,9 +324,9 @@ class _Row extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Text(label, style: text.caption.copyWith(color: AppColors.muted)),
+          Text(label, style: paper.note.copyWith(color: AppColors.muted)),
           const Spacer(),
-          Text(value, style: text.body.copyWith(color: AppColors.heading)),
+          Text(value, style: paper.line.copyWith(color: AppColors.heading)),
         ],
       ),
     );
@@ -334,7 +339,7 @@ class _Stamp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = AppText.of(context);
+    final paper = AppPrint.of(context);
     return Transform.rotate(
       angle: -0.12,
       child: Container(
@@ -346,11 +351,11 @@ class _Stamp extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('مدفوعة', style: text.body.copyWith(color: AppColors.warm)),
+            Text('مدفوعة', style: paper.line.copyWith(color: AppColors.warm)),
             const SizedBox(height: _n2),
             Text(
               'OMRAN',
-              style: text.caption.copyWith(fontSize: _n9, color: AppColors.warm),
+              style: paper.note.copyWith(fontSize: _n9, color: AppColors.warm),
             ),
           ],
         ),
@@ -368,7 +373,7 @@ class _SignatureBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = AppText.of(context);
+    final paper = AppPrint.of(context);
     return Container(
       height: _n100,
       padding: const EdgeInsets.all(_n10),
@@ -379,7 +384,7 @@ class _SignatureBox extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: text.caption.copyWith(color: AppColors.muted)),
+          Text(label, style: paper.note.copyWith(color: AppColors.muted)),
           if (stamp) ...[
             const Spacer(),
             const Align(alignment: Alignment.center, child: _Stamp()),
