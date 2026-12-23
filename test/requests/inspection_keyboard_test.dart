@@ -11,7 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:omran/core/theme/theme.dart';
 import 'package:omran/data/inspection_repository.dart';
-import 'package:omran/presentation/features/requests/detail/inspection_card.dart';
+import 'package:omran/presentation/features/requests/detail/inspection/inspection_card.dart';
 
 Future<void> _loadFonts() async {
   for (final s in <List<String>>[

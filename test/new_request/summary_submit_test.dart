@@ -12,8 +12,8 @@ import 'package:omran/data/account_repository.dart';
 import 'package:omran/data/catalog_repository.dart';
 import 'package:omran/data/models.dart';
 import 'package:omran/data/request_repository.dart';
-import 'package:omran/presentation/features/request/journey_controller.dart';
-import 'package:omran/presentation/features/request/summary_screen.dart';
+import 'package:omran/presentation/features/new_request/journey_controller.dart';
+import 'package:omran/presentation/features/new_request/summary_screen.dart';
 
 const _requestRow = <String, dynamic>{
   'id': 'r1',

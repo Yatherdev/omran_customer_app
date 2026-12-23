@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:omran/data/payment_repository.dart';
-import 'package:omran/presentation/features/quote_doc/quote_confirm_sheet.dart';
+import 'package:omran/presentation/features/quote/quote_confirm_sheet.dart';
 
 QuoteSnapshot _snapshot({
   int? first = 40,

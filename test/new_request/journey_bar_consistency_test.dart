@@ -3,8 +3,8 @@
 // كان في قايمة للهيدر وقايمة تانية للرسم، فالشاشة كانت تقول «الخطوة الأولى
 // من تلاتة» في الصور و«التاسعة من تسعة» في المراجعة — في نفس الرحلة.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:omran/presentation/features/request/order_steps.dart';
-import 'package:omran/presentation/features/request/journey_steps.dart';
+import 'package:omran/presentation/features/new_request/order_steps.dart';
+import 'package:omran/presentation/features/new_request/journey_steps.dart';
 
 void main() {
   test('شريط الطلب المفرد: ٩ خطوات في الهيدر وفي الرسم', () {

@@ -2,7 +2,7 @@
 // (مختار/مش مختار)، عشان توحيد الهيكل ما يغيّرش ولا بكسل.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:omran/core/kit/app_icons.dart';
+import 'package:omran/widgets/app_icons.dart';
 import 'package:omran/core/theme/theme.dart';
 import 'package:omran/widgets/app_level_card.dart';
 import 'package:omran/widgets/app_section_card.dart';

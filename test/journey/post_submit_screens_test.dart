@@ -23,14 +23,15 @@ import 'package:omran/presentation/features/account/warranties_screen.dart';
 import 'package:omran/presentation/features/finance/finance_screen.dart';
 import 'package:omran/presentation/features/payment/payment_data.dart';
 import 'package:omran/presentation/features/payment/proof_screens.dart';
-import 'package:omran/presentation/features/execution/delivery_screen.dart';
+import 'package:omran/presentation/features/delivery/delivery_screen.dart';
 import 'package:omran/presentation/features/journey/order_contract_screen.dart';
 import 'package:omran/presentation/features/journey/order_production_screen.dart';
-import 'package:omran/presentation/features/quote_doc/quote_confirm_sheet.dart';
-import 'package:omran/presentation/features/quote_doc/quote_document.dart';
-import 'package:omran/presentation/features/quote_doc/quote_view_screen.dart';
+import 'package:omran/presentation/features/quote/quote_confirm_sheet.dart';
+import 'package:omran/presentation/features/quote/quote_document.dart';
+import 'package:omran/presentation/features/quote/quote_view_data.dart';
+import 'package:omran/presentation/features/quote/quote_view_screen.dart';
 import 'package:omran/presentation/features/payment/receipt_screen.dart';
-import 'package:omran/presentation/features/request/sent_screen.dart';
+import 'package:omran/presentation/features/new_request/sent_screen.dart';
 
 Future<void> _loadFonts() async {
   for (final s in <List<String>>[

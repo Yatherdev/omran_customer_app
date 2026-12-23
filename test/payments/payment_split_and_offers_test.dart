@@ -6,7 +6,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:omran/data/payment_repository.dart';
-import 'package:omran/presentation/features/quote_doc/quote_shared.dart';
+import 'package:omran/presentation/features/quote/quote_history.dart';
 
 Map<String, dynamic> _quoteJson({
   int? first,

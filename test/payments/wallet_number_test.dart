@@ -11,7 +11,7 @@ import 'package:omran/core/theme/theme.dart';
 import 'package:omran/core/workshop_info.dart';
 import 'package:omran/presentation/features/payment/payment_data.dart';
 import 'package:omran/presentation/features/payment/transfer_screen.dart';
-import 'package:omran/presentation/features/quote_doc/quote_document.dart';
+import 'package:omran/presentation/features/quote/quote_document.dart';
 
 Future<void> _fonts() async {
   for (final s in <List<String>>[
