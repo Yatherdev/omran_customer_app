@@ -605,10 +605,7 @@ class _MoneyColumn extends StatelessWidget {
             child: Text(
               value,
               maxLines: 1,
-              style: text.body.copyWith(
-                color: AppColors.heading,
-                fontWeight: FontWeight.w700,
-              ),
+              style: text.cardTitle.copyWith(color: AppColors.heading),
             ),
           ),
         ],
