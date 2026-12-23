@@ -17,17 +17,12 @@ class HeroLogoBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final double width = cardWidth * 0.27;
     return IgnorePointer(
+      // اللوجو على الكارت مباشرةً: مفيش شريحة ولا خلفية وراه. الـpadding
+      // اللي فاضل هو اللي كان بيحجز مكان الشريحة، فحجم اللوجو ومكانه
+      // زي ما هما بالظبط.
       child: Container(
         width: width,
         padding: EdgeInsets.all(width * 0.06),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(width * 0.08),
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: <Color>[Colors.black54, Colors.transparent],
-          ),
-        ),
         child: SvgPicture.asset(_lockup),
       ),
     );
