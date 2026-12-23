@@ -1,6 +1,9 @@
 name: omran
 description: Omran (عمران) customer app - furniture quoting for the WOOD workshop.
 publish_to: 'none'
+# رقم النسخة: الاسم+رقم البناء
+# الرقم اللي بعد + لازم يزيد مع كل رفع على المتجر، حتى لو الاسم زي ما هو
+# مثال: 1.0.0+1 ثم 1.0.1+2 ثم 1.0.2+3
 version: 1.0.0+1
 
 environment:

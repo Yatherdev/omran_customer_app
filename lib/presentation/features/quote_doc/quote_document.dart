@@ -24,6 +24,9 @@ part 'quote_document_sections_b.dart';
 // الخامة والنوع، ومش بيتغير أي حاجة تانية.
 const bool kShowMaterialCodes = true;
 
+/// عرض الورقة بتصميمها — الشاشة والـPDF بيترسموا بيه عشان يبقوا نفس البكسلات.
+const double kQuoteDocDesignWidth = 358.0;
+
 // numbers, Arabic-Indic, formatted once
 
 /// 62000 -> «٦٢٠٠٠». No currency, no thousands separator, no decimals unless asked.
@@ -463,7 +466,7 @@ class QuoteDocument extends StatelessWidget {
             const SizedBox(height: 6.02),
             Text(
               d.vatNote,
-              textAlign: TextAlign.end,
+              textAlign: TextAlign.start,
               style: TextStyle(
                 fontFamily: AppText.sans,
                 fontSize: context.sizes.f(9),

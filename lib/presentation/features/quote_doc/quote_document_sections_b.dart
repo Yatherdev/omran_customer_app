@@ -18,7 +18,7 @@ class _HistoryLine extends StatelessWidget {
     ];
     return Text(
       '$label${parts.join('  ·  ')}',
-      textAlign: TextAlign.end,
+      textAlign: TextAlign.start,
       style: TextStyle(
         fontFamily: AppText.sans,
         fontSize: context.sizes.f(9),
