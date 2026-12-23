@@ -74,14 +74,25 @@ class _AuthOtpRowState extends State<AuthOtpRow>
       height: AuthDims.otpBoxHeight,
       child: Stack(
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              for (var i = 0; i < 6; i++) ...[
-                if (i > 0) const SizedBox(width: AuthDims.otpBoxGap),
-                _cell(i, text, border),
-              ],
-            ],
+          // الخانات عرضها ٤١٫٥ ثابت، وستة خانات + المسافات = ٢٩٦٫٥. على شاشة
+          // ٣٢٠ الكارت أضيق من كده، فالصف كان بيعمل overflow. هنا بنحسب عرض
+          // الخانة من المساحة المتاحة، وبنقف عند ٤١٫٥ — يعني على أي شاشة
+          // واسعة الشكل زي ما هو بالظبط.
+          LayoutBuilder(
+            builder: (context, constraints) {
+              const gap = AuthDims.otpBoxGap;
+              final fit = (constraints.maxWidth - gap * 5) / 6;
+              final cell = fit < AuthDims.otpBoxWidth ? fit : AuthDims.otpBoxWidth;
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  for (var i = 0; i < 6; i++) ...[
+                    if (i > 0) const SizedBox(width: gap),
+                    _cell(i, text, border, cell),
+                  ],
+                ],
+              );
+            },
           ),
           Positioned.fill(
             child: Opacity(
@@ -113,7 +124,7 @@ class _AuthOtpRowState extends State<AuthOtpRow>
     );
   }
 
-  Widget _cell(int i, String text, Color border) {
+  Widget _cell(int i, String text, Color border, double width) {
     final filled = i < text.length;
     final isCurrent = i == text.length && widget.enabled;
     final digitColor = filled
@@ -124,7 +135,7 @@ class _AuthOtpRowState extends State<AuthOtpRow>
     return GestureDetector(
       onTap: widget.enabled ? () => _focus.requestFocus() : null,
       child: Container(
-        width: AuthDims.otpBoxWidth,
+        width: width,
         height: AuthDims.otpBoxHeight,
         decoration: BoxDecoration(
           color: !widget.enabled ? AppColors.cardTop : AppColors.white,
