@@ -4,7 +4,7 @@
 // كل معرّف خارج معزول، وإن التاريخ ما بيتقسمش على سطرين.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omran/core/formatters.dart';
-import 'package:omran/presentation/features/quote_doc/quote_document.dart';
+import 'package:omran/presentation/features/quote/quote_document.dart';
 
 void main() {
   group('المعرّفات معزولة', () {

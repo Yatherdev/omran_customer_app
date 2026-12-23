@@ -7,9 +7,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omran/core/theme/theme.dart';
 import 'package:omran/data/auth_repository.dart';
-import 'package:omran/presentation/features/auth_v2/login_screen.dart';
-import 'package:omran/presentation/features/auth_v2/signup_screen.dart';
-import 'package:omran/presentation/features/auth_v2/widgets/auth_buttons.dart';
+import 'package:omran/presentation/features/auth/login_screen.dart';
+import 'package:omran/presentation/features/auth/signup_screen.dart';
+import 'package:omran/presentation/features/auth/widgets/auth_buttons.dart';
 
 Widget _host(Widget screen, AuthFlags flags) => ProviderScope(
   overrides: [authFlagsProvider.overrideWith((ref) async => flags)],

@@ -6,8 +6,8 @@ import 'package:go_router/go_router.dart';
 
 import 'package:omran/presentation/features/payment/payment_data.dart';
 import 'package:omran/presentation/features/payment/payment_due_screen.dart';
-import 'package:omran/presentation/features/quote_doc/quote_offers_screen.dart';
-import 'package:omran/presentation/features/quote_doc/quote_shared.dart';
+import 'package:omran/presentation/features/quote/quote_offers_screen.dart';
+import 'package:omran/presentation/features/quote/quote_history.dart';
 
 OrderPaymentRow _pay({
   required String id,

@@ -4,10 +4,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omran/data/models.dart';
-import 'package:omran/presentation/features/request/room_journey.dart'
+import 'package:omran/presentation/features/new_request/room_journey.dart'
     show PickedRoom;
-import 'package:omran/presentation/features/request/journey_controller.dart';
-import 'package:omran/presentation/features/request/journey_steps.dart';
+import 'package:omran/presentation/features/new_request/journey_controller.dart';
+import 'package:omran/presentation/features/new_request/journey_steps.dart';
 
 /// مخزن وهمي: بيسجّل كل حفظ، وبيقدر يفشل عن قصد.
 class FakeStore implements JourneyStore {

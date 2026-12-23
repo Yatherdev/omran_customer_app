@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omran/core/formatters.dart';
 import 'package:omran/data/auth_repository.dart';
-import 'package:omran/presentation/features/auth_v2/auth_ui.dart';
-import 'package:omran/presentation/features/auth_v2/login_screen.dart';
+import 'package:omran/presentation/features/auth/auth_ui.dart';
+import 'package:omran/presentation/features/auth/login_screen.dart';
 import 'package:omran/core/theme/theme.dart';
 
 void main() {

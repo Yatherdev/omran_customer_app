@@ -15,8 +15,8 @@ import 'package:omran/data/account_repository.dart';
 import 'package:omran/data/catalog_repository.dart';
 import 'package:omran/data/models.dart';
 import 'package:omran/data/request_repository.dart';
-import 'package:omran/presentation/features/request/journey_controller.dart';
-import 'package:omran/presentation/features/request/room_questions_screen.dart';
+import 'package:omran/presentation/features/new_request/journey_controller.dart';
+import 'package:omran/presentation/features/new_request/room_questions_screen.dart';
 
 /// مخزن بطيء: الحفظ بيعلّق — أي مؤشر مربوط بالحفظ لازم يبان لو موجود.
 class _SlowStore implements JourneyStore {

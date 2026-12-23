@@ -4,12 +4,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:omran/core/kit/app_sections.dart';
+import 'package:omran/widgets/app_sections.dart';
 import 'package:omran/core/theme/theme.dart';
 import 'package:omran/data/catalog_repository.dart';
 import 'package:omran/data/models.dart';
-import 'package:omran/presentation/features/request/journey_controller.dart';
-import 'package:omran/presentation/features/request/room_picker_screen.dart';
+import 'package:omran/presentation/features/new_request/journey_controller.dart';
+import 'package:omran/presentation/features/new_request/room_picker_screen.dart';
 
 /// كتالوج وهمي: نفس أقسام الكِت بأسماء الداتابيز.
 class _FakeCatalog implements CatalogRepository {

@@ -3,8 +3,8 @@
 //
 // شغّله بـ: flutter test test/journey/journey_plan_test.dart
 import 'package:flutter_test/flutter_test.dart';
-import 'package:omran/presentation/features/request/room_journey.dart';
-import 'package:omran/presentation/features/request/journey_steps.dart';
+import 'package:omran/presentation/features/new_request/room_journey.dart';
+import 'package:omran/presentation/features/new_request/journey_steps.dart';
 
 /// أسماء خطوات الأوضة الستة، نفس الأسماء في الوضعين.
 const _roomLabels = <String>[

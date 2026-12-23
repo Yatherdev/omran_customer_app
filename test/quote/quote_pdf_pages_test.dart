@@ -6,7 +6,7 @@
 //
 // شغّله بـ: flutter test test/quote/quote_pdf_pages_test.dart
 import 'package:flutter_test/flutter_test.dart';
-import 'package:omran/presentation/features/quote_doc/quote_pdf_pages.dart';
+import 'package:omran/presentation/features/quote/quote_pdf_pages.dart';
 
 List<PdfKeepBand> _bands(List<(double, double)> spans) => <PdfKeepBand>[
       for (final (top, bottom) in spans) (top: top, bottom: bottom),

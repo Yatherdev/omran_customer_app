@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omran/core/app_links.dart';
 import 'package:omran/core/theme/theme.dart';
-import 'package:omran/presentation/features/account/account_hub_screen.dart';
+import 'package:omran/presentation/features/account/delete_account_note.dart';
 
 import '../support/fonts.dart';
 

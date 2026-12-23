@@ -7,7 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:omran/core/theme/theme.dart';
-import 'package:omran/presentation/features/auth_v2/widgets/auth_otp.dart';
+import 'package:omran/presentation/features/auth/widgets/auth_otp.dart';
 
 Future<void> _loadFonts() async {
   for (final s in <List<String>>[

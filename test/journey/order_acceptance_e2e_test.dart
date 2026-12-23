@@ -11,9 +11,10 @@ import 'package:go_router/go_router.dart';
 import 'package:omran/data/realtime.dart';
 import 'package:omran/presentation/features/payment/payment_data.dart';
 import 'package:omran/presentation/features/payment/payment_due_screen.dart';
-import 'package:omran/presentation/features/quote_doc/quote_approved_screen.dart';
-import 'package:omran/presentation/features/quote_doc/quote_document.dart';
-import 'package:omran/presentation/features/quote_doc/quote_view_screen.dart';
+import 'package:omran/presentation/features/quote/quote_approved_screen.dart';
+import 'package:omran/presentation/features/quote/quote_document.dart';
+import 'package:omran/presentation/features/quote/quote_view_data.dart';
+import 'package:omran/presentation/features/quote/quote_view_screen.dart';
 
 /// دفعات وهمية: بتسجّل إن submit_order اتنادى وبترجّع نتيجة الاعتماد.
 class _FakePayments implements PaymentRepository {

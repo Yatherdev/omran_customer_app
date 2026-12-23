@@ -4,7 +4,7 @@
 //
 // شغّله بـ: flutter test test/contract/sign_name_test.dart
 import 'package:flutter_test/flutter_test.dart';
-import 'package:omran/presentation/features/journey/order_contract_screen.dart';
+import 'package:omran/presentation/features/journey/contract_mappers.dart';
 
 void main() {
   group('validateSignatureName', () {
