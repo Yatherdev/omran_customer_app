@@ -110,7 +110,9 @@ class _OrderBudgetScreenState extends ConsumerState<OrderBudgetScreen> {
   @override
   Widget build(BuildContext context) {
     // اشتراك في الكنترولر: أي تغيير في الطلب بيرسم الشاشة تاني.
-    ref.watch(journeyControllerProvider(widget.requestId));
+    // الاشتراك في اللي الشاشة بترسمه بس: تغيّر «بيتحفظ/اتحفظ» في الهيدر
+    // مش بيعيد بناء الشاشة كلها مع كل دوسة.
+    ref.watch(journeyControllerProvider(widget.requestId).select((s) => (s.project, s.save == JourneySave.saving)));
 
     final plan = journeyPlan;
     return AppFlowScaffold(

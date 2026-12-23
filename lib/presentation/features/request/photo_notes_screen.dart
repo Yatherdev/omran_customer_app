@@ -155,7 +155,9 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
   @override
   Widget build(BuildContext context) {
     // اشتراك في الكنترولر: أي تغيير في الطلب بيرسم الشاشة تاني.
-    ref.watch(journeyControllerProvider(widget.requestId));
+    // الاشتراك في اللي الشاشة بترسمه بس: تغيّر «بيتحفظ/اتحفظ» في الهيدر
+    // مش بيعيد بناء الشاشة كلها مع كل دوسة.
+    ref.watch(journeyControllerProvider(widget.requestId).select((s) => (s.loaded, s.rooms, s.photos)));
 
     // الزرار بيقول اللي بعده فعلًا، من نفس خطة الرحلة (مش نص ثابت).
     final nextLabel = journeyPlan.nextLabelOf(

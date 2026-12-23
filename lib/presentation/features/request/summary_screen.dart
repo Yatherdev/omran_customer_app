@@ -272,7 +272,9 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    ref.watch(journeyControllerProvider(widget.requestId));
+    // الاشتراك في اللي الشاشة بترسمه بس: تغيّر «بيتحفظ/اتحفظ» في الهيدر
+    // مش بيعيد بناء الشاشة كلها مع كل دوسة.
+    ref.watch(journeyControllerProvider(widget.requestId).select((s) => (s.loaded, s.readFailed, s.rooms, s.photos, s.project)));
     final ready = _readiness;
     final plan = journeyPlan;
     return AppFlowScaffold(
