@@ -1,0 +1,8 @@
+# نموذج لملف android/key.properties — انسخه لـkey.properties وحط القيم الحقيقية.
+# key.properties نفسه وملف المفتاح (.jks) مش بيتسجلوا في git أبدًا.
+#
+# storeFile نسبي لمجلد android/app/، أو مسار مطلق.
+storePassword=<store password>
+keyPassword=<key password>
+keyAlias=omran-upload
+storeFile=upload-keystore.jks

@@ -17,6 +17,32 @@ if (hasUploadKey) {
     FileInputStream(keystorePropertiesFile).use { keystoreProperties.load(it) }
 }
 
+// بناء الإصدار ممنوع يتوقّع بمفتاح الديباج. لو المطلوب task بتاع release
+// وkey.properties مش موجود، البناء بيقف هنا برسالة واضحة بدل ما يطلّع AAB
+// موقّع بمفتاح الديباج وحد يرفعه على Play بالغلط. بناءات الديباج مش متأثرة.
+val releaseRequested = gradle.startParameter.taskNames.any {
+    it.endsWith("Release", ignoreCase = true)
+}
+if (releaseRequested && !hasUploadKey) {
+    throw GradleException(
+        "android/key.properties is missing: a release build must be signed with the upload key. " +
+            "See android/SIGNING.md. Release builds are never signed with the debug key."
+    )
+}
+if (releaseRequested) {
+    val required = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+    val missing = required.filter { keystoreProperties.getProperty(it).isNullOrBlank() }
+    if (missing.isNotEmpty()) {
+        throw GradleException(
+            "android/key.properties is missing: ${missing.joinToString(", ")}"
+        )
+    }
+    val store = file(keystoreProperties.getProperty("storeFile"))
+    if (!store.exists()) {
+        throw GradleException("The keystore key.properties points at does not exist: ${store.absolutePath}")
+    }
+}
+
 android {
     namespace = "com.omranco.customer"
     compileSdk = 36
@@ -52,12 +78,9 @@ android {
 
     buildTypes {
         release {
-            if (hasUploadKey) {
-                signingConfig = signingConfigs.getByName("release")
-            } else {
-                println("تنبيه: android/key.properties مش موجود، النسخة دي موقعة بمفتاح الديباج ومش صالحة للنشر على Play.")
-                signingConfig = signingConfigs.getByName("debug")
-            }
+            // لو key.properties مش موجود، البناء بيقف فوق قبل ما يوصل هنا.
+            // مفيش fallback على مفتاح الديباج.
+            signingConfig = if (hasUploadKey) signingConfigs.getByName("release") else null
         }
     }
 }
