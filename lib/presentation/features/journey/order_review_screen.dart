@@ -7,6 +7,7 @@ import '../../../core/config_numbers.dart';
 import '../../../core/formatters.dart';
 import '../../../data/catalog_repository.dart';
 import '../../../data/ops_config.dart';
+import '../../../data/inspection_repository.dart';
 import '../../../data/journey_repository.dart';
 import '../../../data/realtime_db_tick.dart';
 import '../../../core/error_log.dart';
@@ -267,6 +268,8 @@ class _ReviewBody extends StatelessWidget {
       return ListView(
         padding: const EdgeInsets.all(AppSpace.screenPadding),
         children: [
+          // نتيجة المعاينة مكانها هنا: صفحة المراجعة الفنية، مش صفحة الطلب.
+          _InspectionResultTile(requestId: requestId),
           OmranSurface(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -416,6 +419,55 @@ class _ReviewBody extends StatelessWidget {
           onRequestQuote: onRequestQuote,
         ),
       ],
+    );
+  }
+}
+
+/// نتيجة المعاينة كما وصلت من الشركة — كارت صغير في صفحة المراجعة الفنية.
+///
+/// بيظهر بس لما المعاينة تكون خلصت؛ غير كده مابيرسمش حاجة.
+class _InspectionResultTile extends ConsumerWidget {
+  const _InspectionResultTile({required this.requestId});
+
+  final String requestId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final row = ref.watch(requestInspectionProvider(requestId)).valueOrNull;
+    if (row == null || row['status'] != 'done') return const SizedBox.shrink();
+    final text = AppText.of(context);
+    final when = row['completed_at'] as String?;
+    final note = (row['outcome_note'] as String?)?.trim();
+    final day = when?.split('T').first;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpace.s12),
+      child: OmranSurface(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.verified_outlined,
+                    size: AppIconSize.base, color: AppColors.sage600),
+                const SizedBox(width: AppSpace.s8),
+                Expanded(
+                  child: Text('تمت المعاينة بنجاح',
+                      style: text.cardTitle.copyWith(color: AppColors.heading)),
+                ),
+              ],
+            ),
+            if (day != null) ...[
+              const SizedBox(height: AppSpace.s4),
+              Text('يوم ${formatDateAr(day)}',
+                  style: text.caption.copyWith(color: AppColors.muted)),
+            ],
+            if (note != null && note.isNotEmpty) ...[
+              const SizedBox(height: AppSpace.s8),
+              Text(note, style: text.body.copyWith(color: AppColors.body)),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }

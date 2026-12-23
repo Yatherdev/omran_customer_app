@@ -94,18 +94,31 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
     }
 
     if (done) {
+      // المعاينة خلصت: الكارت بيسيب صفحة الطلب ويروح «المراجعة الفنية».
+      return null;
+    }
+
+    // ميعاد اقترحته الشركة: القرار في نفس الكارت — موافقة أو رفض.
+    if (pending && row?['proposed_date'] != null) {
       return _shell(
-        icon: Icons.verified_outlined,
-        tint: AppColors.sage600,
-        title: 'تمت المعاينة',
+        icon: Icons.edit_calendar_outlined,
+        tint: AppColors.accentGold,
+        title: 'الشركة اقترحت ميعاد جديد',
         lines: [
-          if (row?['completed_at'] != null)
-            'يوم ${_dayLabel(row!['completed_at'] as String)}',
-          _quoteIsFinal
-              ? 'العرض النهائي جاهز في صفحة العرض.'
-              : 'بنجهز العرض النهائي بالسعر بعد المعاينة.',
+          'الميعاد المقترح: ${_whenLabel(row!['proposed_date'] as String?, row['proposed_time'] as String?)}',
+          if (row['scheduled_date'] != null)
+            'الميعاد الحالي: ${_whenLabel(row['scheduled_date'] as String?, row['scheduled_time'] as String?)}',
         ],
-        actions: const <Widget>[],
+        primary: _InspectionCta(
+          label: 'أوافق على الميعاد',
+          icon: Icons.check_circle_outline,
+          loading: _busy,
+          onPressed: _busy ? null : () => _answerProposal(row, accept: true),
+        ),
+        secondary: _InspectionSecondaryCta(
+          label: 'أرفض وأقترح ميعاد تاني',
+          onPressed: _busy ? null : () => _answerProposal(row, accept: false),
+        ),
       );
     }
 
@@ -130,7 +143,7 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
             _InspectionSecondaryCta(
               label: 'تغيير الميعاد',
               expand: false,
-              onPressed: _busy ? null : () => _openSheet(cancelFirst: row),
+              onPressed: _busy ? null : () => _openSheet(reschedule: row),
             ),
           if (!isConfirmed && canCancel)
             _InspectionSecondaryCta(
@@ -275,7 +288,12 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
     );
   }
 
-  Future<void> _openSheet({Map<String, dynamic>? cancelFirst}) async {
+  /// [reschedule] = تعديل نفس الحجز (customer_reschedule_inspection).
+  /// [cancelFirst] = إلغاء حجز ميعاده فات وبعدها طلب ميعاد جديد.
+  Future<void> _openSheet({
+    Map<String, dynamic>? cancelFirst,
+    Map<String, dynamic>? reschedule,
+  }) async {
     final picked = await showModalBottomSheet<_InspectionDraft>(
       context: context,
       isScrollControlled: true,
@@ -291,26 +309,65 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
 
     setState(() => _busy = true);
     try {
-      if (cancelFirst != null && cancelFirst['id'] != null) {
-        await ref
-            .read(inspectionRepositoryProvider)
-            .cancel(cancelFirst['id'] as String);
+      final repo = ref.read(inspectionRepositoryProvider);
+      if (reschedule != null && reschedule['id'] != null) {
+        // نفس الحجز بيتغيّر — مفيش إلغاء ولا صف جديد.
+        await repo.reschedule(
+          reschedule['id'] as String,
+          picked.date,
+          time: picked.time,
+        );
+      } else {
+        if (cancelFirst != null && cancelFirst['id'] != null) {
+          await repo.cancel(cancelFirst['id'] as String);
+        }
+        await repo.request(
+          widget.requestId,
+          picked.date,
+          picked.address,
+          picked.note,
+          time: picked.time,
+        );
       }
-      await ref.read(inspectionRepositoryProvider).request(
-            widget.requestId,
-            picked.date,
-            picked.address,
-            picked.note,
-            time: picked.time,
-          );
       ref.invalidate(requestInspectionProvider(widget.requestId));
       if (mounted) {
-        showOmranToast(context, 'تم إرسال طلب المعاينة، والشركة هتأكد الميعاد.');
+        showOmranToast(
+          context,
+          reschedule != null
+              ? 'تم تغيير الميعاد، والشركة هتأكده.'
+              : 'تم إرسال طلب المعاينة، والشركة هتأكد الميعاد.',
+        );
       }
     } catch (e) {
       // كود الخادم (inspection_exists / bad_date / address_required …) ليه
       // رسالة عربية محددة في failureFrom، والعميل لازم يعرف غلطه في إيه.
       final failure = failureFrom(e, operation: 'request_inspection');
+      if (mounted) showOmranToast(context, failure.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _answerProposal(Map<String, dynamic> row, {required bool accept}) async {
+    final id = row['id'] as String?;
+    if (id == null) return;
+    setState(() => _busy = true);
+    try {
+      await ref
+          .read(inspectionRepositoryProvider)
+          .answerProposal(id, accept: accept);
+      ref.invalidate(requestInspectionProvider(widget.requestId));
+      if (accept) {
+        if (mounted) showOmranToast(context, 'اتأكد الميعاد الجديد.');
+      } else {
+        // الرفض بيلغي الحجز، والعميل بيقترح ميعاد بنفسه من نفس الكارت.
+        if (!mounted) return;
+        setState(() => _busy = false);
+        await _openSheet();
+        return;
+      }
+    } catch (e) {
+      final failure = failureFrom(e, operation: 'answer_inspection_proposal');
       if (mounted) showOmranToast(context, failure.message);
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -364,6 +421,16 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  /// «٣٠ ديسمبر ٢٠٢٦ · ١٠:٠٠ ص» — التاريخ والوقت في سطر واحد.
+  String _whenLabel(String? day, String? clock) {
+    final date = day == null ? '' : _dayLabel(day);
+    final time = clock == null || clock.trim().isEmpty
+        ? ''
+        : formatTimeAr('${day ?? '2000-01-01'}T${clock.trim()}');
+    if (time.isEmpty) return date;
+    return date.isEmpty ? time : '$date، $time';
   }
 
   String _dayLabel(String? raw) {
