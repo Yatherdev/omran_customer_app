@@ -4,6 +4,8 @@
 // الشِل مابيحسبش خطوات. بيسأل JourneyPlan: «أنا فين في الطلب ده؟»
 // ويرسم اللي بيرجعله. عشان كده شريط الخطوات وشريط الأوض وسطر الهيدر
 // ما يقدروش يتناقضوا مع أي شاشة تانية في نفس الطلب.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -71,10 +73,13 @@ class _RoomFlowShellState extends ConsumerState<RoomFlowShell> {
     await _journey.flush();
   }
 
-  /// الرجوع: بنحفظ اللي في الشاشة الأول (من غير ما نحبس العميل).
-  Future<void> _back() async {
-    await _flush();
-    if (!mounted) return;
+  /// الرجوع: الحفظ في الخلفية والرجوع فوري.
+  ///
+  /// اللي في الشاشة بيتحفظ في الكنترولر قبل الرجوع، والكنترولر بيكمّل
+  /// الحفظ وبيعيد المحاولة لو فشل — فمفيش سبب نستنى نداء شبكة قبل ما
+  /// العميل يرجع خطوة.
+  void _back() {
+    unawaited(_flush());
     goBack(context);
   }
 

@@ -71,12 +71,14 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
       final photos = draft.photos;
       String sectionName = '';
       try {
-        final cats =
-            await ref.read(catalogRepositoryProvider).fetchCategories();
+        // الكتالوج متقري قبل كده في الرحلة — بنقراه من الكاش.
+        final cats = await ref.read(categoriesProvider.future);
         for (final c in cats) {
           if (c.id == draft.categoryId) sectionName = c.nameAr;
         }
       } catch (e) {
+        // قراءة فاشلة مابتتحفظش: بنبطّلها عشان المحاولة الجاية تقرا تاني.
+        ref.invalidate(categoriesProvider);
         logError('summary_screen._load.categories', e);
       }
       // التوقيع بالتوازي: صورة واحدة بتفشل متسقطش الشاشة — بتتخطى

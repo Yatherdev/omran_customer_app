@@ -165,8 +165,8 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
       setState(() => _error = 'الأوضة مش موجودة، ابدأ من اختيار الأوضة');
       return;
     }
-    await _ctl.flush();
-    if (!mounted) return;
+    // الحفظ في الخلفية والانتقال فوري — البيانات في الكنترولر.
+    unawaited(_ctl.flush());
     pushOnce(context, '/request/$_requestId/room/${widget.index}/questions');
   }
 

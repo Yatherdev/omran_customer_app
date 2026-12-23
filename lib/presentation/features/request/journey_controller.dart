@@ -421,8 +421,18 @@ class JourneyController extends FamilyNotifier<JourneyState, String> {
     // مفيش أي تعديل على الحالة قبل أول await: الشاشات بتنادي ensureRead من
     // initState، وأي setState للبروفايدر جوه البناء بيرمي في Riverpod.
     try {
-      final request = await _store.fetchRequest(arg);
-      final photos = await _store.fetchPhotos(arg);
+      // القراءتين مع بعض مش ورا بعض: الطلب والصور حاجتين مستقلتين،
+      // فاستناهم بالتوازي بيوفّر رحلة شبكة كاملة في كل قراءة.
+      final read = await Future.wait<Object?>(
+        <Future<Object?>>[
+          _store.fetchRequest(arg),
+          _store.fetchPhotos(arg),
+        ],
+        // أول خطأ بيرجع على طول، مش بيستنى القراءة التانية تخلص.
+        eagerError: true,
+      );
+      final request = read[0] as Map<String, dynamic>?;
+      final photos = read[1] as List<RequestPhoto>;
       final saved = <RoomDraft>[
         for (final row in roomsOf(request)) RoomDraft.fromJson(row),
       ];
