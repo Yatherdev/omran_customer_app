@@ -25,8 +25,10 @@ typedef PdfKeepBand = ({double top, double bottom});
 /// بيبني ملف الـPDF من صورة الوثيقة المرسومة.
 ///
 /// الصفحة بتتركب من تلات حتت: الترويسة اللي بتتكرر، بلوكات المحتوى، والفوتر
-/// اللي بيتكرر مع رقم الصفحة. القطع بين البلوكات بس — مفيش بلوك بيتقطع نصين،
-/// ومفيش بلوك بينزل لوحده في صفحة فاضية لو ينفع ياخد اللي قبله معاه.
+/// مع رقم الصفحة. الترويسة بتيجي مرة واحدة على أول صفحة بس — الصفحات اللي
+/// بعدها مابتعيدهاش، فمساحتها كلها للمحتوى ومافيش ترويسة مكررة على الورق.
+/// القطع بين البلوكات بس — مفيش بلوك بيتقطع نصين، ومفيش بلوك بينزل لوحده في
+/// صفحة فاضية لو ينفع ياخد اللي قبله معاه.
 ///
 /// [headBottom] و[footTop] إحداثيات بكسل في [src]: نهاية الترويسة وبداية
 /// الفوتر. [cuts] بدايات البلوكات بينهم.
@@ -56,10 +58,12 @@ Future<Uint8List> quotePdfFromSheet(
   ];
 
   final pageContentPx = kQuotePdfContentHeight / scale;
-  final available = pageContentPx - headH - footH - _kPageGapPx;
-  if (available <= 20) throw StateError('page too small');
+  // أول صفحة بتشيل الترويسة، والصفحات اللي بعدها بتبقى كلها محتوى.
+  final availableFirst = pageContentPx - headH - footH - _kPageGapPx;
+  final availableRest = pageContentPx - footH - _kPageGapPx;
+  if (availableRest <= 20) throw StateError('page too small');
 
-  final pages = packPdfPages(blocks, available);
+  final pages = packPdfPages(blocks, availableFirst, rest: availableRest);
 
   final header = await _cut(src, 0, headH.ceil());
   final headerPng = await _png(header);
@@ -71,7 +75,9 @@ Future<Uint8List> quotePdfFromSheet(
   for (var i = 0; i < pages.length; i++) {
     final pageBlocks = pages[i];
     final images = <pw.Widget>[];
-    var usedPt = headH * scale + footH * scale;
+    // الترويسة على أول صفحة بس.
+    final withHeader = i == 0;
+    var usedPt = (withHeader ? headH * scale : 0.0) + footH * scale;
     for (final b in pageBlocks) {
       final img = await _cut(src, b.top.toInt(), (b.bottom - b.top).ceil());
       final png = await _png(img);
@@ -98,12 +104,13 @@ Future<Uint8List> quotePdfFromSheet(
         build: (_) => pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.stretch,
           children: [
-            pw.Image(
-              pw.MemoryImage(headerPng),
-              width: kQuotePdfContentWidth,
-              height: headH * scale,
-              fit: pw.BoxFit.fill,
-            ),
+            if (withHeader)
+              pw.Image(
+                pw.MemoryImage(headerPng),
+                width: kQuotePdfContentWidth,
+                height: headH * scale,
+                fit: pw.BoxFit.fill,
+              ),
             ...images,
             pw.SizedBox(height: spacer),
             pw.Image(
@@ -126,16 +133,21 @@ Future<Uint8List> quotePdfFromSheet(
 /// من واحد، بننزّل معاه آخر بلوك من اللي قبله — بشرط إن الاتنين يركبوا في
 /// ارتفاع الصفحة. من غير الشرط ده الصفحة كانت بتطلع أطول من الورقة والمحتوى
 /// بيتقص في الـPDF.
+/// [available] ارتفاع أول صفحة (بعد الترويسة والفوتر)، و[rest] ارتفاع أي صفحة
+/// بعدها (بعد الفوتر بس). لو [rest] فاضي، كل الصفحات بنفس الارتفاع.
 List<List<PdfKeepBand>> packPdfPages(
   List<PdfKeepBand> blocks,
-  double available,
-) {
+  double available, {
+  double? rest,
+}) {
   final pages = <List<PdfKeepBand>>[];
   var current = <PdfKeepBand>[];
   var used = 0.0;
   for (final b in blocks) {
     final h = b.bottom - b.top;
-    if (current.isNotEmpty && used + h > available) {
+    // سعة الصفحة اللي بنملأها دلوقتي: الأولى فيها الترويسة، واللي بعدها لأ.
+    final capacity = pages.isEmpty ? available : (rest ?? available);
+    if (current.isNotEmpty && used + h > capacity) {
       pages.add(current);
       current = <PdfKeepBand>[];
       used = 0;
@@ -145,12 +157,15 @@ List<List<PdfKeepBand>> packPdfPages(
   }
   if (current.isNotEmpty) pages.add(current);
 
+  // آخر صفحة ما تبقاش شبه فاضية: لو طلع فيها بلوك واحد بس واللي قبله فيه أكتر
+  // من واحد، بننزّل معاه آخر بلوك من اللي قبله — بشرط إن الاتنين يركبوا في
+  // ارتفاع صفحة الاستكمال.
   if (pages.length > 1 && pages.last.length == 1 && pages[pages.length - 2].length > 1) {
     final prev = pages[pages.length - 2];
     final moved = prev.last;
     final movedH = moved.bottom - moved.top;
     final lastH = pages.last.first.bottom - pages.last.first.top;
-    if (lastH + movedH <= available) {
+    if (lastH + movedH <= (rest ?? available)) {
       pages.last.insert(0, prev.removeLast());
     }
   }
