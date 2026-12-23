@@ -34,6 +34,17 @@ abstract final class Env {
         '--dart-define-from-file، وممنوع يستخدم مشروع التطوير.',
       );
     }
+    // بوابة تانية: حساب الاختبار ممنوع يدخل نسخة النشر بأي شكل. لو
+    // DEV_BYPASS_* وصلت لبناء release، البناء بيرفض يشتغل خالص بدل ما
+    // يشتغل وفيه باب خلفي.
+    if (devBypassPhone.isNotEmpty ||
+        devBypassEmail.isNotEmpty ||
+        devBypassPassword.isNotEmpty) {
+      throw StateError(
+        'بناء الإصدار جاله DEV_BYPASS_* — الحساب التجريبي ممنوع في نسخة '
+        'النشر. شيل المفاتيح دي من ملف الـenv بتاع الإصدار.',
+      );
+    }
   }
 
   // TEMP dev bypass: the phone provider is not configured on the dev project
@@ -53,7 +64,13 @@ abstract final class Env {
 
   static bool get isDev => flavor == 'dev';
 
+  /// البوابة مزدوجة: البناء لازم يكون debug، والفليفر dev، والتلاتة
+  /// موجودين. في أي بناء release الدالة دي بترجع false مهما كانت القيم،
+  /// وفوق كده assertReleaseConfigured بيرفض البناء لو DEV_BYPASS_*
+  /// وصلت له أصلًا.
   static bool get devBypassEnabled =>
+      kDebugMode &&
+      !kReleaseMode &&
       isDev &&
       devBypassPhone.isNotEmpty &&
       devBypassEmail.isNotEmpty &&
