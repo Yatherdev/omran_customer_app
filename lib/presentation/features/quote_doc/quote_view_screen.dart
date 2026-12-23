@@ -452,7 +452,7 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
           textDirection: ui.TextDirection.rtl,
           child: MediaQuery(
             data: const MediaQueryData(
-              size: Size(390, 844),
+              size: Size(Sizes.designWidth, 844),
               devicePixelRatio: 1,
               textScaler: TextScaler.noScaling,
               padding: EdgeInsets.zero,
@@ -460,7 +460,7 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
             child: Theme(
               data: buildAppTheme(
                 const Sizes(
-                  width: 390,
+                  width: Sizes.designWidth,
                   height: 844,
                   scale: 1,
                   textScale: 1,
@@ -474,10 +474,11 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
                 child: Builder(
                   builder: (ctx) => RepaintBoundary(
                     key: _exportKey,
-                    // عرض محتوى A4 (٥٩٥ − هامشين ٢٠مم): الرسم بيطلع بعرض
-                    // الصفحة مش بعرض الموبايل، فمفيش نص بيتقص.
+                    // الورقة بترسم بعرض تصميمها (٣٥٨) مش بعرض محتوى الصفحة:
+                    // الـPDF بيوسّعها لعرض A4، فكل حاجة — الخطوط والخطوط
+                    // الرفيعة — بتكبر مع بعض زي ما هي على الشاشة بالظبط.
                     child: SizedBox(
-                      width: kQuotePdfContentWidth,
+                      width: kQuoteDocDesignWidth,
                       child: QuoteDocument(
                         data: doc,
                         headKey: _headKey,
@@ -548,8 +549,10 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
     try {
       final (image, headBottom, footTop, cuts) = await _renderSheet(doc, 2.0);
       sheet = image;
+      final rich = await quotePdfBoostColors(image);
+      sheet = rich;
       final bytes = await quotePdfFromSheet(
-        image,
+        rich,
         headBottom: headBottom,
         footTop: footTop,
         cuts: cuts,
@@ -581,7 +584,7 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
 /// فكان بيطلع فراغ من ناحية ومفيش من الناحية التانية — والورقة مش في النص.
 /// دلوقتي بتتوسّط، وبتصغّر لو الشاشة أضيق من عرضها.
 Widget _sheetBox(QuoteDocumentData doc, double maxWidth) {
-  const designWidth = 358.0;
+  const designWidth = kQuoteDocDesignWidth;
   final width = maxWidth < designWidth ? maxWidth : designWidth;
   return Center(
     child: SizedBox(

@@ -371,7 +371,7 @@ class _Items extends StatelessWidget {
             flex: 5,
             child: Text(
               title,
-              textAlign: TextAlign.end,
+              textAlign: TextAlign.start,
               style: TextStyle(
                 fontFamily: AppText.sans,
                 fontSize: context.sizes.f(9),
@@ -466,7 +466,7 @@ class _Materials extends StatelessWidget {
           Expanded(
             flex: 5,
             child: Align(
-              alignment: AlignmentDirectional.centerEnd,
+              alignment: AlignmentDirectional.centerStart,
               child: Text(
                 header ? 'الخامة' : (m.name.isEmpty ? '—' : m.name),
                 style: style,
@@ -488,10 +488,10 @@ class _Materials extends StatelessWidget {
           Expanded(
             flex: 3,
             child: Align(
-              alignment: AlignmentDirectional.centerStart,
+              alignment: AlignmentDirectional.centerEnd,
               child: Text(
                 header ? 'النوع' : (m.kind.isEmpty ? '—' : m.kind),
-                textAlign: TextAlign.start,
+                textAlign: TextAlign.end,
                 style: style,
               ),
             ),
@@ -620,7 +620,7 @@ InlineSpan _percentLabelSpan(String label, TextStyle style) {
                   color: AppColors.heading,
                 ),
               ),
-              textAlign: TextAlign.end,
+              textAlign: TextAlign.start,
             ),
           ),
           // من غير فرض اتجاه: المبلغ بيترسم في سياق عربي زي باقي الشاشات.
@@ -673,7 +673,7 @@ class _Terms extends StatelessWidget {
                 Expanded(
                   child: Text(
                     terms[i],
-                    textAlign: TextAlign.end,
+                    textAlign: TextAlign.start,
                     style: TextStyle(
                       fontFamily: AppText.sans,
                       fontSize: context.sizes.f(9),
@@ -713,7 +713,7 @@ class _Excluded extends StatelessWidget {
         Expanded(
           child: Text(
             text,
-            textAlign: TextAlign.end,
+            textAlign: TextAlign.start,
             style: TextStyle(
               fontFamily: AppText.sans,
               fontSize: context.sizes.f(9),

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -176,6 +177,48 @@ Future<Uint8List> _png(ui.Image image) async {
   image.dispose();
   if (data == null) throw StateError('band encode failed');
   return data.buffer.asUint8List();
+}
+
+/// تقوية ألوان صورة الوثيقة قبل ما تدخل الـPDF.
+///
+/// الورقة بتترسم بمقاسات شاشة صغيرة وبعدين بتتكبّر على صفحة A4، فالألوان
+/// الهادية (البيج والذهبي الفاتح) بتبان باهتة في الملف. تباين وتشبع خفيفين
+/// بيسترجعوا العمق من غير ما يغيّروا هوية الألوان. المقاس نفسه ماتغيرش.
+///
+/// الصورة الأصلية بتتحرر هنا، والراجعة صورة جديدة بنفس الأبعاد — حدود
+/// البلوكات (headBottom/footTop/cuts) بتفضل صالحة.
+Future<ui.Image> quotePdfBoostColors(ui.Image src) async {
+  final data = await src.toByteData(format: ui.ImageByteFormat.rawRgba);
+  if (data == null) return src;
+  final px = data.buffer.asUint8List();
+  const contrast = 1.10;
+  const saturation = 1.18;
+  for (var i = 0; i + 3 < px.length; i += 4) {
+    final r = px[i].toDouble();
+    final g = px[i + 1].toDouble();
+    final b = px[i + 2].toDouble();
+    final luma = 0.299 * r + 0.587 * g + 0.114 * b;
+    var nr = luma + (r - luma) * saturation;
+    var ng = luma + (g - luma) * saturation;
+    var nb = luma + (b - luma) * saturation;
+    nr = (nr - 127.5) * contrast + 127.5;
+    ng = (ng - 127.5) * contrast + 127.5;
+    nb = (nb - 127.5) * contrast + 127.5;
+    px[i] = nr.round().clamp(0, 255);
+    px[i + 1] = ng.round().clamp(0, 255);
+    px[i + 2] = nb.round().clamp(0, 255);
+  }
+  final completer = Completer<ui.Image>();
+  ui.decodeImageFromPixels(
+    px,
+    src.width,
+    src.height,
+    ui.PixelFormat.rgba8888,
+    completer.complete,
+  );
+  final boosted = await completer.future;
+  src.dispose();
+  return boosted;
 }
 
 /// رقم الصفحة بيتحط في فوتر كل صفحة بنفس خط المستند.
