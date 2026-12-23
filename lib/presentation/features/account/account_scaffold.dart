@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../core/kit/app_icons.dart';
+import '../../../widgets/app_icons.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_back_button.dart';
 

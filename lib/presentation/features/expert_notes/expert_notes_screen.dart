@@ -9,7 +9,7 @@ import '../../../core/formatters.dart';
 import '../../../data/catalog_repository.dart';
 import '../../../data/models.dart';
 import '../../../data/quote_repository.dart';
-import '../../../widgets/feedback.dart';
+import '../../../widgets/app_feedback.dart';
 import '../../../data/realtime_db_tick.dart';
 import '../../../widgets/omran_dialogs.dart';
 import 'expert_notes_view.dart';

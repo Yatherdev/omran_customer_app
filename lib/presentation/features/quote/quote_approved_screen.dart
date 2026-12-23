@@ -9,7 +9,7 @@ import 'package:go_router/go_router.dart';
 
 import 'quote_document.dart';
 import 'quote_shared.dart';
-import 'quote_view_screen.dart';
+import 'quote_view_data.dart';
 import '../../../core/theme/theme.dart';
 import '../payment/payment_data.dart';
 import '../payment/workshop_visit_dialog.dart';

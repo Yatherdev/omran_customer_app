@@ -279,21 +279,15 @@ class _RoomNoteState extends ConsumerState<_RoomNote> {
     final body = _controller.text.trim();
     if (body.isEmpty || _saving) return;
     setState(() => _saving = true);
-    try {
-      await ref.read(journeyRepositoryProvider).saveNoteReply(_noteId, body);
-      ref.invalidate(_reviewProvider(widget.requestId));
-      if (mounted) setState(() => _editing = false);
-    } catch (e) {
-      logError('order_review_screen._RoomNote._save', e);
-      if (mounted) {
-        showOmranToast(
-          context,
-          failureFrom(e, operation: 'save_note_reply').message,
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _saving = false);
-    }
+    final failure = await ref
+        .read(orderReviewFlowProvider(widget.requestId).notifier)
+        .saveNoteReply(_noteId, body);
+    if (!mounted) return;
+    setState(() {
+      _saving = false;
+      if (failure == null) _editing = false;
+    });
+    if (failure != null) showOmranToast(context, failure.message);
   }
 
   @override

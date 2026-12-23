@@ -6,6 +6,8 @@ import '../../../core/theme/theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/error_log.dart';
+import '../../../core/formatters.dart';
+import '../../../core/json_num.dart';
 import '../../../data/catalog_repository.dart';
 import '../../../data/journey_repository.dart';
 import '../../../data/realtime_db_tick.dart';
@@ -192,3 +194,109 @@ ProductionStage? currentStageOf(List<ProductionStage> stages) {
   }
   return stages.isEmpty ? null : stages.last;
 }
+
+/// أقل نسبة تظهر على الشريط في أول يوم، عشان التنفيذ يبان إنه بدأ.
+const double kMinProductionProgress = 0.02;
+
+/// حساب المدة والعدّاد — برّه الرسم، عشان الشاشة تفضل عرض بس.
+class ProductionSummary {
+  const ProductionSummary({
+    required this.isDone,
+    required this.readyForDelivery,
+    required this.deliveryDate,
+    required this.dayNumber,
+    required this.totalDays,
+    required this.remainingDays,
+    required this.progress,
+    required this.progressValue,
+    required this.progressNote,
+    required this.engineerMeta,
+  });
+
+  factory ProductionSummary.from({
+    required Map<String, dynamic> data,
+    required bool isDone,
+    required bool readyForDelivery,
+    required String deliveredOn,
+  }) {
+    final leadDays = asInt(data['lead_days'], 0);
+    final elapsedDays = asInt(data['elapsed_days'], 0);
+    final deliveryDate = formatDateAr(data['delivery_date'] as String?);
+    final engineer = (data['engineer_name'] as String? ?? '').trim();
+    final engineerHours = asIntOrNull(data['engineer_hours']);
+
+    // أول يوم هو «يوم ١» مش «يوم ٠».
+    final dayNumber = elapsedDays < 0 ? 1 : elapsedDays + 1;
+    // «يوم ١ من ٣٠» معناها إن يوم واحد عدّى، فالفاضل ٢٩.
+    final remainingDays = leadDays > 0
+        ? (leadDays - dayNumber).clamp(0, leadDays)
+        : 0;
+
+    final String progressValue;
+    final String? progressNote;
+    if (isDone) {
+      progressValue = deliveredOn.isEmpty ? 'اتسلّم' : 'اتسلّم في $deliveredOn';
+      progressNote = null;
+    } else if (leadDays > 0) {
+      progressValue =
+          'يوم ${formatCountAr(dayNumber)} من ${formatCountAr(leadDays)}';
+      final left = remainingDays == 0
+          ? 'المدة خلصت، والورشة بكمّلها'
+          : 'فاضل ${formatCountAr(remainingDays)} يوم';
+      progressNote = deliveryDate.isEmpty
+          ? left
+          : '$left · التسليم المتوقع $deliveryDate';
+    } else {
+      progressValue = elapsedDays > 0
+          ? '${formatCountAr(elapsedDays)} يوم'
+          : 'لسه ما بدأش';
+      progressNote = deliveryDate.isEmpty
+          ? null
+          : 'التسليم المتوقع $deliveryDate';
+    }
+
+    // الشريط بيعكس الأيام اللي عدت، وأول يوم بيبان فيه إن التنفيذ بدأ.
+    var dayProgress = leadDays > 0
+        ? (elapsedDays / leadDays).clamp(0.0, 1.0)
+        : 0.0;
+    if (leadDays > 0 && dayProgress <= 0) {
+      dayProgress = (1 / leadDays).clamp(kMinProductionProgress, 1.0);
+    }
+
+    final metaParts = <String>[
+      if (engineer.isNotEmpty) 'مهندس التنفيذ: $engineer',
+      if (engineer.isNotEmpty && engineerHours != null && engineerHours > 0)
+        '${formatCountAr(engineerHours)} ساعة',
+    ];
+
+    return ProductionSummary(
+      isDone: isDone,
+      readyForDelivery: readyForDelivery,
+      deliveryDate: deliveryDate,
+      dayNumber: dayNumber,
+      totalDays: leadDays,
+      remainingDays: remainingDays,
+      progress: dayProgress,
+      progressValue: progressValue,
+      progressNote: progressNote,
+      engineerMeta: metaParts.isEmpty ? null : metaParts.join(' · '),
+    );
+  }
+
+  final bool isDone;
+  final bool readyForDelivery;
+  final String deliveryDate;
+  final int dayNumber;
+  final int totalDays;
+  final num remainingDays;
+  final double progress;
+  final String progressValue;
+  final String? progressNote;
+  final String? engineerMeta;
+
+  /// «٢٩ يوم» — كارد «فاضل». null للطلب المتسلّم أو من غير مدة.
+  String? get daysLeft => isDone || totalDays <= 0
+      ? null
+      : '${formatCountAr(remainingDays)} يوم';
+}
+

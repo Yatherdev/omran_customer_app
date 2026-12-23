@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../../widgets/app_button.dart';
-import '../../../core/theme/theme.dart';
+import '../widgets/app_button.dart';
+import '../core/theme/theme.dart';
 
 /// Shown instead of the app while app_config.maintenance_mode is true.
 class MaintenanceScreen extends StatelessWidget {

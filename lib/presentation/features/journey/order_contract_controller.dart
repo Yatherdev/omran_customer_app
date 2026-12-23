@@ -1,0 +1,65 @@
+import 'dart:io';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../../core/error_log.dart';
+import '../../../data/journey_repository.dart';
+
+/// حالة توقيع العقد: شغل واحد في المرة.
+class OrderContractState {
+  const OrderContractState({this.busy = false});
+
+  final bool busy;
+}
+
+/// توقيع العقد للعميل. بيرجّع رسالة الخطأ جاهزة للـtoast أو null عند النجاح.
+class OrderContractController
+    extends AutoDisposeFamilyNotifier<OrderContractState, String> {
+  @override
+  OrderContractState build(String requestId) =>
+      const OrderContractState();
+
+  Future<String?> sign(String signatureName) async {
+    state = const OrderContractState(busy: true);
+    try {
+      await ref.read(journeyRepositoryProvider).signContract(
+            arg,
+            signatureName,
+            'android-app',
+          );
+      ref.invalidate(orderContractProvider(arg));
+      return null;
+    } catch (e) {
+      logError('order_contract.sign', e);
+      return _signError(e);
+    } finally {
+      state = const OrderContractState();
+    }
+  }
+
+  /// سبب فشل التوقيع زي ما رجع من السيرفر — مش «حصلت مشكلة» اللي مش
+  /// بتقول حاجة.
+  static String _signError(Object e) {
+    final raw = e is PostgrestException ? e.message : e.toString();
+    switch (raw) {
+      case 'err_no_offer':
+        return 'مفيش عرض سعر معتمد للطلب، فمش قادرين نجهّز العقد.';
+      case 'err_no_contract':
+        return 'العقد لسه ما اتصدرش للطلب ده.';
+      case 'forbidden':
+        return 'مش مسموح بتوقيع العقد من الحساب ده.';
+    }
+    if (e is SocketException || raw.contains('SocketException')) {
+      return 'مش قادرين نوصل للسيرفر. اتأكد من النت وجرّب تاني.';
+    }
+    if (e is AuthException) return 'الجلسة انتهت. سجّل دخول تاني.';
+    // النص الخام بيتسجل في اللوج (فوق) ومش بيوصل للعميل.
+    return 'مش قادرين نوقّع العقد دلوقتي. جرّب تاني، ولو فضلت المشكلة كلّمنا.';
+  }
+}
+
+final orderContractFlowProvider = NotifierProvider.autoDispose
+    .family<OrderContractController, OrderContractState, String>(
+  OrderContractController.new,
+);

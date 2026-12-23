@@ -17,7 +17,7 @@ import '../../../widgets/app_drop_zone.dart';
 import '../../../widgets/app_flow_body.dart';
 import '../../../widgets/app_hero.dart';
 import '../../../core/nav_guard.dart';
-import '../../../core/kit/app_icons.dart';
+import '../../../widgets/app_icons.dart';
 import '../../../widgets/app_skeleton.dart';
 import '../../../widgets/app_thumb_strip.dart';
 import 'room_journey.dart';

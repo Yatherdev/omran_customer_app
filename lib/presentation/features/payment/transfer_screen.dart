@@ -4,13 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/workshop_info.dart';
-import '../../../widgets/feedback.dart';
+import '../../../widgets/app_feedback.dart';
 import '../../../core/app_error_reporter.dart';
-import '../../../core/app_failure.dart';
 import 'package:image_picker/image_picker.dart';
 
-import '../../../core/error_log.dart';
 import 'payment_data.dart';
+import 'payment_proof_controller.dart';
 import 'transfer_proof_view.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_dialogs.dart';
@@ -34,10 +33,11 @@ class _TransferState extends ConsumerState<TransferInstructionsScreen> {
   XFile? _image;
   final _refController = TextEditingController();
   late String _method = widget.method;
-  bool _busy = false;
 
   String get requestId => widget.requestId;
   bool get _isVodafone => _method == 'vodafone_cash';
+  bool get _busy =>
+      ref.watch(paymentProofFlowProvider(requestId)).busy;
 
   @override
   void dispose() {
@@ -73,34 +73,21 @@ class _TransferState extends ConsumerState<TransferInstructionsScreen> {
   Future<void> _send(OrderPayment pay) async {
     final img = _image;
     if (img == null || _busy) return;
-    setState(() => _busy = true);
-    try {
-      final bytes = await img.readAsBytes();
-      await ref
-          .read(paymentRepositoryProvider)
-          .submitPaymentProof(
-            paymentId: pay.id,
-            requestId: requestId,
-            bytes: bytes,
-            reference: _refController.text.trim().isEmpty
-                ? null
-                : _refController.text.trim(),
-          );
-      ref.invalidate(depositPaymentProvider(requestId));
-      ref.invalidate(orderPaymentProvider(pay.id));
-      if (mounted) {
-        context.pushReplacement('/pay/$requestId/review?payment=${pay.id}');
-      }
-    } catch (e) {
-      logError('transfer_screen._send', e);
-      if (mounted) {
-        setState(() => _busy = false);
-        showOmranToast(
-          context,
-          failureFrom(e, operation: 'submit_payment_proof').message,
+    final failure = await ref
+        .read(paymentProofFlowProvider(requestId).notifier)
+        .submit(
+          paymentId: pay.id,
+          bytes: await img.readAsBytes(),
+          reference: _refController.text.trim().isEmpty
+              ? null
+              : _refController.text.trim(),
         );
-      }
+    if (!mounted) return;
+    if (failure != null) {
+      showOmranToast(context, failure.message);
+      return;
     }
+    context.pushReplacement('/pay/$requestId/review?payment=${pay.id}');
   }
 
   /// نفس الشريط العلوي في الحالات الأربعة، عشان الشكل ما يتغيرش.

@@ -8,7 +8,7 @@ import '../../../core/nav_guard.dart';
 import '../../../core/app_error_reporter.dart';
 import '../../../core/app_failure.dart';
 import '../../../core/error_log.dart';
-import '../../../core/kit/app_sections.dart';
+import '../../../widgets/app_sections.dart';
 import '../../../data/catalog_repository.dart';
 import '../../../data/models.dart';
 import '../../../data/request_repository.dart';

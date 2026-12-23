@@ -7,7 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/nav_guard.dart';
-import '../../../core/kit/app_icons.dart';
+import '../../../widgets/app_icons.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_skeleton.dart';
 import '../../../widgets/app_field.dart';

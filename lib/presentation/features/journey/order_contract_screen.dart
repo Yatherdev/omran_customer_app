@@ -1,65 +1,23 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/formatters.dart';
 import '../../../core/workshop_info.dart';
-import '../../../core/payment_names.dart';
 import '../../../data/journey_repository.dart';
 import '../../../widgets/app_loading_bar.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_card.dart';
-import '../../../widgets/feedback.dart';
+import '../../../widgets/app_feedback.dart';
 import '../../../widgets/live_refresh.dart';
 import 'journey_shared.dart';
-import '../../../data/realtime_db_tick.dart';
-import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_dialogs.dart';
 import 'contract_sign_view.dart';
-import '../../../widgets/omran_surfaces.dart';
-import '../quote_doc/quote_document.dart';
 import '../../../widgets/app_refresh.dart';
 import 'contract_terms_screen.dart';
+import 'contract_mappers.dart';
+import 'order_contract_controller.dart';
 import '../../../core/json_num.dart';
-
-final _contractProvider = FutureProvider.autoDispose.family<Map<String, dynamic>, String>((
-  ref,
-  id,
-) {
-  ref.watch(realtimeDbTickProvider);
-  return ref.watch(journeyRepositoryProvider).contract(id);
-});
-
-/// اسم الدفعة — والشرط بيقعد سطر تحته، مش على نفس السطر.
-String _paymentTitle(Map<String, dynamic> p) =>
-    paymentKindTitle(p['kind'] as String? ?? '');
-
-
-String _paymentState(Map<String, dynamic> p) {
-  switch (p['state'] as String?) {
-    case 'paid':
-      return 'مدفوعة';
-    case 'under_review':
-      return 'بانتظار التأكيد';
-    case 'rejected':
-      return 'محتاج ترفع تاني';
-    case 'unknown':
-      return 'اتأكد من صفحة الدفعات';
-    default:
-      return p['due_now'] == true ? 'مستحقة' : 'مش مستحقة';
-  }
-}
-
-/// اسم التوقيع اللي بيتسجل على العقد: المسافات الزايدة بتتشال، والفاضي
-/// مش توقيع. العقد بيتبعت بالاسم ده — مش باسم العميل من البروفايل، اللي
-/// ممكن يكون فاضي أصلاً.
-String? validateSignatureName(String? raw) {
-  final name = (raw ?? '').trim();
-  return name.isEmpty ? null : name;
-}
 
 /// /order/:id/contract — deal facts + signature.
 class OrderContractScreen extends ConsumerStatefulWidget {
@@ -72,7 +30,8 @@ class OrderContractScreen extends ConsumerStatefulWidget {
 }
 
 class _OrderContractScreenState extends ConsumerState<OrderContractScreen> {
-  bool _busy = false;
+  bool get _busy =>
+      ref.watch(orderContractFlowProvider(widget.requestId)).busy;
 
   Future<void> _sign(Map<dynamic, dynamic> data) async {
     final name = (data['customer_name'] as String? ?? '').trim();
@@ -88,62 +47,34 @@ class _OrderContractScreenState extends ConsumerState<OrderContractScreen> {
       showOmranToast(context, 'اكتب الاسم اللي هيظهر على العقد');
       return;
     }
-    setState(() => _busy = true);
-    try {
-      await ref
-          .read(journeyRepositoryProvider)
-          .signContract(widget.requestId, signatureName, 'android-app');
-      ref.invalidate(_contractProvider(widget.requestId));
-      if (mounted) showOmranToast(context, 'تم توقيع العقد');
-    } catch (e) {
-      logError('order_contract_screen._sign', e);
-      if (mounted) showOmranToast(context, _signError(e));
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  /// سبب فشل التوقيع زي ما رجع من السيرفر — مش «حصلت مشكلة» اللي مش
-  /// بتقول حاجة.
-  String _signError(Object e) {
-    final raw = e is PostgrestException ? e.message : e.toString();
-    switch (raw) {
-      case 'err_no_offer':
-        return 'مفيش عرض سعر معتمد للطلب، فمش قادرين نجهّز العقد.';
-      case 'err_no_contract':
-        return 'العقد لسه ما اتصدرش للطلب ده.';
-      case 'forbidden':
-        return 'مش مسموح بتوقيع العقد من الحساب ده.';
-    }
-    if (e is SocketException || raw.contains('SocketException')) {
-      return 'مش قادرين نوصل للسيرفر. اتأكد من النت وجرّب تاني.';
-    }
-    if (e is AuthException) return 'الجلسة انتهت. سجّل دخول تاني.';
-    // النص الخام بيتسجل في اللوج (فوق) ومش بيوصل للعميل.
-    return 'مش قادرين نوقّع العقد دلوقتي. جرّب تاني، ولو فضلت المشكلة كلّمنا.';
+    final error = await ref
+        .read(orderContractFlowProvider(widget.requestId).notifier)
+        .sign(signatureName);
+    if (!mounted) return;
+    showOmranToast(context, error ?? 'تم توقيع العقد');
   }
 
   @override
   Widget build(BuildContext context) {
-    final snap = ref.watch(_contractProvider(widget.requestId));
+    final snap = ref.watch(orderContractProvider(widget.requestId));
     return LiveRefresh(
       specs: [
         ('order_contracts', 'request_id', widget.requestId),
         ('requests', 'id', widget.requestId),
       ],
-      onEvent: () => ref.invalidate(_contractProvider(widget.requestId)),
+      onEvent: () => ref.invalidate(orderContractProvider(widget.requestId)),
       child: Scaffold(
         // رقم العقد بيظهر مرة واحدة جوه كارت العقد، مش في الهيدر كمان.
         appBar: const JourneyAppBar(title: 'توقيع العقد'),
         body: AppRefresh(
           onRefresh: () => refreshAll(ref, <ProviderOrFamily>[
-            _contractProvider(widget.requestId),
+            orderContractProvider(widget.requestId),
           ]),
           child: snap.when(
           loading: () => const AppLoadingBar(),
           error: (_, __) => AppErrorState(
             title: 'مش قادرين نحمّل العقد',
-            onRetry: () => ref.invalidate(_contractProvider(widget.requestId)),
+            onRetry: () => ref.invalidate(orderContractProvider(widget.requestId)),
           ),
           data: (d) => _ContractBody(
             data: d,
@@ -218,10 +149,10 @@ class _ContractBody extends StatelessWidget {
       issuedLabel: formatDateAr(c['issued_at'] as String?),
       deliveryLabel: formatDateAr(c['delivery_date'] as String?),
       quoteRef: c['offer_number'] as String?,
-      lines: _lines(c),
+      lines: contractLines(c),
       total: formatNumberAr(asNum(c['total_egp'])!),
-      payments: _paymentRows(c),
-      stats: _stats(c),
+      payments: contractPayments(c),
+      stats: contractStats(c),
       afterSign: const [
         OmranAfterStep(title: 'إيصال الدفعة الأولى هيوصلك على واتساب'),
         OmranAfterStep(title: 'طلبك هيدخل جدول الورشة'),
@@ -253,75 +184,6 @@ class _ContractBody extends StatelessWidget {
       ),
     );
   }
-
-  /// بنود الملخص من بنود العرض — اللي ملهوش مبلغ أو كمية بيتشال.
-  List<OmranContractLine> _lines(Map<dynamic, dynamic> c) {
-    final raw = (c['lines'] as List?) ?? const [];
-    return <OmranContractLine>[
-      for (final it in raw.whereType<Map<dynamic, dynamic>>())
-        OmranContractLine(
-          title: (it['title'] as String? ?? '').trim(),
-          // الكمية الصحيحة تطلع «١» مش «١٫٠».
-          qty: asNum(it['qty']) != null && asNum(it['qty'])! > 0
-              ? (asNum(it['qty'])! == asNum(it['qty'])!.roundToDouble()
-                  ? formatNumberAr(asNum(it['qty'])!)
-                  : formatNumberAr(asNum(it['qty'])!, decimals: 1))
-              : null,
-          // الرقم لوحده — «ج.م» مكتوبة مرة واحدة في عنوان العمود.
-          amount: asNum(it['amount']) != null && asNum(it['amount'])! > 0
-              ? formatNumberAr(asNum(it['amount'])!)
-              : null,
-        ),
-    ].where((l) => l.title.isNotEmpty).toList();
-  }
-
-  /// صفوف الدفعات: المبلغ والنسبة والحالة من الرد، واللي ملهوش مبلغ بيتشال.
-  List<OmranContractPayment> _paymentRows(Map<dynamic, dynamic> c) {
-    final raw = (c['payments'] as List?) ?? const [];
-    return <OmranContractPayment>[
-      for (final p in raw.whereType<Map<dynamic, dynamic>>())
-        if (asNum(p['amount_egp']) != null && asNum(p['amount_egp'])! > 0)
-          OmranContractPayment(
-            title: _paymentTitle(Map<String, dynamic>.from(p)),
-            note: paymentKindStage(p['kind'] as String? ?? '').isEmpty
-                ? null
-                : paymentKindStage(p['kind'] as String? ?? ''),
-            amount: formatNumberAr(asNum(p['amount_egp'])!),
-            percent: asNum(p['percent']) != null
-                ? quotePercentAr(asNum(p['percent'])!)
-                : null,
-            state: p['state'] == null ? 'لسه' : _paymentState(Map<String, dynamic>.from(p)),
-            tone: _paymentState(Map<String, dynamic>.from(p)) == 'مدفوعة'
-                ? OmranPillTone.success
-                : OmranPillTone.warm,
-          ),
-    ];
-  }
-
-  /// خانات الأرقام: مدة التنفيذ والضمان والاستبدال — اللي مش في البيانات بيتشال.
-  List<OmranContractStat> _stats(Map<dynamic, dynamic> c) {
-    final out = <OmranContractStat>[];
-    final lead = asNum(c['lead_days']);
-    if (lead != null && lead > 0) {
-      out.add(OmranContractStat(
-          value: formatCountAr(lead), label: 'يوم تنفيذ'));
-    }
-    final w = asNum(c['warranty_months']);
-    final wt = (c['warranty_text'] as String? ?? '').trim();
-    if (w != null && w > 0) {
-      out.add(OmranContractStat(
-          value: formatCountAr(w), label: 'شهر ضمان'));
-    } else if (wt.isNotEmpty) {
-      out.add(OmranContractStat(value: wt, label: 'ضمان'));
-    }
-    final r = asNum(c['replacement_days']);
-    if (r != null && r > 0) {
-      out.add(OmranContractStat(
-          value: formatCountAr(r), label: 'يوم استبدال'));
-    }
-    return out;
-  }
-
 }
 
 

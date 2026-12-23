@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/auth_strings.dart';
 import '../../../core/phone.dart';
 import '../../../data/auth_repository.dart';
-import '../auth_v2/auth_ui.dart';
+import 'auth_ui.dart';
 import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';
 

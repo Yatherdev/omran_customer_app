@@ -5,24 +5,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
-import '../../../../core/enums.dart';
 import '../../../../core/error_log.dart';
 import '../../../../data/catalog_repository.dart';
 import '../../../../data/journey_repository.dart';
 import '../../../../data/models.dart';
 import '../../../../data/request_repository.dart';
-import '../../../../core/kit/app_icons.dart';
-import '../../../../core/kit/app_sections.dart';
+import '../../../../widgets/app_icons.dart';
+import '../../../../widgets/app_sections.dart';
 import '../../../../widgets/app_button.dart';
-import '../../request/section_content.dart';
+import '../../new_request/section_content.dart';
 import '../../../../core/formatters.dart';
-import '../../../features/payment/payment_data.dart';
+import '../../payment/payment_data.dart';
 import 'payments_entry_row.dart';
-import 'inspection_card.dart';
+import 'inspection/inspection_card.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../widgets/omran_dialogs.dart';
 import 'photo_sheet_view.dart';
 import 'photos_kind_tabs.dart';
+import 'request_overview_steps.dart';
 
 part 'request_overview_cards.dart';
 part 'request_overview_rooms_sheet.dart';
@@ -161,79 +161,6 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
 
   String get _singleRoomValue => _singleRoomName ?? 'أوضة';
 
-  int get _fallbackStep {
-    final raw = widget.request['status'];
-    final status = raw is String
-        ? RequestStatus.values.firstWhere(
-            (e) => e.dbValue == raw,
-            orElse: () => RequestStatus.draft,
-          )
-        : RequestStatus.draft;
-    switch (status) {
-      case RequestStatus.draft:
-      case RequestStatus.submitted:
-      case RequestStatus.cancelled:
-      case RequestStatus.rejected:
-        return 1;
-      case RequestStatus.inReview:
-      case RequestStatus.awaitingCustomer:
-        return 2;
-      case RequestStatus.verificationRequested:
-      case RequestStatus.quoted:
-      case RequestStatus.negotiating:
-        return 3;
-      case RequestStatus.awaitingContract:
-      case RequestStatus.contracted:
-      case RequestStatus.inProduction:
-      case RequestStatus.readyForDelivery:
-      case RequestStatus.delivered:
-      case RequestStatus.closed:
-        return 4;
-    }
-  }
-
-  ({int count, int current}) _stepState(Map<String, dynamic>? journey) {
-    final steps = journey?['steps'];
-    if (steps is! List || steps.isEmpty) {
-      return (count: 4, current: _fallbackStep);
-    }
-    bool hasDate(int i) {
-      if (i >= steps.length || steps[i] is! Map) return false;
-      return (steps[i] as Map)['date'] != null;
-    }
-
-    final count = hasDate(3) ? 6 : 4;
-    var current = count;
-    for (var i = 0; i < count; i++) {
-      if (!hasDate(i)) {
-        current = i + 1;
-        break;
-      }
-    }
-    return (count: count, current: current);
-  }
-
-  /// تلميح قصير تحت اسم المرحلة في الخط — مش نص الملاحظة.
-  /// الملاحظة نفسها بتتقرا في شاشة المراجعة، مش هنا.
-  String? _reviewHint(Map<String, dynamic>? data) {
-    if (data == null) return null;
-    final changes = data['changes'] as List? ?? const [];
-    for (final c in changes) {
-      if (c is Map && c['state'] == 'pending') {
-        return null;
-      }
-    }
-    final review = data['review'];
-    if (review is Map) {
-      final notes = review['notes'] as List? ?? const [];
-      if (notes.isNotEmpty && notes.first is Map) {
-        final body = (notes.first as Map)['body'];
-        if (body is String && body.trim().isNotEmpty) return 'محتاج توضيح';
-      }
-    }
-    return null;
-  }
-
   void _openStage(int index) {
     final id = _requestId;
     if (id == null) return;
@@ -272,7 +199,7 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
     final journey = requestId == null
         ? null
         : ref.watch(orderJourneyProvider(requestId)).valueOrNull;
-    final stepState = _stepState(journey);
+    final stepState = overviewStepState(widget.request, journey);
     final status = widget.request['status'];
 
     final reason = (widget.request['rejection_reason'] as String?)?.trim();
@@ -381,7 +308,7 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
             stepCount: stepState.count,
             onStageTap: _openStage,
             interactiveStages: const {1, 2, 3, 4, 5},
-            statusFor: (i) => i == 1 ? _reviewHint(reviewData) : null,
+            statusFor: (i) => i == 1 ? overviewReviewHint(reviewData) : null,
           ),
         ),
         if (requestId != null)

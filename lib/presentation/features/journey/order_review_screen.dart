@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../../core/app_failure.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -9,18 +8,17 @@ import '../../../data/catalog_repository.dart';
 import '../../../data/ops_config.dart';
 import '../../../data/inspection_repository.dart';
 import '../../../data/journey_repository.dart';
-import '../../../data/realtime_db_tick.dart';
-import '../../../core/error_log.dart';
 import '../../../core/pin_math.dart';
 import '../../../widgets/app_loading_bar.dart';
 import '../../../widgets/app_image.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_card.dart';
 import '../../../widgets/app_field.dart';
-import '../../../widgets/feedback.dart';
+import '../../../widgets/app_feedback.dart';
 import '../../../widgets/live_refresh.dart';
 import '../../../widgets/omran_surfaces.dart';
 import 'journey_shared.dart';
+import 'order_review_controller.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_dialogs.dart';
 import '../../../widgets/app_photo_viewer.dart';
@@ -29,29 +27,6 @@ import '../../../core/json_num.dart';
 
 part 'order_review_notes.dart';
 part 'order_review_photos.dart';
-
-final _reviewProvider = FutureProvider.autoDispose
-    .family<Map<String, dynamic>, String>((ref, id) {
-      ref.watch(realtimeDbTickProvider);
-      return ref.watch(journeyRepositoryProvider).review(id);
-    });
-
-/// Signed URLs for every photo path in a room, keyed by the paths joined
-/// with newlines (stable provider key).
-final _reviewPhotoUrlsProvider = FutureProvider.autoDispose
-    .family<Map<String, String>, String>((ref, key) async {
-      final catalog = ref.watch(catalogRepositoryProvider);
-      final out = <String, String>{};
-      for (final p in key.split('\n')) {
-        if (p.trim().isEmpty) continue;
-        try {
-          out[p] = await catalog.signedUrl('request-media', p);
-        } catch (e) {
-          logError('order_review_screen._reviewPhotoUrlsProvider', e);
-        }
-      }
-      return out;
-    });
 
 /// قيمة العدّاد: «—» بدل صفر، عشان الخانة ما تطلعش نقطة أو فاضية.
 String _countOrDash(int n) => n > 0 ? formatCountAr(n) : '—';
@@ -67,7 +42,8 @@ class OrderReviewScreen extends ConsumerStatefulWidget {
 }
 
 class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
-  bool _busy = false;
+  bool get _busy =>
+      ref.watch(orderReviewFlowProvider(widget.requestId)).busy;
 
   Future<void> _respond(String changeId, bool accept) async {
     String? note;
@@ -75,45 +51,25 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
       note = await _askNote();
       if (note == null) return; // العميل قفل الدايلوج
     }
-    setState(() => _busy = true);
-    try {
-      await ref
-          .read(journeyRepositoryProvider)
-          .respondToChange(changeId, accept, note: note);
-      ref.invalidate(_reviewProvider(widget.requestId));
-    } catch (e) {
-      logError('order_review_screen._respond', e);
-      if (mounted) {
-        showOmranToast(
-          context,
-          failureFrom(e, operation: 'respond_to_change').message,
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
+    final failure = await ref
+        .read(orderReviewFlowProvider(widget.requestId).notifier)
+        .respondToChange(changeId, accept, note: note);
+    if (!mounted) return;
+    if (failure != null) showOmranToast(context, failure.message);
   }
 
   /// «اطلب عرض سعر» — يقفل مرحلة المراجعة عشان الفني يكتب العرض.
   Future<void> _requestQuote() async {
     if (_busy) return;
-    setState(() => _busy = true);
-    try {
-      await ref.read(journeyRepositoryProvider).approveReview(widget.requestId);
-      if (!mounted) return;
+    final error = await ref
+        .read(orderReviewFlowProvider(widget.requestId).notifier)
+        .requestQuote();
+    if (!mounted) return;
+    if (error != null) {
+      showOmranToast(context, error);
+    } else {
       showOmranToast(context, 'وصل طلبك للفني، هيبعتلك عرض السعر');
       context.pop();
-    } catch (e) {
-      if (!mounted) return;
-      final text = e.toString();
-      showOmranToast(
-        context,
-        text.contains('change_pending')
-            ? 'فيه طلب تعديل لسه مستني ردك'
-            : 'حصلت مشكلة، جرّب تاني.',
-      );
-    } finally {
-      if (mounted) setState(() => _busy = false);
     }
   }
 
@@ -129,7 +85,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final snap = ref.watch(_reviewProvider(widget.requestId));
+    final snap = ref.watch(orderReviewProvider(widget.requestId));
     return LiveRefresh(
       specs: [
         ('order_reviews', 'request_id', widget.requestId),
@@ -139,7 +95,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
         ('order_change_requests', 'request_id', widget.requestId),
         ('requests', 'id', widget.requestId),
       ],
-      onEvent: () => ref.invalidate(_reviewProvider(widget.requestId)),
+      onEvent: () => ref.invalidate(orderReviewProvider(widget.requestId)),
       child: Scaffold(
         appBar: JourneyAppBar(
           // الهيدر على السلم: العنوان ٢٠/٧٠٠ والرقم تحته في نفس البلوك،
@@ -151,13 +107,13 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
         ),
         body: AppRefresh(
           onRefresh: () => refreshAll(ref, <ProviderOrFamily>[
-            _reviewProvider(widget.requestId),
+            orderReviewProvider(widget.requestId),
           ]),
           child: snap.when(
             loading: () => const AppLoadingBar(),
             error: (_, __) => AppErrorState(
               title: 'مش قادرين نحمّل المراجعة',
-              onRetry: () => ref.invalidate(_reviewProvider(widget.requestId)),
+              onRetry: () => ref.invalidate(orderReviewProvider(widget.requestId)),
             ),
             data: (d) => _ReviewBody(
               data: d,
