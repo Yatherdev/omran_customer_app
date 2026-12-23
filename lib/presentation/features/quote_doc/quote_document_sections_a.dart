@@ -42,9 +42,23 @@ class _Header extends StatelessWidget {
               ],
             ),
             const SizedBox(width: 12),
+            // الختم في الفراغ بين بلوك الشركة والتواريخ — ما بياخدش سطر
+            // لوحده ولا بيسيب فراغ مستني، وبيلفّ لفة صغيرة زي ختم اتحط بإيد.
+            if (data.confidenceAr.isNotEmpty)
+              Expanded(
+                child: Center(
+                  child: Transform.rotate(
+                    angle: -0.07,
+                    child: _ConfidenceStamp(
+                      text: data.confidenceAr,
+                      estimate: data.pricingConfidence == 'estimate',
+                    ),
+                  ),
+                ),
+              ),
+            const SizedBox(width: 12),
             // الشمال: رقم العرض والتاريخ، سطر لكل واحد.
-            Expanded(
-              child: Column(
+            Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -75,7 +89,6 @@ class _Header extends StatelessWidget {
                   ],
                 ],
               ),
-            ),
           ],
         ),
         const SizedBox(height: 12),
@@ -98,17 +111,6 @@ class _Header extends StatelessWidget {
             const Expanded(child: _TitleRule()),
           ],
         ),
-        // ختم درجة التسعير: تحت عنوان الورقة وفي نصها — زي ختم الورقة،
-        // صغير وهادي، وبيبان على الورقة والـPDF بنفس الشكل.
-        if (data.confidenceAr.isNotEmpty) ...[
-          const SizedBox(height: 8),
-          Center(
-            child: _ConfidenceStamp(
-              text: data.confidenceAr,
-              estimate: data.pricingConfidence == 'estimate',
-            ),
-          ),
-        ],
       ],
     );
   }
@@ -120,44 +122,33 @@ class _Header extends StatelessWidget {
       );
 }
 
-/// ختم درجة التسعير على الورقة: دايرة رفيعة ونص صغير جوّاها، بنفس حبر ختم
-/// الورقة — مش شيب ولا بادج. التقديري حبره نحاسي عشان يبان إنه مش نهائي.
+/// ختم درجة التسعير على الورقة: مستطيل شفاف بحدود تقيلة على قد الكلمة،
+/// بيتحط في الفراغ بين الشركة والتواريخ — مش بادج ولا شيب.
 class _ConfidenceStamp extends StatelessWidget {
   const _ConfidenceStamp({required this.text, required this.estimate});
 
   final String text;
   final bool estimate;
 
-  /// قطر الختم بوحدات التصميم — صغير عشان ما يزنقش العنوان ولا التواريخ.
-  static const double _diameter = 54;
-
   @override
   Widget build(BuildContext context) {
     final ink = estimate ? AppColors.warning : AppColors.primary;
     return Container(
-      width: _diameter,
-      height: _diameter,
-      alignment: Alignment.center,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(color: ink, width: 1.1),
+        border: Border.all(color: ink, width: 1.4),
+        borderRadius: BorderRadius.circular(2),
       ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            text,
-            maxLines: 1,
-            softWrap: false,
-            style: TextStyle(
-              fontFamily: AppText.sans,
-              fontSize: context.sizes.f(8),
-              fontWeight: FontWeight.w700,
-              height: 1.1,
-              color: ink,
-            ),
-          ),
+      child: Text(
+        text,
+        maxLines: 1,
+        softWrap: false,
+        style: TextStyle(
+          fontFamily: AppText.sans,
+          fontSize: context.sizes.f(7.5),
+          fontWeight: FontWeight.w700,
+          height: 1.05,
+          color: ink,
         ),
       ),
     );
