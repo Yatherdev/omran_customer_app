@@ -86,6 +86,19 @@ final catalogRepositoryProvider = Provider<CatalogRepository>(
   (ref) => CatalogRepository(ref.watch(supabaseClientProvider)),
 );
 
+/// Signed URLs for request-media paths. المفتاح = المسارات متجمعة بـ\n
+/// (مفتاح ثابت للـprovider). المسارات الفاضية والفاشلة مش بترجع.
+final requestMediaUrlsProvider = FutureProvider.autoDispose
+    .family<Map<String, String>, String>((ref, key) async {
+  final urls = await ref
+      .watch(catalogRepositoryProvider)
+      .signedUrls('request-media', key.split('\n'));
+  return {
+    for (final e in urls.entries)
+      if (e.value.isNotEmpty) e.key: e.value,
+  };
+});
+
 /// كتالوج الأقسام: بيتقرا مرة واحدة ويفضل في الذاكرة طول الجلسة.
 ///
 /// نفس الأقسام بتتطلب من اختيار الأوضة، ومن بداية الطلب، ومن المراجعة —

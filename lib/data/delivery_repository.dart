@@ -43,3 +43,9 @@ class DeliveryRepository {
 final deliveryRepositoryProvider = Provider<DeliveryRepository>(
   (ref) => DeliveryRepository(ref.watch(supabaseClientProvider)),
 );
+
+/// تسليم الطلب — تاريخ التسليم للعداد على صفحة الإنتاج.
+final requestDeliveryProvider = FutureProvider.autoDispose
+    .family<Delivery?, String>(
+  (ref, id) => ref.watch(deliveryRepositoryProvider).fetchDelivery(id),
+);

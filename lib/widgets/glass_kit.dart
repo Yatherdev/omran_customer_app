@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/formatters.dart';
-import '../../../core/kit/app_glyphs.dart';
-import '../../../core/theme/theme.dart';
+import '../core/formatters.dart';
+import 'app_glyphs.dart';
+import '../core/theme/theme.dart';
 
 /// خلفية الشاشات: تدرّج كريمي + غسلتين دافيتين.
 class GlassPage extends StatelessWidget {

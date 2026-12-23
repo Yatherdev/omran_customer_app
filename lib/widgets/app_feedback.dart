@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/app_failure.dart';
-import '../core/kit/app_icons.dart';
+import 'app_icons.dart';
 import 'app_button.dart';
 import '../core/theme/theme.dart';
 

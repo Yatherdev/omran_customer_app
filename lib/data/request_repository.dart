@@ -284,3 +284,10 @@ const placeReadyValues = <String>{
   'under_construction',
   'design_only',
 };
+
+/// حالة الطلب بس — الطلب المتسلّم مش محتاج شريط مدة، محتاج يقول اتسلّم إمتى.
+final requestStatusProvider = FutureProvider.autoDispose
+    .family<String, String>((ref, id) async {
+      final row = await ref.watch(requestRepositoryProvider).fetchRequest(id);
+      return (row?['status'] as String?) ?? '';
+    });

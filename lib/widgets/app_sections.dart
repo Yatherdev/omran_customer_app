@@ -2,7 +2,7 @@
 // Retired database rows stay hidden via customer_visible = false — never
 // delete them, never list them here.
 
-import '../formatters.dart';
+import '../core/formatters.dart';
 import 'app_icons.dart';
 
 class OmranSection {
