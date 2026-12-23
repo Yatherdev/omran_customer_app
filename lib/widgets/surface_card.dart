@@ -18,7 +18,7 @@ class SurfaceCard extends StatelessWidget {
   final EdgeInsetsGeometry padding;
   final VoidCallback? onTap;
 
-  static const double radius = 24;
+  static const double radius = AppRadius.card;
 
   @override
   Widget build(BuildContext context) {
@@ -27,13 +27,7 @@ class SurfaceCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.card,
         borderRadius: BorderRadius.circular(radius),
-        boxShadow: const [
-          BoxShadow(
-            color: AppColors.cardLift,
-            blurRadius: 18,
-            offset: Offset(0, 6),
-          ),
-        ],
+        boxShadow: AppShadow.cardRaised,
       ),
       child: child,
     );

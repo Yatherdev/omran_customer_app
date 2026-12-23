@@ -26,23 +26,23 @@ const double _kDelayLineHeight = 1.7;
 const double _kNoteLineHeight = 1.8;
 
 // الشريط: الخط والعُقد.
-const double _kStepperNodeSize = 26;
-const double _kStepperNodeSmall = 20;
-const double _kStepperNodeBorder = 3;
-const double _kStepperNodeBorderThin = 1.4;
-const double _kStepperLineHeight = 2;
-const double _kStepperCheckSize = 12;
+const double _kStepperNodeSize = AppSize.stepNode;
+const double _kStepperNodeSmall = AppIconSize.lg;
+const double _kStepperNodeBorder = AppBorder.strong;
+const double _kStepperNodeBorderThin = AppBorder.focus;
+const double _kStepperLineHeight = AppBorder.strong;
+const double _kStepperCheckSize = AppIconSize.xs;
 
 // المعرض.
 const double _kGalleryAspectRatio = 3 / 4;
-const double _kGalleryRadius = 22;
-const double _kGalleryEmptyIconSize = 46;
+const double _kGalleryRadius = AppRadius.card;
+const double _kGalleryEmptyIconSize = AppSize.glassIconSquare;
 
 // فقاعة الملاحظة.
-const double _kAvatarSize = 40;
-const double _kAvatarIconSize = 20;
-const double _kNoteRadius = 16;
-const double _kNoteTailRadius = 4;
+const double _kAvatarSize = AppSpace.s40;
+const double _kAvatarIconSize = AppIconSize.lg;
+const double _kNoteRadius = AppRadius.card;
+const double _kNoteTailRadius = AppSpace.s4;
 
 /// «تفاصيل مرحلة التصنيع» — العنوان بيتبني من اسم المرحلة نفسها.
 String _stagePageTitle(Map<String, dynamic>? loaded, String stageKey) {

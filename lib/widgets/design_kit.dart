@@ -269,8 +269,8 @@ class OnImageBadge extends StatelessWidget {
 }
 
 // مقاسات الدايرة في مكان واحد.
-const double _kRingStroke = 8;
-const double _kRingKnobRadius = 5;
+const double _kRingStroke = AppSize.journeyDot;
+const double _kRingKnobRadius = AppSpace.s5;
 const Duration _kRingFillDuration = Duration(seconds: 5);
 const double _kRingTextWidthFactor = 0.16;
 const double _kRingNumberHeight = 1.15;

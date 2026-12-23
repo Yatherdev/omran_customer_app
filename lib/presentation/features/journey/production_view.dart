@@ -11,30 +11,25 @@ const double _kMaxContentWidth = 620;
 const double _kTabletBreakpoint = 700;
 const double _kRingSize = 160;
 const double _kRingBlockHeight = 168;
-const double _kDelayIconSize = 30;
-const double _kDeliveryButtonHeight = 52;
+const double _kDelayIconSize = AppSize.iconSquare;
+const double _kDeliveryButtonHeight = AppSize.cta;
 
 // الخط الزمني: الدواير والخط.
-const double _kDotSize = 32;
-const double _kDotBorder = 1.5;
-const double _kDotBorderCurrent = 2.5;
-const double _kDotShadowBlur = 12;
+const double _kDotSize = AppSize.iconButton;
+const double _kDotBorder = AppBorder.focus;
+const double _kDotBorderCurrent = AppBorder.strong;
 const double _kDotShadowOpacity = 0.28;
-const Offset _kDotShadowOffset = Offset(0, 4);
-const double _kLineWidth = 2;
-const double _kLineInsetX = 15;
-const double _kLineInsetY = 16;
-const double _kRowCardBlur = 18;
-const Offset _kRowCardShadowOffset = Offset(0, 6);
-const double _kChevronSize = 18;
-const double _kPhotosBadgeIconSize = 13;
+const double _kLineWidth = AppBorder.strong;
+const double _kLineInsetX = AppSpace.s16;
+const double _kLineInsetY = AppSpace.s16;
+const double _kChevronSize = AppIconSize.base;
+const double _kPhotosBadgeIconSize = AppIconSize.sm;
 
 // الكارد الزجاجي.
 const double _kGlassAccentMix = 0.12;
 const double _kGlassOpacity = 0.9;
 const double _kGlassSheenOpacity = 0.07;
-const double _kGlassBlur = 14;
-const Offset _kGlassShadowOffset = Offset(0, 4);
+
 
 /// صفحة «التنفيذ والتسليم».
 ///
@@ -310,13 +305,7 @@ class _GlassStat extends StatelessWidget {
         ),
         borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(color: AppColors.hairline.withValues(alpha: 0.9)),
-        boxShadow: const [
-          BoxShadow(
-            color: AppColors.cardLift,
-            blurRadius: _kGlassBlur,
-            offset: _kGlassShadowOffset,
-          ),
-        ],
+        boxShadow: AppShadow.card,
       ),
       // المحتوى بيصغر بدل ما يفيض لما الخط يتكبّر.
       child: FittedBox(
@@ -331,7 +320,12 @@ class _GlassStat extends StatelessWidget {
             Text(
               value,
               maxLines: 1,
-              style: text.numeral.copyWith(color: AppColors.heading),
+              // المقاس والوزن من displaySmall في الثيم، وبعيلة التطبيق
+              // (NotoSansArabic) لأن الدور ده في الثيم أميري.
+              style: text.displaySmall.copyWith(
+                fontFamily: AppText.sans,
+                color: AppColors.heading,
+              ),
             ),
           ],
         ),
@@ -567,13 +561,7 @@ class _TimelineRow extends StatelessWidget {
           ? BoxDecoration(
               color: AppColors.card,
               borderRadius: BorderRadius.circular(SurfaceCard.radius),
-              boxShadow: const [
-                BoxShadow(
-                  color: AppColors.cardLift,
-                  blurRadius: _kRowCardBlur,
-                  offset: _kRowCardShadowOffset,
-                ),
-              ],
+              boxShadow: AppShadow.cardRaised,
             )
           : null,
       child: Row(
@@ -652,8 +640,8 @@ class _TimelineDot extends StatelessWidget {
                   color: AppColors.primary.withValues(
                     alpha: _kDotShadowOpacity,
                   ),
-                  blurRadius: _kDotShadowBlur,
-                  offset: _kDotShadowOffset,
+                  blurRadius: AppShadow.cardRaised.first.blurRadius,
+                  offset: AppShadow.cardRaised.first.offset,
                 ),
               ]
             : null,
