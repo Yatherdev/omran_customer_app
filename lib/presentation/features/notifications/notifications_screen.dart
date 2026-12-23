@@ -382,6 +382,9 @@ class _NotificationRow extends StatelessWidget {
                                 ? 'تحديث على طلبك'
                                 : title,
                             softWrap: true,
+                            // كل سطر ملزوق في حافة العمود اليمين، زي باقي
+                            // صفوف التطبيق — مش في النص.
+                            textAlign: TextAlign.start,
                             style: text.cardTitle.copyWith(
                               color: AppColors.heading,
                             ),
@@ -391,6 +394,7 @@ class _NotificationRow extends StatelessWidget {
                           const SizedBox(width: AppSpace.s8),
                           Text(
                             since,
+                            textAlign: TextAlign.start,
                             style: text.caption.copyWith(
                               color: AppColors.muted,
                             ),
@@ -416,6 +420,7 @@ class _NotificationRow extends StatelessWidget {
                         body,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.start,
                         style: text.caption.copyWith(color: AppColors.ink2),
                       ),
                     ],
