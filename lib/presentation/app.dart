@@ -125,8 +125,10 @@ final routerProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     navigatorKey: rootNavigatorKey,
     // لو التطبيق جاي من «إعادة تشغيل الشاشة» بنرجع لنفس المكان على طول،
-    // من غير ما العميل يشوف السبراش تاني. غير كده بنبدأ من السبراش.
-    initialLocation: AppRecovery.takePendingLocation() ?? '/splash',
+    // من غير ما العميل يشوف سبراش. غير كده بنبدأ من الجذر على طول: سبراش
+    // الأندرويد الأصلي هو اللي بيغطي وقت التشغيل، والراوتر بيودّي العميل
+    // لوجهته من أول لحظة — من غير سبراش فلاتر تاني بعده.
+    initialLocation: AppRecovery.takePendingLocation() ?? '/',
     refreshListenable: notifier,
     // مسار مش معروف: صفحة عربية بدل صفحة الخطأ الافتراضية بتاعة الراوتر.
     errorBuilder: (BuildContext context, GoRouterState state) =>
@@ -136,7 +138,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
     redirect: (context, state) {
       final loc = state.matchedLocation;
-      // The splash gates itself and navigates to '/' when done.
+      // مسار السبراش فضل موجود للتوافق، بس مفيش حاجة بتروح عليه في التشغيل.
       if (loc == '/splash') return null;
       // رابط استعادة كلمة السر: بعد التحقق من الرابط بنودّي العميل على
       // شاشة الباسورد الجديد مرة واحدة، بدل ما الجلسة الجديدة تودّيه للرئيسية.
