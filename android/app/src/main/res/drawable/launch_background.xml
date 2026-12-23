@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Legacy splash (pre-Android 12): cream field, lockup centred. -->
+<!-- Legacy splash (pre-Android 12): نفس خلفية التطبيق، واللوك-أب في نصها
+     بنفس المقاس اللي السبراش بتاع فلاتر بيرسمه بيه. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@color/omran_splash_background" />
     <item>
-        <bitmap android:gravity="center" android:src="@drawable/splash_logo" />
+        <bitmap android:gravity="center" android:src="@drawable/splash_lockup" />
     </item>
 </layer-list>
