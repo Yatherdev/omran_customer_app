@@ -473,7 +473,9 @@ class _InspectionSheetState extends State<_InspectionSheet> {
         color: AppColors.paper,
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.sheetTop)),
       ),
-      child: Padding(
+      // المحتوى بيتزحلق لما الكيبورد يفتح، بدل ما الـColumn يتكسر.
+      // من غير كيبورد الارتفاع طبيعي زي ما هو، فالشكل في وضع الراحة مايتغيّرش.
+      child: SingleChildScrollView(
         padding: const EdgeInsetsDirectional.fromSTEB(
           AppSpace.screenPadding,
           AppSpace.screenPadding,
