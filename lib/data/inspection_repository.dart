@@ -14,7 +14,7 @@ class InspectionRepository {
     // الحالة بتيجي محسوبة من الداتابيز: الميعاد اللي عدّى من غير تنفيذ
     // بيرجع 'missed'، ومعاه can_change/can_cancel لقفل الـ٢٤ ساعة.
     final rows = await _client.rpc<dynamic>(
-      'customer_inspection_state',
+      'customer_inspection_state_v2',
       params: {'p_request_id': requestId},
     );
     if (rows is! List || rows.isEmpty) return null;
@@ -34,6 +34,27 @@ class InspectionRepository {
       'p_address': address,
       'p_note': note,
       'p_time': time == null ? null : _clock(time),
+    });
+  }
+
+  /// تغيير ميعاد نفس الحجز — مش إلغاء وطلب جديد.
+  Future<void> reschedule(
+    String bookingId,
+    DateTime date, {
+    TimeOfDay? time,
+  }) {
+    return _client.rpc<dynamic>('customer_reschedule_inspection', params: {
+      'p_booking_id': bookingId,
+      'p_date': _day(date),
+      'p_time': time == null ? null : _clock(time),
+    });
+  }
+
+  /// قرار العميل على ميعاد اقترحته الشركة: موافقة أو رفض.
+  Future<void> answerProposal(String bookingId, {required bool accept}) {
+    return _client.rpc<dynamic>('customer_answer_inspection_proposal', params: {
+      'p_booking_id': bookingId,
+      'p_accept': accept,
     });
   }
 
