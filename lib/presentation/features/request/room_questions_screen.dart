@@ -221,7 +221,9 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    ref.watch(journeyControllerProvider(widget.requestId));
+    // الاشتراك في اللي الشاشة بترسمه بس: تغيّر «بيتحفظ/اتحفظ» في الهيدر
+    // مش بيعيد بناء الشاشة كلها مع كل دوسة.
+    ref.watch(journeyControllerProvider(widget.requestId).select((s) => (s.loaded, s.rooms)));
     // الخطأ بيظهر في البانر جوه الشاشة — مفيش صفحة خطأ بتستبدل
     // الخطوة. لو مفيش أوضة اتقرّت أصلاً، المحتوى مكانه سطر خطأ
     // مختصر + «جرّب تاني» جوه نفس الإطار.

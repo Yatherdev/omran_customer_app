@@ -175,7 +175,9 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
   @override
   Widget build(BuildContext context) {
     // اشتراك في الكنترولر: أي تغيير في الطلب بيرسم الشاشة تاني.
-    ref.watch(journeyControllerProvider(widget.requestId ?? 'new'));
+    // الاشتراك في اللي الشاشة بترسمه بس: تغيّر «بيتحفظ/اتحفظ» في الهيدر
+    // مش بيعيد بناء الشاشة كلها مع كل دوسة.
+    ref.watch(journeyControllerProvider(widget.requestId ?? 'new').select((s) => (s.loaded, s.rooms, s.photos)));
 
     // أي فشل قراءة بيظهر في البانر فوق المحتوى — مفيش صفحة خطأ
     // بتستبدل الخطوة، ومحتوى الاختيار بيفضل معروض.

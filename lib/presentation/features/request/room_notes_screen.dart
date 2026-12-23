@@ -107,7 +107,9 @@ class _RoomNotesScreenState extends ConsumerState<RoomNotesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    ref.watch(journeyControllerProvider(widget.requestId));
+    // الاشتراك في اللي الشاشة بترسمه بس: تغيّر «بيتحفظ/اتحفظ» في الهيدر
+    // مش بيعيد بناء الشاشة كلها مع كل دوسة.
+    ref.watch(journeyControllerProvider(widget.requestId).select((s) => (s.loaded, s.rooms, s.photos, s.save == JourneySave.saving)));
     // الخطأ بيظهر في البانر جوه الشاشة — مفيش صفحة خطأ بتستبدل
     // الخطوة. لو مفيش أوضة اتقرّت أصلاً، مكان المحتوى سطر خطأ
     // مختصر + «جرّب تاني» جوه نفس الإطار.
