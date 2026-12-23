@@ -1,0 +1,56 @@
+import 'dart:typed_data';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/app_failure.dart';
+import '../../../core/error_log.dart';
+import 'payment_data.dart';
+
+/// حالة رفع إثبات التحويل: شغل واحد في المرة.
+class PaymentProofState {
+  const PaymentProofState({this.busy = false});
+
+  final bool busy;
+}
+
+/// رفع إثبات الدفع — مشترك بين شاشة إثبات الدفعة وشاشة التحويل،
+/// عشان الاتنين ما يتكرروش نفس منطق الإرسال والإبطال.
+class PaymentProofController
+    extends AutoDisposeFamilyNotifier<PaymentProofState, String> {
+  @override
+  PaymentProofState build(String requestId) =>
+      const PaymentProofState();
+
+  /// [requestId] هو مفتاح الـfamily. بيرجّع الخطأ أو null عند النجاح —
+  /// التنقّل بعد النجاح قرار الشاشة.
+  Future<AppFailure?> submit({
+    required String paymentId,
+    required Uint8List bytes,
+    String? reference,
+  }) async {
+    state = const PaymentProofState(busy: true);
+    try {
+      await ref.read(paymentRepositoryProvider).submitPaymentProof(
+            paymentId: paymentId,
+            requestId: arg,
+            bytes: bytes,
+            reference: reference,
+          );
+      ref.invalidate(depositPaymentProvider(arg));
+      if (paymentId.isNotEmpty) {
+        ref.invalidate(orderPaymentProvider(paymentId));
+      }
+      return null;
+    } catch (e) {
+      logError('payment_proof.submit', e);
+      return failureFrom(e, operation: 'submit_payment_proof');
+    } finally {
+      state = const PaymentProofState();
+    }
+  }
+}
+
+final paymentProofFlowProvider = NotifierProvider.autoDispose
+    .family<PaymentProofController, PaymentProofState, String>(
+  PaymentProofController.new,
+);

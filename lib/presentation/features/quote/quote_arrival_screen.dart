@@ -10,7 +10,8 @@ import '../../../core/app_error_reporter.dart';
 import '../../../data/quote_repository.dart';
 import 'quote_document.dart';
 import 'quote_shared.dart';
-import 'quote_view_screen.dart';
+import 'quote_history.dart';
+import 'quote_view_data.dart';
 import '../../../core/theme/theme.dart';
 
 class QuoteArrivalScreen extends ConsumerStatefulWidget {

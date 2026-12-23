@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/formatters.dart';
 import '../../../../core/theme/theme.dart';
-import '../../../features/payment/payment_data.dart';
+import '../../payment/payment_data.dart';
 
 /// مدخل «دفعات الطلب»: صف زي صفوف الشاشة — أيقونة، عنوان، وسهم على الشمال.
 class PaymentsEntryRow extends StatelessWidget {

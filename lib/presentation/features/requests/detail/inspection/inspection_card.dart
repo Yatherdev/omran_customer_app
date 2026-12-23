@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/app_failure.dart';
-import '../../../../core/formatters.dart';
-import '../../../../core/theme/theme.dart';
-import '../../../../data/inspection_repository.dart';
-import '../../../../widgets/omran_dialogs.dart';
-import 'space_photos_block.dart';
+import '../../../../../core/formatters.dart';
+import '../../../../../core/theme/theme.dart';
+import '../../../../../data/inspection_repository.dart';
+import '../../../../../widgets/omran_dialogs.dart';
+import '../space_photos_block.dart';
+import 'inspection_controller.dart';
 
 part 'inspection_card_sheet.dart';
 part 'inspection_card_measures.dart';
@@ -39,7 +39,8 @@ class InspectionCard extends ConsumerStatefulWidget {
 }
 
 class _InspectionCardState extends ConsumerState<InspectionCard> {
-  bool _busy = false;
+  bool get _busy =>
+      ref.watch(inspectionFlowProvider(widget.requestId)).busy;
 
   String get _status => widget.request['status'] as String? ?? '';
   bool get _needsInspection => widget.request['needs_inspection'] == true;
@@ -311,85 +312,63 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
     );
     if (picked == null || !mounted) return;
 
-    setState(() => _busy = true);
-    try {
-      final repo = ref.read(inspectionRepositoryProvider);
-      if (reschedule != null && reschedule['id'] != null) {
-        // نفس الحجز بيتغيّر — مفيش إلغاء ولا صف جديد.
-        await repo.reschedule(
-          reschedule['id'] as String,
-          picked.date,
-          time: picked.time,
-        );
-      } else {
-        if (cancelFirst != null && cancelFirst['id'] != null) {
-          await repo.cancel(cancelFirst['id'] as String);
-        }
-        await repo.request(
-          widget.requestId,
-          picked.date,
-          picked.address,
-          picked.note,
-          time: picked.time,
-        );
-      }
-      ref.invalidate(requestInspectionProvider(widget.requestId));
-      if (mounted) {
-        showOmranToast(
-          context,
-          reschedule != null
-              ? 'تم تغيير الميعاد، والشركة هتأكده.'
-              : 'تم إرسال طلب المعاينة، والشركة هتأكد الميعاد.',
-        );
-      }
-    } catch (e) {
+    final ctrl = ref.read(inspectionFlowProvider(widget.requestId).notifier);
+    final rescheduleId =
+        reschedule != null ? reschedule['id'] as String? : null;
+    final cancelFirstId =
+        cancelFirst != null ? cancelFirst['id'] as String? : null;
+    final failure = await ctrl.submitBooking(
+      date: picked.date,
+      address: picked.address,
+      note: picked.note,
+      time: picked.time,
+      rescheduleId: rescheduleId,
+      cancelFirstId: cancelFirstId,
+    );
+    if (!mounted) return;
+    if (failure != null) {
       // كود الخادم (inspection_exists / bad_date / address_required …) ليه
       // رسالة عربية محددة في failureFrom، والعميل لازم يعرف غلطه في إيه.
-      final failure = failureFrom(e, operation: 'request_inspection');
-      if (mounted) showOmranToast(context, failure.message);
-    } finally {
-      if (mounted) setState(() => _busy = false);
+      showOmranToast(context, failure.message);
+    } else {
+      showOmranToast(
+        context,
+        reschedule != null
+            ? 'تم تغيير الميعاد، والشركة هتأكده.'
+            : 'تم إرسال طلب المعاينة، والشركة هتأكد الميعاد.',
+      );
     }
   }
 
   Future<void> _answerProposal(Map<String, dynamic> row, {required bool accept}) async {
     final id = row['id'] as String?;
     if (id == null) return;
-    setState(() => _busy = true);
-    try {
-      await ref
-          .read(inspectionRepositoryProvider)
-          .answerProposal(id, accept: accept);
-      ref.invalidate(requestInspectionProvider(widget.requestId));
-      if (accept) {
-        if (mounted) showOmranToast(context, 'اتأكد الميعاد الجديد.');
-      } else {
-        // الرفض بيلغي الحجز، والعميل بيقترح ميعاد بنفسه من نفس الكارت.
-        if (!mounted) return;
-        setState(() => _busy = false);
-        await _openSheet();
-        return;
-      }
-    } catch (e) {
-      final failure = failureFrom(e, operation: 'answer_inspection_proposal');
-      if (mounted) showOmranToast(context, failure.message);
-    } finally {
-      if (mounted) setState(() => _busy = false);
+    final failure = await ref
+        .read(inspectionFlowProvider(widget.requestId).notifier)
+        .answerProposal(id, accept: accept);
+    if (!mounted) return;
+    if (failure != null) {
+      showOmranToast(context, failure.message);
+      return;
+    }
+    if (accept) {
+      showOmranToast(context, 'اتأكد الميعاد الجديد.');
+    } else {
+      // الرفض بيلغي الحجز، والعميل بيقترح ميعاد بنفسه من نفس الكارت.
+      await _openSheet();
     }
   }
 
   Future<void> _cancel(String? bookingId) async {
     if (bookingId == null) return;
-    setState(() => _busy = true);
-    try {
-      await ref.read(inspectionRepositoryProvider).cancel(bookingId);
-      ref.invalidate(requestInspectionProvider(widget.requestId));
-      if (mounted) showOmranToast(context, 'اتلغت المعاينة.');
-    } catch (e) {
-      final failure = failureFrom(e, operation: 'cancel_inspection');
-      if (mounted) showOmranToast(context, failure.message);
-    } finally {
-      if (mounted) setState(() => _busy = false);
+    final failure = await ref
+        .read(inspectionFlowProvider(widget.requestId).notifier)
+        .cancel(bookingId);
+    if (!mounted) return;
+    if (failure != null) {
+      showOmranToast(context, failure.message);
+    } else {
+      showOmranToast(context, 'اتلغت المعاينة.');
     }
   }
 
@@ -409,22 +388,19 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
     final values = (result['values'] as List).cast<Map<String, dynamic>>();
     final note = (result['note'] as String?)?.trim();
 
-    setState(() => _busy = true);
-    try {
-      await ref.read(inspectionRepositoryProvider).saveMeasurements(
-            widget.requestId,
-            values,
-            note: note == null || note.isEmpty ? null : note,
-          );
-      ref.invalidate(requestInspectionProvider(widget.requestId));
-      if (mounted) {
-        showOmranToast(context, 'وصلتنا مقاساتك، والشركة هتسعّر على أساسها.');
-      }
-    } catch (_) {
-      if (mounted) showOmranToast(context, 'مش قادرين نحفظ المقاسات دلوقتي.');
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
+    final ok = await ref
+        .read(inspectionFlowProvider(widget.requestId).notifier)
+        .saveMeasurements(
+          values,
+          note: note == null || note.isEmpty ? null : note,
+        );
+    if (!mounted) return;
+    showOmranToast(
+      context,
+      ok
+          ? 'وصلتنا مقاساتك، والشركة هتسعّر على أساسها.'
+          : 'مش قادرين نحفظ المقاسات دلوقتي.',
+    );
   }
 
   /// «٣٠ ديسمبر ٢٠٢٦، ١٠:٠٠ ص» — التاريخ والوقت قطعة واحدة مابتتقسمش.

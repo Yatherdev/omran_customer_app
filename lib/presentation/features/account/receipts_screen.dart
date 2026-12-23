@@ -8,7 +8,7 @@ import '../../../core/theme/theme.dart';
 import '../../../data/finance_repository.dart';
 import '../../../widgets/app_loading_bar.dart';
 import '../../../widgets/app_refresh.dart';
-import '../../../widgets/feedback.dart';
+import '../../../widgets/app_feedback.dart';
 import '../../../widgets/omran_back_button.dart';
 
 class ReceiptsScreen extends ConsumerWidget {

@@ -10,15 +10,15 @@ import '../../../data/auth_repository.dart';
 import '../../../data/catalog_repository.dart';
 import '../../../data/models.dart';
 import '../../../data/request_repository.dart';
-import '../../../core/kit/app_icons.dart';
+import '../../../widgets/app_icons.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_card.dart';
 import '../../../widgets/app_chip.dart';
-import '../../../widgets/feedback.dart';
+import '../../../widgets/app_feedback.dart';
 import '../../../widgets/app_flow_scaffold.dart';
 import 'journey_controller.dart';
 import 'journey_steps.dart';
-import 'section_content.dart';
+import 'summary_logic.dart';
 import '../../../widgets/app_section_label.dart';
 import '../../../widgets/app_skeleton.dart';
 import '../../../widgets/app_summary_row.dart';
@@ -124,46 +124,6 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
   }
 
   String get _section => _sectionName.isEmpty ? 'طلبك' : _sectionName;
-
-  static const _levelLabels = {
-    'economy': 'اقتصادي',
-    'balanced': 'متوازن',
-    'premium': 'فاخر',
-  };
-
-  /// One line per room: how many measurements were filled, which needs were
-  /// picked, and the style/level/door answers. Nothing here is a price.
-  String _roomDetail(RoomDraft room) {
-    final parts = <String>[
-      '${arDigits(room.fields.length)} مقاسات',
-      if ((room.style ?? '').isNotEmpty) room.style!,
-      if (_levelLabels[room.level] != null) _levelLabels[room.level]!,
-      if ((room.doors ?? '').isNotEmpty) 'فتح أبواب',
-      room.needs.isEmpty ? 'مفيش احتياجات متحددة' : room.needs.join(' · '),
-    ];
-    return parts.join(' · ');
-  }
-
-  /// سطر «ملاحظاتك»: ملاحظات الأوض زي ما العميل كتبها، أو «مفيش ملاحظات».
-  /// الملاحظات بقت على كل أوضة، فالسطر بيجمعهم بدل ما يقرا حقل قديم
-  /// مبقاش حد بيكتبه.
-  String get _notesSummary {
-    final notes = <String>[
-      for (final room in _rooms)
-        if (room.notes.trim().isNotEmpty) room.notes.trim(),
-    ];
-    if (notes.isEmpty) return 'مفيش ملاحظات';
-    final text = notes.join(' · ');
-    return text.length <= 80 ? text : '${text.substring(0, 80)}…';
-  }
-
-  /// الأوضة اللي «+» في شريط الصور بيفتح كاميرتها: الأوضة اللي آخر صورة
-  /// لها، ولو مفيش صور أو مفيش أوض، أوضة ٠. الشريط نفسه واحد زي التصميم.
-  int get _photoRoom {
-    if (_photos.isEmpty || _rooms.isEmpty) return 0;
-    final last = _photos.last.roomIndex;
-    return last < 0 || last >= _rooms.length ? 0 : last;
-  }
 
   /// «X من Y جاهزة»: من الكنترولر، اللي بيعد اللي اتحفظ فعلًا
   /// (صور + مكان + إجابات + مقاسات لكل أوضة، والأولويات على الطلب).
@@ -346,7 +306,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                       for (var i = 0; i < _rooms.length; i++) ...[
                         AppSummaryRow(
                           title: '${arDigits(i + 1)}. ${_rooms[i].nameAr}',
-                          detail: _roomDetail(_rooms[i]),
+                          detail: roomDetailSummary(_rooms[i]),
                           // تعديل الأوضة بيفتح أول خطوة فيها (الصور)،
                           // مش الأسئلة في النص.
                           onEdit: () => _edit('room/$i/camera'),
@@ -362,7 +322,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                         for (var i = 0; i < _photos.length; i++)
                           AppThumb(number: i + 1, imageUrl: _urls[_photos[i].id]),
                         AppAddThumb(
-                          onTap: () => _edit('room/$_photoRoom/camera'),
+                          onTap: () => _edit('room/${photoRoomIndex(_rooms, _photos)}/camera'),
                         ),
                       ],
                     ),
@@ -371,13 +331,13 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                     // («التصميم/المكان/المقاسات/الخامات/الاحتياجات») اتشالت.
                     AppSummaryRow(
                       title: 'الميزانية',
-                      detail: _budgetSummary(),
+                      detail: budgetSummary(_draft.project),
                       onEdit: () => _edit('budget'),
                     ),
                     const AppDivider(),
                     AppSummaryRow(
                       title: 'ملاحظاتك',
-                      detail: _notesSummary,
+                      detail: notesSummary(_rooms),
                       // الملاحظات بتتكتب في آخر خطوة جوه كل أوضة.
                       onEdit: _editNotes,
                     ),
@@ -431,25 +391,5 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
         onPressed: () => context.pop(),
       ),
     );
-  }
-
-  /// سطر الميزانية: الشريحة أو المبلغ اللي العميل كتبه.
-  String _budgetSummary() {
-    final parts = <String>[];
-    final project = _draft.project;
-    final band = project.budgetBand;
-    if (band != 'undecided') {
-      for (final b in kBudgets) {
-        if (b.key == band) parts.add(b.label);
-      }
-    }
-    final min = project.budgetMin;
-    final max = project.budgetMax;
-    if (min is num || max is num) {
-      parts.add(
-        'من ${min != null ? arDigits(min) : '—'} إلى ${max != null ? arDigits(max) : '—'}',
-      );
-    }
-    return parts.isEmpty ? 'مش متحدد' : parts.join(' · ');
   }
 }

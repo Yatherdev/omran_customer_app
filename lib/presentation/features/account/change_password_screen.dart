@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/auth_strings.dart';
-import '../../../core/kit/app_icons.dart';
+import '../../../widgets/app_icons.dart';
 import '../../../core/theme/theme.dart';
 import '../../../data/auth_error_map.dart';
 import '../../../data/auth_repository.dart';

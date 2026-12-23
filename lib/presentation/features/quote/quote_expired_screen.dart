@@ -12,7 +12,7 @@ import '../../../data/chat_repository.dart';
 import '../../../data/quote_repository.dart';
 import 'quote_document.dart';
 import 'quote_shared.dart';
-import 'quote_view_screen.dart';
+import 'quote_view_data.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_dialogs.dart';
 

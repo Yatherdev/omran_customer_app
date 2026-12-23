@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../data/auth_repository.dart';
-import '../auth_v2/widgets/auth_widgets.dart';
+import '../auth/widgets/auth_widgets.dart';
 import '../../../core/theme/theme.dart';
 
 /// Cold-start splash: the lockup reveal plays while the session check

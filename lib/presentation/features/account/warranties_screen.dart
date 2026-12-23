@@ -3,13 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/formatters.dart';
-import '../../../core/kit/app_icons.dart';
+import '../../../widgets/app_icons.dart';
 import '../../../core/theme/theme.dart';
 import '../../../data/warranty_repository.dart';
 import '../../../widgets/app_loading_bar.dart';
 import '../../../widgets/app_refresh.dart';
-import '../../../widgets/feedback.dart';
-import '../glass/glass_kit.dart';
+import '../../../widgets/app_feedback.dart';
+import '../../../widgets/glass_kit.dart';
 
 /// ضماناتي: كارت واحد، صف لكل ضمان، الحالة باللون.
 class WarrantiesScreen extends ConsumerWidget {

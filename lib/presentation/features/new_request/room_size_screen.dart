@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/nav_guard.dart';
-import '../../../core/kit/app_icons.dart';
+import '../../../widgets/app_icons.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_field.dart';
 import '../../../widgets/app_flow_body.dart';

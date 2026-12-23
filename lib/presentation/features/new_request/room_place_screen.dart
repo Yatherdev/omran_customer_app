@@ -9,7 +9,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../../data/catalog_repository.dart';
 import '../../../data/request_repository.dart';
 import '../../../core/nav_guard.dart';
-import '../../../core/kit/app_icons.dart';
+import '../../../widgets/app_icons.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_drop_zone.dart';
 import '../../../widgets/app_flow_body.dart';

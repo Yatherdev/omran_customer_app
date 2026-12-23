@@ -10,6 +10,7 @@ import 'package:go_router/go_router.dart';
 
 import 'quote_document.dart';
 import 'quote_shared.dart';
+import 'quote_history.dart';
 import '../../../core/theme/theme.dart';
 
 class QuoteOffersScreen extends ConsumerWidget {

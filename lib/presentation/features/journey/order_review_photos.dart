@@ -33,7 +33,7 @@ class _RoomPhotosState extends ConsumerState<_RoomPhotos> {
     if (photos.isEmpty) return const SizedBox.shrink();
     final paths = [for (final p in photos) p['storage_path'] as String? ?? ''];
     final urls =
-        ref.watch(_reviewPhotoUrlsProvider(paths.join('\n'))).valueOrNull ??
+        ref.watch(requestMediaUrlsProvider(paths.join('\n'))).valueOrNull ??
         const <String, String>{};
     final single = photos.length == 1;
     final totalAnnotations = photos.fold<int>(
@@ -342,30 +342,19 @@ class _ReviewFooter extends ConsumerStatefulWidget {
 }
 
 class _ReviewFooterState extends ConsumerState<_ReviewFooter> {
-  bool _sending = false;
+  bool get _sending =>
+      ref.watch(orderReviewFlowProvider(widget.requestId)).sending;
 
   Future<void> _send() async {
     if (_sending) return;
-    setState(() => _sending = true);
-    try {
-      final sent = await ref
-          .read(journeyRepositoryProvider)
-          .sendReplies(widget.requestId);
-      if (!mounted) return;
-      if (sent > 0) {
-        showOmranToast(context, 'وصلت ردودك للفني');
-      }
-      ref.invalidate(_reviewProvider(widget.requestId));
-    } catch (e) {
-      logError('order_review_screen._ReviewFooter._send', e);
-      if (mounted) {
-        showOmranToast(
-          context,
-          failureFrom(e, operation: 'send_note_replies').message,
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _sending = false);
+    final result = await ref
+        .read(orderReviewFlowProvider(widget.requestId).notifier)
+        .sendReplies();
+    if (!mounted) return;
+    if (result.failure != null) {
+      showOmranToast(context, result.failure!.message);
+    } else if (result.sent > 0) {
+      showOmranToast(context, 'وصلت ردودك للفني');
     }
   }
 
