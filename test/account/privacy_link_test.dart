@@ -28,7 +28,7 @@ void main() {
     expect(privacyPolicyUrl, 'https://yatherdev.github.io/omran-legal/');
   });
 
-  testWidgets('«حسابي» فيه صف سياسة الخصوصية وسطر تفاصيل الحذف', (tester) async {
+  testWidgets('«حسابي» فيه صف سياسة الخصوصية', (tester) async {
     var privacyTaps = 0;
     await loadAppFonts();
     await tester.binding.setSurfaceSize(const Size(390, 900));
@@ -69,12 +69,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(privacyTaps, 1);
 
-    final note = find.textContaining('إيه اللي بيتمسح وإيه اللي بيفضل');
-    expect(note, findsOneWidget);
-    await tester.ensureVisible(note);
-    await tester.pumpAndSettle();
-    await tester.tap(note);
-    await tester.pumpAndSettle();
-    expect(privacyTaps, 2);
+    // سطر تفاصيل الحذف اتشال من الشاشة، ومعناه بقى في دايلوج التأكيد.
+    expect(find.textContaining('إيه اللي بيتمسح وإيه اللي بيفضل'), findsNothing);
   });
 }

@@ -92,6 +92,7 @@ class OmranDialog extends StatelessWidget {
     required this.tone,
     this.message,
     this.note,
+    this.noteWidget,
     this.icon,
     this.child,
     this.primaryLabel,
@@ -107,6 +108,10 @@ class OmranDialog extends StatelessWidget {
 
   /// سطر تحذيري جوه كالات ملوّن (اختياري). بياخد لون النغمة.
   final String? note;
+
+  /// بديل [note] لما السطر نفسه يحتاج جزء يتضغط (زي لينك). بيترسم في نفس
+  /// الكالات الملوّن بدل النص العادي.
+  final Widget? noteWidget;
   final IconData? icon;
 
   /// محتوى إضافي بين الشرح والزرارين.
@@ -176,7 +181,7 @@ class OmranDialog extends StatelessWidget {
                 const SizedBox(height: AppSpace.s12),
                 child!,
               ],
-              if (note != null) ...[
+              if (note != null || noteWidget != null) ...[
                 const SizedBox(height: AppSpace.s12),
                 Container(
                   width: double.infinity,
@@ -187,10 +192,11 @@ class OmranDialog extends StatelessWidget {
                     borderRadius: BorderRadius.circular(AppRadius.banner),
                     border: Border.all(color: t.border),
                   ),
-                  child: Text(
-                    note!,
-                    style: text.caption.copyWith(color: AppColors.muted).copyWith( color: t.ink),
-                  ),
+                  child: noteWidget ??
+                      Text(
+                        note!,
+                        style: text.caption.copyWith(color: AppColors.muted).copyWith( color: t.ink),
+                      ),
                 ),
               ],
                     ],

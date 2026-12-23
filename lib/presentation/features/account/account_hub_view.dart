@@ -239,22 +239,6 @@ class AccountHubView extends StatelessWidget {
             danger: true,
             onTap: onDelete,
           ),
-          // تفاصيل الحذف (إيه اللي بيتمسح وإيه اللي بيفضل) على الصفحة العامة.
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpace.s12),
-            child: GestureDetector(
-              onTap: onPrivacy,
-              behavior: HitTestBehavior.opaque,
-              child: Text(
-                'إيه اللي بيتمسح وإيه اللي بيفضل — التفاصيل على سياسة الخصوصية',
-                style: AppText.of(context).caption.copyWith(
-                      color: AppColors.muted,
-                      decoration: TextDecoration.underline,
-                      decorationColor: AppColors.muted,
-                    ),
-              ),
-            ),
-          ),
         ]),
       ],
     );
