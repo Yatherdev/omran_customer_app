@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -19,7 +21,11 @@ class SplashScreen extends ConsumerStatefulWidget {
 class _SplashScreenState extends ConsumerState<SplashScreen> {
   // Single source for the reveal length: the lockup animation and the
   // minimum on-screen time are the same number.
-  static const int _revealMs = 1500;
+  static const int _revealMs = 4000;
+
+  /// مقاس اللوك-أب: ٦٢٪ من عرض الشاشة، وبحد أقصى ٢٤٢ نقطة — نفس مقاس
+  /// اللوك-أب اللي سبراش الأندرويد بيرسمه، فالتسليم بينهم مابيتنقلش.
+  static const double _maxWidth = 242;
 
   bool _revealDone = false;
   bool _sessionDone = false;
@@ -54,7 +60,10 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     return Scaffold(
       backgroundColor: AppColors.page,
       body: Center(
-        child: AuthLockup(width: width * 0.62, durationMs: _revealMs),
+        child: AuthLockup(
+          width: math.min(width * 0.62, _maxWidth),
+          durationMs: _revealMs,
+        ),
       ),
     );
   }

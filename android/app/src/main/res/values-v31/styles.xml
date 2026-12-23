@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar">
+        <!-- سبراش أندرويد ١٢+: نفس خلفية التطبيق ونفس اللوك-أب، عشان
+             التسليم لسبراش فلاتر يبان حاجة واحدة مش سبراشين. -->
         <item name="android:windowSplashScreenBackground">@color/omran_splash_background</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_icon_vector</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_icon_288</item>
         <item name="android:windowSplashScreenIconBackgroundColor">@color/splash_icon_background</item>
     </style>
 </resources>
