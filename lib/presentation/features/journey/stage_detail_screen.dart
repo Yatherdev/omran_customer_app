@@ -184,7 +184,7 @@ class _StageNoteSection extends StatelessWidget {
           'ملاحظات ورشة $stageTitle',
           style: AppText.of(
             context,
-          ).pageTitle.copyWith(color: AppColors.heading),
+          ).sectionTitle.copyWith(color: AppColors.heading),
         ),
         const SizedBox(height: AppSpace.s10),
         _NoteBubble(note: note),
@@ -284,7 +284,7 @@ class _StagePills extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           textAlign: TextAlign.center,
-                          style: text.label.copyWith(
+                          style: text.caption.copyWith(
                             color: i == index
                                 ? AppColors.heading
                                 : AppColors.faint,
@@ -339,7 +339,7 @@ class _StagePills extends StatelessWidget {
         ),
         child: Text(
           number,
-          style: text.label.copyWith(
+          style: text.caption.copyWith(
             color: AppColors.onAccent,
             fontWeight: FontWeight.w700,
           ),
@@ -358,7 +358,10 @@ class _StagePills extends StatelessWidget {
           width: _kStepperNodeBorderThin,
         ),
       ),
-      child: Text(number, style: text.label.copyWith(color: AppColors.faint)),
+      child: Text(
+        number,
+        style: text.caption.copyWith(color: AppColors.faint),
+      ),
     );
   }
 }

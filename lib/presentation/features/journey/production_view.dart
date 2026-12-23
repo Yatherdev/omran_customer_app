@@ -13,8 +13,6 @@ const double _kRingSize = 160;
 const double _kRingBlockHeight = 168;
 const double _kDelayIconSize = 30;
 const double _kDeliveryButtonHeight = 52;
-const double _kNoteLineHeight = 1.85;
-const double _kDelayTextLineHeight = 1.7;
 
 // الخط الزمني: الدواير والخط.
 const double _kDotSize = 32;
@@ -162,7 +160,7 @@ class ProductionView extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: AppText.of(
                   context,
-                ).label.copyWith(color: AppColors.faint),
+                ).caption.copyWith(color: AppColors.faint),
               ),
             ],
           ],
@@ -273,7 +271,7 @@ class _DeliveredHeadline extends StatelessWidget {
           Text(
             noteText,
             textAlign: TextAlign.center,
-            style: text.label.copyWith(color: AppColors.faint),
+            style: text.caption.copyWith(color: AppColors.faint),
           ),
         ],
       ],
@@ -328,12 +326,12 @@ class _GlassStat extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label, style: text.label.copyWith(color: AppColors.faint)),
+            Text(label, style: text.caption.copyWith(color: AppColors.muted)),
             const SizedBox(height: AppSpace.s4),
             Text(
               value,
               maxLines: 1,
-              style: text.pageTitle.copyWith(color: AppColors.primary),
+              style: text.numeral.copyWith(color: AppColors.heading),
             ),
           ],
         ),
@@ -400,7 +398,7 @@ class _CurrentStageCard extends StatelessWidget {
           const SizedBox(height: AppSpace.s4),
           Text(
             _headline,
-            style: text.pageTitle.copyWith(color: AppColors.heading),
+            style: text.sectionTitle.copyWith(color: AppColors.heading),
           ),
           if (startedOn != null) ...[
             const SizedBox(height: AppSpace.s4),
@@ -410,7 +408,7 @@ class _CurrentStageCard extends StatelessWidget {
               child: Text(
                 'بدأت $startedOn',
                 maxLines: 1,
-                style: text.label.copyWith(color: AppColors.faint),
+                style: text.caption.copyWith(color: AppColors.faint),
               ),
             ),
           ],
@@ -420,13 +418,7 @@ class _CurrentStageCard extends StatelessWidget {
             const SizedBox(height: AppSpace.s12),
             const SheetLabel('ملاحظة الورشة'),
             const SizedBox(height: AppSpace.s6),
-            Text(
-              noteText,
-              style: text.bodyLarge.copyWith(
-                color: AppColors.body,
-                height: _kNoteLineHeight,
-              ),
-            ),
+            Text(noteText, style: text.body.copyWith(color: AppColors.body)),
           ],
           if (delayText.isNotEmpty) ...[
             const SizedBox(height: AppSpace.s10),
@@ -443,10 +435,7 @@ class _CurrentStageCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     'سبب التأخير: $delayText',
-                    style: text.label.copyWith(
-                      color: AppColors.error,
-                      height: _kDelayTextLineHeight,
-                    ),
+                    style: text.body.copyWith(color: AppColors.error),
                   ),
                 ),
               ],
@@ -456,7 +445,7 @@ class _CurrentStageCard extends StatelessWidget {
             const SizedBox(height: AppSpace.s10),
             Text(
               metaText,
-              style: text.label.copyWith(color: AppColors.faint),
+              style: text.caption.copyWith(color: AppColors.faint),
             ),
           ],
         ],
@@ -693,7 +682,7 @@ class _StageLine extends StatelessWidget {
     final isDone = stage.state == StageState.done;
     final startedOn = formatDateAr(stage.happenedOn);
     final expectedOn = formatDateAr(stage.expectedOn);
-    final secondary = text.label.copyWith(color: AppColors.faint);
+    final secondary = text.caption.copyWith(color: AppColors.faint);
 
     // «بدأت …» موجودة في كارت المرحلة الحالية، فالعقدة بتقول المتوقع بس.
     final Widget? detail = switch (stage.state) {
@@ -715,9 +704,8 @@ class _StageLine extends StatelessWidget {
       children: [
         Text(
           stage.title,
-          style: text.bodyLarge.copyWith(
+          style: text.body.copyWith(
             color: isCurrent || isDone ? AppColors.heading : AppColors.body,
-            fontWeight: FontWeight.w500,
           ),
         ),
         const SizedBox(height: AppSpace.s2),

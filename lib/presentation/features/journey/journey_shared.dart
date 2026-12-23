@@ -36,16 +36,15 @@ class JourneyAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+    // نفس هيدر شاشات التطبيق القديمة بالحرف: خلفية surface، عنوان في النص
+    // بستايل الـappBarTheme، وزرار رجوع بنفس المقاس والحشو.
     return AppBar(
-      backgroundColor: background ?? AppColors.page,
+      backgroundColor: AppColors.surface,
+      foregroundColor: AppColors.heading,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
-      centerTitle: !stacked && (reference == null || reference!.isEmpty),
-      titleSpacing: stacked
-          ? 0
-          : (reference != null && reference!.isNotEmpty
-                ? AppSpace.s8
-                : NavigationToolbar.kMiddleSpacing),
+      centerTitle: true,
+      toolbarHeight: 48,
       leadingWidth: 56,
       leading: const Padding(
         padding: EdgeInsetsDirectional.only(start: 12),
@@ -89,12 +88,12 @@ class _AppBarTitle extends StatelessWidget {
         : (hasReference ? null : subtitle);
     return Column(
       mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         // العنوان بيصغر بدل ما يتقطع على الشاشات الضيقة.
         FittedBox(
           fit: BoxFit.scaleDown,
-          alignment: AlignmentDirectional.centerStart,
+          alignment: AlignmentDirectional.center,
           child: Text(
             title,
             maxLines: 1,
@@ -107,6 +106,7 @@ class _AppBarTitle extends StatelessWidget {
             small,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
             style: text.caption.copyWith(
               color: stacked ? AppColors.fieldLabel : AppColors.disabledText,
             ),

@@ -100,7 +100,7 @@ class SheetLabel extends StatelessWidget {
       text,
       style: AppText.of(
         context,
-      ).label.copyWith(color: color ?? AppColors.faint),
+      ).caption.copyWith(color: color ?? AppColors.muted),
     );
   }
 }
