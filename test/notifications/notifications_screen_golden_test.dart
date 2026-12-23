@@ -19,7 +19,11 @@ Future<void> _loadFonts() async {
     loader.addFont(Future.value(ByteData.view(File(s[1]).readAsBytesSync().buffer)));
     await loader.load();
   }
-  final iconFont = File('/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+  // خط الأيقونات من SDK عن طريق FLUTTER_ROOT — مش مسار ثابت، عشان
+  // الجولدن يبقى واحد على أي جهاز وعلى CI.
+  final root = Platform.environment['FLUTTER_ROOT'] ?? '/tmp/flutter';
+  final iconFont =
+      File('$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   if (iconFont.existsSync()) {
     final loader = FontLoader('MaterialIcons');
     loader.addFont(Future.value(ByteData.view(iconFont.readAsBytesSync().buffer)));
