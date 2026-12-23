@@ -157,7 +157,7 @@ begin
     else
       v_title := 'تحديث على طلبك';
       v_body := 'افتح طلبك عشان تشوف التفاصيل.';
-  end;
+  end case;
 
   return p_payload
          || jsonb_build_object(
@@ -381,7 +381,7 @@ begin
       'body_ar', v_body));
 
   return json_build_object('stage_id', v_stage_id);
-end $function$;
+end $$;
 
 -- ---------------------------------------------------------------------------
 -- ٦) مسار مباشر لجدول المراحل (لو حصل من غير الدالة): نص مفهوم برضه.
