@@ -4,6 +4,16 @@ import 'responsive.dart';
 
 /// مقياس الخطوط الوحيد في التطبيق: ٦ أدوار وبس.
 ///
+/// السلّم الحالي: body ١٥ · caption ١٣ · label ١٣/٥٠٠ · cardTitle ١٦ ·
+/// sectionTitle ١٧ (ارتفاع ١٫٥٥) · pageTitle ٢٢ · numeral ٣٢ · button ١٥ ·
+/// bodyLarge ١٥ · heroTitle ٢٦ · displaySmall ٢١ · display ٣٠.
+///
+/// الاستثناءات الصريحة (مسموح فيها حجم مش من السلّم، وكلها هنا في الملف ده):
+/// 1. `AppPrint` — الورقة A4 والإيصال والعقد: مقاسات مطبوعة ثابتة.
+/// 2. `AppFont` — أجزاء صغيرة جوه كارت المعاينة الكثيف (١٢–١٨) بأسماء.
+/// 3. شرائح وشارات وتاجات جوه المكوّنات نفسها بتاخد دور `caption` أو `label`
+///    من السلّم، ومفيش حجم خام ليها في أي شاشة.
+///
 /// مفيش مقاس ولا وزن خط بيتكتب بالإيد في أي شاشة أو ودجت. كل نص بياخد دوره
 /// من هنا. اللون مش جزء من الدور: بيتحدد في مكان الاستخدام عشان الأدوار تفضل
 /// ستة بس.
@@ -47,44 +57,45 @@ final class AppText {
         weight: FontWeight.w700,
       ).copyWith(fontFamily: amiri);
 
-  /// رقم كبير بخط الواجهة — ٣٤ / ٧٠٠: المبالغ والأرقام الكبيرة.
+  /// رقم كبير بخط الواجهة — ٣٢ / ٧٠٠: المبالغ والأرقام الكبيرة.
+  /// ٣٢ مش ٣٤: الأرقام العربية عريضة، و٣٤ كانت بتكسر المبلغ على سطرين.
   TextStyle get numeral =>
-      _role(size: 34, lineHeight: 46, weight: FontWeight.w700);
+      _role(size: 32, lineHeight: 43, weight: FontWeight.w700);
 
   /// عنوان الهيرو فوق الصورة — ٢٦ / ٧٠٠ / ٣٦
   TextStyle get heroTitle =>
       _role(size: 26, lineHeight: 36, weight: FontWeight.w700);
 
-  /// عنوان صفحة — ١٩ / ٧٠٠ / ٢٨
+  /// عنوان صفحة — ٢٢ / ٧٠٠ / ٣٢
   TextStyle get pageTitle =>
-      _role(size: 19, lineHeight: 28, weight: FontWeight.w700);
+      _role(size: 22, lineHeight: 32, weight: FontWeight.w700);
 
-  /// عنوان قسم — ١٥ / ٦٠٠ / ٢٣
+  /// عنوان قسم — ١٧ / ٦٠٠، ارتفاع السطر ١٫٥٥
   TextStyle get sectionTitle =>
-      _role(size: 15, lineHeight: 23, weight: FontWeight.w600);
+      _role(size: 17, lineHeight: 26, weight: FontWeight.w600);
 
-  /// عنوان بطاقة — ١٤ / ٦٠٠ / ٢٢
+  /// عنوان بطاقة — ١٦ / ٦٠٠ / ٢٥
   TextStyle get cardTitle =>
-      _role(size: 14, lineHeight: 22, weight: FontWeight.w600);
+      _role(size: 16, lineHeight: 25, weight: FontWeight.w600);
 
-  /// نص — ١٣ / ٤٠٠ / ٢٣
-  TextStyle get body => _role(size: 13, lineHeight: 22, weight: FontWeight.w400);
+  /// نص — ١٥ / ٤٠٠ / ٢٥
+  TextStyle get body => _role(size: 15, lineHeight: 25, weight: FontWeight.w400);
 
   /// نص كبير — ١٥ / ٤٠٠ / ٢٤: الملاحظات والقيم اللي بتتقرا بسرعة.
   TextStyle get bodyLarge =>
       _role(size: 15, lineHeight: 24, weight: FontWeight.w400);
 
-  /// ليبيل صغير — ١٢ / ٥٠٠ / ١٨: فوق القيم، والحالات القصيرة.
+  /// ليبيل — ١٣ / ٥٠٠ / ٢٠: فوق القيم، والحالات القصيرة.
   TextStyle get label =>
-      _role(size: 12, lineHeight: 18, weight: FontWeight.w500);
+      _role(size: 13, lineHeight: 20, weight: FontWeight.w500);
 
-  /// ملاحظة صغيرة — ١١ / ٤٠٠ / ١٨
+  /// ثانوي — ١٣ / ٤٠٠ / ٢١
   TextStyle get caption =>
-      _role(size: 11, lineHeight: 18, weight: FontWeight.w400);
+      _role(size: 13, lineHeight: 21, weight: FontWeight.w400);
 
-  /// نص زر — ١٤ / ٦٠٠ / ٢٠
+  /// نص زر — ١٥ / ٦٠٠ / ٢٢
   TextStyle get button =>
-      _role(size: 14, lineHeight: 20, weight: FontWeight.w600);
+      _role(size: 15, lineHeight: 22, weight: FontWeight.w600);
 }
 
 /// مقاسات نص مفردة للبطاقات الكثيفة (بطاقة المعاينة).
@@ -137,6 +148,12 @@ final class AppPrint {
 
   /// نص في مستند مطبوع — ١٤ / ٥٠٠
   TextStyle get body => _step(size: 14, weight: 4, height: 1.6);
+
+  /// سطر بيانات في الورقة — ١٣ / ٤٠٠
+  TextStyle get line => _step(size: 13, weight: 3, height: 22 / 13);
+
+  /// تسمية صغيرة في الورقة — ١١ / ٤٠٠
+  TextStyle get note => _step(size: 11, weight: 3, height: 18 / 11);
 
   /// سطر بيانات صغير — ١٠.٥ / ٤٠٠
   TextStyle get meta => _step(size: 10.5, weight: 3);

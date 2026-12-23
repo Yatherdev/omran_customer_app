@@ -40,6 +40,34 @@ Map<String, int> _count() {
 }
 
 void main() {
+  test('مفيش مقاس خط خام برّه app_typography.dart', () {
+    // كل مقاسات الخطوط في ملف واحد. أي `fontSize:` برّه الملف يفشل التست.
+    const typographyFile = 'lib/core/theme/app_typography.dart';
+    // استثناءات صريحة: عالم الطباعة (PDF والإيصال A4 وورقة العرض) عنده
+    // مقاساته المطبوعة الثابتة، وورقة العرض ممنوع يتغيّر شكلها.
+    bool isPrintWorld(String path) =>
+        path == 'lib/data/order_pdf.dart' ||
+        path.startsWith('lib/presentation/features/payment/receipt') ||
+        path.startsWith('lib/presentation/features/quote_doc/');
+    final offenders = <String>[];
+    for (final file in Directory('lib').listSync(recursive: true)) {
+      if (file is! File || !file.path.endsWith('.dart')) continue;
+      if (file.path == typographyFile || isPrintWorld(file.path)) continue;
+      final lines = file.readAsLinesSync();
+      for (var i = 0; i < lines.length; i++) {
+        final line = lines[i].trimLeft();
+        if (line.startsWith('//')) continue;
+        // الحجم الخام برقم هو الممنوع؛ الأسماء من AppFont مسموحة.
+        if (RegExp(r'fontSize\s*:\s*\d').hasMatch(line)) {
+          offenders.add('${file.path}:${i + 1}');
+        }
+      }
+    }
+    expect(offenders, isEmpty,
+        reason: 'مقاس خط مكتوب برّه app_typography.dart:\n'
+            '${offenders.join('\n')}');
+  });
+
   test('مفيش رقم أو لون خام جديد برّه التوكنز', () {
     final baselineFile = File('test/architecture/token_baseline.json');
     expect(baselineFile.existsSync(), isTrue,

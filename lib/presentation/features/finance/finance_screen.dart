@@ -141,7 +141,7 @@ class _FinanceBody extends StatelessWidget {
                     child: Row(
                       children: [
                         Text(
-                          'مستحق دلوقتي',
+                          'مستحق',
                           style: text.caption.copyWith(color: AppColors.warm),
                         ),
                         const SizedBox(width: 10),
