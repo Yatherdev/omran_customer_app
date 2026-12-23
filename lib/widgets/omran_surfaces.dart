@@ -346,7 +346,12 @@ class OmranWaitStepper extends StatelessWidget {
     required this.doneLabel,
     required this.currentLabel,
     required this.nextLabel,
+    this.labelWidth = 88,
   });
+
+  /// عرض خانة الاسم الواحدة. ٨٨ هي الافتراضية، وبتتقلّل على العروض
+  /// الضيقة عشان السطر مايتعداش العرض بدل ما نقصّ الاسم أو نغيّر المقاس.
+  final double labelWidth;
 
   final String doneLabel;
   final String currentLabel;
@@ -434,7 +439,7 @@ class OmranWaitStepper extends StatelessWidget {
 
   Widget _label(BuildContext context, String text, bool done, bool current) {
     return SizedBox(
-      width: 88,
+      width: labelWidth,
       child: Text(
         text,
         textAlign: TextAlign.center,
