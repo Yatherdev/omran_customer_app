@@ -205,7 +205,7 @@ class _MoneySummaryCard extends StatelessWidget {
           Text(
             'المتبقي',
             textAlign: TextAlign.center,
-            style: text.label.copyWith(color: AppColors.faint),
+            style: text.caption.copyWith(color: AppColors.muted),
           ),
           const SizedBox(height: AppSpace.s4),
           FittedBox(
@@ -408,7 +408,7 @@ class _RowsCard extends StatelessWidget {
                 title!,
                 style: AppText.of(
                   context,
-                ).pageTitle.copyWith(color: AppColors.heading),
+                ).sectionTitle.copyWith(color: AppColors.heading),
               ),
             ),
           ...children,

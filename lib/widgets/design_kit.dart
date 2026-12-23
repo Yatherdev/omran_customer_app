@@ -424,7 +424,7 @@ class _RingCenter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
-    final numberStyle = text.heroTitle.copyWith(
+    final numberStyle = text.numeral.copyWith(
       color: AppColors.heading,
       height: _kRingNumberHeight,
     );
@@ -432,7 +432,7 @@ class _RingCenter extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (label != null) ...[
-          Text(label!, style: text.label.copyWith(color: AppColors.faint)),
+          Text(label!, style: text.caption.copyWith(color: AppColors.faint)),
           const SizedBox(height: AppSpace.s2),
         ],
         Padding(
