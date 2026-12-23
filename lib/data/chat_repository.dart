@@ -374,3 +374,11 @@ final chatAttachmentUrlProvider =
     FutureProvider.autoDispose.family<String, String>((ref, path) {
   return ref.watch(chatRepositoryProvider).attachmentUrl(path);
 });
+
+/// محادثة الطلب نفسه — نفس اللي تفاصيل الطلب بتفتحها
+/// (ensure_request_conversation)، مش قايمة المحادثات.
+final requestConversationProvider = FutureProvider.autoDispose
+    .family<String, String>(
+      (ref, requestId) =>
+          ref.watch(chatRepositoryProvider).openRequestChat(requestId),
+    );

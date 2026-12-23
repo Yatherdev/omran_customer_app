@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../core/kit/app_icons.dart';
+import 'app_icons.dart';
 import '../core/offline_status.dart';
 import '../data/auth_repository.dart';
 import '../core/theme/theme.dart';

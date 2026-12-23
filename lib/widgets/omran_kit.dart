@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/formatters.dart';
-import '../core/kit/app_icons.dart';
+import 'app_icons.dart';
 import '../core/theme/theme.dart';
 
 /// ودجتس الشاشات الخمسة (المحادثة، الطلبات، الحساب، عن عمران، إثبات التحويل).

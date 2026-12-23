@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../core/kit/app_icons.dart';
+import 'app_icons.dart';
 import '../core/theme/theme.dart';
 
 /// عيلة عمران للدايلوجات والرسايل — ملف واحد، مفيش AlertDialog خام جواه.
