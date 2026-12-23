@@ -8,6 +8,8 @@ import '../../../widgets/app_photo_viewer.dart';
 import '../../../widgets/omran_dialogs.dart';
 import 'payment_data.dart';
 
+const double _kTileIconSize = 16;
+
 /// بتفتح صورة إثبات التحويل بلينك موقّع مؤقت. لو اللينك فشل بتقول للعميل
 /// السبب الحقيقي بدل «حصلت مشكلة».
 Future<void> openPaymentProof(
@@ -68,7 +70,6 @@ class PaymentRecordTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final text = AppText.of(context);
     final proof = _latest;
     final paidDate = formatDateAr(row.paidAt);
     final rejected = row.state == 'rejected' || proof?.state == 'rejected';
@@ -88,143 +89,211 @@ class PaymentRecordTile extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      row.titleAr,
-                      style: text.cardTitle.copyWith(color: AppColors.heading),
-                    ),
-                    const SizedBox(height: AppSpace.s3),
-                    Text(
-                      row.subtitleAr,
-                      style: text.caption.copyWith(color: AppColors.muted),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: AppSpace.s8),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    formatEgp(row.amountEgp),
-                    style: text.cardTitle.copyWith(color: AppColors.heading),
-                  ),
-                  if (row.stateAr.isNotEmpty && mark == null) ...[
-                    const SizedBox(height: AppSpace.s3),
-                    Text(
-                      row.stateAr,
-                      style: text.caption.copyWith(
-                        color: rejected
-                            ? AppColors.danger
-                            : row.state == 'paid'
-                            ? AppColors.deepSuccess
-                            : AppColors.primary,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-              if (mark != null) ...[
-                const SizedBox(width: AppSpace.s8),
-                mark!,
-              ],
-            ],
-          ),
+          _RecordHeader(row: row, mark: mark, rejected: rejected),
           if (paidDate.isNotEmpty && row.state == 'paid') ...[
             const SizedBox(height: AppSpace.s6),
             Text(
               'اتدفعت في $paidDate',
-              style: text.caption.copyWith(color: AppColors.quietText),
+              style: AppText.of(
+                context,
+              ).caption.copyWith(color: AppColors.quietText),
             ),
           ],
           if (proof != null) ...[
             const SizedBox(height: AppSpace.s10),
             const Divider(height: 1, color: AppColors.hairline),
             const SizedBox(height: AppSpace.s8),
-            Row(
-              children: [
-                Text(
-                  'رقم عملية التحويل',
-                  style: text.caption.copyWith(color: AppColors.muted),
-                ),
-                const SizedBox(width: AppSpace.s8),
-                Expanded(
-                  child: Text(
-                    proof.hasReference ? proof.reference : 'الإثبات مرفوع، والرقم لسه ما اتسجلش',
-                    textAlign: TextAlign.start,
-                    style: text.caption.copyWith(
-                      color: proof.hasReference
-                          ? AppColors.heading
-                          : AppColors.quieterText,
-                    ),
-                  ),
-                ),
-              ],
+            _ProofBlock(
+              proof: proof,
+              row: row,
+              rejected: rejected,
+              reason: reason,
+              onViewProof: () => openPaymentProof(context, ref, proof),
             ),
-            if (proof.stateAr.isNotEmpty && row.state != 'paid') ...[
-              const SizedBox(height: AppSpace.s4),
-              Text(
-                'الإثبات: ${proof.stateAr}',
-                style: text.caption.copyWith(
-                  color: proof.state == 'rejected'
-                      ? AppColors.danger
-                      : AppColors.primary,
-                ),
-              ),
-            ],
-            if (rejected && reason.isNotEmpty) ...[
-              const SizedBox(height: AppSpace.s4),
-              Text(
-                reason,
-                style: text.caption.copyWith(color: AppColors.danger),
-              ),
-            ],
-            if (proof.hasImage) ...[
-              const SizedBox(height: AppSpace.s2),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: TextButton.icon(
-                  onPressed: () => openPaymentProof(context, ref, proof),
-                  icon: const Icon(Icons.image_outlined, size: 16),
-                  label: Text(
-                    'شوف صورة الإثبات',
-                    style: text.caption.copyWith(color: AppColors.primary),
-                  ),
-                  style: TextButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
-                    minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                ),
-              ),
-            ],
           ],
           if (showUploadAction && onUpload != null) ...[
             const SizedBox(height: AppSpace.s2),
             Align(
               alignment: AlignmentDirectional.centerStart,
-              child: TextButton.icon(
-                onPressed: onUpload,
-                icon: const Icon(Icons.file_upload_outlined, size: 16),
-                label: Text(
-                  rejected ? 'ارفع إثبات تاني' : 'ارفع إثبات الدفع',
-                  style: text.caption.copyWith(color: AppColors.primary),
-                ),
-                style: TextButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  minimumSize: Size.zero,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
+              child: _TileTextButton(
+                icon: Icons.file_upload_outlined,
+                label: rejected ? 'ارفع إثبات تاني' : 'ارفع إثبات الدفع',
+                onPressed: onUpload!,
               ),
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// صف العنوان: اسم الدفعة والشرط، المبلغ، وعلامة الحالة في نفس العمود.
+class _RecordHeader extends StatelessWidget {
+  const _RecordHeader({
+    required this.row,
+    required this.rejected,
+    this.mark,
+  });
+
+  final OrderPaymentRow row;
+  final bool rejected;
+  final Widget? mark;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppText.of(context);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                row.titleAr,
+                style: text.cardTitle.copyWith(color: AppColors.heading),
+              ),
+              const SizedBox(height: AppSpace.s3),
+              Text(
+                row.subtitleAr,
+                style: text.caption.copyWith(color: AppColors.muted),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: AppSpace.s8),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Text(
+              formatEgp(row.amountEgp),
+              style: text.cardTitle.copyWith(color: AppColors.heading),
+            ),
+            if (row.stateAr.isNotEmpty && mark == null) ...[
+              const SizedBox(height: AppSpace.s3),
+              Text(
+                row.stateAr,
+                style: text.caption.copyWith(
+                  color: rejected
+                      ? AppColors.danger
+                      : row.state == 'paid'
+                      ? AppColors.deepSuccess
+                      : AppColors.primary,
+                ),
+              ),
+            ],
+          ],
+        ),
+        if (mark != null) ...[
+          const SizedBox(width: AppSpace.s8),
+          mark!,
+        ],
+      ],
+    );
+  }
+}
+
+/// رقم عملية التحويل وحالة الإثبات وسبب الرفض وصورة الإثبات.
+class _ProofBlock extends StatelessWidget {
+  const _ProofBlock({
+    required this.proof,
+    required this.row,
+    required this.rejected,
+    required this.reason,
+    required this.onViewProof,
+  });
+
+  final PaymentProofRow proof;
+  final OrderPaymentRow row;
+  final bool rejected;
+  final String reason;
+  final VoidCallback onViewProof;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppText.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Text(
+              'رقم عملية التحويل',
+              style: text.caption.copyWith(color: AppColors.muted),
+            ),
+            const SizedBox(width: AppSpace.s8),
+            Expanded(
+              child: Text(
+                proof.hasReference
+                    ? proof.reference
+                    : 'الإثبات مرفوع، والرقم لسه ما اتسجلش',
+                textAlign: TextAlign.start,
+                style: text.caption.copyWith(
+                  color: proof.hasReference
+                      ? AppColors.heading
+                      : AppColors.quieterText,
+                ),
+              ),
+            ),
+          ],
+        ),
+        if (proof.stateAr.isNotEmpty && row.state != 'paid') ...[
+          const SizedBox(height: AppSpace.s4),
+          Text(
+            'الإثبات: ${proof.stateAr}',
+            style: text.caption.copyWith(
+              color: proof.state == 'rejected'
+                  ? AppColors.danger
+                  : AppColors.primary,
+            ),
+          ),
+        ],
+        if (rejected && reason.isNotEmpty) ...[
+          const SizedBox(height: AppSpace.s4),
+          Text(reason, style: text.caption.copyWith(color: AppColors.danger)),
+        ],
+        if (proof.hasImage) ...[
+          const SizedBox(height: AppSpace.s2),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: _TileTextButton(
+              icon: Icons.image_outlined,
+              label: 'شوف صورة الإثبات',
+              onPressed: onViewProof,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// زرار نصي صغير جوه الصف — بنفس شكل الأزرار التانية في الكارت.
+class _TileTextButton extends StatelessWidget {
+  const _TileTextButton({
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton.icon(
+      onPressed: onPressed,
+      icon: Icon(icon, size: _kTileIconSize),
+      label: Text(
+        label,
+        style: AppText.of(context).caption.copyWith(color: AppColors.primary),
+      ),
+      style: TextButton.styleFrom(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        minimumSize: Size.zero,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       ),
     );
   }

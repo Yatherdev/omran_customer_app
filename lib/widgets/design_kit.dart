@@ -268,10 +268,18 @@ class OnImageBadge extends StatelessWidget {
   }
 }
 
-/// عدّاد الأيام: دايرة كبيرة، مسار فاتح وجزء منجز بلون البراند بتدرّج خفيف.
+// مقاسات الدايرة في مكان واحد.
+const double _kRingStroke = 8;
+const double _kRingKnobRadius = 5;
+const Duration _kRingFillDuration = Duration(seconds: 5);
+const double _kRingTextWidthFactor = 0.16;
+const double _kRingNumberHeight = 1.15;
+const double _kRingFooterHeight = 1.5;
+
+/// عدّاد الأيام: دايرة كبيرة، مسار فاتح وجزء منجز بلون البراند.
 ///
 /// لما `countTo` يتحدد، القوس والرقم بيتحرّكوا مع بعض في ٥ ثواني بـeaseOutCubic
-/// (مش لوب) وبعدها بيثبتوا. الحركة جوه الودجت نفسه، فالصفحة مش بتتبني كل فريم.
+/// مرة واحدة وبعدها بيثبتوا. الحركة جوه الودجت نفسه، فالصفحة مش بتتبني كل فريم.
 /// ولو المستخدم قافل الأنيميشن في النظام، القيمة النهائية بتظهر على طول.
 class DayRing extends StatefulWidget {
   const DayRing({
@@ -297,15 +305,12 @@ class DayRing extends StatefulWidget {
   /// السطر الصغير فوق الرقم: «يوم».
   final String? label;
 
-  /// سطر صغير تحت الرقم: «المرحلة الأولى / التصنيع».
+  /// سطر صغير تحت الرقم.
   final String? footer;
   final double size;
 
   /// الرقم اللي العدّ بيوصله. null = مفيش عدّ والرقم ثابت.
   final int? countTo;
-
-  static const double _stroke = 8;
-  static const Duration _duration = Duration(seconds: 5);
 
   @override
   State<DayRing> createState() => _DayRingState();
@@ -315,9 +320,9 @@ class _DayRingState extends State<DayRing>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: DayRing._duration,
+    duration: _kRingFillDuration,
   );
-  late final Animation<double> _curved = CurvedAnimation(
+  late final Animation<double> _progress = CurvedAnimation(
     parent: _controller,
     curve: Curves.easeOutCubic,
   );
@@ -345,96 +350,156 @@ class _DayRingState extends State<DayRing>
 
   @override
   Widget build(BuildContext context) {
-    final text = AppText.of(context);
-    final size = widget.size;
     return SizedBox(
-      width: size,
-      height: size,
+      width: widget.size,
+      height: widget.size,
       child: RepaintBoundary(
         child: Stack(
           fit: StackFit.expand,
           children: [
-            // القوس لوحده: بيتعاد رسمه بس لما الزاوية تتغيّر، وجوه
-            // RepaintBoundary فمابيرسمش باقي الصفحة.
-            AnimatedBuilder(
-              animation: _curved,
-              builder: (context, _) {
-                final v = (widget.value * _curved.value).clamp(0.0, 1.0);
-                return CustomPaint(
-                  painter: _RingPainter(
-                    value: v,
-                    repaintKey: (v * 360).round(),
-                  ),
-                );
-              },
-            ),
-            // الرقم لوحده: نص صغير بيتغيّر من نفس قيمة الـcontroller.
+            _RingArc(progress: _progress, value: widget.value),
             Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (widget.label != null) ...[
-                    Text(
-                      widget.label!,
-                      style: text.label.copyWith(color: AppColors.faint),
-                    ),
-                    const SizedBox(height: AppSpace.s2),
-                  ],
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: size * 0.16),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.baseline,
-                        textBaseline: TextBaseline.alphabetic,
-                        children: [
-                          AnimatedBuilder(
-                            animation: _curved,
-                            builder: (context, _) => Text(
-                              widget.countTo == null
-                                  ? widget.center
-                                  : formatCountAr(
-                                      (widget.countTo! * _curved.value).round(),
-                                    ),
-                              maxLines: 1,
-                              style: text.heroTitle.copyWith(
-                                color: AppColors.heading,
-                                height: 1.15,
-                              ),
-                            ),
-                          ),
-                          if (widget.caption != null) ...[
-                            const SizedBox(width: AppSpace.s4),
-                            Text(
-                              widget.caption!,
-                              maxLines: 1,
-                              style: text.heroTitle.copyWith(
-                                color: AppColors.heading,
-                                height: 1.15,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ),
-                  if (widget.footer != null) ...[
-                    const SizedBox(height: AppSpace.s4),
-                    Text(
-                      widget.footer!,
-                      textAlign: TextAlign.center,
-                      style: text.caption.copyWith(
-                        color: AppColors.faint,
-                        height: 1.5,
-                      ),
-                    ),
-                  ],
-                ],
+              child: _RingCenter(
+                progress: _progress,
+                size: widget.size,
+                center: widget.center,
+                countTo: widget.countTo,
+                label: widget.label,
+                caption: widget.caption,
+                footer: widget.footer,
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// القوس لوحده: بيتعاد رسمه بس لما الزاوية تتغيّر، وجوه RepaintBoundary
+/// فمابيرسمش باقي الصفحة.
+class _RingArc extends StatelessWidget {
+  const _RingArc({required this.progress, required this.value});
+
+  final Animation<double> progress;
+  final double value;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: progress,
+      builder: (context, _) {
+        final animated = (value * progress.value).clamp(0.0, 1.0);
+        return CustomPaint(
+          painter: _RingPainter(
+            value: animated,
+            repaintKey: (animated * 360).round(),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// محتوى الدايرة: الليبل فوق، الرقم في النص، والسطر تحت.
+class _RingCenter extends StatelessWidget {
+  const _RingCenter({
+    required this.progress,
+    required this.size,
+    required this.center,
+    required this.countTo,
+    this.label,
+    this.caption,
+    this.footer,
+  });
+
+  final Animation<double> progress;
+  final double size;
+  final String center;
+  final int? countTo;
+  final String? label;
+  final String? caption;
+  final String? footer;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppText.of(context);
+    final numberStyle = text.heroTitle.copyWith(
+      color: AppColors.heading,
+      height: _kRingNumberHeight,
+    );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (label != null) ...[
+          Text(label!, style: text.label.copyWith(color: AppColors.faint)),
+          const SizedBox(height: AppSpace.s2),
+        ],
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: size * _kRingTextWidthFactor),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                _RingNumber(
+                  progress: progress,
+                  center: center,
+                  countTo: countTo,
+                  style: numberStyle,
+                ),
+                if (caption != null) ...[
+                  const SizedBox(width: AppSpace.s4),
+                  Text(caption!, maxLines: 1, style: numberStyle),
+                ],
+              ],
+            ),
+          ),
+        ),
+        if (footer != null) ...[
+          const SizedBox(height: AppSpace.s4),
+          Text(
+            footer!,
+            textAlign: TextAlign.center,
+            style: text.caption.copyWith(
+              color: AppColors.faint,
+              height: _kRingFooterHeight,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// الرقم اللي بيعدّ من صفر للقيمة الحقيقية بنفس قيمة الـcontroller.
+class _RingNumber extends StatelessWidget {
+  const _RingNumber({
+    required this.progress,
+    required this.center,
+    required this.style,
+    this.countTo,
+  });
+
+  final Animation<double> progress;
+  final String center;
+  final int? countTo;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final target = countTo;
+    if (target == null) {
+      return Text(center, maxLines: 1, style: style);
+    }
+    return AnimatedBuilder(
+      animation: progress,
+      builder: (context, _) => Text(
+        formatCountAr((target * progress.value).round()),
+        maxLines: 1,
+        style: style,
       ),
     );
   }
@@ -451,7 +516,7 @@ class _RingPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final stroke = DayRing._stroke;
+    final stroke = _kRingStroke;
     final rect = Rect.fromLTWH(
       stroke / 2,
       stroke / 2,
@@ -485,7 +550,7 @@ class _RingPainter extends CustomPainter {
         rect.center.dx + radius * math.cos(end),
         rect.center.dy + radius * math.sin(end),
       ),
-      5,
+      _kRingKnobRadius,
       Paint()..color = AppColors.primary,
     );
   }

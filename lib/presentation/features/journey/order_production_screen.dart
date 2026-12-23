@@ -20,6 +20,9 @@ import 'production_data.dart';
 import 'production_view.dart';
 import '../../../core/json_num.dart';
 
+/// أقل نسبة تظهر على الشريط في أول يوم، عشان التنفيذ يبان إنه بدأ.
+const double _kMinProgress = 0.02;
+
 /// حالة الطلب: الطلب المتسلّم مش محتاج شريط مدة، محتاج يقول اتسلّم إمتى.
 final _requestStatusProvider = FutureProvider.autoDispose
     .family<String, String>((ref, id) async {
@@ -99,73 +102,135 @@ class OrderProductionScreen extends ConsumerWidget {
   }
 }
 
+/// حساب المدة والعدّاد — برّه الرسم، عشان الشاشة تفضل عرض بس.
+class _ProductionSummary {
+  const _ProductionSummary({
+    required this.isDone,
+    required this.readyForDelivery,
+    required this.deliveryDate,
+    required this.dayNumber,
+    required this.totalDays,
+    required this.remainingDays,
+    required this.progress,
+    required this.progressValue,
+    required this.progressNote,
+    required this.engineerMeta,
+  });
+
+  factory _ProductionSummary.from({
+    required Map<String, dynamic> data,
+    required bool isDone,
+    required bool readyForDelivery,
+    required String deliveredOn,
+  }) {
+    final leadDays = asInt(data['lead_days'], 0);
+    final elapsedDays = asInt(data['elapsed_days'], 0);
+    final deliveryDate = formatDateAr(data['delivery_date'] as String?);
+    final engineer = (data['engineer_name'] as String? ?? '').trim();
+    final engineerHours = asIntOrNull(data['engineer_hours']);
+
+    // أول يوم هو «يوم ١» مش «يوم ٠».
+    final dayNumber = elapsedDays < 0 ? 1 : elapsedDays + 1;
+    // «يوم ١ من ٣٠» معناها إن يوم واحد عدّى، فالفاضل ٢٩.
+    final remainingDays = leadDays > 0
+        ? (leadDays - dayNumber).clamp(0, leadDays)
+        : 0;
+
+    final String progressValue;
+    final String? progressNote;
+    if (isDone) {
+      progressValue = deliveredOn.isEmpty ? 'اتسلّم' : 'اتسلّم في $deliveredOn';
+      progressNote = null;
+    } else if (leadDays > 0) {
+      progressValue =
+          'يوم ${formatCountAr(dayNumber)} من ${formatCountAr(leadDays)}';
+      final left = remainingDays == 0
+          ? 'المدة خلصت، والورشة بكمّلها'
+          : 'فاضل ${formatCountAr(remainingDays)} يوم';
+      progressNote = deliveryDate.isEmpty
+          ? left
+          : '$left · التسليم المتوقع $deliveryDate';
+    } else {
+      progressValue = elapsedDays > 0
+          ? '${formatCountAr(elapsedDays)} يوم'
+          : 'لسه ما بدأش';
+      progressNote = deliveryDate.isEmpty
+          ? null
+          : 'التسليم المتوقع $deliveryDate';
+    }
+
+    // الشريط بيعكس الأيام اللي عدت، وأول يوم بيبان فيه إن التنفيذ بدأ.
+    var dayProgress = leadDays > 0
+        ? (elapsedDays / leadDays).clamp(0.0, 1.0)
+        : 0.0;
+    if (leadDays > 0 && dayProgress <= 0) {
+      dayProgress = (1 / leadDays).clamp(_kMinProgress, 1.0);
+    }
+
+    final metaParts = <String>[
+      if (engineer.isNotEmpty) 'مهندس التنفيذ: $engineer',
+      if (engineer.isNotEmpty && engineerHours != null && engineerHours > 0)
+        '${formatCountAr(engineerHours)} ساعة',
+    ];
+
+    return _ProductionSummary(
+      isDone: isDone,
+      readyForDelivery: readyForDelivery,
+      deliveryDate: deliveryDate,
+      dayNumber: dayNumber,
+      totalDays: leadDays,
+      remainingDays: remainingDays,
+      progress: dayProgress,
+      progressValue: progressValue,
+      progressNote: progressNote,
+      engineerMeta: metaParts.isEmpty ? null : metaParts.join(' · '),
+    );
+  }
+
+  final bool isDone;
+  final bool readyForDelivery;
+  final String deliveryDate;
+  final int dayNumber;
+  final int totalDays;
+  final num remainingDays;
+  final double progress;
+  final String progressValue;
+  final String? progressNote;
+  final String? engineerMeta;
+
+  /// «٢٩ يوم» — كارد «فاضل». null للطلب المتسلّم أو من غير مدة.
+  String? get daysLeft => isDone || totalDays <= 0
+      ? null
+      : '${formatCountAr(remainingDays)} يوم';
+}
+
 class _ProductionBody extends ConsumerWidget {
   const _ProductionBody({
     required this.data,
     required this.requestId,
     required this.onChat,
   });
+
   final Map<String, dynamic> data;
   final String requestId;
   final VoidCallback onChat;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final lead = asInt(data['lead_days'], 0);
-    final elapsed = asInt(data['elapsed_days'], 0);
-    final delivery = formatDateAr(data['delivery_date'] as String?);
-    final engineer = (data['engineer_name'] as String? ?? '').trim();
-    final hours = asIntOrNull(data['engineer_hours']);
-    // الطلب اللي اتسلّم خلاص: مفيش معنى لشريط «١ من ١٥ يوم».
     final status =
         ref.watch(_requestStatusProvider(requestId)).valueOrNull ?? '';
     final isDone = status == 'delivered' || status == 'closed';
-    final readyForDelivery = status == 'ready_for_delivery';
     final deliveredOn = formatDateAr(
       ref.watch(_deliveryProvider(requestId)).valueOrNull?.deliveredAt,
     );
+    final summary = _ProductionSummary.from(
+      data: data,
+      isDone: isDone,
+      readyForDelivery: status == 'ready_for_delivery',
+      deliveredOn: deliveredOn,
+    );
 
     final stages = buildStages(data, allDone: isDone);
-    final current = currentStageOf(stages);
-    // اليوم الحالي من المدة: أول يوم هو «يوم ١» مش «يوم ٠».
-    final dayNo = elapsed < 0 ? 1 : elapsed + 1;
-    // «يوم ١ من ٣٠» معناها إن يوم واحد عدّى، فالفاضل ٢٩ — نفس الحساب،
-    // مفيش رقمين بيتناقضوا على الشاشة.
-    final remaining = lead > 0 ? (lead - dayNo).clamp(0, lead) : 0;
-    final String value;
-    final String? note;
-    if (isDone) {
-      value = deliveredOn.isEmpty ? 'اتسلّم' : 'اتسلّم في $deliveredOn';
-      note = null;
-    } else if (lead > 0) {
-      value = 'يوم ${formatCountAr(dayNo)} من ${formatCountAr(lead)}';
-      final left = remaining == 0
-          ? 'المدة خلصت، والورشة بكمّلها'
-          : 'فاضل ${formatCountAr(remaining)} يوم';
-      note = delivery.isEmpty ? left : '$left · التسليم المتوقع $delivery';
-    } else {
-      value = elapsed > 0 ? '${formatCountAr(elapsed)} يوم' : 'لسه ما بدأش';
-      note = delivery.isEmpty ? null : 'التسليم المتوقع $delivery';
-    }
-
-    // الشريط بيعكس الأيام اللي عدت، وبيفضل باين إن التنفيذ بدأ من أول يوم.
-    var dayProgress = lead > 0 ? (elapsed / lead).clamp(0.0, 1.0) : 0.0;
-    // أول يوم: الشريط مش فاضي — بيبان إن التنفيذ بدأ.
-    if (lead > 0 && dayProgress <= 0) {
-      dayProgress = (1 / lead).clamp(0.02, 1.0);
-    }
-    final progress = dayProgress;
-
-    // مهندس التنفيذ وساعاته: سطر باهت جوه كارت المرحلة الحالية، مش صف لوحده.
-    final metaParts = <String>[
-      if (engineer.isNotEmpty) 'مهندس التنفيذ: $engineer',
-      if (engineer.isNotEmpty && hours != null && hours > 0)
-        '${formatCountAr(hours)} ساعة',
-    ];
-    final currentMeta = isDone || metaParts.isEmpty
-        ? null
-        : metaParts.join(' · ');
-
     final currentStage = currentStageOf(stages);
     final heroUrls =
         currentStage == null
@@ -179,35 +244,35 @@ class _ProductionBody extends ConsumerWidget {
       heroImage: heroUrls.isEmpty
           ? null
           : ref.watch(stageImageBuilderProvider)(heroUrls.first),
-      // رقم الطلب بقى في الهيدر تحت العنوان — مش مكرر فوق الصورة.
+      // رقم الطلب في الهيدر — مش مكرر فوق الصورة.
       heroBadge: null,
       progressLabel: isDone ? 'التسليم' : 'مدة التنفيذ',
-      progressValue: value,
-      progress: progress,
+      progressValue: summary.progressValue,
+      progress: summary.progress,
       showProgress: !isDone,
-      progressNote: note,
-      daysLeft: isDone || lead <= 0
+      progressNote: summary.progressNote,
+      daysLeft: summary.daysLeft,
+      deliveryDate: summary.deliveryDate.isEmpty
           ? null
-          : '${formatCountAr((lead - dayNo).clamp(0, lead))} يوم',
-      deliveryDate: delivery.isEmpty ? null : delivery,
-      currentTitle: isDone ? null : current?.title,
-      currentSubtitle: current == null
+          : summary.deliveryDate,
+      currentTitle: isDone ? null : currentStage?.title,
+      currentSubtitle: currentStage == null
           ? null
-          : (formatDateAr(current.happenedOn).isEmpty
+          : (formatDateAr(currentStage.happenedOn).isEmpty
                 ? null
-                : 'بدأت ${formatDateAr(current.happenedOn)}'),
-      currentNote: current?.note,
-      currentDelayReason: current?.delayReason,
-      currentMeta: currentMeta,
+                : 'بدأت ${formatDateAr(currentStage.happenedOn)}'),
+      currentNote: currentStage?.note,
+      currentDelayReason: currentStage?.delayReason,
+      currentMeta: isDone ? null : summary.engineerMeta,
       stages: stages,
       onChat: onChat,
       onStageTap: (stage) =>
           context.push('/order/$requestId/stage/${stage.key}'),
-      onDelivery: readyForDelivery
+      onDelivery: summary.readyForDelivery
           ? () => context.push('/request/$requestId/delivery')
           : null,
-      dayNumber: lead > 0 ? dayNo : null,
-      totalDays: lead > 0 ? lead : null,
+      dayNumber: summary.totalDays > 0 ? summary.dayNumber : null,
+      totalDays: summary.totalDays > 0 ? summary.totalDays : null,
     );
   }
 }

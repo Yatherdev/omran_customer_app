@@ -18,6 +18,40 @@ import '../payment/payment_data.dart';
 import 'journey_shared.dart';
 import 'production_data.dart';
 
+// مقاسات صفحة المرحلة في مكان واحد.
+const double _kTabletBreakpoint = 640;
+const double _kMaxContentWidth = 620;
+const double _kBottomSpace = 32;
+const double _kDelayLineHeight = 1.7;
+const double _kNoteLineHeight = 1.8;
+
+// الشريط: الخط والعُقد.
+const double _kStepperNodeSize = 26;
+const double _kStepperNodeSmall = 20;
+const double _kStepperNodeBorder = 3;
+const double _kStepperNodeBorderThin = 1.4;
+const double _kStepperLineHeight = 2;
+const double _kStepperCheckSize = 12;
+
+// المعرض.
+const double _kGalleryAspectRatio = 3 / 4;
+const double _kGalleryRadius = 22;
+const double _kGalleryEmptyIconSize = 46;
+
+// فقاعة الملاحظة.
+const double _kAvatarSize = 40;
+const double _kAvatarIconSize = 20;
+const double _kNoteRadius = 16;
+const double _kNoteTailRadius = 4;
+
+/// «تفاصيل مرحلة التصنيع» — العنوان بيتبني من اسم المرحلة نفسها.
+String _stagePageTitle(Map<String, dynamic>? loaded, String stageKey) {
+  final title = loaded == null
+      ? null
+      : buildStages(loaded).where((s) => s.key == stageKey).firstOrNull?.title;
+  return title == null ? 'تفاصيل المرحلة' : 'تفاصيل مرحلة $title';
+}
+
 class StageDetailScreen extends ConsumerWidget {
   const StageDetailScreen({
     super.key,
@@ -33,17 +67,7 @@ class StageDetailScreen extends ConsumerWidget {
     final async = ref.watch(orderStagesProvider(requestId));
     final orderNumber =
         ref.watch(orderNumberProvider(requestId)).valueOrNull ?? '';
-    // العنوان بيتبني من اسم المرحلة نفسها: «تفاصيل مرحلة التصنيع».
-    final loaded = async.valueOrNull;
-    final stageTitle = loaded == null
-        ? null
-        : buildStages(loaded)
-              .where((s) => s.key == stageKey)
-              .firstOrNull
-              ?.title;
-    final pageTitle = stageTitle == null
-        ? 'تفاصيل المرحلة'
-        : 'تفاصيل مرحلة $stageTitle';
+    final pageTitle = _stagePageTitle(async.valueOrNull, stageKey);
     return Scaffold(
       backgroundColor: AppColors.canvasTop,
       // نفس هيدر صفحة «التنفيذ والتسليم»: العنوان ورقم الطلب تحته.
@@ -107,11 +131,11 @@ class _AlbumPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = AppText.of(context);
     final width = MediaQuery.sizeOf(context).width;
     // على التابلت المحتوى بيتوسّط بعرض مقروء.
-    final side = width >= 640 ? (width - 620) / 2 : AppSpace.s16;
-    const bottomSpace = 32.0;
+    final side = width >= _kTabletBreakpoint
+        ? (width - _kMaxContentWidth) / 2
+        : AppSpace.s16;
     final happened = formatDateAr(stage.happenedOn);
     final expected = formatDateAr(stage.expectedOn);
     final note = (stage.note ?? '').trim();
@@ -121,21 +145,14 @@ class _AlbumPage extends StatelessWidget {
         side,
         AppSpace.s10,
         side,
-        bottomSpace,
+        _kBottomSpace,
       ),
       children: [
         _StagePills(stages: stages, index: index),
         const SizedBox(height: AppSpace.s16),
         _StagePhoto(urls: urls, imageFor: imageFor),
-        if (note.isNotEmpty) ...[
-          const SizedBox(height: AppSpace.s24),
-          Text(
-            'ملاحظات ورشة ${stage.title}',
-            style: text.pageTitle.copyWith(color: AppColors.heading),
-          ),
-          const SizedBox(height: AppSpace.s10),
-          _NoteBubble(note: note),
-        ],
+        if (note.isNotEmpty)
+          _StageNoteSection(stageTitle: stage.title, note: note),
         if (happened.isNotEmpty || expected.isNotEmpty) ...[
           const SizedBox(height: AppSpace.s24),
           _DatesCard(happened: happened, expected: expected),
@@ -143,31 +160,69 @@ class _AlbumPage extends StatelessWidget {
         if (stage.delayReason != null &&
             stage.delayReason!.trim().isNotEmpty) ...[
           const SizedBox(height: AppSpace.s16),
-          _card(
+          _DelayCard(reason: stage.delayReason!.trim()),
+        ],
+      ],
+    );
+  }
+}
+
+/// «ملاحظات ورشة …» + فقاعة الملاحظة.
+class _StageNoteSection extends StatelessWidget {
+  const _StageNoteSection({required this.stageTitle, required this.note});
+
+  final String stageTitle;
+  final String note;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: AppSpace.s24),
+        Text(
+          'ملاحظات ورشة $stageTitle',
+          style: AppText.of(
             context,
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const TintedIcon(
-                  icon: Icons.schedule_outlined,
-                  color: AppColors.error,
-                  tint: AppColors.redTint,
-                ),
-                const SizedBox(width: AppSpace.s12),
-                Expanded(
-                  child: Text(
-                    'سبب التأخير: ${stage.delayReason!.trim()}',
-                    style: text.body.copyWith(
-                      color: AppColors.error,
-                      height: 1.7,
-                    ),
-                  ),
-                ),
-              ],
+          ).pageTitle.copyWith(color: AppColors.heading),
+        ),
+        const SizedBox(height: AppSpace.s10),
+        _NoteBubble(note: note),
+      ],
+    );
+  }
+}
+
+/// كارت سبب التأخير.
+class _DelayCard extends StatelessWidget {
+  const _DelayCard({required this.reason});
+
+  final String reason;
+
+  @override
+  Widget build(BuildContext context) {
+    return _card(
+      context,
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const TintedIcon(
+            icon: Icons.schedule_outlined,
+            color: AppColors.error,
+            tint: AppColors.redTint,
+          ),
+          const SizedBox(width: AppSpace.s12),
+          Expanded(
+            child: Text(
+              'سبب التأخير: $reason',
+              style: AppText.of(context).body.copyWith(
+                color: AppColors.error,
+                height: _kDelayLineHeight,
+              ),
             ),
           ),
         ],
-      ],
+      ),
     );
   }
 }
@@ -187,7 +242,7 @@ class _StagePills extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, box) {
         final cell = box.maxWidth / n;
-        const nodeBox = 26.0;
+        const nodeBox = _kStepperNodeSize;
         const lineTop = nodeBox / 2 - 1;
         final trackStart = cell / 2;
         final trackWidth = cell * (n - 1);
@@ -198,14 +253,20 @@ class _StagePills extends StatelessWidget {
               start: trackStart,
               width: trackWidth,
               top: lineTop,
-              child: Container(height: 2, color: AppColors.stepTrack),
+              child: Container(
+                height: _kStepperLineHeight,
+                color: AppColors.stepTrack,
+              ),
             ),
             if (filled > 0)
               PositionedDirectional(
                 start: trackStart,
                 width: filled,
                 top: lineTop,
-                child: Container(height: 2, color: AppColors.primary),
+                child: Container(
+                  height: _kStepperLineHeight,
+                  color: AppColors.primary,
+                ),
               ),
             Row(
               children: [
@@ -248,8 +309,8 @@ class _StagePills extends StatelessWidget {
     if (i < index) {
       // مرحلة خلصت: دايرة صغيرة مليانة وعلامة صح.
       return Container(
-        width: 20,
-        height: 20,
+        width: _kStepperNodeSmall,
+        height: _kStepperNodeSmall,
         alignment: Alignment.center,
         decoration: const BoxDecoration(
           shape: BoxShape.circle,
@@ -257,7 +318,7 @@ class _StagePills extends StatelessWidget {
         ),
         child: const Icon(
           Icons.check_rounded,
-          size: 12,
+          size: _kStepperCheckSize,
           color: AppColors.onAccent,
         ),
       );
@@ -265,13 +326,16 @@ class _StagePills extends StatelessWidget {
     if (i == index) {
       // المرحلة الحالية: أكبر عُقدة، بحدود فاتحة سميكة تبرزها.
       return Container(
-        width: 26,
-        height: 26,
+        width: _kStepperNodeSize,
+        height: _kStepperNodeSize,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: AppColors.primary,
-          border: Border.all(color: AppColors.accentSoft, width: 3),
+          border: Border.all(
+            color: AppColors.accentSoft,
+            width: _kStepperNodeBorder,
+          ),
         ),
         child: Text(
           number,
@@ -283,13 +347,16 @@ class _StagePills extends StatelessWidget {
       );
     }
     return Container(
-      width: 20,
-      height: 20,
+      width: _kStepperNodeSmall,
+      height: _kStepperNodeSmall,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: AppColors.canvas,
-        border: Border.all(color: AppColors.hairline, width: 1.4),
+        border: Border.all(
+          color: AppColors.hairline,
+          width: _kStepperNodeBorderThin,
+        ),
       ),
       child: Text(number, style: text.label.copyWith(color: AppColors.faint)),
     );
@@ -324,10 +391,10 @@ class _StagePhotoState extends State<_StagePhoto> {
     final urls = widget.urls;
     if (urls.isEmpty) {
       return AspectRatio(
-        aspectRatio: 3 / 4,
+        aspectRatio: _kGalleryAspectRatio,
         child: Container(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.circular(_kGalleryRadius),
             gradient: const LinearGradient(
               begin: AlignmentDirectional.topStart,
               end: AlignmentDirectional.bottomEnd,
@@ -341,7 +408,7 @@ class _StagePhotoState extends State<_StagePhoto> {
                 icon: Icons.photo_camera_outlined,
                 color: AppColors.primary,
                 tint: AppColors.card,
-                size: 46,
+                size: _kGalleryEmptyIconSize,
               ),
               const SizedBox(height: AppSpace.s12),
               Padding(
@@ -363,9 +430,9 @@ class _StagePhotoState extends State<_StagePhoto> {
       );
     }
     return AspectRatio(
-      aspectRatio: 3 / 4,
+      aspectRatio: _kGalleryAspectRatio,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(_kGalleryRadius),
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -465,22 +532,25 @@ class _NoteBubble extends StatelessWidget {
             decoration: BoxDecoration(
               color: AppColors.inputFill,
               borderRadius: const BorderRadiusDirectional.only(
-                topStart: Radius.circular(16),
-                topEnd: Radius.circular(16),
-                bottomEnd: Radius.circular(16),
-                bottomStart: Radius.circular(4),
+                topStart: Radius.circular(_kNoteRadius),
+                topEnd: Radius.circular(_kNoteRadius),
+                bottomEnd: Radius.circular(_kNoteRadius),
+                bottomStart: Radius.circular(_kNoteTailRadius),
               ),
             ),
             child: Text(
               note,
-              style: text.body.copyWith(color: AppColors.heading, height: 1.8),
+              style: text.body.copyWith(
+                color: AppColors.heading,
+                height: _kNoteLineHeight,
+              ),
             ),
           ),
         ),
         const SizedBox(width: AppSpace.s8),
         Container(
-          width: 40,
-          height: 40,
+          width: _kAvatarSize,
+          height: _kAvatarSize,
           alignment: Alignment.center,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
@@ -489,7 +559,7 @@ class _NoteBubble extends StatelessWidget {
           ),
           child: const Icon(
             Icons.person_outline,
-            size: 20,
+            size: _kAvatarIconSize,
             color: AppColors.primary,
           ),
         ),

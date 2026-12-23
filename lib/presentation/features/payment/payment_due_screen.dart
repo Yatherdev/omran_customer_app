@@ -22,6 +22,10 @@ import '../../../core/theme/theme.dart';
 import '../../../widgets/app_refresh.dart';
 import '../../../core/json_num.dart';
 
+/// مقاسات صفحة الدفعات.
+const double _kSummaryRingSize = 168;
+const num _kPercentScale = 100;
+
 class PaymentDueScreen extends ConsumerWidget {
   const PaymentDueScreen({super.key, required this.requestId});
 
@@ -96,179 +100,298 @@ class PaymentDueScreen extends ConsumerWidget {
     List<OrderPaymentRow> rows,
     List<OrderRefundRow> refunds,
     Map<String, List<PaymentProofRow>> proofs,
-    Map<String, dynamic> cost,
+    Map<String, dynamic> costMap,
     Widget? heroImage,
     String orderNumber,
   ) {
-    final due = rows.where((r) => r.dueNow).toList();
-    final next = due.isEmpty ? null : due.first;
-    final upcoming = <OrderPaymentRow>[
-      for (final r in rows)
-        if (r.id != next?.id && r.state != 'paid') r,
-    ];
-    // المدفوع بيتعرض مع إثباته ورقمه — قبل كده كان بيختفي من الشاشة خالص
-    // بعد ما الورشة تأكده، فالعميل ماكانش شايف لا الصورة ولا الرقم.
-    final recorded = <OrderPaymentRow>[
-      for (final r in rows)
-        if (r.state == 'paid') r,
-    ];
-    num egpOf(String key) => (asNum(cost[key]) ?? 0);
-    final total = egpOf('total_egp');
-    final paid = egpOf('paid_egp');
-    final remaining = egpOf('remaining_egp');
-    final paidPct = total <= 0 ? 0 : ((paid / total) * 100).round();
+    final sections = _PaymentSections.from(rows);
+    final cost = _CostBreakdown.from(costMap);
+    void uploadFor(OrderPaymentRow row) =>
+        context.push('/pay/$requestId/proof?payment=${row.id}');
 
     return ListView(
-      padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 28),
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        AppSpace.s16,
+        AppSpace.s16,
+        AppSpace.s16,
+        28,
+      ),
       children: [
-        // كارت واحد: دايرة النسبة، المتبقي، وعمودين مدفوع/إجمالي.
-        SurfaceCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (total > 0)
-                Center(
-                  child: DayRing(
-                    value: total <= 0 ? 0 : paid / total,
-                    center: '٪${formatCountAr(paidPct)}',
-                    footer: 'مدفوع',
-                    size: 168,
-                  ),
-                ),
-              const SizedBox(height: AppSpace.s12),
-              Text(
-                'المتبقي',
-                textAlign: TextAlign.center,
-                style: AppText.of(
-                  context,
-                ).label.copyWith(color: AppColors.faint),
-              ),
-              const SizedBox(height: AppSpace.s4),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  formatEgp(remaining),
-                  textAlign: TextAlign.center,
-                  style: AppText.of(
-                    context,
-                  ).numeral.copyWith(color: AppColors.heading),
-                ),
-              ),
-              if (total > 0) ...[
-                const SizedBox(height: AppSpace.s14),
-                const Divider(height: 1, color: AppColors.hairline),
-                const SizedBox(height: AppSpace.s12),
-                IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _MoneyColumn(
-                        label: 'المدفوع',
-                        value: formatEgp(paid),
-                      ),
-                      const VerticalDivider(
-                        width: AppSpace.s16,
-                        thickness: 1,
-                        color: AppColors.hairline,
-                      ),
-                      _MoneyColumn(
-                        label: 'إجمالي الطلب',
-                        value: formatEgp(total),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-        if (upcoming.isNotEmpty || next != null) ...[
+        _MoneySummaryCard(cost: cost),
+        if (sections.dueNow != null || sections.upcoming.isNotEmpty) ...[
           const SizedBox(height: AppSpace.s12),
-          _RowsCard(
-            title: 'الدفعات القادمة',
-            children: [
-              if (next != null)
-                _DueRow(
-                  row: next,
-                  proofs: proofs[next.id] ?? const <PaymentProofRow>[],
-                  onUpload: () =>
-                      context.push('/pay/$requestId/proof?payment=${next.id}'),
-                ),
-              for (var i = 0; i < upcoming.length; i++)
-                (proofs[upcoming[i].id] ?? const <PaymentProofRow>[])
-                        .isNotEmpty
-                    ? PaymentRecordTile(
-                        row: upcoming[i],
-                        proofs: proofs[upcoming[i].id]!,
-                        onUpload: () => context.push(
-                          '/pay/$requestId/proof?payment=${upcoming[i].id}',
-                        ),
-                        mark: const _StatusMark(done: false),
-                      )
-                    : _UpcomingRow(
-                        row: upcoming[i],
-                        mark: const _StatusMark(done: false),
-                      ),
-            ],
+          _UpcomingCard(
+            dueNow: sections.dueNow,
+            upcoming: sections.upcoming,
+            proofs: proofs,
+            onUpload: uploadFor,
           ),
         ],
-        if (recorded.isNotEmpty) ...[
+        if (sections.recorded.isNotEmpty) ...[
           const SizedBox(height: AppSpace.s12),
-          _RowsCard(
-            title: 'الدفعات المسجلة',
-            children: [
-              for (final row in recorded)
-                PaymentRecordTile(
-                  row: row,
-                  proofs: proofs[row.id] ?? const <PaymentProofRow>[],
-                  showUploadAction: false,
-                  mark: const _StatusMark(done: true),
-                ),
-            ],
-          ),
+          _RecordedCard(recorded: sections.recorded, proofs: proofs),
         ],
-        if (rows.isEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: 20),
-            child: Text(
-              'لسه مفيش دفعات على الطلب ده.',
-              textAlign: TextAlign.center,
-              style: AppText.of(
-                context,
-              ).caption.copyWith(color: AppColors.quieterText),
-            ),
-          ),
+        if (rows.isEmpty) const _NoPaymentsNote(),
         const SizedBox(height: AppSpace.s16),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(
-              Icons.verified_user_outlined,
-              size: 15,
-              color: AppColors.faint,
-            ),
-            const SizedBox(width: AppSpace.s6),
-            Text(
-              'المدفوعات موثقة ومحمية بالكامل',
-              style: AppText.of(
-                context,
-              ).label.copyWith(color: AppColors.faint),
-            ),
-          ],
-        ),
+        const _ProtectedPaymentsLine(),
         if (refunds.isNotEmpty) ...[
           const SizedBox(height: AppSpace.s20),
+          _RefundsSection(refunds: refunds),
+        ],
+      ],
+    );
+  }
+}
+
+/// تقسيم الدفعات: المستحق دلوقتي، القادمة، والمسجّلة — منطق بس، من غير رسم.
+class _PaymentSections {
+  const _PaymentSections({
+    required this.dueNow,
+    required this.upcoming,
+    required this.recorded,
+  });
+
+  factory _PaymentSections.from(List<OrderPaymentRow> rows) {
+    final dueNow = rows.where((row) => row.dueNow).firstOrNull;
+    return _PaymentSections(
+      dueNow: dueNow,
+      upcoming: [
+        for (final row in rows)
+          if (row.id != dueNow?.id && row.state != 'paid') row,
+      ],
+      // المدفوع بيتعرض مع إثباته ورقمه — مش بيختفي بعد ما الورشة تأكده.
+      recorded: [
+        for (final row in rows)
+          if (row.state == 'paid') row,
+      ],
+    );
+  }
+
+  final OrderPaymentRow? dueNow;
+  final List<OrderPaymentRow> upcoming;
+  final List<OrderPaymentRow> recorded;
+}
+
+/// أرقام الكارت العلوي: الإجمالي، المدفوع، المتبقي، والنسبة.
+class _CostBreakdown {
+  const _CostBreakdown({
+    required this.total,
+    required this.paid,
+    required this.remaining,
+  });
+
+  factory _CostBreakdown.from(Map<String, dynamic> cost) {
+    num read(String key) => asNum(cost[key]) ?? 0;
+    return _CostBreakdown(
+      total: read('total_egp'),
+      paid: read('paid_egp'),
+      remaining: read('remaining_egp'),
+    );
+  }
+
+  final num total;
+  final num paid;
+  final num remaining;
+
+  bool get hasTotal => total > 0;
+  double get paidRatio => hasTotal ? paid / total : 0;
+  int get paidPercent =>
+      hasTotal ? ((paid / total) * _kPercentScale).round() : 0;
+}
+
+/// كارت واحد: دايرة النسبة، المتبقي، وعمودين مدفوع/إجمالي.
+class _MoneySummaryCard extends StatelessWidget {
+  const _MoneySummaryCard({required this.cost});
+
+  final _CostBreakdown cost;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppText.of(context);
+    return SurfaceCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (cost.hasTotal)
+            Center(
+              child: DayRing(
+                value: cost.paidRatio,
+                center: '٪${formatCountAr(cost.paidPercent)}',
+                footer: 'مدفوع',
+                size: _kSummaryRingSize,
+              ),
+            ),
+          const SizedBox(height: AppSpace.s12),
           Text(
-            'استردادات',
-            style: AppText.of(
-              context,
-            ).caption.copyWith(color: AppColors.quietText),
+            'المتبقي',
+            textAlign: TextAlign.center,
+            style: text.label.copyWith(color: AppColors.faint),
           ),
-          const SizedBox(height: AppSpace.s8),
-          for (final refund in refunds) ...[
-            _RefundTile(refund: refund),
-            const SizedBox(height: AppSpace.s10),
+          const SizedBox(height: AppSpace.s4),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              formatEgp(cost.remaining),
+              textAlign: TextAlign.center,
+              style: text.numeral.copyWith(color: AppColors.heading),
+            ),
+          ),
+          if (cost.hasTotal) ...[
+            const SizedBox(height: AppSpace.s14),
+            const Divider(height: 1, color: AppColors.hairline),
+            const SizedBox(height: AppSpace.s12),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _MoneyColumn(label: 'المدفوع', value: formatEgp(cost.paid)),
+                  const VerticalDivider(
+                    width: AppSpace.s16,
+                    thickness: 1,
+                    color: AppColors.hairline,
+                  ),
+                  _MoneyColumn(
+                    label: 'إجمالي الطلب',
+                    value: formatEgp(cost.total),
+                  ),
+                ],
+              ),
+            ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// «الدفعات القادمة»: المستحقة الأولى، وبعدها الباقي.
+class _UpcomingCard extends StatelessWidget {
+  const _UpcomingCard({
+    required this.dueNow,
+    required this.upcoming,
+    required this.proofs,
+    required this.onUpload,
+  });
+
+  final OrderPaymentRow? dueNow;
+  final List<OrderPaymentRow> upcoming;
+  final Map<String, List<PaymentProofRow>> proofs;
+  final ValueChanged<OrderPaymentRow> onUpload;
+
+  @override
+  Widget build(BuildContext context) {
+    final due = dueNow;
+    return _RowsCard(
+      title: 'الدفعات القادمة',
+      children: [
+        if (due != null)
+          _DueRow(
+            row: due,
+            proofs: proofs[due.id] ?? const <PaymentProofRow>[],
+            onUpload: () => onUpload(due),
+          ),
+        for (final row in upcoming)
+          (proofs[row.id] ?? const <PaymentProofRow>[]).isNotEmpty
+              ? PaymentRecordTile(
+                  row: row,
+                  proofs: proofs[row.id]!,
+                  onUpload: () => onUpload(row),
+                  mark: const _StatusMark(done: false),
+                )
+              : _UpcomingRow(row: row, mark: const _StatusMark(done: false)),
+      ],
+    );
+  }
+}
+
+/// «الدفعات المسجلة»: كل دفعة مدفوعة بإثباتها.
+class _RecordedCard extends StatelessWidget {
+  const _RecordedCard({required this.recorded, required this.proofs});
+
+  final List<OrderPaymentRow> recorded;
+  final Map<String, List<PaymentProofRow>> proofs;
+
+  @override
+  Widget build(BuildContext context) {
+    return _RowsCard(
+      title: 'الدفعات المسجلة',
+      children: [
+        for (final row in recorded)
+          PaymentRecordTile(
+            row: row,
+            proofs: proofs[row.id] ?? const <PaymentProofRow>[],
+            showUploadAction: false,
+            mark: const _StatusMark(done: true),
+          ),
+      ],
+    );
+  }
+}
+
+/// سطر «لسه مفيش دفعات على الطلب ده».
+class _NoPaymentsNote extends StatelessWidget {
+  const _NoPaymentsNote();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpace.s20),
+      child: Text(
+        'لسه مفيش دفعات على الطلب ده.',
+        textAlign: TextAlign.center,
+        style: AppText.of(
+          context,
+        ).caption.copyWith(color: AppColors.quieterText),
+      ),
+    );
+  }
+}
+
+/// سطر الدرع تحت الدفعات.
+class _ProtectedPaymentsLine extends StatelessWidget {
+  const _ProtectedPaymentsLine();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        const Icon(
+          Icons.verified_user_outlined,
+          size: 15,
+          color: AppColors.faint,
+        ),
+        const SizedBox(width: AppSpace.s6),
+        Text(
+          'المدفوعات موثقة ومحمية بالكامل',
+          style: AppText.of(context).label.copyWith(color: AppColors.faint),
+        ),
+      ],
+    );
+  }
+}
+
+/// قسم الاستردادات.
+class _RefundsSection extends StatelessWidget {
+  const _RefundsSection({required this.refunds});
+
+  final List<OrderRefundRow> refunds;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'استردادات',
+          style: AppText.of(
+            context,
+          ).caption.copyWith(color: AppColors.quietText),
+        ),
+        const SizedBox(height: AppSpace.s8),
+        for (final refund in refunds) ...[
+          _RefundTile(refund: refund),
+          const SizedBox(height: AppSpace.s10),
         ],
       ],
     );

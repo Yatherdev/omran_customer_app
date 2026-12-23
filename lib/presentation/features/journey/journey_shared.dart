@@ -7,6 +7,8 @@ import '../../../widgets/app_image.dart';
 /// Shared pieces for the order journey screens. Each exists once.
 
 /// Pushed-screen app bar: back chevron, centred title, trailing reference.
+const double _kReferenceChipMaxWidth = 130;
+
 class JourneyAppBar extends StatelessWidget implements PreferredSizeWidget {
   const JourneyAppBar(
       {super.key,
@@ -49,85 +51,105 @@ class JourneyAppBar extends StatelessWidget implements PreferredSizeWidget {
         padding: EdgeInsetsDirectional.only(start: 12),
         child: OmranBackButton(),
       ),
-      title: stacked
-          ? Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // السلم: عنوان الشاشة ٢٠/٧٠٠، والرقم ١٠/٤٠٠ تحته.
-                // العنوان بيصغر بدل ما يتقطع على الشاشات الضيقة.
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Text(title,
-                      maxLines: 1,
-                      softWrap: false,
-                      style:
-                          AppText.of(context).pageTitle.copyWith(color: AppColors.heading)),
-                ),
-                if (reference != null && reference!.isNotEmpty)
-                  Text(reference!,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.of(context)
-                          .caption.copyWith(color: AppColors.muted)
-                          .copyWith(color: AppColors.fieldLabel)),
-              ],
-            )
-          : Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // العنوان بيصغر بدل ما يتقطع على الشاشات الضيقة.
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Text(title,
-                      maxLines: 1,
-                      softWrap: false,
-                      style: AppText.of(context)
-                          .pageTitle
-                          .copyWith(color: AppColors.heading)),
-                ),
-                if (subtitle != null && (reference == null || reference!.isEmpty))
-                  Text(subtitle!,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.of(context).caption.copyWith(color: AppColors.muted)
-                          .copyWith(color: AppColors.disabledText)),
-              ],
-            ),
+      title: _AppBarTitle(
+        title: title,
+        reference: reference,
+        subtitle: subtitle,
+        stacked: stacked,
+      ),
       actions: [
         // كود الطلب في شيب صغير على الشمال، والعنوان على اليمين.
-        if (!stacked && reference != null && reference!.isNotEmpty)
-          Padding(
-            padding: const EdgeInsetsDirectional.only(end: 16),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 130),
-                child: Container(
-                  padding: const EdgeInsetsDirectional.symmetric(
-                    horizontal: AppSpace.s10,
-                    vertical: AppSpace.s4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.inputFill,
-                    borderRadius: BorderRadius.circular(AppRadius.pill),
-                  ),
-                  child: Text(reference!,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.of(context)
-                          .caption
-                          .copyWith(
-                            color: AppColors.body,
-                            fontWeight: FontWeight.w600,
-                          )),
-                ),
-              ),
+        if (!stacked && (reference ?? '').isNotEmpty)
+          _ReferenceChip(reference: reference!),
+      ],
+    );
+  }
+}
+
+/// عنوان الهيدر: العنوان، وتحته الرقم أو السطر الصغير.
+class _AppBarTitle extends StatelessWidget {
+  const _AppBarTitle({
+    required this.title,
+    required this.stacked,
+    this.reference,
+    this.subtitle,
+  });
+
+  final String title;
+  final bool stacked;
+  final String? reference;
+  final String? subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppText.of(context);
+    final hasReference = (reference ?? '').isNotEmpty;
+    final small = stacked
+        ? (hasReference ? reference : null)
+        : (hasReference ? null : subtitle);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // العنوان بيصغر بدل ما يتقطع على الشاشات الضيقة.
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(
+            title,
+            maxLines: 1,
+            softWrap: false,
+            style: text.pageTitle.copyWith(color: AppColors.heading),
+          ),
+        ),
+        if (small != null)
+          Text(
+            small,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: text.caption.copyWith(
+              color: stacked ? AppColors.fieldLabel : AppColors.disabledText,
             ),
           ),
       ],
+    );
+  }
+}
+
+/// شيب كود الطلب على شمال الهيدر.
+class _ReferenceChip extends StatelessWidget {
+  const _ReferenceChip({required this.reference});
+
+  final String reference;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: 16),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: _kReferenceChipMaxWidth),
+          child: Container(
+            padding: const EdgeInsetsDirectional.symmetric(
+              horizontal: AppSpace.s10,
+              vertical: AppSpace.s4,
+            ),
+            decoration: BoxDecoration(
+              color: AppColors.inputFill,
+              borderRadius: BorderRadius.circular(AppRadius.pill),
+            ),
+            child: Text(
+              reference,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppText.of(context).caption.copyWith(
+                color: AppColors.body,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
