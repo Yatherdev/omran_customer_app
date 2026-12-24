@@ -406,6 +406,16 @@ const Map<String, KnownCode> kProjectCodes = <String, KnownCode>{
     'مفيش عقد على الطلب ده لسه.',
     AppFailureKind.conflict,
   ),
+  'err_quote_not_accepted': KnownCode(
+    'CONTRACT-QUOTE',
+    'لازم تقبل عرض السعر الأول، والعقد بيتوقّع بعدها.',
+    AppFailureKind.conflict,
+  ),
+  'err_payments_missing': KnownCode(
+    'CONTRACT-PAY',
+    'الطلب محتاج تصليح من الفريق قبل التوقيع.',
+    AppFailureKind.conflict,
+  ),
   'err_stage_limit': KnownCode(
     'STAGE-LIMIT',
     'مش بنقدر ننقل للمرحلة دي دلوقتي.',
