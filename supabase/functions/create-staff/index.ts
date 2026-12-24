@@ -5,15 +5,14 @@
 // Deploy: supabase functions deploy create-staff
 // Invoke:  POST /functions/v1/create-staff
 // Body:    { "email": "...", "password": "...", "full_name": "...",
-//            "role": "expert|customer_service|management|owner|carpenter|workshop_worker|resources",
+//            "role": "expert|management|owner|carpenter|resources",
 //            "employee_code": "optional" }
 // Auth:    caller JWT must belong to an active staff member with role 'owner'.
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const STAFF_ROLES = [
-  'owner', 'management', 'expert', 'customer_service',
-  'carpenter', 'workshop_worker', 'resources',
+  'owner', 'management', 'expert', 'carpenter', 'resources',
 ];
 
 Deno.serve(async (req) => {
