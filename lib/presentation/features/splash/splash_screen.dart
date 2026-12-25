@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,9 +6,17 @@ import '../../../data/auth_repository.dart';
 import '../auth/widgets/auth_widgets.dart';
 import '../../../core/theme/theme.dart';
 
-/// Cold-start splash: the lockup reveal plays while the session check
-/// resolves. The splash ends when both are done, whichever is later — never
-/// held past the session check by more than the reveal itself.
+/// سبراش البداية: هو السبراش الوحيد. نافذة أندرويد الافتتاحية بترسم نفس
+/// اللوك-أب بنفس المقاس وفي نفس المكان وبإيد واحدة، والشاشة دي بتكمّل
+/// عليه، فالتسليم من النافذة للشاشة مش بيبان.
+///
+/// الحركة: مربّع الـR بيبدأ شبه شفاف ويفضح على ٤ ثواني، والحرف بيبان مع
+/// فتح اللون. النافذة الافتتاحية بترسم **أول فريم** من الحركة دي بالظبط،
+/// فالتسليم مش بيبان والحركة بتكمل من مكانها.
+///
+/// المدة: ٤ ثواني كحد أدنى، مش قطع. لو التطبيق لسه بيقوم بعد الأربعة،
+/// الشاشة بتفضل لحد ما يبقى جاهز وبعدها بتسلّم — عمرها ما بتختفي على شاشة
+/// نصّها مبني.
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
@@ -19,51 +25,67 @@ class SplashScreen extends ConsumerStatefulWidget {
 }
 
 class _SplashScreenState extends ConsumerState<SplashScreen> {
-  // Single source for the reveal length: the lockup animation and the
-  // minimum on-screen time are the same number.
-  static const int _revealMs = 4000;
+  /// مدة الحركة = أقصر مدة تفضل فيها الشاشة: الحركة بتخلص في نفس اللحظة
+  /// اللي الشاشة مسموح لها تسيب فيها.
+  static const int _minMs = 4000;
 
-  /// مقاس اللوك-أب: ٦٢٪ من عرض الشاشة، وبحد أقصى ٢٤٢ نقطة — نفس مقاس
-  /// اللوك-أب اللي سبراش الأندرويد بيرسمه، فالتسليم بينهم مابيتنقلش.
-  static const double _maxWidth = 242;
+  /// سقف انتظار البروفايل: شبكة معلّقة ماينفعش تحبس العميل على السبراش
+  /// للأبد. لو عدّى، بنكمّل والشاشات نفسها بتعرض حالتها.
+  static const int _readyCapMs = 10000;
 
-  bool _revealDone = false;
-  bool _sessionDone = false;
+  /// مقاس اللوك-أب: ٢٤٢ نقطة بالظبط — نفس مقاس الـbitmap اللي نافذة
+  /// أندرويد الافتتاحية بترسمه، على أي عرض شاشة. أي نسبة من عرض الشاشة
+  /// كانت بتخلي المقاسين يختلفوا على التليفونات الضيقة.
+  static const double _width = 242;
+
+  bool _minDone = false;
+  bool _ready = false;
 
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(milliseconds: _revealMs), () {
+    Future.delayed(const Duration(milliseconds: _minMs), () {
       if (!mounted) return;
-      _revealDone = true;
+      _minDone = true;
       _leaveIfReady();
     });
-    // The first auth-state emission is the session check.
-    ref.read(authStateProvider.future).then((_) {
-      _sessionDone = true;
-      _leaveIfReady();
-    }, onError: (_) {
-      _sessionDone = true;
-      _leaveIfReady();
-    });
+    _prepare();
+  }
+
+  /// الشاشة اللي بعد السبراش لازم تبقى جاهزة قبل ما نسيب: فحص الجلسة،
+  /// ولو فيه جلسة، البروفايل — عشان الراوتر مايبعتهوش لشاشة إكمال البيانات
+  /// بعد ما السبراش اختفى.
+  Future<void> _prepare() async {
+    try {
+      await ref.read(authStateProvider.future);
+      if (ref.read(authRepositoryProvider).isSignedIn) {
+        await ref.read(profileProvider.future).timeout(
+              const Duration(milliseconds: _readyCapMs),
+              onTimeout: () => null,
+            );
+      }
+    } catch (_) {
+      // أي فشل هنا مش بيمنع الدخول: الشاشات نفسها بتعرض أخطاءها.
+    }
+    if (!mounted) return;
+    _ready = true;
+    _leaveIfReady();
   }
 
   void _leaveIfReady() {
-    if (!mounted || !_revealDone || !_sessionDone) return;
+    if (!mounted || !_minDone || !_ready) return;
     // '/' redirects to /home or /auth/login based on the session.
     context.go('/');
   }
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.sizeOf(context).width;
     return Scaffold(
       backgroundColor: AppColors.page,
-      body: Center(
-        child: AuthLockup(
-          width: math.min(width * 0.62, _maxWidth),
-          durationMs: _revealMs,
-        ),
+      body: const Center(
+        // أول فريم من الحركة = اللي النافذة الافتتاحية سايباه، فمفيش
+        // إعادة رسم للعلامة، والحركة بتكمل من غير أي وقفة.
+        child: AuthLockup(width: _width, durationMs: _minMs),
       ),
     );
   }
