@@ -145,13 +145,7 @@ class _DeliveryRatingMomentState extends ConsumerState<DeliveryRatingMoment>
             ),
             borderRadius: BorderRadius.circular(AppRadius.card + 8),
             border: Border.all(color: AppColors.hairline),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x3D2A1D14),
-                blurRadius: 34,
-                offset: Offset(0, 18),
-              ),
-            ],
+            boxShadow: AppShadow.sheet,
           ),
           padding: const EdgeInsets.fromLTRB(
               AppSpace.s18, AppSpace.s16, AppSpace.s18, AppSpace.s16),
