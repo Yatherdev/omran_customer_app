@@ -139,31 +139,6 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
         draft: _request?['draft'] == true,
       );
 
-  /// مداخل المراحل اللي ليها شاشة جاهزة ومش موصولة بأي زرار:
-  /// «الطلب زي ما استلمته» بعد التعاقد، و«الاستلام والتقييم والضمان» من
-  /// لحظة ما الطلب يبقى جاهز للتسليم. الشكل: نفس أزرار الشاشة الموجودة.
-  List<Widget> _entries(BuildContext context) {
-    final id = widget.requestId;
-    final status = _request?['status'] as String?;
-    final canDeliver = status == 'ready_for_delivery' ||
-        status == 'delivered' ||
-        status == 'closed';
-    final rows = <Widget>[
-      if (canDeliver)
-        AppButton(
-          label: 'الاستلام والتقييم والضمان',
-          onPressed: () => context.push('/request/$id/delivery'),
-        ),
-    ];
-    if (rows.isEmpty) return const <Widget>[];
-    return <Widget>[
-      for (var i = 0; i < rows.length; i++) ...[
-        if (i > 0) const SizedBox(height: AppSpace.x3),
-        rows[i],
-      ],
-    ];
-  }
-
   /// إلغاء الطلب: حوار تأكيد بمكوّنات التطبيق، وبعدها إعادة تحميل.
   Future<void> _cancel() async {
     final action = _cancelAction;
@@ -202,7 +177,6 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
     // لايف: أي تغيير في طلبات/عروض/دفعات/مراحل بيعيد تحميل الشاشة في
     // مكانها — من غير ما العميل يقفل ويفتح تاني.
     ref.listen(realtimeDbTickProvider, (_, __) => _load());
-    final entries = _entries(context);
     return AppFlowScaffold(
       title: 'متابعة الطلب',
       onRefresh: _load,
@@ -268,10 +242,6 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
                                   )
                               : null,
                     ),
-                    if (entries.isNotEmpty) ...[
-                      const SizedBox(height: AppSpace.x4),
-                      ...entries,
-                    ],
                     // الإلغاء: مسودة أو طلب لسه ما اتعاقدش — بحوار تأكيد،
                     // ونفس مكوّنات الشاشة.
                     if (_cancelAction != RequestCancelAction.none) ...[

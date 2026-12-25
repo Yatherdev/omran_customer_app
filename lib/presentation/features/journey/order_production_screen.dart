@@ -125,9 +125,6 @@ class _ProductionBody extends ConsumerWidget {
       onChat: onChat,
       onStageTap: (stage) =>
           context.push('/order/$requestId/stage/${stage.key}'),
-      onDelivery: summary.readyForDelivery
-          ? () => context.push('/request/$requestId/delivery')
-          : null,
       dayNumber: summary.totalDays > 0 ? summary.dayNumber : null,
       totalDays: summary.totalDays > 0 ? summary.totalDays : null,
     );

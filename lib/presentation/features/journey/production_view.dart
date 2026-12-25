@@ -16,7 +16,6 @@ const double _kTabletBreakpoint = 700;
 const double _kRingSize = 160;
 const double _kRingBlockHeight = 168;
 const double _kDelayIconSize = AppSize.iconSquare;
-const double _kDeliveryButtonHeight = AppSize.cta;
 
 // الخط الزمني: الدواير والخط.
 const double _kDotSize = AppSize.iconButton;
@@ -51,7 +50,6 @@ class ProductionView extends StatelessWidget {
     this.showProgress = true,
     required this.stages,
     required this.onChat,
-    this.onDelivery,
     this.currentTitle,
     this.currentNote,
     this.currentDelayReason,
@@ -84,7 +82,6 @@ class ProductionView extends StatelessWidget {
   final VoidCallback onChat;
 
   /// بيظهر بس لما الطلب يبقى جاهز للتسليم.
-  final VoidCallback? onDelivery;
 
   final String? currentTitle;
   final String? currentNote;
@@ -148,10 +145,6 @@ class ProductionView extends StatelessWidget {
               label: 'تواصل مع المشرف الفني',
               onPressed: onChat,
             ),
-            if (onDelivery != null) ...[
-              const SizedBox(height: AppSpace.s10),
-              _DeliveryAction(onPressed: onDelivery!),
-            ],
             if (footNote != null) ...[
               const SizedBox(height: AppSpace.s12),
               Text(

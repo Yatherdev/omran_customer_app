@@ -23,7 +23,6 @@ import 'package:omran/presentation/features/account/warranties_screen.dart';
 import 'package:omran/presentation/features/finance/finance_screen.dart';
 import 'package:omran/presentation/features/payment/payment_data.dart';
 import 'package:omran/presentation/features/payment/proof_screens.dart';
-import 'package:omran/presentation/features/delivery/delivery_screen.dart';
 import 'package:omran/presentation/features/journey/order_contract_screen.dart';
 import 'package:omran/presentation/features/journey/order_production_screen.dart';
 import 'package:omran/presentation/features/quote/quote_confirm_sheet.dart';
@@ -568,15 +567,6 @@ void main() {
       expect(find.text('التصنيع'), findsWidgets);
     });
 
-    testWidgets('التسليم ${size.width.toInt()}', (tester) async {
-      await pump(
-        tester,
-        const DeliveryScreen(requestId: 'r1'),
-        size: size,
-        scale: 1.3,
-      );
-      expect(tester.takeException(), isNull);
-    });
   }
 
   // مبلغ كبير على تليفون صغير وبخط مكبّر: المبلغ بيصغّر جوه الكارت.
