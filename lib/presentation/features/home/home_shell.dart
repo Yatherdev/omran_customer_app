@@ -11,6 +11,8 @@ import '../../../widgets/app_refresh.dart';
 import '../../../widgets/bottom_nav.dart';
 import '../new_request/journey_controller.dart';
 import '../requests/requests_screen.dart' show myRequestsProvider;
+import '../delivery/delivery_rating_moment.dart';
+import '../../../data/delivery_repository.dart';
 import 'home_current_request_card.dart';
 import 'home_hint_card.dart';
 import 'home_notification_bell.dart';
@@ -80,6 +82,28 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   /// «المزيد» بتكشّر باقي الأقسام تحت الستة على طول، من غير شاشة جديدة.
   bool _showAllSections = false;
 
+  /// دايلوج التسليم بيتحاول مرة واحدة في كل فتحة للتطبيق.
+  bool _deliveryPromptTried = false;
+
+  /// بيسأل القاعدة: فيه تسليم مستني تقييم؟ لو فيه، بيعلم إن الدايلوج اتشاف
+  /// وبعدين يعرضه. التعليم قبل العرض عشان مايتكررش لو التطبيق اتقفل فجأة.
+  Future<void> _maybePromptDeliveryRating() async {
+    try {
+      final pending = await ref.read(pendingDeliveryRatingProvider.future);
+      if (pending == null || !mounted) return;
+      await ref
+          .read(deliveryRepositoryProvider)
+          .markRatingPrompted(pending.deliveryId);
+      if (!mounted) return;
+      final rated = await showDeliveryRatingMoment(context, pending: pending);
+      if (rated && mounted) {
+        ref.invalidate(myRequestsProvider);
+      }
+    } catch (_) {
+      // الدايلوج مش أساسي: لو القاعدة رفضت أو الشبكة وقعت، الصفحة تكمل.
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final profileAsync = ref.watch(profileProvider);
@@ -99,6 +123,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         );
       }
     });
+
+    // دايلوج التسليم والتقييم: بيتحاول مرة واحدة بعد ما الطلبات توصل.
+    if (!_deliveryPromptTried && requests.isNotEmpty) {
+      _deliveryPromptTried = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _maybePromptDeliveryRating();
+      });
+    }
 
     // Incomplete profile (name + phone + area) is gated by the router —
     // it sends the customer to /profile before any screen loads.
