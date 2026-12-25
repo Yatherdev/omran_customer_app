@@ -139,38 +139,6 @@ class _StagesSection extends StatelessWidget {
   }
 }
 
-/// «الاستلام والتقييم» — بيظهر بس لما الطلب يبقى جاهز للتسليم.
-class _DeliveryAction extends StatelessWidget {
-  const _DeliveryAction({required this.onPressed});
-
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: _kDeliveryButtonHeight,
-      child: OutlinedButton.icon(
-        onPressed: onPressed,
-        style: OutlinedButton.styleFrom(
-          side: const BorderSide(color: AppColors.hairline),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.pill),
-          ),
-        ),
-        icon: const Icon(
-          Icons.local_shipping_outlined,
-          size: AppIconSize.base,
-          color: AppColors.heading,
-        ),
-        label: Text(
-          'الاستلام والتقييم',
-          style: AppText.of(context).button.copyWith(color: AppColors.heading),
-        ),
-      ),
-    );
-  }
-}
-
 /// الخط الزمني الرأسي: رقم المرحلة في دايرة، وخط باهت ورا الدواير.
 ///
 /// كل صف بعرض الصفحة وبنفس الحشو الداخلي، فالدايرة والمحتوى على عمود واحد.

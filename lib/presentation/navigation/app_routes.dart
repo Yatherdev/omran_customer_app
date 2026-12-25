@@ -35,7 +35,6 @@ import '../features/new_request/room_size_screen.dart';
 import '../features/new_request/summary_screen.dart';
 import '../features/chat/chat_screen.dart';
 import '../features/chat/conversations_screen.dart';
-import '../features/delivery/delivery_screen.dart';
 import '../features/expert_notes/expert_notes_screen.dart';
 import '../features/payment/payment_due_screen.dart';
 import '../features/payment/receipt_screen.dart';
@@ -224,12 +223,6 @@ List<RouteBase> appRoutes() => [
         path: '/request/:id/expert-notes',
         builder: (_, state) =>
             ExpertNotesScreen(requestId: state.pathParameters['id']!),
-      ),
-      // Execution phase.
-      GoRoute(
-        path: '/request/:id/delivery',
-        builder: (_, state) =>
-            DeliveryScreen(requestId: state.pathParameters['id']!),
       ),
       // دفعات الطلب، صفحة لكل طلب، مش صفحة عامة مجمّعة.
       GoRoute(

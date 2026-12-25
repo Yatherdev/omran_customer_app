@@ -240,7 +240,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
     final id = _notifId(n);
     if (id != null) await _markRead(ref, [id]);
     if (!mounted) return;
-    // إشعار التسليم بيفتح شاشة الاستلام والتقييم والضمان.
+    // إشعار التسليم بيفتح صفحة الطلب، والتقييم بقى في الدايلوج اللي بيظهر
+    // لوحده أول ما العميل يفتح التطبيق.
     // إشعار رد على المحادثة بيفتح المحادثة نفسها. الإشعارات القديمة اللي
     // مفيهاش conversation_id بندوّر على محادثة الطلب من request_id.
     if (type == 'chat_reply') {
@@ -257,7 +258,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
       return;
     }
     if (requestId != null && type == 'delivery_recorded') {
-      context.push('/request/$requestId/delivery');
+      context.push('/request/$requestId');
       return;
     }
     if (requestId != null && type.startsWith('payment')) {
