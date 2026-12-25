@@ -171,6 +171,10 @@ abstract final class AppShadow {
   static const List<BoxShadow> cardRaised = [
     BoxShadow(color: AppColors.shadow, blurRadius: 18, offset: Offset(0, 8)),
   ];
+  /// الشيت اللي بيطلع من تحت: ظل أوسع من الكارت العادي.
+  static const List<BoxShadow> sheet = [
+    BoxShadow(color: AppColors.shadowSheet, blurRadius: 34, offset: Offset(0, 18)),
+  ];
   static const List<BoxShadow> segmented = [
     BoxShadow(color: AppColors.shadowSegmented, blurRadius: 2, offset: Offset(0, 1)),
   ];

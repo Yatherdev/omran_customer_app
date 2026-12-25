@@ -67,6 +67,7 @@ abstract final class AppColors {
   static const Color shadow = Color(0x1A2A1D14);
   static const Color shadowSegmented = Color(0x142A1D14);
   static const Color shadowShell = Color(0x292A1D14);
+  static const Color shadowSheet = Color(0x3D2A1D14);
   static const Color badge = Color(0xD12A1D14);
   static const Color dash = Color(0xFFCFC2B2);
   static const Color dashedBorder = Color(0xFFC9BEB2);
