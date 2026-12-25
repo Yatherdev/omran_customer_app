@@ -16,6 +16,8 @@ import 'package:omran/presentation/features/quote/quote_document.dart';
 import 'package:omran/presentation/features/quote/quote_view_data.dart';
 import 'package:omran/presentation/features/quote/quote_view_screen.dart';
 
+import '../support/fonts.dart';
+
 /// دفعات وهمية: بتسجّل إن submit_order اتنادى وبترجّع نتيجة الاعتماد.
 class _FakePayments implements PaymentRepository {
   int submitCalls = 0;
@@ -128,6 +130,10 @@ const _snapshot = QuoteSnapshot(
 );
 
 void main() {
+  // خطوط التطبيق الحقيقية: من غيرها النص العربي بيتقاس بخط الاختبار العريض،
+  // فرأس مستند العرض بيطلع overflow وهمي مش موجود في الشاشة الحقيقية.
+  setUpAll(loadAppFonts);
+
   testWidgets('اعتماد العرض بينده submit_order والطلب بيتحرك', (tester) async {
     final payments = _FakePayments();
     final router = GoRouter(
