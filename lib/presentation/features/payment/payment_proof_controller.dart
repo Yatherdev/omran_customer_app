@@ -27,6 +27,7 @@ class PaymentProofController
     required String paymentId,
     required Uint8List bytes,
     String? reference,
+    String? method,
   }) async {
     state = const PaymentProofState(busy: true);
     try {
@@ -35,6 +36,7 @@ class PaymentProofController
             requestId: arg,
             bytes: bytes,
             reference: reference,
+            method: method,
           );
       ref.invalidate(depositPaymentProvider(arg));
       if (paymentId.isNotEmpty) {

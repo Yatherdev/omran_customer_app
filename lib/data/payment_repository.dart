@@ -160,6 +160,7 @@ class PaymentRepository {
     required String requestId,
     required Uint8List bytes,
     String? reference,
+    String? method,
   }) async {
     final uid = _client.auth.currentUser?.id;
     if (uid == null) throw StateError('not signed in');
@@ -178,6 +179,9 @@ class PaymentRepository {
         'p_payment_id': paymentId,
         'p_storage_path': path,
         'p_reference': reference,
+        // الطريقة اللي العميل اختارها على شاشته. من غيرها القيمة
+        // المخزّنة على الدفعة تفضل زي ما هي.
+        if (method != null) 'p_method': method,
       },
     );
   }

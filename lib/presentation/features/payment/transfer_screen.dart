@@ -81,6 +81,9 @@ class _TransferState extends ConsumerState<TransferInstructionsScreen> {
           reference: _refController.text.trim().isEmpty
               ? null
               : _refController.text.trim(),
+          // نفس الطريقة اللي الشاشة بتعرض تفاصيلها — بتتسجل مع الإثبات
+          // عشان المراجع يعرف العميل دفع بإيه.
+          method: _method,
         );
     if (!mounted) return;
     if (failure != null) {
