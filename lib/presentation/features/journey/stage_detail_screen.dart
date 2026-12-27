@@ -82,7 +82,10 @@ class StageDetailScreen extends ConsumerWidget {
       ),
       body: WarmBackdrop(
         child: async.when(
-          loading: () => const AppLoadingBar(),
+          loading: () => AppLoadingBar(
+            label: 'بنحمّل المرحلة…',
+            onRetry: () => ref.invalidate(orderStagesProvider(requestId)),
+          ),
           error: (_, __) => AppErrorState(
             title: 'مش قادرين نحمّل المرحلة',
             onRetry: () => ref.invalidate(orderStagesProvider(requestId)),

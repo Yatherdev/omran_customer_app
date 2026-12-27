@@ -56,8 +56,20 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
       final urls = <String, String>{};
       try {
         final repo = ref.read(requestRepositoryProvider);
-        photos = await repo.fetchPhotos(widget.requestId);
-        fieldRows = await repo.fetchFieldValues(widget.requestId);
+        // الصور والمقاسات بالتوازي: كل واحد كان بيستنى اللي قبله، فالصفحة
+        // كانت بتدفع تلات لفّات شبكة قبل ما تعرض أي حاجة.
+        final extra = await Future.wait<Object?>([
+          repo.fetchPhotos(widget.requestId).catchError((Object e) {
+            logError('request_detail_screen.photos', e);
+            return const <RequestPhoto>[];
+          }),
+          repo.fetchFieldValues(widget.requestId).catchError((Object e) {
+            logError('request_detail_screen.fields', e);
+            return const <Map<String, dynamic>>[];
+          }),
+        ]);
+        photos = (extra[0] as List).cast<RequestPhoto>();
+        fieldRows = (extra[1] as List).cast<Map<String, dynamic>>();
         // كل الصور في نداء واحد متوازي، مش صورة ورا صورة.
         final signed = await ref
             .read(catalogRepositoryProvider)

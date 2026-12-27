@@ -110,7 +110,10 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
             orderReviewProvider(widget.requestId),
           ]),
           child: snap.when(
-            loading: () => const AppLoadingBar(),
+            loading: () => AppLoadingBar(
+              label: 'بنحمّل المراجعة…',
+              onRetry: () => ref.invalidate(orderReviewProvider(widget.requestId)),
+            ),
             error: (_, __) => AppErrorState(
               title: 'مش قادرين نحمّل المراجعة',
               onRetry: () => ref.invalidate(orderReviewProvider(widget.requestId)),

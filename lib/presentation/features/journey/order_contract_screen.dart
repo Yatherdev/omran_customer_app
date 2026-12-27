@@ -71,7 +71,10 @@ class _OrderContractScreenState extends ConsumerState<OrderContractScreen> {
             orderContractProvider(widget.requestId),
           ]),
           child: snap.when(
-          loading: () => const AppLoadingBar(),
+          loading: () => AppLoadingBar(
+            label: 'بنحمّل العقد…',
+            onRetry: () => ref.invalidate(orderContractProvider(widget.requestId)),
+          ),
           error: (_, __) => AppErrorState(
             title: 'مش قادرين نحمّل العقد',
             onRetry: () => ref.invalidate(orderContractProvider(widget.requestId)),

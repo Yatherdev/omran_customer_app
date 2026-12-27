@@ -60,7 +60,10 @@ class OrderProductionScreen extends ConsumerWidget {
           background: AppColors.canvasTop,
         ),
         body: snap.when(
-          loading: () => const AppLoadingBar(),
+          loading: () => AppLoadingBar(
+            label: 'بنحمّل مراحل التنفيذ…',
+            onRetry: () => ref.invalidate(orderStagesProvider(requestId)),
+          ),
           error: (_, __) => AppErrorState(
             title: 'مش قادرين نحمّل مراحل الإنتاج',
             onRetry: () => ref.invalidate(orderStagesProvider(requestId)),
