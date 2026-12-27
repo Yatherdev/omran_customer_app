@@ -8,7 +8,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/app_error_reporter.dart';
-import '../../../data/chat_repository.dart';
 import '../../../data/quote_repository.dart';
 import 'quote_document.dart';
 import 'quote_shared.dart';
@@ -65,9 +64,9 @@ class _QuoteChangeRequestScreenState
     try {
       await ref
           .read(quoteRepositoryProvider)
-          .respondToQuote(widget.versionId, 'ask_change');
-      // الـRPC مش بياخد سبب، فالسبب بيتبعت كرسالة في شات الطلب لو موجود.
-      await _sendReasonToChat(data.snapshot.requestId, reason);
+          .respondToQuote(widget.versionId, 'ask_change', reason: reason);
+      // السبب بقى متخزن مع العرض في نفس العملية — مفيش رسالة شات
+      // ممكن تفشل ويسيب الطلب من غير سبب.
       if (!mounted) return;
       showOmranToast(context, 'وصل طلبك. هيراجعوا ويبعتولك عرض جديد بنفس البنود.');
       context.pop();
@@ -112,25 +111,6 @@ class _QuoteChangeRequestScreenState
       if (!mounted) return;
       setState(() => _busy = false);
       showOmranToast(context, failure.message);
-    }
-  }
-
-  Future<void> _sendReasonToChat(String requestId, String reason) async {
-    try {
-      final chat = ref.read(chatRepositoryProvider);
-      // محادثة الطلب نفسه — نفس المحادثة اللي العميل بيكلّم فيها الخبير.
-      final conversationId = await chat.openRequestChat(requestId);
-      await chat.sendMessage(
-        conversationId,
-        'طلب تعديل على عرض السعر:\n$reason',
-      );
-    } catch (e) {
-      // الرسالة اختيارية — طلب التعديل نفسه اتبعت خلاص، بس بنسجل الفشل.
-      AppErrorReporter.instance.report(
-        screen: 'quote_change_request_screen',
-        operation: 'send_change_reason',
-        error: e,
-      );
     }
   }
 

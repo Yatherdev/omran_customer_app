@@ -120,10 +120,21 @@ class QuoteRepository {
   }
 
   /// accept | reject | ask_change.
-  Future<void> respondToQuote(String versionId, String action) async {
+  ///
+  /// `reason` بيتبعت مع الحركة نفسها: سبب طلب التعديل بيتخزن في نفس
+  /// العملية بدل ما يتبعت كرسالة شات ممكن تفشل لوحدها.
+  Future<void> respondToQuote(
+    String versionId,
+    String action, {
+    String? reason,
+  }) async {
     await _client.rpc<void>(
       'quote_respond',
-      params: {'p_version_id': versionId, 'p_action': action},
+      params: {
+        'p_version_id': versionId,
+        'p_action': action,
+        if (reason != null) 'p_reason': reason,
+      },
     );
   }
 
