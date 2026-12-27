@@ -14,6 +14,7 @@ import '../../../data/request_repository.dart';
 import 'order_share.dart';
 import '../../../widgets/app_icons.dart';
 import '../../../widgets/app_button.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../widgets/app_skeleton.dart';
 import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';

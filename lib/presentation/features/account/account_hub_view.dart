@@ -160,7 +160,7 @@ class AccountHubView extends StatelessWidget {
           ),
           _Row(
             icon: Icons.lock_outline,
-            label: l10n.password,
+            label: l10n.accountPassword,
             onTap: onPassword,
           ),
         ]),

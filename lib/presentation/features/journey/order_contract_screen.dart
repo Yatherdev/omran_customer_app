@@ -16,6 +16,7 @@ import 'contract_document.dart';
 import 'contract_mappers.dart';
 import 'journey_shared.dart';
 import 'order_contract_controller.dart';
+import '../../../../l10n/app_localizations.dart';
 
 /// /order/:id/contract — العقد كورقة مطبوعة + التوقيع.
 ///
@@ -60,6 +61,7 @@ class _OrderContractScreenState extends ConsumerState<OrderContractScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final key = (widget.requestId, _contractId);
     final snap = ref.watch(orderContractDocProvider(key));
     return LiveRefresh(
@@ -69,7 +71,7 @@ class _OrderContractScreenState extends ConsumerState<OrderContractScreen> {
       ],
       onEvent: () => ref.invalidate(orderContractDocProvider(key)),
       child: Scaffold(
-        appBar: const JourneyAppBar(title: 'العقد'),
+        appBar: JourneyAppBar(title: l10n.contract),
         body: AppRefresh(
           onRefresh: () =>
               refreshAll(ref, <ProviderOrFamily>[orderContractDocProvider(key)]),
@@ -256,6 +258,7 @@ class _ContractPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final c = data['contract'] as Map?;
     final ready = c != null && asNum(c['total_egp']) != null;
 
@@ -264,12 +267,12 @@ class _ContractPage extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpace.screenPadding),
         children: [
           Text(
-            'العقد لسه بيتجهّز',
+            l10n.contractPreparing,
             style: AppPrint.of(context).title.copyWith(color: AppColors.heading),
           ),
           const SizedBox(height: AppSpace.x2),
           Text(
-            'أول ما الورشة تجهّز العقد هيظهر هنا وتقدر توقّعه من التطبيق.',
+            l10n.contractPreparingDetails,
             style: AppPrint.of(context)
                 .body
                 .copyWith(color: AppColors.muted, height: 1.7),

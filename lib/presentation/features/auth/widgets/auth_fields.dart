@@ -4,6 +4,7 @@ import '../../../../core/auth_strings.dart';
 
 import '../auth_ui.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../../l10n/app_localizations.dart';
 
 
 /// A labelled auth field with the seven shared states.
@@ -230,10 +231,11 @@ class AuthEmailField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return AuthField(
       controller: controller,
-      label: AuthStrings.emailLabel,
-      hint: 'name@example.com',
+      label: l10n.email,
+      hint: l10n.emailHint,
       error: error,
       enabled: enabled,
       ltr: true,

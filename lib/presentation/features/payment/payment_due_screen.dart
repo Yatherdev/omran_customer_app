@@ -20,6 +20,7 @@ import 'workshop_visit_dialog.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/app_refresh.dart';
 import '../../../core/json_num.dart';
+import '../../../../l10n/app_localizations.dart';
 
 part 'payment_due_logic.dart';
 part 'payment_due_cards.dart';
@@ -36,6 +37,7 @@ class PaymentDueScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final async = ref.watch(orderPaymentsProvider(requestId));
     final journeyAsync = ref.watch(orderJourneyProvider(requestId));
     final refunds =
@@ -50,7 +52,7 @@ class PaymentDueScreen extends ConsumerWidget {
       backgroundColor: AppColors.canvasTop,
       // نفس هيدر صفحات الطلب: العنوان على اليمين والكود في شيب على الشمال.
       appBar: JourneyAppBar(
-        title: 'الحالة المالية والدفعات',
+        title: l10n.financialStatus,
         reference: orderNumber.isEmpty ? null : orderNumber,
         background: AppColors.canvasTop,
       ),
@@ -61,7 +63,7 @@ class PaymentDueScreen extends ConsumerWidget {
           child: async.when(
             loading: () => const AppLoadingBar(),
             error: (_, __) => AppErrorState(
-              title: 'مش قادرين نحمّل الدفعات',
+              title: l10n.loadPaymentsError,
               onRetry: () => ref.invalidate(orderPaymentsProvider(requestId)),
             ),
             data: (rows) => _body(

@@ -16,6 +16,7 @@ import '../../../widgets/omran_dialogs.dart';
 import 'journey_shared.dart';
 import '../../../widgets/design_kit.dart';
 import 'production_data.dart';
+import '../../../../l10n/app_localizations.dart';
 import 'production_view.dart';
 
 /// /order/:id/production — the production feed, newest first.
@@ -44,6 +45,7 @@ class OrderProductionScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final snap = ref.watch(orderStagesProvider(requestId));
     return LiveRefresh(
       specs: [
@@ -54,7 +56,7 @@ class OrderProductionScreen extends ConsumerWidget {
       child: Scaffold(
         backgroundColor: AppColors.canvasTop,
         appBar: JourneyAppBar(
-          title: 'التنفيذ والتسليم',
+          title: l10n.delivery,
           // رقم الطلب في شيب صغير على الشمال، والعنوان على اليمين.
           reference: snap.value?['order_number'] as String?,
           background: AppColors.canvasTop,

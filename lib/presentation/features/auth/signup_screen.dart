@@ -11,6 +11,7 @@ import 'auth_ui.dart';
 import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_dialogs.dart';
+import '../../../../l10n/app_localizations.dart';
 
 /// إنشاء حساب. Mandatory: no customer reaches the app
 /// without an account. Three fields, one walnut button, social row, terms.
@@ -215,6 +216,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final flags = ref.watch(authFlagsProvider).valueOrNull ?? AuthFlags.fallback;
     void revalidate(String which) => setState(() {
           if (which == 'name' && _nameTouched) {
@@ -258,9 +260,9 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
         });
 
     return AuthScaffold(
-      head: const AuthHeadline(
-        firstLine: AuthStrings.signupHeadline1,
-        secondLine: AuthStrings.signupHeadline2,
+      head: AuthHeadline(
+        firstLine: l10n.signupWelcome,
+        secondLine: l10n.createAccount,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -272,12 +274,12 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
           const SizedBox(height: AuthDims.taglineGapSignup),
           AuthField(
             controller: _name,
-            label: AuthStrings.nameLabel,
+            label: l10n.name,
             error: null,
             enabled: !_loading,
             showLabel: false,
             prefixIcon: Icons.person_outline_rounded,
-            hint: AuthStrings.fieldNameHint,
+            hint: l10n.name,
             textInputAction: TextInputAction.next,
             autofillHints: const <String>[AutofillHints.name],
             onChanged: (_) => revalidate('name'),
@@ -300,13 +302,13 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
           const SizedBox(height: AuthDims.fieldGap),
           AuthField(
             controller: _password,
-            label: AuthStrings.passwordLabel,
+            label: l10n.authPassword,
             error: null,
             obscure: true,
             enabled: !_loading,
             showLabel: false,
             prefixIcon: Icons.lock_outline_rounded,
-            hint: AuthStrings.fieldPasswordHintSignup,
+            hint: l10n.passwordHint,
             textInputAction: TextInputAction.done,
             autofillHints: const <String>[AutofillHints.newPassword],
             onSubmitted: (_) => _signup(),
@@ -318,13 +320,13 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
           const SizedBox(height: AuthDims.fieldGap),
           AuthField(
             controller: _confirm,
-            label: AuthStrings.confirmPasswordLabel,
+            label: l10n.confirmPassword,
             error: null,
             obscure: true,
             enabled: !_loading,
             showLabel: false,
             prefixIcon: Icons.lock_outline_rounded,
-            hint: AuthStrings.confirmPasswordHint,
+            hint: l10n.confirmPassword,
             textInputAction: TextInputAction.done,
             autofillHints: const <String>[AutofillHints.newPassword],
             onSubmitted: (_) => _signup(),
@@ -335,7 +337,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
           ),
           const SizedBox(height: AppSpace.x4),
           AuthPrimaryButton(
-            label: AuthStrings.signupButton,
+            label: l10n.createAccount,
             loading: _loading,
             enabled: !_loading,
             onPressed: _signup,
@@ -359,8 +361,8 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
           ),
           const SizedBox(height: AppSpace.x5),
           AuthFooterLine(
-            question: AuthStrings.haveAccountLine,
-            action: AuthStrings.loginLink,
+            question: l10n.noAccountQuestion,
+            action: l10n.login,
             onAction: () => context.pop(),
           ),
         ],

@@ -16,6 +16,7 @@ import '../../../core/theme/theme.dart';
 import '../../../widgets/app_loading_bar.dart';
 import '../../../widgets/omran_dialogs.dart';
 import '../../../widgets/app_refresh.dart';
+import '../../../../l10n/app_localizations.dart';
 
 part 'quote_view_page.dart';
 
@@ -80,20 +81,21 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
 
   /// هيدر فاتح: «عرض السعر» بالبني وقافل X جنبه — من غير أي شريط غامق.
   Widget _lightHeader(BuildContext context, AsyncValue<List<QuoteHistoryRow>> offers) {
+    final l10n = AppLocalizations.of(context);
     final rows = offers.hasValue ? _visible(offers.value!) : const <QuoteHistoryRow>[];
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(14, 8, 6, 4),
       child: Row(
         children: [
           IconButton(
-            tooltip: 'اقفل',
+            tooltip: l10n.closeQuote,
             icon: const Icon(Icons.close, size: 22, color: AppColors.heading),
             onPressed: () => Navigator.of(context).maybePop(),
           ),
           const SizedBox(width: 2),
           Expanded(
             child: Text(
-              'عرض السعر',
+              l10n.quote,
               style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading),
             ),
           ),

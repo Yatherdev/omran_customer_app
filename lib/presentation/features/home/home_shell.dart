@@ -18,19 +18,13 @@ import 'home_hint_card.dart';
 import 'home_notification_bell.dart';
 import 'home_price_card.dart';
 import 'home_sections_grid.dart';
+import '../../../../l10n/app_localizations.dart';
 
 /// Signed-in shell with the customer bottom bar.
 class HomeShell extends ConsumerWidget {
   const HomeShell({super.key, required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
-
-  static const _tabs = [
-    AppNavItem(label: 'الرئيسية', icon: Icons.home_outlined),
-    AppNavItem(label: 'طلباتي', icon: Icons.assignment_outlined),
-    AppNavItem(label: 'المحادثات', icon: Icons.chat_bubble_outline),
-    AppNavItem(label: 'حسابي', icon: Icons.person_outline),
-  ];
 
   void _onTap(BuildContext context, int index) {
     navigationShell.goBranch(
@@ -41,22 +35,29 @@ class HomeShell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final tabs = [
+      AppNavItem(label: l10n.home, icon: Icons.home_outlined),
+      AppNavItem(label: l10n.myRequests, icon: Icons.assignment_outlined),
+      AppNavItem(label: l10n.chats, icon: Icons.chat_bubble_outline),
+      AppNavItem(label: l10n.account, icon: Icons.person_outline),
+    ];
     return Scaffold(
       body: navigationShell,
       bottomNavigationBar: AppBottomNav(
         currentIndex: navigationShell.currentIndex,
         onTap: (i) => _onTap(context, i),
-        items: _tabs,
+        items: tabs,
       ),
     );
   }
 }
 
-String _greeting() {
+String _greeting(AppLocalizations l10n) {
   final h = DateTime.now().hour;
-  if (h < 12) return 'صباح الخير';
-  if (h < 18) return 'مساء الخير';
-  return 'مساء النور';
+  if (h < 12) return l10n.goodMorning;
+  if (h < 18) return l10n.goodEvening;
+  return l10n.goodNight;
 }
 
 /// «ابدأ طلب جديد»: رحلة التسعة خطوات، من اختيار النوع.
@@ -106,6 +107,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final profileAsync = ref.watch(profileProvider);
     final profile = profileAsync.valueOrNull;
     final name = (profile?['full_name'] as String?)?.trim() ?? '';
@@ -161,9 +163,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(_greeting(), style: AppText.of(context).caption.copyWith(color: AppColors.muted)),
+                    Text(_greeting(l10n), style: AppText.of(context).caption.copyWith(color: AppColors.muted)),
                     Text(
-                      name.isEmpty ? 'أهلاً بيك' : name,
+                      name.isEmpty ? l10n.welcome : name,
                       style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading),
                     ),
                   ],
@@ -221,7 +223,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      _showAllSections ? 'أقل' : 'المزيد',
+                      _showAllSections ? l10n.less : l10n.more,
                       style: AppText.of(context).body.copyWith(color: AppColors.body),
                     ),
                     const SizedBox(width: AppSpace.x1),

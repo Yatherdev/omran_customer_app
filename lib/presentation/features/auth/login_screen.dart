@@ -9,6 +9,7 @@ import '../../../data/auth_repository.dart';
 import 'auth_ui.dart';
 import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';
+import '../../../../l10n/app_localizations.dart';
 
 /// تسجيل الدخول — email only. Tabs, the alternate mode and
 /// Facebook are removed; Google stays behind authFlagsProvider.
@@ -126,11 +127,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final flags = ref.watch(authFlagsProvider).valueOrNull ?? AuthFlags.fallback;
     return AuthScaffold(
-      head: const AuthHeadline(
-        firstLine: AuthStrings.loginHeadline1,
-        secondLine: AuthStrings.loginHeadline2,
+      head: AuthHeadline(
+        firstLine: l10n.loginWelcome,
+        secondLine: l10n.login,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -161,14 +163,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           ),
           const SizedBox(height: AuthDims.fieldGapLogin),
           AuthField(
-            label: AuthStrings.passwordLabel,
+            label: l10n.authPassword,
             controller: _password,
             error: null,
             obscure: true,
             enabled: !_loading,
             showLabel: false,
             prefixIcon: Icons.lock_outline_rounded,
-            hint: AuthStrings.passwordHintDots,
+            hint: l10n.passwordHint,
             autofillHints: const [AutofillHints.password],
             onChanged: (v) {
               if (_passwordTouched) {
@@ -195,14 +197,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
               child: Text(
-                AuthStrings.forgotPasswordLink,
+                l10n.forgotPassword,
                 style: AppText.of(context).button.copyWith(color: AppColors.heading),
               ),
             ),
           ),
           const SizedBox(height: AuthDims.buttonGapLogin),
           AuthPrimaryButton(
-            label: AuthStrings.loginButton,
+            label: l10n.login,
             loading: _loading,
             enabled: !_loading,
             onPressed: _login,
@@ -220,8 +222,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             ),
           const SizedBox(height: AuthDims.footerGapLogin),
           AuthFooterLine(
-            question: AuthStrings.noAccountLine,
-            action: AuthStrings.signupLink,
+            question: l10n.noAccountQuestion,
+            action: l10n.createAccount,
             onAction: () => context.push('/auth/signup'),
           ),
         ],

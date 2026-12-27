@@ -236,11 +236,11 @@ abstract class AppLocalizations {
   /// **'بياناتي'**
   String get personalData;
 
-  /// No description provided for @password.
+  /// No description provided for @accountPassword.
   ///
   /// In ar, this message translates to:
   /// **'كلمة المرور'**
-  String get password;
+  String get accountPassword;
 
   /// No description provided for @finances.
   ///
@@ -343,6 +343,666 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مفيش حساب'**
   String get noAccount;
+
+  /// No description provided for @loginWelcome.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرحبًا بعودتك'**
+  String get loginWelcome;
+
+  /// No description provided for @loginSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادخل عشان تتابع طلباتك وتفاصيل شغلك'**
+  String get loginSubtitle;
+
+  /// No description provided for @email.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإيميل'**
+  String get email;
+
+  /// No description provided for @emailHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيميلك'**
+  String get emailHint;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسيت كلمة السر؟'**
+  String get forgotPassword;
+
+  /// No description provided for @login.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الدخول'**
+  String get login;
+
+  /// No description provided for @noAccountQuestion.
+  ///
+  /// In ar, this message translates to:
+  /// **'معندكش حساب؟'**
+  String get noAccountQuestion;
+
+  /// No description provided for @createAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعمل حساب'**
+  String get createAccount;
+
+  /// No description provided for @name.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم'**
+  String get name;
+
+  /// No description provided for @authPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة السر'**
+  String get authPassword;
+
+  /// No description provided for @passwordHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب كلمة السر'**
+  String get passwordHint;
+
+  /// No description provided for @passwordRule.
+  ///
+  /// In ar, this message translates to:
+  /// **'٨ أحرف على الأقل'**
+  String get passwordRule;
+
+  /// No description provided for @signupWelcome.
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلاً بيك في عمران'**
+  String get signupWelcome;
+
+  /// No description provided for @signupSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم والإيميل وكلمة السر، وخلاص'**
+  String get signupSubtitle;
+
+  /// No description provided for @confirmPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد كلمة السر'**
+  String get confirmPassword;
+
+  /// No description provided for @termsPrefix.
+  ///
+  /// In ar, this message translates to:
+  /// **'بإنشاء الحساب أنت موافق على'**
+  String get termsPrefix;
+
+  /// No description provided for @terms.
+  ///
+  /// In ar, this message translates to:
+  /// **'شروط الاستخدام'**
+  String get terms;
+
+  /// No description provided for @privacy.
+  ///
+  /// In ar, this message translates to:
+  /// **'سياسة الخصوصية'**
+  String get privacy;
+
+  /// No description provided for @completeData.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمّل بياناتك'**
+  String get completeData;
+
+  /// No description provided for @forgotSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب الإيميل اللي سجّلت بيه وهنبعتلك رابط ترجع بيه لحسابك.'**
+  String get forgotSubtitle;
+
+  /// No description provided for @sendRecoveryLink.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابعت رابط الاستعادة'**
+  String get sendRecoveryLink;
+
+  /// No description provided for @linkSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتبعت'**
+  String get linkSent;
+
+  /// No description provided for @confirmEmail.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكّد إيميلك'**
+  String get confirmEmail;
+
+  /// No description provided for @enterSixDigitCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل الكود المكوّن من ٦ أرقام'**
+  String get enterSixDigitCode;
+
+  /// No description provided for @resendCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة إرسال الكود'**
+  String get resendCode;
+
+  /// No description provided for @changeEmail.
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّر الإيميل'**
+  String get changeEmail;
+
+  /// No description provided for @newPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة السر الجديدة'**
+  String get newPassword;
+
+  /// No description provided for @savePassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ كلمة السر'**
+  String get savePassword;
+
+  /// No description provided for @passwordsDiffer.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمتا السر مش متطابقتين'**
+  String get passwordsDiffer;
+
+  /// No description provided for @fullName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسمك كامل'**
+  String get fullName;
+
+  /// No description provided for @invalidEgyptianPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب رقم موبايل مصري صحيح (١١ رقم يبدأ بـ ٠١)'**
+  String get invalidEgyptianPhone;
+
+  /// No description provided for @invalidAddress.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب عنوانك (المنطقة والشارع)'**
+  String get invalidAddress;
+
+  /// No description provided for @accountDetails.
+  ///
+  /// In ar, this message translates to:
+  /// **'بياناتي'**
+  String get accountDetails;
+
+  /// No description provided for @accountName.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم'**
+  String get accountName;
+
+  /// No description provided for @accountPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الموبايل'**
+  String get accountPhone;
+
+  /// No description provided for @accountArea.
+  ///
+  /// In ar, this message translates to:
+  /// **'المنطقة والشارع'**
+  String get accountArea;
+
+  /// No description provided for @accountEmail.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإيميل'**
+  String get accountEmail;
+
+  /// No description provided for @accountBirthDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الميلاد'**
+  String get accountBirthDate;
+
+  /// No description provided for @saveChanges.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ التغييرات'**
+  String get saveChanges;
+
+  /// No description provided for @profileNameRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسمك الكامل'**
+  String get profileNameRequired;
+
+  /// No description provided for @profilePhoneRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب رقم موبايل مصري صحيح'**
+  String get profilePhoneRequired;
+
+  /// No description provided for @profileAreaRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب عنوانك'**
+  String get profileAreaRequired;
+
+  /// No description provided for @profileEmailRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب إيميلًا صحيحًا'**
+  String get profileEmailRequired;
+
+  /// No description provided for @forgotPasswordTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسيت كلمة السر؟'**
+  String get forgotPasswordTitle;
+
+  /// No description provided for @forgotPasswordSend.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال رابط الاستعادة'**
+  String get forgotPasswordSend;
+
+  /// No description provided for @forgotPasswordHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل البريد الإلكتروني المسجل'**
+  String get forgotPasswordHint;
+
+  /// No description provided for @confirmEmailTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد البريد الإلكتروني'**
+  String get confirmEmailTitle;
+
+  /// No description provided for @confirmEmailHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل رمز التأكيد المكوّن من ستة أرقام'**
+  String get confirmEmailHint;
+
+  /// No description provided for @changePassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير كلمة السر'**
+  String get changePassword;
+
+  /// No description provided for @currentPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة السر الحالية'**
+  String get currentPassword;
+
+  /// No description provided for @confirmNewPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد كلمة السر الجديدة'**
+  String get confirmNewPassword;
+
+  /// No description provided for @passwordChanged.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تغيير كلمة السر'**
+  String get passwordChanged;
+
+  /// No description provided for @phone.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الموبايل'**
+  String get phone;
+
+  /// No description provided for @area.
+  ///
+  /// In ar, this message translates to:
+  /// **'المنطقة'**
+  String get area;
+
+  /// No description provided for @birthDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الميلاد'**
+  String get birthDate;
+
+  /// No description provided for @selectBirthDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار تاريخ الميلاد'**
+  String get selectBirthDate;
+
+  /// No description provided for @saved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الحفظ'**
+  String get saved;
+
+  /// No description provided for @nameHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسمك'**
+  String get nameHint;
+
+  /// No description provided for @areaHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: مدينة نصر، شارع عباس العقاد'**
+  String get areaHint;
+
+  /// No description provided for @home.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرئيسية'**
+  String get home;
+
+  /// No description provided for @myRequests.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلباتي'**
+  String get myRequests;
+
+  /// No description provided for @chats.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحادثات'**
+  String get chats;
+
+  /// No description provided for @goodMorning.
+  ///
+  /// In ar, this message translates to:
+  /// **'صباح الخير'**
+  String get goodMorning;
+
+  /// No description provided for @goodEvening.
+  ///
+  /// In ar, this message translates to:
+  /// **'مساء الخير'**
+  String get goodEvening;
+
+  /// No description provided for @goodNight.
+  ///
+  /// In ar, this message translates to:
+  /// **'مساء النور'**
+  String get goodNight;
+
+  /// No description provided for @welcome.
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلاً بيك'**
+  String get welcome;
+
+  /// No description provided for @less.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقل'**
+  String get less;
+
+  /// No description provided for @more.
+  ///
+  /// In ar, this message translates to:
+  /// **'المزيد'**
+  String get more;
+
+  /// No description provided for @requestSectionsIntro.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار الأوضة اللي عايز تعملها. بعدها بناخد صورها ونسأل أسئلتها ومقاساتها.'**
+  String get requestSectionsIntro;
+
+  /// No description provided for @continueToPhotos.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمّل لتصوير الأوض'**
+  String get continueToPhotos;
+
+  /// No description provided for @requestSectionsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقسام الطلب'**
+  String get requestSectionsTitle;
+
+  /// No description provided for @reviewRequest.
+  ///
+  /// In ar, this message translates to:
+  /// **'راجع طلبك'**
+  String get reviewRequest;
+
+  /// No description provided for @rooms.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأوض'**
+  String get rooms;
+
+  /// No description provided for @photos.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصور'**
+  String get photos;
+
+  /// No description provided for @budget.
+  ///
+  /// In ar, this message translates to:
+  /// **'الميزانية'**
+  String get budget;
+
+  /// No description provided for @notes.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظاتك'**
+  String get notes;
+
+  /// No description provided for @sendToAddress.
+  ///
+  /// In ar, this message translates to:
+  /// **'هيتبعت على:'**
+  String get sendToAddress;
+
+  /// No description provided for @change.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير'**
+  String get change;
+
+  /// No description provided for @sendRequest.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال الطلب إلى عمران'**
+  String get sendRequest;
+
+  /// No description provided for @backToEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجوع للتعديل'**
+  String get backToEdit;
+
+  /// No description provided for @requestSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إرسال طلبك'**
+  String get requestSent;
+
+  /// No description provided for @readyForReview.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبك جاهز للمراجعة'**
+  String get readyForReview;
+
+  /// No description provided for @orderNumber.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الطلب'**
+  String get orderNumber;
+
+  /// No description provided for @orderNumberWillArrive.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقمك هيوصلك في رسالة'**
+  String get orderNumberWillArrive;
+
+  /// No description provided for @requestType.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع الطلب'**
+  String get requestType;
+
+  /// No description provided for @time.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوقت'**
+  String get time;
+
+  /// No description provided for @whatsNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي جاي'**
+  String get whatsNext;
+
+  /// No description provided for @technicalReview.
+  ///
+  /// In ar, this message translates to:
+  /// **'مراجعة فنية للتصميم والمقاسات'**
+  String get technicalReview;
+
+  /// No description provided for @priceOffer.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض السعر'**
+  String get priceOffer;
+
+  /// No description provided for @shareRequestPdf.
+  ///
+  /// In ar, this message translates to:
+  /// **'شارك طلبك PDF'**
+  String get shareRequestPdf;
+
+  /// No description provided for @trackRequest.
+  ///
+  /// In ar, this message translates to:
+  /// **'تابع طلبك'**
+  String get trackRequest;
+
+  /// No description provided for @requestReceived.
+  ///
+  /// In ar, this message translates to:
+  /// **'استلمنا طلبك'**
+  String get requestReceived;
+
+  /// No description provided for @requestReviewDetails.
+  ///
+  /// In ar, this message translates to:
+  /// **'هنراجع التصميم والمقاسات والخامات، ونتواصل معاك لو محتاجين أي تفاصيل قبل عرض السعر.'**
+  String get requestReviewDetails;
+
+  /// No description provided for @quote.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض السعر'**
+  String get quote;
+
+  /// No description provided for @closeQuote.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقفل'**
+  String get closeQuote;
+
+  /// No description provided for @approvedQuote.
+  ///
+  /// In ar, this message translates to:
+  /// **'العرض ده معتمد.'**
+  String get approvedQuote;
+
+  /// No description provided for @cancelledQuote.
+  ///
+  /// In ar, this message translates to:
+  /// **'العرض ده ملغي.'**
+  String get cancelledQuote;
+
+  /// No description provided for @expiredQuote.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت صلاحية العرض.'**
+  String get expiredQuote;
+
+  /// No description provided for @requestEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب تعديل'**
+  String get requestEdit;
+
+  /// No description provided for @approveQuote.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعتماد العرض'**
+  String get approveQuote;
+
+  /// No description provided for @downloadPdf.
+  ///
+  /// In ar, this message translates to:
+  /// **'نزّل PDF'**
+  String get downloadPdf;
+
+  /// No description provided for @financialStatus.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحالة المالية والدفعات'**
+  String get financialStatus;
+
+  /// No description provided for @loadPaymentsError.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نحمّل الدفعات'**
+  String get loadPaymentsError;
+
+  /// No description provided for @contract.
+  ///
+  /// In ar, this message translates to:
+  /// **'العرض والعقد'**
+  String get contract;
+
+  /// No description provided for @signContract.
+  ///
+  /// In ar, this message translates to:
+  /// **'توقيع العقد'**
+  String get signContract;
+
+  /// No description provided for @contractPreparing.
+  ///
+  /// In ar, this message translates to:
+  /// **'العقد لسه بيتجهّز'**
+  String get contractPreparing;
+
+  /// No description provided for @contractPreparingDetails.
+  ///
+  /// In ar, this message translates to:
+  /// **'أول ما الورشة تجهّز العقد هيوصلك من هنا وتقدر توقّعه.'**
+  String get contractPreparingDetails;
+
+  /// No description provided for @productionTracking.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة الإنتاج'**
+  String get productionTracking;
+
+  /// No description provided for @delivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'التسليم والضمان'**
+  String get delivery;
+
+  /// No description provided for @chat.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحادثات'**
+  String get chat;
 }
 
 class _AppLocalizationsDelegate

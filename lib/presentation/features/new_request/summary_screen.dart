@@ -12,6 +12,7 @@ import '../../../data/models.dart';
 import '../../../data/request_repository.dart';
 import '../../../widgets/app_icons.dart';
 import '../../../widgets/app_button.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../widgets/app_card.dart';
 import '../../../widgets/app_chip.dart';
 import '../../../widgets/app_feedback.dart';
@@ -235,13 +236,14 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     // الاشتراك في اللي الشاشة بترسمه بس: تغيّر «بيتحفظ/اتحفظ» في الهيدر
     // مش بيعيد بناء الشاشة كلها مع كل دوسة.
     ref.watch(journeyControllerProvider(widget.requestId).select((s) => (s.loaded, s.readFailed, s.rooms, s.photos, s.project)));
     final ready = _readiness;
     final plan = journeyPlan;
     return AppFlowScaffold(
-      title: 'راجع طلبك',
+      title: l10n.reviewRequest,
       steps: plan.bar,
       step: plan.stepOf(JourneyPlan.reviewKey),
       onBack: () => context.pop(),
@@ -301,7 +303,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                     ),
                     const SizedBox(height: AppSpace.x4),
                     if (_rooms.isNotEmpty) ...[
-                      const AppSectionLabel('الأوض'),
+                      AppSectionLabel(l10n.rooms),
                       const SizedBox(height: AppSpace.x2),
                       for (var i = 0; i < _rooms.length; i++) ...[
                         AppSummaryRow(
@@ -315,7 +317,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                       ],
                       const SizedBox(height: AppSpace.x4),
                     ],
-                    const AppSectionLabel('الصور'),
+                    AppSectionLabel(l10n.photos),
                     const SizedBox(height: AppSpace.x2),
                     AppThumbStrip(
                       children: [
@@ -330,13 +332,13 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                     // كل طلب ليه أوضة واحدة على الأقل — صفوف الفلو القديم
                     // («التصميم/المكان/المقاسات/الخامات/الاحتياجات») اتشالت.
                     AppSummaryRow(
-                      title: 'الميزانية',
+                      title: l10n.budget,
                       detail: budgetSummary(_draft.project),
                       onEdit: () => _edit('budget'),
                     ),
                     const AppDivider(),
                     AppSummaryRow(
-                      title: 'ملاحظاتك',
+                      title: l10n.notes,
                       detail: notesSummary(_rooms),
                       // الملاحظات بتتكتب في آخر خطوة جوه كل أوضة.
                       onEdit: _editNotes,
@@ -383,11 +385,11 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                   ],
                 ),
       primary: AppButton(
-        label: 'إرسال الطلب إلى عمران',
+        label: l10n.sendRequest,
         onPressed: _photos.isEmpty || _submitting || _offline ? null : _submit,
       ),
       secondary: AppButtonSecondary(
-        label: 'رجوع للتعديل',
+        label: l10n.backToEdit,
         onPressed: () => context.pop(),
       ),
     );

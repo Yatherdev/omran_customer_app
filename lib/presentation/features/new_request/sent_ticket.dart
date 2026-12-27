@@ -21,6 +21,7 @@ class _SentTicket extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     // المواعيد اللي بتظهر للعميل من app_config. القيمة الفاضية = السطر يتخفي.
     final ops = ref.watch(opsConfigProvider).valueOrNull ?? OpsConfig.empty;
     return ConstrainedBox(
@@ -57,7 +58,7 @@ class _SentTicket extends ConsumerWidget {
                   child: Column(
                     children: [
                       Text(
-                        'رقم الطلب',
+                        l10n.orderNumber,
                         style: AppText.of(context).caption.copyWith(color: AppColors.textMuted),
                       ),
                       const SizedBox(height: 8),
@@ -71,7 +72,7 @@ class _SentTicket extends ConsumerWidget {
                         )
                       else
                         Text(
-                          'رقمك هيوصلك في رسالة',
+                          l10n.orderNumberWillArrive,
                           style: AppText.of(context).cardTitle.copyWith(color: AppColors.brandWalnutDeep),
                         ),
                     ],
@@ -88,11 +89,11 @@ class _SentTicket extends ConsumerWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(child: _dataCell(context, 'نوع الطلب', section)),
+                      Expanded(child: _dataCell(context, l10n.requestType, section)),
                       // صف الوقت بيختفي لو مفيش وقت مسجل: ممنوع خانة فاضية.
                       if (createdAt.isNotEmpty) ...[
                         const SizedBox(width: 16),
-                        Expanded(child: _dataCell(context, 'الوقت', createdAt)),
+                        Expanded(child: _dataCell(context, l10n.time, createdAt)),
                       ],
                     ],
                   ),
@@ -109,13 +110,13 @@ class _SentTicket extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'اللي جاي',
+                        l10n.whatsNext,
                         style: AppText.of(context).body.copyWith(color: AppColors.textPrimary),
                       ),
                       const SizedBox(height: 17),
                       _nextStep(
                         context,
-                        'مراجعة فنية للتصميم والمقاسات',
+                        l10n.technicalReview,
                         ops.expectedResponseHours == null
                             ? null
                             : 'خلال '
@@ -126,7 +127,7 @@ class _SentTicket extends ConsumerWidget {
                       // في رأس العرض نفسه.
                       _nextStep(
                         context,
-                        'عرض السعر',
+                        l10n.priceOffer,
                         'بعد المراجعة، ومكتوب فيه تاريخ انتهاء صلاحيته',
                       ),
                     ],
@@ -140,7 +141,7 @@ class _SentTicket extends ConsumerWidget {
                 Padding(
                   padding: const EdgeInsetsDirectional.fromSTEB(24, 0, 24, 24),
                   child: AppButtonSecondary(
-                    label: 'شارك طلبك PDF',
+                    label: l10n.shareRequestPdf,
                     onPressed: sharing ? null : onSharePdf,
                   ),
                 ),
@@ -258,7 +259,7 @@ class _SentTicket extends ConsumerWidget {
           height: 54,
           child: Center(
             child: Text(
-              'تابع طلبك',
+              AppLocalizations.of(context).trackRequest,
               style: AppText.of(context).cardTitle.copyWith(color: AppColors.onBrand),
             ),
           ),
@@ -336,10 +337,11 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Column(
       children: [
         Text(
-          'استلمنا طلبك',
+          l10n.requestReceived,
           textAlign: TextAlign.center,
           style: AppText.of(context).pageTitle.copyWith(color: AppColors.textPrimary),
         ),
@@ -347,7 +349,7 @@ class _Header extends StatelessWidget {
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 290),
           child: Text(
-            'هنراجع التصميم والمقاسات والخامات، ونتواصل معاك لو محتاجين أي تفاصيل قبل عرض السعر.',
+            l10n.requestReviewDetails,
             textAlign: TextAlign.center,
             style: AppText.of(context).caption.copyWith(color: AppColors.textSecondary),
           ),

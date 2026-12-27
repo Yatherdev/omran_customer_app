@@ -20,6 +20,7 @@ import 'journey_steps.dart';
 import '../../../core/error_log.dart';
 import '../../../widgets/omran_dialogs.dart';
 import 'sections_picker_view.dart';
+import '../../../../l10n/app_localizations.dart';
 
 class RoomPickerScreen extends ConsumerStatefulWidget {
   const RoomPickerScreen({super.key, this.requestId});
@@ -204,6 +205,7 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     // الاشتراك هنا هو اللي بيخلي علامة الاختيار والترقيم يظهروا فورًا.
     ref.watch(journeyControllerProvider(_key));
     final async = ref.watch(categoriesProvider);
@@ -211,7 +213,7 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
     final step = plan.stepOf(JourneyPlan.roomsKey);
     return async.when(
       loading: () => AppFlowScaffold(
-        title: 'أقسام الطلب',
+        title: l10n.requestSectionsTitle,
         steps: plan.bar,
         step: step,
           onBack: () => goBack(context),
@@ -225,6 +227,7 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
   }
 
   Widget _build(List<Category> rows) {
+    final l10n = AppLocalizations.of(context);
     // الكتالوج اللي الشاشة شايفاه هو اللي بيحدد قسم الأوضة وقت الاختيار.
     // قبل كده كان بيتحفظ جوّه «كمّل» بس، فأول اختيار كان دايمًا من غير قسم
     // والسيرفر كان يرفض الحفظ.
@@ -232,7 +235,7 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
     final plan = journeyPlan;
     final step = plan.stepOf(JourneyPlan.roomsKey);
     return AppFlowScaffold(
-      title: 'أقسام الطلب',
+      title: l10n.requestSectionsTitle,
       steps: plan.bar,
       step: step,
       onBack: () => goBack(context),
@@ -246,8 +249,7 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
                   iconPaths: OmranIcons.alert,
                 ),
           body: SectionsPickerView(
-            intro: 'اختار الأوضة اللي عايز تعملها. بعدها بناخد صورها ونسأل '
-                'أسئلتها ومقاساتها.',
+            intro: l10n.requestSectionsIntro,
             sections: [
               for (final s in omranSections)
                 OmranSectionChoice(
@@ -262,7 +264,7 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
             },
             onToggle: (choice) => _toggle(choice.title.trim()),
             onDone: () => _next(rows),
-            actionLabel: 'كمّل لتصوير الأوض',
+            actionLabel: l10n.continueToPhotos,
           ),
 
     );

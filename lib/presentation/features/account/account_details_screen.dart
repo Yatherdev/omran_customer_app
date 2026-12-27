@@ -12,6 +12,7 @@ import '../../../core/error_log.dart';
 import '../../../core/phone.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_dialogs.dart';
+import '../../../../l10n/app_localizations.dart';
 
 /// بياناتي: name, phone, area, email, birth date.
 
@@ -97,20 +98,21 @@ class _AccountDetailsScreenState extends ConsumerState<AccountDetailsScreen> {
   }
 
   String? _validate() {
+    final l10n = AppLocalizations.of(context);
     final name = _name.text.trim();
-    if (name.length < 3) return 'اكتب اسمك كامل';
+    if (name.length < 3) return l10n.profileNameRequired;
     // نفس تطبيع «كمّل حسابك»: أرقام عربي-هندية أو مسافات بتتحول لرقم
     // لاتيني واحد قبل التحقق وقبل الحفظ.
     final phone = phoneForSave(_phone.text);
     if (!isValidEgyptianMobile(phone)) {
-      return 'اكتب رقم موبايل مصري صحيح (١١ رقم يبدأ بـ ٠١)';
+      return l10n.profilePhoneRequired;
     }
     final area = _area.text.trim();
-    if (area.length < 3) return 'اكتب عنوانك (المنطقة والشارع)';
+    if (area.length < 3) return l10n.profileAreaRequired;
     final email = _email.text.trim();
     if (email.isNotEmpty &&
         !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
-      return 'اكتب إيميل صحيح';
+      return l10n.profileEmailRequired;
     }
     return null;
   }
@@ -148,7 +150,7 @@ class _AccountDetailsScreenState extends ConsumerState<AccountDetailsScreen> {
         _saving = false;
       });
       if (mounted) {
-        showOmranToast(context, 'تم الحفظ');
+        showOmranToast(context, AppLocalizations.of(context).saved);
       }
     } catch (e) {
       logError('account_details_screen._save', e);
@@ -161,17 +163,21 @@ class _AccountDetailsScreenState extends ConsumerState<AccountDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final localeCode = Localizations.localeOf(context).languageCode;
     final birthLabel = _birthDate == null
-        ? 'اختار تاريخ الميلاد'
-        : toArabicDigits(DateFormat('d MMMM y', 'ar').format(_birthDate!));
+        ? l10n.selectBirthDate
+        : localeCode == 'ar'
+            ? toArabicDigits(DateFormat('d MMMM y', 'ar').format(_birthDate!))
+            : DateFormat('d MMMM y', 'en').format(_birthDate!);
 
     return AccountScaffold(
-      title: 'بياناتي',
+      title: l10n.accountDetails,
       bottom: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(AppSpace.screenPadding),
           child: AppButton(
-            label: 'احفظ التعديلات',
+            label: l10n.saveChanges,
             loading: _saving,
             onPressed: _dirty && !_loading ? _save : null,
           ),
@@ -187,14 +193,14 @@ class _AccountDetailsScreenState extends ConsumerState<AccountDetailsScreen> {
                     children: [
                       AppTextField(
                         controller: _name,
-                        label: 'الاسم',
-                        hint: 'اسمك',
+                        label: l10n.accountName,
+                        hint: l10n.nameHint,
                         onChanged: (_) => _markDirty(),
                       ),
                       const SizedBox(height: AppSpace.x4),
                       AppTextField(
                         controller: _phone,
-                        label: 'رقم الموبايل',
+                        label: l10n.accountPhone,
                         hint: '01xxxxxxxxx',
                         keyboardType: TextInputType.phone,
                         onChanged: (_) => _markDirty(),
@@ -202,14 +208,14 @@ class _AccountDetailsScreenState extends ConsumerState<AccountDetailsScreen> {
                       const SizedBox(height: AppSpace.x4),
                       AppTextField(
                         controller: _area,
-                        label: 'العنوان',
-                        hint: 'مثال: مدينة نصر، شارع عباس العقاد',
+                        label: l10n.accountArea,
+                        hint: l10n.areaHint,
                         onChanged: (_) => _markDirty(),
                       ),
                       const SizedBox(height: AppSpace.x4),
                       AppTextField(
                         controller: _email,
-                        label: 'الإيميل',
+                        label: l10n.accountEmail,
                         hint: 'name@example.com',
                         keyboardType: TextInputType.emailAddress,
                         onChanged: (_) => _markDirty(),
@@ -219,7 +225,7 @@ class _AccountDetailsScreenState extends ConsumerState<AccountDetailsScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'تاريخ الميلاد',
+                            l10n.accountBirthDate,
                             style: AppText.of(
                               context,
                             ).body.copyWith(color: AppColors.body),
