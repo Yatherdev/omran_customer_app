@@ -32,7 +32,8 @@ class _FakeJourney implements JourneyRepository {
   final Map<String, dynamic> payload;
 
   @override
-  Future<Map<String, dynamic>> contract(String requestId) async => payload;
+  Future<Map<String, dynamic>> contract(String requestId, {String? contractId}) async =>
+      payload;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -90,6 +91,15 @@ Future<void> _pump(WidgetTester tester, Map<String, dynamic> payload) async {
   );
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 400));
+  // الورقة فيها لوجو الشركة: بنحمّله قبل ما ننهي الاختبار عشان مفيش
+  // إعادة تخطيط معلّقة بعد ما الشجرة تتقفل.
+  await tester.runAsync(() async {
+    for (final element in find.byType(Image).evaluate()) {
+      final image = element.widget as Image;
+      await precacheImage(image.image, element);
+    }
+  });
+  await tester.pumpAndSettle();
 }
 
 void main() {
@@ -109,13 +119,16 @@ void main() {
     expect(find.textContaining('ج.م'), findsNothing);
   });
 
-  testWidgets('رقم العقد يظهر مرة واحدة', (tester) async {
+  testWidgets('رقم العقد بيظهر في الترويسة مرة واحدة', (tester) async {
     await _loadFonts();
     final full = _shell();
     (full['contract'] as Map<String, dynamic>)['id'] = 'c1';
     (full['contract'] as Map<String, dynamic>)['total_egp'] = 62000;
     await _pump(tester, full);
 
-    expect(find.textContaining('OM-001149'), findsOneWidget);
+    // الورقة زي ورقة العرض: الرقم في الترويسة، والختم، والتذييل — بس الترويسة
+    // نفسها مابيتكررش فيها سطر الرقم.
+    expect(find.textContaining('رقم العقد'), findsOneWidget);
+    expect(find.textContaining('OM-001149'), findsWidgets);
   });
 }

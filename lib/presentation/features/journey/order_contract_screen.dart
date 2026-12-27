@@ -2,24 +2,25 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/formatters.dart';
+import '../../../core/json_num.dart';
 import '../../../core/workshop_info.dart';
 import '../../../data/journey_repository.dart';
-import '../../../widgets/app_loading_bar.dart';
 import '../../../widgets/app_button.dart';
-import '../../../widgets/app_card.dart';
 import '../../../widgets/app_feedback.dart';
+import '../../../widgets/app_loading_bar.dart';
+import '../../../widgets/app_refresh.dart';
 import '../../../widgets/live_refresh.dart';
-import 'journey_shared.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_dialogs.dart';
-import 'contract_sign_view.dart';
-import '../../../widgets/app_refresh.dart';
-import 'contract_terms_screen.dart';
+import 'contract_document.dart';
 import 'contract_mappers.dart';
+import 'journey_shared.dart';
 import 'order_contract_controller.dart';
-import '../../../core/json_num.dart';
 
-/// /order/:id/contract — deal facts + signature.
+/// /order/:id/contract — العقد كورقة مطبوعة + التوقيع.
+///
+/// الطلب اللي فيه أكتر من وحدة ليه أكتر من عقد، فالشاشة بتعرض الوحدات
+/// الأول والعميل يختار، وبعدها يقرا العقد ويوقّعه.
 class OrderContractScreen extends ConsumerStatefulWidget {
   const OrderContractScreen({super.key, required this.requestId});
   final String requestId;
@@ -30,11 +31,14 @@ class OrderContractScreen extends ConsumerStatefulWidget {
 }
 
 class _OrderContractScreenState extends ConsumerState<OrderContractScreen> {
+  /// الوحدة المختارة لما الطلب فيه أكتر من عقد.
+  String? _contractId;
+
   bool get _busy =>
       ref.watch(orderContractFlowProvider(widget.requestId)).busy;
 
-  Future<void> _sign(Map<dynamic, dynamic> data) async {
-    final name = (data['customer_name'] as String? ?? '').trim();
+  Future<void> _sign(String? contractId) async {
+    final name = '';
     // الشيت بيرجّع الاسم اللي العميل كتبه — مش true بس.
     final typed = await showModalBottomSheet<String>(
       context: context,
@@ -49,146 +53,295 @@ class _OrderContractScreenState extends ConsumerState<OrderContractScreen> {
     }
     final error = await ref
         .read(orderContractFlowProvider(widget.requestId).notifier)
-        .sign(signatureName);
+        .sign(signatureName, contractId: contractId);
     if (!mounted) return;
     showOmranToast(context, error ?? 'تم توقيع العقد');
   }
 
   @override
   Widget build(BuildContext context) {
-    final snap = ref.watch(orderContractProvider(widget.requestId));
+    final key = (widget.requestId, _contractId);
+    final snap = ref.watch(orderContractDocProvider(key));
     return LiveRefresh(
       specs: [
         ('order_contracts', 'request_id', widget.requestId),
         ('requests', 'id', widget.requestId),
       ],
-      onEvent: () => ref.invalidate(orderContractProvider(widget.requestId)),
+      onEvent: () => ref.invalidate(orderContractDocProvider(key)),
       child: Scaffold(
-        // رقم العقد بيظهر مرة واحدة جوه كارت العقد، مش في الهيدر كمان.
-        appBar: const JourneyAppBar(title: 'توقيع العقد'),
+        appBar: const JourneyAppBar(title: 'العقد'),
         body: AppRefresh(
-          onRefresh: () => refreshAll(ref, <ProviderOrFamily>[
-            orderContractProvider(widget.requestId),
-          ]),
+          onRefresh: () =>
+              refreshAll(ref, <ProviderOrFamily>[orderContractDocProvider(key)]),
           child: snap.when(
-          loading: () => AppLoadingBar(
-            label: 'بنحمّل العقد…',
-            onRetry: () => ref.invalidate(orderContractProvider(widget.requestId)),
+            loading: () => AppLoadingBar(
+              label: 'بنحمّل العقد…',
+              onRetry: () => ref.invalidate(orderContractDocProvider(key)),
+            ),
+            error: (_, __) => AppErrorState(
+              title: 'مش قادرين نحمّل العقد',
+              onRetry: () => ref.invalidate(orderContractDocProvider(key)),
+            ),
+            data: (d) {
+              final contracts = (d['contracts'] as List?) ?? const [];
+              final multiple = d['multiple'] == true || contracts.length > 1;
+              if (multiple && _contractId == null) {
+                return ContractRoomPicker(
+                  contracts: contracts,
+                  orderNumber: (d['order_number'] as String? ?? '').trim(),
+                  onPick: (id) => setState(() => _contractId = id),
+                );
+              }
+              return _ContractPage(
+                data: d,
+                contractId: _contractId,
+                busy: _busy,
+                multiple: multiple,
+                onBackToRooms: multiple
+                    ? () => setState(() => _contractId = null)
+                    : null,
+                onSign: () => _sign(_contractId),
+                workshopName:
+                    ref.watch(workshopNameProvider).valueOrNull ??
+                        WorkshopInfo.name,
+              );
+            },
           ),
-          error: (_, __) => AppErrorState(
-            title: 'مش قادرين نحمّل العقد',
-            onRetry: () => ref.invalidate(orderContractProvider(widget.requestId)),
-          ),
-          data: (d) => _ContractBody(
-            data: d,
-            requestId: widget.requestId,
-            workshopName:
-                ref.watch(workshopNameProvider).valueOrNull ??
-                WorkshopInfo.name,
-            busy: _busy,
-            onSign: () => _sign(d),
-          ),
-        ),
         ),
       ),
     );
   }
 }
 
-class _ContractBody extends StatelessWidget {
-  const _ContractBody({
-    required this.data,
-    required this.requestId,
-    required this.workshopName,
-    required this.busy,
-    required this.onSign,
+/// اختيار الوحدة لما الطلب فيه أكتر من عقد.
+class ContractRoomPicker extends StatelessWidget {
+  const ContractRoomPicker({
+    super.key,
+    required this.contracts,
+    required this.orderNumber,
+    required this.onPick,
   });
+
+  final List<dynamic> contracts;
+  final String orderNumber;
+  final ValueChanged<String> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.all(AppSpace.screenPadding),
+      children: [
+        Text(
+          'الطلب فيه ${toArabicDigits('${contracts.length}')} وحدات، لكل وحدة عقدها.',
+          style: AppPrint.of(context).title.copyWith(color: AppColors.heading),
+        ),
+        const SizedBox(height: AppSpace.x2),
+        Text(
+          'اختار الوحدة عشان تقرا عقدها وتوقّعه.',
+          style: AppPrint.of(context)
+              .body
+              .copyWith(color: AppColors.muted, height: 1.7),
+        ),
+        const SizedBox(height: AppSpace.x4),
+        for (final raw in contracts.whereType<Map<dynamic, dynamic>>())
+          _RoomRow(
+            contract: Map<String, dynamic>.from(raw),
+            onTap: () => onPick(raw['id'] as String),
+          ),
+      ],
+    );
+  }
+}
+
+class _RoomRow extends StatelessWidget {
+  const _RoomRow({required this.contract, required this.onTap});
+
+  final Map<String, dynamic> contract;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final signed = contract['signed_at'] != null;
+    final room = (contract['room_name'] as String? ?? '').trim();
+    final number = (contract['number'] as String? ?? '').trim();
+    final total = asNum(contract['total_egp']);
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpace.x2),
+      child: Material(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(10),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(10),
+          child: Container(
+            padding: const EdgeInsets.all(AppSpace.x3),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: AppColors.sheetBorder),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        room.isEmpty ? 'عقد' : room,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppPrint.of(context)
+                            .title
+                            .copyWith(color: AppColors.heading),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        number.isEmpty ? '' : ltrIsolate(number),
+                        style: AppText.of(context)
+                            .caption
+                            .copyWith(color: AppColors.quietText),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      formatEgp(total),
+                      style: AppPrint.of(context)
+                          .title
+                          .copyWith(color: AppColors.primary),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      signed ? 'موقّع' : 'بانتظار توقيعك',
+                      style: AppText.of(context).caption.copyWith(
+                            color: signed
+                                ? AppColors.success
+                                : AppColors.brandOrange,
+                          ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// صفحة العقد: الورقة في النص، وتحتها فعل التوقيع.
+class _ContractPage extends StatelessWidget {
+  const _ContractPage({
+    required this.data,
+    required this.contractId,
+    required this.busy,
+    required this.multiple,
+    required this.onBackToRooms,
+    required this.onSign,
+    required this.workshopName,
+  });
+
   final Map<String, dynamic> data;
-  final String requestId;
-  final String workshopName;
+  final String? contractId;
   final bool busy;
+  final bool multiple;
+  final VoidCallback? onBackToRooms;
   final VoidCallback onSign;
+  final String workshopName;
 
   @override
   Widget build(BuildContext context) {
     final c = data['contract'] as Map?;
-
-    // عقد لسه متكوّنش: الدالة بترجّع غلاف بالرقم وباقي الحقول فاضية. الشاشة
-    // بتعرض «لسه بيتجهّز» بدل صفوف فاضية أو «٠ ج.م».
     final ready = c != null && asNum(c['total_egp']) != null;
 
     if (!ready) {
       return ListView(
         padding: const EdgeInsets.all(AppSpace.screenPadding),
         children: [
-          AppCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('العقد لسه بيتجهّز', style: AppPrint.of(context).title.copyWith(color: AppColors.heading)),
-                const SizedBox(height: AppSpace.x2),
-                Text(
-                  'أول ما الورشة تجهّز العقد هيظهر هنا وتقدر توقّعه من التطبيق.',
-                  style: AppPrint.of(context)
-                      .body
-                      .copyWith(color: AppColors.muted, height: 1.7),
-                ),
-              ],
-            ),
+          Text(
+            'العقد لسه بيتجهّز',
+            style: AppPrint.of(context).title.copyWith(color: AppColors.heading),
+          ),
+          const SizedBox(height: AppSpace.x2),
+          Text(
+            'أول ما الورشة تجهّز العقد هيظهر هنا وتقدر توقّعه من التطبيق.',
+            style: AppPrint.of(context)
+                .body
+                .copyWith(color: AppColors.muted, height: 1.7),
           ),
         ],
       );
     }
 
-    final signed = c['signed_at'] != null;
+    final doc = ContractDocumentData.fromApi(data, companyName: workshopName);
+    final signed = doc.signed;
 
-    return ContractSignView(
-      number: (c['number'] as String? ?? '').trim().isEmpty
-          ? '${data['order_number'] ?? ''}'
-          : c['number'] as String,
-      workshopName: workshopName,
-      customerName: data['customer_name'] as String? ?? '',
-      customerPhone: data['customer_phone'] as String?,
-      issuedLabel: formatDateAr(c['issued_at'] as String?),
-      deliveryLabel: formatDateAr(c['delivery_date'] as String?),
-      quoteRef: c['offer_number'] as String?,
-      lines: contractLines(c),
-      total: formatNumberAr(asNum(c['total_egp'])!),
-      payments: contractPayments(c),
-      stats: contractStats(c),
-      afterSign: const [
-        OmranAfterStep(title: 'إيصال الدفعة الأولى هيوصلك على واتساب'),
-        OmranAfterStep(title: 'طلبك هيدخل جدول الورشة'),
-        OmranAfterStep(title: 'هتتابع كل مرحلة بالصور والتواريخ'),
-      ],
-      signed: signed,
-      signedName: signed ? c['signature_name'] as String? : null,
-      signedLine: signed
-          ? '${formatDateAr(c['signed_at'] as String?)} · ${c['signature_device'] ?? ''}'
-          : null,
-      busy: busy,
-      onRead: () => _showTerms(
-        context,
-        c['terms'],
-        data['order_number'] as String?,
+    return LayoutBuilder(
+      builder: (ctx, box) => SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (onBackToRooms != null) ...[
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton(
+                  onPressed: onBackToRooms,
+                  child: const Text('كل الوحدات'),
+                ),
+              ),
+              const SizedBox(height: 4),
+            ],
+            _sheetBox(doc, box.maxWidth - 24),
+            const SizedBox(height: 16),
+            if (signed)
+              Text(
+                'العقد موقّع. نسخة منه محفوظة في الطلب.',
+                textAlign: TextAlign.center,
+                style: AppText.of(context)
+                    .caption
+                    .copyWith(color: AppColors.success),
+              )
+            else
+              AppButton(
+                label: busy ? 'بنوقّع…' : 'وقّع العقد',
+                onPressed: busy ? null : onSign,
+              ),
+          ],
+        ),
       ),
-      onSign: onSign,
     );
   }
 
-  /// «اقرأ العقد»: صفحة شروط كاملة بنفس نص العقد.
-  void _showTerms(BuildContext context, dynamic terms, String? orderNumber) {
-    Navigator.of(context, rootNavigator: true).push<void>(
-      MaterialPageRoute<void>(
-        builder: (_) => ContractTermsScreen(
-          terms: terms as String? ?? '',
-          orderNumber: orderNumber,
+  /// الورقة: عرضها ثابت بتصميمها، في نص الشاشة، وبتصغّر لو الشاشة أضيق.
+  Widget _sheetBox(ContractDocumentData doc, double maxWidth) {
+    const designWidth = kContractDocDesignWidth;
+    final width = maxWidth < designWidth ? maxWidth : designWidth;
+    return Center(
+      child: SizedBox(
+        width: width,
+        child: Container(
+          decoration: BoxDecoration(
+            border: Border.all(color: AppColors.sheetBorder),
+          ),
+          child: FittedBox(
+            fit: BoxFit.fitWidth,
+            alignment: Alignment.topCenter,
+            child: SizedBox(
+              width: designWidth,
+              child: ContractDocument(data: doc),
+            ),
+          ),
         ),
       ),
     );
   }
 }
-
 
 class _SignSheet extends StatefulWidget {
   const _SignSheet({required this.initialName});
@@ -223,55 +376,56 @@ class _SignSheetState extends State<_SignSheet> {
           // بره الشاشة ولا يعمل overflow.
           child: SingleChildScrollView(
             child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                child: Container(
-                  width: 36,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: AppColors.hairline,
-                    borderRadius: BorderRadius.circular(2),
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: Container(
+                    width: 36,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: AppColors.hairline,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                'تأكيد التوقيع',
-                textAlign: TextAlign.center,
-                style: AppPrint.of(context).title.copyWith(color: AppColors.heading),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: _ctrl,
-                autofocus: true,
-                textInputAction: TextInputAction.done,
-                onSubmitted: (_) => _confirm(),
-                decoration: const InputDecoration(
-                  labelText: 'الاسم اللي هيظهر على العقد',
-                ),
-              ),
-              if (_error != null) ...[
-                const SizedBox(height: 6),
+                const SizedBox(height: 12),
                 Text(
-                  _error!,
-                  style: AppText.of(
-                    context,
-                  ).caption.copyWith(color: AppColors.danger),
+                  'تأكيد التوقيع',
+                  textAlign: TextAlign.center,
+                  style:
+                      AppPrint.of(context).title.copyWith(color: AppColors.heading),
                 ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _ctrl,
+                  autofocus: true,
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: (_) => _confirm(),
+                  decoration: const InputDecoration(
+                    labelText: 'الاسم اللي هيظهر على العقد',
+                  ),
+                ),
+                if (_error != null) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    _error!,
+                    style: AppText.of(context)
+                        .caption
+                        .copyWith(color: AppColors.danger),
+                  ),
+                ],
+                const SizedBox(height: 8),
+                Text(
+                  'بالتوقيع إنت موافق على بنود العقد',
+                  style: AppText.of(context)
+                      .caption
+                      .copyWith(color: AppColors.muted),
+                ),
+                const SizedBox(height: 12),
+                AppButton(label: 'وقّع العقد', onPressed: _confirm),
               ],
-              const SizedBox(height: 8),
-              Text(
-                'بالتوقيع إنت موافق على بنود العقد',
-                style: AppText.of(
-                  context,
-                ).caption.copyWith(color: AppColors.muted),
-              ),
-              const SizedBox(height: 12),
-              AppButton(label: 'وقّع العقد', onPressed: _confirm),
-            ],
-          ),
+            ),
           ),
         ),
       ),

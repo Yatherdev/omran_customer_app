@@ -142,7 +142,8 @@ class _FakeDelivery implements DeliveryRepository {
 /// مستودع رحلة بيقرا من خريطة جاهزة، من غير شبكة.
 class _FakeJourney implements JourneyRepository {
   @override
-  Future<Map<String, dynamic>> contract(String requestId) async => _contract;
+  Future<Map<String, dynamic>> contract(String requestId, {String? contractId}) async =>
+      _contract;
 
   @override
   Future<Map<String, dynamic>> stages(String requestId) async => _stages;

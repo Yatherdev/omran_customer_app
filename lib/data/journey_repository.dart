@@ -25,8 +25,14 @@ class JourneyRepository {
   // annotations على الصور فيها الدبابيس المُرسلة للعميل بس.
   Future<Map<String, dynamic>> review(String requestId) =>
       _call('get_order_review_v2', requestId);
-  Future<Map<String, dynamic>> contract(String requestId) =>
-      _call('get_order_contract', requestId);
+  /// عقد الطلب. الطلب اللي فيه أكتر من عقد لازم يحدد `contractId`،
+  /// وإلا السيرفر بيرجّع القايمة (`contracts`) والعميل يختار.
+  Future<Map<String, dynamic>> contract(String requestId, {String? contractId}) =>
+      _call(
+        'get_order_contract',
+        requestId,
+        contractId == null ? null : {'p_contract_id': contractId},
+      );
   Future<Map<String, dynamic>> stages(String requestId) =>
       _call('get_order_stages', requestId);
   Future<Map<String, dynamic>> journey(String requestId) =>
@@ -64,11 +70,19 @@ class JourneyRepository {
     return (res as Map)['state'] as String? ?? '';
   }
 
-  Future<void> signContract(String requestId, String name, String device) =>
+  /// توقيع العقد. `contractId` إلزامي عمليًا لما الطلب فيه أكتر من عقد:
+  /// من غيره السيرفر بيرفض بـ`multiple_contracts`.
+  Future<void> signContract(
+    String requestId,
+    String name,
+    String device, {
+    String? contractId,
+  }) =>
       _client.rpc<dynamic>('sign_contract', params: {
         'p_request_id': requestId,
         'p_name_ar': name,
         'p_device': device,
+        if (contractId != null) 'p_contract_id': contractId,
       });
   /// Owner-managed display strings (workshop name etc.).
   Future<String> configValue(String key) async {
@@ -96,6 +110,16 @@ final orderReviewProvider = FutureProvider.autoDispose.family<Map<String, dynami
 final orderContractProvider = FutureProvider.autoDispose.family<Map<String, dynamic>, String>((ref, requestId) {
   ref.watch(realtimeDbTickProvider);
   return ref.watch(journeyRepositoryProvider).contract(requestId);
+});
+
+/// نفس العقد، بس لوحدة محددة. المفتاح (الطلب، العقد): الطلب اللي فيه عقد
+/// واحد بيتقرا بالطلب، واللي فيه أكتر من عقد بيتقرا عقد عقد.
+final orderContractDocProvider = FutureProvider.autoDispose
+    .family<Map<String, dynamic>, (String, String?)>((ref, key) {
+  ref.watch(realtimeDbTickProvider);
+  return ref
+      .watch(journeyRepositoryProvider)
+      .contract(key.$1, contractId: key.$2);
 });
 
 /// رحلة الطلب: المراحل، التكلفة، وهل فيه عرض ولا لسه (`has_quote`).

@@ -20,15 +20,17 @@ class OrderContractController
   OrderContractState build(String requestId) =>
       const OrderContractState();
 
-  Future<String?> sign(String signatureName) async {
+  Future<String?> sign(String signatureName, {String? contractId}) async {
     state = const OrderContractState(busy: true);
     try {
       await ref.read(journeyRepositoryProvider).signContract(
             arg,
             signatureName,
             'android-app',
+            contractId: contractId,
           );
       ref.invalidate(orderContractProvider(arg));
+      ref.invalidate(orderContractDocProvider((arg, contractId)));
       return null;
     } catch (e) {
       logError('order_contract.sign', e);
@@ -42,7 +44,11 @@ class OrderContractController
   /// بتقول حاجة.
   static String _signError(Object e) {
     final raw = e is PostgrestException ? e.message : e.toString();
-    switch (raw) {
+    // السيرفر بيرمي «code: شرح» — بنقارن بالكود بس.
+    final code = raw.split(':').first.trim();
+    switch (code) {
+      case 'multiple_contracts':
+        return 'الطلب فيه أكتر من عقد — اختار الوحدة اللي عايز توقّع عقدها الأول.';
       case 'err_no_offer':
         return 'مفيش عرض سعر معتمد للطلب، فمش قادرين نجهّز العقد.';
       case 'err_no_contract':
