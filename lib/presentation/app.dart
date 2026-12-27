@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:omran/l10n/app_localizations.dart';
 
 import '../core/app_error_reporter.dart';
 import '../core/app_recovery.dart';
+import '../core/locale_controller.dart';
 import '../data/app_bootstrap.dart';
 import '../data/auth_repository.dart';
 import 'system_screens.dart';
@@ -13,14 +15,6 @@ import '../core/theme/app_theme.dart' as token_theme;
 import '../core/theme/responsive.dart';
 import 'navigation/app_routes.dart';
 import '../widgets/app_broken_view.dart';
-
-/// لغة التطبيق: عربي دايماً.
-///
-/// التطبيق مفيهوش ترجمة إنجليزية (مفيش ARB ولا نصوص en)، فتحويل الواجهة لـen
-/// كان بيقلب الاتجاه لـLTR ويسيب كل النصوص عربي — واجهة مكسورة. الخيار
-/// الإنجليزي اتشال من شاشة اللغة، واللغة المحفوظة في البروفايل مابقتش بتغيّر
-/// واجهة التطبيق. الترجمة الكاملة قرار في «محتاجة قرار».
-final localeProvider = Provider<Locale>((ref) => const Locale('ar'));
 
 final routerProvider = Provider<GoRouter>((ref) {
   // Rebuild-free auth gating: rebuild the router on every auth emission
@@ -41,6 +35,11 @@ final routerProvider = Provider<GoRouter>((ref) {
     next.when(
       data: (p) {
         profileReady = true;
+        final savedLocale =
+            (p?['language'] as String?)?.trim().toLowerCase();
+        ref
+            .read(localeControllerProvider.notifier)
+            .setLocaleFromProfile(savedLocale);
         final name = (p?['full_name'] as String?)?.trim() ?? '';
         final phone = (p?['phone'] as String?)?.trim() ?? '';
         final area = (p?['area'] as String?)?.trim() ?? '';
@@ -163,11 +162,10 @@ class _OmranCustomerAppState extends ConsumerState<OmranCustomerApp> {
       debugShowCheckedModeBanner: false,
       theme: token_theme.buildAppTheme(sizes),
       routerConfig: router,
-      locale: ref.watch(localeProvider),
-      // عربي بس: مفيش نصوص إنجليزية في التطبيق، فدعم en كان بيسمح بواجهة
-      // LTR من غير ترجمة.
-      supportedLocales: const [Locale('ar')],
+      locale: ref.watch(localeControllerProvider),
+      supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [
+        AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,

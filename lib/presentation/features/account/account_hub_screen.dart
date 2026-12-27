@@ -20,6 +20,7 @@ import '../../../widgets/omran_dialogs.dart';
 import 'account_hub_view.dart';
 import 'delete_account_note.dart';
 import '../../../core/app_failure.dart';
+import '../../../../l10n/app_localizations.dart';
 
 part 'account_hub_contact.dart';
 
@@ -29,6 +30,7 @@ class AccountHubScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final profile = ref.watch(profileProvider);
     final phone2 = ref.watch(_workshopPhone2Provider).valueOrNull ?? '';
     final whatsapp =
@@ -50,17 +52,19 @@ class AccountHubScreen extends ConsumerWidget {
           child: profile.when(
             loading: () => const AppLoadingBar(),
             error: (_, __) => AppErrorState(
-              title: 'مش قادرين نحمّل حسابك',
+              title: l10n.loadAccountError,
               onRetry: () => ref.invalidate(profileProvider),
             ),
             data: (p) {
               if (p == null) {
-                return const Center(child: Text('مفيش حساب'));
+                return Center(child: Text(l10n.noAccount));
               }
               final name = (p['full_name'] as String?)?.trim() ?? '';
               final phone = (p['phone'] as String?) ?? '';
               final language =
-                  (p['language'] as String?) == 'en' ? 'English' : 'عربي';
+                  (p['language'] as String?) == 'en'
+                      ? l10n.english
+                      : l10n.arabic;
 
               return AccountHubView(
                 name: name,

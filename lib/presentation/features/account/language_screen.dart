@@ -7,21 +7,18 @@ import '../../../core/app_failure.dart';
 import '../../../core/error_log.dart';
 import '../../../widgets/omran_dialogs.dart';
 import '../../../core/theme/theme.dart';
-
-/// اللغة: عربي بس.
-///
-/// التطبيق مفيهوش ترجمة إنجليزية (مفيش ARB ولا نصوص en)، والخيار الإنجليزي
-/// كان بيقلب الواجهة لـLTR ويسيب النصوص عربي — واجهة مكسورة. الخيار اتشال
-/// من الشاشة، واللغة المحفوظة في البروفايل بتتصحّح لعربي. الترجمة الكاملة
-/// قرار في «محتاجة قرار» مش شغل الشاشة دي.
+import '../../../core/locale_controller.dart';
+import '../../../../l10n/app_localizations.dart';
 
 class LanguageScreen extends ConsumerWidget {
   const LanguageScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final locale = ref.watch(localeControllerProvider);
     return AccountScaffold(
-      title: 'اللغة',
+      title: l10n.language,
       child: ListView(
         padding: const EdgeInsets.all(AppSpace.screenPadding),
         children: [
@@ -30,12 +27,16 @@ class LanguageScreen extends ConsumerWidget {
             child: Column(
               children: [
                 _LangRow(
-                  title: 'عربي',
-                  sub: 'لغة التطبيق',
-                  // عربي هو اللغة الوحيدة، فالصف مختار دايماً — حتى لو
-                  // البروفايل لسه فيه en من قبل.
-                  selected: true,
+                  title: l10n.arabic,
+                  sub: l10n.appLanguage,
+                  selected: locale.languageCode == 'ar',
                   onTap: () => _pick(context, ref, 'ar'),
+                ),
+                _LangRow(
+                  title: l10n.english,
+                  sub: l10n.appLanguage,
+                  selected: locale.languageCode == 'en',
+                  onTap: () => _pick(context, ref, 'en'),
                 ),
               ],
             ),
@@ -43,8 +44,7 @@ class LanguageScreen extends ConsumerWidget {
           const SizedBox(height: AppSpace.x4),
           AccountCard(
             child: Text(
-              'التطبيق عربي دلوقتي. لو احتجت نسخة إنجليزية، ده محتاج ترجمة كاملة '
-              'لكل الشاشات قبل ما الخيار يظهر تاني.',
+              l10n.languageChangeRestartSafe,
               style: AppText.of(context).caption.copyWith(color: AppColors.muted),
             ),
           ),
@@ -53,11 +53,10 @@ class LanguageScreen extends ConsumerWidget {
     );
   }
 
-  /// عربي بس: أي قيمة تانية بتتصحّح لعربي، عشان البروفايل مايفضلش على en.
   Future<void> _pick(BuildContext context, WidgetRef ref, String lang) async {
-    final value = lang == 'en' ? 'ar' : lang;
+    await ref.read(localeControllerProvider.notifier).setLanguage(lang);
     try {
-      await ref.read(authRepositoryProvider).savePreferences(language: value);
+      await ref.read(authRepositoryProvider).savePreferences(language: lang);
       ref.invalidate(profileProvider);
     } catch (e) {
       logError('language_screen._pick', e);

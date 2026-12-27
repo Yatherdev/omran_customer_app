@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_back_button.dart';
 import '../../../widgets/omran_kit.dart';
+import '../../../../l10n/app_localizations.dart';
 
 /// جسم «حسابي» زي التصميم المعتمد: أفاتار في النص، الاسم والرقم تحته،
 /// وعنوان رمادي صغير فوق كل كارت أبيض.
@@ -80,6 +81,7 @@ class AccountHubView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return ListView(
       padding: const EdgeInsetsDirectional.fromSTEB(
         AppSpace.screenPadding,
@@ -105,7 +107,7 @@ class AccountHubView extends StatelessWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('حسابي', style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading)),
+            Text(l10n.account, style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading)),
           ],
         ),
         const SizedBox(height: AppSpace.s16),
@@ -131,7 +133,7 @@ class AccountHubView extends StatelessWidget {
         const SizedBox(height: AppSpace.s12),
         Center(
           child: Text(
-            name.isEmpty ? 'حسابي' : name,
+            name.isEmpty ? l10n.account : name,
             textAlign: TextAlign.center,
             style: AppText.of(context)
                 .sectionTitle.copyWith(color: AppColors.heading),
@@ -147,80 +149,80 @@ class AccountHubView extends StatelessWidget {
         ),
         const SizedBox(height: AppSpace.s20),
 
-        const _SectionLabel('بياناتي'),
+        _SectionLabel(l10n.personalData),
         _Card(children: [
-          _Row(icon: Icons.person_outline, label: 'بياناتي', onTap: onDetails),
+          _Row(icon: Icons.person_outline, label: l10n.personalData, onTap: onDetails),
           _Row(
             icon: Icons.language_outlined,
-            label: 'اللغة',
+            label: l10n.language,
             meta: language,
             onTap: onLanguage,
           ),
           _Row(
             icon: Icons.lock_outline,
-            label: 'كلمة المرور',
+            label: l10n.password,
             onTap: onPassword,
           ),
         ]),
         const SizedBox(height: AppSpace.s16),
 
-        const _SectionLabel('محتواي'),
+        _SectionLabel(l10n.myContent),
         _Card(children: [
           _Row(
             icon: Icons.account_balance_wallet_outlined,
-            label: 'حسابي المالي',
+            label: l10n.finances,
             onTap: onFinance,
           ),
           _Row(
             icon: Icons.verified_outlined,
-            label: 'ضماناتي',
+            label: l10n.warranties,
             onTap: onWarranties,
           ),
         ]),
         const SizedBox(height: AppSpace.s16),
 
-        const _SectionLabel('الدعم'),
+        _SectionLabel(l10n.support),
         _Card(children: [
           _Row(
             icon: Icons.chat_bubble_outline,
-            label: 'واتساب',
+            label: l10n.whatsapp,
             onTap: onWhatsapp,
           ),
-          _Row(icon: Icons.call_outlined, label: 'اتصل بينا', onTap: onCall),
+          _Row(icon: Icons.call_outlined, label: l10n.callUs, onTap: onCall),
           if (phone2.trim().isNotEmpty)
             _Row(
               icon: Icons.call_outlined,
-              label: 'اتصل بينا — الرقم التاني',
+              label: l10n.callSecondNumber,
               onTap: onCallSecond,
             ),
           _Row(
             icon: Icons.flag_outlined,
-            label: 'شكوى',
+            label: l10n.complaint,
             onTap: onComplaint,
           ),
         ]),
         const SizedBox(height: AppSpace.s16),
 
-        const _SectionLabel('عن التطبيق'),
+        _SectionLabel(l10n.aboutApp),
         _Card(children: [
           _Row(
             icon: Icons.info_outline,
-            label: 'عن عمران',
+            label: l10n.aboutOmran,
             onTap: onAbout,
           ),
           _Row(
             icon: Icons.assignment_return_outlined,
-            label: 'سياسة الاستبدال',
+            label: l10n.replacementPolicy,
             onTap: onReplacement,
           ),
           _Row(
             icon: Icons.description_outlined,
-            label: 'الشروط والأحكام',
+            label: l10n.termsAndConditions,
             onTap: onTerms,
           ),
           _Row(
             icon: Icons.privacy_tip_outlined,
-            label: 'سياسة الخصوصية',
+            label: l10n.privacyPolicy,
             onTap: onPrivacy,
           ),
         ]),
@@ -229,13 +231,13 @@ class AccountHubView extends StatelessWidget {
         _Card(children: [
           _Row(
             icon: Icons.logout_rounded,
-            label: 'تسجيل الخروج',
+            label: l10n.logout,
             danger: true,
             onTap: onLogout,
           ),
           _Row(
             icon: Icons.delete_outline_rounded,
-            label: 'حذف الحساب',
+            label: l10n.deleteAccount,
             danger: true,
             onTap: onDelete,
           ),
