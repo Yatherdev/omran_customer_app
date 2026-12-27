@@ -18,9 +18,10 @@ import '../../../widgets/app_skeleton.dart';
 import '../../../widgets/app_thumb_strip.dart';
 import 'room_journey.dart';
 import 'journey_controller.dart';
-import 'journey_steps.dart';
+import 'room_localization.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_dialogs.dart';
+import '../../../../l10n/app_localizations.dart';
 
 class RoomNotesScreen extends ConsumerStatefulWidget {
   const RoomNotesScreen({
@@ -77,7 +78,7 @@ class _RoomNotesScreenState extends ConsumerState<RoomNotesScreen> {
     if (!state.loaded || state.readFailed) {
       setState(() {
         _loading = false;
-        _error = state.error ?? 'مش قادرين نقرا الطلب، جرّب تاني.';
+        _error = AppLocalizations.of(context).requestReadError;
       });
       return;
     }
@@ -112,17 +113,25 @@ class _RoomNotesScreenState extends ConsumerState<RoomNotesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final roomName = localizedRoomName(
+      l10n,
+      roomKey: _room.roomKey,
+      nameAr: _roomName,
+      isArabic: isArabic,
+    );
     // الاشتراك في اللي الشاشة بترسمه بس: تغيّر «بيتحفظ/اتحفظ» في الهيدر
     // مش بيعيد بناء الشاشة كلها مع كل دوسة.
-    ref.watch(journeyControllerProvider(widget.requestId).select((s) => (s.loaded, s.rooms, s.photos, s.save == JourneySave.saving)));
+    ref.watch(
+      journeyControllerProvider(widget.requestId).select(
+        (s) => (s.loaded, s.rooms, s.photos, s.save == JourneySave.saving),
+      ),
+    );
     // الخطأ بيظهر في البانر جوه الشاشة — مفيش صفحة خطأ بتستبدل
     // الخطوة. لو مفيش أوضة اتقرّت أصلاً، مكان المحتوى سطر خطأ
     // مختصر + «جرّب تاني» جوه نفس الإطار.
     final ready = _journey.loaded && widget.index < _journey.rooms.length;
-    final nextName = journeyPlan.nextLabelOf(
-      JourneyPlan.roomNotesKey,
-      room: widget.index,
-    );
     return AppFlowBody(
       banner: _error == null
           ? null
@@ -130,7 +139,7 @@ class _RoomNotesScreenState extends ConsumerState<RoomNotesScreen> {
               message: _error!,
               tone: OmranBannerTone.danger,
               iconPaths: OmranIcons.alert,
-              actionLabel: 'جرّب تاني',
+              actionLabel: l10n.retry,
               onAction: () {
                 setState(() => _error = null);
                 _read();
@@ -139,71 +148,61 @@ class _RoomNotesScreenState extends ConsumerState<RoomNotesScreen> {
       body: _loading
           ? const AppSkeletonList(rows: 4)
           : !ready
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      'مش قادرين نقرأ الأوضة',
-                      style: AppText.of(context).caption.copyWith(color: AppColors.muted)
-                          .copyWith(color: AppColors.danger),
-                    ),
-                    const SizedBox(height: AppSpace.x2),
-                    AppButtonSecondary(
-                      label: 'جرّب تاني',
-                      onPressed: _read,
-                    ),
-                  ],
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    AppHero(
-                      title: 'ملاحظاتك على $_roomName',
-                      message:
-                          'اكتب اللي يهمك في الأوضة دي. لو عندك ملاحظة على صورة معينة، اكتب رقمها زي ما هو فوق.',
-                    ),
-                    if (_photos.isNotEmpty) ...<Widget>[
-                      const SizedBox(height: AppSpace.x4),
-                      const AppSectionLabel('صورك'),
-                      const SizedBox(height: AppSpace.x2),
-                      AppThumbStrip(
-                        children: <Widget>[
-                          for (var i = 0; i < _photos.length; i++)
-                            AppThumb(
-                              number: i + 1,
-                              imageUrl: _urls[_photos[i].id],
-                            ),
-                        ],
-                      ),
-                    ],
-                    const SizedBox(height: AppSpace.x4),
-                    const AppSectionLabel('ملاحظاتك'),
-                    const SizedBox(height: AppSpace.x2),
-                    AppTextField(
-                      controller: _notes,
-                      hint: 'مثال: صورة رقم ٢ هي الحيطة اللي هيتحط عليها الدولاب',
-                      maxLines: 5,
-                    ),
-                    const SizedBox(height: AppSpace.x3),
-                    const OmranBanner(
-                      message: 'الملاحظة اختيارية. تقدر تكمّل من غيرها.',
-                      tone: OmranBannerTone.info,
-                      iconPaths: OmranIcons.info,
-                    ),
-                  ],
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  l10n.roomNotFoundInRequest,
+                  style: AppText.of(context).caption
+                      .copyWith(color: AppColors.muted)
+                      .copyWith(color: AppColors.danger),
                 ),
+                const SizedBox(height: AppSpace.x2),
+                AppButtonSecondary(label: l10n.retry, onPressed: _read),
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                AppHero(
+                  title: l10n.roomNotesTitle(roomName),
+                  message: l10n.roomNotesMessage,
+                ),
+                if (_photos.isNotEmpty) ...<Widget>[
+                  const SizedBox(height: AppSpace.x4),
+                  AppSectionLabel(l10n.yourPhotos),
+                  const SizedBox(height: AppSpace.x2),
+                  AppThumbStrip(
+                    children: <Widget>[
+                      for (var i = 0; i < _photos.length; i++)
+                        AppThumb(number: i + 1, imageUrl: _urls[_photos[i].id]),
+                    ],
+                  ),
+                ],
+                const SizedBox(height: AppSpace.x4),
+                AppSectionLabel(l10n.yourNotes),
+                const SizedBox(height: AppSpace.x2),
+                AppTextField(
+                  controller: _notes,
+                  hint: l10n.roomNotesHint,
+                  maxLines: 5,
+                ),
+                const SizedBox(height: AppSpace.x3),
+                OmranBanner(
+                  message: l10n.roomNoteOptional,
+                  tone: OmranBannerTone.info,
+                  iconPaths: OmranIcons.info,
+                ),
+              ],
+            ),
       primary: AppButton(
-        label: !ready
-            ? 'كمّل'
-            : (nextName.isEmpty
-                ? 'كمّل · الأولويات والميزانية'
-                : 'كمّل · التالي: $nextName'),
+        label: !ready ? l10n.continueText : l10n.continueToBudget,
         onPressed: _loading || _journey.save == JourneySave.saving
             ? null
             : _next,
       ),
       secondary: AppButtonSecondary(
-        label: 'رجوع',
+        label: l10n.back,
         onPressed: () => goBack(context),
       ),
     );

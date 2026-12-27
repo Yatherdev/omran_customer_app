@@ -602,4 +602,285 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get generalChatSubtitle => 'A question about prices or materials';
+
+  @override
+  String get oneMinuteAgo => '1 minute ago';
+
+  @override
+  String get twoMinutesAgo => '2 minutes ago';
+
+  @override
+  String minutesAgo(String count) {
+    return '$count minutes ago';
+  }
+
+  @override
+  String get notificationGenericTitle => 'Request update';
+
+  @override
+  String get notificationChatReplyTitle => 'New reply from our team';
+
+  @override
+  String get notificationPaymentTitle => 'Payment update';
+
+  @override
+  String get notificationRefundTitle => 'Refund processed';
+
+  @override
+  String get notificationQuoteTitle => 'Quote update';
+
+  @override
+  String get notificationFinalQuoteTitle => 'Your final quote is ready';
+
+  @override
+  String get notificationInspectionTitle => 'Inspection update';
+
+  @override
+  String get notificationWarrantyTitle => 'Warranty registered';
+
+  @override
+  String get notificationBookingTitle => 'Appointment update';
+
+  @override
+  String get notificationExpertTitle => 'An expert has been assigned';
+
+  @override
+  String get notificationComplaintTitle => 'Complaint update';
+
+  @override
+  String get notificationRequestTitle => 'Request update';
+
+  @override
+  String get notificationDeliveryTitle => 'Delivery recorded';
+
+  @override
+  String get notificationContractTitle => 'Your contract is ready';
+
+  @override
+  String get placePhotoTitle => 'Photo of the space';
+
+  @override
+  String get placePhotoMessage =>
+      'One photo is enough. It helps the expert understand the space without a visit.';
+
+  @override
+  String get takePlacePhoto => 'Take a photo';
+
+  @override
+  String get placePhotoSaved => 'Done — photo saved';
+
+  @override
+  String get placePhotoFormats => 'JPG or PNG · One photo';
+
+  @override
+  String get chooseFromGallery => 'Choose from gallery';
+
+  @override
+  String get placeReadyQuestion => 'When will the space be ready?';
+
+  @override
+  String get placeReady => 'Ready for measurements';
+
+  @override
+  String get placeFinishing => 'Finishing work is underway';
+
+  @override
+  String get placeUnderConstruction => 'Under construction';
+
+  @override
+  String get placeDesignOnly => 'Design only';
+
+  @override
+  String get placePhotoOptional =>
+      'Can\'t take a photo now? Continue — the photo is optional.';
+
+  @override
+  String get continueToQuestions => 'Continue to questions';
+
+  @override
+  String get requestDraftMissing =>
+      'Request not found. Start by choosing a room.';
+
+  @override
+  String get roomNotFoundRestart => 'Room not found. Start by choosing a room.';
+
+  @override
+  String get savePlacePhotoError => 'We couldn\'t save the photo. Try again.';
+
+  @override
+  String get requestReadError => 'We couldn\'t load the request. Try again.';
+
+  @override
+  String get roomNotFoundInRequest =>
+      'This room could not be found in the request.';
+
+  @override
+  String get measurementValueInvalid =>
+      'Enter a valid measurement between 10 and 2,000 cm, or leave it blank.';
+
+  @override
+  String get roomKitchen => 'Kitchen';
+
+  @override
+  String get roomBedroom => 'Bedroom';
+
+  @override
+  String get roomDressing => 'Dressing room';
+
+  @override
+  String get roomKids => 'Children\'s room';
+
+  @override
+  String get roomSofa => 'Living room';
+
+  @override
+  String get roomDining => 'Dining room';
+
+  @override
+  String get roomTv => 'TV unit';
+
+  @override
+  String get roomOther => 'Other';
+
+  @override
+  String get roomGeneric => 'Room';
+
+  @override
+  String roomMeasurementsTitle(String roomName) {
+    return '$roomName measurements';
+  }
+
+  @override
+  String get roomMeasurementsMessage =>
+      'These measurements are for this room only. Each value is marked as measured or estimated.';
+
+  @override
+  String get haveMeasurements => 'I have the measurements';
+
+  @override
+  String get estimatedMeasurements => 'Estimated';
+
+  @override
+  String get omranMeasures => 'Have Omran measure';
+
+  @override
+  String get measurementUnitCm => 'Unit: cm';
+
+  @override
+  String continueToRoomNotes(String roomName) {
+    return 'Continue to $roomName notes';
+  }
+
+  @override
+  String get measurementMeasured => 'Measured';
+
+  @override
+  String get measurementUnknown => 'Not known';
+
+  @override
+  String get measurementGeneric => 'Measurement';
+
+  @override
+  String get measurementCentimeters => 'cm';
+
+  @override
+  String get measurementRoomLength => 'Room length';
+
+  @override
+  String get measurementRoomWidth => 'Room width';
+
+  @override
+  String get measurementWallLength => 'Wall length';
+
+  @override
+  String get measurementDepth => 'Depth';
+
+  @override
+  String get measurementCeilingHeight => 'Ceiling height';
+
+  @override
+  String get measurementMattressSize => 'Mattress size';
+
+  @override
+  String get measurementWallWidth => 'Wall width';
+
+  @override
+  String get measurementWardrobeLength => 'Wardrobe length';
+
+  @override
+  String get measurementWardrobeDepth => 'Wardrobe depth';
+
+  @override
+  String get measurementStorageDepth => 'Storage depth';
+
+  @override
+  String get measurementBedSize => 'Bed size';
+
+  @override
+  String get measurementWallArea => 'Wall area';
+
+  @override
+  String get measurementRequiredSpace => 'Required space';
+
+  @override
+  String get measurementTableLength => 'Table length';
+
+  @override
+  String get measurementTableWidth => 'Table width';
+
+  @override
+  String get measurementClearance => 'Clearance space';
+
+  @override
+  String get measurementTvUnitWidth => 'TV unit width';
+
+  @override
+  String get measurementHeight => 'Height';
+
+  @override
+  String get measurementWalls => 'Wall dimensions';
+
+  @override
+  String get measurementCountertop => 'Countertop depth';
+
+  @override
+  String get measurementRoomLengthHint => 'From wall to wall';
+
+  @override
+  String get measurementRoomWidthHint => 'Width available for the bed';
+
+  @override
+  String get measurementWallLengthHint => 'The longest wall in the room';
+
+  @override
+  String get measurementDepthHint => 'From the wall to the nearest obstacle';
+
+  @override
+  String get measurementCeilingHint => 'After finishing work';
+
+  @override
+  String roomNotesTitle(String roomName) {
+    return 'Your notes on $roomName';
+  }
+
+  @override
+  String get roomNotesMessage =>
+      'Add anything important about this room. To refer to a photo, include its number shown above.';
+
+  @override
+  String get yourPhotos => 'Your photos';
+
+  @override
+  String get yourNotes => 'Your notes';
+
+  @override
+  String get roomNotesHint =>
+      'Example: Photo 2 shows the wall where the wardrobe will go.';
+
+  @override
+  String get roomNoteOptional =>
+      'Notes are optional. You can continue without them.';
+
+  @override
+  String get continueToBudget => 'Continue · Priorities and budget';
 }

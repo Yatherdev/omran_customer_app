@@ -193,5 +193,121 @@
   "deliveryReview": "قيّم التجربة",
   "deliverySubmitReview": "إرسال التقييم",
   "generalChatTitle": "كلمنا من غير طلب",
-  "generalChatSubtitle": "سؤال عن الأسعار أو الخامات"
+  "generalChatSubtitle": "سؤال عن الأسعار أو الخامات",
+  "oneMinuteAgo": "من دقيقة",
+  "twoMinutesAgo": "من دقيقتين",
+  "minutesAgo": "من {count} دقايق",
+  "@minutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationGenericTitle": "تحديث على طلبك",
+  "notificationChatReplyTitle": "رد جديد من فريقنا",
+  "notificationPaymentTitle": "تحديث على دفعتك",
+  "notificationRefundTitle": "تم استرداد مبلغ",
+  "notificationQuoteTitle": "تحديث على عرض السعر",
+  "notificationFinalQuoteTitle": "عرضك النهائي جاهز",
+  "notificationInspectionTitle": "تحديث على معاينة طلبك",
+  "notificationWarrantyTitle": "تم تسجيل الضمان",
+  "notificationBookingTitle": "تحديث على موعدك",
+  "notificationExpertTitle": "تم تعيين خبير لطلبك",
+  "notificationComplaintTitle": "تحديث على شكواك",
+  "notificationRequestTitle": "تحديث على طلبك",
+  "notificationDeliveryTitle": "تم تسجيل تسليم طلبك",
+  "notificationContractTitle": "العقد جاهز",
+  "placePhotoTitle": "صورة المكان",
+  "placePhotoMessage": "صورة واحدة للمكان كفاية. الخبير بيعرف المساحة الحقيقية من غير ما يسافر.",
+  "takePlacePhoto": "صوّر المكان",
+  "placePhotoSaved": "تم — الصورة محفوظة",
+  "placePhotoFormats": "JPG أو PNG · صورة واحدة",
+  "chooseFromGallery": "اختار من المعرض",
+  "placeReadyQuestion": "المكان جاهز إمتى؟",
+  "placeReady": "المكان جاهز للقياس",
+  "placeFinishing": "لسه بيتشطب",
+  "placeUnderConstruction": "تحت الإنشاء",
+  "placeDesignOnly": "تصميم بس",
+  "placePhotoOptional": "مش هتقدر تصوّر دلوقتي؟ كمّل — الصورة اختيارية.",
+  "continueToQuestions": "كمّل للأسئلة",
+  "requestDraftMissing": "الطلب مش موجود، ابدأ من اختيار الأوضة",
+  "roomNotFoundRestart": "الأوضة مش موجودة، ابدأ من اختيار الأوضة",
+  "savePlacePhotoError": "مش قادرين نحفظ الصورة، جرّب تاني.",
+  "requestReadError": "مش قادرين نقرأ الطلب، جرّب تاني.",
+  "roomNotFoundInRequest": "الأوضة مش موجودة في الطلب",
+  "measurementValueInvalid": "الرقم مش منطقي، راجع المقاس.",
+  "roomKitchen": "المطبخ",
+  "roomBedroom": "أوضة نوم",
+  "roomDressing": "دريسنج",
+  "roomKids": "غرفة أطفال",
+  "roomSofa": "ركنة أو أنتريه",
+  "roomDining": "سفرة",
+  "roomTv": "وحدة تليفزيون",
+  "roomOther": "أخرى",
+  "roomGeneric": "أوضة",
+  "roomMeasurementsTitle": "مقاسات {roomName}",
+  "@roomMeasurementsTitle": {
+    "placeholders": {
+      "roomName": {
+        "type": "String"
+      }
+    }
+  },
+  "roomMeasurementsMessage": "الحقول اللي بتخص الأوضة دي بس، وكل رقم بيقول جاي منين: مقيس ولا تقديري.",
+  "haveMeasurements": "عندي المقاسات",
+  "estimatedMeasurements": "تقديري",
+  "omranMeasures": "عمران يقيس",
+  "measurementUnitCm": "الوحدة: سم",
+  "continueToRoomNotes": "كمّل لملاحظات {roomName}",
+  "@continueToRoomNotes": {
+    "placeholders": {
+      "roomName": {
+        "type": "String"
+      }
+    }
+  },
+  "measurementMeasured": "مقيس",
+  "measurementUnknown": "مش معروف",
+  "measurementGeneric": "المقاس",
+  "measurementCentimeters": "سم",
+  "measurementRoomLength": "طول الغرفة",
+  "measurementRoomWidth": "عرض الغرفة",
+  "measurementWallLength": "طول الحائط",
+  "measurementDepth": "العمق",
+  "measurementCeilingHeight": "ارتفاع السقف",
+  "measurementMattressSize": "مقاس المرتبة",
+  "measurementWallWidth": "عرض الحائط",
+  "measurementWardrobeLength": "طول الدولاب",
+  "measurementWardrobeDepth": "عمق الدولاب",
+  "measurementStorageDepth": "عمق التخزين",
+  "measurementBedSize": "مقاس السرير",
+  "measurementWallArea": "مساحة الحوائط",
+  "measurementRequiredSpace": "المساحة اللازمة",
+  "measurementTableLength": "طول الطربيزة",
+  "measurementTableWidth": "عرض الطربيزة",
+  "measurementClearance": "مساحة الحركة",
+  "measurementTvUnitWidth": "عرض المكتبة",
+  "measurementHeight": "الارتفاع",
+  "measurementWalls": "الحوائط",
+  "measurementCountertop": "الرخام",
+  "measurementRoomLengthHint": "من الحيطة للحيطة",
+  "measurementRoomWidthHint": "العرض اللي السرير هيتحط فيه",
+  "measurementWallLengthHint": "أطول حائط في الأوضة",
+  "measurementDepthHint": "من الحائط لأول حاجة قدامه",
+  "measurementCeilingHint": "بعد التشطيب",
+  "roomNotesTitle": "ملاحظاتك على {roomName}",
+  "@roomNotesTitle": {
+    "placeholders": {
+      "roomName": {
+        "type": "String"
+      }
+    }
+  },
+  "roomNotesMessage": "اكتب اللي يهمك في الأوضة دي. لو عندك ملاحظة على صورة معينة، اكتب رقمها زي ما هو فوق.",
+  "yourPhotos": "صورك",
+  "yourNotes": "ملاحظاتك",
+  "roomNotesHint": "مثال: صورة رقم ٢ هي الحيطة اللي هيتحط عليها الدولاب",
+  "roomNoteOptional": "الملاحظة اختيارية. تقدر تكمّل من غيرها.",
+  "continueToBudget": "كمّل · الأولويات والميزانية"
 }

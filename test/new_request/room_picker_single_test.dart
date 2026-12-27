@@ -8,6 +8,7 @@ import 'package:omran/widgets/app_sections.dart';
 import 'package:omran/core/theme/theme.dart';
 import 'package:omran/data/catalog_repository.dart';
 import 'package:omran/data/models.dart';
+import 'package:omran/l10n/app_localizations.dart';
 import 'package:omran/presentation/features/new_request/journey_controller.dart';
 import 'package:omran/presentation/features/new_request/room_picker_screen.dart';
 
@@ -66,6 +67,9 @@ Widget _host() {
       journeyStoreProvider.overrideWithValue(_FakeStore()),
     ],
     child: MaterialApp(
+      locale: const Locale('ar'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       theme: buildAppTheme(
         const Sizes(width: 390, height: 844, scale: 1, textScale: 1),
       ),

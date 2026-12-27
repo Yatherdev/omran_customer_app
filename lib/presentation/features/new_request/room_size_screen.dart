@@ -17,9 +17,11 @@ import '../../../widgets/app_skeleton.dart';
 import 'room_journey.dart';
 import 'journey_controller.dart';
 import 'section_content.dart';
+import 'room_localization.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_dialogs.dart';
 import '../../../core/json_num.dart';
+import '../../../../l10n/app_localizations.dart';
 
 class RoomSizeScreen extends ConsumerStatefulWidget {
   const RoomSizeScreen({
@@ -54,6 +56,53 @@ class _RoomSizeScreenState extends ConsumerState<RoomSizeScreen> {
 
   List<RoomFieldDef> get _defs => fieldsForRoom(_roomName.trim());
 
+  String _localizedFieldLabel(
+    AppLocalizations l10n,
+    RoomFieldDef field,
+    bool isArabic,
+  ) {
+    if (isArabic) return field.label;
+    return switch (field.key) {
+      'room_length' => l10n.measurementRoomLength,
+      'room_width' => l10n.measurementRoomWidth,
+      'wall_length' => l10n.measurementWallLength,
+      'depth' || 'العمق' => l10n.measurementDepth,
+      'ceiling' || 'ارتفاع السقف' => l10n.measurementCeilingHeight,
+      'مقاس المرتبة' => l10n.measurementMattressSize,
+      'عرض الحائط' => l10n.measurementWallWidth,
+      'طول الدولاب' => l10n.measurementWardrobeLength,
+      'عمق الدولاب' => l10n.measurementWardrobeDepth,
+      'عمق التخزين' => l10n.measurementStorageDepth,
+      'مقاس السرير' => l10n.measurementBedSize,
+      'مساحة الحوائط' => l10n.measurementWallArea,
+      'المساحة اللازمة' => l10n.measurementRequiredSpace,
+      'طول الطربيزة' => l10n.measurementTableLength,
+      'عرض الطربيزة' => l10n.measurementTableWidth,
+      'مساحة الحركة' => l10n.measurementClearance,
+      'عرض المكتبة' => l10n.measurementTvUnitWidth,
+      'الارتفاع' => l10n.measurementHeight,
+      'الحوائط' => l10n.measurementWalls,
+      'الرخام' => l10n.measurementCountertop,
+      _ => l10n.measurementGeneric,
+    };
+  }
+
+  String _localizedFieldHint(
+    AppLocalizations l10n,
+    RoomFieldDef field,
+    bool isArabic,
+  ) {
+    if (isArabic) return field.hint;
+    return switch (field.key) {
+      'room_length' => l10n.measurementRoomLengthHint,
+      'room_width' => l10n.measurementRoomWidthHint,
+      'wall_length' => l10n.measurementWallLengthHint,
+      'depth' => l10n.measurementDepthHint,
+      'ceiling' => l10n.measurementCeilingHint,
+      _ => l10n.measurementCentimeters,
+    };
+  }
+
   @override
   void initState() {
     super.initState();
@@ -69,10 +118,10 @@ class _RoomSizeScreenState extends ConsumerState<RoomSizeScreen> {
   }
 
   TextEditingController _controller(String key) => _values.putIfAbsent(key, () {
-        final controller = TextEditingController();
-        controller.addListener(() => _writeField(key));
-        return controller;
-      });
+    final controller = TextEditingController();
+    controller.addListener(() => _writeField(key));
+    return controller;
+  });
 
   /// كل كتابة بتروح للكنترولر — الحفظ عليه هو.
   void _writeField(String key) {
@@ -101,7 +150,7 @@ class _RoomSizeScreenState extends ConsumerState<RoomSizeScreen> {
     if (!state.loaded || state.readFailed) {
       setState(() {
         _loading = false;
-        _error = state.error ?? 'مش قادرين نقرا الطلب، جرّب تاني.';
+        _error = AppLocalizations.of(context).requestReadError;
       });
       return;
     }
@@ -140,24 +189,26 @@ class _RoomSizeScreenState extends ConsumerState<RoomSizeScreen> {
   }
 
   /// نفس قاعدة الشاشة المفردة: رقم بين ١٠ و٢٠٠٠، أو سيبها فاضية.
-  String? _validate(String text) {
+  String? _validate(String text, AppLocalizations l10n) {
     if (text.trim().isEmpty) return null;
     final n = num.tryParse(_latin(text));
-    if (n == null) return 'الرقم مش منطقي، راجع المقاس';
-    if (n < 10 || n > 2000) return 'الرقم مش منطقي، راجع المقاس';
+    if (n == null || n < 10 || n > 2000) {
+      return l10n.measurementValueInvalid;
+    }
     return null;
   }
 
   /// الأرقام بتيجي عربي من الكيبورد، وبنحولها قبل الحفظ.
   String _latin(String text) => text.trim().replaceAllMapped(
-        RegExp(r'[٠-٩]'),
-        (m) => '${'٠١٢٣٤٥٦٧٨٩'.indexOf(m[0]!)}',
-      );
+    RegExp(r'[٠-٩]'),
+    (m) => '${'٠١٢٣٤٥٦٧٨٩'.indexOf(m[0]!)}',
+  );
 
   Future<void> _next() async {
+    final l10n = AppLocalizations.of(context);
     String? bad;
     for (final f in _defs) {
-      bad = _validate(_controller(f.key).text);
+      bad = _validate(_controller(f.key).text, l10n);
       if (bad != null) break;
     }
     if (bad != null) {
@@ -167,16 +218,33 @@ class _RoomSizeScreenState extends ConsumerState<RoomSizeScreen> {
     // القيم اتكتبت في الكنترولر مع كل حرف. الحفظ في الخلفية والانتقال فوري.
     unawaited(_ctl.flush());
     // الخطوة الجاية بتتجهّز (روابط صور الأوضة) والشريط شغال.
-    await _ctl.prepareStep(() => _ctl.warmPhotos(_journey.photosOf(widget.index)));
+    await _ctl.prepareStep(
+      () => _ctl.warmPhotos(_journey.photosOf(widget.index)),
+    );
     if (!mounted) return;
-    pushOnce(context, '/request/${widget.requestId}/room/${widget.index}/notes');
+    pushOnce(
+      context,
+      '/request/${widget.requestId}/room/${widget.index}/notes',
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final roomName = localizedRoomName(
+      l10n,
+      roomKey: _room.roomKey,
+      nameAr: _roomName,
+      isArabic: isArabic,
+    );
     // الاشتراك في اللي الشاشة بترسمه بس: تغيّر «بيتحفظ/اتحفظ» في الهيدر
     // مش بيعيد بناء الشاشة كلها مع كل دوسة.
-    ref.watch(journeyControllerProvider(widget.requestId).select((s) => (s.loaded, s.rooms, s.save == JourneySave.saving)));
+    ref.watch(
+      journeyControllerProvider(
+        widget.requestId,
+      ).select((s) => (s.loaded, s.rooms, s.save == JourneySave.saving)),
+    );
     // الخطأ بيظهر في البانر جوه الشاشة — مفيش صفحة خطأ بتستبدل
     // الخطوة. لو مفيش أوضة اتقرّت أصلاً، مكان الحقول سطر خطأ
     // مختصر + «جرّب تاني» جوه نفس الإطار.
@@ -188,7 +256,7 @@ class _RoomSizeScreenState extends ConsumerState<RoomSizeScreen> {
               message: _error!,
               tone: OmranBannerTone.danger,
               iconPaths: OmranIcons.alert,
-              actionLabel: 'جرّب تاني',
+              actionLabel: l10n.retry,
               onAction: () {
                 setState(() => _error = null);
                 _read();
@@ -197,80 +265,75 @@ class _RoomSizeScreenState extends ConsumerState<RoomSizeScreen> {
       body: _loading
           ? const AppSkeletonList(rows: 4)
           : !ready
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      _error ?? 'مش قادرين نقرأ الأوضة',
-                      style: AppText.of(context).caption.copyWith(color: AppColors.muted)
-                          .copyWith(color: AppColors.danger),
-                    ),
-                    const SizedBox(height: AppSpace.x2),
-                    AppButtonSecondary(
-                      label: 'جرّب تاني',
-                      onPressed: _read,
-                    ),
-                  ],
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    AppHero(
-                      title: 'مقاسات $_roomName',
-                      message:
-                          'الحقول اللي بتخص الأوضة دي بس، وكل رقم بيقول جاي منين: مقيس ولا تقديري.',
-                    ),
-                    const SizedBox(height: AppSpace.x4),
-                    AppSegmented(
-                      labels: const <String>[
-                        'عندي المقاسات',
-                        'تقديري',
-                        'عمران يقيس'
-                      ],
-                      selectedIndex: switch (_defaultSource) {
-                        FieldSource.measured => 0,
-                        FieldSource.estimated => 1,
-                        FieldSource.unknown => 2,
-                      },
-                      onChanged: (i) => setState(() {
-                        _defaultSource = switch (i) {
-                          0 => FieldSource.measured,
-                          1 => FieldSource.estimated,
-                          _ => FieldSource.unknown,
-                        };
-                      }),
-                    ),
-                    const SizedBox(height: AppSpace.x4),
-                    for (final f in _defs)
-                      Padding(
-                        padding:
-                            const EdgeInsets.only(bottom: AppSpace.blockGap),
-                        child: AppMeasurementRow(
-                          label: f.label,
-                          hint: f.hint,
-                          controller: _controller(f.key),
-                          source: _source(f.key),
-                          optional: !f.required,
-                          onSourceChanged: (s) =>
-                              _ctl.setField(
-                                widget.index,
-                                f.key,
-                                num.tryParse(_latin(_controller(f.key).text)),
-                                s.name,
-                              ),
-                        ),
-                      ),
-                    const AppSectionLabel('الوحدة: سم'),
-                  ],
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  l10n.roomNotFoundInRequest,
+                  style: AppText.of(context).caption
+                      .copyWith(color: AppColors.muted)
+                      .copyWith(color: AppColors.danger),
                 ),
+                const SizedBox(height: AppSpace.x2),
+                AppButtonSecondary(label: l10n.retry, onPressed: _read),
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                AppHero(
+                  title: l10n.roomMeasurementsTitle(roomName),
+                  message: l10n.roomMeasurementsMessage,
+                ),
+                const SizedBox(height: AppSpace.x4),
+                AppSegmented(
+                  labels: <String>[
+                    l10n.haveMeasurements,
+                    l10n.estimatedMeasurements,
+                    l10n.omranMeasures,
+                  ],
+                  selectedIndex: switch (_defaultSource) {
+                    FieldSource.measured => 0,
+                    FieldSource.estimated => 1,
+                    FieldSource.unknown => 2,
+                  },
+                  onChanged: (i) => setState(() {
+                    _defaultSource = switch (i) {
+                      0 => FieldSource.measured,
+                      1 => FieldSource.estimated,
+                      _ => FieldSource.unknown,
+                    };
+                  }),
+                ),
+                const SizedBox(height: AppSpace.x4),
+                for (final f in _defs)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpace.blockGap),
+                    child: AppMeasurementRow(
+                      label: _localizedFieldLabel(l10n, f, isArabic),
+                      hint: _localizedFieldHint(l10n, f, isArabic),
+                      controller: _controller(f.key),
+                      source: _source(f.key),
+                      optional: !f.required,
+                      onSourceChanged: (s) => _ctl.setField(
+                        widget.index,
+                        f.key,
+                        num.tryParse(_latin(_controller(f.key).text)),
+                        s.name,
+                      ),
+                    ),
+                  ),
+                AppSectionLabel(l10n.measurementUnitCm),
+              ],
+            ),
       primary: AppButton(
-        label: 'كمّل لملاحظات $_roomName',
+        label: l10n.continueToRoomNotes(roomName),
         onPressed: _loading || _journey.save == JourneySave.saving
             ? null
             : _next,
       ),
       secondary: AppButtonSecondary(
-        label: 'رجوع',
+        label: l10n.back,
         onPressed: () => goBack(context),
       ),
     );

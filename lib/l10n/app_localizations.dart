@@ -1261,6 +1261,534 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'سؤال عن الأسعار أو الخامات'**
   String get generalChatSubtitle;
+
+  /// No description provided for @oneMinuteAgo.
+  ///
+  /// In ar, this message translates to:
+  /// **'من دقيقة'**
+  String get oneMinuteAgo;
+
+  /// No description provided for @twoMinutesAgo.
+  ///
+  /// In ar, this message translates to:
+  /// **'من دقيقتين'**
+  String get twoMinutesAgo;
+
+  /// No description provided for @minutesAgo.
+  ///
+  /// In ar, this message translates to:
+  /// **'من {count} دقايق'**
+  String minutesAgo(String count);
+
+  /// No description provided for @notificationGenericTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث على طلبك'**
+  String get notificationGenericTitle;
+
+  /// No description provided for @notificationChatReplyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'رد جديد من فريقنا'**
+  String get notificationChatReplyTitle;
+
+  /// No description provided for @notificationPaymentTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث على دفعتك'**
+  String get notificationPaymentTitle;
+
+  /// No description provided for @notificationRefundTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم استرداد مبلغ'**
+  String get notificationRefundTitle;
+
+  /// No description provided for @notificationQuoteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث على عرض السعر'**
+  String get notificationQuoteTitle;
+
+  /// No description provided for @notificationFinalQuoteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرضك النهائي جاهز'**
+  String get notificationFinalQuoteTitle;
+
+  /// No description provided for @notificationInspectionTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث على معاينة طلبك'**
+  String get notificationInspectionTitle;
+
+  /// No description provided for @notificationWarrantyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تسجيل الضمان'**
+  String get notificationWarrantyTitle;
+
+  /// No description provided for @notificationBookingTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث على موعدك'**
+  String get notificationBookingTitle;
+
+  /// No description provided for @notificationExpertTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تعيين خبير لطلبك'**
+  String get notificationExpertTitle;
+
+  /// No description provided for @notificationComplaintTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث على شكواك'**
+  String get notificationComplaintTitle;
+
+  /// No description provided for @notificationRequestTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث على طلبك'**
+  String get notificationRequestTitle;
+
+  /// No description provided for @notificationDeliveryTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تسجيل تسليم طلبك'**
+  String get notificationDeliveryTitle;
+
+  /// No description provided for @notificationContractTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'العقد جاهز'**
+  String get notificationContractTitle;
+
+  /// No description provided for @placePhotoTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة المكان'**
+  String get placePhotoTitle;
+
+  /// No description provided for @placePhotoMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة واحدة للمكان كفاية. الخبير بيعرف المساحة الحقيقية من غير ما يسافر.'**
+  String get placePhotoMessage;
+
+  /// No description provided for @takePlacePhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوّر المكان'**
+  String get takePlacePhoto;
+
+  /// No description provided for @placePhotoSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم — الصورة محفوظة'**
+  String get placePhotoSaved;
+
+  /// No description provided for @placePhotoFormats.
+  ///
+  /// In ar, this message translates to:
+  /// **'JPG أو PNG · صورة واحدة'**
+  String get placePhotoFormats;
+
+  /// No description provided for @chooseFromGallery.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار من المعرض'**
+  String get chooseFromGallery;
+
+  /// No description provided for @placeReadyQuestion.
+  ///
+  /// In ar, this message translates to:
+  /// **'المكان جاهز إمتى؟'**
+  String get placeReadyQuestion;
+
+  /// No description provided for @placeReady.
+  ///
+  /// In ar, this message translates to:
+  /// **'المكان جاهز للقياس'**
+  String get placeReady;
+
+  /// No description provided for @placeFinishing.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه بيتشطب'**
+  String get placeFinishing;
+
+  /// No description provided for @placeUnderConstruction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحت الإنشاء'**
+  String get placeUnderConstruction;
+
+  /// No description provided for @placeDesignOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصميم بس'**
+  String get placeDesignOnly;
+
+  /// No description provided for @placePhotoOptional.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش هتقدر تصوّر دلوقتي؟ كمّل — الصورة اختيارية.'**
+  String get placePhotoOptional;
+
+  /// No description provided for @continueToQuestions.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمّل للأسئلة'**
+  String get continueToQuestions;
+
+  /// No description provided for @requestDraftMissing.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب مش موجود، ابدأ من اختيار الأوضة'**
+  String get requestDraftMissing;
+
+  /// No description provided for @roomNotFoundRestart.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأوضة مش موجودة، ابدأ من اختيار الأوضة'**
+  String get roomNotFoundRestart;
+
+  /// No description provided for @savePlacePhotoError.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نحفظ الصورة، جرّب تاني.'**
+  String get savePlacePhotoError;
+
+  /// No description provided for @requestReadError.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نقرأ الطلب، جرّب تاني.'**
+  String get requestReadError;
+
+  /// No description provided for @roomNotFoundInRequest.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأوضة مش موجودة في الطلب'**
+  String get roomNotFoundInRequest;
+
+  /// No description provided for @measurementValueInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم مش منطقي، راجع المقاس.'**
+  String get measurementValueInvalid;
+
+  /// No description provided for @roomKitchen.
+  ///
+  /// In ar, this message translates to:
+  /// **'المطبخ'**
+  String get roomKitchen;
+
+  /// No description provided for @roomBedroom.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوضة نوم'**
+  String get roomBedroom;
+
+  /// No description provided for @roomDressing.
+  ///
+  /// In ar, this message translates to:
+  /// **'دريسنج'**
+  String get roomDressing;
+
+  /// No description provided for @roomKids.
+  ///
+  /// In ar, this message translates to:
+  /// **'غرفة أطفال'**
+  String get roomKids;
+
+  /// No description provided for @roomSofa.
+  ///
+  /// In ar, this message translates to:
+  /// **'ركنة أو أنتريه'**
+  String get roomSofa;
+
+  /// No description provided for @roomDining.
+  ///
+  /// In ar, this message translates to:
+  /// **'سفرة'**
+  String get roomDining;
+
+  /// No description provided for @roomTv.
+  ///
+  /// In ar, this message translates to:
+  /// **'وحدة تليفزيون'**
+  String get roomTv;
+
+  /// No description provided for @roomOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخرى'**
+  String get roomOther;
+
+  /// No description provided for @roomGeneric.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوضة'**
+  String get roomGeneric;
+
+  /// No description provided for @roomMeasurementsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقاسات {roomName}'**
+  String roomMeasurementsTitle(String roomName);
+
+  /// No description provided for @roomMeasurementsMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحقول اللي بتخص الأوضة دي بس، وكل رقم بيقول جاي منين: مقيس ولا تقديري.'**
+  String get roomMeasurementsMessage;
+
+  /// No description provided for @haveMeasurements.
+  ///
+  /// In ar, this message translates to:
+  /// **'عندي المقاسات'**
+  String get haveMeasurements;
+
+  /// No description provided for @estimatedMeasurements.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقديري'**
+  String get estimatedMeasurements;
+
+  /// No description provided for @omranMeasures.
+  ///
+  /// In ar, this message translates to:
+  /// **'عمران يقيس'**
+  String get omranMeasures;
+
+  /// No description provided for @measurementUnitCm.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوحدة: سم'**
+  String get measurementUnitCm;
+
+  /// No description provided for @continueToRoomNotes.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمّل لملاحظات {roomName}'**
+  String continueToRoomNotes(String roomName);
+
+  /// No description provided for @measurementMeasured.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقيس'**
+  String get measurementMeasured;
+
+  /// No description provided for @measurementUnknown.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش معروف'**
+  String get measurementUnknown;
+
+  /// No description provided for @measurementGeneric.
+  ///
+  /// In ar, this message translates to:
+  /// **'المقاس'**
+  String get measurementGeneric;
+
+  /// No description provided for @measurementCentimeters.
+  ///
+  /// In ar, this message translates to:
+  /// **'سم'**
+  String get measurementCentimeters;
+
+  /// No description provided for @measurementRoomLength.
+  ///
+  /// In ar, this message translates to:
+  /// **'طول الغرفة'**
+  String get measurementRoomLength;
+
+  /// No description provided for @measurementRoomWidth.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض الغرفة'**
+  String get measurementRoomWidth;
+
+  /// No description provided for @measurementWallLength.
+  ///
+  /// In ar, this message translates to:
+  /// **'طول الحائط'**
+  String get measurementWallLength;
+
+  /// No description provided for @measurementDepth.
+  ///
+  /// In ar, this message translates to:
+  /// **'العمق'**
+  String get measurementDepth;
+
+  /// No description provided for @measurementCeilingHeight.
+  ///
+  /// In ar, this message translates to:
+  /// **'ارتفاع السقف'**
+  String get measurementCeilingHeight;
+
+  /// No description provided for @measurementMattressSize.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقاس المرتبة'**
+  String get measurementMattressSize;
+
+  /// No description provided for @measurementWallWidth.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض الحائط'**
+  String get measurementWallWidth;
+
+  /// No description provided for @measurementWardrobeLength.
+  ///
+  /// In ar, this message translates to:
+  /// **'طول الدولاب'**
+  String get measurementWardrobeLength;
+
+  /// No description provided for @measurementWardrobeDepth.
+  ///
+  /// In ar, this message translates to:
+  /// **'عمق الدولاب'**
+  String get measurementWardrobeDepth;
+
+  /// No description provided for @measurementStorageDepth.
+  ///
+  /// In ar, this message translates to:
+  /// **'عمق التخزين'**
+  String get measurementStorageDepth;
+
+  /// No description provided for @measurementBedSize.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقاس السرير'**
+  String get measurementBedSize;
+
+  /// No description provided for @measurementWallArea.
+  ///
+  /// In ar, this message translates to:
+  /// **'مساحة الحوائط'**
+  String get measurementWallArea;
+
+  /// No description provided for @measurementRequiredSpace.
+  ///
+  /// In ar, this message translates to:
+  /// **'المساحة اللازمة'**
+  String get measurementRequiredSpace;
+
+  /// No description provided for @measurementTableLength.
+  ///
+  /// In ar, this message translates to:
+  /// **'طول الطربيزة'**
+  String get measurementTableLength;
+
+  /// No description provided for @measurementTableWidth.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض الطربيزة'**
+  String get measurementTableWidth;
+
+  /// No description provided for @measurementClearance.
+  ///
+  /// In ar, this message translates to:
+  /// **'مساحة الحركة'**
+  String get measurementClearance;
+
+  /// No description provided for @measurementTvUnitWidth.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض المكتبة'**
+  String get measurementTvUnitWidth;
+
+  /// No description provided for @measurementHeight.
+  ///
+  /// In ar, this message translates to:
+  /// **'الارتفاع'**
+  String get measurementHeight;
+
+  /// No description provided for @measurementWalls.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحوائط'**
+  String get measurementWalls;
+
+  /// No description provided for @measurementCountertop.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرخام'**
+  String get measurementCountertop;
+
+  /// No description provided for @measurementRoomLengthHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'من الحيطة للحيطة'**
+  String get measurementRoomLengthHint;
+
+  /// No description provided for @measurementRoomWidthHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'العرض اللي السرير هيتحط فيه'**
+  String get measurementRoomWidthHint;
+
+  /// No description provided for @measurementWallLengthHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أطول حائط في الأوضة'**
+  String get measurementWallLengthHint;
+
+  /// No description provided for @measurementDepthHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'من الحائط لأول حاجة قدامه'**
+  String get measurementDepthHint;
+
+  /// No description provided for @measurementCeilingHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد التشطيب'**
+  String get measurementCeilingHint;
+
+  /// No description provided for @roomNotesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظاتك على {roomName}'**
+  String roomNotesTitle(String roomName);
+
+  /// No description provided for @roomNotesMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اللي يهمك في الأوضة دي. لو عندك ملاحظة على صورة معينة، اكتب رقمها زي ما هو فوق.'**
+  String get roomNotesMessage;
+
+  /// No description provided for @yourPhotos.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورك'**
+  String get yourPhotos;
+
+  /// No description provided for @yourNotes.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظاتك'**
+  String get yourNotes;
+
+  /// No description provided for @roomNotesHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: صورة رقم ٢ هي الحيطة اللي هيتحط عليها الدولاب'**
+  String get roomNotesHint;
+
+  /// No description provided for @roomNoteOptional.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملاحظة اختيارية. تقدر تكمّل من غيرها.'**
+  String get roomNoteOptional;
+
+  /// No description provided for @continueToBudget.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمّل · الأولويات والميزانية'**
+  String get continueToBudget;
 }
 
 class _AppLocalizationsDelegate

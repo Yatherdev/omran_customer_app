@@ -2,10 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'app_chip.dart';
 import '../core/theme/theme.dart';
+import '../l10n/app_localizations.dart';
 
 /// Read-only field: small label above a bold value.
 class AppFieldDisplay extends StatelessWidget {
-  const AppFieldDisplay({super.key, required this.label, required this.value, this.hint});
+  const AppFieldDisplay({
+    super.key,
+    required this.label,
+    required this.value,
+    this.hint,
+  });
 
   final String label;
   final String value;
@@ -26,12 +32,25 @@ class AppFieldDisplay extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(label, style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.ink2)),
+          Text(
+            label,
+            style: AppText.of(context).caption
+                .copyWith(color: AppColors.muted)
+                .copyWith(color: AppColors.ink2),
+          ),
           const SizedBox(height: 2),
-          Text(value, style: AppText.of(context).body.copyWith(color: AppColors.body)),
+          Text(
+            value,
+            style: AppText.of(context).body.copyWith(color: AppColors.body),
+          ),
           if (hint != null) ...[
             const SizedBox(height: 2),
-            Text(hint!, style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.ink3)),
+            Text(
+              hint!,
+              style: AppText.of(context).caption
+                  .copyWith(color: AppColors.muted)
+                  .copyWith(color: AppColors.ink3),
+            ),
           ],
         ],
       ),
@@ -82,7 +101,12 @@ class AppTextField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (label != null) ...[
-          Text(label!, style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.ink2)),
+          Text(
+            label!,
+            style: AppText.of(context).caption
+                .copyWith(color: AppColors.muted)
+                .copyWith(color: AppColors.ink2),
+          ),
           const SizedBox(height: AppSpace.x1),
         ],
         TextField(
@@ -131,20 +155,28 @@ class AppMeasurementRow extends StatelessWidget {
   final ValueChanged<FieldSource> onSourceChanged;
   final bool optional;
 
-  AppPill get _pill {
+  AppPill _pill(AppLocalizations l10n) {
     switch (source) {
       case FieldSource.measured:
-        return const AppPill(label: 'مقيس', tone: AppPillTone.good);
+        return AppPill(label: l10n.measurementMeasured, tone: AppPillTone.good);
       case FieldSource.estimated:
-        return const AppPill(label: 'تقديري', tone: AppPillTone.warn);
+        return AppPill(
+          label: l10n.estimatedMeasurements,
+          tone: AppPillTone.warn,
+        );
       case FieldSource.unknown:
-        return const AppPill(label: 'مش معروف', tone: AppPillTone.danger);
+        return AppPill(
+          label: l10n.measurementUnknown,
+          tone: AppPillTone.danger,
+        );
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final unknown = source == FieldSource.unknown;
+    final pill = _pill(l10n);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
@@ -160,15 +192,25 @@ class AppMeasurementRow extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Text(label, style: AppText.of(context).body.copyWith(color: AppColors.body)),
+                    Text(
+                      label,
+                      style: AppText.of(
+                        context,
+                      ).body.copyWith(color: AppColors.body),
+                    ),
                     if (optional) ...[
                       const SizedBox(width: AppSpace.x2),
-                      const AppPill(label: 'اختياري'),
+                      AppPill(label: l10n.optional),
                     ],
                   ],
                 ),
                 const SizedBox(height: 2),
-                Text(hint, style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.ink2)),
+                Text(
+                  hint,
+                  style: AppText.of(context).caption
+                      .copyWith(color: AppColors.muted)
+                      .copyWith(color: AppColors.ink2),
+                ),
               ],
             ),
           ),
@@ -179,11 +221,18 @@ class AppMeasurementRow extends StatelessWidget {
               controller: controller,
               enabled: !unknown,
               textAlign: TextAlign.end,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              style: AppText.of(context).body.copyWith(color: AppColors.body).copyWith(color: unknown ? AppColors.ink3 : AppColors.ink),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              style: AppText.of(context).body
+                  .copyWith(color: AppColors.body)
+                  .copyWith(color: unknown ? AppColors.ink3 : AppColors.ink),
               decoration: const InputDecoration(
                 isDense: true,
-                contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                contentPadding: EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 8,
+                ),
                 hintText: '—',
               ),
             ),
@@ -191,12 +240,21 @@ class AppMeasurementRow extends StatelessWidget {
           const SizedBox(width: AppSpace.x2),
           PopupMenuButton<FieldSource>(
             onSelected: onSourceChanged,
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: FieldSource.measured, child: Text('مقيس')),
-              PopupMenuItem(value: FieldSource.estimated, child: Text('تقديري')),
-              PopupMenuItem(value: FieldSource.unknown, child: Text('مش معروف')),
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                value: FieldSource.measured,
+                child: Text(l10n.measurementMeasured),
+              ),
+              PopupMenuItem(
+                value: FieldSource.estimated,
+                child: Text(l10n.estimatedMeasurements),
+              ),
+              PopupMenuItem(
+                value: FieldSource.unknown,
+                child: Text(l10n.measurementUnknown),
+              ),
             ],
-            child: _pill,
+            child: pill,
           ),
         ],
       ),

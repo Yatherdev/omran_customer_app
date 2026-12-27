@@ -16,6 +16,7 @@ import 'package:omran/data/account_repository.dart';
 import 'package:omran/data/catalog_repository.dart';
 import 'package:omran/data/models.dart';
 import 'package:omran/data/request_repository.dart';
+import 'package:omran/l10n/app_localizations.dart';
 import 'package:omran/presentation/features/new_request/journey_controller.dart';
 import 'package:omran/presentation/features/new_request/order_budget_screen.dart';
 import 'package:omran/presentation/features/new_request/photo_notes_screen.dart';
@@ -62,7 +63,8 @@ class _FakeRepo implements RequestRepository {
   }
 
   @override
-  Future<Map<String, dynamic>?> fetchRequest(String id) async => db.copy(db.doc);
+  Future<Map<String, dynamic>?> fetchRequest(String id) async =>
+      db.copy(db.doc);
 
   @override
   Future<List<RequestPhoto>> fetchPhotos(String requestId) async =>
@@ -71,7 +73,11 @@ class _FakeRepo implements RequestRepository {
   @override
   Future<Map<String, dynamic>> submit(String requestId) async {
     db.submits++;
-    db.doc = <String, dynamic>{...db.doc, 'status': 'submitted', 'draft': false};
+    db.doc = <String, dynamic>{
+      ...db.doc,
+      'status': 'submitted',
+      'draft': false,
+    };
     return db.doc;
   }
 
@@ -84,7 +90,8 @@ class _FakeStore implements JourneyStore {
   final _Db db;
 
   @override
-  Future<Map<String, dynamic>?> fetchRequest(String id) async => db.copy(db.doc);
+  Future<Map<String, dynamic>?> fetchRequest(String id) async =>
+      db.copy(db.doc);
 
   @override
   Future<List<RequestPhoto>> fetchPhotos(String requestId) async =>
@@ -132,9 +139,9 @@ class _FakeStore implements JourneyStore {
 class _FakeCatalog implements CatalogRepository {
   @override
   Future<List<Category>> fetchCategories() async => <Category>[
-        for (final s in omranSections)
-          Category(id: 'cat-${s.id}', nameAr: s.title, imagePath: null),
-      ];
+    for (final s in omranSections)
+      Category(id: 'cat-${s.id}', nameAr: s.title, imagePath: null),
+  ];
 
   @override
   Future<String> signedUrl(String bucket, String path) async =>
@@ -150,79 +157,83 @@ class _FakeAccount implements AccountRepository {
 }
 
 GoRouter _router() => GoRouter(
-      initialLocation: '/request/new/rooms',
+  initialLocation: '/request/new/rooms',
+  routes: <RouteBase>[
+    GoRoute(
+      path: '/request/new/rooms',
+      builder: (_, __) => const RoomPickerScreen(),
+    ),
+    ShellRoute(
+      builder: (context, state, child) =>
+          RoomFlowShell(state: state, child: child),
       routes: <RouteBase>[
         GoRoute(
-          path: '/request/new/rooms',
-          builder: (_, __) => const RoomPickerScreen(),
-        ),
-        ShellRoute(
-          builder: (context, state, child) =>
-              RoomFlowShell(state: state, child: child),
-          routes: <RouteBase>[
-            GoRoute(
-              path: '/request/:id/room/:index/camera',
-              builder: (_, state) => RoomCameraScreen(
-                requestId: state.pathParameters['id'],
-                index: int.parse(state.pathParameters['index']!),
-              ),
-            ),
-            GoRoute(
-              path: '/request/:id/room/:index/photo-notes',
-              builder: (_, state) => PhotoNotesScreen(
-                requestId: state.pathParameters['id']!,
-                index: int.parse(state.pathParameters['index']!),
-              ),
-            ),
-            GoRoute(
-              path: '/request/:id/room/:index/place',
-              builder: (_, state) => RoomPlaceScreen(
-                requestId: state.pathParameters['id'],
-                index: int.parse(state.pathParameters['index']!),
-              ),
-            ),
-            GoRoute(
-              path: '/request/:id/room/:index/questions',
-              builder: (_, state) => RoomQuestionsScreen(
-                requestId: state.pathParameters['id']!,
-                index: int.parse(state.pathParameters['index']!),
-              ),
-            ),
-            GoRoute(
-              path: '/request/:id/room/:index/size',
-              builder: (_, state) => RoomSizeScreen(
-                requestId: state.pathParameters['id']!,
-                index: int.parse(state.pathParameters['index']!),
-              ),
-            ),
-            GoRoute(
-              path: '/request/:id/room/:index/notes',
-              builder: (_, state) => RoomNotesScreen(
-                requestId: state.pathParameters['id']!,
-                index: int.parse(state.pathParameters['index']!),
-              ),
-            ),
-          ],
+          path: '/request/:id/room/:index/camera',
+          builder: (_, state) => RoomCameraScreen(
+            requestId: state.pathParameters['id'],
+            index: int.parse(state.pathParameters['index']!),
+          ),
         ),
         GoRoute(
-          path: '/request/:id/budget',
-          builder: (_, state) =>
-              OrderBudgetScreen(requestId: state.pathParameters['id']!),
+          path: '/request/:id/room/:index/photo-notes',
+          builder: (_, state) => PhotoNotesScreen(
+            requestId: state.pathParameters['id']!,
+            index: int.parse(state.pathParameters['index']!),
+          ),
         ),
         GoRoute(
-          path: '/request/:id/review',
-          builder: (_, state) =>
-              SummaryScreen(requestId: state.pathParameters['id']!),
+          path: '/request/:id/room/:index/place',
+          builder: (_, state) => RoomPlaceScreen(
+            requestId: state.pathParameters['id'],
+            index: int.parse(state.pathParameters['index']!),
+          ),
         ),
         GoRoute(
-          path: '/request/:id/sent',
-          builder: (_, __) => const Scaffold(body: Text('sent-screen')),
+          path: '/request/:id/room/:index/questions',
+          builder: (_, state) => RoomQuestionsScreen(
+            requestId: state.pathParameters['id']!,
+            index: int.parse(state.pathParameters['index']!),
+          ),
+        ),
+        GoRoute(
+          path: '/request/:id/room/:index/size',
+          builder: (_, state) => RoomSizeScreen(
+            requestId: state.pathParameters['id']!,
+            index: int.parse(state.pathParameters['index']!),
+          ),
+        ),
+        GoRoute(
+          path: '/request/:id/room/:index/notes',
+          builder: (_, state) => RoomNotesScreen(
+            requestId: state.pathParameters['id']!,
+            index: int.parse(state.pathParameters['index']!),
+          ),
         ),
       ],
-    );
+    ),
+    GoRoute(
+      path: '/request/:id/budget',
+      builder: (_, state) =>
+          OrderBudgetScreen(requestId: state.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: '/request/:id/review',
+      builder: (_, state) =>
+          SummaryScreen(requestId: state.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: '/request/:id/sent',
+      builder: (_, __) => const Scaffold(body: Text('sent-screen')),
+    ),
+  ],
+);
 
 /// تطبيق الرحلة كامل على الشاشات الحقيقية، بمخزن في الذاكرة.
-Future<GoRouter> _pumpJourney(WidgetTester tester, _Db db) async {
+Future<GoRouter> _pumpJourney(
+  WidgetTester tester,
+  _Db db, {
+  Locale locale = const Locale('ar'),
+}) async {
   await tester.binding.setSurfaceSize(const Size(390, 844));
   final router = _router();
   await tester.pumpWidget(
@@ -234,6 +245,9 @@ Future<GoRouter> _pumpJourney(WidgetTester tester, _Db db) async {
         accountRepositoryProvider.overrideWith((ref) => _FakeAccount()),
       ],
       child: MaterialApp.router(
+        locale: locale,
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         theme: buildAppTheme(
           const Sizes(width: 390, height: 844, scale: 1, textScale: 1),
         ),
@@ -247,8 +261,9 @@ Future<GoRouter> _pumpJourney(WidgetTester tester, _Db db) async {
 }
 
 void main() {
-  testWidgets('الرحلة كاملة: من اختيار الأوضة للمراجعة من غير خطأ واحد',
-      (tester) async {
+  testWidgets('الرحلة كاملة: من اختيار الأوضة للمراجعة من غير خطأ واحد', (
+    tester,
+  ) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     // خطوط التست مربعة (Ahem) فالنص العربي بيطلع أعرض من الحقيقة وبيعمل
     // overflow مش موجود على الجهاز. بنتجاهل overflow بس — أي استثناء تاني
@@ -281,6 +296,9 @@ void main() {
           accountRepositoryProvider.overrideWith((ref) => _FakeAccount()),
         ],
         child: MaterialApp.router(
+          locale: const Locale('ar'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
           theme: buildAppTheme(
             const Sizes(width: 390, height: 844, scale: 1, textScale: 1),
           ),
@@ -336,14 +354,12 @@ void main() {
     await tapPrimary('الصور');
     expect(find.byType(PhotoNotesScreen), findsOneWidget);
 
-
     // ٣ · ملاحظات الصور.
     await tester.enterText(find.byType(TextField).first, 'الحيطة الشمال');
     await tester.pumpAndSettle();
     drain('ملاحظات الصور');
     await tapPrimary('ملاحظات الصور');
     expect(find.byType(RoomPlaceScreen), findsOneWidget);
-
 
     // ٤ · المكان.
     await tester.tap(find.text('المكان جاهز للقياس'));
@@ -352,16 +368,13 @@ void main() {
     await tapPrimary('المكان');
     expect(find.byType(RoomQuestionsScreen), findsOneWidget);
 
-
     // ٥ · الأسئلة.
     await tapPrimary('الأسئلة');
     expect(find.byType(RoomSizeScreen), findsOneWidget);
 
-
     // ٦ · المقاسات.
     await tapPrimary('المقاسات');
     expect(find.byType(RoomNotesScreen), findsOneWidget);
-
 
     // ٧ · الملاحظات.
     await tester.enterText(find.byType(TextField).first, 'باب على الشمال');
@@ -370,11 +383,9 @@ void main() {
     await tapPrimary('الملاحظات');
     expect(find.byType(OrderBudgetScreen), findsOneWidget);
 
-
     // ٨ · الأولويات والميزانية.
     await tapPrimary('الأولويات والميزانية');
     expect(find.byType(SummaryScreen), findsOneWidget);
-
 
     // ٩ · المراجعة: القسم والعدّاد والأوضة والمقاسات.
     expect(find.text('المطبخ'), findsWidgets);
@@ -385,11 +396,11 @@ void main() {
     expect(db.rooms.first['notes'], 'باب على الشمال');
     expect((db.rooms.first['fields'] as Map), isNotEmpty);
     expect(db.doc['category_id'], isNotEmpty);
-
   });
 
-  testWidgets('دوسة مكررة على «كمّل» مبتوقعش التطبيق ومبتفتحش شاشتين',
-      (tester) async {
+  testWidgets('دوسة مكررة على «كمّل» مبتوقعش التطبيق ومبتفتحش شاشتين', (
+    tester,
+  ) async {
     resetPushGuard();
     final db = _Db();
     db.photos.add(<String, dynamic>{
@@ -424,5 +435,82 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.byType(PhotoNotesScreen), findsOneWidget);
     expect(find.byType(RoomCameraScreen), findsNothing);
+  });
+
+  testWidgets('خطوة صورة المكان تعرض الإنجليزية عند اختيارها', (tester) async {
+    // اختبار الرحلة يستخدم خط Ahem الافتراضي، الذي يسبب overflow مع العربية.
+    final originalOnError = FlutterError.onError;
+    FlutterError.onError = (FlutterErrorDetails details) {
+      if (details.exceptionAsString().contains('overflowed')) return;
+      originalOnError?.call(details);
+    };
+    addTearDown(() => FlutterError.onError = originalOnError);
+    resetPushGuard();
+    final db = _Db();
+    db.photos.add(<String, dynamic>{
+      'id': 'ph1',
+      'request_id': 'r1',
+      'slot_key': null,
+      'kind': 'reference',
+      'storage_path': 'r1/ph1.jpg',
+      'sort': 0,
+      'room_index': 0,
+    });
+    await _pumpJourney(tester, db, locale: const Locale('en'));
+
+    Future<void> tapPrimary() async {
+      final appButton = find.byType(AppButton);
+      final target = appButton.evaluate().isNotEmpty
+          ? appButton.first
+          : find.byType(FilledButton).first;
+      await tester.ensureVisible(target);
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+      Object? error;
+      while ((error = tester.takeException()) != null) {
+        if (error.toString().contains('overflowed')) continue;
+        fail(error.toString());
+      }
+    }
+
+    await tester.tap(find.text('المطبخ'));
+    await tester.pumpAndSettle();
+    await tapPrimary();
+    await tapPrimary();
+    await tapPrimary();
+
+    expect(find.byType(RoomPlaceScreen), findsOneWidget);
+    expect(find.text('Photo of the space'), findsOneWidget);
+    expect(find.text('When will the space be ready?'), findsOneWidget);
+    expect(find.text('Ready for measurements'), findsOneWidget);
+    expect(find.text('Continue to questions'), findsOneWidget);
+    expect(find.text('المكان جاهز للقياس'), findsNothing);
+
+    await tester.tap(find.text('Ready for measurements'));
+    await tester.pumpAndSettle();
+    await tapPrimary();
+    await tapPrimary();
+
+    expect(find.byType(RoomSizeScreen), findsOneWidget);
+    expect(find.text('Kitchen measurements'), findsOneWidget);
+    expect(find.text('Wall dimensions'), findsOneWidget);
+    expect(find.text('Estimated'), findsWidgets);
+    expect(find.text('Unit: cm'), findsOneWidget);
+    expect(find.text('Continue to Kitchen notes'), findsOneWidget);
+
+    await tapPrimary();
+    expect(find.byType(RoomNotesScreen), findsOneWidget);
+    expect(find.text('Your notes on Kitchen'), findsOneWidget);
+    expect(find.text('Your photos'), findsOneWidget);
+    expect(find.text('Your notes'), findsOneWidget);
+    expect(
+      find.text('Example: Photo 2 shows the wall where the wardrobe will go.'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Notes are optional. You can continue without them.'),
+      findsOneWidget,
+    );
+    expect(find.text('Continue · Priorities and budget'), findsOneWidget);
   });
 }

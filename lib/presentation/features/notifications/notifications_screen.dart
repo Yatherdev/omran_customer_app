@@ -31,34 +31,43 @@ int? _notifId(Map<String, dynamic> n) {
 }
 
 /// عنوان اليوم اللي الإشعار بيتحته: «النهارده»، «إمبارح»، وبعد كده التاريخ.
-String _dayLabel(String? iso) {
+String _dayLabel(BuildContext context, String? iso) {
   final d = DateTime.tryParse(iso ?? '')?.toLocal();
   if (d == null) return '';
   final now = DateTime.now();
   final today = DateTime(now.year, now.month, now.day);
   final day = DateTime(d.year, d.month, d.day);
   final diff = today.difference(day).inDays;
-  if (diff <= 0) return 'النهارده';
-  if (diff == 1) return 'إمبارح';
-  return formatDateAr(iso);
+  final l10n = AppLocalizations.of(context);
+  if (diff <= 0) return l10n.today;
+  if (diff == 1) return l10n.yesterday;
+  if (Localizations.localeOf(context).languageCode == 'ar') {
+    return formatDateAr(iso);
+  }
+  return MaterialLocalizations.of(context).formatMediumDate(d);
 }
 
 /// وقت الصف: «دلوقتي» و«من ٥ دقايق» للساعة الأخيرة، وبعدها الساعة نفسها
 /// («١٠:٣٠ ص») لأن عنوان اليوم فوقه بيقول اليوم. مفيش «من ٠ ساعات» ولا
 /// تكرار «امبارح / امبارح».
-String _whenLabel(String? iso) {
+String _whenLabel(BuildContext context, String? iso) {
   final then = DateTime.tryParse(iso ?? '')?.toLocal();
   if (then == null) return '';
   final diff = DateTime.now().difference(then);
+  final l10n = AppLocalizations.of(context);
+  final isArabic = Localizations.localeOf(context).languageCode == 'ar';
   // الوقت اللي في المستقبل (فرق ساعات السيرفر) بيتقرا «دلوقتي» مش رقم سالب.
-  if (diff.inMinutes < 1) return 'دلوقتي';
+  if (diff.inMinutes < 1) return l10n.now;
   if (diff.inMinutes < 60) {
     final m = diff.inMinutes;
-    if (m == 1) return 'من دقيقة';
-    if (m == 2) return 'من دقيقتين';
-    return 'من ${formatCountAr(m)} دقايق';
+    if (m == 1) return l10n.oneMinuteAgo;
+    if (m == 2) return l10n.twoMinutesAgo;
+    return l10n.minutesAgo(isArabic ? formatCountAr(m) : '$m');
   }
-  return formatTimeAr(iso);
+  if (isArabic) return formatTimeAr(iso);
+  return MaterialLocalizations.of(
+    context,
+  ).formatTimeOfDay(TimeOfDay.fromDateTime(then));
 }
 
 /// أيقونة النوع ولونه: كل نوع له شكل مختلف بدل صف عام مكرر.
@@ -193,7 +202,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
           final items = <_Item>[];
           String? lastLabel;
           for (final n in rows) {
-            final label = _dayLabel(n['created_at'] as String?);
+            final label = _dayLabel(context, n['created_at'] as String?);
             if (label != lastLabel) {
               items.add(_Item.header(label));
               lastLabel = label;
@@ -202,9 +211,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
           }
 
           return AppRefresh(
-            onRefresh: () => refreshAll(ref, <ProviderOrFamily>[
-              myNotificationsProvider,
-            ]),
+            onRefresh: () =>
+                refreshAll(ref, <ProviderOrFamily>[myNotificationsProvider]),
             child: ListView.builder(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsetsDirectional.fromSTEB(
@@ -248,7 +256,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
     // مفيهاش conversation_id بندوّر على محادثة الطلب من request_id.
     if (type == 'chat_reply') {
       final target =
-          convId ?? (requestId == null ? null : await _conversationFor(ref, requestId));
+          convId ??
+          (requestId == null ? null : await _conversationFor(ref, requestId));
       if (!mounted) return;
       if (target != null) {
         context.push('/chat/$target');

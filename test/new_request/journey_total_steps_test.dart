@@ -17,6 +17,7 @@ import 'package:omran/data/account_repository.dart';
 import 'package:omran/data/catalog_repository.dart';
 import 'package:omran/data/models.dart';
 import 'package:omran/data/request_repository.dart';
+import 'package:omran/l10n/app_localizations.dart';
 import 'package:omran/presentation/features/new_request/journey_controller.dart';
 import 'package:omran/presentation/features/new_request/journey_steps.dart';
 import 'package:omran/presentation/features/new_request/order_budget_screen.dart';
@@ -34,13 +35,13 @@ import 'package:omran/widgets/app_step_bar.dart';
 /// داتابيز في الذاكرة: نفس اللي بيحصل على السيرفر.
 class _Db {
   _Db(List<Map<String, dynamic>> rooms)
-      : doc = <String, dynamic>{
-          'id': 'r1',
-          'status': 'draft',
-          'draft': true,
-          'rooms': rooms,
-          'categories': <String, dynamic>{'name_ar': 'المطبخ'},
-        };
+    : doc = <String, dynamic>{
+        'id': 'r1',
+        'status': 'draft',
+        'draft': true,
+        'rooms': rooms,
+        'categories': <String, dynamic>{'name_ar': 'المطبخ'},
+      };
 
   Map<String, dynamic> doc;
   final List<Map<String, dynamic>> photos = <Map<String, dynamic>>[];
@@ -54,7 +55,8 @@ class _FakeRepo implements RequestRepository {
   final _Db db;
 
   @override
-  Future<Map<String, dynamic>?> fetchRequest(String id) async => db.copy(db.doc);
+  Future<Map<String, dynamic>?> fetchRequest(String id) async =>
+      db.copy(db.doc);
 
   @override
   Future<List<RequestPhoto>> fetchPhotos(String requestId) async =>
@@ -69,7 +71,8 @@ class _FakeStore implements JourneyStore {
   final _Db db;
 
   @override
-  Future<Map<String, dynamic>?> fetchRequest(String id) async => db.copy(db.doc);
+  Future<Map<String, dynamic>?> fetchRequest(String id) async =>
+      db.copy(db.doc);
 
   @override
   Future<List<RequestPhoto>> fetchPhotos(String requestId) async =>
@@ -104,9 +107,9 @@ class _FakeStore implements JourneyStore {
 class _FakeCatalog implements CatalogRepository {
   @override
   Future<List<Category>> fetchCategories() async => <Category>[
-        for (final s in omranSections)
-          Category(id: 'cat-${s.id}', nameAr: s.title, imagePath: null),
-      ];
+    for (final s in omranSections)
+      Category(id: 'cat-${s.id}', nameAr: s.title, imagePath: null),
+  ];
 
   @override
   Future<String> signedUrl(String bucket, String path) async =>
@@ -122,83 +125,83 @@ class _FakeAccount implements AccountRepository {
 }
 
 GoRouter _router() => GoRouter(
-      initialLocation: '/request/r1/rooms',
+  initialLocation: '/request/r1/rooms',
+  routes: <RouteBase>[
+    GoRoute(
+      path: '/request/:id/rooms',
+      builder: (_, state) =>
+          RoomPickerScreen(requestId: state.pathParameters['id']),
+    ),
+    ShellRoute(
+      builder: (context, state, child) =>
+          RoomFlowShell(state: state, child: child),
       routes: <RouteBase>[
         GoRoute(
-          path: '/request/:id/rooms',
-          builder: (_, state) =>
-              RoomPickerScreen(requestId: state.pathParameters['id']),
-        ),
-        ShellRoute(
-          builder: (context, state, child) =>
-              RoomFlowShell(state: state, child: child),
-          routes: <RouteBase>[
-            GoRoute(
-              path: '/request/:id/room/:index/camera',
-              builder: (_, state) => RoomCameraScreen(
-                requestId: state.pathParameters['id'],
-                index: int.parse(state.pathParameters['index']!),
-              ),
-            ),
-            GoRoute(
-              path: '/request/:id/room/:index/photo-notes',
-              builder: (_, state) => PhotoNotesScreen(
-                requestId: state.pathParameters['id']!,
-                index: int.parse(state.pathParameters['index']!),
-              ),
-            ),
-            GoRoute(
-              path: '/request/:id/room/:index/place',
-              builder: (_, state) => RoomPlaceScreen(
-                requestId: state.pathParameters['id'],
-                index: int.parse(state.pathParameters['index']!),
-              ),
-            ),
-            GoRoute(
-              path: '/request/:id/room/:index/questions',
-              builder: (_, state) => RoomQuestionsScreen(
-                requestId: state.pathParameters['id']!,
-                index: int.parse(state.pathParameters['index']!),
-              ),
-            ),
-            GoRoute(
-              path: '/request/:id/room/:index/size',
-              builder: (_, state) => RoomSizeScreen(
-                requestId: state.pathParameters['id']!,
-                index: int.parse(state.pathParameters['index']!),
-              ),
-            ),
-            GoRoute(
-              path: '/request/:id/room/:index/notes',
-              builder: (_, state) => RoomNotesScreen(
-                requestId: state.pathParameters['id']!,
-                index: int.parse(state.pathParameters['index']!),
-              ),
-            ),
-          ],
+          path: '/request/:id/room/:index/camera',
+          builder: (_, state) => RoomCameraScreen(
+            requestId: state.pathParameters['id'],
+            index: int.parse(state.pathParameters['index']!),
+          ),
         ),
         GoRoute(
-          path: '/request/:id/budget',
-          builder: (_, state) =>
-              OrderBudgetScreen(requestId: state.pathParameters['id']!),
+          path: '/request/:id/room/:index/photo-notes',
+          builder: (_, state) => PhotoNotesScreen(
+            requestId: state.pathParameters['id']!,
+            index: int.parse(state.pathParameters['index']!),
+          ),
         ),
         GoRoute(
-          path: '/request/:id/review',
-          builder: (_, state) =>
-              SummaryScreen(requestId: state.pathParameters['id']!),
+          path: '/request/:id/room/:index/place',
+          builder: (_, state) => RoomPlaceScreen(
+            requestId: state.pathParameters['id'],
+            index: int.parse(state.pathParameters['index']!),
+          ),
+        ),
+        GoRoute(
+          path: '/request/:id/room/:index/questions',
+          builder: (_, state) => RoomQuestionsScreen(
+            requestId: state.pathParameters['id']!,
+            index: int.parse(state.pathParameters['index']!),
+          ),
+        ),
+        GoRoute(
+          path: '/request/:id/room/:index/size',
+          builder: (_, state) => RoomSizeScreen(
+            requestId: state.pathParameters['id']!,
+            index: int.parse(state.pathParameters['index']!),
+          ),
+        ),
+        GoRoute(
+          path: '/request/:id/room/:index/notes',
+          builder: (_, state) => RoomNotesScreen(
+            requestId: state.pathParameters['id']!,
+            index: int.parse(state.pathParameters['index']!),
+          ),
         ),
       ],
-    );
+    ),
+    GoRoute(
+      path: '/request/:id/budget',
+      builder: (_, state) =>
+          OrderBudgetScreen(requestId: state.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: '/request/:id/review',
+      builder: (_, state) =>
+          SummaryScreen(requestId: state.pathParameters['id']!),
+    ),
+  ],
+);
 
 Map<String, dynamic> _room(String key, String name) => <String, dynamic>{
-      'room_key': key,
-      'category_id': 'cat-$key',
-      'name_ar': name,
-      'notes': '',
-      'fields': <String, dynamic>{},
-      'needs': <String>[],
-      'photo_ids': <String>[],
-    };
+  'room_key': key,
+  'category_id': 'cat-$key',
+  'name_ar': name,
+  'notes': '',
+  'fields': <String, dynamic>{},
+  'needs': <String>[],
+  'photo_ids': <String>[],
+};
 
 /// مسار الشاشة اللي بيعرض الخطوة دي.
 String _routeFor(JourneyStop stop) {
@@ -236,8 +239,7 @@ void main() {
   };
 
   for (final entry in paths.entries) {
-    testWidgets('مسار «${entry.key}»: نفس العدد على كل شاشة',
-        (tester) async {
+    testWidgets('مسار «${entry.key}»: نفس العدد على كل شاشة', (tester) async {
       resetPushGuard();
       // خطوط التست مربعة (Ahem) فالنص العربي بيطلع أعرض من الحقيقة وبيعمل
       // overflow مش موجود على الجهاز — بنتجاهل overflow بس.
@@ -259,6 +261,9 @@ void main() {
             accountRepositoryProvider.overrideWith((ref) => _FakeAccount()),
           ],
           child: MaterialApp.router(
+            locale: const Locale('ar'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
             theme: buildAppTheme(
               const Sizes(width: 390, height: 844, scale: 1, textScale: 1),
             ),
@@ -301,14 +306,19 @@ void main() {
         final bar = tester.widget<AppProgressSteps>(
           find.byType(AppProgressSteps),
         );
-        expect(bar.steps.total, plan.bar.total,
-            reason: 'عدد قطع الشريط في $label');
+        expect(
+          bar.steps.total,
+          plan.bar.total,
+          reason: 'عدد قطع الشريط في $label',
+        );
         expect(bar.current, step, reason: 'رقم الخطوة في $label');
 
         // الجدول اللي بيتبعت في التقرير.
         // ignore: avoid_print
-        print('ROW|${entry.key}|${stop.label}|$step|${plan.subtitleAt(step)}'
-            '|${bar.steps.total}');
+        print(
+          'ROW|${entry.key}|${stop.label}|$step|${plan.subtitleAt(step)}'
+          '|${bar.steps.total}',
+        );
       }
     });
   }

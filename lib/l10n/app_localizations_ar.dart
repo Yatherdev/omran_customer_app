@@ -599,4 +599,281 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get generalChatSubtitle => 'سؤال عن الأسعار أو الخامات';
+
+  @override
+  String get oneMinuteAgo => 'من دقيقة';
+
+  @override
+  String get twoMinutesAgo => 'من دقيقتين';
+
+  @override
+  String minutesAgo(String count) {
+    return 'من $count دقايق';
+  }
+
+  @override
+  String get notificationGenericTitle => 'تحديث على طلبك';
+
+  @override
+  String get notificationChatReplyTitle => 'رد جديد من فريقنا';
+
+  @override
+  String get notificationPaymentTitle => 'تحديث على دفعتك';
+
+  @override
+  String get notificationRefundTitle => 'تم استرداد مبلغ';
+
+  @override
+  String get notificationQuoteTitle => 'تحديث على عرض السعر';
+
+  @override
+  String get notificationFinalQuoteTitle => 'عرضك النهائي جاهز';
+
+  @override
+  String get notificationInspectionTitle => 'تحديث على معاينة طلبك';
+
+  @override
+  String get notificationWarrantyTitle => 'تم تسجيل الضمان';
+
+  @override
+  String get notificationBookingTitle => 'تحديث على موعدك';
+
+  @override
+  String get notificationExpertTitle => 'تم تعيين خبير لطلبك';
+
+  @override
+  String get notificationComplaintTitle => 'تحديث على شكواك';
+
+  @override
+  String get notificationRequestTitle => 'تحديث على طلبك';
+
+  @override
+  String get notificationDeliveryTitle => 'تم تسجيل تسليم طلبك';
+
+  @override
+  String get notificationContractTitle => 'العقد جاهز';
+
+  @override
+  String get placePhotoTitle => 'صورة المكان';
+
+  @override
+  String get placePhotoMessage =>
+      'صورة واحدة للمكان كفاية. الخبير بيعرف المساحة الحقيقية من غير ما يسافر.';
+
+  @override
+  String get takePlacePhoto => 'صوّر المكان';
+
+  @override
+  String get placePhotoSaved => 'تم — الصورة محفوظة';
+
+  @override
+  String get placePhotoFormats => 'JPG أو PNG · صورة واحدة';
+
+  @override
+  String get chooseFromGallery => 'اختار من المعرض';
+
+  @override
+  String get placeReadyQuestion => 'المكان جاهز إمتى؟';
+
+  @override
+  String get placeReady => 'المكان جاهز للقياس';
+
+  @override
+  String get placeFinishing => 'لسه بيتشطب';
+
+  @override
+  String get placeUnderConstruction => 'تحت الإنشاء';
+
+  @override
+  String get placeDesignOnly => 'تصميم بس';
+
+  @override
+  String get placePhotoOptional =>
+      'مش هتقدر تصوّر دلوقتي؟ كمّل — الصورة اختيارية.';
+
+  @override
+  String get continueToQuestions => 'كمّل للأسئلة';
+
+  @override
+  String get requestDraftMissing => 'الطلب مش موجود، ابدأ من اختيار الأوضة';
+
+  @override
+  String get roomNotFoundRestart => 'الأوضة مش موجودة، ابدأ من اختيار الأوضة';
+
+  @override
+  String get savePlacePhotoError => 'مش قادرين نحفظ الصورة، جرّب تاني.';
+
+  @override
+  String get requestReadError => 'مش قادرين نقرأ الطلب، جرّب تاني.';
+
+  @override
+  String get roomNotFoundInRequest => 'الأوضة مش موجودة في الطلب';
+
+  @override
+  String get measurementValueInvalid => 'الرقم مش منطقي، راجع المقاس.';
+
+  @override
+  String get roomKitchen => 'المطبخ';
+
+  @override
+  String get roomBedroom => 'أوضة نوم';
+
+  @override
+  String get roomDressing => 'دريسنج';
+
+  @override
+  String get roomKids => 'غرفة أطفال';
+
+  @override
+  String get roomSofa => 'ركنة أو أنتريه';
+
+  @override
+  String get roomDining => 'سفرة';
+
+  @override
+  String get roomTv => 'وحدة تليفزيون';
+
+  @override
+  String get roomOther => 'أخرى';
+
+  @override
+  String get roomGeneric => 'أوضة';
+
+  @override
+  String roomMeasurementsTitle(String roomName) {
+    return 'مقاسات $roomName';
+  }
+
+  @override
+  String get roomMeasurementsMessage =>
+      'الحقول اللي بتخص الأوضة دي بس، وكل رقم بيقول جاي منين: مقيس ولا تقديري.';
+
+  @override
+  String get haveMeasurements => 'عندي المقاسات';
+
+  @override
+  String get estimatedMeasurements => 'تقديري';
+
+  @override
+  String get omranMeasures => 'عمران يقيس';
+
+  @override
+  String get measurementUnitCm => 'الوحدة: سم';
+
+  @override
+  String continueToRoomNotes(String roomName) {
+    return 'كمّل لملاحظات $roomName';
+  }
+
+  @override
+  String get measurementMeasured => 'مقيس';
+
+  @override
+  String get measurementUnknown => 'مش معروف';
+
+  @override
+  String get measurementGeneric => 'المقاس';
+
+  @override
+  String get measurementCentimeters => 'سم';
+
+  @override
+  String get measurementRoomLength => 'طول الغرفة';
+
+  @override
+  String get measurementRoomWidth => 'عرض الغرفة';
+
+  @override
+  String get measurementWallLength => 'طول الحائط';
+
+  @override
+  String get measurementDepth => 'العمق';
+
+  @override
+  String get measurementCeilingHeight => 'ارتفاع السقف';
+
+  @override
+  String get measurementMattressSize => 'مقاس المرتبة';
+
+  @override
+  String get measurementWallWidth => 'عرض الحائط';
+
+  @override
+  String get measurementWardrobeLength => 'طول الدولاب';
+
+  @override
+  String get measurementWardrobeDepth => 'عمق الدولاب';
+
+  @override
+  String get measurementStorageDepth => 'عمق التخزين';
+
+  @override
+  String get measurementBedSize => 'مقاس السرير';
+
+  @override
+  String get measurementWallArea => 'مساحة الحوائط';
+
+  @override
+  String get measurementRequiredSpace => 'المساحة اللازمة';
+
+  @override
+  String get measurementTableLength => 'طول الطربيزة';
+
+  @override
+  String get measurementTableWidth => 'عرض الطربيزة';
+
+  @override
+  String get measurementClearance => 'مساحة الحركة';
+
+  @override
+  String get measurementTvUnitWidth => 'عرض المكتبة';
+
+  @override
+  String get measurementHeight => 'الارتفاع';
+
+  @override
+  String get measurementWalls => 'الحوائط';
+
+  @override
+  String get measurementCountertop => 'الرخام';
+
+  @override
+  String get measurementRoomLengthHint => 'من الحيطة للحيطة';
+
+  @override
+  String get measurementRoomWidthHint => 'العرض اللي السرير هيتحط فيه';
+
+  @override
+  String get measurementWallLengthHint => 'أطول حائط في الأوضة';
+
+  @override
+  String get measurementDepthHint => 'من الحائط لأول حاجة قدامه';
+
+  @override
+  String get measurementCeilingHint => 'بعد التشطيب';
+
+  @override
+  String roomNotesTitle(String roomName) {
+    return 'ملاحظاتك على $roomName';
+  }
+
+  @override
+  String get roomNotesMessage =>
+      'اكتب اللي يهمك في الأوضة دي. لو عندك ملاحظة على صورة معينة، اكتب رقمها زي ما هو فوق.';
+
+  @override
+  String get yourPhotos => 'صورك';
+
+  @override
+  String get yourNotes => 'ملاحظاتك';
+
+  @override
+  String get roomNotesHint =>
+      'مثال: صورة رقم ٢ هي الحيطة اللي هيتحط عليها الدولاب';
+
+  @override
+  String get roomNoteOptional => 'الملاحظة اختيارية. تقدر تكمّل من غيرها.';
+
+  @override
+  String get continueToBudget => 'كمّل · الأولويات والميزانية';
 }

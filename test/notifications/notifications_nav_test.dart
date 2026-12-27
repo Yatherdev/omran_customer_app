@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:omran/data/chat_repository.dart';
+import 'package:omran/l10n/app_localizations.dart';
 import 'package:omran/presentation/features/notifications/notifications_screen.dart';
 
 class _FakeChat implements ChatApi {
@@ -37,8 +38,11 @@ Map<String, dynamic> _row(String type, {String? conv, String? req}) => {
   'created_at': '2026-12-21T08:00:00Z',
 };
 
-Future<GoRouter> _pump(WidgetTester tester, List<Map<String, dynamic>> rows,
-    _FakeChat chat) async {
+Future<GoRouter> _pump(
+  WidgetTester tester,
+  List<Map<String, dynamic>> rows,
+  _FakeChat chat,
+) async {
   final router = GoRouter(
     initialLocation: '/notifications',
     routes: [
@@ -74,7 +78,12 @@ Future<GoRouter> _pump(WidgetTester tester, List<Map<String, dynamic>> rows,
         myNotificationsProvider.overrideWith((ref) async => rows),
         chatRepositoryProvider.overrideWithValue(chat),
       ],
-      child: MaterialApp.router(routerConfig: router),
+      child: MaterialApp.router(
+        routerConfig: router,
+        locale: const Locale('ar'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+      ),
     ),
   );
   await tester.pumpAndSettle();
@@ -93,24 +102,22 @@ void main() {
     expect(chat.askedFor, isEmpty);
   });
 
-  testWidgets('رد محادثة قديم من غير conversation_id بيدوّر على المحادثة',
-      (tester) async {
+  testWidgets('رد محادثة قديم من غير conversation_id بيدوّر على المحادثة', (
+    tester,
+  ) async {
     final chat = _FakeChat();
-    await _pump(tester, [
-      _row('chat_reply', req: 'req-9'),
-    ], chat);
+    await _pump(tester, [_row('chat_reply', req: 'req-9')], chat);
     await tester.tap(find.text('عنوان'));
     await tester.pumpAndSettle();
     expect(chat.askedFor, ['req-9']);
     expect(find.text('CHAT conv-from-request'), findsOneWidget);
   });
 
-  testWidgets('رد محادثة قديم والبحث فشل: بيفتح الطلب بدل ما يبان ميت',
-      (tester) async {
+  testWidgets('رد محادثة قديم والبحث فشل: بيفتح الطلب بدل ما يبان ميت', (
+    tester,
+  ) async {
     final chat = _FakeChat(conversationId: null);
-    await _pump(tester, [
-      _row('chat_reply', req: 'req-9'),
-    ], chat);
+    await _pump(tester, [_row('chat_reply', req: 'req-9')], chat);
     await tester.tap(find.text('عنوان'));
     await tester.pumpAndSettle();
     expect(find.text('REQUEST req-9'), findsOneWidget);

@@ -22,6 +22,25 @@ import 'journey_controller.dart';
 import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_dialogs.dart';
+import '../../../../l10n/app_localizations.dart';
+
+enum _PlaceReadiness {
+  ready('ready'),
+  finishing('finishing'),
+  underConstruction('under_construction'),
+  designOnly('design_only');
+
+  const _PlaceReadiness(this.value);
+
+  final String value;
+
+  String label(AppLocalizations l10n) => switch (this) {
+    _PlaceReadiness.ready => l10n.placeReady,
+    _PlaceReadiness.finishing => l10n.placeFinishing,
+    _PlaceReadiness.underConstruction => l10n.placeUnderConstruction,
+    _PlaceReadiness.designOnly => l10n.placeDesignOnly,
+  };
+}
 
 class RoomPlaceScreen extends ConsumerStatefulWidget {
   const RoomPlaceScreen({
@@ -64,19 +83,14 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
   String? get _ready => _room.placeReady.isEmpty ? null : _room.placeReady;
 
   /// الاختيارات الأربعة اللي في البريف، بنفس صيغة التصميم (كارت لكل اختيار).
-  static const _readyOptions = <(String, String)>[
-    ('المكان جاهز للقياس', 'ready'),
-    ('لسه بيتشطب', 'finishing'),
-    ('تحت الإنشاء', 'under_construction'),
-    ('تصميم بس', 'design_only'),
-  ];
-
   @override
   void initState() {
     super.initState();
     // بيانات الرحلة في الكنترولر خلاص: الشاشة بتفتح مليانة على طول،
     // ومفيش فريم فاضي قبل ما القراءة ترجع.
-    _loading = !ref.read(journeyControllerProvider(widget.requestId ?? 'new')).loaded;
+    _loading = !ref
+        .read(journeyControllerProvider(widget.requestId ?? 'new'))
+        .loaded;
     // روابط الصور اللي اتجهّزت قبل الانتقال: بتتفتح مليانة.
     _urls.addAll(_ctl.photoUrls);
     _requestId = widget.requestId;
@@ -87,7 +101,7 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
     if (_requestId == null) {
       setState(() {
         _loading = false;
-        _error = 'الطلب مش موجود، ابدأ من اختيار الأوضة';
+        _error = AppLocalizations.of(context).requestDraftMissing;
       });
       return;
     }
@@ -98,8 +112,8 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
       setState(() {
         _loading = false;
         _error = state.readFailed
-            ? state.error!
-            : 'الأوضة مش موجودة، ابدأ من اختيار الأوضة';
+            ? AppLocalizations.of(context).requestReadError
+            : AppLocalizations.of(context).roomNotFoundRestart;
       });
       return;
     }
@@ -154,7 +168,7 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
       if (mounted) {
         setState(() {
           _busy = false;
-          _error = 'مش قادرين نحفظ الصورة، جرّب تاني.';
+          _error = AppLocalizations.of(context).savePlacePhotoError;
         });
       }
     }
@@ -167,7 +181,7 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
       return;
     }
     if (_journey.rooms.isEmpty || widget.index >= _journey.rooms.length) {
-      setState(() => _error = 'الأوضة مش موجودة، ابدأ من اختيار الأوضة');
+      setState(() => _error = AppLocalizations.of(context).roomNotFoundRestart);
       return;
     }
     // الحفظ في الخلفية والانتقال فوري — البيانات في الكنترولر.
@@ -179,10 +193,15 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     // اشتراك في الكنترولر: أي تغيير في الطلب بيرسم الشاشة تاني.
     // الاشتراك في اللي الشاشة بترسمه بس: تغيّر «بيتحفظ/اتحفظ» في الهيدر
     // مش بيعيد بناء الشاشة كلها مع كل دوسة.
-    ref.watch(journeyControllerProvider(widget.requestId ?? 'new').select((s) => (s.loaded, s.rooms, s.photos)));
+    ref.watch(
+      journeyControllerProvider(
+        widget.requestId ?? 'new',
+      ).select((s) => (s.loaded, s.rooms, s.photos)),
+    );
 
     // أي فشل قراءة بيظهر في البانر فوق المحتوى — مفيش صفحة خطأ
     // بتستبدل الخطوة، ومحتوى الاختيار بيفضل معروض.
@@ -194,7 +213,7 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
               message: _error!,
               tone: OmranBannerTone.danger,
               iconPaths: OmranIcons.alert,
-              actionLabel: 'جرّب تاني',
+              actionLabel: l10n.retry,
               onAction: () {
                 setState(() => _error = null);
                 _read();
@@ -203,60 +222,60 @@ class _RoomPlaceScreenState extends ConsumerState<RoomPlaceScreen> {
       body: _loading
           ? const AppSkeletonList(rows: 3)
           : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    const AppHero(
-                      title: 'صورة المكان',
-                      message:
-                          'صورة واحدة للمكان كفاية. الخبير بيعرف المساحة الحقيقية من غير ما يسافر.',
-                    ),
-                    const SizedBox(height: AppSpace.x4),
-                    AppDropZone(
-                      label: 'صوّر المكان',
-                      hint: _hasPhoto ? 'تم — الصورة محفوظة' : 'JPG أو PNG · صورة واحدة',
-                      iconPaths: OmranIcons.camera,
-                      onTap: _busy ? null : () => _pick(ImageSource.camera),
-                    ),
-                    const SizedBox(height: AppSpace.x2),
-                    AppDropZone(
-                      label: 'اختار من المعرض',
-                      hint: '',
-                      iconPaths: OmranIcons.image,
-                      onTap: _busy ? null : () => _pick(ImageSource.gallery),
-                    ),
-                    if (_urls.isNotEmpty) ...<Widget>[
-                      const SizedBox(height: AppSpace.x3),
-                      AppThumbStrip(
-                        children: <Widget>[
-                          for (final entry in _urls.entries)
-                            AppThumb(number: 1, imageUrl: entry.value),
-                        ],
-                      ),
-                    ],
-                    const SizedBox(height: AppSpace.x4),
-                    const AppSectionLabel('المكان جاهز إمتى؟'),
-                    const SizedBox(height: AppSpace.x2),
-                    for (final opt in _readyOptions)
-                      Padding(
-                        padding:
-                            const EdgeInsets.only(bottom: AppSpace.blockGap),
-                        child: AppLevelCard(
-                          title: opt.$1,
-                          caption: '',
-                          selected: _ready == opt.$2,
-                          onTap: () => _setReady(opt.$2),
-                        ),
-                      ),
-                    const SizedBox(height: AppSpace.x3),
-                    const OmranBanner(
-                      message: 'مش هتقدر تصوّر دلوقتي؟ كمّل — الصورة اختيارية.',
-                      tone: OmranBannerTone.info,
-                      iconPaths: OmranIcons.info,
-                    ),
-                  ],
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                AppHero(
+                  title: l10n.placePhotoTitle,
+                  message: l10n.placePhotoMessage,
                 ),
+                const SizedBox(height: AppSpace.x4),
+                AppDropZone(
+                  label: l10n.takePlacePhoto,
+                  hint: _hasPhoto
+                      ? l10n.placePhotoSaved
+                      : l10n.placePhotoFormats,
+                  iconPaths: OmranIcons.camera,
+                  onTap: _busy ? null : () => _pick(ImageSource.camera),
+                ),
+                const SizedBox(height: AppSpace.x2),
+                AppDropZone(
+                  label: l10n.chooseFromGallery,
+                  hint: '',
+                  iconPaths: OmranIcons.image,
+                  onTap: _busy ? null : () => _pick(ImageSource.gallery),
+                ),
+                if (_urls.isNotEmpty) ...<Widget>[
+                  const SizedBox(height: AppSpace.x3),
+                  AppThumbStrip(
+                    children: <Widget>[
+                      for (final entry in _urls.entries)
+                        AppThumb(number: 1, imageUrl: entry.value),
+                    ],
+                  ),
+                ],
+                const SizedBox(height: AppSpace.x4),
+                AppSectionLabel(l10n.placeReadyQuestion),
+                const SizedBox(height: AppSpace.x2),
+                for (final opt in _PlaceReadiness.values)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpace.blockGap),
+                    child: AppLevelCard(
+                      title: opt.label(l10n),
+                      caption: '',
+                      selected: _ready == opt.value,
+                      onTap: () => _setReady(opt.value),
+                    ),
+                  ),
+                const SizedBox(height: AppSpace.x3),
+                OmranBanner(
+                  message: l10n.placePhotoOptional,
+                  tone: OmranBannerTone.info,
+                  iconPaths: OmranIcons.info,
+                ),
+              ],
+            ),
       primary: AppButton(
-        label: 'كمّل للأسئلة',
+        label: l10n.continueToQuestions,
         onPressed: _loading || _busy ? null : _next,
       ),
     );
