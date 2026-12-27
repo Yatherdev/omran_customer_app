@@ -19,9 +19,34 @@ const double kContractDocDesignWidth = 358.0;
 
 String _money(num? n) => formatEgp(n).isEmpty ? '—' : formatEgp(n);
 String _num(num? n) => formatNumberAr(n);
+/// «٢٣ ديسمبر ٢٠٢٦» — اليوم، ثم الشهر، ثم السنة، بهذا الترتيب في السطر
+/// العربي.
+///
+/// `formatDateAr` بتبني نفس الترتيب منطقيًا، لكن في سطر عربي الرقمين
+/// (اليوم والسنة) بيتحطوا جنب بعض بترتيب LTR فاللي بيطلع على الشاشة
+/// «٢٠٢٦ ديسمبر ٢٣». الحل: RLM في أول النص يخلي أساس السطر عربي، فيترتبوا
+/// يوم / شهر / سنة زي ما هما مكتوبين.
 String _date(String? iso) {
   if (iso == null || iso.isEmpty) return '—';
-  return formatDateAr(iso);
+  final d = DateTime.tryParse(iso)?.toLocal();
+  if (d == null) return '—';
+  const months = [
+    'يناير',
+    'فبراير',
+    'مارس',
+    'أبريل',
+    'مايو',
+    'يونيو',
+    'يوليو',
+    'أغسطس',
+    'سبتمبر',
+    'أكتوبر',
+    'نوفمبر',
+    'ديسمبر',
+  ];
+  // مسافة غير قابلة للكسر: التاريخ يتنقل سطر كامل.
+  return '\u200F${toArabicDigits('${d.day}')}\u00A0'
+      '${months[d.month - 1]}\u00A0${toArabicDigits('${d.year}')}';
 }
 
 /// بند من بنود العقد: الاسم، الكمية، القيمة.
@@ -312,27 +337,14 @@ class _Head extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    'رقم العقد ${ltrIsolate(data.number.isEmpty ? '—' : data.number)}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: _meta(context),
-                  ),
+                  _metaLine(context, 'رقم العقد',
+                      data.number.isEmpty ? '—' : ltrIsolate(data.number)),
                   const SizedBox(height: 4),
-                  Text(
-                    'التاريخ ${_date(data.issuedAt?.toIso8601String())}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: _meta(context),
-                  ),
+                  _metaLine(
+                      context, 'التاريخ', _date(data.issuedAt?.toIso8601String())),
                   if (data.orderNumber.isNotEmpty) ...[
                     const SizedBox(height: 4),
-                    Text(
-                      'طلب رقم ${ltrIsolate(data.orderNumber)}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: _meta(context),
-                    ),
+                    _metaLine(context, 'رقم الطلب', ltrIsolate(data.orderNumber)),
                   ],
                 ],
               ),
@@ -367,6 +379,27 @@ class _Head extends StatelessWidget {
         fontSize: context.sizes.f(9),
         color: AppColors.quietText,
       );
+
+  /// سطر ميتاداتا: الليبل على اليمين والقيمة على شماله — زي أي ترويسة عربية.
+  /// الاتنين عنصرين منفصلين عشان الترتيب مايعتمدش على اتجاه النص.
+  Widget _metaLine(BuildContext context, String label, String value) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      textDirection: TextDirection.rtl,
+      children: [
+        Text(label, maxLines: 1, style: _meta(context)),
+        const SizedBox(width: 4),
+        Flexible(
+          child: Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: _meta(context),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 class _TitleRule extends StatelessWidget {
@@ -452,7 +485,7 @@ class _Parties extends StatelessWidget {
                   _line(context, 'الاسم', data.customerName),
                   _line(
                     context,
-                    'الموبايل',
+                    'الهاتف',
                     data.customerPhone.isEmpty
                         ? ''
                         : toArabicDigits(data.customerPhone),
@@ -986,7 +1019,7 @@ class _Signatures extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          'توقيع العميل — الموافقة',
+                          'توقيع العميل',
                           maxLines: 1,
                           style: _caption(context),
                         ),
