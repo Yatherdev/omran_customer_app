@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../../core/app_failure.dart';
 import '../../../../core/error_log.dart';
 import '../../../../data/catalog_repository.dart';
 import '../../../../data/journey_repository.dart';

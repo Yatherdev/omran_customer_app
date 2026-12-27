@@ -51,7 +51,14 @@ class _MyComplaintsState extends ConsumerState<_MyComplaints> {
     } catch (e) {
       logError('complaint_screen._respond', e);
       if (mounted) {
-        showOmranToast(context, 'حصلت مشكلة، جرّب تاني.');
+        final failure = failureFrom(e, operation: 'respond_to_complaint');
+        showOmranToast(
+          context,
+          failure.message,
+          tone: OmranDialogTone.danger,
+          actionLabel: failure.retryable ? 'جرّب تاني' : null,
+          onAction: failure.retryable ? () => _respond(id, confirm) : null,
+        );
       }
     } finally {
       if (mounted) setState(() => _busyId = null);

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/app_failure.dart';
 import '../../../core/auth_strings.dart';
 import '../../../core/phone.dart';
 import '../../../data/auth_repository.dart';
@@ -116,7 +117,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     } catch (e) {
       logError('profile_screen._save', e);
       if (mounted) {
-        showAuthToast(context, 'حصلت مشكلة، جرّب تاني.');
+        showAuthToast(
+            context, failureFrom(e, operation: 'save_profile').message);
       }
     } finally {
       if (mounted) setState(() => _loading = false);

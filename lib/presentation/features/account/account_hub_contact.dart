@@ -28,7 +28,14 @@ Future<void> _launchPhone(
 }) async {
   if (!whatsapp) {
     final dial = phone.replaceAll(RegExp('[^0-9]'), '');
-    await _tryLaunch(Uri.parse('tel:$dial'));
+    if (await _tryLaunch(Uri.parse('tel:$dial'))) return;
+    if (!context.mounted) return;
+    // الجهاز مش قادر يفتح تطبيق الاتصال — بنقول الرقم بدل ما الزرار يبان ميت.
+    showOmranToast(
+      context,
+      'مش قادرين نفتح تطبيق الاتصال. الرقم: $phone',
+      tone: OmranDialogTone.danger,
+    );
     return;
   }
   // واتساب: الرقم بالكود الدولي (20…) هو اللي بيفتح المحادثة على طول.
@@ -62,9 +69,15 @@ Future<void> _launchPhone(
           ListTile(
             leading: const Icon(Icons.call_outlined),
             title: const Text('اتصل بينا'),
-            onTap: () {
+            onTap: () async {
               Navigator.pop(ctx);
-              _tryLaunch(Uri.parse('tel:$intl'));
+              final opened = await _tryLaunch(Uri.parse('tel:$intl'));
+              if (opened || !context.mounted) return;
+              showOmranToast(
+                context,
+                'مش قادرين نفتح تطبيق الاتصال. الرقم: $intl',
+                tone: OmranDialogTone.danger,
+              );
             },
           ),
           ListTile(

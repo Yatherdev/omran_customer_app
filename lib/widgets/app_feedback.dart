@@ -80,7 +80,6 @@ class AppErrorState extends StatelessWidget {
   Widget build(BuildContext context) {
     final f = failure;
     final body = message ?? f?.message ?? 'جرّب تاني كمان شوية.';
-    final code = f?.code ?? '';
     final canRetry = onRetry != null && (f?.retryable ?? true);
     return Center(
       child: Padding(
@@ -99,14 +98,8 @@ class AppErrorState extends StatelessWidget {
             Text(title, style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading), textAlign: TextAlign.center),
             const SizedBox(height: AppSpace.x2),
             Text(body, style: AppText.of(context).body.copyWith(color: AppColors.body), textAlign: TextAlign.center),
-            if (code.isNotEmpty) ...[
-              const SizedBox(height: AppSpace.x2),
-              Text(
-                'كود: $code',
-                textAlign: TextAlign.center,
-                style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.faint),
-              ),
-            ],
+            // الكود المختصر مالوش لازمة عند العميل — بيتسجل في السجل
+            // (AppErrorReporter) مع العملية، وده مكانه.
             if (canRetry) ...[
               const SizedBox(height: AppSpace.x4),
               AppButton(
@@ -196,14 +189,6 @@ class AppInlineError extends StatelessWidget {
                   failure.message,
                   style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.danger),
                 ),
-                if (failure.code.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Text(
-                      'كود: ${failure.code}',
-                      style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.danger),
-                    ),
-                  ),
               ],
             ),
           ),

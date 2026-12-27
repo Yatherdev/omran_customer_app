@@ -57,9 +57,8 @@ class OrderReviewController
       return null;
     } catch (e) {
       final text = e.toString();
-      return text.contains('change_pending')
-          ? 'فيه طلب تعديل لسه مستني ردك'
-          : 'حصلت مشكلة، جرّب تاني.';
+      if (text.contains('change_pending')) return 'فيه طلب تعديل لسه مستني ردك';
+      return failureFrom(e, operation: 'request_quote').message;
     } finally {
       state = state.copyWith(busy: false);
     }

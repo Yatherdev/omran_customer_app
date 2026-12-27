@@ -73,7 +73,6 @@ class AppBrokenView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final shownCode = code ?? failure?.code ?? '';
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Material(
@@ -112,14 +111,7 @@ class AppBrokenView extends StatelessWidget {
                         textAlign: TextAlign.center,
                         style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.ink2),
                       ),
-                      if (shownCode.isNotEmpty) ...[
-                        SizedBox(height: tight ? 2 : AppSpace.x2),
-                        Text(
-                          'كود: $shownCode',
-                          textAlign: TextAlign.center,
-                          style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.ink3),
-                        ),
-                      ],
+                      // الكود مالوش لازمة عند العميل — بيتسجل في السجل مع الشاشة.
                       // فيDebug بس: نص الخطأ الحقيقي تحت الكود عشان أي كراش
                       // يتشخّص من على الجهاز. في release مبتظهرش.
                       if (kDebugMode &&
@@ -232,14 +224,6 @@ class AppRouteNotFoundPage extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.ink2),
                   ),
-                  if (location != null && location!.isNotEmpty) ...[
-                    const SizedBox(height: AppSpace.x2),
-                    Text(
-                      'كود: 404',
-                      textAlign: TextAlign.center,
-                      style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.ink3),
-                    ),
-                  ],
                   const SizedBox(height: AppSpace.x4),
                   SizedBox(
                     width: 200,

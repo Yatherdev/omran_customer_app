@@ -28,7 +28,7 @@ void main() {
     expect(find.text('حصلت مشكلة'), findsOneWidget);
     expect(find.text('جرّب تاني'), findsOneWidget);
     expect(find.text('إعادة تشغيل الشاشة'), findsOneWidget);
-    expect(find.text('كود: UNK'), findsOneWidget);
+    expect(find.textContaining('كود:'), findsNothing);
   });
 
   testWidgets('«جرّب تاني» بينادي onRetry', (tester) async {

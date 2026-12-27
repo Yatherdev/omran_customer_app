@@ -19,6 +19,7 @@ import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_dialogs.dart';
 import 'account_hub_view.dart';
 import 'delete_account_note.dart';
+import '../../../core/app_failure.dart';
 
 part 'account_hub_contact.dart';
 
@@ -163,7 +164,8 @@ class AccountHubScreen extends ConsumerWidget {
             } catch (e) {
               logError('account_hub_screen._confirmDelete', e);
               if (ctx.mounted) {
-                setDlg(() => serverReason = 'حصلت مشكلة، جرّب تاني.');
+                setDlg(() => serverReason =
+                    failureFrom(e, operation: 'delete_account').message);
               }
             }
           },

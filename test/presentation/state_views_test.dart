@@ -53,7 +53,7 @@ void main() {
       );
       expect(find.text('حصلت مشكلة'), findsOneWidget);
       expect(find.text('الميعاد ده اتملى. اختار ميعاد تاني.'), findsOneWidget);
-      expect(find.text('كود: SLOT-FULL'), findsOneWidget);
+      expect(find.textContaining('كود:'), findsNothing);
       expect(find.text('جرّب تاني'), findsOneWidget);
     });
 
@@ -77,7 +77,7 @@ void main() {
         host(AppErrorState(failure: failure, onRetry: () {})),
       );
       expect(find.text('جرّب تاني'), findsNothing);
-      expect(find.text('كود: PERM'), findsOneWidget);
+      expect(find.textContaining('كود:'), findsNothing);
     });
 
     testWidgets('من غير failure بتعرض العنوان والرسالة اليدويين', (tester) async {
@@ -107,7 +107,7 @@ void main() {
         ),
       );
       expect(find.text('الميعاد ده اتملى. اختار ميعاد تاني.'), findsOneWidget);
-      expect(find.text('كود: SLOT-FULL'), findsOneWidget);
+      expect(find.textContaining('كود:'), findsNothing);
       await tester.tap(find.text('جرّب تاني'));
       expect(retried, 1);
     });

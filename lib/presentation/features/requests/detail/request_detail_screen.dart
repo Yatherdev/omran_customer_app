@@ -202,7 +202,7 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
               tone: OmranBannerTone.warning,
               icon: Icons.wifi_off_outlined,
             )
-          : _error == null
+          : _error == null || _request == null
               ? null
               : OmranBanner(
                   // الكود للسجل بس؛ العميل مش هيعرف يعمل بيه حاجة.
@@ -220,12 +220,25 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
       body: _loading
           ? const AppSkeletonList(rows: 4)
           : _request == null
-              ? AppEmptyState(
-                  title: 'مفيش طلب هنا',
-                  message: 'الطلب ده مش موجود أو مش بتاعك.',
-                  actionLabel: 'رجوع لطلباتي',
-                  onAction: () => context.go('/requests'),
-                )
+              // فشل تحميل ≠ طلب مش موجود. لو فيه خطأ بنقول فشل تحميل
+              // وإعادة محاولة، ومابنقولش للعميل إن طلبه مش موجود.
+              ? (_error != null
+                  ? AppErrorState(
+                      title: 'مش قادرين نحمّل طلبك',
+                      message: _error,
+                      onRetry: () {
+                        setState(() {
+                          _error = null;
+                        });
+                        _load();
+                      },
+                    )
+                  : AppEmptyState(
+                      title: 'مفيش طلب هنا',
+                      message: 'الطلب ده مش موجود أو مش بتاعك.',
+                      actionLabel: 'رجوع لطلباتي',
+                      onAction: () => context.go('/requests'),
+                    ))
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [

@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/auth_repository.dart';
 import 'account_scaffold.dart';
+import '../../../core/app_failure.dart';
 import '../../../core/error_log.dart';
+import '../../../widgets/omran_dialogs.dart';
 import '../../../core/theme/theme.dart';
 
 /// اللغة: عربي بس.
@@ -33,7 +35,7 @@ class LanguageScreen extends ConsumerWidget {
                   // عربي هو اللغة الوحيدة، فالصف مختار دايماً — حتى لو
                   // البروفايل لسه فيه en من قبل.
                   selected: true,
-                  onTap: () => _pick(ref, 'ar'),
+                  onTap: () => _pick(context, ref, 'ar'),
                 ),
               ],
             ),
@@ -52,13 +54,23 @@ class LanguageScreen extends ConsumerWidget {
   }
 
   /// عربي بس: أي قيمة تانية بتتصحّح لعربي، عشان البروفايل مايفضلش على en.
-  Future<void> _pick(WidgetRef ref, String lang) async {
+  Future<void> _pick(BuildContext context, WidgetRef ref, String lang) async {
     final value = lang == 'en' ? 'ar' : lang;
     try {
       await ref.read(authRepositoryProvider).savePreferences(language: value);
       ref.invalidate(profileProvider);
     } catch (e) {
       logError('language_screen._pick', e);
+      if (!context.mounted) return;
+      // اللغة ماتغيرتش فعلاً — بنقولها للعميل بدل ما يسيب الشاشة فاكر إنها اتغيرت.
+      final failure = failureFrom(e, operation: 'save_language');
+      showOmranToast(
+        context,
+        'اللغة ماتغيرتش. ${failure.message}',
+        tone: OmranDialogTone.danger,
+        actionLabel: 'جرّب تاني',
+        onAction: () => _pick(context, ref, lang),
+      );
     }
   }
 }

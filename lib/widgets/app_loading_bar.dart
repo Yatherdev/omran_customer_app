@@ -115,8 +115,7 @@ class _AppLoadingBarState extends State<AppLoadingBar> {
                   Expanded(
                     child: Text(
                       text,
-                      style: TextStyle(
-                        fontSize: 12,
+                      style: AppText.of(context).caption.copyWith(
                         color: _slow ? AppColors.textSecondary : AppColors.muted,
                       ),
                     ),

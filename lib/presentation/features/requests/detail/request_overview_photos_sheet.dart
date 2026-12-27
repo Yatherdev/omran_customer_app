@@ -151,7 +151,11 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
     } catch (e) {
       logError('request_overview._refresh', e);
       if (mounted) {
-        showOmranToast(context, 'حصلت مشكلة، جرّب تاني.');
+        showOmranToast(
+          context,
+          failureFrom(e, operation: 'refresh_photos').message,
+          tone: OmranDialogTone.danger,
+        );
       }
     }
   }

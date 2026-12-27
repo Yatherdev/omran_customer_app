@@ -96,7 +96,12 @@ class _ComplaintScreenState extends ConsumerState<ComplaintScreen> {
     } catch (e) {
       logError('complaint_screen._addPhoto', e);
       if (mounted) {
-        showOmranToast(context, 'حصلت مشكلة في رفع الصورة');
+        final failure = failureFrom(e, operation: 'complaint_photo');
+        showOmranToast(
+          context,
+          'الصورة ماترفعتش. ${failure.message}',
+          tone: OmranDialogTone.danger,
+        );
       }
     }
   }
