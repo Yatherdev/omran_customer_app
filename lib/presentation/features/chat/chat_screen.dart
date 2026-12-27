@@ -23,6 +23,7 @@ import 'chat_view.dart';
 import 'chat_widgets.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_dialogs.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../widgets/app_refresh.dart';
 
 part 'chat_providers.dart';
@@ -208,7 +209,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
           .read(chatRepositoryProvider)
           .rateConversation(widget.conversationId, stars);
       ref.invalidate(_conversationProvider(widget.conversationId));
-      if (mounted) showOmranToast(context, 'شكراً لتقييمك');
+      if (mounted) {
+        showOmranToast(context, AppLocalizations.of(context).thanksForRating);
+      }
     } catch (e) {
       logError('chat_screen._rate', e);
       if (!mounted) return;
@@ -226,6 +229,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final conv = ref.watch(_conversationProvider(widget.conversationId));
     final messages = ref.watch(_messagesProvider(widget.conversationId));
     final convData = conv.valueOrNull;
@@ -249,7 +253,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                 loading: () => const AppLoadingBar(),
                 error: (_, __) => Center(
                   child: AppErrorState(
-                    title: 'مش قادرين نحمّل الرسائل',
+                    title: l10n.loadMessagesError,
                     onRetry: () => ref.invalidate(
                       _messagesProvider(widget.conversationId),
                     ),
@@ -325,7 +329,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                       typing: _staffTyping,
                       sending: _sending,
                       closedNote: closed
-                          ? 'المحادثة مقفولة. لو محتاج حاجة افتح طلب جديد أو كلمنا.'
+                          ? l10n.closedConversation
                           : null,
                     ),
                   );

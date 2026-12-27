@@ -10,6 +10,7 @@ import '../../../widgets/app_loading_bar.dart';
 import '../../../widgets/app_refresh.dart';
 import '../../../widgets/app_feedback.dart';
 import '../../../widgets/glass_kit.dart';
+import '../../../../l10n/app_localizations.dart';
 
 /// ضماناتي: كارت واحد، صف لكل ضمان، الحالة باللون.
 class WarrantiesScreen extends ConsumerWidget {
@@ -17,19 +18,20 @@ class WarrantiesScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final async = ref.watch(myWarrantiesProvider);
     return GlassScaffold(
-      title: 'ضماناتي',
+      title: l10n.warrantiesTitle,
       child: async.when(
         loading: () => const AppLoadingBar(),
         error: (_, __) => AppErrorState(
-          title: 'مش قادرين نحمّل الضمانات',
+          title: l10n.warrantiesLoadError,
           onRetry: () => ref.invalidate(myWarrantiesProvider),
         ),
         data: (items) => items.isEmpty
-            ? const AppEmptyState(
-                title: 'مفيش ضمانات مسجلة',
-                message: 'لما تستلم طلب، ضمان كل قسم بيتسجل هنا لوحده.',
+            ? AppEmptyState(
+                title: l10n.noWarranties,
+                message: l10n.noWarrantiesMessage,
                 iconPaths: OmranIcons.check,
               )
             : AppRefresh(

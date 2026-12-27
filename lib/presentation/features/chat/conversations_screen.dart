@@ -15,6 +15,7 @@ import '../../../widgets/live_refresh.dart';
 import '../requests/requests_screen.dart' show requestStatusLabel;
 import '../../../core/theme/theme.dart';
 import '../../../widgets/app_refresh.dart';
+import '../../../../l10n/app_localizations.dart';
 
 /// محادثة واحدة لكل طلب — مش لكل شخص.
 final orderThreadsProvider = FutureProvider.autoDispose<List<OrderThread>>((ref) {
@@ -29,6 +30,7 @@ class ConversationsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final threads = ref.watch(orderThreadsProvider);
 
     return Scaffold(
@@ -45,7 +47,7 @@ class ConversationsScreen extends ConsumerWidget {
             loading: () => const AppLoadingBar(),
             error: (_, __) => Center(
               child: AppErrorState(
-                title: 'مش قادرين نحمّل طلباتك',
+                title: l10n.conversationLoadError,
                 onRetry: () => ref.invalidate(orderThreadsProvider),
               ),
             ),
@@ -64,6 +66,7 @@ class ConversationsBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     return AppRefresh(
       onRefresh: () => refreshAll(ref, <ProviderOrFamily>[
         orderThreadsProvider,
@@ -86,10 +89,10 @@ class ConversationsBody extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('المحادثات', style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading)),
+                  Text(l10n.conversations, style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading)),
                   const SizedBox(height: 2),
                   Text(
-                    'كل طلب له محادثة لوحده',
+                    l10n.conversationsSubtitle,
                     style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.muted),
                   ),
                 ],
@@ -106,13 +109,13 @@ class ConversationsBody extends ConsumerWidget {
         const SizedBox(height: AppSpace.x5),
 
         Text(
-          'استفسارك بخصوص إيه؟',
+          l10n.conversationQuestion,
           textAlign: TextAlign.center,
           style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading),
         ),
         const SizedBox(height: AppSpace.x2),
         Text(
-          'اختار الطلب اللي عايز تتكلم عنه، وهتفتح محادثة مع الخبير المسؤول عنه.',
+          l10n.conversationChooseRequest,
           textAlign: TextAlign.center,
           style: AppText.of(context).body.copyWith(color: AppColors.body).copyWith(color: AppColors.muted),
         ),
@@ -122,13 +125,13 @@ class ConversationsBody extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: AppSpace.x6),
             child: Text(
-              'لسه مفيش طلبات. أول ما تبعت طلب، هتفتح محادثة مع الخبير المسؤول عنه.',
+              l10n.noRequestsChats,
               textAlign: TextAlign.center,
               style: AppText.of(context).body.copyWith(color: AppColors.body).copyWith(color: AppColors.muted),
             ),
           )
         else ...[
-          const ThreadSectionLabel('طلباتك'),
+          ThreadSectionLabel(l10n.yourRequests),
           const SizedBox(height: AppSpace.x2),
           for (final t in threads) ...[
             OrderThreadRow(thread: t),
@@ -274,6 +277,7 @@ class GeneralChatCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     return OmranSurface(
       fillColor: AppColors.accentSoft,
       borderColor: AppColors.warmBorder,
@@ -306,13 +310,13 @@ class GeneralChatCard extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'كلمنا من غير طلب',
+                  l10n.generalChatTitle,
                   style: AppText.of(context).body.copyWith(color: AppColors.body).copyWith(
                         color: AppColors.heading),
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'سؤال عن الأسعار أو الخامات',
+                  l10n.generalChatSubtitle,
                   style: AppText.of(context)
                       .caption.copyWith(color: AppColors.muted),
                 ),

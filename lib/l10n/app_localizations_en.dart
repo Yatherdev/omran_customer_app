@@ -467,4 +467,139 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chat => 'Chats';
+
+  @override
+  String get notifications => 'Notifications';
+
+  @override
+  String get markAllRead => 'Mark all as read';
+
+  @override
+  String get loadNotificationsError => 'We could not load notifications';
+
+  @override
+  String get noNotifications => 'No notifications';
+
+  @override
+  String get noNotificationsMessage =>
+      'New activity on your request will appear here';
+
+  @override
+  String get conversations => 'Chats';
+
+  @override
+  String get conversationsSubtitle => 'Each request has its own conversation';
+
+  @override
+  String get conversationLoadError => 'We could not load your requests';
+
+  @override
+  String get conversationQuestion => 'What would you like to ask about?';
+
+  @override
+  String get conversationChooseRequest =>
+      'Choose the request you want to discuss, and your assigned expert will join the conversation.';
+
+  @override
+  String get noRequestsChats =>
+      'No requests yet. After you submit a request, a conversation with its assigned expert will open.';
+
+  @override
+  String get yourRequests => 'Your requests';
+
+  @override
+  String get generalChat => 'General chat';
+
+  @override
+  String get messageHint => 'Write a message';
+
+  @override
+  String get send => 'Send';
+
+  @override
+  String get loadMessagesError => 'We could not load messages';
+
+  @override
+  String get closedConversation =>
+      'This conversation is closed. To ask for help, open a new request or contact us.';
+
+  @override
+  String get today => 'Today';
+
+  @override
+  String get yesterday => 'Yesterday';
+
+  @override
+  String get now => 'Now';
+
+  @override
+  String get thanksForRating => 'Thank you for your rating';
+
+  @override
+  String get warrantiesTitle => 'My warranties';
+
+  @override
+  String get warrantiesLoadError => 'We could not load warranties';
+
+  @override
+  String get noWarranties => 'No warranties registered';
+
+  @override
+  String get noWarrantiesMessage =>
+      'After you receive an order, the warranty for each section will appear here.';
+
+  @override
+  String get activeWarranties => 'Active';
+
+  @override
+  String get daysRemaining => 'Remaining';
+
+  @override
+  String get complaintTitle => 'Complaint';
+
+  @override
+  String get sendComplaint => 'Send complaint';
+
+  @override
+  String get problemType => 'Problem type';
+
+  @override
+  String get chooseProblemType => 'Choose a problem type';
+
+  @override
+  String get complaintSent => 'Your complaint was sent';
+
+  @override
+  String get complaintSentSoon => 'We will respond as soon as possible.';
+
+  @override
+  String get complaintTicket => 'Your ticket number';
+
+  @override
+  String get complaintStaffReply =>
+      'A team member will respond during working hours.';
+
+  @override
+  String get complaintPhotoError => 'The photo could not be uploaded.';
+
+  @override
+  String get complaintDescription => 'Problem description';
+
+  @override
+  String get deliveryTitle => 'Delivery and warranty';
+
+  @override
+  String get deliveryNotRecorded => 'Delivery has not been recorded yet.';
+
+  @override
+  String get deliveryReview => 'Rate the experience';
+
+  @override
+  String get deliverySubmitReview => 'Submit rating';
+
+  @override
+  String get generalChatTitle => 'Chat without a request';
+
+  @override
+  String get generalChatSubtitle => 'A question about prices or materials';
 }

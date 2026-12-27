@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/formatters.dart';
 import 'app_icons.dart';
 import '../core/theme/theme.dart';
+import '../l10n/app_localizations.dart';
 
 /// ودجتس الشاشات الخمسة (المحادثة، الطلبات، الحساب، عن عمران، إثبات التحويل).
 ///
@@ -354,18 +355,19 @@ class OmranComposer extends StatelessWidget {
     required this.controller,
     required this.onSend,
     this.onAttach,
-    this.hint = 'اكتب رسالتك',
+    this.hint,
     this.enabled = true,
   });
 
   final TextEditingController controller;
   final VoidCallback onSend;
   final VoidCallback? onAttach;
-  final String hint;
+  final String? hint;
   final bool enabled;
 
   @override
   Widget build(BuildContext context) {
+    final hintText = hint ?? AppLocalizations.of(context).messageHint;
     return Container(
       padding: const EdgeInsets.symmetric(
           horizontal: AppSpace.s12, vertical: AppSpace.s9),
@@ -405,7 +407,7 @@ class OmranComposer extends StatelessWidget {
                     .body.copyWith(color: AppColors.body)
                     .copyWith(color: AppColors.heading),
                 decoration: InputDecoration(
-                  hintText: hint,
+                  hintText: hintText,
                   hintStyle:
                       AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.faint),
                   filled: true,

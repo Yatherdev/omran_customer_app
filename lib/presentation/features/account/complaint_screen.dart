@@ -14,6 +14,7 @@ import 'account_scaffold.dart';
 import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_dialogs.dart';
+import '../../../../l10n/app_localizations.dart';
 
 part 'complaint_list.dart';
 part 'complaint_widgets.dart';
@@ -128,10 +129,10 @@ class _ComplaintScreenState extends ConsumerState<ComplaintScreen> {
         context: context,
         barrierColor: AppColors.scrim,
         builder: (ctx) => OmranDialog(
-          title: 'تم إرسال شكوتك',
+          title: AppLocalizations.of(context).complaintSent,
           message: ticket == null
-              ? 'هنرجعلك في أقرب وقت.'
-              : 'رقم بلاغك $ticket - هيرد عليك موظف خلال ساعات العمل.',
+              ? AppLocalizations.of(context).complaintSentSoon
+              : '${AppLocalizations.of(context).complaintTicket} $ticket - ${AppLocalizations.of(context).complaintStaffReply}',
           tone: OmranDialogTone.success,
           icon: Icons.check_rounded,
           primaryLabel: 'تمام',
@@ -168,13 +169,14 @@ class _ComplaintScreenState extends ConsumerState<ComplaintScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return AccountScaffold(
-      title: 'شكوى',
+      title: l10n.complaintTitle,
       bottom: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(AppSpace.screenPadding),
           child: AppButton(
-            label: 'ابعت الشكوى',
+            label: l10n.sendComplaint,
             loading: _sending,
             onPressed: _valid ? _submit : null,
           ),
@@ -188,7 +190,7 @@ class _ComplaintScreenState extends ConsumerState<ComplaintScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'نوع المشكلة',
+                  l10n.problemType,
                   style: AppText.of(
                     context,
                   ).body.copyWith(color: AppColors.body),
@@ -196,8 +198,8 @@ class _ComplaintScreenState extends ConsumerState<ComplaintScreen> {
                 const SizedBox(height: AppSpace.x2),
                 DropdownButtonFormField<String>(
                   initialValue: _kind,
-                  decoration: const InputDecoration(
-                    hintText: 'اختار نوع المشكلة',
+                  decoration: InputDecoration(
+                    hintText: l10n.chooseProblemType,
                   ),
                   items: [
                     for (final k in ComplaintScreen.kinds)

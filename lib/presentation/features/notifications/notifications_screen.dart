@@ -17,6 +17,7 @@ import '../../../core/theme/theme.dart';
 import '../../../widgets/app_refresh.dart';
 
 import 'notifications_data.dart';
+import '../../../../l10n/app_localizations.dart';
 
 export 'notifications_data.dart';
 
@@ -149,6 +150,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final async = ref.watch(myNotificationsProvider);
     final all = async.valueOrNull ?? const <Map<String, dynamic>>[];
     final unread = all
@@ -164,26 +166,26 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
         ),
         leadingWidth: 56,
         toolbarHeight: 48,
-        title: const Text('الإشعارات'),
+        title: Text(l10n.notifications),
         actions: [
           if (unread.isNotEmpty)
             TextButton(
               onPressed: () => _markRead(ref, unread),
-              child: const Text('تحديد الكل كمقروء'),
+              child: Text(l10n.markAllRead),
             ),
         ],
       ),
       body: async.when(
         loading: () => const AppLoadingBar(),
         error: (_, __) => AppErrorState(
-          title: 'مش قادرين نحمّل الإشعارات',
+          title: l10n.loadNotificationsError,
           onRetry: () => ref.invalidate(myNotificationsProvider),
         ),
         data: (rows) {
           if (rows.isEmpty) {
-            return const AppEmptyState(
-              title: 'مفيش إشعارات',
-              message: 'أول ما يحصل جديد على طلبك هتلاقيه هنا',
+            return AppEmptyState(
+              title: l10n.noNotifications,
+              message: l10n.noNotificationsMessage,
             );
           }
 

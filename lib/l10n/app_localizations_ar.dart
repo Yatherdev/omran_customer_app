@@ -466,4 +466,137 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get chat => 'المحادثات';
+
+  @override
+  String get notifications => 'الإشعارات';
+
+  @override
+  String get markAllRead => 'تحديد الكل كمقروء';
+
+  @override
+  String get loadNotificationsError => 'مش قادرين نحمّل الإشعارات';
+
+  @override
+  String get noNotifications => 'مفيش إشعارات';
+
+  @override
+  String get noNotificationsMessage => 'أول ما يحصل جديد على طلبك هتلاقيه هنا';
+
+  @override
+  String get conversations => 'المحادثات';
+
+  @override
+  String get conversationsSubtitle => 'كل طلب له محادثة لوحده';
+
+  @override
+  String get conversationLoadError => 'مش قادرين نحمّل طلباتك';
+
+  @override
+  String get conversationQuestion => 'استفسارك بخصوص إيه؟';
+
+  @override
+  String get conversationChooseRequest =>
+      'اختار الطلب اللي عايز تتكلم عنه، وهتفتح محادثة مع الخبير المسؤول عنه.';
+
+  @override
+  String get noRequestsChats =>
+      'لسه مفيش طلبات. أول ما تبعت طلب، هتفتح محادثة مع الخبير المسؤول عنه.';
+
+  @override
+  String get yourRequests => 'طلباتك';
+
+  @override
+  String get generalChat => 'محادثة عامة';
+
+  @override
+  String get messageHint => 'اكتب رسالتك';
+
+  @override
+  String get send => 'إرسال';
+
+  @override
+  String get loadMessagesError => 'مش قادرين نحمّل الرسائل';
+
+  @override
+  String get closedConversation =>
+      'المحادثة مقفولة. لو محتاج حاجة افتح طلب جديد أو كلمنا.';
+
+  @override
+  String get today => 'النهارده';
+
+  @override
+  String get yesterday => 'إمبارح';
+
+  @override
+  String get now => 'دلوقتي';
+
+  @override
+  String get thanksForRating => 'شكراً لتقييمك';
+
+  @override
+  String get warrantiesTitle => 'ضماناتي';
+
+  @override
+  String get warrantiesLoadError => 'مش قادرين نحمّل الضمانات';
+
+  @override
+  String get noWarranties => 'مفيش ضمانات مسجلة';
+
+  @override
+  String get noWarrantiesMessage =>
+      'لما تستلم طلب، ضمان كل قسم بيتسجل هنا لوحده.';
+
+  @override
+  String get activeWarranties => 'سارية';
+
+  @override
+  String get daysRemaining => 'فاضل';
+
+  @override
+  String get complaintTitle => 'شكوى';
+
+  @override
+  String get sendComplaint => 'ابعت الشكوى';
+
+  @override
+  String get problemType => 'نوع المشكلة';
+
+  @override
+  String get chooseProblemType => 'اختار نوع المشكلة';
+
+  @override
+  String get complaintSent => 'تم إرسال شكوتك';
+
+  @override
+  String get complaintSentSoon => 'هنرجعلك في أقرب وقت.';
+
+  @override
+  String get complaintTicket => 'رقم بلاغك';
+
+  @override
+  String get complaintStaffReply => 'هيرد عليك موظف خلال ساعات العمل.';
+
+  @override
+  String get complaintPhotoError => 'الصورة ماترفعتش.';
+
+  @override
+  String get complaintDescription => 'وصف المشكلة';
+
+  @override
+  String get deliveryTitle => 'التسليم والضمان';
+
+  @override
+  String get deliveryNotRecorded => 'التسليم لسه ما اتسجلش عندنا.';
+
+  @override
+  String get deliveryReview => 'قيّم التجربة';
+
+  @override
+  String get deliverySubmitReview => 'إرسال التقييم';
+
+  @override
+  String get generalChatTitle => 'كلمنا من غير طلب';
+
+  @override
+  String get generalChatSubtitle => 'سؤال عن الأسعار أو الخامات';
 }

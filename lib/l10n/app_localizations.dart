@@ -1003,6 +1003,264 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'المحادثات'**
   String get chat;
+
+  /// No description provided for @notifications.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات'**
+  String get notifications;
+
+  /// No description provided for @markAllRead.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد الكل كمقروء'**
+  String get markAllRead;
+
+  /// No description provided for @loadNotificationsError.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نحمّل الإشعارات'**
+  String get loadNotificationsError;
+
+  /// No description provided for @noNotifications.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش إشعارات'**
+  String get noNotifications;
+
+  /// No description provided for @noNotificationsMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'أول ما يحصل جديد على طلبك هتلاقيه هنا'**
+  String get noNotificationsMessage;
+
+  /// No description provided for @conversations.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحادثات'**
+  String get conversations;
+
+  /// No description provided for @conversationsSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل طلب له محادثة لوحده'**
+  String get conversationsSubtitle;
+
+  /// No description provided for @conversationLoadError.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نحمّل طلباتك'**
+  String get conversationLoadError;
+
+  /// No description provided for @conversationQuestion.
+  ///
+  /// In ar, this message translates to:
+  /// **'استفسارك بخصوص إيه؟'**
+  String get conversationQuestion;
+
+  /// No description provided for @conversationChooseRequest.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار الطلب اللي عايز تتكلم عنه، وهتفتح محادثة مع الخبير المسؤول عنه.'**
+  String get conversationChooseRequest;
+
+  /// No description provided for @noRequestsChats.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش طلبات. أول ما تبعت طلب، هتفتح محادثة مع الخبير المسؤول عنه.'**
+  String get noRequestsChats;
+
+  /// No description provided for @yourRequests.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلباتك'**
+  String get yourRequests;
+
+  /// No description provided for @generalChat.
+  ///
+  /// In ar, this message translates to:
+  /// **'محادثة عامة'**
+  String get generalChat;
+
+  /// No description provided for @messageHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب رسالتك'**
+  String get messageHint;
+
+  /// No description provided for @send.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال'**
+  String get send;
+
+  /// No description provided for @loadMessagesError.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نحمّل الرسائل'**
+  String get loadMessagesError;
+
+  /// No description provided for @closedConversation.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحادثة مقفولة. لو محتاج حاجة افتح طلب جديد أو كلمنا.'**
+  String get closedConversation;
+
+  /// No description provided for @today.
+  ///
+  /// In ar, this message translates to:
+  /// **'النهارده'**
+  String get today;
+
+  /// No description provided for @yesterday.
+  ///
+  /// In ar, this message translates to:
+  /// **'إمبارح'**
+  String get yesterday;
+
+  /// No description provided for @now.
+  ///
+  /// In ar, this message translates to:
+  /// **'دلوقتي'**
+  String get now;
+
+  /// No description provided for @thanksForRating.
+  ///
+  /// In ar, this message translates to:
+  /// **'شكراً لتقييمك'**
+  String get thanksForRating;
+
+  /// No description provided for @warrantiesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضماناتي'**
+  String get warrantiesTitle;
+
+  /// No description provided for @warrantiesLoadError.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نحمّل الضمانات'**
+  String get warrantiesLoadError;
+
+  /// No description provided for @noWarranties.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش ضمانات مسجلة'**
+  String get noWarranties;
+
+  /// No description provided for @noWarrantiesMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'لما تستلم طلب، ضمان كل قسم بيتسجل هنا لوحده.'**
+  String get noWarrantiesMessage;
+
+  /// No description provided for @activeWarranties.
+  ///
+  /// In ar, this message translates to:
+  /// **'سارية'**
+  String get activeWarranties;
+
+  /// No description provided for @daysRemaining.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاضل'**
+  String get daysRemaining;
+
+  /// No description provided for @complaintTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'شكوى'**
+  String get complaintTitle;
+
+  /// No description provided for @sendComplaint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابعت الشكوى'**
+  String get sendComplaint;
+
+  /// No description provided for @problemType.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع المشكلة'**
+  String get problemType;
+
+  /// No description provided for @chooseProblemType.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار نوع المشكلة'**
+  String get chooseProblemType;
+
+  /// No description provided for @complaintSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إرسال شكوتك'**
+  String get complaintSent;
+
+  /// No description provided for @complaintSentSoon.
+  ///
+  /// In ar, this message translates to:
+  /// **'هنرجعلك في أقرب وقت.'**
+  String get complaintSentSoon;
+
+  /// No description provided for @complaintTicket.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم بلاغك'**
+  String get complaintTicket;
+
+  /// No description provided for @complaintStaffReply.
+  ///
+  /// In ar, this message translates to:
+  /// **'هيرد عليك موظف خلال ساعات العمل.'**
+  String get complaintStaffReply;
+
+  /// No description provided for @complaintPhotoError.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصورة ماترفعتش.'**
+  String get complaintPhotoError;
+
+  /// No description provided for @complaintDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصف المشكلة'**
+  String get complaintDescription;
+
+  /// No description provided for @deliveryTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التسليم والضمان'**
+  String get deliveryTitle;
+
+  /// No description provided for @deliveryNotRecorded.
+  ///
+  /// In ar, this message translates to:
+  /// **'التسليم لسه ما اتسجلش عندنا.'**
+  String get deliveryNotRecorded;
+
+  /// No description provided for @deliveryReview.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيّم التجربة'**
+  String get deliveryReview;
+
+  /// No description provided for @deliverySubmitReview.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال التقييم'**
+  String get deliverySubmitReview;
+
+  /// No description provided for @generalChatTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمنا من غير طلب'**
+  String get generalChatTitle;
+
+  /// No description provided for @generalChatSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سؤال عن الأسعار أو الخامات'**
+  String get generalChatSubtitle;
 }
 
 class _AppLocalizationsDelegate
