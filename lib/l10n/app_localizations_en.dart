@@ -3277,4 +3277,82 @@ class AppLocalizationsEn extends AppLocalizations {
   String cmValue(Object cm) {
     return '$cm cm';
   }
+
+  @override
+  String get placePhotos => 'Photos of the place';
+
+  @override
+  String get expertNotesOnPhotos => 'The expert notes on your photos';
+
+  @override
+  String photosCountValue(Object count) {
+    return '$count photos';
+  }
+
+  @override
+  String photoLimitPlace(Object count) {
+    return 'The limit is $count photos of the place';
+  }
+
+  @override
+  String photoLimitRequest(Object count) {
+    return 'The limit is $count photos per order';
+  }
+
+  @override
+  String get addedToPlacePhotos =>
+      'They will be added to the photos of the place and reach the workshop with your order.';
+
+  @override
+  String get addedToDesignPhotos => 'They will be added to the design photos.';
+
+  @override
+  String get addPhotoTitle => 'Add the photo';
+
+  @override
+  String addPhotosCount(Object count) {
+    return 'Add $count photos';
+  }
+
+  @override
+  String get deletePhotoTitle => 'Delete the photo';
+
+  @override
+  String get deletePhotoMessage =>
+      'The photo will be deleted from the order permanently.';
+
+  @override
+  String get deleteAction => 'Delete';
+
+  @override
+  String get uploadPhotosFailed => 'We could not upload the photos. Try again.';
+
+  @override
+  String get deletePhotoFailed => 'We could not delete the photo. Try again.';
+
+  @override
+  String spacePhotoLimit(Object count) {
+    return 'The limit is $count photos of the place.';
+  }
+
+  @override
+  String get addPlacePhoto => 'Add a photo of the place';
+
+  @override
+  String get spacePhotosWhy =>
+      'These photos reach the workshop with your order and make the pricing more accurate.';
+
+  @override
+  String get spacePhotoDeleteMessage =>
+      'The photo will be removed from the order permanently.';
+
+  @override
+  String get deletePhotoFailedNow => 'We cannot delete the photo right now.';
+
+  @override
+  String get spacePhotosHint =>
+      'One or two photos of the place help us price more accurately.';
+
+  @override
+  String get addPhotoAction => 'Add';
 }

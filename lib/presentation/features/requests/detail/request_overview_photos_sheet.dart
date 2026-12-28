@@ -66,8 +66,8 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
     ];
   }
 
-  String _tabLabel(int tab) =>
-      tab == _placeTab ? 'صور المكان' : 'صور التصميم';
+  String _tabLabel(int tab, AppLocalizations l10n) =>
+      tab == _placeTab ? l10n.placePhotos : l10n.designPhotos;
 
   @override
   Widget build(BuildContext context) {
@@ -98,7 +98,8 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
                     onPressed: () =>
                         context.push('/request/$id/expert-notes'),
                     icon: const Icon(Icons.sticky_note_2_outlined, size: 18),
-                    label: const Text('ملاحظات الخبير على صورك'),
+                    label: Text(AppLocalizations.of(context)
+                        .expertNotesOnPhotos),
                     style:
                         TextButton.styleFrom(foregroundColor: AppColors.primary),
                   ),
@@ -108,7 +109,10 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
           Flexible(
             child: PhotoSheetView(
               header: PhotosKindTabs(
-                labels: <String>[_tabLabel(_designTab), _tabLabel(_placeTab)],
+                labels: <String>[
+                  _tabLabel(_designTab, AppLocalizations.of(context)),
+                  _tabLabel(_placeTab, AppLocalizations.of(context)),
+                ],
                 selectedIndex: _activeIndex,
                 onChanged: (i) => setState(() {
                   _tab = i;
@@ -123,7 +127,9 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
                     note: photos[i].note ?? '',
                   ),
               ],
-              countLine: '${arDigits(photos.length)} صور',
+              countLine: AppLocalizations.of(context).photosCountValue(
+                  AppFormats.of(AppLocalizations.of(context).localeName)
+                      .digits(photos.length)),
               onAdd: _addPhotos,
               onDelete: _deleteCurrent,
               onOpen: (i) => setState(() => _page = i),
@@ -191,8 +197,12 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
         showOmranToast(
           context,
           isPlace
-              ? 'الحد ${arDigits(_maxPlacePhotos)} صور للمكان'
-              : 'الحد ${arDigits(_maxPhotos)} صور للطلب',
+              ? AppLocalizations.of(context).photoLimitPlace(
+                  AppFormats.of(AppLocalizations.of(context).localeName)
+                      .digits(_maxPlacePhotos))
+              : AppLocalizations.of(context).photoLimitRequest(
+                  AppFormats.of(AppLocalizations.of(context).localeName)
+                      .digits(_maxPhotos)),
         );
         setState(() => _busy = false);
         return;
@@ -205,20 +215,24 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
           .toList();
       if (picked.isEmpty || !mounted) return;
       final body = isPlace
-          ? 'ستضاف إلى صور المكان، وبتوصل للورشة مع طلبك.'
-          : 'ستضاف إلى صور التصميم.';
+          ? AppLocalizations.of(context).addedToPlacePhotos
+          : AppLocalizations.of(context).addedToDesignPhotos;
       final single = picked.length == 1;
       final confirmed = await showDialog<bool>(
         context: context,
         barrierColor: AppColors.scrim,
         builder: (dialogContext) => OmranDialog(
-          title: single ? 'إضافة الصورة' : 'إضافة ${arDigits(picked.length)} صور',
+          title: single
+              ? AppLocalizations.of(context).addPhotoTitle
+              : AppLocalizations.of(context).addPhotosCount(
+                  AppFormats.of(AppLocalizations.of(context).localeName)
+                      .digits(picked.length)),
           message: body,
           tone: OmranDialogTone.confirm,
           icon: Icons.add,
-          primaryLabel: 'إضافة',
+          primaryLabel: AppLocalizations.of(context).addPhotoAction,
           onPrimary: () => Navigator.pop(dialogContext, true),
-          secondaryLabel: 'إلغاء',
+          secondaryLabel: AppLocalizations.of(context).cancel,
           onSecondary: () => Navigator.pop(dialogContext, false),
           child: single
               ? ClipRRect(
@@ -251,7 +265,7 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
     } catch (e) {
       logError('request_overview._addPhotos', e);
       if (mounted) {
-        showOmranToast(context, 'مش قادرين نرفع الصور، جرّب تاني.');
+        showOmranToast(context, AppLocalizations.of(context).uploadPhotosFailed);
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -265,9 +279,9 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
     final target = photos[_page.clamp(0, photos.length - 1)];
     final confirmed = await showOmranConfirm(
       context,
-      title: 'حذف الصورة',
-      message: 'سيتم حذف الصورة من الطلب نهائيًا.',
-      confirmLabel: 'حذف',
+      title: AppLocalizations.of(context).deletePhotoTitle,
+      message: AppLocalizations.of(context).deletePhotoMessage,
+      confirmLabel: AppLocalizations.of(context).deleteAction,
       destructive: true,
     );
     if (confirmed != true || !mounted) return;
@@ -278,7 +292,7 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
     } catch (e) {
       logError('request_overview._deleteCurrent', e);
       if (mounted) {
-        showOmranToast(context, 'مش قادرين نمسح الصورة، جرّب تاني.');
+        showOmranToast(context, AppLocalizations.of(context).deletePhotoFailed);
       }
     } finally {
       if (mounted) setState(() => _busy = false);

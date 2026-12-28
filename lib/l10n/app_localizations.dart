@@ -5947,6 +5947,132 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{cm} سم'**
   String cmValue(Object cm);
+
+  /// No description provided for @placePhotos.
+  ///
+  /// In ar, this message translates to:
+  /// **'صور المكان'**
+  String get placePhotos;
+
+  /// No description provided for @expertNotesOnPhotos.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات الخبير على صورك'**
+  String get expertNotesOnPhotos;
+
+  /// No description provided for @photosCountValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} صور'**
+  String photosCountValue(Object count);
+
+  /// No description provided for @photoLimitPlace.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحد {count} صور للمكان'**
+  String photoLimitPlace(Object count);
+
+  /// No description provided for @photoLimitRequest.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحد {count} صور للطلب'**
+  String photoLimitRequest(Object count);
+
+  /// No description provided for @addedToPlacePhotos.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستضاف إلى صور المكان، وبتوصل للورشة مع طلبك.'**
+  String get addedToPlacePhotos;
+
+  /// No description provided for @addedToDesignPhotos.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستضاف إلى صور التصميم.'**
+  String get addedToDesignPhotos;
+
+  /// No description provided for @addPhotoTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة الصورة'**
+  String get addPhotoTitle;
+
+  /// No description provided for @addPhotosCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة {count} صور'**
+  String addPhotosCount(Object count);
+
+  /// No description provided for @deletePhotoTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الصورة'**
+  String get deletePhotoTitle;
+
+  /// No description provided for @deletePhotoMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم حذف الصورة من الطلب نهائيًا.'**
+  String get deletePhotoMessage;
+
+  /// No description provided for @deleteAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف'**
+  String get deleteAction;
+
+  /// No description provided for @uploadPhotosFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نرفع الصور، جرّب تاني.'**
+  String get uploadPhotosFailed;
+
+  /// No description provided for @deletePhotoFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نمسح الصورة، جرّب تاني.'**
+  String get deletePhotoFailed;
+
+  /// No description provided for @spacePhotoLimit.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحد {count} صور للمكان.'**
+  String spacePhotoLimit(Object count);
+
+  /// No description provided for @addPlacePhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة صورة المكان'**
+  String get addPlacePhoto;
+
+  /// No description provided for @spacePhotosWhy.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصور دي بتوصل للورشة مع طلبك وبتخلي التسعير أدق.'**
+  String get spacePhotosWhy;
+
+  /// No description provided for @spacePhotoDeleteMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصورة هتتشال من الطلب نهائيًا.'**
+  String get spacePhotoDeleteMessage;
+
+  /// No description provided for @deletePhotoFailedNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نحذف الصورة دلوقتي.'**
+  String get deletePhotoFailedNow;
+
+  /// No description provided for @spacePhotosHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة أو صورتين للمكان بتخلينا نسعّر أدق.'**
+  String get spacePhotosHint;
+
+  /// No description provided for @addPhotoAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة'**
+  String get addPhotoAction;
 }
 
 class _AppLocalizationsDelegate

@@ -3201,4 +3201,79 @@ class AppLocalizationsAr extends AppLocalizations {
   String cmValue(Object cm) {
     return '$cm سم';
   }
+
+  @override
+  String get placePhotos => 'صور المكان';
+
+  @override
+  String get expertNotesOnPhotos => 'ملاحظات الخبير على صورك';
+
+  @override
+  String photosCountValue(Object count) {
+    return '$count صور';
+  }
+
+  @override
+  String photoLimitPlace(Object count) {
+    return 'الحد $count صور للمكان';
+  }
+
+  @override
+  String photoLimitRequest(Object count) {
+    return 'الحد $count صور للطلب';
+  }
+
+  @override
+  String get addedToPlacePhotos =>
+      'ستضاف إلى صور المكان، وبتوصل للورشة مع طلبك.';
+
+  @override
+  String get addedToDesignPhotos => 'ستضاف إلى صور التصميم.';
+
+  @override
+  String get addPhotoTitle => 'إضافة الصورة';
+
+  @override
+  String addPhotosCount(Object count) {
+    return 'إضافة $count صور';
+  }
+
+  @override
+  String get deletePhotoTitle => 'حذف الصورة';
+
+  @override
+  String get deletePhotoMessage => 'سيتم حذف الصورة من الطلب نهائيًا.';
+
+  @override
+  String get deleteAction => 'حذف';
+
+  @override
+  String get uploadPhotosFailed => 'مش قادرين نرفع الصور، جرّب تاني.';
+
+  @override
+  String get deletePhotoFailed => 'مش قادرين نمسح الصورة، جرّب تاني.';
+
+  @override
+  String spacePhotoLimit(Object count) {
+    return 'الحد $count صور للمكان.';
+  }
+
+  @override
+  String get addPlacePhoto => 'إضافة صورة المكان';
+
+  @override
+  String get spacePhotosWhy =>
+      'الصور دي بتوصل للورشة مع طلبك وبتخلي التسعير أدق.';
+
+  @override
+  String get spacePhotoDeleteMessage => 'الصورة هتتشال من الطلب نهائيًا.';
+
+  @override
+  String get deletePhotoFailedNow => 'مش قادرين نحذف الصورة دلوقتي.';
+
+  @override
+  String get spacePhotosHint => 'صورة أو صورتين للمكان بتخلينا نسعّر أدق.';
+
+  @override
+  String get addPhotoAction => 'إضافة';
 }

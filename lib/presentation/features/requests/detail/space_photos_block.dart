@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/error_log.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../core/formatters.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../data/catalog_repository.dart';
@@ -72,7 +73,11 @@ class _SpacePhotosBlockState extends ConsumerState<SpacePhotosBlock> {
     if (_busy) return;
     final remaining = _maxPhotos - _photos.length;
     if (remaining <= 0) {
-      showOmranToast(context, 'الحد $_maxPhotos صور للمكان.');
+      showOmranToast(
+          context,
+          AppLocalizations.of(context).spacePhotoLimit(
+              AppFormats.of(AppLocalizations.of(context).localeName)
+                  .digits(_maxPhotos)));
       return;
     }
     setState(() => _busy = true);
@@ -88,9 +93,13 @@ class _SpacePhotosBlockState extends ConsumerState<SpacePhotosBlock> {
       final single = picked.length == 1;
       final ok = await showOmranConfirm(
         context,
-        title: single ? 'إضافة صورة المكان' : 'إضافة ${arDigits(picked.length)} صور',
-        message: 'الصور دي بتوصل للورشة مع طلبك وبتخلي التسعير أدق.',
-        confirmLabel: 'إضافة',
+        title: single
+            ? AppLocalizations.of(context).addPlacePhoto
+            : AppLocalizations.of(context).addPhotosCount(
+                AppFormats.of(AppLocalizations.of(context).localeName)
+                    .digits(picked.length)),
+        message: AppLocalizations.of(context).spacePhotosWhy,
+        confirmLabel: AppLocalizations.of(context).addPhotoAction,
         icon: Icons.add_photo_alternate_outlined,
       );
       if (!ok || !mounted) return;
@@ -112,7 +121,9 @@ class _SpacePhotosBlockState extends ConsumerState<SpacePhotosBlock> {
       await _load();
     } catch (e) {
       logError('space_photos._add', e);
-      if (mounted) showOmranToast(context, 'مش قادرين نرفع الصور، جرّب تاني.');
+      if (mounted) {
+        showOmranToast(context, AppLocalizations.of(context).uploadPhotosFailed);
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -122,9 +133,9 @@ class _SpacePhotosBlockState extends ConsumerState<SpacePhotosBlock> {
     if (_busy) return;
     final ok = await showOmranConfirm(
       context,
-      title: 'حذف الصورة',
-      message: 'الصورة هتتشال من الطلب نهائيًا.',
-      confirmLabel: 'حذف',
+      title: AppLocalizations.of(context).deletePhotoTitle,
+      message: AppLocalizations.of(context).spacePhotoDeleteMessage,
+      confirmLabel: AppLocalizations.of(context).deleteAction,
       destructive: true,
     );
     if (!ok || !mounted) return;
@@ -134,7 +145,9 @@ class _SpacePhotosBlockState extends ConsumerState<SpacePhotosBlock> {
       await _load();
     } catch (e) {
       logError('space_photos._remove', e);
-      if (mounted) showOmranToast(context, 'مش قادرين نحذف الصورة دلوقتي.');
+      if (mounted) {
+        showOmranToast(context, AppLocalizations.of(context).deletePhotoFailedNow);
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -155,7 +168,7 @@ class _SpacePhotosBlockState extends ConsumerState<SpacePhotosBlock> {
         Row(
           children: [
             Text(
-              'صور المكان',
+              AppLocalizations.of(context).placePhotos,
               style: text.caption.copyWith(
                 color: AppColors.muted,
                 fontWeight: FontWeight.w700,
@@ -163,7 +176,7 @@ class _SpacePhotosBlockState extends ConsumerState<SpacePhotosBlock> {
             ),
             const Spacer(),
             Text(
-              'اختياري',
+              AppLocalizations.of(context).optional,
               style: text.caption.copyWith(color: AppColors.faint),
             ),
           ],
@@ -196,7 +209,7 @@ class _SpacePhotosBlockState extends ConsumerState<SpacePhotosBlock> {
         ),
         const SizedBox(height: AppSpace.s8),
         Text(
-          'صورة أو صورتين للمكان بتخلينا نسعّر أدق.',
+          AppLocalizations.of(context).spacePhotosHint,
           style: text.caption.copyWith(color: AppColors.faint),
         ),
       ],
