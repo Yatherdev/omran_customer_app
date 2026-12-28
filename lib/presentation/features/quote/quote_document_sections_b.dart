@@ -11,10 +11,11 @@ class _HistoryLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // The sheet labels the same line differently once the quote is approved.
-    final label = data.isApproved ? 'العروض السابقة: ' : 'سجل العروض: ';
+    final l10n = AppLocalizations.of(context);
+    final label = data.isApproved ? l10n.docPreviousOffers : l10n.docOfferHistory;
     final parts = [
       for (final h in data.history)
-        '${quoteOfferNoAr(h.offerNumber)} (${h.statusAr})',
+        '${quoteOfferNoAr(h.offerNumber)} (${h.statusLabel(l10n)})',
     ];
     return Text(
       '$label${parts.join('  ·  ')}',
@@ -71,7 +72,7 @@ class _SignatureRow extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          'عن عمران — التوقيع',
+                          AppLocalizations.of(context).docForOmranSignature,
                           maxLines: 1,
                           style: TextStyle(
                             fontFamily: AppText.sans,
@@ -108,7 +109,7 @@ class _SignatureRow extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          'توقيع العميل — الموافقة',
+                          AppLocalizations.of(context).docClientSignature,
                           maxLines: 1,
                           style: TextStyle(
                             fontFamily: AppText.sans,
@@ -118,7 +119,7 @@ class _SignatureRow extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        'التاريخ',
+                        AppLocalizations.of(context).docDate('').trim(),
                         style: TextStyle(
                           fontFamily: AppText.sans,
                           fontSize: context.sizes.f(8),
@@ -194,7 +195,9 @@ class QuoteStamp extends StatelessWidget {
   Widget build(BuildContext context) {
     final approved = kind == QuoteStampKind.approved;
     final color = approved ? AppColors.brandOrange : AppColors.primary;
-    final label = approved ? 'معتمد' : 'عرض سعر';
+    final label = approved
+        ? AppLocalizations.of(context).docStatusAccepted
+        : AppLocalizations.of(context).docTitle;
     final seal = approved
         ? 'assets/brand/seal-quote-approved.png'
         : 'assets/brand/seal-quote-pending.png';
@@ -244,7 +247,15 @@ class QuoteStamp extends StatelessWidget {
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    'رقم ${quoteSealNoAr(offerNumber, issuedAt)}',
+                    AppLocalizations.of(context).docSealNumber(
+                      quoteSealNo(
+                        AppFormats.of(
+                          AppLocalizations.of(context).localeName,
+                        ),
+                        offerNumber,
+                        issuedAt,
+                      ),
+                    ),
                     maxLines: 1,
                     style: TextStyle(
                       fontFamily: AppText.sans,
@@ -286,7 +297,9 @@ class _Footer extends StatelessWidget {
     // اسم الشركة مش هنا: بيظهر مرة واحدة في الترويسة. الفوتر: العنوان
     // والتليفون بس، بنفس الفواصل.
     final line = d.companyAddress +
-        (phones.isEmpty ? '' : ' · تليفون: $phones');
+        (phones.isEmpty
+            ? ''
+            : AppLocalizations.of(context).docPhoneSuffix(phones));
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
@@ -315,7 +328,12 @@ class _Footer extends StatelessWidget {
         // ورقة واحدة، فمفيش رقم هنا.
         if (pageNumber != null)
           Text(
-            'صفحة ${toArabicDigits('$pageNumber')} من ${toArabicDigits('${pageCount ?? pageNumber}')}',
+            AppLocalizations.of(context).docPageOf(
+              AppFormats.of(AppLocalizations.of(context).localeName)
+                  .digits('$pageNumber'),
+              AppFormats.of(AppLocalizations.of(context).localeName)
+                  .digits('${pageCount ?? pageNumber}'),
+            ),
             maxLines: 1,
             style: TextStyle(
               fontFamily: AppText.sans,

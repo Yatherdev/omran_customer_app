@@ -772,5 +772,119 @@
         "type": "String"
       }
     }
+  },
+  "docOfferNumber": "Offer number {number}",
+  "@docOfferNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "docDate": "Date {date}",
+  "@docDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "docValidUntil": "Valid until {date}",
+  "@docValidUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "docTitle": "Price offer",
+  "docClientData": "Client details",
+  "docOfferData": "Offer details",
+  "docName": "Name",
+  "docMobile": "Mobile",
+  "docAddress": "Address",
+  "docUnit": "Unit",
+  "docExecutionPeriod": "Lead time",
+  "docWarranty": "Warranty",
+  "docPayments": "Payments",
+  "docMaterials": "Materials used",
+  "docMaterial": "Material",
+  "docCode": "Code",
+  "docKind": "Type",
+  "docUnitTotal": "Unit total",
+  "docPayFirst": "First payment on approval ({percent})",
+  "@docPayFirst": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "docPayMaking": "Second payment at manufacturing ({percent})",
+  "@docPayMaking": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "docPayDelivery": "Third payment on delivery ({percent})",
+  "@docPayDelivery": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "docDepositDue": "Deposit due ({percent})",
+  "@docDepositDue": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "docBalanceAfterDeposit": "Balance after the deposit",
+  "docNotIncluded": "Not included: ",
+  "docItemsSection": "Items",
+  "docStatusDraft": "Draft",
+  "docStatusSent": "Under review",
+  "docStatusAccepted": "Approved",
+  "docStatusRejected": "Rejected",
+  "docStatusExpired": "Expired",
+  "docStatusSuperseded": "Superseded",
+  "docStatusCancelled": "Cancelled",
+  "docPricingConfirmed": "Confirmed pricing",
+  "docPricingEstimate": "Estimated pricing",
+  "docPreviousOffers": "Previous offers: ",
+  "docOfferHistory": "Offer history: ",
+  "docForOmranSignature": "For Omran, signature",
+  "docClientSignature": "Customer signature, approval",
+  "docSealNumber": "Number {number}",
+  "@docSealNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "docPhoneSuffix": " · Phone: {phones}",
+  "@docPhoneSuffix": {
+    "placeholders": {
+      "phones": {
+        "type": "String"
+      }
+    }
+  },
+  "docPageOf": "Page {page} of {total}",
+  "@docPageOf": {
+    "placeholders": {
+      "page": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
   }
 }

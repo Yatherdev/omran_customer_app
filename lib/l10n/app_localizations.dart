@@ -3583,6 +3583,252 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'انتهى · عرض {number}'**
   String quoteRowExpired(String number);
+
+  /// No description provided for @docOfferNumber.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم العرض {number}'**
+  String docOfferNumber(String number);
+
+  /// No description provided for @docDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'التاريخ {date}'**
+  String docDate(String date);
+
+  /// No description provided for @docValidUntil.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصلاحية حتى {date}'**
+  String docValidUntil(String date);
+
+  /// No description provided for @docTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض سعر'**
+  String get docTitle;
+
+  /// No description provided for @docClientData.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيانات العميل'**
+  String get docClientData;
+
+  /// No description provided for @docOfferData.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيانات العرض'**
+  String get docOfferData;
+
+  /// No description provided for @docName.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم'**
+  String get docName;
+
+  /// No description provided for @docMobile.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموبايل'**
+  String get docMobile;
+
+  /// No description provided for @docAddress.
+  ///
+  /// In ar, this message translates to:
+  /// **'العنوان'**
+  String get docAddress;
+
+  /// No description provided for @docUnit.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوحدة'**
+  String get docUnit;
+
+  /// No description provided for @docExecutionPeriod.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدة التنفيذ'**
+  String get docExecutionPeriod;
+
+  /// No description provided for @docWarranty.
+  ///
+  /// In ar, this message translates to:
+  /// **'الضمان'**
+  String get docWarranty;
+
+  /// No description provided for @docPayments.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفعات'**
+  String get docPayments;
+
+  /// No description provided for @docMaterials.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخامات المستخدمة'**
+  String get docMaterials;
+
+  /// No description provided for @docMaterial.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخامة'**
+  String get docMaterial;
+
+  /// No description provided for @docCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكود'**
+  String get docCode;
+
+  /// No description provided for @docKind.
+  ///
+  /// In ar, this message translates to:
+  /// **'النوع'**
+  String get docKind;
+
+  /// No description provided for @docUnitTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي الوحدة'**
+  String get docUnitTotal;
+
+  /// No description provided for @docPayFirst.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفعة الأولى عند الاعتماد ({percent})'**
+  String docPayFirst(String percent);
+
+  /// No description provided for @docPayMaking.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفعة الثانية وقت التصنيع ({percent})'**
+  String docPayMaking(String percent);
+
+  /// No description provided for @docPayDelivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفعة الثالثة عند التسليم ({percent})'**
+  String docPayDelivery(String percent);
+
+  /// No description provided for @docDepositDue.
+  ///
+  /// In ar, this message translates to:
+  /// **'المقدم المطلوب ({percent})'**
+  String docDepositDue(String percent);
+
+  /// No description provided for @docBalanceAfterDeposit.
+  ///
+  /// In ar, this message translates to:
+  /// **'الباقي بعد المقدم'**
+  String get docBalanceAfterDeposit;
+
+  /// No description provided for @docNotIncluded.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير مشمول: '**
+  String get docNotIncluded;
+
+  /// No description provided for @docItemsSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'البنود'**
+  String get docItemsSection;
+
+  /// No description provided for @docStatusDraft.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسودة'**
+  String get docStatusDraft;
+
+  /// No description provided for @docStatusSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد المراجعة'**
+  String get docStatusSent;
+
+  /// No description provided for @docStatusAccepted.
+  ///
+  /// In ar, this message translates to:
+  /// **'معتمد'**
+  String get docStatusAccepted;
+
+  /// No description provided for @docStatusRejected.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرفوض'**
+  String get docStatusRejected;
+
+  /// No description provided for @docStatusExpired.
+  ///
+  /// In ar, this message translates to:
+  /// **'منتهي'**
+  String get docStatusExpired;
+
+  /// No description provided for @docStatusSuperseded.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستبدل'**
+  String get docStatusSuperseded;
+
+  /// No description provided for @docStatusCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملغي'**
+  String get docStatusCancelled;
+
+  /// No description provided for @docPricingConfirmed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسعير مؤكد'**
+  String get docPricingConfirmed;
+
+  /// No description provided for @docPricingEstimate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسعير تقديري'**
+  String get docPricingEstimate;
+
+  /// No description provided for @docPreviousOffers.
+  ///
+  /// In ar, this message translates to:
+  /// **'العروض السابقة: '**
+  String get docPreviousOffers;
+
+  /// No description provided for @docOfferHistory.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل العروض: '**
+  String get docOfferHistory;
+
+  /// No description provided for @docForOmranSignature.
+  ///
+  /// In ar, this message translates to:
+  /// **'عن عمران — التوقيع'**
+  String get docForOmranSignature;
+
+  /// No description provided for @docClientSignature.
+  ///
+  /// In ar, this message translates to:
+  /// **'توقيع العميل — الموافقة'**
+  String get docClientSignature;
+
+  /// No description provided for @docSealNumber.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم {number}'**
+  String docSealNumber(String number);
+
+  /// No description provided for @docPhoneSuffix.
+  ///
+  /// In ar, this message translates to:
+  /// **' · تليفون: {phones}'**
+  String docPhoneSuffix(String phones);
+
+  /// No description provided for @docPageOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة {page} من {total}'**
+  String docPageOf(String page, String total);
 }
 
 class _AppLocalizationsDelegate

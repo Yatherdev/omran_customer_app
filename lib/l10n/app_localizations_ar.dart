@@ -1868,4 +1868,147 @@ class AppLocalizationsAr extends AppLocalizations {
   String quoteRowExpired(String number) {
     return 'انتهى · عرض $number';
   }
+
+  @override
+  String docOfferNumber(String number) {
+    return 'رقم العرض $number';
+  }
+
+  @override
+  String docDate(String date) {
+    return 'التاريخ $date';
+  }
+
+  @override
+  String docValidUntil(String date) {
+    return 'الصلاحية حتى $date';
+  }
+
+  @override
+  String get docTitle => 'عرض سعر';
+
+  @override
+  String get docClientData => 'بيانات العميل';
+
+  @override
+  String get docOfferData => 'بيانات العرض';
+
+  @override
+  String get docName => 'الاسم';
+
+  @override
+  String get docMobile => 'الموبايل';
+
+  @override
+  String get docAddress => 'العنوان';
+
+  @override
+  String get docUnit => 'الوحدة';
+
+  @override
+  String get docExecutionPeriod => 'مدة التنفيذ';
+
+  @override
+  String get docWarranty => 'الضمان';
+
+  @override
+  String get docPayments => 'الدفعات';
+
+  @override
+  String get docMaterials => 'الخامات المستخدمة';
+
+  @override
+  String get docMaterial => 'الخامة';
+
+  @override
+  String get docCode => 'الكود';
+
+  @override
+  String get docKind => 'النوع';
+
+  @override
+  String get docUnitTotal => 'إجمالي الوحدة';
+
+  @override
+  String docPayFirst(String percent) {
+    return 'الدفعة الأولى عند الاعتماد ($percent)';
+  }
+
+  @override
+  String docPayMaking(String percent) {
+    return 'الدفعة الثانية وقت التصنيع ($percent)';
+  }
+
+  @override
+  String docPayDelivery(String percent) {
+    return 'الدفعة الثالثة عند التسليم ($percent)';
+  }
+
+  @override
+  String docDepositDue(String percent) {
+    return 'المقدم المطلوب ($percent)';
+  }
+
+  @override
+  String get docBalanceAfterDeposit => 'الباقي بعد المقدم';
+
+  @override
+  String get docNotIncluded => 'غير مشمول: ';
+
+  @override
+  String get docItemsSection => 'البنود';
+
+  @override
+  String get docStatusDraft => 'مسودة';
+
+  @override
+  String get docStatusSent => 'قيد المراجعة';
+
+  @override
+  String get docStatusAccepted => 'معتمد';
+
+  @override
+  String get docStatusRejected => 'مرفوض';
+
+  @override
+  String get docStatusExpired => 'منتهي';
+
+  @override
+  String get docStatusSuperseded => 'مستبدل';
+
+  @override
+  String get docStatusCancelled => 'ملغي';
+
+  @override
+  String get docPricingConfirmed => 'تسعير مؤكد';
+
+  @override
+  String get docPricingEstimate => 'تسعير تقديري';
+
+  @override
+  String get docPreviousOffers => 'العروض السابقة: ';
+
+  @override
+  String get docOfferHistory => 'سجل العروض: ';
+
+  @override
+  String get docForOmranSignature => 'عن عمران — التوقيع';
+
+  @override
+  String get docClientSignature => 'توقيع العميل — الموافقة';
+
+  @override
+  String docSealNumber(String number) {
+    return 'رقم $number';
+  }
+
+  @override
+  String docPhoneSuffix(String phones) {
+    return ' · تليفون: $phones';
+  }
+
+  @override
+  String docPageOf(String page, String total) {
+    return 'صفحة $page من $total';
+  }
 }

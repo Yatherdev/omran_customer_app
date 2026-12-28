@@ -2,6 +2,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/formatters.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../new_request/section_content.dart';
+import '../new_request/room_localization.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/workshop_info.dart';
 import '../../../core/json_num.dart';
@@ -170,6 +173,18 @@ class QuoteDocHistoryRow {
   final String status;
   final bool isCurrent;
 
+  /// نفس الحالة بلغة العميل.
+  String statusLabel(AppLocalizations l10n) => switch (status) {
+        'draft' => l10n.docStatusDraft,
+        'sent' => l10n.docStatusSent,
+        'accepted' => l10n.docStatusAccepted,
+        'rejected' => l10n.docStatusRejected,
+        'expired' => l10n.docStatusExpired,
+        'superseded' => l10n.docStatusSuperseded,
+        'cancelled' => l10n.docStatusCancelled,
+        _ => '—',
+      };
+
   String get statusAr => switch (status) {
         'draft' => 'مسودة',
         'sent' => 'قيد المراجعة',
@@ -285,6 +300,13 @@ class QuoteDocumentData {
   bool get isExpired => expired || versionStatus == 'expired';
 
   /// «تسعير مؤكد» / «تسعير تقديري» / '' when the employee did not choose.
+  /// «Confirmed pricing» / «Estimated pricing» في الإنجليزي.
+  String confidenceLabel(AppLocalizations l10n) => switch (pricingConfidence) {
+        'confirmed' => l10n.docPricingConfirmed,
+        'estimate' => l10n.docPricingEstimate,
+        _ => '',
+      };
+
   String get confidenceAr => switch (pricingConfidence) {
         'confirmed' => 'تسعير مؤكد',
         'estimate' => 'تسعير تقديري',
@@ -447,7 +469,7 @@ class QuoteDocument extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const _SectionLabel(text: 'البنود'),
+                _SectionLabel(text: AppLocalizations.of(context).docItemsSection),
                 const SizedBox(height: 4.51),
                 _Items(items: d.items, total: d.total),
               ],
@@ -482,7 +504,7 @@ class QuoteDocument extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const _SectionLabel(text: 'الشروط والأحكام'),
+                  _SectionLabel(text: AppLocalizations.of(context).termsAndConditions),
                   const SizedBox(height: 5.26),
                   _Terms(terms: d.terms),
                   if (d.exclusions.isNotEmpty) ...[

@@ -1917,4 +1917,147 @@ class AppLocalizationsEn extends AppLocalizations {
   String quoteRowExpired(String number) {
     return 'Expired · offer $number';
   }
+
+  @override
+  String docOfferNumber(String number) {
+    return 'Offer number $number';
+  }
+
+  @override
+  String docDate(String date) {
+    return 'Date $date';
+  }
+
+  @override
+  String docValidUntil(String date) {
+    return 'Valid until $date';
+  }
+
+  @override
+  String get docTitle => 'Price offer';
+
+  @override
+  String get docClientData => 'Client details';
+
+  @override
+  String get docOfferData => 'Offer details';
+
+  @override
+  String get docName => 'Name';
+
+  @override
+  String get docMobile => 'Mobile';
+
+  @override
+  String get docAddress => 'Address';
+
+  @override
+  String get docUnit => 'Unit';
+
+  @override
+  String get docExecutionPeriod => 'Lead time';
+
+  @override
+  String get docWarranty => 'Warranty';
+
+  @override
+  String get docPayments => 'Payments';
+
+  @override
+  String get docMaterials => 'Materials used';
+
+  @override
+  String get docMaterial => 'Material';
+
+  @override
+  String get docCode => 'Code';
+
+  @override
+  String get docKind => 'Type';
+
+  @override
+  String get docUnitTotal => 'Unit total';
+
+  @override
+  String docPayFirst(String percent) {
+    return 'First payment on approval ($percent)';
+  }
+
+  @override
+  String docPayMaking(String percent) {
+    return 'Second payment at manufacturing ($percent)';
+  }
+
+  @override
+  String docPayDelivery(String percent) {
+    return 'Third payment on delivery ($percent)';
+  }
+
+  @override
+  String docDepositDue(String percent) {
+    return 'Deposit due ($percent)';
+  }
+
+  @override
+  String get docBalanceAfterDeposit => 'Balance after the deposit';
+
+  @override
+  String get docNotIncluded => 'Not included: ';
+
+  @override
+  String get docItemsSection => 'Items';
+
+  @override
+  String get docStatusDraft => 'Draft';
+
+  @override
+  String get docStatusSent => 'Under review';
+
+  @override
+  String get docStatusAccepted => 'Approved';
+
+  @override
+  String get docStatusRejected => 'Rejected';
+
+  @override
+  String get docStatusExpired => 'Expired';
+
+  @override
+  String get docStatusSuperseded => 'Superseded';
+
+  @override
+  String get docStatusCancelled => 'Cancelled';
+
+  @override
+  String get docPricingConfirmed => 'Confirmed pricing';
+
+  @override
+  String get docPricingEstimate => 'Estimated pricing';
+
+  @override
+  String get docPreviousOffers => 'Previous offers: ';
+
+  @override
+  String get docOfferHistory => 'Offer history: ';
+
+  @override
+  String get docForOmranSignature => 'For Omran, signature';
+
+  @override
+  String get docClientSignature => 'Customer signature, approval';
+
+  @override
+  String docSealNumber(String number) {
+    return 'Number $number';
+  }
+
+  @override
+  String docPhoneSuffix(String phones) {
+    return ' · Phone: $phones';
+  }
+
+  @override
+  String docPageOf(String page, String total) {
+    return 'Page $page of $total';
+  }
 }

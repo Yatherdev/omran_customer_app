@@ -44,13 +44,15 @@ class _Header extends StatelessWidget {
             const SizedBox(width: 12),
             // الختم في الفراغ بين بلوك الشركة والتواريخ — ما بياخدش سطر
             // لوحده ولا بيسيب فراغ مستني، وبيلفّ لفة صغيرة زي ختم اتحط بإيد.
-            if (data.confidenceAr.isNotEmpty)
+            if (data.confidenceLabel(AppLocalizations.of(context)).isNotEmpty)
               Expanded(
                 child: Center(
                   child: Transform.rotate(
                     angle: -0.07,
                     child: _ConfidenceStamp(
-                      text: data.confidenceAr,
+                      text: data.confidenceLabel(
+                        AppLocalizations.of(context),
+                      ),
                       estimate: data.pricingConfidence == 'estimate',
                     ),
                   ),
@@ -63,7 +65,8 @@ class _Header extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'رقم العرض ${quoteOfferNoAr(data.offerNumber)}',
+                    AppLocalizations.of(context)
+                        .docOfferNumber(quoteOfferNoAr(data.offerNumber)),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: _metaStyle(context),
@@ -71,7 +74,11 @@ class _Header extends StatelessWidget {
                   if (data.issuedAt != null) ...[
                     const SizedBox(height: 4),
                     Text(
-                      'التاريخ ${quoteDateAr(data.issuedAt)}',
+                      AppLocalizations.of(context).docDate(
+                        AppFormats.of(
+                          AppLocalizations.of(context).localeName,
+                        ).date(data.issuedAt?.toIso8601String()),
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: _metaStyle(context),
@@ -80,8 +87,16 @@ class _Header extends StatelessWidget {
                   if (data.validUntil != null) ...[
                     const SizedBox(height: 4),
                     Text(
-                      'الصلاحية حتى '
-                      '${ltrIsolate(quoteDateFromIsoAr(data.validUntil!))}',
+                      AppLocalizations.of(context).docValidUntil(
+                        ltrIsolate(
+                          quoteDateFromIso(
+                            AppFormats.of(
+                              AppLocalizations.of(context).localeName,
+                            ),
+                            data.validUntil,
+                          ),
+                        ),
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: _metaStyle(context),
@@ -98,7 +113,7 @@ class _Header extends StatelessWidget {
             const Expanded(child: _TitleRule()),
             const SizedBox(width: 12),
             Text(
-              'عرض سعر',
+              AppLocalizations.of(context).docTitle,
               style: TextStyle(
                 fontFamily: AppText.sans,
                 fontSize: context.sizes.f(19),
@@ -213,9 +228,13 @@ class _OfferData extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(child: _head(context, 'بيانات العميل')),
+            Expanded(
+              child: _head(context, AppLocalizations.of(context).docClientData),
+            ),
             const SizedBox(width: 24),
-            Expanded(child: _head(context, 'بيانات العرض')),
+            Expanded(
+              child: _head(context, AppLocalizations.of(context).docOfferData),
+            ),
           ],
         ),
         const SizedBox(height: 4),
@@ -229,13 +248,19 @@ class _OfferData extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _line(context, 'الاسم', data.clientName),
-                  _line(context, 'الموبايل',
+                  _line(context, AppLocalizations.of(context).docName,
+                      data.clientName),
+                  _line(
+                      context,
+                      AppLocalizations.of(context).docMobile,
                       data.clientPhone.isEmpty
                           ? ''
-                          : toArabicDigits(data.clientPhone),
+                          : AppFormats.of(
+                              AppLocalizations.of(context).localeName,
+                            ).phone(data.clientPhone),
                       ltr: true),
-                  _line(context, 'العنوان', data.clientAddress),
+                  _line(context, AppLocalizations.of(context).docAddress,
+                      data.clientAddress),
                 ],
               ),
             ),
@@ -245,10 +270,25 @@ class _OfferData extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _line(context, 'الوحدة', data.roomName),
-                  _line(context, 'مدة التنفيذ', data.executionPeriod),
-                  _line(context, 'الضمان', data.warranty),
-                  _line(context, 'الدفعات', data.payments),
+                  _line(
+                      context,
+                      AppLocalizations.of(context).docUnit,
+                      data.roomName.isEmpty
+                          ? ''
+                          : localizedRoomName(
+                              AppLocalizations.of(context),
+                              roomKey: roomKeyFor(data.roomName),
+                              nameAr: data.roomName,
+                              isArabic: Localizations.localeOf(context)
+                                      .languageCode ==
+                                  'ar',
+                            )),
+                  _line(context, AppLocalizations.of(context).docExecutionPeriod,
+                      data.executionPeriod),
+                  _line(context, AppLocalizations.of(context).docWarranty,
+                      data.warranty),
+                  _line(context, AppLocalizations.of(context).docPayments,
+                      data.payments),
                 ],
               ),
             ),
@@ -373,7 +413,7 @@ class _Items extends StatelessWidget {
       // A quote with no lines prints one line for the total, never a blank box.
       return _row(
         context,
-        title: 'عرض السعر',
+        title: AppLocalizations.of(context).docTitle,
         basis: '',
         amount: total,
         last: true,
@@ -444,7 +484,10 @@ class _Items extends StatelessWidget {
             child: Directionality(
               textDirection: TextDirection.ltr,
               child: Text(
-                quoteNumAr(amount),
+                quoteNum(
+                  AppFormats.of(AppLocalizations.of(context).localeName),
+                  amount,
+                ),
                 textAlign: TextAlign.start,
                 style: TextStyle(
                   fontFamily: AppText.sans,
@@ -475,7 +518,7 @@ class _Materials extends StatelessWidget {
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: Text(
-            'الخامات المستخدمة',
+            AppLocalizations.of(context).docMaterials,
             style: TextStyle(
               fontFamily: AppText.sans,
               fontSize: context.sizes.f(9),
@@ -511,7 +554,9 @@ class _Materials extends StatelessWidget {
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               child: Text(
-                header ? 'الخامة' : (m.name.isEmpty ? '—' : m.name),
+                header
+                    ? AppLocalizations.of(context).docMaterial
+                    : (m.name.isEmpty ? '—' : m.name),
                 style: style,
               ),
             ),
@@ -522,7 +567,9 @@ class _Materials extends StatelessWidget {
               child: Align(
                 alignment: AlignmentDirectional.center,
                 child: Text(
-                  header ? 'الكود' : (m.code.isEmpty ? '—' : m.code),
+                  header
+                      ? AppLocalizations.of(context).docCode
+                      : (m.code.isEmpty ? '—' : m.code),
                   textAlign: TextAlign.center,
                   style: style,
                 ),
@@ -533,7 +580,9 @@ class _Materials extends StatelessWidget {
             child: Align(
               alignment: AlignmentDirectional.centerEnd,
               child: Text(
-                header ? 'النوع' : (m.kind.isEmpty ? '—' : m.kind),
+                header
+                    ? AppLocalizations.of(context).docKind
+                    : (m.kind.isEmpty ? '—' : m.kind),
                 textAlign: TextAlign.end,
                 style: style,
               ),
@@ -568,48 +617,50 @@ class _Totals extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final d = data;
+    final f = AppFormats.of(AppLocalizations.of(context).localeName);
     return Column(
       children: [
         Container(height: 1.316, color: AppColors.primary),
         const SizedBox(height: 4.51),
         _line(
           context,
-          label: 'إجمالي الوحدة',
-          value: quoteMoneyAr(d.total),
+          label: AppLocalizations.of(context).docUnitTotal,
+          value: quoteMoney(f, d.total),
           loud: true,
         ),
         if (d.hasSplit) ...[
           _line(
             context,
-            label:
-                'الدفعة الأولى عند الاعتماد (${quotePercentAr(d.payFirstPercent)})',
-            value: quoteMoneyAr(d.payFirstEgp),
+            label: AppLocalizations.of(context)
+                .docPayFirst(quotePercent(f, d.payFirstPercent)),
+            value: quoteMoney(f, d.payFirstEgp),
           ),
           _line(
             context,
-            label:
-                'الدفعة الثانية وقت التصنيع (${quotePercentAr(d.payMakingPercent)})',
-            value: quoteMoneyAr(d.payMakingEgp),
+            label: AppLocalizations.of(context)
+                .docPayMaking(quotePercent(f, d.payMakingPercent)),
+            value: quoteMoney(f, d.payMakingEgp),
           ),
           _line(
             context,
-            label:
-                'الدفعة الثالثة عند التسليم (${quotePercentAr(d.payDeliveryPercent)})',
-            value: quoteMoneyAr(d.payDeliveryEgp),
+            label: AppLocalizations.of(context)
+                .docPayDelivery(quotePercent(f, d.payDeliveryPercent)),
+            value: quoteMoney(f, d.payDeliveryEgp),
             last: true,
           ),
         ] else ...[
           if (d.depositEgp != null)
             _line(
               context,
-              label: 'المقدم المطلوب (${quotePercentAr(d.depositPercent)})',
-              value: quoteMoneyAr(d.depositEgp),
+              label: AppLocalizations.of(context)
+                  .docDepositDue(quotePercent(f, d.depositPercent)),
+              value: quoteMoney(f, d.depositEgp),
             ),
           if (d.balanceEgp != null)
             _line(
               context,
-              label: 'الباقي بعد المقدم',
-              value: quoteMoneyAr(d.balanceEgp),
+              label: AppLocalizations.of(context).docBalanceAfterDeposit,
+              value: quoteMoney(f, d.balanceEgp),
               last: true,
             ),
         ],
@@ -621,7 +672,7 @@ class _Totals extends StatelessWidget {
 /// Noto بيحط فراغ واسع حوالين الأقواس وعلامة النسبة، فبنقرّب الحروف في الجزء
 /// اللي بين الأقواس بس — النص نفسه زي التصميم بالحرف.
 InlineSpan _percentLabelSpan(String label, TextStyle style) {
-  final match = RegExp(r'\([^)]*٪\)').firstMatch(label);
+  final match = RegExp(r'\([^)]*[٪%]\)').firstMatch(label);
   if (match == null) return TextSpan(text: label, style: style);
   final before = label.substring(0, match.start);
   final group = label.substring(match.start, match.end);
@@ -702,9 +753,10 @@ class _Terms extends StatelessWidget {
                 SizedBox(
                   width: 14,
                   child: Text(
-                    // أرقام عربي-هندية، وبنفس مقاس نص البند عشان تبان
-                    // أرقام عربية مش لاتينية على المقاس الصغير.
-                    toArabicDigits('${i + 1}'),
+                    // رقم البند بلغة العميل: عربي-هندي في العربي، لاتيني
+                    // في الإنجليزي، وبنفس مقاس نص البند.
+                    AppFormats.of(AppLocalizations.of(context).localeName)
+                        .digits(i + 1),
                     style: TextStyle(
                       fontFamily: AppText.sans,
                       fontSize: context.sizes.f(9),
@@ -744,7 +796,7 @@ class _Excluded extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'غير مشمول: ',
+          AppLocalizations.of(context).docNotIncluded,
           style: TextStyle(
             fontFamily: AppText.sans,
             fontSize: context.sizes.f(9),

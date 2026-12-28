@@ -772,5 +772,119 @@
         "type": "String"
       }
     }
+  },
+  "docOfferNumber": "رقم العرض {number}",
+  "@docOfferNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "docDate": "التاريخ {date}",
+  "@docDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "docValidUntil": "الصلاحية حتى {date}",
+  "@docValidUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "docTitle": "عرض سعر",
+  "docClientData": "بيانات العميل",
+  "docOfferData": "بيانات العرض",
+  "docName": "الاسم",
+  "docMobile": "الموبايل",
+  "docAddress": "العنوان",
+  "docUnit": "الوحدة",
+  "docExecutionPeriod": "مدة التنفيذ",
+  "docWarranty": "الضمان",
+  "docPayments": "الدفعات",
+  "docMaterials": "الخامات المستخدمة",
+  "docMaterial": "الخامة",
+  "docCode": "الكود",
+  "docKind": "النوع",
+  "docUnitTotal": "إجمالي الوحدة",
+  "docPayFirst": "الدفعة الأولى عند الاعتماد ({percent})",
+  "@docPayFirst": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "docPayMaking": "الدفعة الثانية وقت التصنيع ({percent})",
+  "@docPayMaking": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "docPayDelivery": "الدفعة الثالثة عند التسليم ({percent})",
+  "@docPayDelivery": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "docDepositDue": "المقدم المطلوب ({percent})",
+  "@docDepositDue": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "docBalanceAfterDeposit": "الباقي بعد المقدم",
+  "docNotIncluded": "غير مشمول: ",
+  "docItemsSection": "البنود",
+  "docStatusDraft": "مسودة",
+  "docStatusSent": "قيد المراجعة",
+  "docStatusAccepted": "معتمد",
+  "docStatusRejected": "مرفوض",
+  "docStatusExpired": "منتهي",
+  "docStatusSuperseded": "مستبدل",
+  "docStatusCancelled": "ملغي",
+  "docPricingConfirmed": "تسعير مؤكد",
+  "docPricingEstimate": "تسعير تقديري",
+  "docPreviousOffers": "العروض السابقة: ",
+  "docOfferHistory": "سجل العروض: ",
+  "docForOmranSignature": "عن عمران — التوقيع",
+  "docClientSignature": "توقيع العميل — الموافقة",
+  "docSealNumber": "رقم {number}",
+  "@docSealNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "docPhoneSuffix": " · تليفون: {phones}",
+  "@docPhoneSuffix": {
+    "placeholders": {
+      "phones": {
+        "type": "String"
+      }
+    }
+  },
+  "docPageOf": "صفحة {page} من {total}",
+  "@docPageOf": {
+    "placeholders": {
+      "page": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
   }
 }
