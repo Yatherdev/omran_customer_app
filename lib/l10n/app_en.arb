@@ -425,7 +425,7 @@
   "questionChairs": "Number of chairs",
   "questionsForRoom": "Questions about {room}",
   "continueToRoomSizes": "Continue to {room} measurements",
-  "theRoom": "the room",
+  "theRoom": "Room",
   "weCouldnTLoad3": "We couldn't load the summary",
   "weCouldnTSave": "We couldn't save your last changes. Please try again.",
   "thereSNoRoom": "There's no room in this request yet. Start by choosing the room.",
@@ -699,5 +699,70 @@
   "rejectQuote": "Reject the offer",
   "changeRequestEmpty": "Tell us what you want changed first.",
   "changeRequestSent": "Your request arrived. They will review it and send a new offer with the same items.",
-  "quoteRejected": "The offer is closed. You can ask for a new offer any time."
+  "quoteRejected": "The offer is closed. You can ask for a new offer any time.",
+  "newQuoteArrived": "A new price offer",
+  "quoteReadyToReview": "Your offer is ready to review",
+  "quoteArrivalIntro": "The Omran team reviewed your request and priced it. Look through the items and the specifications, and if it all works for you, approve it so we can start.",
+  "readyToReview": "Ready to review",
+  "quoteDate": "Offer date",
+  "itemsLabel": "Items",
+  "itemsCount": "{count} items",
+  "@itemsCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "quoteValidUntil": "Valid until",
+  "quoteTotal": "Offer total",
+  "paymentsLabel": "Payments",
+  "notSplitYet": "Not split yet",
+  "whatYouCanDoHere": "What you can do here",
+  "arrivalHint1": "Go through the items, the specifications and the warranty before you decide",
+  "arrivalHint2": "Ask for a change to the price or the material before you approve",
+  "arrivalHint3": "Approve the offer and pay the first payment so we can start",
+  "seeTheQuote": "See the offer",
+  "openTheQuote": "Open the price offer",
+  "notNow": "Not now",
+  "payVodafoneCash": "Vodafone Cash",
+  "payVodafoneCashNote": "Instant transfer from the wallet",
+  "payInstapay": "InstaPay",
+  "payInstapayNote": "From your bank account",
+  "payCashWorkshop": "Cash at the workshop",
+  "payCashWorkshopNote": "After the site visit and the final agreement",
+  "errQuoteNotSplit": "This offer is not split into payments yet. Talk to the team.",
+  "errAcceptTermsFirst": "You need to accept the terms first.",
+  "errSplitUnder": "The percentages have to add up to 100%. {missing}% is missing. Talk to the team.",
+  "@errSplitUnder": {
+    "placeholders": {
+      "missing": {
+        "type": "String"
+      }
+    }
+  },
+  "errSplitOver": "The percentages add up to more than 100%. Talk to the team.",
+  "closeSheet": "Close",
+  "confirmTheRequest": "Confirm the request",
+  "payFirstToStart": "You pay the first payment now so we can start.",
+  "firstOfThree": "First of {count} payments · of a total of {total}",
+  "@firstOfThree": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "agreeToTerms": "I agree to the terms of execution and replacement",
+  "payFirstAndStart": "Pay the first payment and start",
+  "errSplitWrongBlock": "The payment split on this offer is not right, so we cannot start until the workshop fixes it.",
+  "errSplitMissingBlock": "This offer is not split into payments yet, so we cannot start until the workshop sets the percentages.",
+  "talkToTeamInChat": "Talk to the team in the chat",
+  "confirmTermsPrefix": "By confirming you agree to the terms of execution and ",
+  "confirmTermsBold": "replacement.",
+  "confirmTermsSuffix": "\nThe payment receipt arrives on WhatsApp right away.",
+  "currencyEgpShort": "EGP"
 }

@@ -1731,4 +1731,136 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get quoteRejected => 'اتقفل العرض. تقدر تطلب عرض جديد في أي وقت.';
+
+  @override
+  String get newQuoteArrived => 'عرض سعر جديد';
+
+  @override
+  String get quoteReadyToReview => 'عرضك جاهز للمراجعة';
+
+  @override
+  String get quoteArrivalIntro =>
+      'فريق عمران راجع طلبك وحسب السعر. بص على البنود والمواصفات، ولو كل حاجة تمام أكده عشان نبدأ التنفيذ.';
+
+  @override
+  String get readyToReview => 'جاهز للمراجعة';
+
+  @override
+  String get quoteDate => 'تاريخ العرض';
+
+  @override
+  String get itemsLabel => 'البنود';
+
+  @override
+  String itemsCount(String count) {
+    return '$count بنود';
+  }
+
+  @override
+  String get quoteValidUntil => 'صالح لحد';
+
+  @override
+  String get quoteTotal => 'إجمالي العرض';
+
+  @override
+  String get paymentsLabel => 'الدفعات';
+
+  @override
+  String get notSplitYet => 'لسه متقسمتش';
+
+  @override
+  String get whatYouCanDoHere => 'تقدر تعمل إيه هنا';
+
+  @override
+  String get arrivalHint1 => 'راجع البنود والمواصفات والضمان قبل ما تقرر';
+
+  @override
+  String get arrivalHint2 => 'اطلب تعديل على السعر أو الخامة قبل التأكيد';
+
+  @override
+  String get arrivalHint3 => 'أكد العرض وادفع الدفعة الأولى عشان نبدأ';
+
+  @override
+  String get seeTheQuote => 'شوف العرض';
+
+  @override
+  String get openTheQuote => 'افتح عرض السعر';
+
+  @override
+  String get notNow => 'مش دلوقتي';
+
+  @override
+  String get payVodafoneCash => 'فودافون كاش';
+
+  @override
+  String get payVodafoneCashNote => 'تحويل فوري من المحفظة';
+
+  @override
+  String get payInstapay => 'إنستاباي';
+
+  @override
+  String get payInstapayNote => 'من حسابك البنكي';
+
+  @override
+  String get payCashWorkshop => 'كاش في الورشة';
+
+  @override
+  String get payCashWorkshopNote => 'بعد المعاينة والاتفاق النهائي';
+
+  @override
+  String get errQuoteNotSplit => 'العرض لسه مش متقسم دفعات. كلّم الفريق.';
+
+  @override
+  String get errAcceptTermsFirst => 'لازم توافق على الشروط الأول.';
+
+  @override
+  String errSplitUnder(String missing) {
+    return 'النسب لازم تجمع ١٠٠٪، الناقص $missing٪. كلّم الفريق.';
+  }
+
+  @override
+  String get errSplitOver => 'النسب تعدّت ١٠٠٪. كلّم الفريق.';
+
+  @override
+  String get closeSheet => 'اقفل';
+
+  @override
+  String get confirmTheRequest => 'تأكيد الطلب';
+
+  @override
+  String get payFirstToStart => 'هتدفع الدفعة الأولى دلوقتي عشان نبدأ التنفيذ.';
+
+  @override
+  String firstOfThree(String count, String total) {
+    return 'الدفعة الأولى من $count دفعات · من إجمالي $total';
+  }
+
+  @override
+  String get agreeToTerms => 'أوافق على شروط التنفيذ والاستبدال';
+
+  @override
+  String get payFirstAndStart => 'ادفع الدفعة الأولى وابدأ التنفيذ';
+
+  @override
+  String get errSplitWrongBlock =>
+      'نسب الدفعات في العرض مش مظبوطة، فمش هينفع نبدأ التنفيذ قبل ما الورشة تظبطها.';
+
+  @override
+  String get errSplitMissingBlock =>
+      'العرض لسه مش متقسم دفعات، فمش هينفع نبدأ التنفيذ قبل ما الورشة تكتب نسب الدفعات.';
+
+  @override
+  String get talkToTeamInChat => 'كلّم الفريق في المحادثة';
+
+  @override
+  String get confirmTermsPrefix => 'بالتأكيد أنت موافق على شروط التنفيذ و';
+
+  @override
+  String get confirmTermsBold => 'الاستبدال.';
+
+  @override
+  String get confirmTermsSuffix => '\nهيوصلك إيصال الدفع على الواتساب فورًا.';
+
+  @override
+  String get currencyEgpShort => 'ج.م';
 }

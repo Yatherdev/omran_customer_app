@@ -3331,6 +3331,252 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اتقفل العرض. تقدر تطلب عرض جديد في أي وقت.'**
   String get quoteRejected;
+
+  /// No description provided for @newQuoteArrived.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض سعر جديد'**
+  String get newQuoteArrived;
+
+  /// No description provided for @quoteReadyToReview.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرضك جاهز للمراجعة'**
+  String get quoteReadyToReview;
+
+  /// No description provided for @quoteArrivalIntro.
+  ///
+  /// In ar, this message translates to:
+  /// **'فريق عمران راجع طلبك وحسب السعر. بص على البنود والمواصفات، ولو كل حاجة تمام أكده عشان نبدأ التنفيذ.'**
+  String get quoteArrivalIntro;
+
+  /// No description provided for @readyToReview.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاهز للمراجعة'**
+  String get readyToReview;
+
+  /// No description provided for @quoteDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ العرض'**
+  String get quoteDate;
+
+  /// No description provided for @itemsLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'البنود'**
+  String get itemsLabel;
+
+  /// No description provided for @itemsCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} بنود'**
+  String itemsCount(String count);
+
+  /// No description provided for @quoteValidUntil.
+  ///
+  /// In ar, this message translates to:
+  /// **'صالح لحد'**
+  String get quoteValidUntil;
+
+  /// No description provided for @quoteTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي العرض'**
+  String get quoteTotal;
+
+  /// No description provided for @paymentsLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفعات'**
+  String get paymentsLabel;
+
+  /// No description provided for @notSplitYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه متقسمتش'**
+  String get notSplitYet;
+
+  /// No description provided for @whatYouCanDoHere.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقدر تعمل إيه هنا'**
+  String get whatYouCanDoHere;
+
+  /// No description provided for @arrivalHint1.
+  ///
+  /// In ar, this message translates to:
+  /// **'راجع البنود والمواصفات والضمان قبل ما تقرر'**
+  String get arrivalHint1;
+
+  /// No description provided for @arrivalHint2.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلب تعديل على السعر أو الخامة قبل التأكيد'**
+  String get arrivalHint2;
+
+  /// No description provided for @arrivalHint3.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكد العرض وادفع الدفعة الأولى عشان نبدأ'**
+  String get arrivalHint3;
+
+  /// No description provided for @seeTheQuote.
+  ///
+  /// In ar, this message translates to:
+  /// **'شوف العرض'**
+  String get seeTheQuote;
+
+  /// No description provided for @openTheQuote.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح عرض السعر'**
+  String get openTheQuote;
+
+  /// No description provided for @notNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش دلوقتي'**
+  String get notNow;
+
+  /// No description provided for @payVodafoneCash.
+  ///
+  /// In ar, this message translates to:
+  /// **'فودافون كاش'**
+  String get payVodafoneCash;
+
+  /// No description provided for @payVodafoneCashNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحويل فوري من المحفظة'**
+  String get payVodafoneCashNote;
+
+  /// No description provided for @payInstapay.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنستاباي'**
+  String get payInstapay;
+
+  /// No description provided for @payInstapayNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'من حسابك البنكي'**
+  String get payInstapayNote;
+
+  /// No description provided for @payCashWorkshop.
+  ///
+  /// In ar, this message translates to:
+  /// **'كاش في الورشة'**
+  String get payCashWorkshop;
+
+  /// No description provided for @payCashWorkshopNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد المعاينة والاتفاق النهائي'**
+  String get payCashWorkshopNote;
+
+  /// No description provided for @errQuoteNotSplit.
+  ///
+  /// In ar, this message translates to:
+  /// **'العرض لسه مش متقسم دفعات. كلّم الفريق.'**
+  String get errQuoteNotSplit;
+
+  /// No description provided for @errAcceptTermsFirst.
+  ///
+  /// In ar, this message translates to:
+  /// **'لازم توافق على الشروط الأول.'**
+  String get errAcceptTermsFirst;
+
+  /// No description provided for @errSplitUnder.
+  ///
+  /// In ar, this message translates to:
+  /// **'النسب لازم تجمع ١٠٠٪، الناقص {missing}٪. كلّم الفريق.'**
+  String errSplitUnder(String missing);
+
+  /// No description provided for @errSplitOver.
+  ///
+  /// In ar, this message translates to:
+  /// **'النسب تعدّت ١٠٠٪. كلّم الفريق.'**
+  String get errSplitOver;
+
+  /// No description provided for @closeSheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقفل'**
+  String get closeSheet;
+
+  /// No description provided for @confirmTheRequest.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد الطلب'**
+  String get confirmTheRequest;
+
+  /// No description provided for @payFirstToStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'هتدفع الدفعة الأولى دلوقتي عشان نبدأ التنفيذ.'**
+  String get payFirstToStart;
+
+  /// No description provided for @firstOfThree.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفعة الأولى من {count} دفعات · من إجمالي {total}'**
+  String firstOfThree(String count, String total);
+
+  /// No description provided for @agreeToTerms.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوافق على شروط التنفيذ والاستبدال'**
+  String get agreeToTerms;
+
+  /// No description provided for @payFirstAndStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادفع الدفعة الأولى وابدأ التنفيذ'**
+  String get payFirstAndStart;
+
+  /// No description provided for @errSplitWrongBlock.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسب الدفعات في العرض مش مظبوطة، فمش هينفع نبدأ التنفيذ قبل ما الورشة تظبطها.'**
+  String get errSplitWrongBlock;
+
+  /// No description provided for @errSplitMissingBlock.
+  ///
+  /// In ar, this message translates to:
+  /// **'العرض لسه مش متقسم دفعات، فمش هينفع نبدأ التنفيذ قبل ما الورشة تكتب نسب الدفعات.'**
+  String get errSplitMissingBlock;
+
+  /// No description provided for @talkToTeamInChat.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلّم الفريق في المحادثة'**
+  String get talkToTeamInChat;
+
+  /// No description provided for @confirmTermsPrefix.
+  ///
+  /// In ar, this message translates to:
+  /// **'بالتأكيد أنت موافق على شروط التنفيذ و'**
+  String get confirmTermsPrefix;
+
+  /// No description provided for @confirmTermsBold.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاستبدال.'**
+  String get confirmTermsBold;
+
+  /// No description provided for @confirmTermsSuffix.
+  ///
+  /// In ar, this message translates to:
+  /// **'\nهيوصلك إيصال الدفع على الواتساب فورًا.'**
+  String get confirmTermsSuffix;
+
+  /// No description provided for @currencyEgpShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'ج.م'**
+  String get currencyEgpShort;
 }
 
 class _AppLocalizationsDelegate

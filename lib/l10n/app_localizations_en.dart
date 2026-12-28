@@ -1208,7 +1208,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get theRoom => 'the room';
+  String get theRoom => 'Room';
 
   @override
   String get weCouldnTLoad3 => 'We couldn\'t load the summary';
@@ -1770,4 +1770,146 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get quoteRejected =>
       'The offer is closed. You can ask for a new offer any time.';
+
+  @override
+  String get newQuoteArrived => 'A new price offer';
+
+  @override
+  String get quoteReadyToReview => 'Your offer is ready to review';
+
+  @override
+  String get quoteArrivalIntro =>
+      'The Omran team reviewed your request and priced it. Look through the items and the specifications, and if it all works for you, approve it so we can start.';
+
+  @override
+  String get readyToReview => 'Ready to review';
+
+  @override
+  String get quoteDate => 'Offer date';
+
+  @override
+  String get itemsLabel => 'Items';
+
+  @override
+  String itemsCount(String count) {
+    return '$count items';
+  }
+
+  @override
+  String get quoteValidUntil => 'Valid until';
+
+  @override
+  String get quoteTotal => 'Offer total';
+
+  @override
+  String get paymentsLabel => 'Payments';
+
+  @override
+  String get notSplitYet => 'Not split yet';
+
+  @override
+  String get whatYouCanDoHere => 'What you can do here';
+
+  @override
+  String get arrivalHint1 =>
+      'Go through the items, the specifications and the warranty before you decide';
+
+  @override
+  String get arrivalHint2 =>
+      'Ask for a change to the price or the material before you approve';
+
+  @override
+  String get arrivalHint3 =>
+      'Approve the offer and pay the first payment so we can start';
+
+  @override
+  String get seeTheQuote => 'See the offer';
+
+  @override
+  String get openTheQuote => 'Open the price offer';
+
+  @override
+  String get notNow => 'Not now';
+
+  @override
+  String get payVodafoneCash => 'Vodafone Cash';
+
+  @override
+  String get payVodafoneCashNote => 'Instant transfer from the wallet';
+
+  @override
+  String get payInstapay => 'InstaPay';
+
+  @override
+  String get payInstapayNote => 'From your bank account';
+
+  @override
+  String get payCashWorkshop => 'Cash at the workshop';
+
+  @override
+  String get payCashWorkshopNote =>
+      'After the site visit and the final agreement';
+
+  @override
+  String get errQuoteNotSplit =>
+      'This offer is not split into payments yet. Talk to the team.';
+
+  @override
+  String get errAcceptTermsFirst => 'You need to accept the terms first.';
+
+  @override
+  String errSplitUnder(String missing) {
+    return 'The percentages have to add up to 100%. $missing% is missing. Talk to the team.';
+  }
+
+  @override
+  String get errSplitOver =>
+      'The percentages add up to more than 100%. Talk to the team.';
+
+  @override
+  String get closeSheet => 'Close';
+
+  @override
+  String get confirmTheRequest => 'Confirm the request';
+
+  @override
+  String get payFirstToStart =>
+      'You pay the first payment now so we can start.';
+
+  @override
+  String firstOfThree(String count, String total) {
+    return 'First of $count payments · of a total of $total';
+  }
+
+  @override
+  String get agreeToTerms =>
+      'I agree to the terms of execution and replacement';
+
+  @override
+  String get payFirstAndStart => 'Pay the first payment and start';
+
+  @override
+  String get errSplitWrongBlock =>
+      'The payment split on this offer is not right, so we cannot start until the workshop fixes it.';
+
+  @override
+  String get errSplitMissingBlock =>
+      'This offer is not split into payments yet, so we cannot start until the workshop sets the percentages.';
+
+  @override
+  String get talkToTeamInChat => 'Talk to the team in the chat';
+
+  @override
+  String get confirmTermsPrefix =>
+      'By confirming you agree to the terms of execution and ';
+
+  @override
+  String get confirmTermsBold => 'replacement.';
+
+  @override
+  String get confirmTermsSuffix =>
+      '\nThe payment receipt arrives on WhatsApp right away.';
+
+  @override
+  String get currencyEgpShort => 'EGP';
 }

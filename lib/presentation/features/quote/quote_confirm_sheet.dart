@@ -10,6 +10,7 @@ import 'quote_document.dart';
 import 'quote_shared.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/app_failure.dart';
+import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
 
 part 'quote_confirm_widgets.dart';
@@ -35,21 +36,22 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
   bool _teamBusy = false;
   String? _error;
 
+  /// أخطاء الشيت نفسه بتتخزن ككود وبتتحوّل لنص وقت الرسم، عشان تتكتب
+  /// بلغة العميل زي أي نص تاني. رسايل الريبو لسه نصوص جاهزة (مرحلة الأخطاء).
+  _LocalError? _localError;
+  int _missingPercent = 0;
+
   /// الزرار مقفول لحد ما العميل يوافق على الشروط.
   bool get _canPay => _terms && !_busy;
 
   /// نص الشروط زي ما جه من الداتابيز (`quote_terms_ar`).
   String get _termsText => (widget.snapshot.termsAr ?? '').trim();
 
-  static const _methods = [
-    ('vodafone_cash', 'فودافون كاش', 'تحويل فوري من المحفظة', true),
-    ('instapay', 'إنستاباي', 'من حسابك البنكي', false),
-    (
-      'cash_at_workshop',
-      'كاش في الورشة',
-      'بعد المعاينة والاتفاق النهائي',
-      false,
-    ),
+  /// طرق الدفع: المعرّف بس هو اللي بيتبعت، والاسم والوصف من الـARB.
+  static const _methods = <({String id, bool fastest})>[
+    (id: 'vodafone_cash', fastest: true),
+    (id: 'instapay', fastest: false),
+    (id: 'cash_at_workshop', fastest: false),
   ];
 
   Future<void> _submit() async {
@@ -57,25 +59,26 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
     // النسب التلاتة لازم تكون مكتوبة ومجموعها ١٠٠٪ — قبل النداء، مش بعده.
     final s = widget.snapshot;
     if (!s.hasSplit) {
-      setState(() => _error = 'العرض لسه مش متقسم دفعات. كلّم الفريق.');
+      setState(() => _localError = _LocalError.notSplit);
       return;
     }
     if (!_terms) {
-      setState(() => _error = 'لازم توافق على الشروط الأول.');
+      setState(() => _localError = _LocalError.terms);
       return;
     }
     if (!s.splitIsValid) {
       final missing = 100 - s.splitTotal;
-      setState(
-        () => _error = missing > 0
-            ? 'النسب لازم تجمع ١٠٠٪، الناقص ${quoteNumAr(missing)}٪. كلّم الفريق.'
-            : 'النسب تعدّت ١٠٠٪. كلّم الفريق.',
-      );
+      setState(() {
+        _missingPercent = missing;
+        _localError =
+            missing > 0 ? _LocalError.splitUnder : _LocalError.splitOver;
+      });
       return;
     }
     setState(() {
       _busy = true;
       _error = null;
+      _localError = null;
     });
     try {
       final result = await widget.repository.submitOrder(
@@ -136,6 +139,8 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final f = AppFormats.of(l10n.localeName);
     final s = widget.snapshot;
     final deposit = s.depositEgp ?? 0;
     final total = s.total;
@@ -205,14 +210,14 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'تأكيد الطلب',
+                      l10n.confirmTheRequest,
                       style: AppText.of(
                         context,
                       ).sectionTitle.copyWith(color: AppColors.heading),
                     ),
                     const SizedBox(height: AppSpace.s12),
                     Text(
-                      'هتدفع الدفعة الأولى دلوقتي عشان نبدأ التنفيذ.',
+                      l10n.payFirstToStart,
                       style: AppText.of(
                         context,
                       ).caption.copyWith(color: AppColors.quietText),
@@ -226,7 +231,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                       textBaseline: TextBaseline.alphabetic,
                       children: [
                         Text(
-                          quoteNumAr(deposit),
+                          quoteNum(f, deposit),
                           maxLines: 1,
                           softWrap: false,
                           // نفس خط الأرقام اللي في باقي التطبيق.
@@ -236,7 +241,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                         ),
                         const SizedBox(width: AppSpace.s5),
                         Text(
-                          'ج.م',
+                          l10n.currencyEgpShort,
                           maxLines: 1,
                           softWrap: false,
                           // الوحدة بحجم مقروء، مش لازقة صغيرة.
@@ -248,8 +253,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                     ),
                     const SizedBox(height: AppSpace.s6),
                     Text(
-                      'الدفعة الأولى من ${quoteNumAr(3)} دفعات · من إجمالي '
-                      '${quoteMoneyAr(total)}',
+                      l10n.firstOfThree('3', quoteMoney(f, total)),
                       style: AppText.of(
                         context,
                       ).caption.copyWith(color: AppColors.quietText),
@@ -279,14 +283,24 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                 const SizedBox(height: AppSpace.s12),
               ] else
                 const SizedBox(height: AppSpace.s16),
-              for (final (id, title, sub, fastest) in _methods) ...[
+              for (final method in _methods) ...[
+                // الاسم والوصف بلغة العميل؛ المعرّف هو اللي بيتبعت للسيرفر.
                 _MethodRow(
-                  id: id,
-                  title: title,
-                  subtitle: sub,
-                  fastest: fastest,
-                  selected: _method == id,
-                  onTap: _busy ? null : () => setState(() => _method = id),
+                  id: method.id,
+                  title: switch (method.id) {
+                    'vodafone_cash' => l10n.payVodafoneCash,
+                    'instapay' => l10n.payInstapay,
+                    _ => l10n.payCashWorkshop,
+                  },
+                  subtitle: switch (method.id) {
+                    'vodafone_cash' => l10n.payVodafoneCashNote,
+                    'instapay' => l10n.payInstapayNote,
+                    _ => l10n.payCashWorkshopNote,
+                  },
+                  fastest: method.fastest,
+                  selected: _method == method.id,
+                  onTap:
+                      _busy ? null : () => setState(() => _method = method.id),
                 ),
                 const SizedBox(height: AppSpace.s8),
               ],
@@ -310,7 +324,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                       const SizedBox(width: AppSpace.s8),
                       Expanded(
                         child: Text(
-                          'أوافق على شروط التنفيذ والاستبدال',
+                          l10n.agreeToTerms,
                           style: AppText.of(
                             context,
                           ).caption.copyWith(color: AppColors.body),
@@ -329,7 +343,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 4),
                       child: Text(
-                        'الشروط والأحكام',
+                        l10n.termsAndConditions,
                         style: AppText.of(
                           context,
                         ).caption.copyWith(color: AppColors.primary),
@@ -358,7 +372,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                               ),
                             )
                           : Text(
-                              'ادفع الدفعة الأولى وابدأ التنفيذ',
+                              l10n.payFirstAndStart,
                               style: AppText.of(context).sectionTitle.copyWith(
                                 color: canPay
                                     ? AppColors.onDarkSoft
@@ -396,7 +410,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                           onPressed: _teamBusy ? null : _openTeamChat,
                           icon: const Icon(Icons.chat_bubble_outline, size: 16),
                           label: Text(
-                            'كلّم الفريق في المحادثة',
+                            l10n.talkToTeamInChat,
                             style: AppText.of(
                               context,
                             ).caption.copyWith(color: AppColors.primary),
@@ -412,10 +426,17 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                   ),
                 ),
               ],
-              if (_error != null) ...[
+              if (_error != null || _localError != null) ...[
                 const SizedBox(height: AppSpace.s8),
                 Text(
-                  _error!,
+                  _error ??
+                      switch (_localError!) {
+                        _LocalError.notSplit => l10n.errQuoteNotSplit,
+                        _LocalError.terms => l10n.errAcceptTermsFirst,
+                        _LocalError.splitUnder =>
+                          l10n.errSplitUnder('${_missingPercent}'),
+                        _LocalError.splitOver => l10n.errSplitOver,
+                      },
                   textAlign: TextAlign.center,
                   style: AppText.of(
                     context,
@@ -429,12 +450,12 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                     context,
                   ).caption.copyWith(color: AppColors.quietText),
                   children: [
-                    TextSpan(text: 'بالتأكيد أنت موافق على شروط التنفيذ و'),
+                    TextSpan(text: l10n.confirmTermsPrefix),
                     TextSpan(
-                      text: 'الاستبدال.',
+                      text: l10n.confirmTermsBold,
                       style: TextStyle(fontWeight: FontWeight.w700),
                     ),
-                    TextSpan(text: '\nهيوصلك إيصال الدفع على الواتساب فورًا.'),
+                    TextSpan(text: l10n.confirmTermsSuffix),
                   ],
                 ),
                 textAlign: TextAlign.center,
@@ -447,3 +468,5 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
   }
 }
 
+/// أخطاء الشيت اللي من عندنا (مش من الريبو): بتتحوّل لنص وقت الرسم.
+enum _LocalError { notSplit, terms, splitUnder, splitOver }

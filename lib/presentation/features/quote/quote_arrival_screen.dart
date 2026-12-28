@@ -9,9 +9,13 @@ import 'package:go_router/go_router.dart';
 import '../../../core/app_error_reporter.dart';
 import '../../../data/quote_repository.dart';
 import 'quote_document.dart';
+import '../new_request/room_localization.dart';
+import '../new_request/section_content.dart';
 import 'quote_shared.dart';
 import 'quote_history.dart';
 import 'quote_view_data.dart';
+import '../../../core/formatters.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../core/theme/theme.dart';
 
 class QuoteArrivalScreen extends ConsumerStatefulWidget {
@@ -86,7 +90,7 @@ class _QuoteArrivalScreenState extends ConsumerState<QuoteArrivalScreen> {
         toolbarHeight: 48,
         backgroundColor: AppColors.surface,
         foregroundColor: AppColors.heading,
-        title: const Text('عرض السعر'),
+        title: Text(AppLocalizations.of(context).quote),
         centerTitle: true,
       ),
       body: _loading
@@ -98,6 +102,8 @@ class _QuoteArrivalScreenState extends ConsumerState<QuoteArrivalScreen> {
   }
 
   Widget _body(String versionId) {
+    final l10n = AppLocalizations.of(context);
+    final f = AppFormats.of(l10n.localeName);
     final async = ref.watch(quoteViewProvider(versionId));
     return async.when(
       loading: () => const AppLoadingBar(),
@@ -114,18 +120,17 @@ class _QuoteArrivalScreenState extends ConsumerState<QuoteArrivalScreen> {
                 padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 16),
                 children: [
                   Text(
-                    'عرض سعر جديد',
+                    l10n.newQuoteArrived,
                     style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'عرضك جاهز للمراجعة',
+                    l10n.quoteReadyToReview,
                     style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'فريق عمران راجع طلبك وحسب السعر. بص على البنود '
-                    'والمواصفات، ولو كل حاجة تمام أكده عشان نبدأ التنفيذ.',
+                    l10n.quoteArrivalIntro,
                     style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
                   ),
                   const SizedBox(height: 14),
@@ -135,19 +140,21 @@ class _QuoteArrivalScreenState extends ConsumerState<QuoteArrivalScreen> {
                         Row(
                           children: [
                             expired
-                                ? const QuoteChip(
-                                    label: 'انتهت صلاحيته',
+                                ? QuoteChip(
+                                    label: l10n.quoteWasExpired,
                                     tone: QuoteChipTone.warn,
                                     dot: true,
                                   )
-                                : const QuoteChip(
-                                    label: 'جاهز للمراجعة',
+                                : QuoteChip(
+                                    label: l10n.readyToReview,
                                     tone: QuoteChipTone.ok,
                                     dot: true,
                                   ),
                             const Spacer(),
                             Text(
-                              'عرض ${quoteSealNoAr(d.offerNumber, d.issuedAt)}',
+                              l10n.quoteRowValidOffer(
+                                quoteSealNo(f, d.offerNumber, d.issuedAt),
+                              ),
                               style: AppText.of(context).body.copyWith(color: AppColors.heading),
                             ),
                           ],
@@ -160,23 +167,30 @@ class _QuoteArrivalScreenState extends ConsumerState<QuoteArrivalScreen> {
                         ),
                         const SizedBox(height: 10),
                         QuoteRow(
-                          label: 'الأوضة',
-                          value: d.roomName.isEmpty ? '—' : d.roomName,
+                          label: l10n.theRoom,
+                          value: d.roomName.isEmpty
+                              ? '—'
+                              : localizedRoomName(
+                                  l10n,
+                                  roomKey: roomKeyFor(d.roomName),
+                                  nameAr: d.roomName,
+                                  isArabic: f.isArabic,
+                                ),
                           divider: true,
                         ),
                         QuoteRow(
-                          label: 'تاريخ العرض',
-                          value: quoteDateAr(d.issuedAt),
+                          label: l10n.quoteDate,
+                          value: f.date(d.issuedAt?.toIso8601String()),
                           divider: true,
                         ),
                         QuoteRow(
-                          label: 'البنود',
-                          value: '${quoteNumAr(d.items.length)} بنود',
+                          label: l10n.itemsLabel,
+                          value: l10n.itemsCount(f.digits(d.items.length)),
                           divider: true,
                         ),
                         QuoteRow(
-                          label: 'صالح لحد',
-                          value: quoteDateFromIsoAr(d.validUntil),
+                          label: l10n.quoteValidUntil,
+                          value: quoteDateFromIso(f, d.validUntil),
                           divider: true,
                         ),
                       ],
@@ -188,7 +202,7 @@ class _QuoteArrivalScreenState extends ConsumerState<QuoteArrivalScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         QuoteAmountBlock(
-                          label: 'إجمالي العرض',
+                          label: l10n.quoteTotal,
                           amount: d.total,
                         ),
                         const SizedBox(height: 10),
@@ -210,8 +224,8 @@ class _QuoteArrivalScreenState extends ConsumerState<QuoteArrivalScreen> {
                           )
                         else
                           QuoteRow(
-                            label: 'الدفعات',
-                            value: 'لسه متقسمتش',
+                            label: l10n.paymentsLabel,
+                            value: l10n.notSplitYet,
                             divider: true,
                           ),
                       ],
@@ -223,21 +237,21 @@ class _QuoteArrivalScreenState extends ConsumerState<QuoteArrivalScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'تقدر تعمل إيه هنا',
+                          l10n.whatYouCanDoHere,
                           style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
                         ),
                         SizedBox(height: 10),
                         _ActionHint(
                           icon: Icons.receipt_long_outlined,
-                          text: 'راجع البنود والمواصفات والضمان قبل ما تقرر',
+                          text: l10n.arrivalHint1,
                         ),
                         _ActionHint(
                           icon: Icons.edit_outlined,
-                          text: 'اطلب تعديل على السعر أو الخامة قبل التأكيد',
+                          text: l10n.arrivalHint2,
                         ),
                         _ActionHint(
                           icon: Icons.check_circle_outline,
-                          text: 'أكد العرض وادفع الدفعة الأولى عشان نبدأ',
+                          text: l10n.arrivalHint3,
                           last: true,
                         ),
                       ],
@@ -258,7 +272,7 @@ class _QuoteArrivalScreenState extends ConsumerState<QuoteArrivalScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     QuotePrimaryButton(
-                      label: expired ? 'شوف العرض' : 'افتح عرض السعر',
+                      label: expired ? l10n.seeTheQuote : l10n.openTheQuote,
                       onTap: () => context.pushReplacement(
                         expired
                             ? '/quote/$versionId/expired'
@@ -267,7 +281,7 @@ class _QuoteArrivalScreenState extends ConsumerState<QuoteArrivalScreen> {
                     ),
                     const SizedBox(height: 2),
                     QuoteGhostButton(
-                      label: 'مش دلوقتي',
+                      label: l10n.notNow,
                       onTap: () => context.pop(),
                     ),
                   ],

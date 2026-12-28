@@ -699,5 +699,70 @@
   "rejectQuote": "ارفض العرض",
   "changeRequestEmpty": "قولنا إيه اللي عايز تعدّله الأول.",
   "changeRequestSent": "وصل طلبك. هيراجعوا ويبعتولك عرض جديد بنفس البنود.",
-  "quoteRejected": "اتقفل العرض. تقدر تطلب عرض جديد في أي وقت."
+  "quoteRejected": "اتقفل العرض. تقدر تطلب عرض جديد في أي وقت.",
+  "newQuoteArrived": "عرض سعر جديد",
+  "quoteReadyToReview": "عرضك جاهز للمراجعة",
+  "quoteArrivalIntro": "فريق عمران راجع طلبك وحسب السعر. بص على البنود والمواصفات، ولو كل حاجة تمام أكده عشان نبدأ التنفيذ.",
+  "readyToReview": "جاهز للمراجعة",
+  "quoteDate": "تاريخ العرض",
+  "itemsLabel": "البنود",
+  "itemsCount": "{count} بنود",
+  "@itemsCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "quoteValidUntil": "صالح لحد",
+  "quoteTotal": "إجمالي العرض",
+  "paymentsLabel": "الدفعات",
+  "notSplitYet": "لسه متقسمتش",
+  "whatYouCanDoHere": "تقدر تعمل إيه هنا",
+  "arrivalHint1": "راجع البنود والمواصفات والضمان قبل ما تقرر",
+  "arrivalHint2": "اطلب تعديل على السعر أو الخامة قبل التأكيد",
+  "arrivalHint3": "أكد العرض وادفع الدفعة الأولى عشان نبدأ",
+  "seeTheQuote": "شوف العرض",
+  "openTheQuote": "افتح عرض السعر",
+  "notNow": "مش دلوقتي",
+  "payVodafoneCash": "فودافون كاش",
+  "payVodafoneCashNote": "تحويل فوري من المحفظة",
+  "payInstapay": "إنستاباي",
+  "payInstapayNote": "من حسابك البنكي",
+  "payCashWorkshop": "كاش في الورشة",
+  "payCashWorkshopNote": "بعد المعاينة والاتفاق النهائي",
+  "errQuoteNotSplit": "العرض لسه مش متقسم دفعات. كلّم الفريق.",
+  "errAcceptTermsFirst": "لازم توافق على الشروط الأول.",
+  "errSplitUnder": "النسب لازم تجمع ١٠٠٪، الناقص {missing}٪. كلّم الفريق.",
+  "@errSplitUnder": {
+    "placeholders": {
+      "missing": {
+        "type": "String"
+      }
+    }
+  },
+  "errSplitOver": "النسب تعدّت ١٠٠٪. كلّم الفريق.",
+  "closeSheet": "اقفل",
+  "confirmTheRequest": "تأكيد الطلب",
+  "payFirstToStart": "هتدفع الدفعة الأولى دلوقتي عشان نبدأ التنفيذ.",
+  "firstOfThree": "الدفعة الأولى من {count} دفعات · من إجمالي {total}",
+  "@firstOfThree": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "agreeToTerms": "أوافق على شروط التنفيذ والاستبدال",
+  "payFirstAndStart": "ادفع الدفعة الأولى وابدأ التنفيذ",
+  "errSplitWrongBlock": "نسب الدفعات في العرض مش مظبوطة، فمش هينفع نبدأ التنفيذ قبل ما الورشة تظبطها.",
+  "errSplitMissingBlock": "العرض لسه مش متقسم دفعات، فمش هينفع نبدأ التنفيذ قبل ما الورشة تكتب نسب الدفعات.",
+  "talkToTeamInChat": "كلّم الفريق في المحادثة",
+  "confirmTermsPrefix": "بالتأكيد أنت موافق على شروط التنفيذ و",
+  "confirmTermsBold": "الاستبدال.",
+  "confirmTermsSuffix": "\nهيوصلك إيصال الدفع على الواتساب فورًا.",
+  "currencyEgpShort": "ج.م"
 }
