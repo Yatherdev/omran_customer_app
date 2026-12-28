@@ -6931,6 +6931,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'المحتويات'**
   String get contentsLabel;
+
+  /// No description provided for @roomNotInRequest.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأوضة مش موجودة في الطلب'**
+  String get roomNotInRequest;
+
+  /// No description provided for @chatToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'النهاردة'**
+  String get chatToday;
+
+  /// No description provided for @chatYesterday.
+  ///
+  /// In ar, this message translates to:
+  /// **'أمس'**
+  String get chatYesterday;
 }
 
 class _AppLocalizationsDelegate

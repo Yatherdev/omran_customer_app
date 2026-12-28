@@ -157,7 +157,7 @@ class _RoomSizeScreenState extends ConsumerState<RoomSizeScreen> {
     if (widget.index >= state.rooms.length) {
       setState(() {
         _loading = false;
-        _error = 'الأوضة مش موجودة في الطلب';
+        _error = AppLocalizations.of(context).roomNotInRequest;
       });
       return;
     }

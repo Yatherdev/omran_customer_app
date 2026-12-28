@@ -3748,4 +3748,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get contentsLabel => 'المحتويات';
+
+  @override
+  String get roomNotInRequest => 'الأوضة مش موجودة في الطلب';
+
+  @override
+  String get chatToday => 'النهاردة';
+
+  @override
+  String get chatYesterday => 'أمس';
 }

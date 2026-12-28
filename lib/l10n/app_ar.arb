@@ -1663,5 +1663,8 @@
   "areaStreetHint": "المنطقة والشارع",
   "saveAndContinue": "حفظ ومتابعة",
   "inShort": "باختصار",
-  "contentsLabel": "المحتويات"
+  "contentsLabel": "المحتويات",
+  "roomNotInRequest": "الأوضة مش موجودة في الطلب",
+  "chatToday": "النهاردة",
+  "chatYesterday": "أمس"
 }

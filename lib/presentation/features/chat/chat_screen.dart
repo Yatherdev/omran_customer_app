@@ -287,7 +287,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                   for (final m in items) {
                     final day = _dayKey(m.createdAt);
                     final label = day != lastDay
-                        ? _dayLabel(m.createdAt)
+                        ? _dayLabel(context, m.createdAt)
                         : null;
                     lastDay = day;
                     final path = m.mediaPath;
@@ -353,14 +353,15 @@ String _dayKey(String iso) {
   return '${d.year}-${d.month}-${d.day}';
 }
 
-String _dayLabel(String iso) {
+String _dayLabel(BuildContext context, String iso) {
   final d = DateTime.tryParse(iso)?.toLocal();
   if (d == null) return '';
   final now = DateTime.now();
   final today = DateTime(now.year, now.month, now.day);
   final day = DateTime(d.year, d.month, d.day);
   final diff = today.difference(day).inDays;
-  if (diff == 0) return 'النهاردة';
-  if (diff == 1) return 'أمس';
-  return formatDateAr(iso);
+  final l10n = AppLocalizations.of(context);
+  if (diff == 0) return l10n.chatToday;
+  if (diff == 1) return l10n.chatYesterday;
+  return AppFormats.of(l10n.localeName).date(iso);
 }

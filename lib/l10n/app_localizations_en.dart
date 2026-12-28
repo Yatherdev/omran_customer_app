@@ -3833,4 +3833,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get contentsLabel => 'Contents';
+
+  @override
+  String get roomNotInRequest => 'This room is not in the request';
+
+  @override
+  String get chatToday => 'Today';
+
+  @override
+  String get chatYesterday => 'Yesterday';
 }

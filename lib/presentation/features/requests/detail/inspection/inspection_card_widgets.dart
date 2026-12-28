@@ -6,18 +6,10 @@ class _InspectionStep extends StatelessWidget {
   final int index;
   final String label;
 
-  static const List<String> _numerals = [
-    '١',
-    '٢',
-    '٣',
-    '٤',
-    '٥',
-    '٦',
-    '٧',
-    '٨',
-    '٩',
-    '١٠',
-  ];
+  /// أرقام بلغة الواجهة — لاتينية في الإنجليزي.
+  static String _numeral(BuildContext context, int index) =>
+      AppFormats.of(AppLocalizations.of(context).localeName)
+          .digits(index.clamp(1, 10));
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +34,7 @@ class _InspectionStep extends StatelessWidget {
             border: Border.all(color: AppColors.brass.withValues(alpha: 0.55)),
           ),
           child: Text(
-            _numerals[(index - 1).clamp(0, _numerals.length - 1)],
+            _numeral(context, index),
             style: text.caption.copyWith(
               color: AppColors.labelSection,
               fontWeight: FontWeight.w700,

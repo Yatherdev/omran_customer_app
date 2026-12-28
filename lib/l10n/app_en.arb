@@ -1663,5 +1663,8 @@
   "areaStreetHint": "Area and street",
   "saveAndContinue": "Save and continue",
   "inShort": "In short",
-  "contentsLabel": "Contents"
+  "contentsLabel": "Contents",
+  "roomNotInRequest": "This room is not in the request",
+  "chatToday": "Today",
+  "chatYesterday": "Yesterday"
 }
