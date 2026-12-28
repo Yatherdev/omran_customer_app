@@ -166,3 +166,57 @@ String receiptAmountLine(num amount) => formatEgp(amount);
 
 /// نص التفقيط مع كلمة «جنيه مصري» لو الرقم كله أصفار مرتبة أعلى من الجنيه.
 String tafqitReceipt(num amount) => tafqitEgp(amount);
+
+// ---------------------------------------------------------------------------
+// English amount in words.
+//
+// Same job as `tafqitEgp`, for the English receipt line. The Arabic path never
+// goes through here, so nothing in the Arabic receipt changes.
+
+const List<String> _enOnes = <String>[
+  '', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine',
+  'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen',
+  'seventeen', 'eighteen', 'nineteen',
+];
+
+const List<String> _enTens = <String>[
+  '', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty',
+  'ninety',
+];
+
+String _enUnder1000(int n) {
+  if (n <= 0) return '';
+  if (n < 20) return _enOnes[n];
+  if (n < 100) {
+    final t = _enTens[n ~/ 10];
+    final r = n % 10;
+    return r == 0 ? t : '$t-${_enOnes[r]}';
+  }
+  final hundreds = '${_enOnes[n ~/ 100]} hundred';
+  final rest = n % 100;
+  return rest == 0 ? hundreds : '$hundreds and ${_enUnder1000(rest)}';
+}
+
+String _enWords(int n) {
+  if (n == 0) return 'zero';
+  final parts = <String>[];
+  final millions = n ~/ 1000000;
+  final thousands = (n % 1000000) ~/ 1000;
+  final rest = n % 1000;
+  if (millions > 0) {
+    parts.add('${_enUnder1000(millions)} million');
+  }
+  if (thousands > 0) {
+    parts.add('${_enUnder1000(thousands)} thousand');
+  }
+  if (rest > 0) parts.add(_enUnder1000(rest));
+  return parts.join(' ');
+}
+
+/// «Twelve thousand Egyptian pounds only» — نفس سطر التفقيط بالإنجليزي.
+String tafqitEgpEn(num amount) {
+  final whole = amount.round();
+  final words = _enWords(whole.abs());
+  final pounds = whole == 1 ? 'Egyptian pound' : 'Egyptian pounds';
+  return '${words[0].toUpperCase()}${words.substring(1)} $pounds only';
+}

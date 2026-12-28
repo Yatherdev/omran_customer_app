@@ -203,7 +203,11 @@ class _ReceiptSheet extends StatelessWidget {
                       ),
                       SizedBox(height: s.d(4)),
                       Text(
-                        tafqitEgp(receipt.amountEgp),
+                        AppFormats.of(
+                                    AppLocalizations.of(context).localeName)
+                                .isArabic
+                            ? tafqitEgp(receipt.amountEgp)
+                            : tafqitEgpEn(receipt.amountEgp),
                         style: text.meta.copyWith(color: AppColors.muted),
                       ),
                     ],
