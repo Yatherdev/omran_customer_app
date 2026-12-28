@@ -2497,6 +2497,138 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'طلبك'**
   String get yourRequest;
+
+  /// No description provided for @weCouldnTLoadPhotos.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نحمّل صورك، جرّب تاني.'**
+  String get weCouldnTLoadPhotos;
+
+  /// No description provided for @cameraPermissionNeeded.
+  ///
+  /// In ar, this message translates to:
+  /// **'التطبيق محتاج إذن الكاميرا والصور. افتح إعدادات الموبايل واسمح بيهم.'**
+  String get cameraPermissionNeeded;
+
+  /// No description provided for @weCouldnTOpenCamera.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نفتح الكاميرا، جرّب تاني.'**
+  String get weCouldnTOpenCamera;
+
+  /// No description provided for @uploadAtLeastOnePhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'ارفع صورة واحدة على الأقل من الأوضة'**
+  String get uploadAtLeastOnePhoto;
+
+  /// No description provided for @weCouldnTSavePhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نحفظ الصورة، جرّب تاني.'**
+  String get weCouldnTSavePhoto;
+
+  /// No description provided for @deleteThisPhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحذف الصورة؟'**
+  String get deleteThisPhoto;
+
+  /// No description provided for @photoWillBeRemoved.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصورة هتتشال من الطلب.'**
+  String get photoWillBeRemoved;
+
+  /// No description provided for @delete.
+  ///
+  /// In ar, this message translates to:
+  /// **'احذف'**
+  String get delete;
+
+  /// No description provided for @designPhotos.
+  ///
+  /// In ar, this message translates to:
+  /// **'صور التصميم'**
+  String get designPhotos;
+
+  /// No description provided for @onePhotoIsEnough.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة واحدة كفاية نبدأ بيها. ولو عاجبك التفصيل في صورة والمقاس في صورة تانية، ارفعهم كلهم.'**
+  String get onePhotoIsEnough;
+
+  /// No description provided for @uploadRoomPhotosFrom.
+  ///
+  /// In ar, this message translates to:
+  /// **'ارفع صور الأوضة من جهازك'**
+  String get uploadRoomPhotosFrom;
+
+  /// No description provided for @jPGOrPNGUp.
+  ///
+  /// In ar, this message translates to:
+  /// **'JPG أو PNG · لحد ٨ صور'**
+  String get jPGOrPNGUp;
+
+  /// No description provided for @photosStayPhoneWe.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورك مش بتتشال من عندك. بنستخدمها في الطلب بس.'**
+  String get photosStayPhoneWe;
+
+  /// No description provided for @weCouldnTLoad4.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نحمّل رقم طلبك، جرّب تاني.'**
+  String get weCouldnTLoad4;
+
+  /// No description provided for @weCouldnTPrepare.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نجهّز الورقة، جرّب تاني.'**
+  String get weCouldnTPrepare;
+
+  /// No description provided for @within.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلال '**
+  String get within;
+
+  /// No description provided for @afterReviewWithIts.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد المراجعة، ومكتوب فيه تاريخ انتهاء صلاحيته'**
+  String get afterReviewWithIts;
+
+  /// No description provided for @roomPhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة {room}'**
+  String roomPhoto(Object room);
+
+  /// No description provided for @continueToRoomPhotoNotes.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمّل لملاحظات صور {room}'**
+  String continueToRoomPhotoNotes(Object room);
+
+  /// No description provided for @uploadingCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنرفع {done} من {total}'**
+  String uploadingCount(Object done, Object total);
+
+  /// No description provided for @withinText.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلال {duration}'**
+  String withinText(Object duration);
+
+  /// No description provided for @continueButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمّل'**
+  String get continueButton;
 }
 
 class _AppLocalizationsDelegate

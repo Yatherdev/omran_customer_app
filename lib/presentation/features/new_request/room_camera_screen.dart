@@ -26,6 +26,7 @@ import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/formatters.dart';
 import '../../../widgets/omran_dialogs.dart';
+import '../../../l10n/app_localizations.dart';
 
 class RoomCameraScreen extends ConsumerStatefulWidget {
   const RoomCameraScreen({
@@ -54,6 +55,22 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
   bool _loading = true;
   bool _busy = false;
   String? _error;
+
+  /// رسالة جاهزة للعرض من غير context — بتتحوّل للغة وقت الرسم.
+  _CameraMsg? _msg;
+
+  String? _messageFor(AppLocalizations l10n) {
+    if (_error != null) return _error;
+    return switch (_msg) {
+      null => null,
+      _CameraMsg.roomMissing => l10n.roomNotFoundRestart,
+      _CameraMsg.loadPhotosFailed => l10n.weCouldnTLoadPhotos,
+      _CameraMsg.cameraPermission => l10n.cameraPermissionNeeded,
+      _CameraMsg.cameraFailed => l10n.weCouldnTOpenCamera,
+      _CameraMsg.needOnePhoto => l10n.uploadAtLeastOnePhoto,
+      _CameraMsg.savePhotoFailed => l10n.weCouldnTSavePhoto,
+    };
+  }
 
   // الصور والأوضة من الكنترولر — الشاشة مابتمسكش بيانات طلب.
   JourneyState get _journey =>
@@ -91,7 +108,7 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
       // مفيش طلب: مفيش أوضة. الترتيب بقى أوضة الأول وبعدها صور.
       setState(() {
         _loading = false;
-        _error = 'الأوضة مش موجودة، ابدأ من اختيار الأوضة';
+        _msg = _CameraMsg.roomMissing;
       });
       return;
     }
@@ -101,24 +118,23 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
     if (!state.loaded) {
       setState(() {
         _loading = false;
-        _error = state.readFailed
-            ? state.error!
-            : 'مش قادرين نحمّل صورك، جرّب تاني.';
+        _error = state.readFailed ? state.error! : null;
+        _msg = state.readFailed ? null : _CameraMsg.loadPhotosFailed;
       });
       return;
     }
     if (widget.index >= state.rooms.length) {
       setState(() {
         _loading = false;
-        _error = state.readFailed
-            ? state.error!
-            : 'الأوضة مش موجودة، ابدأ من اختيار الأوضة';
+        _error = state.readFailed ? state.error! : null;
+        _msg = state.readFailed ? null : _CameraMsg.roomMissing;
       });
       return;
     }
     setState(() {
       _loading = false;
       _error = null;
+      _msg = null;
     });
     await _loadUrls();
   }
@@ -167,12 +183,18 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
       // الإعدادات، مش إن التطبيق «مش شغال».
       final denied = e.code.contains('access_denied') ||
           e.code.contains('permission');
-      setState(() => _error = denied
-          ? 'التطبيق محتاج إذن الكاميرا والصور. افتح إعدادات الموبايل واسمح بيهم.'
-          : 'مش قادرين نفتح الكاميرا، جرّب تاني.');
+      setState(() {
+        _error = null;
+        _msg = denied ? _CameraMsg.cameraPermission : _CameraMsg.cameraFailed;
+      });
     } catch (e) {
       logError('room_camera_screen._pick', e);
-      if (mounted) setState(() => _error = 'مش قادرين نفتح الكاميرا، جرّب تاني.');
+      if (mounted) {
+        setState(() {
+          _error = null;
+          _msg = _CameraMsg.cameraFailed;
+        });
+      }
     }
   }
 
@@ -184,7 +206,7 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
     final requestId = _requestId;
     if (requestId == null) {
       // مفيش طلب = مفيش أوضة. الترتيب بقى: اختيار الأوضة الأول، وبعدها الصور.
-      throw StateError('الأوضة مش موجودة، ابدأ من اختيار الأوضة');
+      throw StateError('room_missing');
     }
     final pending = List<XFile>.from(_local);
     if (pending.isEmpty) return const <String>[];
@@ -227,7 +249,10 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
   Future<void> _next() async {
     // صورة الأوضة إجبارية: مفيش أوضة بتكمّل من غير صورة واحدة على الأقل.
     if (_photos.isEmpty && _local.isEmpty) {
-      setState(() => _error = 'ارفع صورة واحدة على الأقل من الأوضة');
+      setState(() {
+        _error = null;
+        _msg = _CameraMsg.needOnePhoto;
+      });
       return;
     }
     setState(() => _busy = true);
@@ -243,18 +268,24 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
       pushOnce(context, '/request/${widget.requestId}/room/${widget.index}/photo-notes');
     } catch (e) {
       logError('room_camera_screen._next', e);
-      if (mounted) setState(() => _error = 'مش قادرين نحفظ الصورة، جرّب تاني.');
+      if (mounted) {
+        setState(() {
+          _error = null;
+          _msg = _CameraMsg.savePhotoFailed;
+        });
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
   Future<void> _remove(RequestPhoto photo) async {
+    final l10n = AppLocalizations.of(context);
     final ok = await showAppConfirmDialog(
       context,
-      title: 'تحذف الصورة؟',
-      message: 'الصورة هتتشال من الطلب.',
-      confirmLabel: 'احذف',
+      title: l10n.deleteThisPhoto,
+      message: l10n.photoWillBeRemoved,
+      confirmLabel: l10n.delete,
     );
     if (ok != true) return;
     await ref.read(requestRepositoryProvider).deletePhoto(photo);
@@ -265,6 +296,8 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final f = AppFormats.of(l10n.localeName);
     // اشتراك في الكنترولر: أي تغيير في الطلب بيرسم الشاشة تاني.
     // الاشتراك في اللي الشاشة بترسمه بس: تغيّر «بيتحفظ/اتحفظ» في الهيدر
     // مش بيعيد بناء الشاشة كلها مع كل دوسة.
@@ -274,15 +307,18 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
     // فوق المحتوى، ومحتوى الرفع بيفضل معروض دايماً.
     return AppFlowBody(
       busy: _busy,
-      banner: _error == null
+      banner: _messageFor(l10n) == null
           ? null
           : OmranBanner(
-              message: _error!,
+              message: _messageFor(l10n)!,
               tone: OmranBannerTone.danger,
               iconPaths: OmranIcons.alert,
-              actionLabel: 'جرّب تاني',
+              actionLabel: l10n.retry,
               onAction: () {
-                setState(() => _error = null);
+                setState(() {
+                  _error = null;
+                  _msg = null;
+                });
                 _read();
               },
             ),
@@ -293,15 +329,15 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
                   children: <Widget>[
                     AppHero(
                       title: _roomName.isEmpty
-                          ? 'صور التصميم'
-                          : 'صورة $_roomName',
+                          ? l10n.designPhotos
+                          : l10n.roomPhoto(_roomName),
                       message:
-                          'صورة واحدة كفاية نبدأ بيها. ولو عاجبك التفصيل في صورة والمقاس في صورة تانية، ارفعهم كلهم.',
+                          l10n.onePhotoIsEnough,
                     ),
                     const SizedBox(height: AppSpace.x4),
                     AppDropZone(
-                      label: 'ارفع صور الأوضة من جهازك',
-                      hint: 'JPG أو PNG · لحد ٨ صور',
+                      label: l10n.uploadRoomPhotosFrom,
+                      hint: l10n.jPGOrPNGUp,
                       iconPaths: OmranIcons.upload,
                       onTap: _pick,
                     ),
@@ -329,27 +365,38 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
                       Padding(
                         padding: const EdgeInsets.only(top: AppSpace.x2),
                         child: Text(
-                          'بنرفع ${arDigits(_uploaded)} من ${arDigits(_uploadTotal)}',
+                          l10n.uploadingCount(f.digits(_uploaded), f.digits(_uploadTotal)),
                           style: AppText.of(context).caption.copyWith(color: AppColors.muted)
                               .copyWith(color: AppColors.ink2),
                         ),
                       ),
                     const SizedBox(height: AppSpace.x3),
-                    const OmranBanner(
-                      message: 'صورك مش بتتشال من عندك. بنستخدمها في الطلب بس.',
+                    OmranBanner(
+                      message: l10n.photosStayPhoneWe,
                       tone: OmranBannerTone.info,
                       iconPaths: OmranIcons.info,
                     ),
                   ],
                 ),
       primary: AppButton(
-        label: _roomName.isEmpty ? 'كمّل' : 'كمّل لملاحظات صور $_roomName',
+        label: _roomName.isEmpty ? l10n.continueButton : l10n.continueToRoomPhotoNotes(_roomName),
         onPressed: _loading || _busy ? null : _next,
       ),
       secondary: AppButtonSecondary(
-        label: 'رجوع',
+        label: l10n.back,
         onPressed: () => goBack(context),
       ),
     );
   }
+}
+
+/// رسالة جاهزة للعرض بتتحوّل للغة وقت الرسم، عشان الشاشة تقدر تقرأ من
+/// initState من غير context.
+enum _CameraMsg {
+  roomMissing,
+  loadPhotosFailed,
+  cameraPermission,
+  cameraFailed,
+  needOnePhoto,
+  savePhotoFailed,
 }

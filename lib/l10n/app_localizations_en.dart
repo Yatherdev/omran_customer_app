@@ -1263,4 +1263,88 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get yourRequest => 'your request';
+
+  @override
+  String get weCouldnTLoadPhotos =>
+      'We couldn\'t load your photos. Please try again.';
+
+  @override
+  String get cameraPermissionNeeded =>
+      'The app needs camera and photo access. Open your phone settings and allow them.';
+
+  @override
+  String get weCouldnTOpenCamera =>
+      'We couldn\'t open the camera. Please try again.';
+
+  @override
+  String get uploadAtLeastOnePhoto => 'Upload at least one photo of the room';
+
+  @override
+  String get weCouldnTSavePhoto =>
+      'We couldn\'t save the photo. Please try again.';
+
+  @override
+  String get deleteThisPhoto => 'Delete this photo?';
+
+  @override
+  String get photoWillBeRemoved =>
+      'The photo will be removed from the request.';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get designPhotos => 'Design photos';
+
+  @override
+  String get onePhotoIsEnough =>
+      'One photo is enough to start. If you like the detail in one and the measurement in another, upload them all.';
+
+  @override
+  String get uploadRoomPhotosFrom => 'Upload the room photos from your phone';
+
+  @override
+  String get jPGOrPNGUp => 'JPG or PNG · up to 8 photos';
+
+  @override
+  String get photosStayPhoneWe =>
+      'Your photos stay on your phone. We only use them for the request.';
+
+  @override
+  String get weCouldnTLoad4 =>
+      'We couldn\'t load your order number. Please try again.';
+
+  @override
+  String get weCouldnTPrepare =>
+      'We couldn\'t prepare the sheet. Please try again.';
+
+  @override
+  String get within => 'Within ';
+
+  @override
+  String get afterReviewWithIts =>
+      'After the review, with its expiry date on it';
+
+  @override
+  String roomPhoto(Object room) {
+    return 'Photo of $room';
+  }
+
+  @override
+  String continueToRoomPhotoNotes(Object room) {
+    return 'Continue to photo notes for $room';
+  }
+
+  @override
+  String uploadingCount(Object done, Object total) {
+    return 'Uploading $done of $total';
+  }
+
+  @override
+  String withinText(Object duration) {
+    return 'Within $duration';
+  }
+
+  @override
+  String get continueButton => 'Continue';
 }

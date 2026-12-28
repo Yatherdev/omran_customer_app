@@ -1246,4 +1246,82 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get yourRequest => 'طلبك';
+
+  @override
+  String get weCouldnTLoadPhotos => 'مش قادرين نحمّل صورك، جرّب تاني.';
+
+  @override
+  String get cameraPermissionNeeded =>
+      'التطبيق محتاج إذن الكاميرا والصور. افتح إعدادات الموبايل واسمح بيهم.';
+
+  @override
+  String get weCouldnTOpenCamera => 'مش قادرين نفتح الكاميرا، جرّب تاني.';
+
+  @override
+  String get uploadAtLeastOnePhoto => 'ارفع صورة واحدة على الأقل من الأوضة';
+
+  @override
+  String get weCouldnTSavePhoto => 'مش قادرين نحفظ الصورة، جرّب تاني.';
+
+  @override
+  String get deleteThisPhoto => 'تحذف الصورة؟';
+
+  @override
+  String get photoWillBeRemoved => 'الصورة هتتشال من الطلب.';
+
+  @override
+  String get delete => 'احذف';
+
+  @override
+  String get designPhotos => 'صور التصميم';
+
+  @override
+  String get onePhotoIsEnough =>
+      'صورة واحدة كفاية نبدأ بيها. ولو عاجبك التفصيل في صورة والمقاس في صورة تانية، ارفعهم كلهم.';
+
+  @override
+  String get uploadRoomPhotosFrom => 'ارفع صور الأوضة من جهازك';
+
+  @override
+  String get jPGOrPNGUp => 'JPG أو PNG · لحد ٨ صور';
+
+  @override
+  String get photosStayPhoneWe =>
+      'صورك مش بتتشال من عندك. بنستخدمها في الطلب بس.';
+
+  @override
+  String get weCouldnTLoad4 => 'مش قادرين نحمّل رقم طلبك، جرّب تاني.';
+
+  @override
+  String get weCouldnTPrepare => 'مش قادرين نجهّز الورقة، جرّب تاني.';
+
+  @override
+  String get within => 'خلال ';
+
+  @override
+  String get afterReviewWithIts =>
+      'بعد المراجعة، ومكتوب فيه تاريخ انتهاء صلاحيته';
+
+  @override
+  String roomPhoto(Object room) {
+    return 'صورة $room';
+  }
+
+  @override
+  String continueToRoomPhotoNotes(Object room) {
+    return 'كمّل لملاحظات صور $room';
+  }
+
+  @override
+  String uploadingCount(Object done, Object total) {
+    return 'بنرفع $done من $total';
+  }
+
+  @override
+  String withinText(Object duration) {
+    return 'خلال $duration';
+  }
+
+  @override
+  String get continueButton => 'كمّل';
 }
