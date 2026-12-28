@@ -398,7 +398,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get whatsNext => 'What happens next';
 
   @override
-  String get technicalReview => 'Technical review of design and measurements';
+  String get technicalReview => 'Technical review';
 
   @override
   String get priceOffer => 'Price offer';
@@ -2378,4 +2378,112 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stateCancelled => 'Cancelled';
+
+  @override
+  String get reviewQuoteRequested =>
+      'Your request reached the technician. The price offer is on its way.';
+
+  @override
+  String get whyNotApproving => 'Why do you not agree?';
+
+  @override
+  String get writeWhatIsOff => 'Tell the team what does not work for you';
+
+  @override
+  String get sendReply => 'Send the reply';
+
+  @override
+  String requestNumberRef(String ref) {
+    return 'Request number $ref';
+  }
+
+  @override
+  String get loadingReview => 'Loading the review…';
+
+  @override
+  String get cannotLoadReview => 'We couldn\'t load the review';
+
+  @override
+  String get reviewInProgressBody =>
+      'The workshop is reviewing your request now. As soon as it is done, the team notes show up here.';
+
+  @override
+  String reviewTakesAbout(String hours) {
+    return 'The review takes about $hours.';
+  }
+
+  @override
+  String get underReview => 'Under review';
+
+  @override
+  String get workshopStillReviewing =>
+      'The workshop is still reviewing your request';
+
+  @override
+  String get stageReceived => 'Received';
+
+  @override
+  String get stageReceivedBody => 'We have your request';
+
+  @override
+  String get stageReviewBody => 'Technical review';
+
+  @override
+  String get stageQuote => 'The offer';
+
+  @override
+  String get stageQuoteBody => 'Price offer';
+
+  @override
+  String get whatWeGotFromYou => 'What we received from you';
+
+  @override
+  String piecesLabel(String count) {
+    return '$count pieces';
+  }
+
+  @override
+  String pieceLabel(String count) {
+    return '$count piece';
+  }
+
+  @override
+  String get photosLabel => 'Photos';
+
+  @override
+  String get reviewBeforeProduction => 'Done before manufacturing';
+
+  @override
+  String get whatComesNext => 'What comes next';
+
+  @override
+  String get reviewStep1 =>
+      'The expert reviews your photos, measurements and notes.';
+
+  @override
+  String get reviewStep2 =>
+      'If anything needs clarifying, the question arrives here on this screen.';
+
+  @override
+  String get reviewStep3 =>
+      'After that the price offer arrives with clear items and one total.';
+
+  @override
+  String get notifyWhenReviewDone =>
+      'You get a notification as soon as the review is done.';
+
+  @override
+  String get reviewDoneNoNotes => 'The review finished with no notes';
+
+  @override
+  String get expertReviewedNoChanges =>
+      'The expert reviewed the request and nothing needs changing.';
+
+  @override
+  String get inspectionDone => 'The inspection is done';
+
+  @override
+  String dayLabel(String date) {
+    return 'On $date';
+  }
 }

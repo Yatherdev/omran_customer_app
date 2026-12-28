@@ -128,7 +128,7 @@
   "requestType": "Request type",
   "time": "Time",
   "whatsNext": "What happens next",
-  "technicalReview": "Technical review of design and measurements",
+  "technicalReview": "Technical review",
   "priceOffer": "Price offer",
   "shareRequestPdf": "Share your request PDF",
   "trackRequest": "Track your request",
@@ -1024,5 +1024,70 @@
   "stateUnderReview": "Waiting for the workshop to confirm",
   "statePaid": "Paid",
   "stateRejected": "Needs a new upload",
-  "stateCancelled": "Cancelled"
+  "stateCancelled": "Cancelled",
+  "reviewQuoteRequested": "Your request reached the technician. The price offer is on its way.",
+  "whyNotApproving": "Why do you not agree?",
+  "writeWhatIsOff": "Tell the team what does not work for you",
+  "sendReply": "Send the reply",
+  "requestNumberRef": "Request number {ref}",
+  "@requestNumberRef": {
+    "placeholders": {
+      "ref": {
+        "type": "String"
+      }
+    }
+  },
+  "loadingReview": "Loading the review…",
+  "cannotLoadReview": "We couldn't load the review",
+  "reviewInProgressBody": "The workshop is reviewing your request now. As soon as it is done, the team notes show up here.",
+  "reviewTakesAbout": "The review takes about {hours}.",
+  "@reviewTakesAbout": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "underReview": "Under review",
+  "workshopStillReviewing": "The workshop is still reviewing your request",
+  "stageReceived": "Received",
+  "stageReceivedBody": "We have your request",
+  "stageReviewBody": "Technical review",
+  "stageQuote": "The offer",
+  "stageQuoteBody": "Price offer",
+  "whatWeGotFromYou": "What we received from you",
+  "piecesLabel": "{count} pieces",
+  "@piecesLabel": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "pieceLabel": "{count} piece",
+  "@pieceLabel": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "photosLabel": "Photos",
+  "reviewBeforeProduction": "Done before manufacturing",
+  "whatComesNext": "What comes next",
+  "reviewStep1": "The expert reviews your photos, measurements and notes.",
+  "reviewStep2": "If anything needs clarifying, the question arrives here on this screen.",
+  "reviewStep3": "After that the price offer arrives with clear items and one total.",
+  "notifyWhenReviewDone": "You get a notification as soon as the review is done.",
+  "reviewDoneNoNotes": "The review finished with no notes",
+  "expertReviewedNoChanges": "The expert reviewed the request and nothing needs changing.",
+  "inspectionDone": "The inspection is done",
+  "dayLabel": "On {date}",
+  "@dayLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

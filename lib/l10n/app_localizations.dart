@@ -869,7 +869,7 @@ abstract class AppLocalizations {
   /// No description provided for @technicalReview.
   ///
   /// In ar, this message translates to:
-  /// **'مراجعة فنية للتصميم والمقاسات'**
+  /// **'المراجعة الفنية'**
   String get technicalReview;
 
   /// No description provided for @priceOffer.
@@ -4405,6 +4405,186 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ملغية'**
   String get stateCancelled;
+
+  /// No description provided for @reviewQuoteRequested.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصل طلبك للفني، هيبعتلك عرض السعر'**
+  String get reviewQuoteRequested;
+
+  /// No description provided for @whyNotApproving.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليه مش موافق؟'**
+  String get whyNotApproving;
+
+  /// No description provided for @writeWhatIsOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب للموظف إيه اللي مش مناسب'**
+  String get writeWhatIsOff;
+
+  /// No description provided for @sendReply.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابعت الرد'**
+  String get sendReply;
+
+  /// No description provided for @requestNumberRef.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب رقم {ref}'**
+  String requestNumberRef(String ref);
+
+  /// No description provided for @loadingReview.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنحمّل المراجعة…'**
+  String get loadingReview;
+
+  /// No description provided for @cannotLoadReview.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نحمّل المراجعة'**
+  String get cannotLoadReview;
+
+  /// No description provided for @reviewInProgressBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'الورشة بتراجع طلبك دلوقتي. أول ما تخلص هتشوف ملاحظات الفريق هنا.'**
+  String get reviewInProgressBody;
+
+  /// No description provided for @reviewTakesAbout.
+  ///
+  /// In ar, this message translates to:
+  /// **'المراجعة بتاخد حوالي {hours}.'**
+  String reviewTakesAbout(String hours);
+
+  /// No description provided for @underReview.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد المراجعة'**
+  String get underReview;
+
+  /// No description provided for @workshopStillReviewing.
+  ///
+  /// In ar, this message translates to:
+  /// **'الورشة لسه بتراجع طلبك'**
+  String get workshopStillReviewing;
+
+  /// No description provided for @stageReceived.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاستلام'**
+  String get stageReceived;
+
+  /// No description provided for @stageReceivedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'استلمنا طلبك'**
+  String get stageReceivedBody;
+
+  /// No description provided for @stageReviewBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'المراجعة الفنية'**
+  String get stageReviewBody;
+
+  /// No description provided for @stageQuote.
+  ///
+  /// In ar, this message translates to:
+  /// **'العرض'**
+  String get stageQuote;
+
+  /// No description provided for @stageQuoteBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض السعر'**
+  String get stageQuoteBody;
+
+  /// No description provided for @whatWeGotFromYou.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيه اللي وصلنا منك'**
+  String get whatWeGotFromYou;
+
+  /// No description provided for @piecesLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} قطعة'**
+  String piecesLabel(String count);
+
+  /// No description provided for @pieceLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} قطعة'**
+  String pieceLabel(String count);
+
+  /// No description provided for @photosLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'صور'**
+  String get photosLabel;
+
+  /// No description provided for @reviewBeforeProduction.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيتم قبل التصنيع'**
+  String get reviewBeforeProduction;
+
+  /// No description provided for @whatComesNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيه اللي جاي'**
+  String get whatComesNext;
+
+  /// No description provided for @reviewStep1.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخبير بيراجع صورك ومقاساتك وملاحظاتك.'**
+  String get reviewStep1;
+
+  /// No description provided for @reviewStep2.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو محتاج توضيح، هيبعتلك سؤال هنا في نفس الشاشة.'**
+  String get reviewStep2;
+
+  /// No description provided for @reviewStep3.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعدها بيوصلك عرض السعر ببنود واضحة وإجمالي واحد.'**
+  String get reviewStep3;
+
+  /// No description provided for @notifyWhenReviewDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'هيوصلك إشعار أول ما المراجعة تخلص.'**
+  String get notifyWhenReviewDone;
+
+  /// No description provided for @reviewDoneNoNotes.
+  ///
+  /// In ar, this message translates to:
+  /// **'المراجعة خلصت من غير ملاحظات'**
+  String get reviewDoneNoNotes;
+
+  /// No description provided for @expertReviewedNoChanges.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخبير راجع الطلب ومفيش حاجة محتاجة تعديل.'**
+  String get expertReviewedNoChanges;
+
+  /// No description provided for @inspectionDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت المعاينة بنجاح'**
+  String get inspectionDone;
+
+  /// No description provided for @dayLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم {date}'**
+  String dayLabel(String date);
 }
 
 class _AppLocalizationsDelegate

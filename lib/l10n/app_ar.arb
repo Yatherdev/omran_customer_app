@@ -128,7 +128,7 @@
   "requestType": "نوع الطلب",
   "time": "الوقت",
   "whatsNext": "اللي جاي",
-  "technicalReview": "مراجعة فنية للتصميم والمقاسات",
+  "technicalReview": "المراجعة الفنية",
   "priceOffer": "عرض السعر",
   "shareRequestPdf": "شارك طلبك PDF",
   "trackRequest": "تابع طلبك",
@@ -1024,5 +1024,70 @@
   "stateUnderReview": "بانتظار تأكيد الورشة",
   "statePaid": "مدفوعة",
   "stateRejected": "محتاج ترفع تاني",
-  "stateCancelled": "ملغية"
+  "stateCancelled": "ملغية",
+  "reviewQuoteRequested": "وصل طلبك للفني، هيبعتلك عرض السعر",
+  "whyNotApproving": "ليه مش موافق؟",
+  "writeWhatIsOff": "اكتب للموظف إيه اللي مش مناسب",
+  "sendReply": "ابعت الرد",
+  "requestNumberRef": "طلب رقم {ref}",
+  "@requestNumberRef": {
+    "placeholders": {
+      "ref": {
+        "type": "String"
+      }
+    }
+  },
+  "loadingReview": "بنحمّل المراجعة…",
+  "cannotLoadReview": "مش قادرين نحمّل المراجعة",
+  "reviewInProgressBody": "الورشة بتراجع طلبك دلوقتي. أول ما تخلص هتشوف ملاحظات الفريق هنا.",
+  "reviewTakesAbout": "المراجعة بتاخد حوالي {hours}.",
+  "@reviewTakesAbout": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "underReview": "قيد المراجعة",
+  "workshopStillReviewing": "الورشة لسه بتراجع طلبك",
+  "stageReceived": "الاستلام",
+  "stageReceivedBody": "استلمنا طلبك",
+  "stageReviewBody": "المراجعة الفنية",
+  "stageQuote": "العرض",
+  "stageQuoteBody": "عرض السعر",
+  "whatWeGotFromYou": "إيه اللي وصلنا منك",
+  "piecesLabel": "{count} قطعة",
+  "@piecesLabel": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "pieceLabel": "{count} قطعة",
+  "@pieceLabel": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "photosLabel": "صور",
+  "reviewBeforeProduction": "بيتم قبل التصنيع",
+  "whatComesNext": "إيه اللي جاي",
+  "reviewStep1": "الخبير بيراجع صورك ومقاساتك وملاحظاتك.",
+  "reviewStep2": "لو محتاج توضيح، هيبعتلك سؤال هنا في نفس الشاشة.",
+  "reviewStep3": "بعدها بيوصلك عرض السعر ببنود واضحة وإجمالي واحد.",
+  "notifyWhenReviewDone": "هيوصلك إشعار أول ما المراجعة تخلص.",
+  "reviewDoneNoNotes": "المراجعة خلصت من غير ملاحظات",
+  "expertReviewedNoChanges": "الخبير راجع الطلب ومفيش حاجة محتاجة تعديل.",
+  "inspectionDone": "تمت المعاينة بنجاح",
+  "dayLabel": "يوم {date}",
+  "@dayLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

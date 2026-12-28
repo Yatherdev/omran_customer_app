@@ -397,7 +397,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get whatsNext => 'اللي جاي';
 
   @override
-  String get technicalReview => 'مراجعة فنية للتصميم والمقاسات';
+  String get technicalReview => 'المراجعة الفنية';
 
   @override
   String get priceOffer => 'عرض السعر';
@@ -2319,4 +2319,106 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get stateCancelled => 'ملغية';
+
+  @override
+  String get reviewQuoteRequested => 'وصل طلبك للفني، هيبعتلك عرض السعر';
+
+  @override
+  String get whyNotApproving => 'ليه مش موافق؟';
+
+  @override
+  String get writeWhatIsOff => 'اكتب للموظف إيه اللي مش مناسب';
+
+  @override
+  String get sendReply => 'ابعت الرد';
+
+  @override
+  String requestNumberRef(String ref) {
+    return 'طلب رقم $ref';
+  }
+
+  @override
+  String get loadingReview => 'بنحمّل المراجعة…';
+
+  @override
+  String get cannotLoadReview => 'مش قادرين نحمّل المراجعة';
+
+  @override
+  String get reviewInProgressBody =>
+      'الورشة بتراجع طلبك دلوقتي. أول ما تخلص هتشوف ملاحظات الفريق هنا.';
+
+  @override
+  String reviewTakesAbout(String hours) {
+    return 'المراجعة بتاخد حوالي $hours.';
+  }
+
+  @override
+  String get underReview => 'قيد المراجعة';
+
+  @override
+  String get workshopStillReviewing => 'الورشة لسه بتراجع طلبك';
+
+  @override
+  String get stageReceived => 'الاستلام';
+
+  @override
+  String get stageReceivedBody => 'استلمنا طلبك';
+
+  @override
+  String get stageReviewBody => 'المراجعة الفنية';
+
+  @override
+  String get stageQuote => 'العرض';
+
+  @override
+  String get stageQuoteBody => 'عرض السعر';
+
+  @override
+  String get whatWeGotFromYou => 'إيه اللي وصلنا منك';
+
+  @override
+  String piecesLabel(String count) {
+    return '$count قطعة';
+  }
+
+  @override
+  String pieceLabel(String count) {
+    return '$count قطعة';
+  }
+
+  @override
+  String get photosLabel => 'صور';
+
+  @override
+  String get reviewBeforeProduction => 'بيتم قبل التصنيع';
+
+  @override
+  String get whatComesNext => 'إيه اللي جاي';
+
+  @override
+  String get reviewStep1 => 'الخبير بيراجع صورك ومقاساتك وملاحظاتك.';
+
+  @override
+  String get reviewStep2 => 'لو محتاج توضيح، هيبعتلك سؤال هنا في نفس الشاشة.';
+
+  @override
+  String get reviewStep3 => 'بعدها بيوصلك عرض السعر ببنود واضحة وإجمالي واحد.';
+
+  @override
+  String get notifyWhenReviewDone => 'هيوصلك إشعار أول ما المراجعة تخلص.';
+
+  @override
+  String get reviewDoneNoNotes => 'المراجعة خلصت من غير ملاحظات';
+
+  @override
+  String get expertReviewedNoChanges =>
+      'الخبير راجع الطلب ومفيش حاجة محتاجة تعديل.';
+
+  @override
+  String get inspectionDone => 'تمت المعاينة بنجاح';
+
+  @override
+  String dayLabel(String date) {
+    return 'يوم $date';
+  }
 }
