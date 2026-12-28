@@ -22,6 +22,7 @@ class QuoteHistoryRow {
     required this.total,
     required this.isCurrent,
     required this.cancelledReason,
+    this.pricingConfidence,
   });
 
   /// العرض اللي النسخة دي بتاعته. الطلب ممكن يكون فيه عرض لكل أوضة،
@@ -38,6 +39,10 @@ class QuoteHistoryRow {
   final bool isCurrent;
   final String? cancelledReason;
 
+  /// «estimate» أو «confirmed» أو null — عرض تقديري وعرض مؤكد عرضين مختلفين،
+  /// مش نسختين لبعض.
+  final String? pricingConfidence;
+
   factory QuoteHistoryRow.fromJson(Map<String, dynamic> j) => QuoteHistoryRow(
         quoteId: j['quote_id'] as String? ?? '',
         versionId: j['version_id'] as String? ?? '',
@@ -50,6 +55,10 @@ class QuoteHistoryRow {
         total: asDouble(j['total'], 0),
         isCurrent: j['is_current'] == true,
         cancelledReason: (j['cancelled_reason'] as String?)?.trim(),
+        pricingConfidence:
+            (j['pricing_confidence'] as String?)?.trim().isEmpty ?? true
+                ? null
+                : (j['pricing_confidence'] as String).trim(),
       );
 
   bool get isAccepted => status == 'accepted';
@@ -103,13 +112,18 @@ final quoteHistoryProvider = FutureProvider.autoDispose.family<List<QuoteHistory
   ];
 });
 
-/// عروض الطلب: صف واحد لكل عرض (`quote_id`) — النسخة الحالية لو موجودة،
-/// وإلا أحدث نسخة. `get_quote_history` بيرجّع كل النسخ، فمن غير الفلتر ده
-/// الطلب اللي اتعمل له تعديل بيبان كأنه عروض كتير.
+/// عروض الطلب: صف واحد لكل عرض — النسخة الحالية لو موجودة، وإلا أحدث نسخة.
+/// `get_quote_history` بيرجّع كل النسخ، فمن غير الفلتر ده الطلب اللي اتعمل له
+/// تعديل بيبان كأنه عروض كتير.
+///
+/// العرض بيتحدد بالغرفة **ونوع التسعير**: عرض تقديري وبعده عرض مؤكد عرضين
+/// مختلفين مش نسختين، فكل واحد بياخد صف. نفس الغرفة ونفس النوع = نسخ،
+/// وبيفضل منهم نسخة واحدة.
 List<QuoteHistoryRow> offersOf(List<QuoteHistoryRow> rows) {
   final byQuote = <String, QuoteHistoryRow>{};
   for (final row in rows) {
-    final key = row.quoteId.isEmpty ? row.versionId : row.quoteId;
+    final base = row.quoteId.isEmpty ? row.versionId : row.quoteId;
+    final key = '$base|${row.pricingConfidence ?? ''}';
     final current = byQuote[key];
     if (current == null) {
       byQuote[key] = row;

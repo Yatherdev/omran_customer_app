@@ -3774,4 +3774,63 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get expertReply => 'Reply';
+
+  @override
+  String get aboutBody =>
+      'We make furniture to fit your home: from the first photo you send us, to checking the measurements, to the price offer, all the way to delivery and installation.';
+
+  @override
+  String get companyDetails => 'Company details';
+
+  @override
+  String get contactNumbers => 'Contact numbers';
+
+  @override
+  String get workingHours => 'Working hours';
+
+  @override
+  String get theApp => 'The app';
+
+  @override
+  String get versionLabel => 'Version';
+
+  @override
+  String get legalSection => 'Legal';
+
+  @override
+  String get profileNameHint => 'Write your full name';
+
+  @override
+  String get profilePhoneHint =>
+      'Write a valid Egyptian mobile number (11 digits starting with 01)';
+
+  @override
+  String get profileAddressHint => 'Write your address (area and street)';
+
+  @override
+  String get completeAccount => 'Complete your account';
+
+  @override
+  String get toStart => 'To get started';
+
+  @override
+  String get letsReachYou => 'Let us know how to reach you';
+
+  @override
+  String get profileSubtitle => 'Your name, number and address. That is all.';
+
+  @override
+  String get phoneExample => '01 234 567 890';
+
+  @override
+  String get areaStreetHint => 'Area and street';
+
+  @override
+  String get saveAndContinue => 'Save and continue';
+
+  @override
+  String get inShort => 'In short';
+
+  @override
+  String get contentsLabel => 'Contents';
 }

@@ -6817,6 +6817,120 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'رد'**
   String get expertReply;
+
+  /// No description provided for @aboutBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنصنع أثاث على مقاس بيتك: من أول صورة تبعتهلنا، لمراجعة المقاسات، لعرض السعر، لحد التسليم والتركيب.'**
+  String get aboutBody;
+
+  /// No description provided for @companyDetails.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيانات الشركة'**
+  String get companyDetails;
+
+  /// No description provided for @contactNumbers.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرقام التواصل'**
+  String get contactNumbers;
+
+  /// No description provided for @workingHours.
+  ///
+  /// In ar, this message translates to:
+  /// **'مواعيد العمل'**
+  String get workingHours;
+
+  /// No description provided for @theApp.
+  ///
+  /// In ar, this message translates to:
+  /// **'التطبيق'**
+  String get theApp;
+
+  /// No description provided for @versionLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإصدار'**
+  String get versionLabel;
+
+  /// No description provided for @legalSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'قانوني'**
+  String get legalSection;
+
+  /// No description provided for @profileNameHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسمك كامل'**
+  String get profileNameHint;
+
+  /// No description provided for @profilePhoneHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب رقم موبايل مصري صحيح (١١ رقم يبدأ بـ ٠١)'**
+  String get profilePhoneHint;
+
+  /// No description provided for @profileAddressHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب عنوانك (المنطقة والشارع)'**
+  String get profileAddressHint;
+
+  /// No description provided for @completeAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمّل حسابك'**
+  String get completeAccount;
+
+  /// No description provided for @toStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'عشان نبدأ'**
+  String get toStart;
+
+  /// No description provided for @letsReachYou.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلّينا نعرف نوصل ليك'**
+  String get letsReachYou;
+
+  /// No description provided for @profileSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسمك ورقمك وعنوانك، وبس كده'**
+  String get profileSubtitle;
+
+  /// No description provided for @phoneExample.
+  ///
+  /// In ar, this message translates to:
+  /// **'٠١ ٢٣٤ ٥٦ ٧٨ ٩٠'**
+  String get phoneExample;
+
+  /// No description provided for @areaStreetHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'المنطقة والشارع'**
+  String get areaStreetHint;
+
+  /// No description provided for @saveAndContinue.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ ومتابعة'**
+  String get saveAndContinue;
+
+  /// No description provided for @inShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'باختصار'**
+  String get inShort;
+
+  /// No description provided for @contentsLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحتويات'**
+  String get contentsLabel;
 }
 
 class _AppLocalizationsDelegate

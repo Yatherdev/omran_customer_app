@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/formatters.dart';
 import '../../../core/legal/legal_content.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../core/theme/theme.dart';
 
 export '../../../core/legal/legal_content.dart';
@@ -8,12 +10,9 @@ export '../../../core/legal/legal_content.dart';
 part 'legal_sections.dart';
 part 'legal_chrome.dart';
 
-/// أرقام عربية-هندية، زي باقي التطبيق («أوضة ١ · صورة ٢»).
-String _ar(int n) => '$n'.replaceAllMapped(
-      RegExp(r'[0-9]'),
-      (m) => const ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'][
-          int.parse(m.group(0)!)],
-    );
+/// أرقام بلغة الواجهة، زي باقي التطبيق («أوضة ١ · صورة ٢»).
+String _ar(BuildContext context, int n) =>
+    AppFormats.of(AppLocalizations.of(context).localeName).digits(n);
 
 /// الهيكل المشترك لصفحات «سياسة الخصوصية» و«الشروط والأحكام».
 ///
@@ -31,8 +30,8 @@ class OmranLegalPage extends StatefulWidget {
     required this.sections,
     this.intro = const <String>[],
     this.summary = const <String>[],
-    this.summaryTitle = 'باختصار',
-    this.indexTitle = 'المحتويات',
+    this.summaryTitle,
+    this.indexTitle,
     this.footerOwner = 'عمران للأثاث والتصنيع',
     this.onDownload,
     this.onPrint,
@@ -50,8 +49,8 @@ class OmranLegalPage extends StatefulWidget {
   final List<OmranLegalSection> sections;
   final List<String> intro;
   final List<String> summary;
-  final String summaryTitle;
-  final String indexTitle;
+  final String? summaryTitle;
+  final String? indexTitle;
   final String footerOwner;
   final VoidCallback? onDownload;
   final VoidCallback? onPrint;
@@ -135,12 +134,16 @@ class _OmranLegalPageState extends State<OmranLegalPage> {
               ],
               if (widget.summary.isNotEmpty) ...[
                 const SizedBox(height: AppSpace.s16),
-                _Summary(title: widget.summaryTitle, lines: widget.summary),
+                _Summary(
+                    title: widget.summaryTitle ??
+                        AppLocalizations.of(context).inShort,
+                    lines: widget.summary),
               ],
               if (widget.sections.length > 1) ...[
                 const SizedBox(height: AppSpace.s16),
                 _Index(
-                  title: widget.indexTitle,
+                  title: widget.indexTitle ??
+                      AppLocalizations.of(context).contentsLabel,
                   sections: widget.sections,
                   onTap: _jump,
                 ),

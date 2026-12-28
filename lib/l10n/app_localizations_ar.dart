@@ -3689,4 +3689,63 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get expertReply => 'رد';
+
+  @override
+  String get aboutBody =>
+      'بنصنع أثاث على مقاس بيتك: من أول صورة تبعتهلنا، لمراجعة المقاسات، لعرض السعر، لحد التسليم والتركيب.';
+
+  @override
+  String get companyDetails => 'بيانات الشركة';
+
+  @override
+  String get contactNumbers => 'أرقام التواصل';
+
+  @override
+  String get workingHours => 'مواعيد العمل';
+
+  @override
+  String get theApp => 'التطبيق';
+
+  @override
+  String get versionLabel => 'الإصدار';
+
+  @override
+  String get legalSection => 'قانوني';
+
+  @override
+  String get profileNameHint => 'اكتب اسمك كامل';
+
+  @override
+  String get profilePhoneHint =>
+      'اكتب رقم موبايل مصري صحيح (١١ رقم يبدأ بـ ٠١)';
+
+  @override
+  String get profileAddressHint => 'اكتب عنوانك (المنطقة والشارع)';
+
+  @override
+  String get completeAccount => 'كمّل حسابك';
+
+  @override
+  String get toStart => 'عشان نبدأ';
+
+  @override
+  String get letsReachYou => 'خلّينا نعرف نوصل ليك';
+
+  @override
+  String get profileSubtitle => 'اسمك ورقمك وعنوانك، وبس كده';
+
+  @override
+  String get phoneExample => '٠١ ٢٣٤ ٥٦ ٧٨ ٩٠';
+
+  @override
+  String get areaStreetHint => 'المنطقة والشارع';
+
+  @override
+  String get saveAndContinue => 'حفظ ومتابعة';
+
+  @override
+  String get inShort => 'باختصار';
+
+  @override
+  String get contentsLabel => 'المحتويات';
 }

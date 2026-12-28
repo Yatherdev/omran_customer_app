@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/app_failure.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../core/auth_strings.dart';
 import '../../../core/phone.dart';
 import '../../../data/auth_repository.dart';
@@ -76,12 +77,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final phone = phoneForSave(_phoneController.text);
     final area = _areaController.text.trim();
     setState(() {
-      _nameError = name.length < 3 ? 'اكتب اسمك كامل' : null;
+      _nameError =
+          name.length < 3 ? AppLocalizations.of(context).profileNameHint : null;
       _phoneError = !isValidEgyptianMobile(phone)
-          ? 'اكتب رقم موبايل مصري صحيح (١١ رقم يبدأ بـ ٠١)'
+          ? AppLocalizations.of(context).profilePhoneHint
           : null;
-      _areaError =
-          area.length < 3 ? 'اكتب عنوانك (المنطقة والشارع)' : null;
+      _areaError = area.length < 3
+          ? AppLocalizations.of(context).profileAddressHint
+          : null;
     });
     if (_nameError != null || _phoneError != null || _areaError != null) {
       return;
@@ -131,9 +134,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     return AuthScaffold(
-      head: const AuthHeadline(
-        firstLine: 'كمّل حسابك',
-        secondLine: 'عشان نبدأ',
+      head: AuthHeadline(
+        firstLine: AppLocalizations.of(context).completeAccount,
+        secondLine: AppLocalizations.of(context).toStart,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -141,9 +144,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           const SizedBox(height: AuthDims.markGapSignup),
           const AuthLockup(),
           const SizedBox(height: AuthDims.formGapSignup),
-          const AuthTagline(
-            line1: 'خلّينا نعرف نوصل ليك',
-            line2: 'اسمك ورقمك وعنوانك، وبس كده',
+          AuthTagline(
+            line1: AppLocalizations.of(context).letsReachYou,
+            line2: AppLocalizations.of(context).profileSubtitle,
           ),
           const SizedBox(height: AuthDims.taglineGapSignup),
           AuthField(
@@ -164,12 +167,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           const SizedBox(height: AuthDims.fieldGap),
           AuthField(
             controller: _phoneController,
-            label: 'الموبايل',
+            label: AppLocalizations.of(context).docMobile,
             error: _phoneError,
             enabled: !_loading,
             showLabel: false,
             prefixIcon: Icons.phone_iphone_rounded,
-            hint: '٠١ ٢٣٤ ٥٦ ٧٨ ٩٠',
+            hint: AppLocalizations.of(context).phoneExample,
             keyboardType: TextInputType.phone,
             textInputAction: TextInputAction.next,
             onFocusChange: (f) {
@@ -181,12 +184,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           const SizedBox(height: AuthDims.fieldGap),
           AuthField(
             controller: _areaController,
-            label: 'العنوان',
+            label: AppLocalizations.of(context).docAddress,
             error: _areaError,
             enabled: !_loading,
             showLabel: false,
             prefixIcon: Icons.location_on_outlined,
-            hint: 'المنطقة والشارع',
+            hint: AppLocalizations.of(context).areaStreetHint,
             textInputAction: TextInputAction.done,
             onSubmitted: (_) => _save(),
             onFocusChange: (f) {
@@ -197,7 +200,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ),
           const SizedBox(height: AppSpace.x4),
           AuthPrimaryButton(
-            label: 'حفظ ومتابعة',
+            label: AppLocalizations.of(context).saveAndContinue,
             loading: _loading,
             enabled: !_loading,
             onPressed: _save,

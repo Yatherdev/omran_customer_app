@@ -194,7 +194,7 @@ class _Index extends StatelessWidget {
                   SizedBox(
                     width: 20,
                     child: Text(
-                      _ar(i + 1),
+                      _ar(context, i + 1),
                       style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
                             color: AppColors.labelSection,
                           ),
@@ -253,7 +253,7 @@ class _SectionBlock extends StatelessWidget {
                   border: Border.all(color: AppColors.warmBorder),
                 ),
                 child: Text(
-                  _ar(index),
+                  _ar(context, index),
                   style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
                         color: AppColors.labelSection,
                       ),

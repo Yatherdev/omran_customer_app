@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/theme.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../widgets/omran_kit.dart';
 
 /// «عن عمران» على السلم: اسم، فقرة تعريف، بيانات الشركة، التطبيق، ولينكات
@@ -53,37 +54,45 @@ class AboutOmranView extends StatelessWidget {
             boxShadow: AppShadow.card,
           ),
           child: Text(
-            'بنصنع أثاث على مقاس بيتك: من أول صورة تبعتهلنا، لمراجعة المقاسات، '
-            'لعرض السعر، لحد التسليم والتركيب.',
+            AppLocalizations.of(context).aboutBody,
             style: AppText.of(context).body.copyWith(color: AppColors.body),
           ),
         ),
         const SizedBox(height: AppSpace.s16),
-        const OmranGroupLabel('بيانات الشركة'),
+        OmranGroupLabel(AppLocalizations.of(context).companyDetails),
         OmranGroupCard(children: [
-          OmranKvLine(label: 'العنوان', value: address),
-          OmranKvLine(label: 'أرقام التواصل', value: omranLtr(phones)),
-          OmranKvLine(label: 'مواعيد العمل', value: hours, last: true),
+          OmranKvLine(
+              label: AppLocalizations.of(context).docAddress, value: address),
+          OmranKvLine(
+              label: AppLocalizations.of(context).contactNumbers,
+              value: omranLtr(phones)),
+          OmranKvLine(
+              label: AppLocalizations.of(context).workingHours,
+              value: hours,
+              last: true),
         ]),
         const SizedBox(height: AppSpace.s16),
-        const OmranGroupLabel('التطبيق'),
+        OmranGroupLabel(AppLocalizations.of(context).theApp),
         OmranGroupCard(children: [
-          OmranKvLine(label: 'الإصدار', value: version, last: true),
+          OmranKvLine(
+              label: AppLocalizations.of(context).versionLabel,
+              value: version,
+              last: true),
         ]),
         const SizedBox(height: AppSpace.s16),
-        const OmranGroupLabel('قانوني'),
+        OmranGroupLabel(AppLocalizations.of(context).legalSection),
         OmranGroupCard(children: [
           OmranListRow(
               icon: Icons.privacy_tip_outlined,
-              label: 'سياسة الخصوصية',
+              label: AppLocalizations.of(context).privacyPolicy,
               onTap: onPrivacy),
           OmranListRow(
               icon: Icons.description_outlined,
-              label: 'الشروط والأحكام',
+              label: AppLocalizations.of(context).termsAndConditions,
               onTap: onTerms),
           OmranListRow(
               icon: Icons.autorenew_rounded,
-              label: 'سياسة الاستبدال',
+              label: AppLocalizations.of(context).replacementPolicy,
               onTap: onReplacement),
         ]),
       ],
