@@ -317,7 +317,7 @@
   "payments": "Payments",
   "paymentSchedule": "Your payment schedule",
   "pay": "Pay",
-  "uploadPaymentProof": "Upload your payment proof",
+  "uploadPaymentProof": "Upload the payment proof",
   "warranty": "Warranty",
   "warrantyTerms": "Warranty terms",
   "receipts": "Receipts",
@@ -886,5 +886,116 @@
         "type": "String"
       }
     }
-  }
+  },
+  "paidLabel": "Paid",
+  "remainingLabel": "Remaining",
+  "paidTotalLabel": "Paid so far",
+  "orderTotalLabel": "Order total",
+  "upcomingPayments": "Upcoming payments",
+  "recordedPayments": "Recorded payments",
+  "noPaymentsYet": "No payments on this request yet.",
+  "paymentsProtected": "Every payment is documented and protected",
+  "refundsLabel": "Refunds",
+  "refundRow": "Refund · {title}",
+  "@refundRow": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "proofUploadedRef": "Proof uploaded · reference {reference}",
+  "@proofUploadedRef": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "proofUploadedNoRef": "Proof uploaded · no reference recorded yet",
+  "seeProofImage": "See the proof image",
+  "proofRejectedUploadAgain": "The proof was rejected. Upload another one.",
+  "rejectedReason": "Rejected: {reason}",
+  "@rejectedReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "uploadAnotherProof": "Upload another proof",
+  "proofUploadedChangeIt": "Proof uploaded. Upload a different one.",
+  "orPayCashWorkshop": "Or pay cash at the workshop",
+  "paidOnDate": "Paid on {date}",
+  "@paidOnDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "transferReferenceLabel": "Transfer reference",
+  "proofUploadedNoNumberYet": "The proof is uploaded and the reference is not recorded yet",
+  "proofStateLabel": "Proof: {state}",
+  "@proofStateLabel": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "cannotOpenProofImage": "We couldn't open the proof image right now. Please try again.",
+  "cashAtWorkshopTitle": "Paying cash at the workshop",
+  "cashAtWorkshopBody": "We are waiting for your visit at the workshop.",
+  "transferTitle": "Send the transfer",
+  "noTransferRecorded": "No transfer recorded",
+  "noPaymentLinked": "No payment is linked to this request right now. Open the request payments page to see what is due.",
+  "cashRegistered": "We have noted that you will pay cash at the workshop",
+  "transferUploaded": "Transfer uploaded",
+  "stillNeedTransferImage": "You still need to upload the transfer image",
+  "cashAtPickup": "You pay at the workshop when you collect, and there is nothing to upload.",
+  "reviewingTransfer": "We are reviewing the transfer and will confirm as soon as we can, usually within {hours} hours",
+  "@reviewingTransfer": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "noImageCannotConfirm": "Without the transfer image we cannot confirm the payment.",
+  "amountLabel": "Amount",
+  "methodLabel": "Method",
+  "orderNumberLabel": "Request number",
+  "backToRequestShort": "Back to the request",
+  "talkOnWhatsapp": "Talk to us on WhatsApp",
+  "photosPermissionNeeded": "The app needs permission to your photos. Open the phone settings and allow it.",
+  "cannotOpenPhotos": "We couldn't open your phone photos. Please try again.",
+  "uploadTransferImage": "Upload the transfer image",
+  "tapToUploadTransfer": "Tap to upload the transfer image",
+  "oneImageOnly": "You can upload one image",
+  "removeImage": "Remove the image",
+  "transferRefOptional": "Transfer reference (optional)",
+  "sendProof": "Send the proof",
+  "noPaymentDue": "No payment due",
+  "noAmountDueNow": "No amount is due on this request right now. Any new payment appears on the request payments page.",
+  "amountDueLabel": "Amount due",
+  "payFirstOnApproval": "First payment on approval",
+  "payManufacturing": "Manufacturing payment",
+  "payDelivery": "Delivery payment",
+  "paymentDueGeneric": "Payment due",
+  "afterTransferUpload": "After you transfer, upload the transfer image so we can review it and confirm the payment.",
+  "walletLabel": "E-wallet",
+  "statementLabel": "Reference note",
+  "firstPaymentStatement": "First payment",
+  "openVodafoneToSend": "Open the Vodafone Cash app and send the amount",
+  "openInstapayToSend": "Open the InstaPay app and send the amount",
+  "putOrderNumberInNotes": "Put the request number in the notes field",
+  "uploadTransferToReview": "Upload the transfer image so we can review it",
+  "copied": "Copied",
+  "transferRefHint": "The number your bank or wallet app showed you",
+  "transferInstructions": "Transfer instructions",
+  "transferTo": "Send to",
+  "paymentMethodLabel": "Payment method",
+  "clearImageHint": "A clear image showing the amount and the date",
+  "confirmTransfer": "Confirm the transfer"
 }

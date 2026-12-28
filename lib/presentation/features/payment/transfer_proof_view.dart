@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/theme/theme.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../widgets/omran_kit.dart';
 
 part 'transfer_proof_fields.dart';
@@ -41,15 +42,15 @@ class TransferProofView extends StatelessWidget {
     this.infoNote,
     this.transferNumber = '',
     this.onTransferNumber,
-    this.transferLabel = 'رقم عملية التحويل',
-    this.transferHint = 'الرقم اللي ظهر لك في تطبيق البنك أو المحفظة',
-    this.instructionsTitle = 'تعليمات التحويل',
-    this.payeeLabel = 'حوّل على',
-    this.walletLabel = 'محفظة إلكترونية',
+    this.transferLabel,
+    this.transferHint,
+    this.instructionsTitle,
+    this.payeeLabel,
+    this.walletLabel,
     this.walletNumber,
-    this.instapayLabel = 'إنستاباي',
+    this.instapayLabel,
     this.instapayNumber,
-    this.transferNoteLabel = 'البيان',
+    this.transferNoteLabel,
     this.transferNote,
     this.steps = const <String>[],
     this.onCopy,
@@ -73,18 +74,18 @@ class TransferProofView extends StatelessWidget {
   /// البنك بيحتاجه عشان يطابق الدفعة، فمكانه هنا مش في الملاحظات.
   final String transferNumber;
   final ValueChanged<String>? onTransferNumber;
-  final String transferLabel;
-  final String transferHint;
+  final String? transferLabel;
+  final String? transferHint;
 
   /// تعليمات التحويل: الأرقام والبيان والخطوات. الأرقام بتيجي من app_config،
   /// مش متثبتة هنا.
-  final String instructionsTitle;
-  final String payeeLabel;
-  final String walletLabel;
+  final String? instructionsTitle;
+  final String? payeeLabel;
+  final String? walletLabel;
   final String? walletNumber;
-  final String instapayLabel;
+  final String? instapayLabel;
   final String? instapayNumber;
-  final String transferNoteLabel;
+  final String? transferNoteLabel;
   final String? transferNote;
   final List<String> steps;
 
@@ -94,6 +95,14 @@ class TransferProofView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final transferLabel = this.transferLabel ?? l10n.transferReferenceLabel;
+    final transferHint = this.transferHint ?? l10n.transferRefHint;
+    final instructionsTitle = this.instructionsTitle ?? l10n.transferInstructions;
+    final payeeLabel = this.payeeLabel ?? l10n.transferTo;
+    final walletLabel = this.walletLabel ?? l10n.walletLabel;
+    final instapayLabel = this.instapayLabel ?? l10n.payInstapay;
+    final transferNoteLabel = this.transferNoteLabel ?? l10n.statementLabel;
     return Column(
       children: [
         Expanded(
@@ -129,7 +138,7 @@ class TransferProofView extends StatelessWidget {
                   children: [
                     Padding(
                       padding: const EdgeInsets.only(top: AppSpace.s10),
-                      child: Text('طريقة الدفع',
+                      child: Text(AppLocalizations.of(context).paymentMethodLabel,
                           style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading)),
                     ),
                     for (var i = 0; i < methods.length; i++)
@@ -177,8 +186,8 @@ class TransferProofView extends StatelessWidget {
               ),
               const SizedBox(height: AppSpace.s12),
               OmranUploadBox(
-                label: 'ارفع صورة التحويل',
-                hint: 'صورة واضحة فيها المبلغ والتاريخ',
+                label: AppLocalizations.of(context).uploadTransferImage,
+                hint: AppLocalizations.of(context).clearImageHint,
                 onTap: onUpload,
                 fileName: fileName,
               ),
@@ -248,7 +257,7 @@ class TransferProofView extends StatelessWidget {
                         valueColor: AlwaysStoppedAnimation(AppColors.onAccent),
                       ),
                     )
-                  : Text('أكد التحويل',
+                  : Text(AppLocalizations.of(context).confirmTransfer,
                       style: AppText.of(context)
                           .button
                           .copyWith(color: AppColors.onAccent)),

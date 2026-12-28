@@ -17,14 +17,18 @@ class _MoneySummaryCard extends StatelessWidget {
             Center(
               child: DayRing(
                 value: cost.paidRatio,
-                center: '٪${formatCountAr(cost.paidPercent)}',
-                footer: 'مدفوع',
+                center: AppFormats.of(
+                  AppLocalizations.of(context).localeName,
+                ).isArabic
+                    ? '٪${formatCountAr(cost.paidPercent)}'
+                    : '${AppFormats.of(AppLocalizations.of(context).localeName).digits(cost.paidPercent)}%',
+                footer: AppLocalizations.of(context).paidLabel,
                 size: _kSummaryRingSize,
               ),
             ),
           const SizedBox(height: AppSpace.s12),
           Text(
-            'المتبقي',
+            AppLocalizations.of(context).remainingLabel,
             textAlign: TextAlign.center,
             style: text.caption.copyWith(color: AppColors.muted),
           ),
@@ -32,7 +36,8 @@ class _MoneySummaryCard extends StatelessWidget {
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              formatEgp(cost.remaining),
+              AppFormats.of(AppLocalizations.of(context).localeName)
+                  .egp(cost.remaining),
               textAlign: TextAlign.center,
               style: text.numeral.copyWith(color: AppColors.heading),
             ),
@@ -45,15 +50,22 @@ class _MoneySummaryCard extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _MoneyColumn(label: 'المدفوع', value: formatEgp(cost.paid)),
+                  _MoneyColumn(
+                    label: AppLocalizations.of(context).paidTotalLabel,
+                    value: AppFormats.of(
+                      AppLocalizations.of(context).localeName,
+                    ).egp(cost.paid),
+                  ),
                   const VerticalDivider(
                     width: AppSpace.s16,
                     thickness: 1,
                     color: AppColors.hairline,
                   ),
                   _MoneyColumn(
-                    label: 'إجمالي الطلب',
-                    value: formatEgp(cost.total),
+                    label: AppLocalizations.of(context).orderTotalLabel,
+                    value: AppFormats.of(
+                      AppLocalizations.of(context).localeName,
+                    ).egp(cost.total),
                   ),
                 ],
               ),
@@ -83,7 +95,7 @@ class _UpcomingCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final due = dueNow;
     return _RowsCard(
-      title: 'الدفعات القادمة',
+      title: AppLocalizations.of(context).upcomingPayments,
       children: [
         if (due != null)
           _DueRow(
@@ -115,7 +127,7 @@ class _RecordedCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _RowsCard(
-      title: 'الدفعات المسجلة',
+      title: AppLocalizations.of(context).recordedPayments,
       children: [
         for (final row in recorded)
           PaymentRecordTile(
@@ -138,7 +150,7 @@ class _NoPaymentsNote extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: AppSpace.s20),
       child: Text(
-        'لسه مفيش دفعات على الطلب ده.',
+        AppLocalizations.of(context).noPaymentsYet,
         textAlign: TextAlign.center,
         style: AppText.of(
           context,
@@ -164,7 +176,7 @@ class _ProtectedPaymentsLine extends StatelessWidget {
         ),
         const SizedBox(width: AppSpace.s6),
         Text(
-          'المدفوعات موثقة ومحمية بالكامل',
+          AppLocalizations.of(context).paymentsProtected,
           style: AppText.of(context).label.copyWith(color: AppColors.faint),
         ),
       ],
@@ -184,7 +196,7 @@ class _RefundsSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'استردادات',
+          AppLocalizations.of(context).refundsLabel,
           style: AppText.of(
             context,
           ).caption.copyWith(color: AppColors.quietText),

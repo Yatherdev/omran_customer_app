@@ -886,5 +886,116 @@
         "type": "String"
       }
     }
-  }
+  },
+  "paidLabel": "مدفوع",
+  "remainingLabel": "المتبقي",
+  "paidTotalLabel": "المدفوع",
+  "orderTotalLabel": "إجمالي الطلب",
+  "upcomingPayments": "الدفعات القادمة",
+  "recordedPayments": "الدفعات المسجلة",
+  "noPaymentsYet": "لسه مفيش دفعات على الطلب ده.",
+  "paymentsProtected": "المدفوعات موثقة ومحمية بالكامل",
+  "refundsLabel": "استردادات",
+  "refundRow": "استرداد · {title}",
+  "@refundRow": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "proofUploadedRef": "إثبات مرفوع · رقم العملية {reference}",
+  "@proofUploadedRef": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "proofUploadedNoRef": "إثبات مرفوع · الرقم لسه ما اتسجّلش",
+  "seeProofImage": "شوف صورة الإثبات",
+  "proofRejectedUploadAgain": "الإثبات اترفض — ارفع واحد تاني",
+  "rejectedReason": "مرفوضة: {reason}",
+  "@rejectedReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "uploadAnotherProof": "ارفع إثبات تاني",
+  "proofUploadedChangeIt": "إثبات مرفوع — ارفع غيره",
+  "orPayCashWorkshop": "أو ادفع كاش في الورشة",
+  "paidOnDate": "اتدفعت في {date}",
+  "@paidOnDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "transferReferenceLabel": "رقم عملية التحويل",
+  "proofUploadedNoNumberYet": "الإثبات مرفوع، والرقم لسه ما اتسجلش",
+  "proofStateLabel": "الإثبات: {state}",
+  "@proofStateLabel": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "cannotOpenProofImage": "مش قادرين نفتح صورة الإثبات دلوقتي، جرّب تاني.",
+  "cashAtWorkshopTitle": "الدفع كاش في الورشة",
+  "cashAtWorkshopBody": "منتظرين زيارتك في الورشة.",
+  "transferTitle": "إرسال التحويل",
+  "noTransferRecorded": "مفيش تحويل مسجل",
+  "noPaymentLinked": "مفيش دفعة مربوطة بالطلب ده دلوقتي. افتح صفحة دفعات الطلب وشوف المطلوب منك.",
+  "cashRegistered": "سجّلنا إنك هتدفع كاش في الورشة",
+  "transferUploaded": "تم رفع التحويل",
+  "stillNeedTransferImage": "لسه محتاج ترفع صورة التحويل",
+  "cashAtPickup": "هتدفع في الورشة وقت الاستلام، ومش محتاج ترفع أي حاجة.",
+  "reviewingTransfer": "بنراجع التحويل وبنأكدلك في أقرب وقت، غالبًا خلال {hours} ساعة",
+  "@reviewingTransfer": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "noImageCannotConfirm": "من غير صورة التحويل مش قادرين نأكد الدفعة.",
+  "amountLabel": "المبلغ",
+  "methodLabel": "الطريقة",
+  "orderNumberLabel": "رقم الطلب",
+  "backToRequestShort": "رجوع للطلب",
+  "talkOnWhatsapp": "كلّمنا على واتساب",
+  "photosPermissionNeeded": "التطبيق محتاج إذن الصور. افتح إعدادات الموبايل واسمح بيه.",
+  "cannotOpenPhotos": "مش قادرين نفتح صور الموبايل، جرّب تاني.",
+  "uploadTransferImage": "ارفع صورة التحويل",
+  "tapToUploadTransfer": "اضغط وارفع صورة التحويل",
+  "oneImageOnly": "تقدر ترفع صورة واحدة",
+  "removeImage": "شيل الصورة",
+  "transferRefOptional": "رقم عملية التحويل (اختياري)",
+  "sendProof": "ابعت الإثبات",
+  "noPaymentDue": "مفيش دفعة مستحقة",
+  "noAmountDueNow": "مفيش مبلغ مطلوب على الطلب ده دلوقتي. أي دفعة جديدة هتظهر في صفحة دفعات الطلب.",
+  "amountDueLabel": "المبلغ المطلوب",
+  "payFirstOnApproval": "الدفعة الأولى عند الاعتماد",
+  "payManufacturing": "دفعة التصنيع",
+  "payDelivery": "دفعة التسليم",
+  "paymentDueGeneric": "الدفعة المطلوبة",
+  "afterTransferUpload": "بعد ما تحوّل، ارفع صورة التحويل عشان نراجعها ونأكد الدفعة.",
+  "walletLabel": "محفظة إلكترونية",
+  "statementLabel": "البيان",
+  "firstPaymentStatement": "دفعة أولى",
+  "openVodafoneToSend": "افتح تطبيق فودافون كاش وحوّل المبلغ",
+  "openInstapayToSend": "افتح تطبيق إنستاباي وحوّل المبلغ",
+  "putOrderNumberInNotes": "اكتب رقم الطلب في خانة الملاحظات",
+  "uploadTransferToReview": "ارفع صورة التحويل عشان نراجعها",
+  "copied": "تم النسخ",
+  "transferRefHint": "الرقم اللي ظهر لك في تطبيق البنك أو المحفظة",
+  "transferInstructions": "تعليمات التحويل",
+  "transferTo": "حوّل على",
+  "paymentMethodLabel": "طريقة الدفع",
+  "clearImageHint": "صورة واضحة فيها المبلغ والتاريخ",
+  "confirmTransfer": "أكد التحويل"
 }

@@ -12,6 +12,7 @@ import '../../../core/formatters.dart';
 import '../../../widgets/app_feedback.dart';
 import 'payment_data.dart';
 import '../../../core/theme/theme.dart';
+import '../../../../l10n/app_localizations.dart';
 
 class ProofReviewScreen extends ConsumerWidget {
   const ProofReviewScreen({
@@ -55,7 +56,7 @@ class ProofReviewScreen extends ConsumerWidget {
           toolbarHeight: 48,
           backgroundColor: AppColors.surface,
           automaticallyImplyLeading: false,
-          title: const Text('إرسال التحويل'),
+          title: Text(AppLocalizations.of(context).transferTitle),
         ),
         body: const AppLoadingView(),
       );
@@ -74,7 +75,7 @@ class ProofReviewScreen extends ConsumerWidget {
           toolbarHeight: 48,
           backgroundColor: AppColors.surface,
           automaticallyImplyLeading: false,
-          title: const Text('إرسال التحويل'),
+          title: Text(AppLocalizations.of(context).transferTitle),
         ),
         body: AppErrorState(
           failure: AppErrorReporter.instance.report(
@@ -105,15 +106,15 @@ class ProofReviewScreen extends ConsumerWidget {
           toolbarHeight: 48,
           backgroundColor: AppColors.surface,
           automaticallyImplyLeading: false,
-          title: const Text('إرسال التحويل'),
+          title: Text(AppLocalizations.of(context).transferTitle),
         ),
         body: AppEmptyState(
-          title: 'مفيش تحويل مسجل',
+          title: AppLocalizations.of(context).noTransferRecorded,
           message:
               'مفيش دفعة مربوطة بالطلب ده دلوقتي. '
               'افتح صفحة دفعات الطلب وشوف المطلوب منك.',
           icon: Icons.receipt_long_outlined,
-          actionLabel: 'دفعات الطلب',
+          actionLabel: AppLocalizations.of(context).requestPayments,
           onAction: () =>
               context.pushReplacement('/request/$requestId/payments'),
         ),
@@ -131,7 +132,7 @@ class ProofReviewScreen extends ConsumerWidget {
         toolbarHeight: 48,
         backgroundColor: AppColors.surface,
         automaticallyImplyLeading: false,
-        title: const Text('إرسال التحويل'),
+        title: Text(AppLocalizations.of(context).transferTitle),
       ),
       body: Center(
         child: Padding(
@@ -155,10 +156,10 @@ class ProofReviewScreen extends ConsumerWidget {
               const SizedBox(height: 20),
               Text(
                 payment.method == 'cash_at_workshop'
-                    ? 'سجّلنا إنك هتدفع كاش في الورشة'
+                    ? AppLocalizations.of(context).cashRegistered
                     : payment.state == 'under_review'
-                    ? 'تم رفع التحويل'
-                    : 'لسه محتاج ترفع صورة التحويل',
+                    ? AppLocalizations.of(context).transferUploaded
+                    : AppLocalizations.of(context).stillNeedTransferImage,
                 style: AppText.of(
                   context,
                 ).pageTitle.copyWith(color: AppColors.heading),
@@ -166,11 +167,11 @@ class ProofReviewScreen extends ConsumerWidget {
               const SizedBox(height: 8),
               Text(
                 payment.method == 'cash_at_workshop'
-                    ? 'هتدفع في الورشة وقت الاستلام، ومش محتاج ترفع أي حاجة.'
+                    ? AppLocalizations.of(context).cashAtPickup
                     : payment.state == 'under_review'
                     ? 'بنراجع التحويل وبنأكدلك في أقرب وقت، '
                           'غالبًا خلال ${toArabicDigits('${hours.isEmpty ? 24 : hours}')} ساعة'
-                    : 'من غير صورة التحويل مش قادرين نأكد الدفعة.',
+                    : AppLocalizations.of(context).noImageCannotConfirm,
                 textAlign: TextAlign.center,
                 style: AppText.of(
                   context,
@@ -181,21 +182,21 @@ class ProofReviewScreen extends ConsumerWidget {
                 child: Column(
                   children: [
                     _SummaryRow(
-                      label: 'المبلغ',
+                      label: AppLocalizations.of(context).amountLabel,
                       value: egpText(payment.amountEgp),
                     ),
                     const Divider(height: 1, color: AppColors.rowLine),
                     _SummaryRow(
-                      label: 'الطريقة',
+                      label: AppLocalizations.of(context).methodLabel,
                       value: payment.method == 'vodafone_cash'
-                          ? 'فودافون كاش'
+                          ? AppLocalizations.of(context).payVodafoneCash
                           : payment.method == 'instapay'
-                          ? 'إنستاباي'
-                          : 'كاش في الورشة',
+                          ? AppLocalizations.of(context).payInstapay
+                          : AppLocalizations.of(context).payCashWorkshop,
                     ),
                     const Divider(height: 1, color: AppColors.rowLine),
                     _SummaryRow(
-                      label: 'رقم الطلب',
+                      label: AppLocalizations.of(context).orderNumberLabel,
                       value: (orderNumber ?? '').isEmpty
                           ? ltrIsolate(orderRef(requestId))
                           : orderNumber!,
@@ -216,7 +217,7 @@ class ProofReviewScreen extends ConsumerWidget {
                     ),
                   ),
                   child: Text(
-                    'رجوع للطلب',
+                    AppLocalizations.of(context).backToRequestShort,
                     style: AppText.of(
                       context,
                     ).body.copyWith(color: AppColors.onDarkSoft),
@@ -231,7 +232,7 @@ class ProofReviewScreen extends ConsumerWidget {
                     mode: LaunchMode.externalApplication,
                   ),
                   child: Text(
-                    'كلّمنا على واتساب',
+                    AppLocalizations.of(context).talkOnWhatsapp,
                     style: AppText.of(
                       context,
                     ).caption.copyWith(color: AppColors.primary),

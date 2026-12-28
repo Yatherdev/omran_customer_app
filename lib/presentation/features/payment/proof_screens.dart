@@ -9,6 +9,7 @@ import 'dart:ui' as ui;
 
 import 'payment_proof_controller.dart';
 import '../../../core/theme/theme.dart';
+import '../../../../l10n/app_localizations.dart';
 
 class PaymentProofScreen extends ConsumerStatefulWidget {
   const PaymentProofScreen({
@@ -54,12 +55,12 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
           e.code.contains('access_denied') || e.code.contains('permission');
       setState(
         () => _error = denied
-            ? 'التطبيق محتاج إذن الصور. افتح إعدادات الموبايل واسمح بيه.'
-            : 'مش قادرين نفتح صور الموبايل، جرّب تاني.',
+            ? AppLocalizations.of(context).photosPermissionNeeded
+            : AppLocalizations.of(context).cannotOpenPhotos,
       );
     } catch (e) {
       if (mounted) {
-        setState(() => _error = 'مش قادرين نفتح صور الموبايل، جرّب تاني.');
+        setState(() => _error = AppLocalizations.of(context).cannotOpenPhotos);
       }
     }
   }
@@ -103,7 +104,7 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
         leadingWidth: 56,
         toolbarHeight: 48,
         backgroundColor: AppColors.surface,
-        title: const Text('ارفع صورة التحويل'),
+        title: Text(AppLocalizations.of(context).uploadTransferImage),
         iconTheme: const IconThemeData(color: AppColors.heading),
       ),
       body: ListView(
@@ -132,14 +133,14 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
                         ),
                         SizedBox(height: 8),
                         Text(
-                          'اضغط وارفع صورة التحويل',
+                          AppLocalizations.of(context).tapToUploadTransfer,
                           style: AppText.of(
                             context,
                           ).caption.copyWith(color: AppColors.heading),
                         ),
                         SizedBox(height: 4),
                         Text(
-                          'تقدر ترفع صورة واحدة',
+                          AppLocalizations.of(context).oneImageOnly,
                           style: AppText.of(
                             context,
                           ).caption.copyWith(color: AppColors.quietText),
@@ -173,7 +174,7 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
                         left: 8,
                         child: Semantics(
                           button: true,
-                          label: 'شيل الصورة',
+                          label: AppLocalizations.of(context).removeImage,
                           child: GestureDetector(
                             onTap: () => setState(() => _image = null),
                             child: Container(
@@ -197,7 +198,7 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
           ),
           const SizedBox(height: 16),
           Text(
-            'رقم عملية التحويل (اختياري)',
+            AppLocalizations.of(context).transferRefOptional,
             style: AppText.of(
               context,
             ).caption.copyWith(color: AppColors.quietText),
@@ -265,7 +266,7 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
                       ),
                     )
                   : Text(
-                      'ابعت الإثبات',
+                      AppLocalizations.of(context).sendProof,
                       style: AppText.of(
                         context,
                       ).cardTitle.copyWith(color: AppColors.onDarkSoft),

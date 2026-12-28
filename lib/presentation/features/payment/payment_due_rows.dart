@@ -70,7 +70,8 @@ class _RefundTile extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'استرداد · ${refund.paymentTitleAr}',
+                  AppLocalizations.of(context)
+            .refundRow(refund.paymentTitleAr),
                   style: AppText.of(
                     context,
                   ).body.copyWith(color: AppColors.heading),
@@ -123,8 +124,9 @@ class _ProofLine extends ConsumerWidget {
               Expanded(
                 child: Text(
                   proof.hasReference
-                      ? 'إثبات مرفوع · رقم العملية ${proof.reference}'
-                      : 'إثبات مرفوع · الرقم لسه ما اتسجّلش',
+                      ? AppLocalizations.of(context)
+                .proofUploadedRef(proof.reference)
+                      : AppLocalizations.of(context).proofUploadedNoRef,
                   style: text.caption.copyWith(color: AppColors.heading),
                 ),
               ),
@@ -145,7 +147,7 @@ class _ProofLine extends ConsumerWidget {
                 onPressed: () => openPaymentProof(context, ref, proof),
                 icon: const Icon(Icons.image_outlined, size: 16),
                 label: Text(
-                  'شوف صورة الإثبات',
+                  AppLocalizations.of(context).seeProofImage,
                   style: text.caption.copyWith(color: AppColors.primary),
                 ),
                 style: TextButton.styleFrom(
@@ -269,8 +271,9 @@ class _DueRow extends StatelessWidget {
                     Text(
                       rejected
                           ? (row.rejectReason ?? '').trim().isEmpty
-                                ? 'الإثبات اترفض — ارفع واحد تاني'
-                                : 'مرفوضة: ${row.rejectReason!.trim()}'
+                                ? AppLocalizations.of(context).proofRejectedUploadAgain
+                                : AppLocalizations.of(context)
+                      .rejectedReason(row.rejectReason!.trim())
                           : row.subtitleAr,
                       style: text.caption.copyWith(
                         color: rejected ? AppColors.danger : AppColors.muted,
@@ -309,10 +312,10 @@ class _DueRow extends StatelessWidget {
             height: 40,
             child: AmberGradientButton(
               label: rejected
-                  ? 'ارفع إثبات تاني'
+                  ? AppLocalizations.of(context).uploadAnotherProof
                   : proofs.isEmpty
-                  ? 'ارفع إثبات الدفع'
-                  : 'إثبات مرفوع — ارفع غيره',
+                  ? AppLocalizations.of(context).uploadPaymentProof
+                  : AppLocalizations.of(context).proofUploadedChangeIt,
               onPressed: onUpload,
               height: 40,
               showIcon: false,
@@ -329,7 +332,7 @@ class _DueRow extends StatelessWidget {
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
                 child: Text(
-                  'أو ادفع كاش في الورشة',
+                  AppLocalizations.of(context).orPayCashWorkshop,
                   style: AppText.of(
                     context,
                   ).caption.copyWith(color: AppColors.body),

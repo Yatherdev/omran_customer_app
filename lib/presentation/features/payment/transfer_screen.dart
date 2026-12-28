@@ -12,6 +12,7 @@ import 'payment_data.dart';
 import 'payment_proof_controller.dart';
 import 'transfer_proof_view.dart';
 import '../../../core/theme/theme.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../widgets/omran_dialogs.dart';
 
 class TransferInstructionsScreen extends ConsumerStatefulWidget {
@@ -60,12 +61,12 @@ class _TransferState extends ConsumerState<TransferInstructionsScreen> {
       showOmranToast(
         context,
         denied
-            ? 'التطبيق محتاج إذن الصور. افتح إعدادات الموبايل واسمح بيه.'
-            : 'مش قادرين نفتح صور الموبايل، جرّب تاني.',
+            ? AppLocalizations.of(context).photosPermissionNeeded
+            : AppLocalizations.of(context).cannotOpenPhotos,
       );
     } catch (e) {
       if (mounted) {
-        showOmranToast(context, 'مش قادرين نفتح صور الموبايل، جرّب تاني.');
+        showOmranToast(context, AppLocalizations.of(context).cannotOpenPhotos);
       }
     }
   }
@@ -96,7 +97,7 @@ class _TransferState extends ConsumerState<TransferInstructionsScreen> {
   /// نفس الشريط العلوي في الحالات الأربعة، عشان الشكل ما يتغيرش.
   AppBar _bar() => AppBar(
     backgroundColor: AppColors.surface,
-    title: Text(_isVodafone ? 'فودافون كاش' : 'إنستاباي'),
+    title: Text(_isVodafone ? AppLocalizations.of(context).payVodafoneCash : AppLocalizations.of(context).payInstapay),
     iconTheme: const IconThemeData(color: AppColors.heading),
   );
 
@@ -154,12 +155,12 @@ class _TransferState extends ConsumerState<TransferInstructionsScreen> {
         backgroundColor: AppColors.page,
         appBar: _bar(),
         body: AppEmptyState(
-          title: 'مفيش دفعة مستحقة',
+          title: AppLocalizations.of(context).noPaymentDue,
           message:
               'مفيش مبلغ مطلوب على الطلب ده دلوقتي. '
               'أي دفعة جديدة هتظهر في صفحة دفعات الطلب.',
           icon: Icons.payments_outlined,
-          actionLabel: 'دفعات الطلب',
+          actionLabel: AppLocalizations.of(context).requestPayments,
           onAction: () =>
               context.pushReplacement('/request/$requestId/payments'),
         ),
@@ -178,26 +179,26 @@ class _TransferState extends ConsumerState<TransferInstructionsScreen> {
       backgroundColor: AppColors.page,
       appBar: _bar(),
       body: TransferProofView(
-        amountLabel: 'المبلغ المطلوب',
+        amountLabel: AppLocalizations.of(context).amountDueLabel,
         amount: egpText(amount),
         amountNote: switch (pay.kind) {
-          'deposit' => 'الدفعة الأولى عند الاعتماد',
-          'making' => 'دفعة التصنيع',
-          'delivery' => 'دفعة التسليم',
-          _ => 'الدفعة المطلوبة',
+          'deposit' => AppLocalizations.of(context).payFirstOnApproval,
+          'making' => AppLocalizations.of(context).payManufacturing,
+          'delivery' => AppLocalizations.of(context).payDelivery,
+          _ => AppLocalizations.of(context).paymentDueGeneric,
         },
         instructions: configValue(config, 'instructions'),
         methods: [
           OmranPayMethod(
             id: 'vodafone_cash',
-            label: 'فودافون كاش',
+            label: AppLocalizations.of(context).payVodafoneCash,
             value: wallet,
             selected: _method == 'vodafone_cash',
           ),
           if (insta != null)
             OmranPayMethod(
               id: 'instapay',
-              label: 'إنستاباي',
+              label: AppLocalizations.of(context).payInstapay,
               value: insta,
               selected: _method == 'instapay',
             ),
@@ -207,25 +208,25 @@ class _TransferState extends ConsumerState<TransferInstructionsScreen> {
         onConfirm: () => _send(pay),
         fileName: _image?.name,
         busy: _busy,
-        infoNote: 'بعد ما تحوّل، ارفع صورة التحويل عشان نراجعها ونأكد الدفعة.',
+        infoNote: AppLocalizations.of(context).afterTransferUpload,
         transferNumber: _refController.text,
         onTransferNumber: (v) => _refController.text = v,
-        walletLabel: 'محفظة إلكترونية',
+        walletLabel: AppLocalizations.of(context).walletLabel,
         walletNumber: wallet,
-        instapayLabel: 'إنستاباي',
+        instapayLabel: AppLocalizations.of(context).payInstapay,
         instapayNumber: insta,
-        transferNoteLabel: 'البيان',
+        transferNoteLabel: AppLocalizations.of(context).statementLabel,
         transferNote: 'دفعة أولى${orderNo.isEmpty ? '' : ' — طلب $orderNo'}',
         steps: [
           _isVodafone
-              ? 'افتح تطبيق فودافون كاش وحوّل المبلغ'
-              : 'افتح تطبيق إنستاباي وحوّل المبلغ',
-          'اكتب رقم الطلب في خانة الملاحظات',
-          'ارفع صورة التحويل عشان نراجعها',
+              ? AppLocalizations.of(context).openVodafoneToSend
+              : AppLocalizations.of(context).openInstapayToSend,
+          AppLocalizations.of(context).putOrderNumberInNotes,
+          AppLocalizations.of(context).uploadTransferToReview,
         ],
         onCopy: (value) async {
           await Clipboard.setData(ClipboardData(text: value));
-          if (context.mounted) showOmranToast(context, 'تم النسخ');
+          if (context.mounted) showOmranToast(context, AppLocalizations.of(context).copied);
         },
       ),
     );

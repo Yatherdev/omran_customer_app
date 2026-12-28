@@ -2011,4 +2011,230 @@ class AppLocalizationsAr extends AppLocalizations {
   String docPageOf(String page, String total) {
     return 'صفحة $page من $total';
   }
+
+  @override
+  String get paidLabel => 'مدفوع';
+
+  @override
+  String get remainingLabel => 'المتبقي';
+
+  @override
+  String get paidTotalLabel => 'المدفوع';
+
+  @override
+  String get orderTotalLabel => 'إجمالي الطلب';
+
+  @override
+  String get upcomingPayments => 'الدفعات القادمة';
+
+  @override
+  String get recordedPayments => 'الدفعات المسجلة';
+
+  @override
+  String get noPaymentsYet => 'لسه مفيش دفعات على الطلب ده.';
+
+  @override
+  String get paymentsProtected => 'المدفوعات موثقة ومحمية بالكامل';
+
+  @override
+  String get refundsLabel => 'استردادات';
+
+  @override
+  String refundRow(String title) {
+    return 'استرداد · $title';
+  }
+
+  @override
+  String proofUploadedRef(String reference) {
+    return 'إثبات مرفوع · رقم العملية $reference';
+  }
+
+  @override
+  String get proofUploadedNoRef => 'إثبات مرفوع · الرقم لسه ما اتسجّلش';
+
+  @override
+  String get seeProofImage => 'شوف صورة الإثبات';
+
+  @override
+  String get proofRejectedUploadAgain => 'الإثبات اترفض — ارفع واحد تاني';
+
+  @override
+  String rejectedReason(String reason) {
+    return 'مرفوضة: $reason';
+  }
+
+  @override
+  String get uploadAnotherProof => 'ارفع إثبات تاني';
+
+  @override
+  String get proofUploadedChangeIt => 'إثبات مرفوع — ارفع غيره';
+
+  @override
+  String get orPayCashWorkshop => 'أو ادفع كاش في الورشة';
+
+  @override
+  String paidOnDate(String date) {
+    return 'اتدفعت في $date';
+  }
+
+  @override
+  String get transferReferenceLabel => 'رقم عملية التحويل';
+
+  @override
+  String get proofUploadedNoNumberYet => 'الإثبات مرفوع، والرقم لسه ما اتسجلش';
+
+  @override
+  String proofStateLabel(String state) {
+    return 'الإثبات: $state';
+  }
+
+  @override
+  String get cannotOpenProofImage =>
+      'مش قادرين نفتح صورة الإثبات دلوقتي، جرّب تاني.';
+
+  @override
+  String get cashAtWorkshopTitle => 'الدفع كاش في الورشة';
+
+  @override
+  String get cashAtWorkshopBody => 'منتظرين زيارتك في الورشة.';
+
+  @override
+  String get transferTitle => 'إرسال التحويل';
+
+  @override
+  String get noTransferRecorded => 'مفيش تحويل مسجل';
+
+  @override
+  String get noPaymentLinked =>
+      'مفيش دفعة مربوطة بالطلب ده دلوقتي. افتح صفحة دفعات الطلب وشوف المطلوب منك.';
+
+  @override
+  String get cashRegistered => 'سجّلنا إنك هتدفع كاش في الورشة';
+
+  @override
+  String get transferUploaded => 'تم رفع التحويل';
+
+  @override
+  String get stillNeedTransferImage => 'لسه محتاج ترفع صورة التحويل';
+
+  @override
+  String get cashAtPickup =>
+      'هتدفع في الورشة وقت الاستلام، ومش محتاج ترفع أي حاجة.';
+
+  @override
+  String reviewingTransfer(String hours) {
+    return 'بنراجع التحويل وبنأكدلك في أقرب وقت، غالبًا خلال $hours ساعة';
+  }
+
+  @override
+  String get noImageCannotConfirm =>
+      'من غير صورة التحويل مش قادرين نأكد الدفعة.';
+
+  @override
+  String get amountLabel => 'المبلغ';
+
+  @override
+  String get methodLabel => 'الطريقة';
+
+  @override
+  String get orderNumberLabel => 'رقم الطلب';
+
+  @override
+  String get backToRequestShort => 'رجوع للطلب';
+
+  @override
+  String get talkOnWhatsapp => 'كلّمنا على واتساب';
+
+  @override
+  String get photosPermissionNeeded =>
+      'التطبيق محتاج إذن الصور. افتح إعدادات الموبايل واسمح بيه.';
+
+  @override
+  String get cannotOpenPhotos => 'مش قادرين نفتح صور الموبايل، جرّب تاني.';
+
+  @override
+  String get uploadTransferImage => 'ارفع صورة التحويل';
+
+  @override
+  String get tapToUploadTransfer => 'اضغط وارفع صورة التحويل';
+
+  @override
+  String get oneImageOnly => 'تقدر ترفع صورة واحدة';
+
+  @override
+  String get removeImage => 'شيل الصورة';
+
+  @override
+  String get transferRefOptional => 'رقم عملية التحويل (اختياري)';
+
+  @override
+  String get sendProof => 'ابعت الإثبات';
+
+  @override
+  String get noPaymentDue => 'مفيش دفعة مستحقة';
+
+  @override
+  String get noAmountDueNow =>
+      'مفيش مبلغ مطلوب على الطلب ده دلوقتي. أي دفعة جديدة هتظهر في صفحة دفعات الطلب.';
+
+  @override
+  String get amountDueLabel => 'المبلغ المطلوب';
+
+  @override
+  String get payFirstOnApproval => 'الدفعة الأولى عند الاعتماد';
+
+  @override
+  String get payManufacturing => 'دفعة التصنيع';
+
+  @override
+  String get payDelivery => 'دفعة التسليم';
+
+  @override
+  String get paymentDueGeneric => 'الدفعة المطلوبة';
+
+  @override
+  String get afterTransferUpload =>
+      'بعد ما تحوّل، ارفع صورة التحويل عشان نراجعها ونأكد الدفعة.';
+
+  @override
+  String get walletLabel => 'محفظة إلكترونية';
+
+  @override
+  String get statementLabel => 'البيان';
+
+  @override
+  String get firstPaymentStatement => 'دفعة أولى';
+
+  @override
+  String get openVodafoneToSend => 'افتح تطبيق فودافون كاش وحوّل المبلغ';
+
+  @override
+  String get openInstapayToSend => 'افتح تطبيق إنستاباي وحوّل المبلغ';
+
+  @override
+  String get putOrderNumberInNotes => 'اكتب رقم الطلب في خانة الملاحظات';
+
+  @override
+  String get uploadTransferToReview => 'ارفع صورة التحويل عشان نراجعها';
+
+  @override
+  String get copied => 'تم النسخ';
+
+  @override
+  String get transferRefHint => 'الرقم اللي ظهر لك في تطبيق البنك أو المحفظة';
+
+  @override
+  String get transferInstructions => 'تعليمات التحويل';
+
+  @override
+  String get transferTo => 'حوّل على';
+
+  @override
+  String get paymentMethodLabel => 'طريقة الدفع';
+
+  @override
+  String get clearImageHint => 'صورة واضحة فيها المبلغ والتاريخ';
+
+  @override
+  String get confirmTransfer => 'أكد التحويل';
 }

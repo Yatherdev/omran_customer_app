@@ -906,7 +906,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pay => 'Pay';
 
   @override
-  String get uploadPaymentProof => 'Upload your payment proof';
+  String get uploadPaymentProof => 'Upload the payment proof';
 
   @override
   String get warranty => 'Warranty';
@@ -2060,4 +2060,239 @@ class AppLocalizationsEn extends AppLocalizations {
   String docPageOf(String page, String total) {
     return 'Page $page of $total';
   }
+
+  @override
+  String get paidLabel => 'Paid';
+
+  @override
+  String get remainingLabel => 'Remaining';
+
+  @override
+  String get paidTotalLabel => 'Paid so far';
+
+  @override
+  String get orderTotalLabel => 'Order total';
+
+  @override
+  String get upcomingPayments => 'Upcoming payments';
+
+  @override
+  String get recordedPayments => 'Recorded payments';
+
+  @override
+  String get noPaymentsYet => 'No payments on this request yet.';
+
+  @override
+  String get paymentsProtected => 'Every payment is documented and protected';
+
+  @override
+  String get refundsLabel => 'Refunds';
+
+  @override
+  String refundRow(String title) {
+    return 'Refund · $title';
+  }
+
+  @override
+  String proofUploadedRef(String reference) {
+    return 'Proof uploaded · reference $reference';
+  }
+
+  @override
+  String get proofUploadedNoRef => 'Proof uploaded · no reference recorded yet';
+
+  @override
+  String get seeProofImage => 'See the proof image';
+
+  @override
+  String get proofRejectedUploadAgain =>
+      'The proof was rejected. Upload another one.';
+
+  @override
+  String rejectedReason(String reason) {
+    return 'Rejected: $reason';
+  }
+
+  @override
+  String get uploadAnotherProof => 'Upload another proof';
+
+  @override
+  String get proofUploadedChangeIt => 'Proof uploaded. Upload a different one.';
+
+  @override
+  String get orPayCashWorkshop => 'Or pay cash at the workshop';
+
+  @override
+  String paidOnDate(String date) {
+    return 'Paid on $date';
+  }
+
+  @override
+  String get transferReferenceLabel => 'Transfer reference';
+
+  @override
+  String get proofUploadedNoNumberYet =>
+      'The proof is uploaded and the reference is not recorded yet';
+
+  @override
+  String proofStateLabel(String state) {
+    return 'Proof: $state';
+  }
+
+  @override
+  String get cannotOpenProofImage =>
+      'We couldn\'t open the proof image right now. Please try again.';
+
+  @override
+  String get cashAtWorkshopTitle => 'Paying cash at the workshop';
+
+  @override
+  String get cashAtWorkshopBody =>
+      'We are waiting for your visit at the workshop.';
+
+  @override
+  String get transferTitle => 'Send the transfer';
+
+  @override
+  String get noTransferRecorded => 'No transfer recorded';
+
+  @override
+  String get noPaymentLinked =>
+      'No payment is linked to this request right now. Open the request payments page to see what is due.';
+
+  @override
+  String get cashRegistered =>
+      'We have noted that you will pay cash at the workshop';
+
+  @override
+  String get transferUploaded => 'Transfer uploaded';
+
+  @override
+  String get stillNeedTransferImage =>
+      'You still need to upload the transfer image';
+
+  @override
+  String get cashAtPickup =>
+      'You pay at the workshop when you collect, and there is nothing to upload.';
+
+  @override
+  String reviewingTransfer(String hours) {
+    return 'We are reviewing the transfer and will confirm as soon as we can, usually within $hours hours';
+  }
+
+  @override
+  String get noImageCannotConfirm =>
+      'Without the transfer image we cannot confirm the payment.';
+
+  @override
+  String get amountLabel => 'Amount';
+
+  @override
+  String get methodLabel => 'Method';
+
+  @override
+  String get orderNumberLabel => 'Request number';
+
+  @override
+  String get backToRequestShort => 'Back to the request';
+
+  @override
+  String get talkOnWhatsapp => 'Talk to us on WhatsApp';
+
+  @override
+  String get photosPermissionNeeded =>
+      'The app needs permission to your photos. Open the phone settings and allow it.';
+
+  @override
+  String get cannotOpenPhotos =>
+      'We couldn\'t open your phone photos. Please try again.';
+
+  @override
+  String get uploadTransferImage => 'Upload the transfer image';
+
+  @override
+  String get tapToUploadTransfer => 'Tap to upload the transfer image';
+
+  @override
+  String get oneImageOnly => 'You can upload one image';
+
+  @override
+  String get removeImage => 'Remove the image';
+
+  @override
+  String get transferRefOptional => 'Transfer reference (optional)';
+
+  @override
+  String get sendProof => 'Send the proof';
+
+  @override
+  String get noPaymentDue => 'No payment due';
+
+  @override
+  String get noAmountDueNow =>
+      'No amount is due on this request right now. Any new payment appears on the request payments page.';
+
+  @override
+  String get amountDueLabel => 'Amount due';
+
+  @override
+  String get payFirstOnApproval => 'First payment on approval';
+
+  @override
+  String get payManufacturing => 'Manufacturing payment';
+
+  @override
+  String get payDelivery => 'Delivery payment';
+
+  @override
+  String get paymentDueGeneric => 'Payment due';
+
+  @override
+  String get afterTransferUpload =>
+      'After you transfer, upload the transfer image so we can review it and confirm the payment.';
+
+  @override
+  String get walletLabel => 'E-wallet';
+
+  @override
+  String get statementLabel => 'Reference note';
+
+  @override
+  String get firstPaymentStatement => 'First payment';
+
+  @override
+  String get openVodafoneToSend =>
+      'Open the Vodafone Cash app and send the amount';
+
+  @override
+  String get openInstapayToSend => 'Open the InstaPay app and send the amount';
+
+  @override
+  String get putOrderNumberInNotes =>
+      'Put the request number in the notes field';
+
+  @override
+  String get uploadTransferToReview =>
+      'Upload the transfer image so we can review it';
+
+  @override
+  String get copied => 'Copied';
+
+  @override
+  String get transferRefHint => 'The number your bank or wallet app showed you';
+
+  @override
+  String get transferInstructions => 'Transfer instructions';
+
+  @override
+  String get transferTo => 'Send to';
+
+  @override
+  String get paymentMethodLabel => 'Payment method';
+
+  @override
+  String get clearImageHint => 'A clear image showing the amount and the date';
+
+  @override
+  String get confirmTransfer => 'Confirm the transfer';
 }

@@ -3829,6 +3829,420 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'صفحة {page} من {total}'**
   String docPageOf(String page, String total);
+
+  /// No description provided for @paidLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدفوع'**
+  String get paidLabel;
+
+  /// No description provided for @remainingLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتبقي'**
+  String get remainingLabel;
+
+  /// No description provided for @paidTotalLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدفوع'**
+  String get paidTotalLabel;
+
+  /// No description provided for @orderTotalLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي الطلب'**
+  String get orderTotalLabel;
+
+  /// No description provided for @upcomingPayments.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفعات القادمة'**
+  String get upcomingPayments;
+
+  /// No description provided for @recordedPayments.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفعات المسجلة'**
+  String get recordedPayments;
+
+  /// No description provided for @noPaymentsYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش دفعات على الطلب ده.'**
+  String get noPaymentsYet;
+
+  /// No description provided for @paymentsProtected.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدفوعات موثقة ومحمية بالكامل'**
+  String get paymentsProtected;
+
+  /// No description provided for @refundsLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'استردادات'**
+  String get refundsLabel;
+
+  /// No description provided for @refundRow.
+  ///
+  /// In ar, this message translates to:
+  /// **'استرداد · {title}'**
+  String refundRow(String title);
+
+  /// No description provided for @proofUploadedRef.
+  ///
+  /// In ar, this message translates to:
+  /// **'إثبات مرفوع · رقم العملية {reference}'**
+  String proofUploadedRef(String reference);
+
+  /// No description provided for @proofUploadedNoRef.
+  ///
+  /// In ar, this message translates to:
+  /// **'إثبات مرفوع · الرقم لسه ما اتسجّلش'**
+  String get proofUploadedNoRef;
+
+  /// No description provided for @seeProofImage.
+  ///
+  /// In ar, this message translates to:
+  /// **'شوف صورة الإثبات'**
+  String get seeProofImage;
+
+  /// No description provided for @proofRejectedUploadAgain.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإثبات اترفض — ارفع واحد تاني'**
+  String get proofRejectedUploadAgain;
+
+  /// No description provided for @rejectedReason.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرفوضة: {reason}'**
+  String rejectedReason(String reason);
+
+  /// No description provided for @uploadAnotherProof.
+  ///
+  /// In ar, this message translates to:
+  /// **'ارفع إثبات تاني'**
+  String get uploadAnotherProof;
+
+  /// No description provided for @proofUploadedChangeIt.
+  ///
+  /// In ar, this message translates to:
+  /// **'إثبات مرفوع — ارفع غيره'**
+  String get proofUploadedChangeIt;
+
+  /// No description provided for @orPayCashWorkshop.
+  ///
+  /// In ar, this message translates to:
+  /// **'أو ادفع كاش في الورشة'**
+  String get orPayCashWorkshop;
+
+  /// No description provided for @paidOnDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتدفعت في {date}'**
+  String paidOnDate(String date);
+
+  /// No description provided for @transferReferenceLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم عملية التحويل'**
+  String get transferReferenceLabel;
+
+  /// No description provided for @proofUploadedNoNumberYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإثبات مرفوع، والرقم لسه ما اتسجلش'**
+  String get proofUploadedNoNumberYet;
+
+  /// No description provided for @proofStateLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإثبات: {state}'**
+  String proofStateLabel(String state);
+
+  /// No description provided for @cannotOpenProofImage.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نفتح صورة الإثبات دلوقتي، جرّب تاني.'**
+  String get cannotOpenProofImage;
+
+  /// No description provided for @cashAtWorkshopTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع كاش في الورشة'**
+  String get cashAtWorkshopTitle;
+
+  /// No description provided for @cashAtWorkshopBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'منتظرين زيارتك في الورشة.'**
+  String get cashAtWorkshopBody;
+
+  /// No description provided for @transferTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال التحويل'**
+  String get transferTitle;
+
+  /// No description provided for @noTransferRecorded.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش تحويل مسجل'**
+  String get noTransferRecorded;
+
+  /// No description provided for @noPaymentLinked.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش دفعة مربوطة بالطلب ده دلوقتي. افتح صفحة دفعات الطلب وشوف المطلوب منك.'**
+  String get noPaymentLinked;
+
+  /// No description provided for @cashRegistered.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّلنا إنك هتدفع كاش في الورشة'**
+  String get cashRegistered;
+
+  /// No description provided for @transferUploaded.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم رفع التحويل'**
+  String get transferUploaded;
+
+  /// No description provided for @stillNeedTransferImage.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه محتاج ترفع صورة التحويل'**
+  String get stillNeedTransferImage;
+
+  /// No description provided for @cashAtPickup.
+  ///
+  /// In ar, this message translates to:
+  /// **'هتدفع في الورشة وقت الاستلام، ومش محتاج ترفع أي حاجة.'**
+  String get cashAtPickup;
+
+  /// No description provided for @reviewingTransfer.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنراجع التحويل وبنأكدلك في أقرب وقت، غالبًا خلال {hours} ساعة'**
+  String reviewingTransfer(String hours);
+
+  /// No description provided for @noImageCannotConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'من غير صورة التحويل مش قادرين نأكد الدفعة.'**
+  String get noImageCannotConfirm;
+
+  /// No description provided for @amountLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ'**
+  String get amountLabel;
+
+  /// No description provided for @methodLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطريقة'**
+  String get methodLabel;
+
+  /// No description provided for @orderNumberLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الطلب'**
+  String get orderNumberLabel;
+
+  /// No description provided for @backToRequestShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجوع للطلب'**
+  String get backToRequestShort;
+
+  /// No description provided for @talkOnWhatsapp.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلّمنا على واتساب'**
+  String get talkOnWhatsapp;
+
+  /// No description provided for @photosPermissionNeeded.
+  ///
+  /// In ar, this message translates to:
+  /// **'التطبيق محتاج إذن الصور. افتح إعدادات الموبايل واسمح بيه.'**
+  String get photosPermissionNeeded;
+
+  /// No description provided for @cannotOpenPhotos.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نفتح صور الموبايل، جرّب تاني.'**
+  String get cannotOpenPhotos;
+
+  /// No description provided for @uploadTransferImage.
+  ///
+  /// In ar, this message translates to:
+  /// **'ارفع صورة التحويل'**
+  String get uploadTransferImage;
+
+  /// No description provided for @tapToUploadTransfer.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط وارفع صورة التحويل'**
+  String get tapToUploadTransfer;
+
+  /// No description provided for @oneImageOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقدر ترفع صورة واحدة'**
+  String get oneImageOnly;
+
+  /// No description provided for @removeImage.
+  ///
+  /// In ar, this message translates to:
+  /// **'شيل الصورة'**
+  String get removeImage;
+
+  /// No description provided for @transferRefOptional.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم عملية التحويل (اختياري)'**
+  String get transferRefOptional;
+
+  /// No description provided for @sendProof.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابعت الإثبات'**
+  String get sendProof;
+
+  /// No description provided for @noPaymentDue.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش دفعة مستحقة'**
+  String get noPaymentDue;
+
+  /// No description provided for @noAmountDueNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش مبلغ مطلوب على الطلب ده دلوقتي. أي دفعة جديدة هتظهر في صفحة دفعات الطلب.'**
+  String get noAmountDueNow;
+
+  /// No description provided for @amountDueLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ المطلوب'**
+  String get amountDueLabel;
+
+  /// No description provided for @payFirstOnApproval.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفعة الأولى عند الاعتماد'**
+  String get payFirstOnApproval;
+
+  /// No description provided for @payManufacturing.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعة التصنيع'**
+  String get payManufacturing;
+
+  /// No description provided for @payDelivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعة التسليم'**
+  String get payDelivery;
+
+  /// No description provided for @paymentDueGeneric.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفعة المطلوبة'**
+  String get paymentDueGeneric;
+
+  /// No description provided for @afterTransferUpload.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد ما تحوّل، ارفع صورة التحويل عشان نراجعها ونأكد الدفعة.'**
+  String get afterTransferUpload;
+
+  /// No description provided for @walletLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'محفظة إلكترونية'**
+  String get walletLabel;
+
+  /// No description provided for @statementLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'البيان'**
+  String get statementLabel;
+
+  /// No description provided for @firstPaymentStatement.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعة أولى'**
+  String get firstPaymentStatement;
+
+  /// No description provided for @openVodafoneToSend.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح تطبيق فودافون كاش وحوّل المبلغ'**
+  String get openVodafoneToSend;
+
+  /// No description provided for @openInstapayToSend.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح تطبيق إنستاباي وحوّل المبلغ'**
+  String get openInstapayToSend;
+
+  /// No description provided for @putOrderNumberInNotes.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب رقم الطلب في خانة الملاحظات'**
+  String get putOrderNumberInNotes;
+
+  /// No description provided for @uploadTransferToReview.
+  ///
+  /// In ar, this message translates to:
+  /// **'ارفع صورة التحويل عشان نراجعها'**
+  String get uploadTransferToReview;
+
+  /// No description provided for @copied.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم النسخ'**
+  String get copied;
+
+  /// No description provided for @transferRefHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم اللي ظهر لك في تطبيق البنك أو المحفظة'**
+  String get transferRefHint;
+
+  /// No description provided for @transferInstructions.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعليمات التحويل'**
+  String get transferInstructions;
+
+  /// No description provided for @transferTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'حوّل على'**
+  String get transferTo;
+
+  /// No description provided for @paymentMethodLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'طريقة الدفع'**
+  String get paymentMethodLabel;
+
+  /// No description provided for @clearImageHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة واضحة فيها المبلغ والتاريخ'**
+  String get clearImageHint;
+
+  /// No description provided for @confirmTransfer.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكد التحويل'**
+  String get confirmTransfer;
 }
 
 class _AppLocalizationsDelegate

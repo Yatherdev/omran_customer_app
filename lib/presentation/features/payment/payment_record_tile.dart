@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/app_failure.dart';
 import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../widgets/app_photo_viewer.dart';
 import '../../../widgets/omran_dialogs.dart';
 import 'payment_data.dart';
@@ -219,7 +220,7 @@ class _ProofBlock extends StatelessWidget {
         Row(
           children: [
             Text(
-              'رقم عملية التحويل',
+              AppLocalizations.of(context).transferReferenceLabel,
               style: text.caption.copyWith(color: AppColors.muted),
             ),
             const SizedBox(width: AppSpace.s8),
