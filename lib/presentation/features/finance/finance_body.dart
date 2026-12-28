@@ -7,6 +7,8 @@ class _FinanceBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final f = AppFormats(isArabic: l10n.localeName != 'en');
     final s = Sizes.of(context);
     final text = AppText.of(context);
     final pad = s.d(AppSpace.glassPadH);
@@ -30,13 +32,13 @@ class _FinanceBody extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'المتبقي',
+                l10n.remaining,
                 textAlign: TextAlign.start,
                 style: text.caption.copyWith(color: AppColors.primary),
               ),
               const SizedBox(height: 2),
               Text(
-                formatEgp(snapshot.remainingEgp),
+                f.egp(snapshot.remainingEgp),
                 textAlign: TextAlign.start,
                 style: text.pageTitle.copyWith(color: AppColors.heading),
               ),
@@ -49,15 +51,15 @@ class _FinanceBody extends StatelessWidget {
                 children: [
                   Expanded(
                     child: _Figure(
-                      label: 'مدفوع',
-                      value: formatEgp(snapshot.paidEgp),
+                      label: l10n.paid,
+                      value: f.egp(snapshot.paidEgp),
                       align: CrossAxisAlignment.start,
                     ),
                   ),
                   Expanded(
                     child: _Figure(
-                      label: 'إجمالي الطلب',
-                      value: formatEgp(snapshot.contractedEgp),
+                      label: l10n.orderTotal,
+                      value: f.egp(snapshot.contractedEgp),
                       align: CrossAxisAlignment.end,
                     ),
                   ),
@@ -84,12 +86,12 @@ class _FinanceBody extends StatelessWidget {
                     child: Row(
                       children: [
                         Text(
-                          'مستحق',
+                          l10n.due,
                           style: text.caption.copyWith(color: AppColors.warm),
                         ),
                         const SizedBox(width: 10),
                         Text(
-                          formatEgp(snapshot.dueNowEgp),
+                          f.egp(snapshot.dueNowEgp),
                           style: text.cardTitle
                               .copyWith(color: AppColors.heading),
                         ),
@@ -113,8 +115,8 @@ class _FinanceBody extends StatelessWidget {
               child: _ShortcutCard(
                 icon: const AppGlyph.svg(OmranIcons.list)
                     .build(size: 20, color: AppColors.warm),
-                title: 'الدفعات',
-                subtitle: 'جدول دفعاتك',
+                title: l10n.payments,
+                subtitle: l10n.paymentSchedule,
                 // جدول الدفعات بيتفتح دايمًا لو فيه طلب؛ «ادفع» بس هو اللي
                 // بيقف لما مفيش مستحق.
                 onTap: due != null
@@ -133,8 +135,8 @@ class _FinanceBody extends StatelessWidget {
               child: _ShortcutCard(
                 icon: const Icon(Icons.credit_card,
                     size: 20, color: AppColors.warm),
-                title: 'ادفع',
-                subtitle: 'ارفع إثبات الدفع',
+                title: l10n.pay,
+                subtitle: l10n.uploadPaymentProof,
                 onTap: due == null
                     ? null
                     : () => context.push('/pay/${due.requestId}/proof'),
@@ -149,8 +151,8 @@ class _FinanceBody extends StatelessWidget {
               child: _ShortcutCard(
                 icon: const Icon(Icons.verified_user_outlined,
                     size: 20, color: AppColors.warm),
-                title: 'الضمان',
-                subtitle: 'شروط الضمان',
+                title: l10n.warranty,
+                subtitle: l10n.warrantyTerms,
                 onTap: () => context.push('/account/warranties'),
               ),
             ),
@@ -159,8 +161,8 @@ class _FinanceBody extends StatelessWidget {
               child: _ShortcutCard(
                 icon: const Icon(Icons.receipt_long_outlined,
                     size: 20, color: AppColors.warm),
-                title: 'الإيصالات',
-                subtitle: 'حمّل إيصالاتك',
+                title: l10n.receipts,
+                subtitle: l10n.downloadReceipts,
                 onTap: () => context.push('/account/receipts'),
               ),
             ),
@@ -168,7 +170,7 @@ class _FinanceBody extends StatelessWidget {
         ),
         SizedBox(height: s.d(18)),
         _SectionLine(
-          title: 'طلباتي',
+          title: l10n.myRequests,
           trailing: TextButton(
             onPressed: () => context.go('/requests'),
             style: TextButton.styleFrom(
@@ -177,7 +179,7 @@ class _FinanceBody extends StatelessWidget {
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
             child: Text(
-              'عرض الكل',
+              l10n.seeAll,
               style: text.caption.copyWith(color: AppColors.primary),
             ),
           ),
@@ -188,7 +190,7 @@ class _FinanceBody extends StatelessWidget {
           SizedBox(height: s.d(10)),
         ],
         SizedBox(height: s.d(8)),
-        const _SectionLine(title: 'آخر المدفوعات'),
+        _SectionLine(title: l10n.recentPayments),
         SizedBox(height: s.d(10)),
         if (snapshot.recentPayments.isEmpty)
           const _EmptyPayments()

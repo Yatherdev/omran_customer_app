@@ -3,8 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:omran/core/formatters.dart';
 import 'package:omran/presentation/features/account/account_scaffold.dart';
 import 'package:omran/presentation/features/account/membership_card.dart';
+import 'package:omran/l10n/app_localizations.dart';
 
 Widget _wrap(Widget child) => MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: Directionality(
         textDirection: TextDirection.rtl,
         child: Scaffold(body: Padding(padding: const EdgeInsets.all(16), child: child)),

@@ -11,6 +11,7 @@ import 'package:omran/presentation/features/payment/receipt_a4_sheet.dart';
 import 'package:omran/presentation/features/payment/receipt_screen.dart';
 
 import '../support/fonts.dart';
+import 'package:omran/l10n/app_localizations.dart';
 
 const _receipt = PaymentReceipt(
   receiptNo: 'RC-01028',
@@ -33,6 +34,8 @@ const _receipt = PaymentReceipt(
 /// نفس بنية شاشة الإيصال: جسم الشاشة اللي فيه الورقة مرسومة بره.
 Widget _screenBody(GlobalKey key, Size body, double dpr, double textScale) {
   return MaterialApp(
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
     theme: buildAppTheme(
       Sizes(width: body.width, height: body.height, scale: 1, textScale: 1),
     ),

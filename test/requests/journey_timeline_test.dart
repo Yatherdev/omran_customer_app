@@ -10,10 +10,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omran/core/theme/theme.dart';
 import 'package:omran/presentation/features/requests/detail/request_overview.dart';
+import 'package:omran/l10n/app_localizations.dart';
 
 const _maxScale = 1.3;
 
 Widget _host(double width, Widget child) => MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       theme: buildAppTheme(
         Sizes(width: width, height: 900, scale: 1, textScale: 1),
       ),

@@ -7,6 +7,7 @@ import '../support/fonts.dart';
 import 'package:omran/core/theme/theme.dart';
 import 'package:omran/data/finance_repository.dart';
 import 'package:omran/presentation/features/finance/finance_screen.dart';
+import 'package:omran/l10n/app_localizations.dart';
 
 const _order = FinanceRequestRow(
   requestId: 'r1',
@@ -53,6 +54,8 @@ Widget _host({bool withPayments = false, Size size = const Size(390, 844), doubl
             .overrideWith((ref) async => _snap(withPayments: withPayments)),
       ],
       child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: buildAppTheme(Sizes(
             width: size.width, height: size.height, scale: 1, textScale: scale)),
         debugShowCheckedModeBanner: false,

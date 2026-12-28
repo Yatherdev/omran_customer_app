@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:omran/core/theme/theme.dart';
 import 'package:omran/presentation/features/payment/payment_data.dart';
 import 'package:omran/presentation/features/payment/transfer_screen.dart';
+import 'package:omran/l10n/app_localizations.dart';
 
 Future<void> _fonts() async {
   for (final s in <List<String>>[
@@ -40,6 +41,8 @@ Widget _host({Size size = const Size(390, 844), double scale = 1}) =>
         orderNumberProvider('r1').overrideWith((ref) async => 'OM-001033'),
       ],
       child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: buildAppTheme(Sizes(
             width: size.width, height: size.height, scale: 1, textScale: scale)),
         debugShowCheckedModeBanner: false,

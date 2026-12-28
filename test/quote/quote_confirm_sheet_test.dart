@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:omran/data/payment_repository.dart';
 import 'package:omran/presentation/features/quote/quote_confirm_sheet.dart';
+import 'package:omran/l10n/app_localizations.dart';
 
 QuoteSnapshot _snapshot({
   int? first = 40,
@@ -51,6 +52,8 @@ Widget _sheet(QuoteSnapshot snapshot) {
   );
   return ProviderScope(
     child: MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: QuoteConfirmSheet(
           snapshot: snapshot,

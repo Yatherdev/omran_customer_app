@@ -5,12 +5,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omran/widgets/app_refresh.dart';
+import 'package:omran/l10n/app_localizations.dart';
 
 void main() {
   testWidgets('السحب لتحديث: مفيش دايرة، والشريط بيفضل طول الجلب',
       (tester) async {
     final gate = Completer<void>();
     await tester.pumpWidget(MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: AppRefresh(
           onRefresh: () => gate.future,

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/formatters.dart';
 import '../../../../core/theme/theme.dart';
 import '../../payment/payment_data.dart';
+import '../../../../l10n/app_localizations.dart';
 
 /// مدخل «دفعات الطلب»: صف زي صفوف الشاشة — أيقونة، عنوان، وسهم على الشمال.
 class PaymentsEntryRow extends StatelessWidget {
@@ -13,6 +14,8 @@ class PaymentsEntryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final f = AppFormats(isArabic: l10n.localeName != 'en');
     final radius = BorderRadius.circular(
         context.sizes.d(4 * Sizes.designWidth / 100).clamp(12, 18));
     return Material(
@@ -37,7 +40,7 @@ class PaymentsEntryRow extends StatelessWidget {
               const SizedBox(width: 9),
               Expanded(
                 child: Text(
-                  'دفعات الطلب',
+                  l10n.requestPayments,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppText.of(context).caption.copyWith(color: AppColors.primary),
@@ -46,7 +49,7 @@ class PaymentsEntryRow extends StatelessWidget {
               // القيمة في آخر الصف جنب السهم، والعنوان لوحده على اليمين.
               if (due != null) ...[
                 Text(
-                  formatEgp(due!.totalEgp),
+                  f.egp(due!.totalEgp),
                   maxLines: 1,
                   style: AppText.of(context).caption.copyWith(color: AppColors.warm),
                 ),

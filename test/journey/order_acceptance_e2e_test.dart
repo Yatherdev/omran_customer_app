@@ -17,6 +17,7 @@ import 'package:omran/presentation/features/quote/quote_view_data.dart';
 import 'package:omran/presentation/features/quote/quote_view_screen.dart';
 
 import '../support/fonts.dart';
+import 'package:omran/l10n/app_localizations.dart';
 
 /// دفعات وهمية: بتسجّل إن submit_order اتنادى وبترجّع نتيجة الاعتماد.
 class _FakePayments implements PaymentRepository {
@@ -243,7 +244,7 @@ void main() {
           ),
           realtimeClientProvider.overrideWithValue(null),
         ],
-        child: const MaterialApp(home: PaymentDueScreen(requestId: 'r1')),
+        child: const MaterialApp(home: PaymentDueScreen(requestId: 'r1'), localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales),
       ),
     );
     await tester.pumpAndSettle();

@@ -7,6 +7,7 @@ import 'package:omran/core/theme/theme.dart';
 import 'package:omran/presentation/features/account/account_hub_view.dart';
 
 import '../support/fonts.dart';
+import 'package:omran/l10n/app_localizations.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -33,6 +34,8 @@ void main() {
     await loadAppFonts();
     await tester.binding.setSurfaceSize(const Size(390, 900));
     await tester.pumpWidget(MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       theme: buildAppTheme(
           const Sizes(width: 390, height: 900, scale: 1, textScale: 1)),
       home: Directionality(

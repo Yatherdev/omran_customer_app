@@ -21,6 +21,7 @@ import 'request_overview.dart';
 import '../../../../core/error_log.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../widgets/omran_dialogs.dart';
+import '../../../../l10n/app_localizations.dart';
 
 class RequestDetailScreen extends ConsumerStatefulWidget {
   const RequestDetailScreen({super.key, required this.requestId});
@@ -48,6 +49,7 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
   }
 
   Future<void> _load() async {
+    final l10n = AppLocalizations.of(context);
     try {
       final request = await ref.read(requestRepositoryProvider).fetchRequest(widget.requestId);
       // الصور والمقاسات بتتفشل لوحدها من غير ما تكسر الصفحة كلها.
@@ -111,7 +113,7 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
           _loading = false;
           // البانر بيظهر بس لما مفيش حاجة معروضة. لو الطلب متحمّل قبل كده
           // وفشل تحديث في الخلفية، العميل بيكمل على اللي في إيده.
-          if (_request == null) _error = 'مش قادرين نحمّل طلبك، جرّب تاني.';
+          if (_request == null) _error = l10n.weCouldnTLoad;
         });
       }
     }
@@ -125,23 +127,23 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
     return orderRef(widget.requestId);
   }
 
-  String get _statusLabel => switch (_request?['status']) {
-        'draft' => 'مسودة',
-        'submitted' => 'تم الإرسال',
-        'in_review' => 'جاري المراجعة الفنية',
-        'awaiting_customer' => 'نحتاج توضيح بسيط',
-        'quoted' => 'عرض السعر جاهز',
-        'negotiating' => 'تحت التفاوض',
-        'verification_requested' => 'قيد التحقق',
-        'awaiting_contract' => 'مستني التعاقد',
-        'rejected' => 'محتاج تعديل',
-        'contracted' => 'اتعاقدنا',
-        'in_production' => 'في التصنيع',
-        'ready_for_delivery' => 'جاهز للتسليم',
-        'delivered' => 'اتسلّم',
-        'closed' => 'مقفول',
-        'cancelled' => 'ملغي',
-        _ => 'قيد المتابعة',
+  String _statusLabel(AppLocalizations l10n) => switch (_request?['status']) {
+        'draft' => l10n.draft,
+        'submitted' => l10n.sent,
+        'in_review' => l10n.underTechnicalReview,
+        'awaiting_customer' => l10n.weNeedSmallClarification,
+        'quoted' => l10n.quoteIsReady,
+        'negotiating' => l10n.underNegotiation,
+        'verification_requested' => l10n.beingVerified,
+        'awaiting_contract' => l10n.awaitingContract,
+        'rejected' => l10n.needsChanges,
+        'contracted' => l10n.contracted2,
+        'in_production' => l10n.production,
+        'ready_for_delivery' => l10n.readyDelivery,
+        'delivered' => l10n.delivered2,
+        'closed' => l10n.closed2,
+        'cancelled' => l10n.cancelled,
+        _ => l10n.progress,
       };
 
   /// الإلغاء بيظهر بس في الحالات اللي cancel_request بيقبلها (مسودة، أو طلب
@@ -153,16 +155,17 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
 
   /// إلغاء الطلب: حوار تأكيد بمكوّنات التطبيق، وبعدها إعادة تحميل.
   Future<void> _cancel() async {
+    final l10n = AppLocalizations.of(context);
     final action = _cancelAction;
     if (action == RequestCancelAction.none) return;
     final isDraft = action == RequestCancelAction.discardDraft;
     final ok = await showAppConfirmDialog(
       context,
-      title: isDraft ? 'تلغي المسودة؟' : 'تلغي الطلب؟',
+      title: isDraft ? l10n.discardThisDraft : l10n.cancelThisRequest,
       message: isDraft
-          ? 'المسودة هتتشال من «المسودات» ومش هتكمل. الصور اللي رفعتها هتفضل عندنا.'
-          : 'الطلب هيتلغي ومش هنكمل عليه. تقدر تبدأ طلب جديد في أي وقت.',
-      confirmLabel: isDraft ? 'الغي المسودة' : 'الغي الطلب',
+          ? l10n.draftWillBeRemoved
+          : l10n.requestWillBeCancelled,
+      confirmLabel: isDraft ? l10n.discardDraft : l10n.cancelRequest,
       destructive: true,
     );
     if (!ok || !mounted) return;
@@ -174,7 +177,7 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
       if (!mounted) return;
       await _load();
       if (!mounted) return;
-      showOmranToast(context, isDraft ? 'المسودة اتلغت' : 'الطلب اتلغى');
+      showOmranToast(context, isDraft ? l10n.draftDiscarded : l10n.requestCancelled);
     } catch (e) {
       logError('request_detail_screen._cancel', e);
       if (!mounted) return;
@@ -186,19 +189,20 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     // لايف: أي تغيير في طلبات/عروض/دفعات/مراحل بيعيد تحميل الشاشة في
     // مكانها — من غير ما العميل يقفل ويفتح تاني.
     ref.listen(realtimeDbTickProvider, (_, __) => _load());
     return AppFlowScaffold(
-      title: 'متابعة الطلب',
+      title: l10n.followRequest,
       onRefresh: _load,
       steps: journeyPlan.bar,
       step: 1,
       showProgress: false,
       onBack: () => context.go('/requests'),
       banner: _offline
-          ? const OmranBanner(
-              message: 'مش متصل — ببنعرض آخر حاجة محفوظة',
+          ? OmranBanner(
+              message: l10n.offlineShowingLastSaved,
               tone: OmranBannerTone.warning,
               icon: Icons.wifi_off_outlined,
             )
@@ -209,7 +213,7 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
                   message: _error!,
                   tone: OmranBannerTone.danger,
                   icon: Icons.error_outline,
-                  actionLabel: 'جرّب تاني',
+                  actionLabel: l10n.retry,
                   onAction: () {
                     setState(() {
                       _error = null;
@@ -224,7 +228,7 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
               // وإعادة محاولة، ومابنقولش للعميل إن طلبه مش موجود.
               ? (_error != null
                   ? AppErrorState(
-                      title: 'مش قادرين نحمّل طلبك',
+                      title: l10n.weCouldnTLoad2,
                       message: _error,
                       onRetry: () {
                         setState(() {
@@ -234,9 +238,9 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
                       },
                     )
                   : AppEmptyState(
-                      title: 'مفيش طلب هنا',
-                      message: 'الطلب ده مش موجود أو مش بتاعك.',
-                      actionLabel: 'رجوع لطلباتي',
+                      title: l10n.noRequestHere,
+                      message: l10n.thisRequestDoesnT,
+                      actionLabel: l10n.backMyRequests,
                       onAction: () => context.go('/requests'),
                     ))
               : Column(
@@ -245,7 +249,7 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
                     // مسودة: بابها الوحيد إنها تترجع للخطوة اللي وقفت عندها.
                     if (_request?['draft'] == true) ...[
                       AppButton(
-                        label: 'كمّل طلبك من حيث ما وقفت',
+                        label: l10n.continueRequestWhereLeft,
                         onPressed: () => context.push(resumeRouteFor(_request!)),
                       ),
                       const SizedBox(height: AppSpace.x4),
@@ -255,8 +259,8 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
                       orderNumber: _orderNumber,
                       statusLabel:
                           _request?['status'] == 'awaiting_customer'
-                              ? '$_statusLabel — اضغط للرد'
-                              : _statusLabel,
+                              ? '${_statusLabel(l10n)} — ${l10n.tapToReply}'
+                              : _statusLabel(l10n),
                       photos: _photos,
                       urls: _urls,
                       fieldRows: _fieldRows,
@@ -273,8 +277,8 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
                       const SizedBox(height: AppSpace.x4),
                       AppButtonSecondary(
                         label: _cancelAction == RequestCancelAction.discardDraft
-                            ? 'إلغاء المسودة'
-                            : 'إلغاء الطلب',
+                            ? l10n.discardDraft2
+                            : l10n.cancelRequest2,
                         onPressed: _busy ? null : _cancel,
                       ),
                     ],

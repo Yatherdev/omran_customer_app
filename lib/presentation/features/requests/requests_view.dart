@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_surfaces.dart';
 import '../../../widgets/omran_kit.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// صف طلب في القايمة: القسم ١٦/٧٠٠، «طلب … · التاريخ» ١٠/٤٠٠، شريحة الحالة
 /// جنب الاسم، وسهم في الطرف.
@@ -102,10 +103,9 @@ class RequestsView extends StatelessWidget {
   final VoidCallback? onEmptyAction;
   final bool loading;
 
-  static const List<String> tabs = ['الحالية', 'المسودات', 'المنتهية'];
-
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return ListView(
       padding: const EdgeInsetsDirectional.fromSTEB(
         AppSpace.screenPadding,
@@ -114,9 +114,9 @@ class RequestsView extends StatelessWidget {
         AppSpace.s24,
       ),
       children: [
-        Text('طلباتي', style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading)),
+        Text(l10n.myRequests, style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading)),
         const SizedBox(height: AppSpace.s12),
-        OmranTabStrip(labels: tabs, index: tabIndex, onChanged: onTab),
+        OmranTabStrip(labels: <String>[l10n.activeTab, l10n.draftsTab, l10n.finishedTab], index: tabIndex, onChanged: onTab),
         const SizedBox(height: AppSpace.s12),
         if (loading)
           const Padding(

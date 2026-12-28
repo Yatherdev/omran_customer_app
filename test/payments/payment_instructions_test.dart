@@ -7,6 +7,7 @@ import 'package:omran/presentation/features/payment/payment_data.dart';
 import 'package:omran/presentation/features/payment/transfer_screen.dart';
 
 import '../support/fonts.dart';
+import 'package:omran/l10n/app_localizations.dart';
 
 const _text = 'حوّل المبلغ على المحفظة، واكتب رقم الطلب في خانة الملاحظات.';
 
@@ -28,6 +29,8 @@ Widget _host(Map<String, dynamic> config,
         orderNumberProvider('r1').overrideWith((ref) async => 'OM-001033'),
       ],
       child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: buildAppTheme(
             Sizes(width: size.width, height: size.height, scale: 1, textScale: 1)),
         debugShowCheckedModeBanner: false,

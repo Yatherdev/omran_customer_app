@@ -16,6 +16,7 @@ import 'package:omran/presentation/features/payment/payment_due_screen.dart';
 import 'package:omran/presentation/features/payment/receipt_screen.dart';
 import 'package:omran/presentation/features/payment/proof_screens.dart';
 import 'package:omran/presentation/features/payment/transfer_screen.dart';
+import 'package:omran/l10n/app_localizations.dart';
 
 Future<void> _loadFonts() async {
   for (final s in <List<String>>[
@@ -127,6 +128,8 @@ Widget _host(
 }) => ProviderScope(
   overrides: _overrides(receipt: receipt),
   child: MaterialApp(
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
     theme: buildAppTheme(
       Sizes(width: size.width, height: size.height, scale: 1, textScale: scale),
     ),

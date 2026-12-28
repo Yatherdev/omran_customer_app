@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:omran/core/theme/theme.dart';
 import 'package:omran/data/inspection_repository.dart';
 import 'package:omran/presentation/features/requests/detail/inspection/inspection_card.dart';
+import 'package:omran/l10n/app_localizations.dart';
 
 Future<void> _loadFonts() async {
   for (final s in <List<String>>[
@@ -48,6 +49,8 @@ Widget _host(Size size, {double scale = 1}) => ProviderScope(
       child: ValueListenableBuilder<double>(
         valueListenable: _insets,
         builder: (_, kb, __) => MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: buildAppTheme(
             Sizes(width: size.width, height: size.height, scale: 1, textScale: scale),
           ),

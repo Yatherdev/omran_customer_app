@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omran/widgets/hero_carousel.dart';
 import 'package:omran/widgets/open_order_button.dart';
+import 'package:omran/l10n/app_localizations.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -19,6 +20,8 @@ void main() {
   testWidgets('rotates to a different photo every 2.5 seconds', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: SizedBox(width: 390, height: 220, child: HeroCarousel()),
         ),

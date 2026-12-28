@@ -12,6 +12,7 @@ import '../../../core/theme/theme.dart';
 import 'requests_view.dart';
 import '../../../widgets/omran_surfaces.dart';
 import '../../../widgets/app_refresh.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// Arabic label for a request status, shared by the detail screen.
 String requestStatusLabel(String dbValue) => switch (dbValue) {
@@ -32,6 +33,27 @@ String requestStatusLabel(String dbValue) => switch (dbValue) {
   'rejected' => 'محتاج تعديل',
   _ => dbValue,
 };
+
+/// نفس الاسم باللغة اللي العميل شايفها — الشاشات المترجمة بتستخدم دي.
+String requestStatusLabelL10n(AppLocalizations l10n, String dbValue) =>
+    switch (dbValue) {
+      'draft' => l10n.draft,
+      'submitted' => l10n.receivedUnderReview,
+      'in_review' => l10n.review,
+      'awaiting_customer' => l10n.waitingReply,
+      'quoted' => l10n.quoteReady,
+      'negotiating' => l10n.negotiating,
+      'verification_requested' => l10n.beingVerified,
+      'awaiting_contract' => l10n.awaitingContract,
+      'contracted' => l10n.contracted,
+      'in_production' => l10n.production,
+      'ready_for_delivery' => l10n.readyDelivery,
+      'delivered' => l10n.delivered,
+      'closed' => l10n.closed,
+      'cancelled' => l10n.cancelled,
+      'rejected' => l10n.needsChanges,
+      _ => dbValue,
+    };
 
 /// Tab grouping: current work, drafts, finished requests.
 enum _RequestsTab { current, drafts, completed }
@@ -69,6 +91,8 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final f = AppFormats(isArabic: l10n.localeName != 'en');
     final requests = ref.watch(myRequestsProvider);
 
     return Scaffold(
@@ -77,7 +101,7 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
         child: requests.when(
           loading: () => const AppLoadingBar(),
           error: (_, __) => AppErrorState(
-            title: 'مش قادرين نحمّل طلباتك',
+            title: l10n.conversationLoadError,
             onRetry: () => ref.invalidate(myRequestsProvider),
           ),
           data: (items) {
@@ -97,13 +121,13 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
               child: RequestsView(
                 tabIndex: _tab.index,
                 onTab: (i) => setState(() => _tab = _RequestsTab.values[i]),
-                emptyTitle: 'لسه ما عندكش طلبات',
-                emptyBody: 'ابدأ أول طلب وهيظهر هنا',
+                emptyTitle: l10n.noRequestsYet,
+                emptyBody: l10n.startFirstRequestIt,
                 children: <Widget>[
                   for (final r in filtered)
                     OmranRequestRow(
                       title: (r['categories'] as Map?)?['name_ar'] as String? ??
-                          'طلب',
+                          l10n.request,
                       orderLine: [
                         if ((r['order_number'] as String?)?.trim()
                             case final String no when no.isNotEmpty)
@@ -111,11 +135,11 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
                         if (DateTime.tryParse(
                                 r['created_at'] as String? ?? '')
                             case final DateTime at)
-                          toArabicDigits(
-                            DateFormat('d MMM yyyy', 'ar').format(at),
+                          f.digits(
+                            DateFormat('d MMM yyyy', l10n.localeName).format(at),
                           ),
                       ].join(' · '),
-                      status: requestStatusLabel(r['status'] as String? ?? 'draft'),
+                      status: requestStatusLabelL10n(l10n, r['status'] as String? ?? 'draft'),
                       tone: _toneOf(r['status'] as String? ?? 'draft'),
                       onTap: () => context.push('/request/${r['id']}'),
                     ),

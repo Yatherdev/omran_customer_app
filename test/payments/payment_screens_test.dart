@@ -8,6 +8,7 @@ import 'package:omran/presentation/features/payment/payment_data.dart';
 import 'package:omran/presentation/features/payment/payment_due_screen.dart';
 import 'package:omran/presentation/features/quote/quote_offers_screen.dart';
 import 'package:omran/presentation/features/quote/quote_history.dart';
+import 'package:omran/l10n/app_localizations.dart';
 
 OrderPaymentRow _pay({
   required String id,
@@ -69,6 +70,8 @@ void main() {
           orderPaymentsProvider('req-1').overrideWith((ref) async => rows),
         ],
         child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: PaymentDueScreen(requestId: 'req-1'),
         ),
       ),

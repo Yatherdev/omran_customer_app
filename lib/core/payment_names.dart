@@ -20,3 +20,28 @@ String paymentKindStage(String kind) => switch (kind) {
       'delivery' => 'عند التسليم',
       _ => '',
     };
+
+/// اسم الدفعة بالإنجليزي — نفس المفاتيح، نفس الترتيب.
+String paymentKindTitleEn(String kind) => switch (kind) {
+      'deposit' => 'First payment',
+      'making' => 'Manufacturing payment',
+      'delivery' => 'Delivery payment',
+      'balance' => 'Balance',
+      _ => 'Payment',
+    };
+
+/// إمتى الدفعة بتتطلب — بالإنجليزي.
+String paymentKindStageEn(String kind) => switch (kind) {
+      'deposit' => 'On approval',
+      'making' => 'During manufacturing',
+      'delivery' => 'On delivery',
+      _ => '',
+    };
+
+/// الاسم اللي بيتعرض حسب اللغة.
+String paymentKindTitleFor(String kind, {required bool isArabic}) =>
+    isArabic ? paymentKindTitle(kind) : paymentKindTitleEn(kind);
+
+/// سطر «إمتى» حسب اللغة.
+String paymentKindStageFor(String kind, {required bool isArabic}) =>
+    isArabic ? paymentKindStage(kind) : paymentKindStageEn(kind);

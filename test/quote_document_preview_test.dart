@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omran/presentation/features/quote/quote_document.dart';
 import 'package:omran/core/formatters.dart';
+import 'package:omran/l10n/app_localizations.dart';
 
 Future<void> _loadFonts() async {
   final specs = <List<String>>[
@@ -74,6 +75,8 @@ QuoteDocumentData _sample({String confidence = 'estimate', String status = 'sent
 
 Widget _harness(QuoteDocumentData data) {
   return MaterialApp(
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
     debugShowCheckedModeBanner: false,
     home: Directionality(
       textDirection: TextDirection.rtl,

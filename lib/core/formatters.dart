@@ -160,3 +160,85 @@ String formatPhoneAr(String raw) {
 /// الأرقام بس هي اللي بتتحول: الإشارة والنقطة العشرية والفاصلة بتفضل زي ما
 /// هي، عشان `-٥` و`٢.٥` ما يطلعوش `٠٥` و`٢٠٥`.
 String arDigits(Object n) => toArabicDigits(n.toString());
+
+// ── English ────────────────────────────────────────────────────────────────
+// نفس القواعد بالإنجليزي: أرقام لاتينية، شهور بالإنجليزي، و«EGP» بدل «ج.م».
+// كل دوال العربي فوق زي ما هي بالحرف — الترجمة بتضيف، مش بتغيّر.
+
+const List<String> _monthsEn = <String>[
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+
+/// 2026-12-07 -> «7 December 2026»
+String formatDateEn(String? iso) {
+  if (iso == null || iso.isEmpty) return '';
+  final d = DateTime.tryParse(iso)?.toLocal();
+  if (d == null) return '';
+  return '${d.day} ${_monthsEn[d.month - 1]} ${d.year}';
+}
+
+/// ISO -> «3:40 PM»
+String formatTimeEn(String? iso) {
+  if (iso == null || iso.isEmpty) return '';
+  final d = DateTime.tryParse(iso)?.toLocal();
+  if (d == null) return '';
+  final h = d.hour % 12 == 0 ? 12 : d.hour % 12;
+  final m = d.minute.toString().padLeft(2, '0');
+  return '$h:$m ${d.hour < 12 ? 'AM' : 'PM'}';
+}
+
+String _agoEn(int n, String unit) =>
+    n == 1 ? '1 $unit ago' : '$n ${unit}s ago';
+
+/// «now» / «3 hours ago» / «yesterday» / «4 days ago» / التاريخ بعد أسبوع.
+String formatSinceEn(String? iso) {
+  final then = DateTime.tryParse(iso ?? '')?.toLocal();
+  if (then == null) return '';
+  final diff = DateTime.now().difference(then);
+  if (diff.inMinutes < 1) return 'now';
+  if (diff.inHours < 1) return _agoEn(diff.inMinutes, 'minute');
+  if (diff.inHours < 24) return _agoEn(diff.inHours, 'hour');
+  if (diff.inDays == 1) return 'yesterday';
+  if (diff.inDays < 7) return _agoEn(diff.inDays, 'day');
+  return formatDateEn(iso);
+}
+
+/// 62000 -> «62,000»، 2.5 -> «2.5»
+String formatNumberEn(num? n, {int decimals = 0}) {
+  if (n == null) return '—';
+  final s = n.toStringAsFixed(decimals);
+  final dot = s.indexOf('.');
+  final intPart = dot < 0 ? s : s.substring(0, dot);
+  final frac = dot < 0 ? '' : s.substring(dot + 1);
+  final out = _groupAr(intPart);
+  return frac.isEmpty ? out : '$out.$frac';
+}
+
+String formatCountEn(num? n) => n == null ? '' : '$n';
+
+/// «EGP 1,200» — نفس المسافة غير القابلة للكسر بتاعة العربي.
+String formatEgpEn(num? amount) {
+  if (amount == null) return '';
+  return 'EGP\u00A0${formatNumberEn(amount.round())}';
+}
+
+/// مجموعة الفورمات للغة واحدة. الشاشة بتعملها مرة واحدة من اللغة الحالية
+/// وبتعدّي عليها، عشان شاشة إنجليزي ما تسقطش على أرقام عربي بالغلط.
+class AppFormats {
+  const AppFormats({required this.isArabic});
+
+  final bool isArabic;
+
+  String date(String? iso) => isArabic ? formatDateAr(iso) : formatDateEn(iso);
+  String time(String? iso) => isArabic ? formatTimeAr(iso) : formatTimeEn(iso);
+  String since(String? iso) => isArabic ? formatSinceAr(iso) : formatSinceEn(iso);
+  String count(num? n) => isArabic ? formatCountAr(n) : formatCountEn(n);
+  String number(num? n, {int decimals = 0}) => isArabic
+      ? formatNumberAr(n, decimals: decimals)
+      : formatNumberEn(n, decimals: decimals);
+  String egp(num? amount) => isArabic ? formatEgp(amount) : formatEgpEn(amount);
+  String phone(String raw) =>
+      isArabic ? formatPhoneAr(raw) : formatPhoneLatin(raw);
+  String digits(Object n) => isArabic ? arDigits(n) : '$n';
+}

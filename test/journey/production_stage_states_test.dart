@@ -15,6 +15,7 @@ import 'package:omran/data/realtime.dart';
 import 'package:omran/presentation/features/journey/order_production_screen.dart';
 
 import '../support/fonts.dart';
+import 'package:omran/l10n/app_localizations.dart';
 
 class _FakeJourney implements JourneyRepository {
   _FakeJourney(this.data);
@@ -85,6 +86,8 @@ void main() {
         realtimeClientProvider.overrideWithValue(null),
       ],
       child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: buildAppTheme(
             const Sizes(width: 390, height: 844, scale: 1, textScale: 1)),
         debugShowCheckedModeBanner: false,

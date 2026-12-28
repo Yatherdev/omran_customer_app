@@ -16,6 +16,7 @@ import 'package:omran/presentation/features/notifications/notifications_screen.d
 import 'package:omran/presentation/features/requests/requests_screen.dart';
 import 'package:omran/widgets/app_card.dart';
 import 'package:omran/widgets/app_send_photo_card.dart';
+import 'package:omran/l10n/app_localizations.dart';
 
 const Size _phone = Size(390, 844);
 
@@ -26,6 +27,8 @@ Widget _host(List<Map<String, dynamic>> requests) => ProviderScope(
         unreadNotificationsProvider.overrideWith((ref) async => 0),
       ],
       child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: buildAppTheme(
             const Sizes(width: 390, height: 844, scale: 1, textScale: 1)),
         debugShowCheckedModeBanner: false,

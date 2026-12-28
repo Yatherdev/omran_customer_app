@@ -11,6 +11,7 @@ import 'package:omran/core/theme/theme.dart';
 import 'package:omran/widgets/app_card.dart';
 import 'package:omran/widgets/app_chip.dart';
 import 'package:omran/widgets/app_header.dart';
+import 'package:omran/l10n/app_localizations.dart';
 
 /// نفس أقصى تكبير مسموح في `OmranCustomerApp`.
 const _maxScale = 1.3;
@@ -18,6 +19,8 @@ const _maxScale = 1.3;
 Widget _wrap(Widget child, {double scale = _maxScale}) {
   return ProviderScope(
     child: MaterialApp(
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
     theme: buildAppTheme(
       const Sizes(width: 412, height: 844, scale: 1, textScale: 1),
     ),

@@ -10,10 +10,13 @@ import 'package:omran/data/auth_repository.dart';
 import 'package:omran/presentation/features/auth/login_screen.dart';
 import 'package:omran/presentation/features/auth/signup_screen.dart';
 import 'package:omran/presentation/features/auth/widgets/auth_buttons.dart';
+import 'package:omran/l10n/app_localizations.dart';
 
 Widget _host(Widget screen, AuthFlags flags) => ProviderScope(
   overrides: [authFlagsProvider.overrideWith((ref) async => flags)],
   child: MaterialApp(
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
     theme: buildAppTheme(
       const Sizes(width: 412, height: 844, scale: 1, textScale: 1),
     ),

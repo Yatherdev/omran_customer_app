@@ -6,6 +6,7 @@ import '../support/fonts.dart';
 import 'package:omran/core/theme/theme.dart';
 import 'package:omran/data/receipt_repository.dart';
 import 'package:omran/presentation/features/payment/receipt_a4_sheet.dart';
+import 'package:omran/l10n/app_localizations.dart';
 
 const receipt = PaymentReceipt(
   receiptNo: 'RC-01028',
@@ -31,6 +32,8 @@ void main() {
     await tester.binding.setSurfaceSize(kA4);
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: buildAppTheme(Sizes(
             width: kA4.width, height: kA4.height, scale: 1, textScale: 1)),
         debugShowCheckedModeBanner: false,

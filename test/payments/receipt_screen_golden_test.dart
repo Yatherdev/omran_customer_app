@@ -7,6 +7,7 @@ import '../support/fonts.dart';
 import 'package:omran/core/theme/theme.dart';
 import 'package:omran/data/receipt_repository.dart';
 import 'package:omran/presentation/features/payment/receipt_screen.dart';
+import 'package:omran/l10n/app_localizations.dart';
 
 const receipt = PaymentReceipt(
   receiptNo: 'RC-01028',
@@ -32,6 +33,8 @@ Widget _host({Size size = const Size(390, 844), double scale = 1}) =>
         receiptProvider('p1').overrideWith((ref) async => receipt),
       ],
       child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: buildAppTheme(Sizes(
             width: size.width, height: size.height, scale: 1, textScale: scale)),
         debugShowCheckedModeBanner: false,

@@ -8,6 +8,7 @@ import 'package:omran/presentation/features/payment/transfer_screen.dart';
 import 'package:omran/presentation/features/payment/transfer_proof_view.dart';
 
 import '../support/fonts.dart';
+import 'package:omran/l10n/app_localizations.dart';
 
 const _longText = '''
 تعليمات الدفع:
@@ -35,6 +36,8 @@ Widget _host(Map<String, dynamic> config) => ProviderScope(
         orderNumberProvider('r1').overrideWith((ref) async => 'OM-001033'),
       ],
       child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: buildAppTheme(
             const Sizes(width: 390, height: 844, scale: 1, textScale: 1)),
         debugShowCheckedModeBanner: false,

@@ -26,6 +26,7 @@ import 'package:omran/presentation/features/payment/payment_data.dart';
 import 'package:omran/presentation/features/requests/detail/request_overview.dart';
 
 import '../support/fonts.dart';
+import 'package:omran/l10n/app_localizations.dart';
 
 /// عميل وهمي: الشيت بيقرأ الريبو بس، ومفيش أي نداء شبكة في التست.
 SupabaseClient _fakeClient() => SupabaseClient(
@@ -140,6 +141,8 @@ Widget _app({
         requestInspectionProvider.overrideWith((ref, id) async => null),
       ],
       child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: buildAppTheme(
           const Sizes(width: 390, height: 844, scale: 1, textScale: 1),
         ),

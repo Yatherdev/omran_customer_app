@@ -3,9 +3,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:omran/core/theme/theme.dart';
 import 'package:omran/widgets/app_button.dart';
 import 'package:omran/widgets/app_chip.dart';
+import 'package:omran/l10n/app_localizations.dart';
 
 Widget _wrap(Widget child) {
   return MaterialApp(
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
     theme: buildAppTheme(const Sizes(width: 412, height: 844, scale: 1, textScale: 1)),
     home: Scaffold(
       body: Directionality(

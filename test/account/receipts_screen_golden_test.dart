@@ -7,6 +7,7 @@ import '../support/fonts.dart';
 import 'package:omran/core/theme/theme.dart';
 import 'package:omran/data/finance_repository.dart';
 import 'package:omran/presentation/features/account/receipts_screen.dart';
+import 'package:omran/l10n/app_localizations.dart';
 
 FinanceSnapshot _snap(List<FinancePaymentRow> rows) => FinanceSnapshot(
       contractedEgp: 100000,
@@ -27,6 +28,8 @@ Widget _host(List<FinancePaymentRow> rows,
         financeProvider.overrideWith((ref) async => _snap(rows)),
       ],
       child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: buildAppTheme(Sizes(
             width: size.width, height: size.height, scale: 1, textScale: scale)),
         debugShowCheckedModeBanner: false,

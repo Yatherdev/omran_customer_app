@@ -12,6 +12,7 @@ import 'package:omran/core/workshop_info.dart';
 import 'package:omran/presentation/features/payment/payment_data.dart';
 import 'package:omran/presentation/features/payment/transfer_screen.dart';
 import 'package:omran/presentation/features/quote/quote_document.dart';
+import 'package:omran/l10n/app_localizations.dart';
 
 Future<void> _fonts() async {
   for (final s in <List<String>>[
@@ -40,6 +41,8 @@ Widget _host(Map<String, dynamic> cfg) => ProviderScope(
         publicConfigProvider.overrideWith((ref) async => cfg),
       ],
       child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: buildAppTheme(
             const Sizes(width: 412, height: 915, scale: 1, textScale: 1.4)),
         debugShowCheckedModeBanner: false,

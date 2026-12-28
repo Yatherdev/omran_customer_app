@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:omran/core/app_failure.dart';
 import 'package:omran/core/app_recovery.dart';
 import 'package:omran/widgets/app_broken_view.dart';
+import 'package:omran/l10n/app_localizations.dart';
 
 void main() {
   setUp(AppRecovery.resetForTest);
@@ -14,6 +15,8 @@ void main() {
   testWidgets('الشاشة بتعرض العنوان والزرارين والكود', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: AppBrokenView(
           failure: const AppFailure(
             kind: AppFailureKind.unknown,

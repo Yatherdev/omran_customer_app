@@ -7,6 +7,7 @@ import 'package:omran/core/theme/theme.dart';
 import 'package:omran/data/account_repository.dart';
 import 'package:omran/presentation/features/account/complaint_screen.dart';
 import 'package:omran/widgets/omran_dialogs.dart';
+import 'package:omran/l10n/app_localizations.dart';
 
 class _FakeAccount implements AccountRepository {
   int submits = 0;
@@ -57,6 +58,8 @@ void main() {
           accountRepositoryProvider.overrideWith((ref) => account),
         ],
         child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: buildAppTheme(
             const Sizes(width: 390, height: 844, scale: 1, textScale: 1),
           ),

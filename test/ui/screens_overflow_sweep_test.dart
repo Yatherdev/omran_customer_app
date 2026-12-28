@@ -31,6 +31,7 @@ import 'package:omran/presentation/features/journey/production_data.dart';
 import 'package:omran/presentation/features/journey/stage_detail_screen.dart';
 import 'package:omran/presentation/features/notifications/notifications_screen.dart';
 import 'package:omran/presentation/features/requests/requests_screen.dart';
+import 'package:omran/l10n/app_localizations.dart';
 
 Future<void> _loadFonts() async {
   for (final s in <List<String>>[
@@ -176,6 +177,8 @@ List<Override> _overrides(Widget screen) => <Override>[
 Widget _host(Widget screen, Size size, double scale) => ProviderScope(
       overrides: _overrides(screen),
       child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: buildAppTheme(
           Sizes(width: size.width, height: size.height, scale: 1, textScale: scale),
         ),

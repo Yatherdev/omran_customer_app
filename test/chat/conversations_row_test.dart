@@ -6,9 +6,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:omran/core/theme/theme.dart';
 import 'package:omran/data/chat_repository.dart';
 import 'package:omran/presentation/features/chat/conversations_screen.dart';
+import 'package:omran/l10n/app_localizations.dart';
 
 Widget _host(OrderThread thread) => ProviderScope(
   child: MaterialApp(
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
     theme: buildAppTheme(
       const Sizes(width: 390, height: 844, scale: 1, textScale: 1),
     ),

@@ -10,6 +10,7 @@ import 'package:omran/core/offline_status.dart';
 import 'package:omran/core/theme/theme.dart';
 import 'package:omran/data/auth_repository.dart';
 import 'package:omran/widgets/app_header.dart';
+import 'package:omran/l10n/app_localizations.dart';
 
 const _stripText = 'مفيش اتصال بالإنترنت. اتأكد من الشبكة وجرّب تاني.';
 
@@ -20,6 +21,8 @@ Widget _wrap(Widget child) {
       supabaseClientProvider.overrideWith((ref) => throw StateError('offline')),
     ],
     child: MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       theme: buildAppTheme(
         const Sizes(width: 412, height: 844, scale: 1, textScale: 1),
       ),

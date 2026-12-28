@@ -14,6 +14,7 @@ import '../../../widgets/glass_kit.dart';
 import '../../../widgets/dashed_border.dart';
 import '../../../widgets/paid_progress_bar.dart';
 import '../../../widgets/omran_back_button.dart';
+import '../../../l10n/app_localizations.dart';
 
 part 'finance_body.dart';
 part 'finance_rows.dart';

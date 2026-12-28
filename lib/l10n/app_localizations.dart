@@ -1789,6 +1789,390 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'كمّل · الأولويات والميزانية'**
   String get continueToBudget;
+
+  /// No description provided for @remaining.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتبقي'**
+  String get remaining;
+
+  /// No description provided for @paid.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدفوع'**
+  String get paid;
+
+  /// No description provided for @orderTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي الطلب'**
+  String get orderTotal;
+
+  /// No description provided for @due.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستحق'**
+  String get due;
+
+  /// No description provided for @payments.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفعات'**
+  String get payments;
+
+  /// No description provided for @paymentSchedule.
+  ///
+  /// In ar, this message translates to:
+  /// **'جدول دفعاتك'**
+  String get paymentSchedule;
+
+  /// No description provided for @pay.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادفع'**
+  String get pay;
+
+  /// No description provided for @uploadPaymentProof.
+  ///
+  /// In ar, this message translates to:
+  /// **'ارفع إثبات الدفع'**
+  String get uploadPaymentProof;
+
+  /// No description provided for @warranty.
+  ///
+  /// In ar, this message translates to:
+  /// **'الضمان'**
+  String get warranty;
+
+  /// No description provided for @warrantyTerms.
+  ///
+  /// In ar, this message translates to:
+  /// **'شروط الضمان'**
+  String get warrantyTerms;
+
+  /// No description provided for @receipts.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإيصالات'**
+  String get receipts;
+
+  /// No description provided for @downloadReceipts.
+  ///
+  /// In ar, this message translates to:
+  /// **'حمّل إيصالاتك'**
+  String get downloadReceipts;
+
+  /// No description provided for @seeAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض الكل'**
+  String get seeAll;
+
+  /// No description provided for @recentPayments.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر المدفوعات'**
+  String get recentPayments;
+
+  /// No description provided for @draft.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسودة'**
+  String get draft;
+
+  /// No description provided for @receivedUnderReview.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلتنا، بنراجع'**
+  String get receivedUnderReview;
+
+  /// No description provided for @review.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد المراجعة'**
+  String get review;
+
+  /// No description provided for @waitingReply.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستني ردك'**
+  String get waitingReply;
+
+  /// No description provided for @quoteReady.
+  ///
+  /// In ar, this message translates to:
+  /// **'فيه عرض سعر'**
+  String get quoteReady;
+
+  /// No description provided for @negotiating.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاوض'**
+  String get negotiating;
+
+  /// No description provided for @beingVerified.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد التحقق'**
+  String get beingVerified;
+
+  /// No description provided for @awaitingContract.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستني التعاقد'**
+  String get awaitingContract;
+
+  /// No description provided for @contracted.
+  ///
+  /// In ar, this message translates to:
+  /// **'متعاقد'**
+  String get contracted;
+
+  /// No description provided for @production.
+  ///
+  /// In ar, this message translates to:
+  /// **'في التصنيع'**
+  String get production;
+
+  /// No description provided for @readyDelivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاهز للتسليم'**
+  String get readyDelivery;
+
+  /// No description provided for @delivered.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتسلم'**
+  String get delivered;
+
+  /// No description provided for @closed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقفل'**
+  String get closed;
+
+  /// No description provided for @cancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملغي'**
+  String get cancelled;
+
+  /// No description provided for @needsChanges.
+  ///
+  /// In ar, this message translates to:
+  /// **'محتاج تعديل'**
+  String get needsChanges;
+
+  /// No description provided for @noRequestsYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه ما عندكش طلبات'**
+  String get noRequestsYet;
+
+  /// No description provided for @startFirstRequestIt.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ أول طلب وهيظهر هنا'**
+  String get startFirstRequestIt;
+
+  /// No description provided for @request.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب'**
+  String get request;
+
+  /// No description provided for @weCouldnTLoad.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نحمّل طلبك، جرّب تاني.'**
+  String get weCouldnTLoad;
+
+  /// No description provided for @sent.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الإرسال'**
+  String get sent;
+
+  /// No description provided for @underTechnicalReview.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري المراجعة الفنية'**
+  String get underTechnicalReview;
+
+  /// No description provided for @weNeedSmallClarification.
+  ///
+  /// In ar, this message translates to:
+  /// **'نحتاج توضيح بسيط'**
+  String get weNeedSmallClarification;
+
+  /// No description provided for @quoteIsReady.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض السعر جاهز'**
+  String get quoteIsReady;
+
+  /// No description provided for @underNegotiation.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحت التفاوض'**
+  String get underNegotiation;
+
+  /// No description provided for @contracted2.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتعاقدنا'**
+  String get contracted2;
+
+  /// No description provided for @delivered2.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتسلّم'**
+  String get delivered2;
+
+  /// No description provided for @closed2.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقفول'**
+  String get closed2;
+
+  /// No description provided for @progress.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد المتابعة'**
+  String get progress;
+
+  /// No description provided for @discardThisDraft.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلغي المسودة؟'**
+  String get discardThisDraft;
+
+  /// No description provided for @cancelThisRequest.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلغي الطلب؟'**
+  String get cancelThisRequest;
+
+  /// No description provided for @draftWillBeRemoved.
+  ///
+  /// In ar, this message translates to:
+  /// **'المسودة هتتشال من «المسودات» ومش هتكمل. الصور اللي رفعتها هتفضل عندنا.'**
+  String get draftWillBeRemoved;
+
+  /// No description provided for @requestWillBeCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب هيتلغي ومش هنكمل عليه. تقدر تبدأ طلب جديد في أي وقت.'**
+  String get requestWillBeCancelled;
+
+  /// No description provided for @discardDraft.
+  ///
+  /// In ar, this message translates to:
+  /// **'الغي المسودة'**
+  String get discardDraft;
+
+  /// No description provided for @cancelRequest.
+  ///
+  /// In ar, this message translates to:
+  /// **'الغي الطلب'**
+  String get cancelRequest;
+
+  /// No description provided for @draftDiscarded.
+  ///
+  /// In ar, this message translates to:
+  /// **'المسودة اتلغت'**
+  String get draftDiscarded;
+
+  /// No description provided for @requestCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب اتلغى'**
+  String get requestCancelled;
+
+  /// No description provided for @followRequest.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة الطلب'**
+  String get followRequest;
+
+  /// No description provided for @offlineShowingLastSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش متصل — ببنعرض آخر حاجة محفوظة'**
+  String get offlineShowingLastSaved;
+
+  /// No description provided for @weCouldnTLoad2.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نحمّل طلبك'**
+  String get weCouldnTLoad2;
+
+  /// No description provided for @noRequestHere.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش طلب هنا'**
+  String get noRequestHere;
+
+  /// No description provided for @thisRequestDoesnT.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب ده مش موجود أو مش بتاعك.'**
+  String get thisRequestDoesnT;
+
+  /// No description provided for @backMyRequests.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجوع لطلباتي'**
+  String get backMyRequests;
+
+  /// No description provided for @continueRequestWhereLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمّل طلبك من حيث ما وقفت'**
+  String get continueRequestWhereLeft;
+
+  /// No description provided for @discardDraft2.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء المسودة'**
+  String get discardDraft2;
+
+  /// No description provided for @cancelRequest2.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الطلب'**
+  String get cancelRequest2;
+
+  /// No description provided for @requestPayments.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعات الطلب'**
+  String get requestPayments;
+
+  /// No description provided for @tapToReply.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط للرد'**
+  String get tapToReply;
+
+  /// No description provided for @activeTab.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحالية'**
+  String get activeTab;
+
+  /// No description provided for @draftsTab.
+  ///
+  /// In ar, this message translates to:
+  /// **'المسودات'**
+  String get draftsTab;
+
+  /// No description provided for @finishedTab.
+  ///
+  /// In ar, this message translates to:
+  /// **'المنتهية'**
+  String get finishedTab;
 }
 
 class _AppLocalizationsDelegate

@@ -17,6 +17,7 @@ import 'package:omran/presentation/features/journey/stage_detail_screen.dart';
 import 'package:omran/widgets/app_photo_viewer.dart';
 
 import '../support/fonts.dart';
+import 'package:omran/l10n/app_localizations.dart';
 
 class _FakePayments implements PaymentRepository {
   @override
@@ -109,6 +110,8 @@ Widget _host({
       ),
     ],
     child: MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       theme: buildAppTheme(
         Sizes(width: size.width, height: size.height, scale: 1, textScale: 1),
       ),

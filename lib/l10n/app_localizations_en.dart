@@ -883,4 +883,203 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get continueToBudget => 'Continue · Priorities and budget';
+
+  @override
+  String get remaining => 'Remaining';
+
+  @override
+  String get paid => 'Paid';
+
+  @override
+  String get orderTotal => 'Order total';
+
+  @override
+  String get due => 'Due';
+
+  @override
+  String get payments => 'Payments';
+
+  @override
+  String get paymentSchedule => 'Your payment schedule';
+
+  @override
+  String get pay => 'Pay';
+
+  @override
+  String get uploadPaymentProof => 'Upload your payment proof';
+
+  @override
+  String get warranty => 'Warranty';
+
+  @override
+  String get warrantyTerms => 'Warranty terms';
+
+  @override
+  String get receipts => 'Receipts';
+
+  @override
+  String get downloadReceipts => 'Download your receipts';
+
+  @override
+  String get seeAll => 'See all';
+
+  @override
+  String get recentPayments => 'Recent payments';
+
+  @override
+  String get draft => 'Draft';
+
+  @override
+  String get receivedUnderReview => 'Received, under review';
+
+  @override
+  String get review => 'In review';
+
+  @override
+  String get waitingReply => 'Waiting for your reply';
+
+  @override
+  String get quoteReady => 'Quote ready';
+
+  @override
+  String get negotiating => 'Negotiating';
+
+  @override
+  String get beingVerified => 'Being verified';
+
+  @override
+  String get awaitingContract => 'Awaiting contract';
+
+  @override
+  String get contracted => 'Contracted';
+
+  @override
+  String get production => 'In production';
+
+  @override
+  String get readyDelivery => 'Ready for delivery';
+
+  @override
+  String get delivered => 'Delivered';
+
+  @override
+  String get closed => 'Closed';
+
+  @override
+  String get cancelled => 'Cancelled';
+
+  @override
+  String get needsChanges => 'Needs changes';
+
+  @override
+  String get noRequestsYet => 'No requests yet';
+
+  @override
+  String get startFirstRequestIt =>
+      'Start your first request and it will appear here';
+
+  @override
+  String get request => 'Request';
+
+  @override
+  String get weCouldnTLoad =>
+      'We couldn\'t load your request. Please try again.';
+
+  @override
+  String get sent => 'Sent';
+
+  @override
+  String get underTechnicalReview => 'Under technical review';
+
+  @override
+  String get weNeedSmallClarification => 'We need a small clarification';
+
+  @override
+  String get quoteIsReady => 'Your quote is ready';
+
+  @override
+  String get underNegotiation => 'Under negotiation';
+
+  @override
+  String get contracted2 => 'Contracted';
+
+  @override
+  String get delivered2 => 'Delivered';
+
+  @override
+  String get closed2 => 'Closed';
+
+  @override
+  String get progress => 'In progress';
+
+  @override
+  String get discardThisDraft => 'Discard this draft?';
+
+  @override
+  String get cancelThisRequest => 'Cancel this request?';
+
+  @override
+  String get draftWillBeRemoved =>
+      'The draft will be removed from Drafts and won\'t continue. The photos you uploaded stay with us.';
+
+  @override
+  String get requestWillBeCancelled =>
+      'The request will be cancelled and we won\'t continue with it. You can start a new request any time.';
+
+  @override
+  String get discardDraft => 'Discard draft';
+
+  @override
+  String get cancelRequest => 'Cancel request';
+
+  @override
+  String get draftDiscarded => 'Draft discarded';
+
+  @override
+  String get requestCancelled => 'Request cancelled';
+
+  @override
+  String get followRequest => 'Follow your request';
+
+  @override
+  String get offlineShowingLastSaved =>
+      'Offline — showing the last saved version';
+
+  @override
+  String get weCouldnTLoad2 => 'We couldn\'t load your request';
+
+  @override
+  String get noRequestHere => 'No request here';
+
+  @override
+  String get thisRequestDoesnT =>
+      'This request doesn\'t exist or isn\'t yours.';
+
+  @override
+  String get backMyRequests => 'Back to my requests';
+
+  @override
+  String get continueRequestWhereLeft =>
+      'Continue your request where you left off';
+
+  @override
+  String get discardDraft2 => 'Discard draft';
+
+  @override
+  String get cancelRequest2 => 'Cancel request';
+
+  @override
+  String get requestPayments => 'Request payments';
+
+  @override
+  String get tapToReply => 'tap to reply';
+
+  @override
+  String get activeTab => 'Active';
+
+  @override
+  String get draftsTab => 'Drafts';
+
+  @override
+  String get finishedTab => 'Finished';
 }

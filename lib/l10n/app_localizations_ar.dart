@@ -876,4 +876,198 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get continueToBudget => 'كمّل · الأولويات والميزانية';
+
+  @override
+  String get remaining => 'المتبقي';
+
+  @override
+  String get paid => 'مدفوع';
+
+  @override
+  String get orderTotal => 'إجمالي الطلب';
+
+  @override
+  String get due => 'مستحق';
+
+  @override
+  String get payments => 'الدفعات';
+
+  @override
+  String get paymentSchedule => 'جدول دفعاتك';
+
+  @override
+  String get pay => 'ادفع';
+
+  @override
+  String get uploadPaymentProof => 'ارفع إثبات الدفع';
+
+  @override
+  String get warranty => 'الضمان';
+
+  @override
+  String get warrantyTerms => 'شروط الضمان';
+
+  @override
+  String get receipts => 'الإيصالات';
+
+  @override
+  String get downloadReceipts => 'حمّل إيصالاتك';
+
+  @override
+  String get seeAll => 'عرض الكل';
+
+  @override
+  String get recentPayments => 'آخر المدفوعات';
+
+  @override
+  String get draft => 'مسودة';
+
+  @override
+  String get receivedUnderReview => 'وصلتنا، بنراجع';
+
+  @override
+  String get review => 'قيد المراجعة';
+
+  @override
+  String get waitingReply => 'مستني ردك';
+
+  @override
+  String get quoteReady => 'فيه عرض سعر';
+
+  @override
+  String get negotiating => 'تفاوض';
+
+  @override
+  String get beingVerified => 'قيد التحقق';
+
+  @override
+  String get awaitingContract => 'مستني التعاقد';
+
+  @override
+  String get contracted => 'متعاقد';
+
+  @override
+  String get production => 'في التصنيع';
+
+  @override
+  String get readyDelivery => 'جاهز للتسليم';
+
+  @override
+  String get delivered => 'اتسلم';
+
+  @override
+  String get closed => 'مقفل';
+
+  @override
+  String get cancelled => 'ملغي';
+
+  @override
+  String get needsChanges => 'محتاج تعديل';
+
+  @override
+  String get noRequestsYet => 'لسه ما عندكش طلبات';
+
+  @override
+  String get startFirstRequestIt => 'ابدأ أول طلب وهيظهر هنا';
+
+  @override
+  String get request => 'طلب';
+
+  @override
+  String get weCouldnTLoad => 'مش قادرين نحمّل طلبك، جرّب تاني.';
+
+  @override
+  String get sent => 'تم الإرسال';
+
+  @override
+  String get underTechnicalReview => 'جاري المراجعة الفنية';
+
+  @override
+  String get weNeedSmallClarification => 'نحتاج توضيح بسيط';
+
+  @override
+  String get quoteIsReady => 'عرض السعر جاهز';
+
+  @override
+  String get underNegotiation => 'تحت التفاوض';
+
+  @override
+  String get contracted2 => 'اتعاقدنا';
+
+  @override
+  String get delivered2 => 'اتسلّم';
+
+  @override
+  String get closed2 => 'مقفول';
+
+  @override
+  String get progress => 'قيد المتابعة';
+
+  @override
+  String get discardThisDraft => 'تلغي المسودة؟';
+
+  @override
+  String get cancelThisRequest => 'تلغي الطلب؟';
+
+  @override
+  String get draftWillBeRemoved =>
+      'المسودة هتتشال من «المسودات» ومش هتكمل. الصور اللي رفعتها هتفضل عندنا.';
+
+  @override
+  String get requestWillBeCancelled =>
+      'الطلب هيتلغي ومش هنكمل عليه. تقدر تبدأ طلب جديد في أي وقت.';
+
+  @override
+  String get discardDraft => 'الغي المسودة';
+
+  @override
+  String get cancelRequest => 'الغي الطلب';
+
+  @override
+  String get draftDiscarded => 'المسودة اتلغت';
+
+  @override
+  String get requestCancelled => 'الطلب اتلغى';
+
+  @override
+  String get followRequest => 'متابعة الطلب';
+
+  @override
+  String get offlineShowingLastSaved => 'مش متصل — ببنعرض آخر حاجة محفوظة';
+
+  @override
+  String get weCouldnTLoad2 => 'مش قادرين نحمّل طلبك';
+
+  @override
+  String get noRequestHere => 'مفيش طلب هنا';
+
+  @override
+  String get thisRequestDoesnT => 'الطلب ده مش موجود أو مش بتاعك.';
+
+  @override
+  String get backMyRequests => 'رجوع لطلباتي';
+
+  @override
+  String get continueRequestWhereLeft => 'كمّل طلبك من حيث ما وقفت';
+
+  @override
+  String get discardDraft2 => 'إلغاء المسودة';
+
+  @override
+  String get cancelRequest2 => 'إلغاء الطلب';
+
+  @override
+  String get requestPayments => 'دفعات الطلب';
+
+  @override
+  String get tapToReply => 'اضغط للرد';
+
+  @override
+  String get activeTab => 'الحالية';
+
+  @override
+  String get draftsTab => 'المسودات';
+
+  @override
+  String get finishedTab => 'المنتهية';
 }

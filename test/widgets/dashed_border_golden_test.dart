@@ -5,8 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:omran/core/theme/theme.dart';
 import 'package:omran/widgets/app_drop_zone.dart';
 import 'package:omran/widgets/app_thumb_strip.dart';
+import 'package:omran/l10n/app_localizations.dart';
 
 Widget _host(Widget child) => MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       theme: buildAppTheme(
           const Sizes(width: 412, height: 915, scale: 1, textScale: 1)),
       debugShowCheckedModeBanner: false,

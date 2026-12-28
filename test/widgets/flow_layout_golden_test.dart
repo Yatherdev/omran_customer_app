@@ -7,10 +7,13 @@ import 'package:omran/presentation/features/new_request/order_steps.dart';
 import 'package:omran/widgets/app_button.dart';
 import 'package:omran/widgets/app_flow_body.dart';
 import 'package:omran/widgets/app_flow_scaffold.dart';
+import 'package:omran/l10n/app_localizations.dart';
 
 const _steps = OrderSteps(<String>['الصور', 'المقاسات', 'المراجعة']);
 
 Widget _host(Widget child) => MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       theme: buildAppTheme(
           const Sizes(width: 412, height: 915, scale: 1, textScale: 1)),
       debugShowCheckedModeBanner: false,
