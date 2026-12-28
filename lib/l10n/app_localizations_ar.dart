@@ -3007,4 +3007,69 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reviewSavedReply => 'ردك المحفوظ';
+
+  @override
+  String get sysMaintenanceTitle => 'الورشة تحت الصيانة';
+
+  @override
+  String get sysMaintenanceBody => 'بنحدّث التطبيق حاليًا. جرّب تاني بعد شوية.';
+
+  @override
+  String get sysOpenStore => 'افتح المتجر وحدّث التطبيق من هناك.';
+
+  @override
+  String get sysUpdateTitle => 'محتاج تحديث';
+
+  @override
+  String get sysUpdateBody =>
+      'فيه نسخة أحدث من التطبيق فيها ميزات وتحسينات مهمة. حدّث التطبيق وارجع تاني.';
+
+  @override
+  String get sysUpdateButton => 'حدّث التطبيق';
+
+  @override
+  String get logoutMessage =>
+      'هتخرج من حسابك على الجهاز ده. بياناتك وطلباتك هتفضل محفوظة، وتقدر ترجع تسجل دخول في أي وقت.';
+
+  @override
+  String get deleteAccountMessage =>
+      'لو أكدت، الحساب هيتقفل ومش هتقدر تسجل دخول تاني بنفس الرقم.';
+
+  @override
+  String callAppFailed(Object phone) {
+    return 'مش قادرين نفتح تطبيق الاتصال. الرقم: $phone';
+  }
+
+  @override
+  String get whatsappUnavailable =>
+      'واتساب مش متاح على الجهاز. تقدر تتصل بينا أو تنسخ الرقم.';
+
+  @override
+  String get copyNumber => 'انسخ الرقم';
+
+  @override
+  String get numberCopied => 'الرقم اتنسخ';
+
+  @override
+  String get privacyOpenFailed => 'مش قادرين نفتح صفحة الخصوصية، جرّب تاني.';
+
+  @override
+  String get receiptsLoadError => 'مش قادرين نحمّل الإيصالات';
+
+  @override
+  String get totalPaid => 'إجمالي المدفوع';
+
+  @override
+  String get receiptsEmpty =>
+      'لسه مفيش إيصالات — أول دفعة تتعتمد هيظهر إيصالها هنا.';
+
+  @override
+  String warrantiesCount(Object active, Object total) {
+    return '$total ضمانات، $active سارية';
+  }
+
+  @override
+  String warrantyDaysLeft(Object days) {
+    return 'فاضل $days يوم';
+  }
 }

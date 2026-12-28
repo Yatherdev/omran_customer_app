@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/formatters.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../core/theme/theme.dart';
 import '../../../data/finance_repository.dart';
 import '../../../widgets/app_loading_bar.dart';
@@ -28,7 +29,7 @@ class ReceiptsScreen extends ConsumerWidget {
         toolbarHeight: 56,
         backgroundColor: AppColors.surface,
         foregroundColor: AppColors.heading,
-        title: const Text('الإيصالات'),
+        title: Text(AppLocalizations.of(context).receipts),
         centerTitle: true,
       ),
       body: AppRefresh(
@@ -36,7 +37,7 @@ class ReceiptsScreen extends ConsumerWidget {
         child: async.when(
           loading: () => const AppLoadingBar(),
           error: (_, __) => AppErrorState(
-            title: 'مش قادرين نحمّل الإيصالات',
+            title: AppLocalizations.of(context).receiptsLoadError,
             onRetry: () => ref.invalidate(financeProvider),
           ),
           data: (snapshot) {
@@ -95,7 +96,7 @@ class _Summary extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'إجمالي المدفوع',
+            AppLocalizations.of(context).totalPaid,
             textAlign: TextAlign.start,
             style: text.caption.copyWith(color: AppColors.primary),
           ),
@@ -172,7 +173,7 @@ class _ReceiptCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(AppRadius.row),
                 ),
                 child: Text(
-                  'مدفوعة',
+                  AppLocalizations.of(context).statePaid,
                   style: text.caption.copyWith(color: AppColors.deepSuccess),
                 ),
               ),
@@ -198,7 +199,7 @@ class _EmptyReceipts extends StatelessWidget {
         border: Border.all(color: AppColors.sheetBorder),
       ),
       child: Text(
-        'لسه مفيش إيصالات — أول دفعة تتعتمد هيظهر إيصالها هنا.',
+        AppLocalizations.of(context).receiptsEmpty,
         textAlign: TextAlign.center,
         style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
       ),

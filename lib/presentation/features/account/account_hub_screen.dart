@@ -124,12 +124,13 @@ class AccountHubScreen extends ConsumerWidget {
   }
 
   Future<void> _confirmLogout(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
     final ok = await showOmranConfirm(
       context,
-      title: 'تسجيل الخروج',
-      message: 'هتخرج من حسابك على الجهاز ده. بياناتك وطلباتك هتفضل محفوظة، وتقدر ترجع تسجل دخول في أي وقت.',
-      confirmLabel: 'تسجيل الخروج',
-      cancelLabel: 'إلغاء',
+      title: l10n.logout,
+      message: l10n.logoutMessage,
+      confirmLabel: l10n.logout,
+      cancelLabel: l10n.cancel,
       // الخروج مش إجراء تدميري: البيانات محفوظة، فأيقونة خروج ونغمة تأكيد،
       // والأحمر مسيب للحذف وإلغاء الطلب.
       tone: OmranDialogTone.confirm,
@@ -141,16 +142,17 @@ class AccountHubScreen extends ConsumerWidget {
   }
 
   Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
     String? serverReason;
     final confirmed = await showDialog<bool>(
       context: context,
       barrierColor: AppColors.scrim,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDlg) => OmranDialog(
-          title: 'حذف الحساب',
+          title: l10n.deleteAccount,
           tone: OmranDialogTone.danger,
           icon: Icons.delete_outline_rounded,
-          message: 'لو أكدت، الحساب هيتقفل ومش هتقدر تسجل دخول تاني بنفس الرقم.',
+          message: l10n.deleteAccountMessage,
           // سطر التحذير بيتحول لرسالة السيرفر لو الإجراء فشل.
           // لينك سياسة الخصوصية جوه الجملة نفسها، بنفس طريقة فتحها من
           // صف «سياسة الخصوصية» في الشاشة.
@@ -158,7 +160,7 @@ class AccountHubScreen extends ConsumerWidget {
           noteWidget: serverReason != null
               ? null
               : DeleteAccountNote(onPrivacy: () => _openPrivacy(ctx)),
-          primaryLabel: 'حذف الحساب',
+          primaryLabel: l10n.deleteAccount,
           onPrimary: () async {
             try {
               await ref.read(accountRepositoryProvider).deleteAccount();
@@ -173,7 +175,7 @@ class AccountHubScreen extends ConsumerWidget {
               }
             }
           },
-          secondaryLabel: 'إلغاء',
+          secondaryLabel: l10n.cancel,
           onSecondary: () => Navigator.pop(ctx, false),
         ),
       ),

@@ -5623,6 +5623,114 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ردك المحفوظ'**
   String get reviewSavedReply;
+
+  /// No description provided for @sysMaintenanceTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الورشة تحت الصيانة'**
+  String get sysMaintenanceTitle;
+
+  /// No description provided for @sysMaintenanceBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنحدّث التطبيق حاليًا. جرّب تاني بعد شوية.'**
+  String get sysMaintenanceBody;
+
+  /// No description provided for @sysOpenStore.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح المتجر وحدّث التطبيق من هناك.'**
+  String get sysOpenStore;
+
+  /// No description provided for @sysUpdateTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'محتاج تحديث'**
+  String get sysUpdateTitle;
+
+  /// No description provided for @sysUpdateBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'فيه نسخة أحدث من التطبيق فيها ميزات وتحسينات مهمة. حدّث التطبيق وارجع تاني.'**
+  String get sysUpdateBody;
+
+  /// No description provided for @sysUpdateButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدّث التطبيق'**
+  String get sysUpdateButton;
+
+  /// No description provided for @logoutMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'هتخرج من حسابك على الجهاز ده. بياناتك وطلباتك هتفضل محفوظة، وتقدر ترجع تسجل دخول في أي وقت.'**
+  String get logoutMessage;
+
+  /// No description provided for @deleteAccountMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو أكدت، الحساب هيتقفل ومش هتقدر تسجل دخول تاني بنفس الرقم.'**
+  String get deleteAccountMessage;
+
+  /// No description provided for @callAppFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نفتح تطبيق الاتصال. الرقم: {phone}'**
+  String callAppFailed(Object phone);
+
+  /// No description provided for @whatsappUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'واتساب مش متاح على الجهاز. تقدر تتصل بينا أو تنسخ الرقم.'**
+  String get whatsappUnavailable;
+
+  /// No description provided for @copyNumber.
+  ///
+  /// In ar, this message translates to:
+  /// **'انسخ الرقم'**
+  String get copyNumber;
+
+  /// No description provided for @numberCopied.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم اتنسخ'**
+  String get numberCopied;
+
+  /// No description provided for @privacyOpenFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نفتح صفحة الخصوصية، جرّب تاني.'**
+  String get privacyOpenFailed;
+
+  /// No description provided for @receiptsLoadError.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نحمّل الإيصالات'**
+  String get receiptsLoadError;
+
+  /// No description provided for @totalPaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي المدفوع'**
+  String get totalPaid;
+
+  /// No description provided for @receiptsEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش إيصالات — أول دفعة تتعتمد هيظهر إيصالها هنا.'**
+  String get receiptsEmpty;
+
+  /// No description provided for @warrantiesCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{total} ضمانات، {active} سارية'**
+  String warrantiesCount(Object active, Object total);
+
+  /// No description provided for @warrantyDaysLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاضل {days} يوم'**
+  String warrantyDaysLeft(Object days);
 }
 
 class _AppLocalizationsDelegate

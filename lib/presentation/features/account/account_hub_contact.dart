@@ -33,7 +33,7 @@ Future<void> _launchPhone(
     // الجهاز مش قادر يفتح تطبيق الاتصال — بنقول الرقم بدل ما الزرار يبان ميت.
     showOmranToast(
       context,
-      'مش قادرين نفتح تطبيق الاتصال. الرقم: $phone',
+      AppLocalizations.of(context).callAppFailed(phone),
       tone: OmranDialogTone.danger,
     );
     return;
@@ -61,32 +61,32 @@ Future<void> _launchPhone(
           Padding(
             padding: const EdgeInsets.all(AppSpace.x4),
             child: Text(
-              'واتساب مش متاح على الجهاز. تقدر تتصل بينا أو تنسخ الرقم.',
+              AppLocalizations.of(ctx).whatsappUnavailable,
               textAlign: TextAlign.center,
               style: AppText.of(ctx).body.copyWith(color: AppColors.body),
             ),
           ),
           ListTile(
             leading: const Icon(Icons.call_outlined),
-            title: const Text('اتصل بينا'),
+            title: Text(AppLocalizations.of(ctx).callUs),
             onTap: () async {
               Navigator.pop(ctx);
               final opened = await _tryLaunch(Uri.parse('tel:$intl'));
               if (opened || !context.mounted) return;
               showOmranToast(
                 context,
-                'مش قادرين نفتح تطبيق الاتصال. الرقم: $intl',
+                AppLocalizations.of(context).callAppFailed(intl),
                 tone: OmranDialogTone.danger,
               );
             },
           ),
           ListTile(
             leading: const Icon(Icons.copy_all_outlined),
-            title: const Text('انسخ الرقم'),
+            title: Text(AppLocalizations.of(ctx).copyNumber),
             onTap: () {
               Clipboard.setData(ClipboardData(text: '+$intl'));
               Navigator.pop(ctx);
-              showOmranToast(ctx, 'الرقم اتنسخ');
+              showOmranToast(ctx, AppLocalizations.of(ctx).numberCopied);
             },
           ),
           const SizedBox(height: AppSpace.x2),
@@ -101,7 +101,7 @@ Future<void> _launchPhone(
 Future<void> _openPrivacy(BuildContext context) async {
   if (await openPrivacyPolicy()) return;
   if (!context.mounted) return;
-  showOmranToast(context, 'مش قادرين نفتح صفحة الخصوصية، جرّب تاني.');
+  showOmranToast(context, AppLocalizations.of(context).privacyOpenFailed);
 }
 
 /// أرقام واتساب بالكود الدولي: 01507116315 → 201507116315،

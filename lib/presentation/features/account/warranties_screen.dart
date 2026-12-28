@@ -63,8 +63,12 @@ class _WarrantyList extends StatelessWidget {
         Padding(
           padding: EdgeInsetsDirectional.symmetric(horizontal: s.d(6)),
           child: Text(
-            '${toArabicDigits('${items.length}')} ضمانات، '
-            '${toArabicDigits('$active')} سارية',
+            AppLocalizations.of(context).warrantiesCount(
+              AppFormats.of(AppLocalizations.of(context).localeName)
+                  .digits(items.length),
+              AppFormats.of(AppLocalizations.of(context).localeName)
+                  .digits(active),
+            ),
             style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.glassLabel),
           ),
         ),
@@ -119,7 +123,10 @@ class _WarrantyRow extends StatelessWidget {
                 SizedBox(width: s.d(8)),
                 Text(item.titleAr, style: text.cardTitle.copyWith(color: AppColors.glassInk)),
                 const Spacer(),
-                Text('فاضل ${toArabicDigits('$days')} يوم',
+                Text(
+                    AppLocalizations.of(context).warrantyDaysLeft(
+                        AppFormats.of(AppLocalizations.of(context).localeName)
+                            .digits(days)),
                     style: text.cardTitle.copyWith(color: AppColors.glassInk).copyWith(color: tone)),
               ],
             ),

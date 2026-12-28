@@ -3082,4 +3082,70 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reviewSavedReply => 'Your saved reply';
+
+  @override
+  String get sysMaintenanceTitle => 'The workshop is under maintenance';
+
+  @override
+  String get sysMaintenanceBody =>
+      'We are updating the app right now. Try again in a little while.';
+
+  @override
+  String get sysOpenStore => 'Open the store and update the app from there.';
+
+  @override
+  String get sysUpdateTitle => 'Update needed';
+
+  @override
+  String get sysUpdateBody =>
+      'A newer version of the app has important features and fixes. Update it and come back.';
+
+  @override
+  String get sysUpdateButton => 'Update the app';
+
+  @override
+  String get logoutMessage =>
+      'You will sign out of your account on this device. Your data and orders stay saved, and you can sign in again any time.';
+
+  @override
+  String get deleteAccountMessage =>
+      'If you confirm, the account is closed and you cannot sign in again with the same number.';
+
+  @override
+  String callAppFailed(Object phone) {
+    return 'We cannot open the phone app. The number is $phone';
+  }
+
+  @override
+  String get whatsappUnavailable =>
+      'WhatsApp is not available on this device. You can call us or copy the number.';
+
+  @override
+  String get copyNumber => 'Copy the number';
+
+  @override
+  String get numberCopied => 'Number copied';
+
+  @override
+  String get privacyOpenFailed => 'We cannot open the privacy page. Try again.';
+
+  @override
+  String get receiptsLoadError => 'We could not load the receipts';
+
+  @override
+  String get totalPaid => 'Total paid';
+
+  @override
+  String get receiptsEmpty =>
+      'No receipts yet. The first approved payment will show its receipt here.';
+
+  @override
+  String warrantiesCount(Object active, Object total) {
+    return '$total warranties, $active active';
+  }
+
+  @override
+  String warrantyDaysLeft(Object days) {
+    return '$days days left';
+  }
 }

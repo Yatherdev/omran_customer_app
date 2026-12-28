@@ -3,6 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../widgets/app_button.dart';
 import '../core/theme/theme.dart';
+import '../l10n/app_localizations.dart';
 
 /// Shown instead of the app while app_config.maintenance_mode is true.
 class MaintenanceScreen extends StatelessWidget {
@@ -23,11 +24,11 @@ class MaintenanceScreen extends StatelessWidget {
                 const Icon(Icons.build_outlined,
                     size: 64, color: AppColors.muted),
                 const SizedBox(height: AppSpace.x4),
-                Text('الورشة تحت الصيانة', style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading)),
+                Text(AppLocalizations.of(context).sysMaintenanceTitle, style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading)),
                 const SizedBox(height: AppSpace.x2),
                 Text(
                   message.isEmpty
-                      ? 'بنحدّث التطبيق حاليًا. جرّب تاني بعد شوية.'
+                      ? AppLocalizations.of(context).sysMaintenanceBody
                       : message,
                   style: AppText.of(context).body.copyWith(color: AppColors.body)
                       .copyWith(color: AppColors.muted),
@@ -57,7 +58,7 @@ class UpdateRequiredScreen extends StatelessWidget {
     final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!ok && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('افتح المتجر وحدّث التطبيق من هناك.')),
+        SnackBar(content: Text(AppLocalizations.of(context).sysOpenStore)),
       );
     }
   }
@@ -75,23 +76,24 @@ class UpdateRequiredScreen extends StatelessWidget {
                 const Icon(Icons.system_update_alt_outlined,
                     size: 64, color: AppColors.primary),
                 const SizedBox(height: AppSpace.x4),
-                Text('محتاج تحديث', style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading)),
+                Text(AppLocalizations.of(context).sysUpdateTitle, style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading)),
                 const SizedBox(height: AppSpace.x2),
                 Text(
-                  'فيه نسخة أحدث من التطبيق فيها ميزات وتحسينات مهمة. '
-                  'حدّث التطبيق وارجع تاني.',
+                  AppLocalizations.of(context).sysUpdateBody,
                   style: AppText.of(context).body.copyWith(color: AppColors.body)
                       .copyWith(color: AppColors.muted),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: AppSpace.x4),
                 AppButton(
-                  label: 'حدّث التطبيق',
+                  label: AppLocalizations.of(context).sysUpdateButton,
                   icon: Icons.download_outlined,
                   onPressed: () => _openStore(context),
                 ),
                 const SizedBox(height: AppSpace.x2),
-                AppButtonSecondary(label: 'جرّب تاني', onPressed: onRetry),
+                AppButtonSecondary(
+                    label: AppLocalizations.of(context).retry,
+                    onPressed: onRetry),
               ],
             ),
           ),
