@@ -24,7 +24,7 @@ class _QuestionHead extends StatelessWidget {
             ),
             child: Center(
               child: Text(
-                arDigits(number),
+                AppFormats.of(AppLocalizations.of(context).localeName).digits(number),
                 style: AppText.of(context).caption.copyWith(color: AppColors.muted)
                     .copyWith(color: AppColors.primary),
               ),
@@ -150,7 +150,7 @@ class _CounterRow extends StatelessWidget {
             width: 34,
             child: Center(
               child: Text(
-                arDigits(value),
+                AppFormats.of(AppLocalizations.of(context).localeName).digits(value),
                 style: AppText.of(context).body.copyWith(color: AppColors.body).copyWith(color: AppColors.ink),
               ),
             ),

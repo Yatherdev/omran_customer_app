@@ -64,7 +64,8 @@ class AppNoteCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(AppRadius.chip),
                       ),
                       child: Text(
-                        arDigits(number),
+                        AppFormats.of(AppLocalizations.of(context).localeName)
+                            .digits(number),
                         style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith( color: AppColors.onAccent),
                       ),
                     ),
