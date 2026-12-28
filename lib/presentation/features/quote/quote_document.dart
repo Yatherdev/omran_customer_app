@@ -539,3 +539,29 @@ String quotePercent(AppFormats f, num? n) => n == null
 /// تاريخ بلغة العميل من نص ISO.
 String quoteDateFromIso(AppFormats f, String? iso) =>
     (iso == null || iso.isEmpty) ? '—' : f.date(iso);
+
+/// نفس رقم الختم بس بلغة العميل: لاتيني في الإنجليزي.
+String quoteSealNo(AppFormats f, String offerNumber, DateTime? issuedAt) {
+  final raw = offerNumber.trim();
+  if (raw.isEmpty) return '—';
+
+  final runs = RegExp(r'\d+').allMatches(raw).map((m) => m.group(0)!).toList();
+  if (runs.isEmpty) return '—';
+
+  String serial;
+  String year;
+  if (raw.contains('/')) {
+    final parts = raw.split('/');
+    final yy = RegExp(r'\d+').firstMatch(parts.first)?.group(0);
+    final nn = RegExp(r'\d+').firstMatch(parts.last)?.group(0);
+    if (yy == null || nn == null) return '—';
+    year = yy.padLeft(2, '0');
+    serial = nn;
+  } else {
+    serial = runs.reduce((a, b) => a.length >= b.length ? a : b);
+    year = issuedAt == null
+        ? '—'
+        : (issuedAt.year % 100).toString().padLeft(2, '0');
+  }
+  return f.digits('$serial/$year');
+}
