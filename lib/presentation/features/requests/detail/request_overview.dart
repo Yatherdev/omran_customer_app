@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/app_failure.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../core/error_log.dart';
 import '../../../../data/catalog_repository.dart';
 import '../../../../data/journey_repository.dart';
@@ -140,14 +141,14 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
     return null;
   }
 
-  String? get _rangeLabel {
+  String? _rangeLabel(AppLocalizations l10n, AppFormats formats) {
     final min = widget.request['budget_min'];
     final max = widget.request['budget_max'];
     if (min is num && max is num) {
-      return 'من ${arDigits(min)} إلى ${arDigits(max)}';
+      return l10n.budgetFromTo(formats.digits(min), formats.digits(max));
     }
-    if (min is num) return 'من ${arDigits(min)}';
-    if (max is num) return 'حتى ${arDigits(max)}';
+    if (min is num) return l10n.budgetFrom(formats.digits(min));
+    if (max is num) return l10n.budgetUpTo(formats.digits(max));
     return null;
   }
 
@@ -160,7 +161,8 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
     return null;
   }
 
-  String get _singleRoomValue => _singleRoomName ?? 'أوضة';
+  String _singleRoomValue(AppLocalizations l10n) =>
+      _singleRoomName ?? l10n.roomGeneric;
 
   void _openStage(int index) {
     final id = _requestId;
@@ -171,7 +173,8 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
       case 2:
         final hasQuote = ref.read(orderJourneyProvider(id)).valueOrNull?['has_quote'];
         if (hasQuote == false) {
-          showOmranToast(context, 'لسه مفيش عرض على الطلب ده');
+          showOmranToast(
+              context, AppLocalizations.of(context).noQuoteYet);
           return;
         }
         context.push('/request/$id/quote-doc');
@@ -188,9 +191,11 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final formats = AppFormats.of(l10n.localeName);
     final rooms = _rooms;
     final band = _bandLabel;
-    final range = _rangeLabel;
+    final range = _rangeLabel(l10n, formats);
     final hasBudget = band != null || range != null;
     final hasCells = true;
     final requestId = _requestId;
@@ -238,12 +243,15 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'عليك دفعة مستحقة',
+                            AppLocalizations.of(context).duePaymentBanner,
                             style: AppText.of(context).caption.copyWith(color: AppColors.warm),
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            '${formatEgp(due.totalEgp)} · اضغط عشان تدفع',
+                            AppLocalizations.of(context).duePaymentAction(
+                              AppFormats.of(AppLocalizations.of(context).localeName)
+                                  .egp(due.totalEgp),
+                            ),
                             style: AppText.of(context).caption.copyWith(color: AppColors.warm),
                           ),
                         ],
@@ -264,14 +272,14 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
               children: [
                 OmranBanner(
                   message: reason == null || reason.isEmpty
-                      ? 'الورشة رجّعت الطلب للتعديل. عدّل اللي مطلوب وابعته تاني.'
-                      : 'الورشة رجّعت الطلب للتعديل: $reason',
+                      ? AppLocalizations.of(context).rejectedBanner
+                      : AppLocalizations.of(context).rejectedBannerReason(reason),
                   tone: OmranBannerTone.warning,
                   iconPaths: OmranIcons.alert,
                 ),
                 const SizedBox(height: AppSpace.x3),
                 AppButton(
-                  label: 'عدّل وابعت تاني',
+                  label: AppLocalizations.of(context).editAndResend,
                   onPressed: () =>
                       context.push('/request/${widget.request['id']}/review'),
                 ),
@@ -286,7 +294,8 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
             children: [
               Expanded(
                 child: Text(
-                  'طلب رقم ${ltrIsolate(widget.orderNumber)}',
+                  AppLocalizations.of(context)
+                      .requestNumberLine(ltrIsolate(widget.orderNumber)),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppText.of(context).caption.copyWith(color: AppColors.primary),
@@ -326,7 +335,7 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
           Padding(
             padding: EdgeInsets.symmetric(horizontal: AppSpace.rowPadH),
             child: Text(
-              'تفاصيل طلبك',
+              AppLocalizations.of(context).yourRequestDetails,
               style: AppText.of(context).caption.copyWith(color: AppColors.ink),
             ),
           ),
@@ -338,7 +347,7 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
             SizedBox(height: context.sizes.d(2.4 * Sizes.designWidth / 100).clamp(7, 12)),
             _CellsCard(
               rooms: rooms,
-              singleRoomValue: _singleRoomValue,
+              singleRoomValue: _singleRoomValue(l10n),
               photoCount: _photos.length,
               onRooms: _openRoomsSheet,
               onPhotos: _openPhotosSheet,
@@ -368,7 +377,7 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
       builder: (sheetContext) => _RoomsSheet(
         request: widget.request,
         rooms: _rooms,
-        singleRoomName: _singleRoomValue,
+        singleRoomName: _singleRoomValue(AppLocalizations.of(context)),
         photos: _photos,
         urls: _urls,
         fieldRows: widget.fieldRows,
@@ -385,7 +394,7 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
       builder: (sheetContext) => _PhotosSheet(
         requestId: _requestId,
         rooms: _rooms,
-        singleRoomName: _singleRoomValue,
+        singleRoomName: _singleRoomValue(AppLocalizations.of(context)),
         photos: _photos,
         urls: _urls,
         onChanged: _onPhotosChanged,

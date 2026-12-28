@@ -1465,5 +1465,19 @@
   "warrantiesCount": "{total} ضمانات، {active} سارية",
   "warrantyDaysLeft": "فاضل {days} يوم",
   "receiptsCountOne": "إيصال",
-  "receiptsCountMany": "إيصالات"
+  "receiptsCountMany": "إيصالات",
+  "levelEconomy": "اقتصادي",
+  "levelBalanced": "متوازن",
+  "levelPremium": "فاخر",
+  "levelRecommend": "رشّح لي الأنسب",
+  "budgetFrom": "من {min}",
+  "budgetUpTo": "حتى {max}",
+  "noQuoteYet": "لسه مفيش عرض على الطلب ده",
+  "duePaymentBanner": "عليك دفعة مستحقة",
+  "duePaymentAction": "{amount} · اضغط عشان تدفع",
+  "rejectedBanner": "الورشة رجّعت الطلب للتعديل. عدّل اللي مطلوب وابعته تاني.",
+  "rejectedBannerReason": "الورشة رجّعت الطلب للتعديل: {reason}",
+  "editAndResend": "عدّل وابعت تاني",
+  "requestNumberLine": "طلب رقم {number}",
+  "yourRequestDetails": "تفاصيل طلبك"
 }

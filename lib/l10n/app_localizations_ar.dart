@@ -3078,4 +3078,57 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get receiptsCountMany => 'إيصالات';
+
+  @override
+  String get levelEconomy => 'اقتصادي';
+
+  @override
+  String get levelBalanced => 'متوازن';
+
+  @override
+  String get levelPremium => 'فاخر';
+
+  @override
+  String get levelRecommend => 'رشّح لي الأنسب';
+
+  @override
+  String budgetFrom(Object min) {
+    return 'من $min';
+  }
+
+  @override
+  String budgetUpTo(Object max) {
+    return 'حتى $max';
+  }
+
+  @override
+  String get noQuoteYet => 'لسه مفيش عرض على الطلب ده';
+
+  @override
+  String get duePaymentBanner => 'عليك دفعة مستحقة';
+
+  @override
+  String duePaymentAction(Object amount) {
+    return '$amount · اضغط عشان تدفع';
+  }
+
+  @override
+  String get rejectedBanner =>
+      'الورشة رجّعت الطلب للتعديل. عدّل اللي مطلوب وابعته تاني.';
+
+  @override
+  String rejectedBannerReason(Object reason) {
+    return 'الورشة رجّعت الطلب للتعديل: $reason';
+  }
+
+  @override
+  String get editAndResend => 'عدّل وابعت تاني';
+
+  @override
+  String requestNumberLine(Object number) {
+    return 'طلب رقم $number';
+  }
+
+  @override
+  String get yourRequestDetails => 'تفاصيل طلبك';
 }

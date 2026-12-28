@@ -5743,6 +5743,90 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إيصالات'**
   String get receiptsCountMany;
+
+  /// No description provided for @levelEconomy.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقتصادي'**
+  String get levelEconomy;
+
+  /// No description provided for @levelBalanced.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوازن'**
+  String get levelBalanced;
+
+  /// No description provided for @levelPremium.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاخر'**
+  String get levelPremium;
+
+  /// No description provided for @levelRecommend.
+  ///
+  /// In ar, this message translates to:
+  /// **'رشّح لي الأنسب'**
+  String get levelRecommend;
+
+  /// No description provided for @budgetFrom.
+  ///
+  /// In ar, this message translates to:
+  /// **'من {min}'**
+  String budgetFrom(Object min);
+
+  /// No description provided for @budgetUpTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'حتى {max}'**
+  String budgetUpTo(Object max);
+
+  /// No description provided for @noQuoteYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش عرض على الطلب ده'**
+  String get noQuoteYet;
+
+  /// No description provided for @duePaymentBanner.
+  ///
+  /// In ar, this message translates to:
+  /// **'عليك دفعة مستحقة'**
+  String get duePaymentBanner;
+
+  /// No description provided for @duePaymentAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'{amount} · اضغط عشان تدفع'**
+  String duePaymentAction(Object amount);
+
+  /// No description provided for @rejectedBanner.
+  ///
+  /// In ar, this message translates to:
+  /// **'الورشة رجّعت الطلب للتعديل. عدّل اللي مطلوب وابعته تاني.'**
+  String get rejectedBanner;
+
+  /// No description provided for @rejectedBannerReason.
+  ///
+  /// In ar, this message translates to:
+  /// **'الورشة رجّعت الطلب للتعديل: {reason}'**
+  String rejectedBannerReason(Object reason);
+
+  /// No description provided for @editAndResend.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدّل وابعت تاني'**
+  String get editAndResend;
+
+  /// No description provided for @requestNumberLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب رقم {number}'**
+  String requestNumberLine(Object number);
+
+  /// No description provided for @yourRequestDetails.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل طلبك'**
+  String get yourRequestDetails;
 }
 
 class _AppLocalizationsDelegate

@@ -3154,4 +3154,57 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get receiptsCountMany => 'receipts';
+
+  @override
+  String get levelEconomy => 'Economy';
+
+  @override
+  String get levelBalanced => 'Balanced';
+
+  @override
+  String get levelPremium => 'Premium';
+
+  @override
+  String get levelRecommend => 'Pick the best for me';
+
+  @override
+  String budgetFrom(Object min) {
+    return 'From $min';
+  }
+
+  @override
+  String budgetUpTo(Object max) {
+    return 'Up to $max';
+  }
+
+  @override
+  String get noQuoteYet => 'There is no quote for this order yet';
+
+  @override
+  String get duePaymentBanner => 'You have a payment due';
+
+  @override
+  String duePaymentAction(Object amount) {
+    return '$amount · tap to pay';
+  }
+
+  @override
+  String get rejectedBanner =>
+      'The workshop sent the order back for changes. Edit what is needed and send it again.';
+
+  @override
+  String rejectedBannerReason(Object reason) {
+    return 'The workshop sent the order back for changes: $reason';
+  }
+
+  @override
+  String get editAndResend => 'Edit and send again';
+
+  @override
+  String requestNumberLine(Object number) {
+    return 'Request $number';
+  }
+
+  @override
+  String get yourRequestDetails => 'Your request details';
 }

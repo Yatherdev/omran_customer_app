@@ -1465,5 +1465,19 @@
   "warrantiesCount": "{total} warranties, {active} active",
   "warrantyDaysLeft": "{days} days left",
   "receiptsCountOne": "receipt",
-  "receiptsCountMany": "receipts"
+  "receiptsCountMany": "receipts",
+  "levelEconomy": "Economy",
+  "levelBalanced": "Balanced",
+  "levelPremium": "Premium",
+  "levelRecommend": "Pick the best for me",
+  "budgetFrom": "From {min}",
+  "budgetUpTo": "Up to {max}",
+  "noQuoteYet": "There is no quote for this order yet",
+  "duePaymentBanner": "You have a payment due",
+  "duePaymentAction": "{amount} · tap to pay",
+  "rejectedBanner": "The workshop sent the order back for changes. Edit what is needed and send it again.",
+  "rejectedBannerReason": "The workshop sent the order back for changes: {reason}",
+  "editAndResend": "Edit and send again",
+  "requestNumberLine": "Request {number}",
+  "yourRequestDetails": "Your request details"
 }
