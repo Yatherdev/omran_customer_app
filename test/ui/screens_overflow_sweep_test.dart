@@ -177,7 +177,8 @@ List<Override> _overrides(Widget screen) => <Override>[
 Widget _host(Widget screen, Size size, double scale) => ProviderScope(
       overrides: _overrides(screen),
       child: MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        locale: const Locale('ar'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         theme: buildAppTheme(
           Sizes(width: size.width, height: size.height, scale: 1, textScale: scale),

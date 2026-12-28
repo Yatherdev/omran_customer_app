@@ -20,7 +20,8 @@ void main() {
   testWidgets('rotates to a different photo every 2.5 seconds', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        locale: const Locale('ar'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: SizedBox(width: 390, height: 220, child: HeroCarousel()),

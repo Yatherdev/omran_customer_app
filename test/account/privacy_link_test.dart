@@ -34,6 +34,7 @@ void main() {
     await loadAppFonts();
     await tester.binding.setSurfaceSize(const Size(390, 900));
     await tester.pumpWidget(MaterialApp(
+      locale: const Locale('ar'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       theme: buildAppTheme(

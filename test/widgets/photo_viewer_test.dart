@@ -6,7 +6,8 @@ import 'package:omran/widgets/app_photo_viewer.dart';
 import 'package:omran/l10n/app_localizations.dart';
 
 Widget _host(List<String> urls, {int initial = 0}) => MaterialApp(
-  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  locale: const Locale('ar'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
   theme: buildAppTheme(
     const Sizes(width: 390, height: 844, scale: 1, textScale: 1),

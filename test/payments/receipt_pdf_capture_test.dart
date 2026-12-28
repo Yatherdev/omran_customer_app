@@ -34,7 +34,8 @@ const _receipt = PaymentReceipt(
 /// نفس بنية شاشة الإيصال: جسم الشاشة اللي فيه الورقة مرسومة بره.
 Widget _screenBody(GlobalKey key, Size body, double dpr, double textScale) {
   return MaterialApp(
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    locale: const Locale('ar'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     theme: buildAppTheme(
       Sizes(width: body.width, height: body.height, scale: 1, textScale: 1),

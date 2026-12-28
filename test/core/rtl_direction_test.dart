@@ -22,6 +22,7 @@ void main() {
 
   testWidgets('شيفرون الكارت في RTL بيترسم باتجاه RTL', (tester) async {
     await tester.pumpWidget(const MaterialApp(
+      locale: const Locale('ar'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Directionality(

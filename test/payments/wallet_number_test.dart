@@ -41,7 +41,8 @@ Widget _host(Map<String, dynamic> cfg) => ProviderScope(
         publicConfigProvider.overrideWith((ref) async => cfg),
       ],
       child: MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        locale: const Locale('ar'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         theme: buildAppTheme(
             const Sizes(width: 412, height: 915, scale: 1, textScale: 1.4)),

@@ -29,7 +29,8 @@ Widget _host(Map<String, dynamic> config,
         orderNumberProvider('r1').overrideWith((ref) async => 'OM-001033'),
       ],
       child: MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        locale: const Locale('ar'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         theme: buildAppTheme(
             Sizes(width: size.width, height: size.height, scale: 1, textScale: 1)),

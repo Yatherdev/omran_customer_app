@@ -17,6 +17,8 @@ import 'section_content.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/formatters.dart';
 import '../../../widgets/omran_dialogs.dart';
+import '../../../l10n/app_localizations.dart';
+import 'section_localization.dart';
 
 part 'room_questions_rows.dart';
 
@@ -35,6 +37,19 @@ class _QuestionData {
   final String id;
   final String title;
   final List<String> options;
+
+  /// عنوان السؤال باللغة اللي العميل شايفها. [title] بيفضل عربي لأنه هو
+  /// المفتاح اللي الشاشة والاختبارات بتقارن بيه.
+  String titleFor(AppLocalizations l10n) => switch (id) {
+        'style' => l10n.questionStyle,
+        'level' => l10n.questionLevel,
+        'needs' => l10n.questionNeeds,
+        'doors' => l10n.questionDoors,
+        'storage' => l10n.questionStorage,
+        'appliances' => l10n.questionAppliances,
+        'chairs' => l10n.questionChairs,
+        _ => title,
+      };
   final bool multi;
   final _AnswerKind kind;
 }
@@ -58,6 +73,10 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
   // مفيش بيانات طلب في الشاشة: كل الإجابات بتتقرا من الكنترولر وبتتكتب فيه.
   bool _loading = true;
   String? _error;
+
+  /// رسالة الخطأ الافتراضية لما مفيش نص من الكنترولر — بتتحوّل للغة وقت
+  /// الرسم، مش وقت القراءة (مفيش context في initState).
+  _ReadFallback? _readFallback;
 
   JourneyState get _journey =>
       ref.read(journeyControllerProvider(widget.requestId));
@@ -136,14 +155,15 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
     if (!state.loaded || state.readFailed) {
       setState(() {
         _loading = false;
-        _error = state.error ?? 'مش قادرين نقرا الطلب، جرّب تاني.';
+        _error = state.error;
+        _readFallback = state.error == null ? _ReadFallback.read : null;
       });
       return;
     }
     if (widget.index >= state.rooms.length) {
       setState(() {
         _loading = false;
-        _error = 'الأوضة مش موجودة في الطلب';
+        _readFallback = _ReadFallback.roomMissing;
       });
       return;
     }
@@ -157,6 +177,7 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
     setState(() {
       _loading = false;
       _error = null;
+      _readFallback = null;
     });
   }
 
@@ -225,8 +246,15 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
     pushOnce(context, '/request/${widget.requestId}/room/${widget.index}/size');
   }
 
+  /// نص الخطأ الافتراضي باللغة الحالية.
+  String _fallbackMessage(AppLocalizations l10n) => switch (_readFallback) {
+        _ReadFallback.roomMissing => l10n.roomNotFoundInRequest,
+        _ => l10n.weCouldnTRead,
+      };
+
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     // الاشتراك في اللي الشاشة بترسمه بس: تغيّر «بيتحفظ/اتحفظ» في الهيدر
     // مش بيعيد بناء الشاشة كلها مع كل دوسة.
     ref.watch(journeyControllerProvider(widget.requestId).select((s) => (s.loaded, s.rooms)));
@@ -250,13 +278,13 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
             _sheetRoom;
 
     return AppFlowBody(
-      banner: _error == null
+      banner: _error == null && _readFallback == null
           ? null
           : OmranBanner(
-              message: _error!,
+              message: _error ?? _fallbackMessage(l10n),
               tone: OmranBannerTone.danger,
               iconPaths: OmranIcons.alert,
-              actionLabel: 'جرّب تاني',
+              actionLabel: l10n.retry,
               onAction: () {
                 setState(() => _error = null);
                 _read();
@@ -264,11 +292,11 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
             ),
       primary: AppButton(
         label:
-            'كمّل لمقاسات ${_roomName.isEmpty ? 'الأوضة' : _roomName}',
+            l10n.continueToRoomSizes(_roomName.isEmpty ? l10n.theRoom : _roomName),
         onPressed: _loading ? null : _next,
       ),
       secondary: AppButtonSecondary(
-        label: 'رجوع',
+        label: l10n.back,
         onPressed: () => goBack(context),
       ),
       body: _loading
@@ -278,13 +306,13 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      _error ?? 'مش قادرين نقرأ الأوضة',
+                      _error ?? _fallbackMessage(l10n),
                       style: AppText.of(context).caption.copyWith(color: AppColors.muted)
                           .copyWith(color: AppColors.danger),
                     ),
                     const SizedBox(height: AppSpace.x2),
                     AppButtonSecondary(
-                      label: 'جرّب تاني',
+                      label: l10n.retry,
                       onPressed: _read,
                     ),
                   ],
@@ -293,12 +321,12 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
                     Text(
-                      'أسئلة ${_roomName.isEmpty ? 'الأوضة' : _roomName}',
+                      l10n.questionsForRoom(_roomName.isEmpty ? l10n.theRoom : _roomName),
                       style: AppText.of(context).cardTitle.copyWith(color: AppColors.ink),
                     ),
                     const SizedBox(height: AppSpace.x1),
                     Text(
-                      'اختيارات سريعة. كل إجابة بتساعد الخبير يفهم الأوضة من غير مكالمة.',
+                      l10n.quickChoicesEveryAnswer,
                       style:
                           AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.ink2),
                     ),
@@ -316,12 +344,12 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
                             padding: const EdgeInsets.only(
                                 top: AppSpace.sectionPad),
                             child: _QuestionHead(
-                                number: i + 1, title: questions[i].title),
+                                number: i + 1, title: questions[i].titleFor(l10n)),
                           ),
                           const SizedBox(height: AppSpace.headGap),
                           if (questions[i].kind == _AnswerKind.chairs)
                             _CounterRow(
-                              label: questions[i].title,
+                              label: questions[i].titleFor(l10n),
                               value: _chairs,
                               height: height,
                               onChanged: (v) =>
@@ -334,7 +362,9 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
                               if (j > 0)
                                 const SizedBox(height: AppSpace.rowGap),
                               _AnswerRow(
-                                label: questions[i].options[j],
+                                label: l10n.localeName == 'en'
+                                    ? englishLabel(questions[i].options[j])
+                                    : questions[i].options[j],
                                 picked: _isPicked(questions[i], j),
                                 height: height,
                                 multi: questions[i].multi,
@@ -358,3 +388,6 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
     );
   }
 }
+
+/// أي رسالة افتراضية تنفع تتعرض لما القراءة تفشل من غير نص من الكنترولر.
+enum _ReadFallback { read, roomMissing }

@@ -28,7 +28,8 @@ Widget _host(List<FinancePaymentRow> rows,
         financeProvider.overrideWith((ref) async => _snap(rows)),
       ],
       child: MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        locale: const Locale('ar'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         theme: buildAppTheme(Sizes(
             width: size.width, height: size.height, scale: 1, textScale: scale)),

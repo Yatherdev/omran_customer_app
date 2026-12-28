@@ -10,7 +10,8 @@ import 'package:omran/l10n/app_localizations.dart';
 
 Widget _host(OrderThread thread) => ProviderScope(
   child: MaterialApp(
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    locale: const Locale('ar'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     theme: buildAppTheme(
       const Sizes(width: 390, height: 844, scale: 1, textScale: 1),

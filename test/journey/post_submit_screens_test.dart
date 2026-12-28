@@ -386,7 +386,8 @@ Widget _host(
 }) => ProviderScope(
   overrides: _overrides(receipt: receipt, ops: ops),
   child: MaterialApp(
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    locale: const Locale('ar'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     theme: buildAppTheme(
       Sizes(width: size.width, height: size.height, scale: 1, textScale: scale),

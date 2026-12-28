@@ -49,7 +49,8 @@ Widget _host(Size size, {double scale = 1}) => ProviderScope(
       child: ValueListenableBuilder<double>(
         valueListenable: _insets,
         builder: (_, kb, __) => MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          locale: const Locale('ar'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           theme: buildAppTheme(
             Sizes(width: size.width, height: size.height, scale: 1, textScale: scale),

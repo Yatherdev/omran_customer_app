@@ -52,6 +52,7 @@ Widget _sheet(QuoteSnapshot snapshot) {
   );
   return ProviderScope(
     child: MaterialApp(
+      locale: const Locale('ar'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(

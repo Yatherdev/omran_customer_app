@@ -8,6 +8,7 @@ import 'package:omran/widgets/app_thumb_strip.dart';
 import 'package:omran/l10n/app_localizations.dart';
 
 Widget _host(Widget child) => MaterialApp(
+      locale: const Locale('ar'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       theme: buildAppTheme(

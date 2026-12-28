@@ -21,6 +21,7 @@ Widget _wrap(Widget child) {
       supabaseClientProvider.overrideWith((ref) => throw StateError('offline')),
     ],
     child: MaterialApp(
+      locale: const Locale('ar'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       theme: buildAppTheme(

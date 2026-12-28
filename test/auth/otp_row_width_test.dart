@@ -24,6 +24,7 @@ Future<void> _loadFonts() async {
 }
 
 Widget _host(double width, TextEditingController controller) => MaterialApp(
+      locale: const Locale('ar'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       theme: buildAppTheme(

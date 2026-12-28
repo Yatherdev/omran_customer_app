@@ -16,7 +16,8 @@ void main() {
         overrides: [
           authFlagsProvider.overrideWith((ref) async => AuthFlags.fallback),
         ],
-        child: MaterialApp(theme: buildAppTheme(const Sizes(width: 412, height: 844, scale: 1, textScale: 1)), home: const LoginScreen(), localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales),
+        child: MaterialApp(theme: buildAppTheme(const Sizes(width: 412, height: 844, scale: 1, textScale: 1)), home: const LoginScreen(), locale: const Locale('ar'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales),
       ),
     );
     await tester.pump();
@@ -32,7 +33,8 @@ void main() {
   testWidgets('OmranMark paints at spec sizes', (WidgetTester tester) async {
     for (final size in [76.0, 96.0, 104.0, 112.0, 124.0]) {
       await tester.pumpWidget(
-        MaterialApp(home: Center(child: OmranMark(size: size)), localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales),
+        MaterialApp(home: Center(child: OmranMark(size: size)), locale: const Locale('ar'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales),
       );
       expect(find.byType(OmranMark), findsOneWidget);
     }

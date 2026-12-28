@@ -9,6 +9,7 @@ import 'package:omran/widgets/app_section_card.dart';
 import 'package:omran/l10n/app_localizations.dart';
 
 Widget _host(Widget child) => MaterialApp(
+      locale: const Locale('ar'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       theme: buildAppTheme(

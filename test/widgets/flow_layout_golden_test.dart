@@ -12,6 +12,7 @@ import 'package:omran/l10n/app_localizations.dart';
 const _steps = OrderSteps(<String>['الصور', 'المقاسات', 'المراجعة']);
 
 Widget _host(Widget child) => MaterialApp(
+      locale: const Locale('ar'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       theme: buildAppTheme(

@@ -6,6 +6,7 @@ import 'package:omran/presentation/features/account/membership_card.dart';
 import 'package:omran/l10n/app_localizations.dart';
 
 Widget _wrap(Widget child) => MaterialApp(
+      locale: const Locale('ar'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Directionality(

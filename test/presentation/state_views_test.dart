@@ -8,7 +8,8 @@ import 'package:omran/core/app_failure.dart';
 import 'package:omran/widgets/app_feedback.dart';
 import 'package:omran/l10n/app_localizations.dart';
 
-Widget host(Widget child) => MaterialApp(home: Scaffold(body: child), localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales);
+Widget host(Widget child) => MaterialApp(home: Scaffold(body: child), locale: const Locale('ar'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales);
 
 const slotFull = AppFailure(
   kind: AppFailureKind.conflict,

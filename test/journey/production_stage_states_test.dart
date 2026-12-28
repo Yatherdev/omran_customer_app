@@ -86,7 +86,8 @@ void main() {
         realtimeClientProvider.overrideWithValue(null),
       ],
       child: MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        locale: const Locale('ar'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         theme: buildAppTheme(
             const Sizes(width: 390, height: 844, scale: 1, textScale: 1)),

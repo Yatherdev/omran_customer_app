@@ -12,6 +12,7 @@ void main() {
       (tester) async {
     final gate = Completer<void>();
     await tester.pumpWidget(MaterialApp(
+      locale: const Locale('ar'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(

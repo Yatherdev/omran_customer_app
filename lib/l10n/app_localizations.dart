@@ -2287,6 +2287,126 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'كمّل للمراجعة'**
   String get continueReview;
+
+  /// No description provided for @style.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطراز'**
+  String get style;
+
+  /// No description provided for @materialLevel.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستوى الخامات'**
+  String get materialLevel;
+
+  /// No description provided for @whatMatters.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيه المهم بالنسبالك'**
+  String get whatMatters;
+
+  /// No description provided for @howDoDoorsOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأبواب بتفتح إزاي؟'**
+  String get howDoDoorsOpen;
+
+  /// No description provided for @kitchenStorage.
+  ///
+  /// In ar, this message translates to:
+  /// **'التخزين في المطبخ'**
+  String get kitchenStorage;
+
+  /// No description provided for @appliances.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأجهزة الكهربائية'**
+  String get appliances;
+
+  /// No description provided for @numberChairs.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الكراسي'**
+  String get numberChairs;
+
+  /// No description provided for @weCouldnTRead.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نقرا الطلب، جرّب تاني.'**
+  String get weCouldnTRead;
+
+  /// No description provided for @weCouldnTRead2.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نقرأ الأوضة'**
+  String get weCouldnTRead2;
+
+  /// No description provided for @quickChoicesEveryAnswer.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيارات سريعة. كل إجابة بتساعد الخبير يفهم الأوضة من غير مكالمة.'**
+  String get quickChoicesEveryAnswer;
+
+  /// No description provided for @questionStyle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطراز'**
+  String get questionStyle;
+
+  /// No description provided for @questionLevel.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستوى الخامات'**
+  String get questionLevel;
+
+  /// No description provided for @questionNeeds.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيه المهم بالنسبالك'**
+  String get questionNeeds;
+
+  /// No description provided for @questionDoors.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأبواب بتفتح إزاي؟'**
+  String get questionDoors;
+
+  /// No description provided for @questionStorage.
+  ///
+  /// In ar, this message translates to:
+  /// **'التخزين في المطبخ'**
+  String get questionStorage;
+
+  /// No description provided for @questionAppliances.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأجهزة الكهربائية'**
+  String get questionAppliances;
+
+  /// No description provided for @questionChairs.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الكراسي'**
+  String get questionChairs;
+
+  /// No description provided for @questionsForRoom.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسئلة {room}'**
+  String questionsForRoom(Object room);
+
+  /// No description provided for @continueToRoomSizes.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمّل لمقاسات {room}'**
+  String continueToRoomSizes(Object room);
+
+  /// No description provided for @theRoom.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأوضة'**
+  String get theRoom;
 }
 
 class _AppLocalizationsDelegate

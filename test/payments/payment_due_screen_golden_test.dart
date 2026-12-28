@@ -59,7 +59,8 @@ Widget _host({Size size = const Size(390, 844), double scale = 1}) =>
             }),
       ],
       child: MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        locale: const Locale('ar'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         theme: buildAppTheme(Sizes(
             width: size.width, height: size.height, scale: 1, textScale: scale)),

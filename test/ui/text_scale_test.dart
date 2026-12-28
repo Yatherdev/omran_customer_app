@@ -19,7 +19,8 @@ const _maxScale = 1.3;
 Widget _wrap(Widget child, {double scale = _maxScale}) {
   return ProviderScope(
     child: MaterialApp(
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    locale: const Locale('ar'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     theme: buildAppTheme(
       const Sizes(width: 412, height: 844, scale: 1, textScale: 1),

@@ -244,7 +244,8 @@ void main() {
           ),
           realtimeClientProvider.overrideWithValue(null),
         ],
-        child: const MaterialApp(home: PaymentDueScreen(requestId: 'r1'), localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales),
+        child: const MaterialApp(home: PaymentDueScreen(requestId: 'r1'), locale: const Locale('ar'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales),
       ),
     );
     await tester.pumpAndSettle();

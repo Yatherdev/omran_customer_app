@@ -15,6 +15,7 @@ import 'package:omran/l10n/app_localizations.dart';
 const _maxScale = 1.3;
 
 Widget _host(double width, Widget child) => MaterialApp(
+      locale: const Locale('ar'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       theme: buildAppTheme(

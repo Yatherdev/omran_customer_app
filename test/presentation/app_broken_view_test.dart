@@ -15,7 +15,8 @@ void main() {
   testWidgets('الشاشة بتعرض العنوان والزرارين والكود', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        locale: const Locale('ar'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: AppBrokenView(
           failure: const AppFailure(

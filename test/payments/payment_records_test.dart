@@ -54,7 +54,8 @@ Widget _screen(
       orderPaymentsProvider('req-1').overrideWith((ref) async => rows),
       paymentProofsProvider('req-1').overrideWith((ref) async => proofs),
     ],
-    child: const MaterialApp(home: PaymentDueScreen(requestId: 'req-1'), localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales),
+    child: const MaterialApp(home: PaymentDueScreen(requestId: 'req-1'), locale: const Locale('ar'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales),
   );
 }
 

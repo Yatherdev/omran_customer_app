@@ -15,7 +15,8 @@ import 'package:omran/l10n/app_localizations.dart';
 Widget _host(Widget screen, AuthFlags flags) => ProviderScope(
   overrides: [authFlagsProvider.overrideWith((ref) async => flags)],
   child: MaterialApp(
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    locale: const Locale('ar'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     theme: buildAppTheme(
       const Sizes(width: 412, height: 844, scale: 1, textScale: 1),

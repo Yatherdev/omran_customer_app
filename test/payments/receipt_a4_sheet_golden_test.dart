@@ -32,7 +32,8 @@ void main() {
     await tester.binding.setSurfaceSize(kA4);
     await tester.pumpWidget(
       MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        locale: const Locale('ar'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         theme: buildAppTheme(Sizes(
             width: kA4.width, height: kA4.height, scale: 1, textScale: 1)),

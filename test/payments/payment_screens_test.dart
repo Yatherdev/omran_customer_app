@@ -70,7 +70,8 @@ void main() {
           orderPaymentsProvider('req-1').overrideWith((ref) async => rows),
         ],
         child: const MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          locale: const Locale('ar'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: PaymentDueScreen(requestId: 'req-1'),
         ),

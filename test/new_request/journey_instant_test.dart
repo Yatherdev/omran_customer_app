@@ -17,6 +17,7 @@ import 'package:omran/data/models.dart';
 import 'package:omran/data/request_repository.dart';
 import 'package:omran/presentation/features/new_request/journey_controller.dart';
 import 'package:omran/presentation/features/new_request/room_questions_screen.dart';
+import 'package:omran/l10n/app_localizations.dart';
 
 /// مخزن بطيء: الحفظ بيعلّق — أي مؤشر مربوط بالحفظ لازم يبان لو موجود.
 class _SlowStore implements JourneyStore {
@@ -121,6 +122,9 @@ void main() {
           accountRepositoryProvider.overrideWith((ref) => _Acc()),
         ],
         child: MaterialApp.router(
+          locale: const Locale('ar'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: buildAppTheme(
             const Sizes(width: 390, height: 844, scale: 1, textScale: 1),
           ),

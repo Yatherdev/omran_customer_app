@@ -1143,4 +1143,70 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get continueReview => 'Continue to review';
+
+  @override
+  String get style => 'Style';
+
+  @override
+  String get materialLevel => 'Material level';
+
+  @override
+  String get whatMatters => 'What matters to you';
+
+  @override
+  String get howDoDoorsOpen => 'How do the doors open?';
+
+  @override
+  String get kitchenStorage => 'Kitchen storage';
+
+  @override
+  String get appliances => 'Appliances';
+
+  @override
+  String get numberChairs => 'Number of chairs';
+
+  @override
+  String get weCouldnTRead =>
+      'We couldn\'t read the request. Please try again.';
+
+  @override
+  String get weCouldnTRead2 => 'We couldn\'t read this room';
+
+  @override
+  String get quickChoicesEveryAnswer =>
+      'Quick choices. Every answer helps the expert understand the room without a call.';
+
+  @override
+  String get questionStyle => 'Style';
+
+  @override
+  String get questionLevel => 'Material level';
+
+  @override
+  String get questionNeeds => 'What matters to you';
+
+  @override
+  String get questionDoors => 'How do the doors open?';
+
+  @override
+  String get questionStorage => 'Kitchen storage';
+
+  @override
+  String get questionAppliances => 'Appliances';
+
+  @override
+  String get questionChairs => 'Number of chairs';
+
+  @override
+  String questionsForRoom(Object room) {
+    return 'Questions for $room';
+  }
+
+  @override
+  String continueToRoomSizes(Object room) {
+    return 'Continue to $room measurements';
+  }
+
+  @override
+  String get theRoom => 'the room';
 }

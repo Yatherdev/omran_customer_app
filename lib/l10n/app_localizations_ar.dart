@@ -1130,4 +1130,69 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get continueReview => 'كمّل للمراجعة';
+
+  @override
+  String get style => 'الطراز';
+
+  @override
+  String get materialLevel => 'مستوى الخامات';
+
+  @override
+  String get whatMatters => 'إيه المهم بالنسبالك';
+
+  @override
+  String get howDoDoorsOpen => 'الأبواب بتفتح إزاي؟';
+
+  @override
+  String get kitchenStorage => 'التخزين في المطبخ';
+
+  @override
+  String get appliances => 'الأجهزة الكهربائية';
+
+  @override
+  String get numberChairs => 'عدد الكراسي';
+
+  @override
+  String get weCouldnTRead => 'مش قادرين نقرا الطلب، جرّب تاني.';
+
+  @override
+  String get weCouldnTRead2 => 'مش قادرين نقرأ الأوضة';
+
+  @override
+  String get quickChoicesEveryAnswer =>
+      'اختيارات سريعة. كل إجابة بتساعد الخبير يفهم الأوضة من غير مكالمة.';
+
+  @override
+  String get questionStyle => 'الطراز';
+
+  @override
+  String get questionLevel => 'مستوى الخامات';
+
+  @override
+  String get questionNeeds => 'إيه المهم بالنسبالك';
+
+  @override
+  String get questionDoors => 'الأبواب بتفتح إزاي؟';
+
+  @override
+  String get questionStorage => 'التخزين في المطبخ';
+
+  @override
+  String get questionAppliances => 'الأجهزة الكهربائية';
+
+  @override
+  String get questionChairs => 'عدد الكراسي';
+
+  @override
+  String questionsForRoom(Object room) {
+    return 'أسئلة $room';
+  }
+
+  @override
+  String continueToRoomSizes(Object room) {
+    return 'كمّل لمقاسات $room';
+  }
+
+  @override
+  String get theRoom => 'الأوضة';
 }

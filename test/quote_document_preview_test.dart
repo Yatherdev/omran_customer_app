@@ -75,7 +75,8 @@ QuoteDocumentData _sample({String confidence = 'estimate', String status = 'sent
 
 Widget _harness(QuoteDocumentData data) {
   return MaterialApp(
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    locale: const Locale('ar'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     debugShowCheckedModeBanner: false,
     home: Directionality(
