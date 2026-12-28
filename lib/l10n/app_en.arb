@@ -425,5 +425,20 @@
   "questionChairs": "Number of chairs",
   "questionsForRoom": "Questions for {room}",
   "continueToRoomSizes": "Continue to {room} measurements",
-  "theRoom": "the room"
+  "theRoom": "the room",
+  "weCouldnTLoad3": "We couldn't load the summary",
+  "weCouldnTSave": "We couldn't save your last changes. Please try again.",
+  "thereSNoRoom": "There's no room in this request yet. Start by choosing the room.",
+  "anyNotesRoom": "Any notes on a room?",
+  "noNotes": "No notes",
+  "offlineSendingNeedsConnection": "Offline — sending needs a connection",
+  "noRequestYet": "No request yet",
+  "startWithPhotoSummary": "Start with a photo, and the summary builds itself.",
+  "startWithPhotos": "Start with the photos",
+  "everythingIsReady": "Everything is ready",
+  "canStillSendIt": "You can still send it",
+  "thereSNoPrice": "There's no price here. The quote comes after the technical review, with clear line items and one total.",
+  "summaryReadyCount": "{done} of {total} ready",
+  "summaryWillBeSentTo": "Will be sent to: {to}",
+  "yourRequest": "your request"
 }

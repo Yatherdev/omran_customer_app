@@ -1209,4 +1209,58 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get theRoom => 'the room';
+
+  @override
+  String get weCouldnTLoad3 => 'We couldn\'t load the summary';
+
+  @override
+  String get weCouldnTSave =>
+      'We couldn\'t save your last changes. Please try again.';
+
+  @override
+  String get thereSNoRoom =>
+      'There\'s no room in this request yet. Start by choosing the room.';
+
+  @override
+  String get anyNotesRoom => 'Any notes on a room?';
+
+  @override
+  String get noNotes => 'No notes';
+
+  @override
+  String get offlineSendingNeedsConnection =>
+      'Offline — sending needs a connection';
+
+  @override
+  String get noRequestYet => 'No request yet';
+
+  @override
+  String get startWithPhotoSummary =>
+      'Start with a photo, and the summary builds itself.';
+
+  @override
+  String get startWithPhotos => 'Start with the photos';
+
+  @override
+  String get everythingIsReady => 'Everything is ready';
+
+  @override
+  String get canStillSendIt => 'You can still send it';
+
+  @override
+  String get thereSNoPrice =>
+      'There\'s no price here. The quote comes after the technical review, with clear line items and one total.';
+
+  @override
+  String summaryReadyCount(Object done, Object total) {
+    return '$done of $total ready';
+  }
+
+  @override
+  String summaryWillBeSentTo(Object to) {
+    return 'Will be sent to: $to';
+  }
+
+  @override
+  String get yourRequest => 'your request';
 }

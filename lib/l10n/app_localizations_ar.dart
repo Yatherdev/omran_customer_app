@@ -1195,4 +1195,55 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get theRoom => 'الأوضة';
+
+  @override
+  String get weCouldnTLoad3 => 'مش قادرين نحمّل الملخص';
+
+  @override
+  String get weCouldnTSave => 'مش قادرين نحفظ آخر تعديلاتك. جرّب تاني.';
+
+  @override
+  String get thereSNoRoom => 'مفيش أوضة في الطلب لسه، ابدأ من اختيار الأوضة.';
+
+  @override
+  String get anyNotesRoom => 'ملاحظات أي أوضة؟';
+
+  @override
+  String get noNotes => 'مفيش ملاحظات';
+
+  @override
+  String get offlineSendingNeedsConnection => 'مش متصل — الإرسال محتاج نت';
+
+  @override
+  String get noRequestYet => 'مفيش طلب لسه';
+
+  @override
+  String get startWithPhotoSummary =>
+      'ابدأ بصورة، وبعدها الملخص بيتكوّن لوحده.';
+
+  @override
+  String get startWithPhotos => 'ابدأ من الصور';
+
+  @override
+  String get everythingIsReady => 'كل حاجة جاهزة';
+
+  @override
+  String get canStillSendIt => 'تقدر ترسل برضه';
+
+  @override
+  String get thereSNoPrice =>
+      'مفيش سعر هنا. العرض بيطلع بعد المراجعة الفنية، ببنود واضحة وإجمالي واحد.';
+
+  @override
+  String summaryReadyCount(Object done, Object total) {
+    return '$done من $total جاهزة';
+  }
+
+  @override
+  String summaryWillBeSentTo(Object to) {
+    return 'هيتبعت على: $to';
+  }
+
+  @override
+  String get yourRequest => 'طلبك';
 }

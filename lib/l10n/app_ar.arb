@@ -425,5 +425,20 @@
   "questionChairs": "عدد الكراسي",
   "questionsForRoom": "أسئلة {room}",
   "continueToRoomSizes": "كمّل لمقاسات {room}",
-  "theRoom": "الأوضة"
+  "theRoom": "الأوضة",
+  "weCouldnTLoad3": "مش قادرين نحمّل الملخص",
+  "weCouldnTSave": "مش قادرين نحفظ آخر تعديلاتك. جرّب تاني.",
+  "thereSNoRoom": "مفيش أوضة في الطلب لسه، ابدأ من اختيار الأوضة.",
+  "anyNotesRoom": "ملاحظات أي أوضة؟",
+  "noNotes": "مفيش ملاحظات",
+  "offlineSendingNeedsConnection": "مش متصل — الإرسال محتاج نت",
+  "noRequestYet": "مفيش طلب لسه",
+  "startWithPhotoSummary": "ابدأ بصورة، وبعدها الملخص بيتكوّن لوحده.",
+  "startWithPhotos": "ابدأ من الصور",
+  "everythingIsReady": "كل حاجة جاهزة",
+  "canStillSendIt": "تقدر ترسل برضه",
+  "thereSNoPrice": "مفيش سعر هنا. العرض بيطلع بعد المراجعة الفنية، ببنود واضحة وإجمالي واحد.",
+  "summaryReadyCount": "{done} من {total} جاهزة",
+  "summaryWillBeSentTo": "هيتبعت على: {to}",
+  "yourRequest": "طلبك"
 }

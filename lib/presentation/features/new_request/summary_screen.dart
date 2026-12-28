@@ -115,16 +115,18 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
       });
     } catch (e) {
       logError('summary_screen._load', e);
+      final l10n = AppLocalizations.of(context);
       if (mounted) {
         setState(() {
           _loading = false;
-          _error = 'مش قادرين نحمّل الملخص';
+          _error = l10n.weCouldnTLoad3;
         });
       }
     }
   }
 
-  String get _section => _sectionName.isEmpty ? 'طلبك' : _sectionName;
+  String _sectionOf(AppLocalizations l10n) =>
+      _sectionName.isEmpty ? l10n.yourRequest : _sectionName;
 
   /// «X من Y جاهزة»: من الكنترولر، اللي بيعد اللي اتحفظ فعلًا
   /// (صور + مكان + إجابات + مقاسات لكل أوضة، والأولويات على الطلب).
@@ -134,6 +136,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
       journeyProgress(_draft, journeyPlan);
 
   Future<void> _submit() async {
+    final l10n = AppLocalizations.of(context);
     setState(() {
       _submitting = true;
       _error = null;
@@ -146,7 +149,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
       final saved = await ctl.flush();
       if (!saved) {
         final message =
-            ctl.lastError ?? 'مش قادرين نحفظ آخر تعديلاتك. جرّب تاني.';
+            ctl.lastError ?? l10n.weCouldnTSave;
         if (!mounted) return;
         setState(() {
           _submitting = false;
@@ -181,9 +184,11 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
   /// مش لآخر أوضة بس. أوضة واحدة: ندخل عليها على طول. أكتر: نعرض الأوض كلها
   /// بملاحظاتها والعميل يختار اللي عايز يعدّلها.
   Future<void> _editNotes() async {
+    final l10n = AppLocalizations.of(context);
+    final f = AppFormats.of(l10n.localeName);
     if (_rooms.isEmpty) {
       // مفيش أوضة = مفيش خطوة تروحلها. بنقول للعميل بدل زرار ميّت.
-      setState(() => _error = 'مفيش أوضة في الطلب لسه، ابدأ من اختيار الأوضة.');
+      setState(() => _error = l10n.thereSNoRoom);
       return;
     }
     if (_rooms.length == 1) {
@@ -204,16 +209,16 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
             Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(
                   AppSpace.screenPadding, 0, AppSpace.screenPadding, AppSpace.x2),
-              child: Text('ملاحظات أي أوضة؟', style: AppText.of(ctx).sectionTitle.copyWith(color: AppColors.heading)),
+              child: Text(l10n.anyNotesRoom, style: AppText.of(ctx).sectionTitle.copyWith(color: AppColors.heading)),
             ),
             for (var i = 0; i < _rooms.length; i++)
               ListTile(
-                title: Text('${arDigits(i + 1)}. ${_rooms[i].nameAr}',
+                title: Text('${f.digits(i + 1)}. ${_rooms[i].nameAr}',
                     style: AppText.of(ctx).body.copyWith(color: AppColors.body)),
                 subtitle: Text(
                   _rooms[i].notes.trim().isNotEmpty
                       ? _rooms[i].notes.trim()
-                      : 'مفيش ملاحظات',
+                      : l10n.noNotes,
                   style: AppText.of(ctx).caption.copyWith(color: AppColors.muted),
                 ),
                 trailing: const Icon(Icons.edit_outlined,
@@ -237,6 +242,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final f = AppFormats.of(l10n.localeName);
     // الاشتراك في اللي الشاشة بترسمه بس: تغيّر «بيتحفظ/اتحفظ» في الهيدر
     // مش بيعيد بناء الشاشة كلها مع كل دوسة.
     ref.watch(journeyControllerProvider(widget.requestId).select((s) => (s.loaded, s.readFailed, s.rooms, s.photos, s.project)));
@@ -249,8 +255,8 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
       onBack: () => context.pop(),
       busy: _submitting,
       banner: _offline
-          ? const OmranBanner(
-              message: 'مش متصل — الإرسال محتاج نت',
+          ? OmranBanner(
+              message: l10n.offlineSendingNeedsConnection,
               tone: OmranBannerTone.warning,
               iconPaths: OmranIcons.alert,
             )
@@ -260,7 +266,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                   message: _error!,
                   tone: OmranBannerTone.danger,
                   iconPaths: OmranIcons.alert,
-                  actionLabel: 'جرّب تاني',
+                  actionLabel: l10n.retry,
                   onAction: () {
                     setState(() => _error = null);
                     _load();
@@ -270,9 +276,9 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
           ? const AppSkeletonList(rows: 5)
           : !_draft.loaded || _draft.readFailed
               ? AppEmptyState(
-                  title: 'مفيش طلب لسه',
-                  message: 'ابدأ بصورة، وبعدها الملخص بيتكوّن لوحده.',
-                  actionLabel: 'ابدأ من الصور',
+                  title: l10n.noRequestYet,
+                  message: l10n.startWithPhotoSummary,
+                  actionLabel: l10n.startWithPhotos,
                   onAction: _startSingle,
                 )
               : Column(
@@ -286,16 +292,16 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                             children: [
                               Expanded(
                                 child: Text(
-                                  '${arDigits(ready.done)} من ${arDigits(ready.total)} جاهزة',
+                                  l10n.summaryReadyCount(f.digits(ready.done), f.digits(ready.total)),
                                   style: AppText.of(context).sectionTitle,
                                 ),
                               ),
-                              AppPill(label: _section),
+                              AppPill(label: _sectionOf(l10n)),
                             ],
                           ),
                           const SizedBox(height: AppSpace.x1),
                           Text(
-                            ready.done == ready.total ? 'كل حاجة جاهزة' : 'تقدر ترسل برضه',
+                            ready.done == ready.total ? l10n.everythingIsReady : l10n.canStillSendIt,
                             style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.ink2),
                           ),
                         ],
@@ -307,7 +313,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                       const SizedBox(height: AppSpace.x2),
                       for (var i = 0; i < _rooms.length; i++) ...[
                         AppSummaryRow(
-                          title: '${arDigits(i + 1)}. ${_rooms[i].nameAr}',
+                          title: '${f.digits(i + 1)}. ${_rooms[i].nameAr}',
                           detail: roomDetailSummary(_rooms[i]),
                           // تعديل الأوضة بيفتح أول خطوة فيها (الصور)،
                           // مش الأسئلة في النص.
@@ -358,7 +364,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'هيتبعت على: $shown',
+                            l10n.summaryWillBeSentTo(shown),
                             style: AppText.of(context)
                                 .caption.copyWith(color: AppColors.muted)
                                 .copyWith(color: AppColors.ink2),
@@ -370,15 +376,15 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                                 context.push('/account/details');
                                 if (context.mounted) _load();
                               },
-                              child: const Text('تغيير'),
+                              child: Text(l10n.change),
                             ),
                           ),
                           const SizedBox(height: AppSpace.x2),
                         ],
                       );
                     }),
-                    const OmranBanner(
-                      message: 'مفيش سعر هنا. العرض بيطلع بعد المراجعة الفنية، ببنود واضحة وإجمالي واحد.',
+                    OmranBanner(
+                      message: l10n.thereSNoPrice,
                       tone: OmranBannerTone.info,
                       iconPaths: OmranIcons.info,
                     ),

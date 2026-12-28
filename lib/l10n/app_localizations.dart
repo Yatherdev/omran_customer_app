@@ -2407,6 +2407,96 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الأوضة'**
   String get theRoom;
+
+  /// No description provided for @weCouldnTLoad3.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نحمّل الملخص'**
+  String get weCouldnTLoad3;
+
+  /// No description provided for @weCouldnTSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نحفظ آخر تعديلاتك. جرّب تاني.'**
+  String get weCouldnTSave;
+
+  /// No description provided for @thereSNoRoom.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش أوضة في الطلب لسه، ابدأ من اختيار الأوضة.'**
+  String get thereSNoRoom;
+
+  /// No description provided for @anyNotesRoom.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات أي أوضة؟'**
+  String get anyNotesRoom;
+
+  /// No description provided for @noNotes.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش ملاحظات'**
+  String get noNotes;
+
+  /// No description provided for @offlineSendingNeedsConnection.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش متصل — الإرسال محتاج نت'**
+  String get offlineSendingNeedsConnection;
+
+  /// No description provided for @noRequestYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش طلب لسه'**
+  String get noRequestYet;
+
+  /// No description provided for @startWithPhotoSummary.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ بصورة، وبعدها الملخص بيتكوّن لوحده.'**
+  String get startWithPhotoSummary;
+
+  /// No description provided for @startWithPhotos.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ من الصور'**
+  String get startWithPhotos;
+
+  /// No description provided for @everythingIsReady.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل حاجة جاهزة'**
+  String get everythingIsReady;
+
+  /// No description provided for @canStillSendIt.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقدر ترسل برضه'**
+  String get canStillSendIt;
+
+  /// No description provided for @thereSNoPrice.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش سعر هنا. العرض بيطلع بعد المراجعة الفنية، ببنود واضحة وإجمالي واحد.'**
+  String get thereSNoPrice;
+
+  /// No description provided for @summaryReadyCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{done} من {total} جاهزة'**
+  String summaryReadyCount(Object done, Object total);
+
+  /// No description provided for @summaryWillBeSentTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'هيتبعت على: {to}'**
+  String summaryWillBeSentTo(Object to);
+
+  /// No description provided for @yourRequest.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبك'**
+  String get yourRequest;
 }
 
 class _AppLocalizationsDelegate
