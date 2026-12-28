@@ -3355,4 +3355,113 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addPhotoAction => 'Add';
+
+  @override
+  String get inspMissedTitle => 'The appointment has passed';
+
+  @override
+  String inspWasOn(Object day) {
+    return 'It was on $day';
+  }
+
+  @override
+  String get inspMissedBody =>
+      'The inspection did not happen at that time. Ask for a new appointment and we will confirm it.';
+
+  @override
+  String get inspRequestNew => 'Ask for a new appointment';
+
+  @override
+  String get inspProposedTitle => 'An appointment proposed by the company';
+
+  @override
+  String inspProposedLine(Object when) {
+    return 'Proposed: $when';
+  }
+
+  @override
+  String inspCurrentLine(Object when) {
+    return 'Current: $when';
+  }
+
+  @override
+  String get inspAcceptSlot => 'Accept this appointment';
+
+  @override
+  String get inspRejectSlot => 'Decline and propose another time';
+
+  @override
+  String get inspConfirmedTitle => 'The inspection is confirmed';
+
+  @override
+  String get inspRequestedTitle => 'An inspection is requested';
+
+  @override
+  String inspOnDay(Object day) {
+    return 'On $day';
+  }
+
+  @override
+  String get inspEngineerComing =>
+      'The company engineer will come at that time.';
+
+  @override
+  String get inspAwaitingCompany =>
+      'Waiting for the company to confirm the time.';
+
+  @override
+  String get inspChangeSlot => 'Change the time';
+
+  @override
+  String get inspNeedTitle => 'We need an inspection before the final price';
+
+  @override
+  String get inspStep1 => 'You pick the day and the address';
+
+  @override
+  String get inspStep2 => 'We visit and confirm the measurements';
+
+  @override
+  String get inspStep3 => 'We send you the final price';
+
+  @override
+  String get inspBook => 'Book an inspection';
+
+  @override
+  String get inspHaveMeasurements => 'I have the real measurements';
+
+  @override
+  String get inspCtaTitle => 'Want to settle the final price?';
+
+  @override
+  String get inspCtaBody =>
+      'The price you received is an estimate. If you like, book an inspection and the engineer will see the place and confirm the measurements.';
+
+  @override
+  String get inspChangedToast =>
+      'The time was changed and the company will confirm it.';
+
+  @override
+  String get inspSentToast =>
+      'Your inspection request was sent and the company will confirm the time.';
+
+  @override
+  String get inspConfirmedToast => 'The new time is confirmed.';
+
+  @override
+  String get inspCancelledToast => 'The inspection was cancelled.';
+
+  @override
+  String get inspMeasurementsToast =>
+      'We received your measurements and the company will price from them.';
+
+  @override
+  String get dateNotSet => 'Not set';
+
+  @override
+  String get inspSaveFailed => 'We cannot save the measurements right now.';
+
+  @override
+  String get inspLockedNote =>
+      'The time is close (less than 24 hours). Talk to us in the chat and the company will reschedule.';
 }

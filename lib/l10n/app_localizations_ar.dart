@@ -3276,4 +3276,109 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get addPhotoAction => 'إضافة';
+
+  @override
+  String get inspMissedTitle => 'الميعاد فات';
+
+  @override
+  String inspWasOn(Object day) {
+    return 'كان يوم $day';
+  }
+
+  @override
+  String get inspMissedBody =>
+      'المعاينة ماتنفذتش في الميعاد ده. اطلب ميعاد جديد ونأكدلك.';
+
+  @override
+  String get inspRequestNew => 'اطلب ميعاد جديد';
+
+  @override
+  String get inspProposedTitle => 'ميعاد مقترح من الشركة';
+
+  @override
+  String inspProposedLine(Object when) {
+    return 'المقترح: $when';
+  }
+
+  @override
+  String inspCurrentLine(Object when) {
+    return 'الحالي: $when';
+  }
+
+  @override
+  String get inspAcceptSlot => 'أوافق على الميعاد';
+
+  @override
+  String get inspRejectSlot => 'أرفض وأقترح ميعاد تاني';
+
+  @override
+  String get inspConfirmedTitle => 'المعاينة متأكدة';
+
+  @override
+  String get inspRequestedTitle => 'معاينة مطلوبة';
+
+  @override
+  String inspOnDay(Object day) {
+    return 'يوم $day';
+  }
+
+  @override
+  String get inspEngineerComing => 'مهندس الشركة هيوصلك في الميعاد ده.';
+
+  @override
+  String get inspAwaitingCompany => 'في انتظار تأكيد الشركة للميعاد.';
+
+  @override
+  String get inspChangeSlot => 'تغيير الميعاد';
+
+  @override
+  String get inspNeedTitle => 'محتاجين معاينة قبل السعر النهائي';
+
+  @override
+  String get inspStep1 => 'تحجز يوم المعاينة والعنوان';
+
+  @override
+  String get inspStep2 => 'بنزور المكان ونأكد المقاسات';
+
+  @override
+  String get inspStep3 => 'بنبعت لك السعر النهائي';
+
+  @override
+  String get inspBook => 'احجز معاينة';
+
+  @override
+  String get inspHaveMeasurements => 'عندي المقاسات الحقيقية';
+
+  @override
+  String get inspCtaTitle => 'تحب نظبط السعر النهائي؟';
+
+  @override
+  String get inspCtaBody =>
+      'السعر اللي وصلك تقديري. لو حابب، احجز معاينة والمهندس يشوف المكان ويأكد المقاسات.';
+
+  @override
+  String get inspChangedToast => 'تم تغيير الميعاد، والشركة هتأكده.';
+
+  @override
+  String get inspSentToast => 'تم إرسال طلب المعاينة، والشركة هتأكد الميعاد.';
+
+  @override
+  String get inspConfirmedToast => 'اتأكد الميعاد الجديد.';
+
+  @override
+  String get inspCancelledToast => 'اتلغت المعاينة.';
+
+  @override
+  String get inspMeasurementsToast =>
+      'وصلتنا مقاساتك، والشركة هتسعّر على أساسها.';
+
+  @override
+  String get dateNotSet => 'غير محدد';
+
+  @override
+  String get inspSaveFailed => 'مش قادرين نحفظ المقاسات دلوقتي.';
+
+  @override
+  String get inspLockedNote =>
+      'الميعاد قرب (أقل من ٢٤ ساعة) — كلّمنا في المحادثة والشركة هتعيد الجدولة.';
 }

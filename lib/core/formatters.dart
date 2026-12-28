@@ -260,6 +260,22 @@ class AppFormats {
       isArabic ? formatPhoneAr(raw) : formatPhoneLatin(raw);
   String digits(Object n) => isArabic ? arDigits(n) : '$n';
 
+  /// تاريخ ووقت كقطعة واحدة مابتتقسمش («٣٠ ديسمبر ٢٠٢٦، ١٠:٠٠ ص»).
+  ///
+  /// المسافات جوه القطعة غير قابلة للكسر، فالسطر مابيقفش بين اليوم والشهر ولا
+  /// بين الوقت و«ص/م» — مفيش حرف بيفضل لوحده في سطر.
+  String dateTime(String? day, String? clock) {
+    String solid(String v) => v.replaceAll(' ', '\u00A0');
+    final datePart = day == null ? '' : solid(date(day));
+    final time = clock == null || clock.trim().isEmpty
+        ? ''
+        : solid(this.time('${day ?? '2000-01-01'}T${clock.trim()}'));
+    if (time.isEmpty) return datePart;
+    return datePart.isEmpty
+        ? time
+        : '$datePart${isArabic ? '،' : ','}\u00A0$time';
+  }
+
   /// أرقام بفواصل في الإنجليزي، وبالأرقام العربية من غير فواصل في العربي —
   /// زي سطر الميزانية اللي كان من الأول.
   String groupedDigits(num? n) =>

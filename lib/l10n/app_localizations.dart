@@ -6073,6 +6073,192 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إضافة'**
   String get addPhotoAction;
+
+  /// No description provided for @inspMissedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الميعاد فات'**
+  String get inspMissedTitle;
+
+  /// No description provided for @inspWasOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'كان يوم {day}'**
+  String inspWasOn(Object day);
+
+  /// No description provided for @inspMissedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعاينة ماتنفذتش في الميعاد ده. اطلب ميعاد جديد ونأكدلك.'**
+  String get inspMissedBody;
+
+  /// No description provided for @inspRequestNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلب ميعاد جديد'**
+  String get inspRequestNew;
+
+  /// No description provided for @inspProposedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ميعاد مقترح من الشركة'**
+  String get inspProposedTitle;
+
+  /// No description provided for @inspProposedLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'المقترح: {when}'**
+  String inspProposedLine(Object when);
+
+  /// No description provided for @inspCurrentLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحالي: {when}'**
+  String inspCurrentLine(Object when);
+
+  /// No description provided for @inspAcceptSlot.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوافق على الميعاد'**
+  String get inspAcceptSlot;
+
+  /// No description provided for @inspRejectSlot.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرفض وأقترح ميعاد تاني'**
+  String get inspRejectSlot;
+
+  /// No description provided for @inspConfirmedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعاينة متأكدة'**
+  String get inspConfirmedTitle;
+
+  /// No description provided for @inspRequestedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'معاينة مطلوبة'**
+  String get inspRequestedTitle;
+
+  /// No description provided for @inspOnDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم {day}'**
+  String inspOnDay(Object day);
+
+  /// No description provided for @inspEngineerComing.
+  ///
+  /// In ar, this message translates to:
+  /// **'مهندس الشركة هيوصلك في الميعاد ده.'**
+  String get inspEngineerComing;
+
+  /// No description provided for @inspAwaitingCompany.
+  ///
+  /// In ar, this message translates to:
+  /// **'في انتظار تأكيد الشركة للميعاد.'**
+  String get inspAwaitingCompany;
+
+  /// No description provided for @inspChangeSlot.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير الميعاد'**
+  String get inspChangeSlot;
+
+  /// No description provided for @inspNeedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'محتاجين معاينة قبل السعر النهائي'**
+  String get inspNeedTitle;
+
+  /// No description provided for @inspStep1.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحجز يوم المعاينة والعنوان'**
+  String get inspStep1;
+
+  /// No description provided for @inspStep2.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنزور المكان ونأكد المقاسات'**
+  String get inspStep2;
+
+  /// No description provided for @inspStep3.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنبعت لك السعر النهائي'**
+  String get inspStep3;
+
+  /// No description provided for @inspBook.
+  ///
+  /// In ar, this message translates to:
+  /// **'احجز معاينة'**
+  String get inspBook;
+
+  /// No description provided for @inspHaveMeasurements.
+  ///
+  /// In ar, this message translates to:
+  /// **'عندي المقاسات الحقيقية'**
+  String get inspHaveMeasurements;
+
+  /// No description provided for @inspCtaTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحب نظبط السعر النهائي؟'**
+  String get inspCtaTitle;
+
+  /// No description provided for @inspCtaBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر اللي وصلك تقديري. لو حابب، احجز معاينة والمهندس يشوف المكان ويأكد المقاسات.'**
+  String get inspCtaBody;
+
+  /// No description provided for @inspChangedToast.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تغيير الميعاد، والشركة هتأكده.'**
+  String get inspChangedToast;
+
+  /// No description provided for @inspSentToast.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إرسال طلب المعاينة، والشركة هتأكد الميعاد.'**
+  String get inspSentToast;
+
+  /// No description provided for @inspConfirmedToast.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتأكد الميعاد الجديد.'**
+  String get inspConfirmedToast;
+
+  /// No description provided for @inspCancelledToast.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتلغت المعاينة.'**
+  String get inspCancelledToast;
+
+  /// No description provided for @inspMeasurementsToast.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلتنا مقاساتك، والشركة هتسعّر على أساسها.'**
+  String get inspMeasurementsToast;
+
+  /// No description provided for @dateNotSet.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير محدد'**
+  String get dateNotSet;
+
+  /// No description provided for @inspSaveFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نحفظ المقاسات دلوقتي.'**
+  String get inspSaveFailed;
+
+  /// No description provided for @inspLockedNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'الميعاد قرب (أقل من ٢٤ ساعة) — كلّمنا في المحادثة والشركة هتعيد الجدولة.'**
+  String get inspLockedNote;
 }
 
 class _AppLocalizationsDelegate

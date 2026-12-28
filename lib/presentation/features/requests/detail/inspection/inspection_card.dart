@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/formatters.dart';
+import '../../../../../l10n/app_localizations.dart';
 import '../../../../../core/theme/theme.dart';
 import '../../../../../data/inspection_repository.dart';
 import '../../../../../widgets/omran_dialogs.dart';
@@ -69,6 +70,8 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
   }
 
   Widget? _contentFor(Map<String, dynamic>? row) {
+    final l10n = AppLocalizations.of(context);
+    final formats = AppFormats.of(l10n.localeName);
     final bookingStatus = row?['status'] as String?;
     final pending =
         bookingStatus == 'requested' || bookingStatus == 'confirmed';
@@ -82,15 +85,15 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
       return _shell(
         icon: Icons.event_busy_outlined,
         tint: AppColors.warm,
-        title: 'الميعاد فات',
+        title: l10n.inspMissedTitle,
         lines: [
           if (row?['scheduled_date'] != null)
-            'كان يوم ${_dayLabel(row!['scheduled_date'] as String)}',
-          'المعاينة ماتنفذتش في الميعاد ده. اطلب ميعاد جديد ونأكدلك.',
+            l10n.inspWasOn(_dayLabel(row!['scheduled_date'] as String, formats)),
+          l10n.inspMissedBody,
         ],
         actions: [
           _InspectionSecondaryCta(
-            label: 'اطلب ميعاد جديد',
+            label: l10n.inspRequestNew,
             expand: false,
             onPressed: _busy ? null : () => _openSheet(cancelFirst: row),
           ),
@@ -108,20 +111,22 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
       return _shell(
         icon: Icons.edit_calendar_outlined,
         tint: AppColors.accentGold,
-        title: 'ميعاد مقترح من الشركة',
+        title: l10n.inspProposedTitle,
         lines: [
-          'المقترح: ${_whenLabel(row!['proposed_date'] as String?, row['proposed_time'] as String?)}',
+          l10n.inspProposedLine(
+              _whenLabel(row!['proposed_date'] as String?, row['proposed_time'] as String?, formats)),
           if (row['scheduled_date'] != null)
-            'الحالي: ${_whenLabel(row['scheduled_date'] as String?, row['scheduled_time'] as String?)}',
+            l10n.inspCurrentLine(
+                _whenLabel(row['scheduled_date'] as String?, row['scheduled_time'] as String?, formats)),
         ],
         primary: _InspectionCta(
-          label: 'أوافق على الميعاد',
+          label: l10n.inspAcceptSlot,
           icon: Icons.check_circle_outline,
           loading: _busy,
           onPressed: _busy ? null : () => _answerProposal(row, accept: true),
         ),
         secondary: _InspectionSecondaryCta(
-          label: 'أرفض وأقترح ميعاد تاني',
+          label: l10n.inspRejectSlot,
           onPressed: _busy ? null : () => _answerProposal(row, accept: false),
         ),
       );
@@ -132,27 +137,25 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
       return _shell(
         icon: Icons.event_available_outlined,
         tint: isConfirmed ? AppColors.sage600 : AppColors.accentGold,
-        title: isConfirmed ? 'المعاينة متأكدة' : 'معاينة مطلوبة',
+        title: isConfirmed ? l10n.inspConfirmedTitle : l10n.inspRequestedTitle,
         lines: [
-          'يوم ${_dayLabel(row?['scheduled_date'] as String?)}',
+          l10n.inspOnDay(_dayLabel(row?['scheduled_date'] as String?, formats)),
           if ((row?['address_ar'] as String?)?.trim().isNotEmpty ?? false)
             row!['address_ar'] as String,
-          isConfirmed
-              ? 'مهندس الشركة هيوصلك في الميعاد ده.'
-              : 'في انتظار تأكيد الشركة للميعاد.',
+          isConfirmed ? l10n.inspEngineerComing : l10n.inspAwaitingCompany,
         ],
         actions: [
           // التغيير والإلغاء من العميل قبل ٢٤ ساعة من الميعاد. بعد كده
           // السطر بيوضّح إن الشركة هي اللي بتعيد الجدولة.
           if (canChange)
             _InspectionSecondaryCta(
-              label: 'تغيير الميعاد',
+              label: l10n.inspChangeSlot,
               expand: false,
               onPressed: _busy ? null : () => _openSheet(reschedule: row),
             ),
           if (!isConfirmed && canCancel)
             _InspectionSecondaryCta(
-              label: 'إلغاء',
+              label: l10n.cancel,
               expand: false,
               onPressed: _busy ? null : () => _cancel(row?['id'] as String?),
             ),
@@ -167,23 +170,23 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
       return _shell(
         icon: Icons.straighten_outlined,
         tint: AppColors.warm,
-        title: 'محتاجين معاينة قبل السعر النهائي',
+        title: l10n.inspNeedTitle,
         lines: [
           if (note != null && note.isNotEmpty) note,
         ],
-        steps: const [
-          'تحجز يوم المعاينة والعنوان',
-          'بنزور المكان ونأكد المقاسات',
-          'بنبعت لك السعر النهائي',
+        steps: [
+          l10n.inspStep1,
+          l10n.inspStep2,
+          l10n.inspStep3,
         ],
         primary: _InspectionCta(
-          label: 'احجز معاينة',
+          label: l10n.inspBook,
           icon: Icons.calendar_today_outlined,
           loading: _busy,
           onPressed: _busy ? null : () => _openSheet(),
         ),
         secondary: _InspectionSecondaryCta(
-          label: 'عندي المقاسات الحقيقية',
+          label: l10n.inspHaveMeasurements,
           onPressed: _busy ? null : _openMeasurements,
         ),
       );
@@ -193,12 +196,12 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
       return _shell(
         icon: Icons.straighten_outlined,
         tint: AppColors.muted,
-        title: 'تحب نظبط السعر النهائي؟',
-        lines: const [
-          'السعر اللي وصلك تقديري. لو حابب، احجز معاينة والمهندس يشوف المكان ويأكد المقاسات.',
+        title: l10n.inspCtaTitle,
+        lines: [
+          l10n.inspCtaBody,
         ],
         primary: _InspectionCta(
-          label: 'احجز معاينة',
+          label: l10n.inspBook,
           icon: Icons.calendar_today_outlined,
           loading: _busy,
           onPressed: _busy ? null : () => _openSheet(),
@@ -405,23 +408,16 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
   ///
   /// المسافات كلها غير قابلة للكسر، فالسطر مابيقفش بين اليوم والشهر ولا
   /// بين الوقت و«ص/م» — مفيش حرف بيفضل لوحده في سطر.
-  String _whenLabel(String? day, String? clock) {
-    String solid(String v) => v.replaceAll(' ', '\u00A0');
-    final date = day == null ? '' : solid(_dayLabel(day));
-    final time = clock == null || clock.trim().isEmpty
-        ? ''
-        : solid(formatTimeAr('${day ?? '2000-01-01'}T${clock.trim()}'));
-    if (time.isEmpty) return date;
-    return date.isEmpty ? time : '$date،\u00A0$time';
-  }
+  String _whenLabel(String? day, String? clock, AppFormats formats) =>
+      formats.dateTime(day, clock);
 
-  String _dayLabel(String? raw) {
-    if (raw == null || raw.trim().isEmpty) return 'غير محدد';
+  String _dayLabel(String? raw, AppFormats formats) {
+    if (raw == null || raw.trim().isEmpty) {
+      return AppLocalizations.of(context).dateNotSet;
+    }
     final parsed = DateTime.tryParse(raw);
     if (parsed == null) return raw;
-    return toArabicDigits(
-      '${parsed.day} ${_monthName(parsed.month)} ${parsed.year}',
-    );
+    return formats.date(raw);
   }
 
   static String _monthName(int m) => const [
