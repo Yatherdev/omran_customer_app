@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_kit.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../../core/formatters.dart';
 
 /// قسم واحد في قايمة الأقسام.
 class OmranSectionChoice {
