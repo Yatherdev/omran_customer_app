@@ -6961,6 +6961,66 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ساعة'**
   String get chatHourOne;
+
+  /// No description provided for @photoSheetTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'صور طلبك'**
+  String get photoSheetTitle;
+
+  /// No description provided for @photoSheetHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسحب لتقلّب · واضغط على الصورة الصغيرة للانتقال'**
+  String get photoSheetHint;
+
+  /// No description provided for @photoNoteLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة على الصورة'**
+  String get photoNoteLabel;
+
+  /// No description provided for @photoNoteHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اللي عايز الخبير ياخد باله منه في الصورة دي'**
+  String get photoNoteHint;
+
+  /// No description provided for @photosAddAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف صور'**
+  String get photosAddAction;
+
+  /// No description provided for @photoDeleteAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'احذف الصورة'**
+  String get photoDeleteAction;
+
+  /// No description provided for @confirmWord.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد'**
+  String get confirmWord;
+
+  /// No description provided for @sendWord.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابعت'**
+  String get sendWord;
+
+  /// No description provided for @proofNoPayment.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش دفعة مربوطة بالطلب ده دلوقتي. افتح صفحة دفعات الطلب وشوف المطلوب منك.'**
+  String get proofNoPayment;
+
+  /// No description provided for @proofReviewing.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنراجع التحويل وبنأكدلك في أقرب وقت، غالبًا خلال {hours}'**
+  String proofReviewing(Object hours);
 }
 
 class _AppLocalizationsDelegate

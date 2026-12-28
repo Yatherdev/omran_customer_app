@@ -3765,4 +3765,39 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get chatHourOne => 'ساعة';
+
+  @override
+  String get photoSheetTitle => 'صور طلبك';
+
+  @override
+  String get photoSheetHint =>
+      'اسحب لتقلّب · واضغط على الصورة الصغيرة للانتقال';
+
+  @override
+  String get photoNoteLabel => 'ملاحظة على الصورة';
+
+  @override
+  String get photoNoteHint =>
+      'اكتب اللي عايز الخبير ياخد باله منه في الصورة دي';
+
+  @override
+  String get photosAddAction => 'أضف صور';
+
+  @override
+  String get photoDeleteAction => 'احذف الصورة';
+
+  @override
+  String get confirmWord => 'تأكيد';
+
+  @override
+  String get sendWord => 'ابعت';
+
+  @override
+  String get proofNoPayment =>
+      'مفيش دفعة مربوطة بالطلب ده دلوقتي. افتح صفحة دفعات الطلب وشوف المطلوب منك.';
+
+  @override
+  String proofReviewing(Object hours) {
+    return 'بنراجع التحويل وبنأكدلك في أقرب وقت، غالبًا خلال $hours';
+  }
 }

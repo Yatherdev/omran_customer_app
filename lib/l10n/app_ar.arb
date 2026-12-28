@@ -1668,5 +1668,15 @@
   "chatToday": "النهاردة",
   "chatYesterday": "أمس",
   "chatReplyWithin": "الرد عادةً في خلال {hours}",
-  "chatHourOne": "ساعة"
+  "chatHourOne": "ساعة",
+  "photoSheetTitle": "صور طلبك",
+  "photoSheetHint": "اسحب لتقلّب · واضغط على الصورة الصغيرة للانتقال",
+  "photoNoteLabel": "ملاحظة على الصورة",
+  "photoNoteHint": "اكتب اللي عايز الخبير ياخد باله منه في الصورة دي",
+  "photosAddAction": "أضف صور",
+  "photoDeleteAction": "احذف الصورة",
+  "confirmWord": "تأكيد",
+  "sendWord": "ابعت",
+  "proofNoPayment": "مفيش دفعة مربوطة بالطلب ده دلوقتي. افتح صفحة دفعات الطلب وشوف المطلوب منك.",
+  "proofReviewing": "بنراجع التحويل وبنأكدلك في أقرب وقت، غالبًا خلال {hours}"
 }

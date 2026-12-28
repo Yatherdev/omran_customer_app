@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/formatters.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../widgets/app_image.dart';
 import '../../../../widgets/app_photo_viewer.dart';
@@ -23,14 +24,14 @@ class PhotoSheetView extends StatelessWidget {
     required this.countLine,
     this.onAdd,
     this.onDelete,
-    this.title = 'صور طلبك',
-    this.hint = 'اسحب لتقلّب · واضغط على الصورة الصغيرة للانتقال',
+    this.title,
+    this.hint,
     this.limitLine,
     this.onOpen,
     this.selectedIndex,
     this.onNote,
-    this.noteLabel = 'ملاحظة على الصورة',
-    this.noteHint = 'اكتب اللي عايز الخبير ياخد باله منه في الصورة دي',
+    this.noteLabel,
+    this.noteHint,
     this.header,
   });
 
@@ -39,15 +40,15 @@ class PhotoSheetView extends StatelessWidget {
   /// null لو الشيت بيستعرض الصور بس من غير أزرار (مثلاً في شاشة قراءة فقط).
   final VoidCallback? onAdd;
   final VoidCallback? onDelete;
-  final String title;
-  final String hint;
+  final String? title;
+  final String? hint;
   final String? limitLine;
   final ValueChanged<int>? onOpen;
 
   final int? selectedIndex;
   final void Function(int index, String note)? onNote;
-  final String noteLabel;
-  final String noteHint;
+  final String? noteLabel;
+  final String? noteHint;
 
   /// شريط فوق العنوان (تبويبات الأوض وصور المكان). بيقع جوه الشيت الأبيض.
   final Widget? header;
@@ -86,7 +87,10 @@ class PhotoSheetView extends StatelessWidget {
               const SizedBox(height: AppSpace.s10),
               Row(
                 children: [
-                  Text(title, style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading)),
+                  Text(title ?? AppLocalizations.of(context).photoSheetTitle,
+                      style: AppText.of(context)
+                          .sectionTitle
+                          .copyWith(color: AppColors.heading)),
                   const SizedBox(width: AppSpace.s8),
                   Text(countLine, style: AppText.of(context).caption.copyWith(color: AppColors.muted)),
                 ],
@@ -161,7 +165,8 @@ class PhotoSheetView extends StatelessWidget {
                 Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: Text(
-                    '$noteLabel ${arDigits('${selectedIndex! + 1}')}',
+                    '${noteLabel ?? AppLocalizations.of(context).photoNoteLabel} '
+                    '${AppFormats.of(AppLocalizations.of(context).localeName).digits(selectedIndex! + 1)}',
                     style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading),
                   ),
                 ),
@@ -176,7 +181,8 @@ class PhotoSheetView extends StatelessWidget {
                       .body.copyWith(color: AppColors.body)
                       .copyWith(color: AppColors.heading),
                   decoration: InputDecoration(
-                    hintText: noteHint,
+                    hintText:
+                        noteHint ?? AppLocalizations.of(context).photoNoteHint,
                     hintStyle: AppText.of(context).caption.copyWith(color: AppColors.muted),
                     filled: true,
                     fillColor: AppColors.inputFill,
@@ -202,7 +208,9 @@ class PhotoSheetView extends StatelessWidget {
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: Text(
-                  limitLine == null ? hint : '$limitLine · $hint',
+                  limitLine == null
+                      ? (hint ?? AppLocalizations.of(context).photoSheetHint)
+                      : '$limitLine · ${hint ?? AppLocalizations.of(context).photoSheetHint}',
                   style: AppText.of(context).caption.copyWith(color: AppColors.muted),
                 ),
               ),
@@ -212,13 +220,17 @@ class PhotoSheetView extends StatelessWidget {
                   children: [
                     if (onAdd != null)
                       Expanded(
-                          child: _SheetButton(label: 'أضف صور', onTap: onAdd!)),
+                          child: _SheetButton(
+                              label:
+                                  AppLocalizations.of(context).photosAddAction,
+                              onTap: onAdd!)),
                     if (onAdd != null && onDelete != null)
                       const SizedBox(width: AppSpace.s8),
                     if (onDelete != null)
                       Expanded(
                         child: _SheetButton(
-                          label: 'احذف الصورة',
+                          label:
+                              AppLocalizations.of(context).photoDeleteAction,
                           onTap: onDelete!,
                           danger: true,
                         ),

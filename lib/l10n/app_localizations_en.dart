@@ -3850,4 +3850,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatHourOne => 'an hour';
+
+  @override
+  String get photoSheetTitle => 'Your order photos';
+
+  @override
+  String get photoSheetHint => 'Swipe to flip · tap a thumbnail to jump to it';
+
+  @override
+  String get photoNoteLabel => 'A note on the photo';
+
+  @override
+  String get photoNoteHint =>
+      'Write what you want the expert to look at in this photo';
+
+  @override
+  String get photosAddAction => 'Add photos';
+
+  @override
+  String get photoDeleteAction => 'Delete the photo';
+
+  @override
+  String get confirmWord => 'Confirm';
+
+  @override
+  String get sendWord => 'Send';
+
+  @override
+  String get proofNoPayment =>
+      'No payment is linked to this order right now. Open the order payments page to see what is needed.';
+
+  @override
+  String proofReviewing(Object hours) {
+    return 'We are checking the transfer and will confirm soon, usually within $hours';
+  }
 }

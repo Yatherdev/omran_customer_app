@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/workshop_info.dart';
 import '../../../widgets/omran_back_button.dart';
 import '../../../core/app_error_reporter.dart';
+import '../../../core/config_numbers.dart';
 import '../../../core/formatters.dart';
 import '../../../widgets/app_feedback.dart';
 import 'payment_data.dart';
@@ -110,9 +111,7 @@ class ProofReviewScreen extends ConsumerWidget {
         ),
         body: AppEmptyState(
           title: AppLocalizations.of(context).noTransferRecorded,
-          message:
-              'مفيش دفعة مربوطة بالطلب ده دلوقتي. '
-              'افتح صفحة دفعات الطلب وشوف المطلوب منك.',
+          message: AppLocalizations.of(context).proofNoPayment,
           icon: Icons.receipt_long_outlined,
           actionLabel: AppLocalizations.of(context).requestPayments,
           onAction: () =>
@@ -169,8 +168,13 @@ class ProofReviewScreen extends ConsumerWidget {
                 payment.method == 'cash_at_workshop'
                     ? AppLocalizations.of(context).cashAtPickup
                     : payment.state == 'under_review'
-                    ? 'بنراجع التحويل وبنأكدلك في أقرب وقت، '
-                          'غالبًا خلال ${toArabicDigits('${hours.isEmpty ? 24 : hours}')} ساعة'
+                    ? AppLocalizations.of(context).proofReviewing(
+                        hoursPhraseFor(
+                          AppFormats.of(
+                              AppLocalizations.of(context).localeName),
+                          int.tryParse('${hours.isEmpty ? 24 : hours}') ?? 24,
+                        ),
+                      )
                     : AppLocalizations.of(context).noImageCannotConfirm,
                 textAlign: TextAlign.center,
                 style: AppText.of(

@@ -1668,5 +1668,15 @@
   "chatToday": "Today",
   "chatYesterday": "Yesterday",
   "chatReplyWithin": "We usually reply within {hours}",
-  "chatHourOne": "an hour"
+  "chatHourOne": "an hour",
+  "photoSheetTitle": "Your order photos",
+  "photoSheetHint": "Swipe to flip · tap a thumbnail to jump to it",
+  "photoNoteLabel": "A note on the photo",
+  "photoNoteHint": "Write what you want the expert to look at in this photo",
+  "photosAddAction": "Add photos",
+  "photoDeleteAction": "Delete the photo",
+  "confirmWord": "Confirm",
+  "sendWord": "Send",
+  "proofNoPayment": "No payment is linked to this order right now. Open the order payments page to see what is needed.",
+  "proofReviewing": "We are checking the transfer and will confirm soon, usually within {hours}"
 }

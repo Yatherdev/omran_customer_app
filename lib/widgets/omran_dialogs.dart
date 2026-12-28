@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/app_localizations.dart';
+
 import 'app_icons.dart';
 import '../core/theme/theme.dart';
 
@@ -302,8 +304,8 @@ Future<bool> showOmranConfirm(
   required String title,
   String? message,
   String? note,
-  String confirmLabel = 'تأكيد',
-  String cancelLabel = 'إلغاء',
+  String? confirmLabel,
+  String? cancelLabel,
   bool destructive = false,
   OmranDialogTone? tone,
   IconData? icon,
@@ -318,9 +320,11 @@ Future<bool> showOmranConfirm(
       note: note,
       tone: t,
       icon: icon,
-      primaryLabel: confirmLabel,
+      primaryLabel:
+          confirmLabel ?? AppLocalizations.of(context).confirmWord,
       onPrimary: () => Navigator.pop(ctx, true),
-      secondaryLabel: cancelLabel,
+      secondaryLabel:
+          cancelLabel ?? AppLocalizations.of(context).cancel,
       onSecondary: () => Navigator.pop(ctx, false),
     ),
   );
@@ -334,7 +338,7 @@ Future<void> showOmranResult(
   String? message,
   String? note,
   OmranDialogTone tone = OmranDialogTone.success,
-  String buttonLabel = 'تمام',
+  String? buttonLabel,
   IconData? icon,
 }) {
   return showDialog<void>(
@@ -346,7 +350,7 @@ Future<void> showOmranResult(
       note: note,
       tone: tone,
       icon: icon,
-      primaryLabel: buttonLabel,
+      primaryLabel: buttonLabel ?? AppLocalizations.of(context).confirmOk,
       onPrimary: () => Navigator.pop(ctx),
     ),
   );
@@ -360,8 +364,8 @@ Future<String?> showOmranPrompt(
   String hint = '',
   /// نص مبدئي في الحقل (رد سابق مثلًا).
   String initial = '',
-  String confirmLabel = 'ابعت',
-  String cancelLabel = 'إلغاء',
+  String? confirmLabel,
+  String? cancelLabel,
   int minLength = 3,
   int maxLines = 3,
   OmranDialogTone tone = OmranDialogTone.confirm,
@@ -404,9 +408,11 @@ Future<String?> showOmranPrompt(
           message: message,
           tone: tone,
           icon: Icons.edit_outlined,
-          primaryLabel: confirmLabel,
+          primaryLabel:
+              confirmLabel ?? AppLocalizations.of(context).sendWord,
           onPrimary: ok ? () => Navigator.pop(ctx, v.text.trim()) : null,
-          secondaryLabel: cancelLabel,
+          secondaryLabel:
+              cancelLabel ?? AppLocalizations.of(context).cancel,
           onSecondary: () => Navigator.pop(ctx),
           child: field,
         );
