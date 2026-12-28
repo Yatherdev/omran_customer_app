@@ -43,7 +43,7 @@ class QuoteApprovedScreen extends ConsumerWidget {
         toolbarHeight: 48,
         backgroundColor: AppColors.surface,
         foregroundColor: AppColors.heading,
-        title: const Text('تم الاعتماد'),
+        title: Text(AppLocalizations.of(context).approvedStamp),
         centerTitle: true,
       ),
       body: async.when(

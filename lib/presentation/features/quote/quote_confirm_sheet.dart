@@ -183,7 +183,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                 alignment: AlignmentDirectional.centerEnd,
                 child: Semantics(
                   button: true,
-                  label: 'اقفل',
+                  label: l10n.closeSheet,
                   child: GestureDetector(
                     onTap: _busy ? null : () => Navigator.of(context).pop(),
                     child: Container(
@@ -397,8 +397,8 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                     children: [
                       Text(
                         s.hasSplit
-                            ? 'نسب الدفعات في العرض مش مظبوطة، فمش هينفع نبدأ التنفيذ قبل ما الورشة تظبطها.'
-                            : 'العرض لسه مش متقسم دفعات، فمش هينفع نبدأ التنفيذ قبل ما الورشة تكتب نسب الدفعات.',
+                            ? l10n.errSplitWrongBlock
+                            : l10n.errSplitMissingBlock,
                         style: AppText.of(
                           context,
                         ).caption.copyWith(color: AppColors.heading),
