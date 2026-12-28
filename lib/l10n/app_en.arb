@@ -1089,5 +1089,85 @@
         "type": "String"
       }
     }
-  }
+  },
+  "nextPhoto": "Next photo",
+  "previousPhoto": "Previous photo",
+  "photoOfCount": "Photo {index} of {total}",
+  "@photoOfCount": {
+    "placeholders": {
+      "index": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "noPhotoComments": "No comments on the photos in this room.",
+  "commentsOnThisPhoto": "Comments on this photo",
+  "yourReply": "Your reply: {reply}",
+  "@yourReply": {
+    "placeholders": {
+      "reply": {
+        "type": "String"
+      }
+    }
+  },
+  "repliesReachedExpert": "Your replies reached the expert",
+  "repliesSentTogether": "The replies you save on the notes are all sent to the expert together",
+  "openChatWithExpert": "Open the chat with the expert",
+  "sendMyComment": "Send my comment to the expert",
+  "requestQuoteAction": "Request a price offer",
+  "editedLabel": "Edited",
+  "backToOriginalSize": "Back to the original size",
+  "waitingYourApproval": "Waiting for your approval",
+  "changeRequested": "Change requested",
+  "willChangeSizeFrom": "We will change the size from {from} to {to}, which saves {saving}",
+  "@willChangeSizeFrom": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "saving": {
+        "type": "String"
+      }
+    }
+  },
+  "noChangeIfRejected": "If you do not agree, nothing changes and the request stays as it is.",
+  "agreeToChange": "Agree to the change",
+  "rejectChange": "Reject the change",
+  "expertReviewedLine": "The expert reviewed {room} and had no notes. Nothing needs changing and the request stays as it is.",
+  "@expertReviewedLine": {
+    "placeholders": {
+      "room": {
+        "type": "String"
+      }
+    }
+  },
+  "noRoomPhotos": "No photos uploaded for this room.",
+  "changeSizeFrom": "We will change the size from ",
+  "changeSizeTo": " to ",
+  "changeSizeSaving": ", saving ",
+  "omranTeam": "The Omran team",
+  "expertReviewedYourRequest": "An expert on the Omran team reviewed your request",
+  "generalRequestNotes": "General notes on the request",
+  "wholeRequest": "On the whole request",
+  "oneNote": "One note",
+  "twoNotes": "Two notes",
+  "notesCount": "{count} notes",
+  "@notesCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "roomGenericLabel": "Room",
+  "thisRoom": "This room",
+  "replyAction": "Reply",
+  "writeYourReplyToNote": "Write your reply to this note",
+  "confirmOk": "Done"
 }

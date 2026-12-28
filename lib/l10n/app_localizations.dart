@@ -4585,6 +4585,222 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'يوم {date}'**
   String dayLabel(String date);
+
+  /// No description provided for @nextPhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصورة اللي بعدها'**
+  String get nextPhoto;
+
+  /// No description provided for @previousPhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصورة اللي قبلها'**
+  String get previousPhoto;
+
+  /// No description provided for @photoOfCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة {index} من {total}'**
+  String photoOfCount(String index, String total);
+
+  /// No description provided for @noPhotoComments.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش تعليقات على الصور في الأوضة دي.'**
+  String get noPhotoComments;
+
+  /// No description provided for @commentsOnThisPhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعليقات على الصورة دي'**
+  String get commentsOnThisPhoto;
+
+  /// No description provided for @yourReply.
+  ///
+  /// In ar, this message translates to:
+  /// **'ردك: {reply}'**
+  String yourReply(String reply);
+
+  /// No description provided for @repliesReachedExpert.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلت ردودك للفني'**
+  String get repliesReachedExpert;
+
+  /// No description provided for @repliesSentTogether.
+  ///
+  /// In ar, this message translates to:
+  /// **'الردود اللي بتحفظها على الملاحظات بتتبعت للفني كلها مرة واحدة'**
+  String get repliesSentTogether;
+
+  /// No description provided for @openChatWithExpert.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح المحادثة مع الفني'**
+  String get openChatWithExpert;
+
+  /// No description provided for @sendMyComment.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال تعليقي للفني'**
+  String get sendMyComment;
+
+  /// No description provided for @requestQuoteAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلب عرض سعر'**
+  String get requestQuoteAction;
+
+  /// No description provided for @editedLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم التعديل'**
+  String get editedLabel;
+
+  /// No description provided for @backToOriginalSize.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجعنا للمقاس الأصلي'**
+  String get backToOriginalSize;
+
+  /// No description provided for @waitingYourApproval.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستني موافقتك'**
+  String get waitingYourApproval;
+
+  /// No description provided for @changeRequested.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير مطلوب'**
+  String get changeRequested;
+
+  /// No description provided for @willChangeSizeFrom.
+  ///
+  /// In ar, this message translates to:
+  /// **'هنغيّر المقاس من {from} إلى {to}، هيوفّر {saving}'**
+  String willChangeSizeFrom(String from, String to, String saving);
+
+  /// No description provided for @noChangeIfRejected.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو مش موافق مش هيتعمل أي تغيير والطلب يفضل زي ما هو.'**
+  String get noChangeIfRejected;
+
+  /// No description provided for @agreeToChange.
+  ///
+  /// In ar, this message translates to:
+  /// **'موافق على التعديل'**
+  String get agreeToChange;
+
+  /// No description provided for @rejectChange.
+  ///
+  /// In ar, this message translates to:
+  /// **'ارفض التعديل'**
+  String get rejectChange;
+
+  /// No description provided for @expertReviewedLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخبير راجع {room} ومفيش عليها ملاحظات. مفيش تعديل مطلوب، والطلب زي ما هو.'**
+  String expertReviewedLine(String room);
+
+  /// No description provided for @noRoomPhotos.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش صور مرفوعة للأوضة دي.'**
+  String get noRoomPhotos;
+
+  /// No description provided for @changeSizeFrom.
+  ///
+  /// In ar, this message translates to:
+  /// **'هنغيّر المقاس من '**
+  String get changeSizeFrom;
+
+  /// No description provided for @changeSizeTo.
+  ///
+  /// In ar, this message translates to:
+  /// **' لـ '**
+  String get changeSizeTo;
+
+  /// No description provided for @changeSizeSaving.
+  ///
+  /// In ar, this message translates to:
+  /// **' — هيوفّر '**
+  String get changeSizeSaving;
+
+  /// No description provided for @omranTeam.
+  ///
+  /// In ar, this message translates to:
+  /// **'فريق عمران'**
+  String get omranTeam;
+
+  /// No description provided for @expertReviewedYourRequest.
+  ///
+  /// In ar, this message translates to:
+  /// **'خبير في فريق عمران · راجع طلبك'**
+  String get expertReviewedYourRequest;
+
+  /// No description provided for @generalRequestNotes.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات عامة على الطلب'**
+  String get generalRequestNotes;
+
+  /// No description provided for @wholeRequest.
+  ///
+  /// In ar, this message translates to:
+  /// **'على الطلب كله'**
+  String get wholeRequest;
+
+  /// No description provided for @oneNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة واحدة'**
+  String get oneNote;
+
+  /// No description provided for @twoNotes.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظتين'**
+  String get twoNotes;
+
+  /// No description provided for @notesCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} ملاحظات'**
+  String notesCount(String count);
+
+  /// No description provided for @roomGenericLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوضة'**
+  String get roomGenericLabel;
+
+  /// No description provided for @thisRoom.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأوضة دي'**
+  String get thisRoom;
+
+  /// No description provided for @replyAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'رد'**
+  String get replyAction;
+
+  /// No description provided for @writeYourReplyToNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب ردك على الملاحظة دي'**
+  String get writeYourReplyToNote;
+
+  /// No description provided for @confirmOk.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام'**
+  String get confirmOk;
 }
 
 class _AppLocalizationsDelegate

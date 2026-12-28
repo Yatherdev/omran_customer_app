@@ -111,7 +111,7 @@ class _RoomPhotosState extends ConsumerState<_RoomPhotos> {
                       child: Center(
                         child: _RailArrow(
                           icon: Icons.chevron_right,
-                          label: 'الصورة اللي بعدها',
+                          label: AppLocalizations.of(context).nextPhoto,
                           onTap: () => _go(_index + 1),
                         ),
                       ),
@@ -124,7 +124,7 @@ class _RoomPhotosState extends ConsumerState<_RoomPhotos> {
                       child: Center(
                         child: _RailArrow(
                           icon: Icons.chevron_left,
-                          label: 'الصورة اللي قبلها',
+                          label: AppLocalizations.of(context).previousPhoto,
                           onTap: () => _go(_index - 1),
                         ),
                       ),
@@ -139,7 +139,12 @@ class _RoomPhotosState extends ConsumerState<_RoomPhotos> {
           Row(
             children: [
               Text(
-                'صورة ${formatCountAr(_index + 1)} من ${formatCountAr(photos.length)}',
+                AppLocalizations.of(context).photoOfCount(
+                  AppFormats.of(AppLocalizations.of(context).localeName)
+                      .digits(_index + 1),
+                  AppFormats.of(AppLocalizations.of(context).localeName)
+                      .digits(photos.length),
+                ),
                 style: AppText.of(context).caption
                     .copyWith(color: AppColors.muted)
                     .copyWith(color: AppColors.disabledText),
@@ -161,7 +166,7 @@ class _RoomPhotosState extends ConsumerState<_RoomPhotos> {
         const SizedBox(height: 8),
         if (totalAnnotations == 0)
           Text(
-            'مفيش تعليقات على الصور في الأوضة دي.',
+            AppLocalizations.of(context).noPhotoComments,
             style: AppText.of(context).caption
                 .copyWith(color: AppColors.muted)
                 .copyWith(color: AppColors.disabledText),
@@ -256,7 +261,7 @@ class _PhotoAnnotations extends StatelessWidget {
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: Text(
-            'تعليقات على الصورة دي',
+            AppLocalizations.of(context).commentsOnThisPhoto,
             style: AppText.of(context).caption
                 .copyWith(color: AppColors.muted)
                 .copyWith(color: AppColors.disabledText),
@@ -305,7 +310,7 @@ class _PhotoAnnotations extends StatelessWidget {
                           return Padding(
                             padding: const EdgeInsets.only(top: 2),
                             child: Text(
-                              'ردك: $reply',
+                              AppLocalizations.of(context).yourReply(reply),
                               style: AppText.of(context).caption
                                   .copyWith(color: AppColors.muted)
                                   .copyWith(color: AppColors.muted),
@@ -354,7 +359,7 @@ class _ReviewFooterState extends ConsumerState<_ReviewFooter> {
     if (result.failure != null) {
       showOmranToast(context, result.failure!.message);
     } else if (result.sent > 0) {
-      showOmranToast(context, 'وصلت ردودك للفني');
+      showOmranToast(context, AppLocalizations.of(context).repliesReachedExpert);
     }
   }
 
@@ -377,7 +382,7 @@ class _ReviewFooterState extends ConsumerState<_ReviewFooter> {
               child: Center(
                 child: widget.hasReplies
                     ? Text(
-                        'الردود اللي بتحفظها على الملاحظات بتتبعت للفني كلها مرة واحدة',
+                        AppLocalizations.of(context).repliesSentTogether,
                         textAlign: TextAlign.center,
                         style: AppText.of(context).caption
                             .copyWith(color: AppColors.muted)
@@ -389,7 +394,7 @@ class _ReviewFooterState extends ConsumerState<_ReviewFooter> {
             Row(
               children: [
                 AppButtonSecondary(
-                  label: 'افتح المحادثة مع الفني',
+                  label: AppLocalizations.of(context).openChatWithExpert,
                   icon: Icons.phone_outlined,
                   expand: false,
                   onPressed: () {
@@ -408,7 +413,7 @@ class _ReviewFooterState extends ConsumerState<_ReviewFooter> {
                 Expanded(
                   child: widget.hasReplies
                       ? AppButton(
-                          label: 'إرسال تعليقي للفني',
+                          label: AppLocalizations.of(context).sendMyComment,
                           loading: _sending,
                           onPressed: _send,
                         )
@@ -418,7 +423,7 @@ class _ReviewFooterState extends ConsumerState<_ReviewFooter> {
             ),
             const SizedBox(height: 8),
             AppButtonSecondary(
-              label: 'اطلب عرض سعر',
+              label: AppLocalizations.of(context).requestQuoteAction,
               icon: Icons.description_outlined,
               onPressed: () => widget.onRequestQuote(),
             ),
@@ -444,7 +449,7 @@ class _DisabledSend extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
-        'إرسال تعليقي للفني',
+        AppLocalizations.of(context).sendMyComment,
         style: AppText.of(context).caption
             .copyWith(color: AppColors.muted)
             .copyWith(color: AppColors.disabledText),
@@ -467,9 +472,9 @@ class _ChangeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = change['state'] as String?;
     final (chip, fg, bg) = switch (state) {
-      'accepted' => ('تم التعديل', AppColors.success, AppColors.successTint),
-      'declined' => ('رجعنا للمقاس الأصلي', AppColors.muted, AppColors.cardTop),
-      _ => ('مستني موافقتك', AppColors.warning, AppColors.warningTint),
+      'accepted' => (AppLocalizations.of(context).editedLabel, AppColors.success, AppColors.successTint),
+      'declined' => (AppLocalizations.of(context).backToOriginalSize, AppColors.muted, AppColors.cardTop),
+      _ => (AppLocalizations.of(context).waitingYourApproval, AppColors.warning, AppColors.warningTint),
     };
     final saving = asNum(change['saving_egp']);
     return Container(
@@ -490,7 +495,7 @@ class _ChangeCard extends StatelessWidget {
           Row(
             children: [
               Text(
-                'تغيير مطلوب',
+                AppLocalizations.of(context).changeRequested,
                 style: AppText.of(
                   context,
                 ).sectionTitle.copyWith(color: AppColors.heading),
@@ -503,20 +508,24 @@ class _ChangeCard extends StatelessWidget {
           Text.rich(
             TextSpan(
               children: [
-                TextSpan(text: 'هنغيّر المقاس من '),
+                TextSpan(text: AppLocalizations.of(context).changeSizeFrom),
                 TextSpan(
                   text: change['from'] as String? ?? '',
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
-                TextSpan(text: ' لـ '),
+                TextSpan(text: AppLocalizations.of(context).changeSizeTo),
                 TextSpan(
                   text: change['to'] as String? ?? '',
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
                 if (saving != null) ...[
-                  const TextSpan(text: ' — هيوفّر '),
                   TextSpan(
-                    text: formatEgp(saving),
+                    text: AppLocalizations.of(context).changeSizeSaving,
+                  ),
+                  TextSpan(
+                    text: AppFormats.of(
+                      AppLocalizations.of(context).localeName,
+                    ).egp(saving),
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ],
@@ -530,7 +539,7 @@ class _ChangeCard extends StatelessWidget {
           const Divider(height: 1, color: AppColors.rowLine),
           const SizedBox(height: 6),
           Text(
-            'لو مش موافق مش هيتعمل أي تغيير والطلب يفضل زي ما هو.',
+            AppLocalizations.of(context).noChangeIfRejected,
             style: AppText.of(context).caption
                 .copyWith(color: AppColors.muted)
                 .copyWith(color: AppColors.disabledText),
@@ -542,7 +551,7 @@ class _ChangeCard extends StatelessWidget {
                 Expanded(
                   flex: 3,
                   child: AppButton(
-                    label: 'موافق على التعديل',
+                    label: AppLocalizations.of(context).agreeToChange,
                     loading: busy,
                     onPressed: () => onRespond(change['id'] as String, true),
                   ),
@@ -550,7 +559,7 @@ class _ChangeCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: AppButtonSecondary(
-                    label: 'ارفض التعديل',
+                    label: AppLocalizations.of(context).rejectChange,
                     onPressed: busy
                         ? null
                         : () => onRespond(change['id'] as String, false),

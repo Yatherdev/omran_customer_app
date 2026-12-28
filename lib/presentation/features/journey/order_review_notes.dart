@@ -7,7 +7,7 @@ class _ReviewerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rawName = (review['reviewer_name'] as String? ?? '').trim();
-    final name = rawName.isEmpty ? 'فريق عمران' : rawName;
+    final name = rawName.isEmpty ? AppLocalizations.of(context).omranTeam : rawName;
     final date = formatDateAr(review['reviewed_at'] as String?);
     final time = formatTimeAr(review['reviewed_at'] as String?);
     return AppCard(
@@ -36,7 +36,7 @@ class _ReviewerCard extends StatelessWidget {
                       .copyWith(color: AppColors.heading),
                 ),
                 Text(
-                  'خبير في فريق عمران · راجع طلبك',
+                  AppLocalizations.of(context).expertReviewedYourRequest,
                   style: AppText.of(context).caption
                       .copyWith(color: AppColors.muted)
                       .copyWith(color: AppColors.disabledText),
@@ -81,13 +81,13 @@ class _GeneralNotesCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'ملاحظات عامة على الطلب',
+                  AppLocalizations.of(context).generalRequestNotes,
                   style: AppText.of(
                     context,
                   ).sectionTitle.copyWith(color: AppColors.heading),
                 ),
               ),
-              const JourneyChip(label: 'على الطلب كله'),
+              JourneyChip(label: AppLocalizations.of(context).wholeRequest),
             ],
           ),
           const SizedBox(height: AppSpace.x2),
@@ -133,10 +133,10 @@ IconData _roomIcon(String name) {
   return Icons.chair_outlined;
 }
 
-String _notesCountLabel(int n) => switch (n) {
-  1 => 'ملاحظة واحدة',
-  2 => 'ملاحظتين',
-  _ => '${formatCountAr(n)} ملاحظات',
+String _notesCountLabel(AppLocalizations l10n, int n) => switch (n) {
+  1 => l10n.oneNote,
+  2 => l10n.twoNotes,
+  _ => l10n.notesCount('$n'),
 };
 
 class _RoomBlock extends StatelessWidget {
@@ -152,8 +152,8 @@ class _RoomBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rawName = (room['name'] as String? ?? '').trim();
-    final name = rawName.isEmpty ? 'أوضة' : rawName;
-    final lineName = rawName.isEmpty ? 'الأوضة دي' : rawName;
+    final name = rawName.isEmpty ? AppLocalizations.of(context).roomGenericLabel : rawName;
+    final lineName = rawName.isEmpty ? AppLocalizations.of(context).thisRoom : rawName;
     final notes = ((room['notes'] as List?) ?? const [])
         .whereType<Map<String, dynamic>>()
         .toList();
@@ -193,7 +193,12 @@ class _RoomBlock extends StatelessWidget {
                 ),
               ),
               if (notes.isNotEmpty)
-                JourneyChip(label: _notesCountLabel(notes.length)),
+                JourneyChip(
+                  label: _notesCountLabel(
+                    AppLocalizations.of(context),
+                    notes.length,
+                  ),
+                ),
             ],
           ),
           SizedBox(height: innerGap),
@@ -213,7 +218,7 @@ class _RoomBlock extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'الخبير راجع $lineName ومفيش عليها ملاحظات. مفيش تعديل مطلوب، والطلب زي ما هو.',
+                    AppLocalizations.of(context).expertReviewedLine(lineName),
                     style: AppText.of(context).caption
                         .copyWith(color: AppColors.muted)
                         .copyWith(color: AppColors.muted),
@@ -232,7 +237,7 @@ class _RoomBlock extends StatelessWidget {
           ] else ...[
             SizedBox(height: innerGap),
             Text(
-              'مفيش صور مرفوعة للأوضة دي.',
+              AppLocalizations.of(context).noRoomPhotos,
               style: AppText.of(context).caption
                   .copyWith(color: AppColors.muted)
                   .copyWith(color: AppColors.disabledText),
@@ -319,7 +324,7 @@ class _RoomNoteState extends ConsumerState<_RoomNote> {
                       child: Padding(
                         padding: const EdgeInsetsDirectional.only(start: 6),
                         child: Text(
-                          _hasReply ? 'تعديل' : 'رد',
+                          _hasReply ? AppLocalizations.of(context).editAction : AppLocalizations.of(context).replyAction,
                           style: AppText.of(context).caption
                               .copyWith(color: AppColors.muted)
                               .copyWith(color: AppColors.muted),
@@ -338,7 +343,7 @@ class _RoomNoteState extends ConsumerState<_RoomNote> {
                 Expanded(
                   child: AppTextField(
                     controller: _controller,
-                    hint: 'اكتب ردك على الملاحظة دي',
+                    hint: AppLocalizations.of(context).writeYourReplyToNote,
                     maxLines: 3,
                     onChanged: (_) => setState(() {}),
                   ),

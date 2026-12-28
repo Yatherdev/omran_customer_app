@@ -175,7 +175,7 @@ class _TermsSheet extends StatelessWidget {
                   onTap: () => Navigator.of(context).pop(),
                   child: Center(
                     child: Text(
-                      AppLocalizations.of(context).done,
+                      AppLocalizations.of(context).confirmOk,
                       style: AppText.of(
                         context,
                       ).cardTitle.copyWith(color: AppColors.onDarkSoft),

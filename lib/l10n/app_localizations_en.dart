@@ -2486,4 +2486,125 @@ class AppLocalizationsEn extends AppLocalizations {
   String dayLabel(String date) {
     return 'On $date';
   }
+
+  @override
+  String get nextPhoto => 'Next photo';
+
+  @override
+  String get previousPhoto => 'Previous photo';
+
+  @override
+  String photoOfCount(String index, String total) {
+    return 'Photo $index of $total';
+  }
+
+  @override
+  String get noPhotoComments => 'No comments on the photos in this room.';
+
+  @override
+  String get commentsOnThisPhoto => 'Comments on this photo';
+
+  @override
+  String yourReply(String reply) {
+    return 'Your reply: $reply';
+  }
+
+  @override
+  String get repliesReachedExpert => 'Your replies reached the expert';
+
+  @override
+  String get repliesSentTogether =>
+      'The replies you save on the notes are all sent to the expert together';
+
+  @override
+  String get openChatWithExpert => 'Open the chat with the expert';
+
+  @override
+  String get sendMyComment => 'Send my comment to the expert';
+
+  @override
+  String get requestQuoteAction => 'Request a price offer';
+
+  @override
+  String get editedLabel => 'Edited';
+
+  @override
+  String get backToOriginalSize => 'Back to the original size';
+
+  @override
+  String get waitingYourApproval => 'Waiting for your approval';
+
+  @override
+  String get changeRequested => 'Change requested';
+
+  @override
+  String willChangeSizeFrom(String from, String to, String saving) {
+    return 'We will change the size from $from to $to, which saves $saving';
+  }
+
+  @override
+  String get noChangeIfRejected =>
+      'If you do not agree, nothing changes and the request stays as it is.';
+
+  @override
+  String get agreeToChange => 'Agree to the change';
+
+  @override
+  String get rejectChange => 'Reject the change';
+
+  @override
+  String expertReviewedLine(String room) {
+    return 'The expert reviewed $room and had no notes. Nothing needs changing and the request stays as it is.';
+  }
+
+  @override
+  String get noRoomPhotos => 'No photos uploaded for this room.';
+
+  @override
+  String get changeSizeFrom => 'We will change the size from ';
+
+  @override
+  String get changeSizeTo => ' to ';
+
+  @override
+  String get changeSizeSaving => ', saving ';
+
+  @override
+  String get omranTeam => 'The Omran team';
+
+  @override
+  String get expertReviewedYourRequest =>
+      'An expert on the Omran team reviewed your request';
+
+  @override
+  String get generalRequestNotes => 'General notes on the request';
+
+  @override
+  String get wholeRequest => 'On the whole request';
+
+  @override
+  String get oneNote => 'One note';
+
+  @override
+  String get twoNotes => 'Two notes';
+
+  @override
+  String notesCount(String count) {
+    return '$count notes';
+  }
+
+  @override
+  String get roomGenericLabel => 'Room';
+
+  @override
+  String get thisRoom => 'This room';
+
+  @override
+  String get replyAction => 'Reply';
+
+  @override
+  String get writeYourReplyToNote => 'Write your reply to this note';
+
+  @override
+  String get confirmOk => 'Done';
 }

@@ -2421,4 +2421,124 @@ class AppLocalizationsAr extends AppLocalizations {
   String dayLabel(String date) {
     return 'يوم $date';
   }
+
+  @override
+  String get nextPhoto => 'الصورة اللي بعدها';
+
+  @override
+  String get previousPhoto => 'الصورة اللي قبلها';
+
+  @override
+  String photoOfCount(String index, String total) {
+    return 'صورة $index من $total';
+  }
+
+  @override
+  String get noPhotoComments => 'مفيش تعليقات على الصور في الأوضة دي.';
+
+  @override
+  String get commentsOnThisPhoto => 'تعليقات على الصورة دي';
+
+  @override
+  String yourReply(String reply) {
+    return 'ردك: $reply';
+  }
+
+  @override
+  String get repliesReachedExpert => 'وصلت ردودك للفني';
+
+  @override
+  String get repliesSentTogether =>
+      'الردود اللي بتحفظها على الملاحظات بتتبعت للفني كلها مرة واحدة';
+
+  @override
+  String get openChatWithExpert => 'افتح المحادثة مع الفني';
+
+  @override
+  String get sendMyComment => 'إرسال تعليقي للفني';
+
+  @override
+  String get requestQuoteAction => 'اطلب عرض سعر';
+
+  @override
+  String get editedLabel => 'تم التعديل';
+
+  @override
+  String get backToOriginalSize => 'رجعنا للمقاس الأصلي';
+
+  @override
+  String get waitingYourApproval => 'مستني موافقتك';
+
+  @override
+  String get changeRequested => 'تغيير مطلوب';
+
+  @override
+  String willChangeSizeFrom(String from, String to, String saving) {
+    return 'هنغيّر المقاس من $from إلى $to، هيوفّر $saving';
+  }
+
+  @override
+  String get noChangeIfRejected =>
+      'لو مش موافق مش هيتعمل أي تغيير والطلب يفضل زي ما هو.';
+
+  @override
+  String get agreeToChange => 'موافق على التعديل';
+
+  @override
+  String get rejectChange => 'ارفض التعديل';
+
+  @override
+  String expertReviewedLine(String room) {
+    return 'الخبير راجع $room ومفيش عليها ملاحظات. مفيش تعديل مطلوب، والطلب زي ما هو.';
+  }
+
+  @override
+  String get noRoomPhotos => 'مفيش صور مرفوعة للأوضة دي.';
+
+  @override
+  String get changeSizeFrom => 'هنغيّر المقاس من ';
+
+  @override
+  String get changeSizeTo => ' لـ ';
+
+  @override
+  String get changeSizeSaving => ' — هيوفّر ';
+
+  @override
+  String get omranTeam => 'فريق عمران';
+
+  @override
+  String get expertReviewedYourRequest => 'خبير في فريق عمران · راجع طلبك';
+
+  @override
+  String get generalRequestNotes => 'ملاحظات عامة على الطلب';
+
+  @override
+  String get wholeRequest => 'على الطلب كله';
+
+  @override
+  String get oneNote => 'ملاحظة واحدة';
+
+  @override
+  String get twoNotes => 'ملاحظتين';
+
+  @override
+  String notesCount(String count) {
+    return '$count ملاحظات';
+  }
+
+  @override
+  String get roomGenericLabel => 'أوضة';
+
+  @override
+  String get thisRoom => 'الأوضة دي';
+
+  @override
+  String get replyAction => 'رد';
+
+  @override
+  String get writeYourReplyToNote => 'اكتب ردك على الملاحظة دي';
+
+  @override
+  String get confirmOk => 'تمام';
 }

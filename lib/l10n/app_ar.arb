@@ -1089,5 +1089,85 @@
         "type": "String"
       }
     }
-  }
+  },
+  "nextPhoto": "الصورة اللي بعدها",
+  "previousPhoto": "الصورة اللي قبلها",
+  "photoOfCount": "صورة {index} من {total}",
+  "@photoOfCount": {
+    "placeholders": {
+      "index": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "noPhotoComments": "مفيش تعليقات على الصور في الأوضة دي.",
+  "commentsOnThisPhoto": "تعليقات على الصورة دي",
+  "yourReply": "ردك: {reply}",
+  "@yourReply": {
+    "placeholders": {
+      "reply": {
+        "type": "String"
+      }
+    }
+  },
+  "repliesReachedExpert": "وصلت ردودك للفني",
+  "repliesSentTogether": "الردود اللي بتحفظها على الملاحظات بتتبعت للفني كلها مرة واحدة",
+  "openChatWithExpert": "افتح المحادثة مع الفني",
+  "sendMyComment": "إرسال تعليقي للفني",
+  "requestQuoteAction": "اطلب عرض سعر",
+  "editedLabel": "تم التعديل",
+  "backToOriginalSize": "رجعنا للمقاس الأصلي",
+  "waitingYourApproval": "مستني موافقتك",
+  "changeRequested": "تغيير مطلوب",
+  "willChangeSizeFrom": "هنغيّر المقاس من {from} إلى {to}، هيوفّر {saving}",
+  "@willChangeSizeFrom": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "saving": {
+        "type": "String"
+      }
+    }
+  },
+  "noChangeIfRejected": "لو مش موافق مش هيتعمل أي تغيير والطلب يفضل زي ما هو.",
+  "agreeToChange": "موافق على التعديل",
+  "rejectChange": "ارفض التعديل",
+  "expertReviewedLine": "الخبير راجع {room} ومفيش عليها ملاحظات. مفيش تعديل مطلوب، والطلب زي ما هو.",
+  "@expertReviewedLine": {
+    "placeholders": {
+      "room": {
+        "type": "String"
+      }
+    }
+  },
+  "noRoomPhotos": "مفيش صور مرفوعة للأوضة دي.",
+  "changeSizeFrom": "هنغيّر المقاس من ",
+  "changeSizeTo": " لـ ",
+  "changeSizeSaving": " — هيوفّر ",
+  "omranTeam": "فريق عمران",
+  "expertReviewedYourRequest": "خبير في فريق عمران · راجع طلبك",
+  "generalRequestNotes": "ملاحظات عامة على الطلب",
+  "wholeRequest": "على الطلب كله",
+  "oneNote": "ملاحظة واحدة",
+  "twoNotes": "ملاحظتين",
+  "notesCount": "{count} ملاحظات",
+  "@notesCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "roomGenericLabel": "أوضة",
+  "thisRoom": "الأوضة دي",
+  "replyAction": "رد",
+  "writeYourReplyToNote": "اكتب ردك على الملاحظة دي",
+  "confirmOk": "تمام"
 }
