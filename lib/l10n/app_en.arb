@@ -624,5 +624,80 @@
   "statusClosed": "Closed",
   "statusExpired": "Expired",
   "statusNew": "New",
-  "fastestOption": "Fastest"
+  "fastestOption": "Fastest",
+  "quoteApprovedTitle": "Your offer is approved",
+  "quoteApprovedLine": "Offer {number} is approved in your name. One step left and we can start.",
+  "@quoteApprovedLine": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "firstPaymentDue": "First payment due",
+  "ofTotal": "of the total",
+  "restOnDelivery": "The rest on delivery",
+  "afterFirstPayment": "Once the first payment arrives",
+  "afterFirstStep1": "Your request goes into production.",
+  "afterFirstStep2": "You get photos of the stages as they happen.",
+  "afterFirstStep3": "Installation and the warranty start on the delivery day.",
+  "sealedQuoteSaved": "The sealed copy of the offer is saved in My requests.",
+  "openTheRequest": "Open the request",
+  "payFirstPayment": "Pay the first payment",
+  "payLater": "Pay later",
+  "approvedStamp": "Approved",
+  "quoteExpiredSent": "Your request reached the workshop. They will send an updated offer with the same items.",
+  "thisQuoteExpired": "This offer has expired",
+  "quoteExpiredBecause": "The offer was valid until {date}. After that prices move with material costs, so we cannot confirm it as it is.",
+  "@quoteExpiredBecause": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "quoteWasExpired": "Expired",
+  "quoteIssuedOn": "Issued on",
+  "quoteWasValidUntil": "Was valid until",
+  "quoteTotalAtIssue": "Total when issued",
+  "whatYouCanDo": "What you can do",
+  "askUpdatedExplain": "Ask for an updated offer. They review the prices and send the same items at today’s price in a new offer.",
+  "askUpdatedQuote": "Ask for an updated offer",
+  "talkToTeam": "Talk to the team",
+  "requestStillThere": "Your request is still there. Nothing was cancelled.",
+  "quoteRowValidOffer": "Offer {number}",
+  "@quoteRowValidOffer": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "changeRequestTitle": "Request a change",
+  "changeRequestHeading": "Want to change something in the offer?",
+  "changeRequestIntro": "Tell us what doesn't work for you and the Omran team will send a revised offer. The current offer stays open until the new one arrives.",
+  "whatToChange": "What needs changing?",
+  "writeDetails": "Write the details",
+  "changeDetailsHint": "For example: I want the wardrobe in a lighter colour, and I could drop the vanity and keep just the bed. Any detail that helps us price it right.",
+  "whatHappensNext": "What happens next",
+  "changeStep1": "Your request reaches the Omran team with the current offer.",
+  "changeStep2": "They review the change and work out the new price.",
+  "changeStep3": "A new offer arrives and you can compare and approve.",
+  "currentOfferOpenUntil": "The current offer is still open. You can approve it any time before {date}.",
+  "@currentOfferOpenUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dontWantOffer": "Don't want the offer at all? Reject it",
+  "sendChangeRequest": "Send the change request",
+  "backToOffer": "Back to the offer",
+  "rejectQuoteTitle": "Reject this offer?",
+  "rejectQuoteMessage": "If you reject it, this offer is closed. You can ask for a new offer any time.",
+  "rejectQuote": "Reject the offer",
+  "changeRequestEmpty": "Tell us what you want changed first.",
+  "changeRequestSent": "Your request arrived. They will review it and send a new offer with the same items.",
+  "quoteRejected": "The offer is closed. You can ask for a new offer any time."
 }

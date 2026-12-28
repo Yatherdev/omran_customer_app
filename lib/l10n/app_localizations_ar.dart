@@ -1576,4 +1576,159 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get fastestOption => 'الأسرع';
+
+  @override
+  String get quoteApprovedTitle => 'تم اعتماد عرضك';
+
+  @override
+  String quoteApprovedLine(String number) {
+    return 'العرض $number اتاعتمد باسمك. باقي خطوة واحدة عشان نبدأ التنفيذ.';
+  }
+
+  @override
+  String get firstPaymentDue => 'الدفعة الأولى المطلوبة';
+
+  @override
+  String get ofTotal => 'من إجمالي';
+
+  @override
+  String get restOnDelivery => 'الباقي عند التسليم';
+
+  @override
+  String get afterFirstPayment => 'بعد ما توصل الدفعة الأولى';
+
+  @override
+  String get afterFirstStep1 => 'طلبك بيدخل على خط التصنيع.';
+
+  @override
+  String get afterFirstStep2 => 'بيوصلك صور لمراحل التسليم.';
+
+  @override
+  String get afterFirstStep3 => 'التركيب والضمان بيبدأ من يوم التسليم.';
+
+  @override
+  String get sealedQuoteSaved => 'نسخة العرض بالختم محفوظة في «طلباتي».';
+
+  @override
+  String get openTheRequest => 'افتح الطلب';
+
+  @override
+  String get payFirstPayment => 'ادفع الدفعة الأولى';
+
+  @override
+  String get payLater => 'أدفع بعدين';
+
+  @override
+  String get approvedStamp => 'تم الاعتماد';
+
+  @override
+  String get quoteExpiredSent =>
+      'وصل طلبك للورشة. هيبعتولك عرض محدّث بنفس البنود.';
+
+  @override
+  String get thisQuoteExpired => 'العرض ده انتهى';
+
+  @override
+  String quoteExpiredBecause(String date) {
+    return 'العرض كان صالح لحد $date. بعد المدة دي الأسعار بتتغير مع أسعار الخامات، فمش بنقدر نأكده زي ما هو.';
+  }
+
+  @override
+  String get quoteWasExpired => 'انتهت صلاحيته';
+
+  @override
+  String get quoteIssuedOn => 'صدر في';
+
+  @override
+  String get quoteWasValidUntil => 'كان صالح لحد';
+
+  @override
+  String get quoteTotalAtIssue => 'الإجمالي وقت الإصدار';
+
+  @override
+  String get whatYouCanDo => 'تقدر تعمل إيه';
+
+  @override
+  String get askUpdatedExplain =>
+      'اطلب عرض محدّث، هيراجعوا الأسعار وهيبعتلك نفس البنود بسعر اليوم في عرض جديد.';
+
+  @override
+  String get askUpdatedQuote => 'اطلب عرض محدّث';
+
+  @override
+  String get talkToTeam => 'كلّم الفريق';
+
+  @override
+  String get requestStillThere => 'طلبك نفسه لسه موجود، مفيش حاجة اتلغت.';
+
+  @override
+  String quoteRowValidOffer(String number) {
+    return 'عرض $number';
+  }
+
+  @override
+  String get changeRequestTitle => 'طلب تعديل';
+
+  @override
+  String get changeRequestHeading => 'عايز تعدّل حاجة في العرض؟';
+
+  @override
+  String get changeRequestIntro =>
+      'قولنا إيه اللي مش مناسب، وفريق عمران هيعتلك عرض معدّل. العرض الحالي هيفضل شغال لحد ما توصل النسخة الجديدة.';
+
+  @override
+  String get whatToChange => 'التعديل في إيه؟';
+
+  @override
+  String get writeDetails => 'اكتب التفاصيل';
+
+  @override
+  String get changeDetailsHint =>
+      'مثال: الدوالب عايزه بلون أفتح، وممكن أشيل الترسيحة وأسيب السرير بس. تقدر تكتب أي تفاصيل تساعدنا نحسب صح.';
+
+  @override
+  String get whatHappensNext => 'اللي هيحصل بعد كده';
+
+  @override
+  String get changeStep1 => 'طلبك بيوصل لفريق عمران مع العرض الحالي.';
+
+  @override
+  String get changeStep2 => 'يراجعوا التعديل ويحسبوا السعر الجديد.';
+
+  @override
+  String get changeStep3 => 'يوصلك عرض جديد وتقدر تقارن وتأكد.';
+
+  @override
+  String currentOfferOpenUntil(String date) {
+    return 'العرض الحالي لسه شغال، تقدر تأكده في أي وقت قبل $date.';
+  }
+
+  @override
+  String get dontWantOffer => 'مش عايز العرض خالص؟ ارفضه';
+
+  @override
+  String get sendChangeRequest => 'ابعت طلب التعديل';
+
+  @override
+  String get backToOffer => 'رجوع للعرض';
+
+  @override
+  String get rejectQuoteTitle => 'ترفض العرض؟';
+
+  @override
+  String get rejectQuoteMessage =>
+      'لو رفضت، العرض ده بيتقفل. تقدر تطلب عرض جديد في أي وقت.';
+
+  @override
+  String get rejectQuote => 'ارفض العرض';
+
+  @override
+  String get changeRequestEmpty => 'قولنا إيه اللي عايز تعدّله الأول.';
+
+  @override
+  String get changeRequestSent =>
+      'وصل طلبك. هيراجعوا ويبعتولك عرض جديد بنفس البنود.';
+
+  @override
+  String get quoteRejected => 'اتقفل العرض. تقدر تطلب عرض جديد في أي وقت.';
 }

@@ -13,6 +13,8 @@ import '../../../data/quote_repository.dart';
 import 'quote_document.dart';
 import 'quote_shared.dart';
 import 'quote_view_data.dart';
+import '../../../core/formatters.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_dialogs.dart';
 
@@ -36,7 +38,10 @@ class _QuoteExpiredScreenState extends ConsumerState<QuoteExpiredScreen> {
           .read(quoteRepositoryProvider)
           .respondToQuote(widget.versionId, 'ask_change');
       if (!mounted) return;
-      showOmranToast(context, 'وصل طلبك للورشة. هيبعتولك عرض محدّث بنفس البنود.');
+      showOmranToast(
+        context,
+        AppLocalizations.of(context).quoteExpiredSent,
+      );
       context.pop();
     } catch (e) {
       // قبل كده الخطأ كان بيتبلع: العميل يشوف «حصلت مشكلة» والسجل فاضي.
@@ -84,7 +89,7 @@ class _QuoteExpiredScreenState extends ConsumerState<QuoteExpiredScreen> {
         toolbarHeight: 48,
         backgroundColor: AppColors.surface,
         foregroundColor: AppColors.heading,
-        title: const Text('عرض السعر'),
+        title: Text(AppLocalizations.of(context).quote),
         centerTitle: true,
       ),
       body: async.when(
@@ -98,6 +103,8 @@ class _QuoteExpiredScreenState extends ConsumerState<QuoteExpiredScreen> {
   }
 
   Widget _body(QuoteViewData data) {
+    final l10n = AppLocalizations.of(context);
+    final f = AppFormats.of(l10n.localeName);
     final d = data.doc;
     final validUntil = quoteDateFromIsoAr(d.validUntil);
     return Column(
@@ -123,14 +130,13 @@ class _QuoteExpiredScreenState extends ConsumerState<QuoteExpiredScreen> {
               ),
               const SizedBox(height: 14),
               Text(
-                'العرض ده انتهى',
+                l10n.thisQuoteExpired,
                 textAlign: TextAlign.center,
                 style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading),
               ),
               const SizedBox(height: 8),
               Text(
-                'العرض كان صالح لحد $validUntil. بعد المدة دي الأسعار بتتغير '
-                'مع أسعار الخامات، فمش بنقدر نأكده زي ما هو.',
+                l10n.quoteExpiredBecause(validUntil),
                 textAlign: TextAlign.center,
                 style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
               ),
@@ -140,32 +146,32 @@ class _QuoteExpiredScreenState extends ConsumerState<QuoteExpiredScreen> {
                   children: [
                     Row(
                       children: [
-                        const QuoteChip(
-                          label: 'انتهت صلاحيته',
+                        QuoteChip(
+                          label: l10n.quoteWasExpired,
                           tone: QuoteChipTone.warn,
                           dot: true,
                         ),
                         const Spacer(),
                         Text(
-                          'عرض ${quoteSealNoAr(d.offerNumber, d.issuedAt)}',
+                          l10n.quoteRowValidOffer(quoteSealNo(f, d.offerNumber, d.issuedAt)),
                           style: AppText.of(context).body.copyWith(color: AppColors.heading),
                         ),
                       ],
                     ),
                     const SizedBox(height: 4),
                     QuoteRow(
-                      label: 'صدر في',
-                      value: quoteDateAr(d.issuedAt),
+                      label: l10n.quoteIssuedOn,
+                      value: f.date(d.issuedAt?.toIso8601String()),
                       divider: true,
                     ),
                     QuoteRow(
-                      label: 'كان صالح لحد',
+                      label: l10n.quoteWasValidUntil,
                       value: validUntil,
                       divider: true,
                     ),
                     QuoteRow(
-                      label: 'الإجمالي وقت الإصدار',
-                      value: quoteMoneyAr(d.total),
+                      label: l10n.quoteTotalAtIssue,
+                      value: quoteMoney(f, d.total),
                       valueColor: AppColors.quieterText,
                       divider: true,
                     ),
@@ -178,24 +184,23 @@ class _QuoteExpiredScreenState extends ConsumerState<QuoteExpiredScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'تقدر تعمل إيه',
+                      l10n.whatYouCanDo,
                       style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'اطلب عرض محدّث، هيراجعوا الأسعار وهيبعتلك نفس البنود '
-                      'بسعر اليوم في عرض جديد.',
+                      l10n.askUpdatedExplain,
                       style: AppText.of(context).caption.copyWith(color: AppColors.body),
                     ),
                     const SizedBox(height: 12),
                     QuotePrimaryButton(
-                      label: 'اطلب عرض محدّث',
+                      label: l10n.askUpdatedQuote,
                       busy: _busy,
                       onTap: () => _askForNewQuote(data),
                     ),
                     const SizedBox(height: 2),
                     QuoteGhostButton(
-                      label: 'كلّم الفريق',
+                      label: l10n.talkToTeam,
                       onTap: () => _openChat(data),
                     ),
                   ],
@@ -203,7 +208,7 @@ class _QuoteExpiredScreenState extends ConsumerState<QuoteExpiredScreen> {
               ),
               const SizedBox(height: 14),
               Text(
-                'طلبك نفسه لسه موجود، مفيش حاجة اتلغت.',
+                l10n.requestStillThere,
                 textAlign: TextAlign.center,
                 style: AppText.of(context).caption.copyWith(color: AppColors.quieterText),
               ),

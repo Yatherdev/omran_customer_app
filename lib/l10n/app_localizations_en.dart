@@ -1608,4 +1608,166 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fastestOption => 'Fastest';
+
+  @override
+  String get quoteApprovedTitle => 'Your offer is approved';
+
+  @override
+  String quoteApprovedLine(String number) {
+    return 'Offer $number is approved in your name. One step left and we can start.';
+  }
+
+  @override
+  String get firstPaymentDue => 'First payment due';
+
+  @override
+  String get ofTotal => 'of the total';
+
+  @override
+  String get restOnDelivery => 'The rest on delivery';
+
+  @override
+  String get afterFirstPayment => 'Once the first payment arrives';
+
+  @override
+  String get afterFirstStep1 => 'Your request goes into production.';
+
+  @override
+  String get afterFirstStep2 => 'You get photos of the stages as they happen.';
+
+  @override
+  String get afterFirstStep3 =>
+      'Installation and the warranty start on the delivery day.';
+
+  @override
+  String get sealedQuoteSaved =>
+      'The sealed copy of the offer is saved in My requests.';
+
+  @override
+  String get openTheRequest => 'Open the request';
+
+  @override
+  String get payFirstPayment => 'Pay the first payment';
+
+  @override
+  String get payLater => 'Pay later';
+
+  @override
+  String get approvedStamp => 'Approved';
+
+  @override
+  String get quoteExpiredSent =>
+      'Your request reached the workshop. They will send an updated offer with the same items.';
+
+  @override
+  String get thisQuoteExpired => 'This offer has expired';
+
+  @override
+  String quoteExpiredBecause(String date) {
+    return 'The offer was valid until $date. After that prices move with material costs, so we cannot confirm it as it is.';
+  }
+
+  @override
+  String get quoteWasExpired => 'Expired';
+
+  @override
+  String get quoteIssuedOn => 'Issued on';
+
+  @override
+  String get quoteWasValidUntil => 'Was valid until';
+
+  @override
+  String get quoteTotalAtIssue => 'Total when issued';
+
+  @override
+  String get whatYouCanDo => 'What you can do';
+
+  @override
+  String get askUpdatedExplain =>
+      'Ask for an updated offer. They review the prices and send the same items at today’s price in a new offer.';
+
+  @override
+  String get askUpdatedQuote => 'Ask for an updated offer';
+
+  @override
+  String get talkToTeam => 'Talk to the team';
+
+  @override
+  String get requestStillThere =>
+      'Your request is still there. Nothing was cancelled.';
+
+  @override
+  String quoteRowValidOffer(String number) {
+    return 'Offer $number';
+  }
+
+  @override
+  String get changeRequestTitle => 'Request a change';
+
+  @override
+  String get changeRequestHeading => 'Want to change something in the offer?';
+
+  @override
+  String get changeRequestIntro =>
+      'Tell us what doesn\'t work for you and the Omran team will send a revised offer. The current offer stays open until the new one arrives.';
+
+  @override
+  String get whatToChange => 'What needs changing?';
+
+  @override
+  String get writeDetails => 'Write the details';
+
+  @override
+  String get changeDetailsHint =>
+      'For example: I want the wardrobe in a lighter colour, and I could drop the vanity and keep just the bed. Any detail that helps us price it right.';
+
+  @override
+  String get whatHappensNext => 'What happens next';
+
+  @override
+  String get changeStep1 =>
+      'Your request reaches the Omran team with the current offer.';
+
+  @override
+  String get changeStep2 =>
+      'They review the change and work out the new price.';
+
+  @override
+  String get changeStep3 =>
+      'A new offer arrives and you can compare and approve.';
+
+  @override
+  String currentOfferOpenUntil(String date) {
+    return 'The current offer is still open. You can approve it any time before $date.';
+  }
+
+  @override
+  String get dontWantOffer => 'Don\'t want the offer at all? Reject it';
+
+  @override
+  String get sendChangeRequest => 'Send the change request';
+
+  @override
+  String get backToOffer => 'Back to the offer';
+
+  @override
+  String get rejectQuoteTitle => 'Reject this offer?';
+
+  @override
+  String get rejectQuoteMessage =>
+      'If you reject it, this offer is closed. You can ask for a new offer any time.';
+
+  @override
+  String get rejectQuote => 'Reject the offer';
+
+  @override
+  String get changeRequestEmpty => 'Tell us what you want changed first.';
+
+  @override
+  String get changeRequestSent =>
+      'Your request arrived. They will review it and send a new offer with the same items.';
+
+  @override
+  String get quoteRejected =>
+      'The offer is closed. You can ask for a new offer any time.';
 }

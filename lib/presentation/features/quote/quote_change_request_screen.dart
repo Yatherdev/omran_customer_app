@@ -10,8 +10,11 @@ import 'package:go_router/go_router.dart';
 import '../../../core/app_error_reporter.dart';
 import '../../../data/quote_repository.dart';
 import 'quote_document.dart';
+import 'quote_localization.dart';
 import 'quote_shared.dart';
 import 'quote_view_data.dart';
+import '../../../core/formatters.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_dialogs.dart';
 
@@ -57,7 +60,7 @@ class _QuoteChangeRequestScreenState
     if (_busy) return;
     final reason = _reasonText;
     if (reason.isEmpty) {
-      showOmranToast(context, 'قولنا إيه اللي عايز تعدّله الأول.');
+      showOmranToast(context, AppLocalizations.of(context).changeRequestEmpty);
       return;
     }
     setState(() => _busy = true);
@@ -68,7 +71,10 @@ class _QuoteChangeRequestScreenState
       // السبب بقى متخزن مع العرض في نفس العملية — مفيش رسالة شات
       // ممكن تفشل ويسيب الطلب من غير سبب.
       if (!mounted) return;
-      showOmranToast(context, 'وصل طلبك. هيراجعوا ويبعتولك عرض جديد بنفس البنود.');
+      showOmranToast(
+        context,
+        AppLocalizations.of(context).changeRequestSent,
+      );
       context.pop();
     } catch (e) {
       final failure = AppErrorReporter.instance.report(
@@ -87,10 +93,10 @@ class _QuoteChangeRequestScreenState
     if (_busy) return;
     final confirmed = await showOmranConfirm(
       context,
-      title: 'ترفض العرض؟',
-      message: 'لو رفضت، العرض ده بيتقفل. تقدر تطلب عرض جديد في أي وقت.',
-      confirmLabel: 'ارفض العرض',
-      cancelLabel: 'رجوع',
+      title: AppLocalizations.of(context).rejectQuoteTitle,
+      message: AppLocalizations.of(context).rejectQuoteMessage,
+      confirmLabel: AppLocalizations.of(context).rejectQuote,
+      cancelLabel: AppLocalizations.of(context).back,
       tone: OmranDialogTone.danger,
     );
     if (confirmed != true || !mounted) return;
@@ -100,7 +106,7 @@ class _QuoteChangeRequestScreenState
           .read(quoteRepositoryProvider)
           .respondToQuote(widget.versionId, 'reject');
       if (!mounted) return;
-      showOmranToast(context, 'اتقفل العرض. تقدر تطلب عرض جديد في أي وقت.');
+      showOmranToast(context, AppLocalizations.of(context).quoteRejected);
       context.pop();
     } catch (e) {
       final failure = AppErrorReporter.instance.report(
@@ -128,7 +134,7 @@ class _QuoteChangeRequestScreenState
         toolbarHeight: 48,
         backgroundColor: AppColors.surface,
         foregroundColor: AppColors.heading,
-        title: const Text('طلب تعديل'),
+        title: Text(AppLocalizations.of(context).changeRequestTitle),
         centerTitle: true,
       ),
       body: async.when(
@@ -142,6 +148,8 @@ class _QuoteChangeRequestScreenState
   }
 
   Widget _body(QuoteViewData data) {
+    final l10n = AppLocalizations.of(context);
+    final f = AppFormats.of(l10n.localeName);
     return Column(
       children: [
         Expanded(
@@ -149,17 +157,16 @@ class _QuoteChangeRequestScreenState
             padding: const EdgeInsetsDirectional.fromSTEB(16, 18, 16, 16),
             children: [
               Text(
-                'عايز تعدّل حاجة في العرض؟',
+                l10n.changeRequestHeading,
                 style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading),
               ),
               const SizedBox(height: 8),
               Text(
-                'قولنا إيه اللي مش مناسب، وفريق عمران هيعتلك عرض معدّل. '
-                'العرض الحالي هيفضل شغال لحد ما توصل النسخة الجديدة.',
+                l10n.changeRequestIntro,
                 style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
               ),
               const SizedBox(height: 16),
-              const _FieldLabel('التعديل في إيه؟'),
+              _FieldLabel(l10n.whatToChange),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 7,
@@ -167,7 +174,7 @@ class _QuoteChangeRequestScreenState
                 children: [
                   for (final reason in _reasons)
                     _ReasonChip(
-                      label: reason,
+                      label: localizedQuoteReason(reason, isArabic: f.isArabic),
                       selected: _selected.contains(reason),
                       onTap: () => setState(() {
                         if (!_selected.remove(reason)) _selected.add(reason);
@@ -176,7 +183,7 @@ class _QuoteChangeRequestScreenState
                 ],
               ),
               const SizedBox(height: 16),
-              const _FieldLabel('اكتب التفاصيل'),
+              _FieldLabel(l10n.writeDetails),
               const SizedBox(height: 8),
               Container(
                 decoration: BoxDecoration(
@@ -194,30 +201,30 @@ class _QuoteChangeRequestScreenState
                   style: AppText.of(context).caption.copyWith(color: AppColors.heading),
                   decoration: InputDecoration(
                     border: InputBorder.none,
-                    hintText: 'مثال: الدوالب عايزه بلون أفتح، وممكن أشيل الترسيحة '
-                        'وأسيب السرير بس. تقدر تكتب أي تفاصيل تساعدنا نحسب صح.',
+                    hintText: l10n.changeDetailsHint,
                     hintStyle: AppText.of(context).caption.copyWith(color: AppColors.quieterText),
                   ),
                 ),
               ),
               const SizedBox(height: 18),
-              const _FieldLabel('اللي هيحصل بعد كده'),
+              _FieldLabel(l10n.whatHappensNext),
               const SizedBox(height: 10),
-              const QuoteSteps(
+              QuoteSteps(
                 items: [
-                  'طلبك بيوصل لفريق عمران مع العرض الحالي.',
-                  'يراجعوا التعديل ويحسبوا السعر الجديد.',
-                  'يوصلك عرض جديد وتقدر تقارن وتأكد.',
+                  l10n.changeStep1,
+                  l10n.changeStep2,
+                  l10n.changeStep3,
                 ],
               ),
               const SizedBox(height: 14),
               QuoteNoteBar(
-                text: 'العرض الحالي لسه شغال، تقدر تأكده في أي وقت قبل '
-                    '${quoteDateFromIsoAr(data.doc.validUntil)}.',
+                text: l10n.currentOfferOpenUntil(
+                  quoteDateFromIso(f, data.doc.validUntil),
+                ),
               ),
               const SizedBox(height: 6),
               QuoteTextLink(
-                label: 'مش عايز العرض خالص؟ ارفضه',
+                label: l10n.dontWantOffer,
                 onTap: _busy ? null : () => _reject(data),
               ),
             ],
@@ -235,13 +242,13 @@ class _QuoteChangeRequestScreenState
               mainAxisSize: MainAxisSize.min,
               children: [
                 QuotePrimaryButton(
-                  label: 'ابعت طلب التعديل',
+                  label: l10n.sendChangeRequest,
                   busy: _busy,
                   onTap: () => _submit(data),
                 ),
                 const SizedBox(height: 2),
                 QuoteGhostButton(
-                  label: 'رجوع للعرض',
+                  label: l10n.backToOffer,
                   onTap: () => context.pop(),
                 ),
               ],

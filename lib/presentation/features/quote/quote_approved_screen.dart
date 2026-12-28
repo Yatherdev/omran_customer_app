@@ -10,6 +10,8 @@ import 'package:go_router/go_router.dart';
 import 'quote_document.dart';
 import 'quote_shared.dart';
 import 'quote_view_data.dart';
+import '../../../core/formatters.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../core/theme/theme.dart';
 import '../payment/payment_data.dart';
 import '../payment/workshop_visit_dialog.dart';
@@ -63,6 +65,8 @@ class QuoteApprovedScreen extends ConsumerWidget {
 
   Widget _body(BuildContext context, QuoteViewData data,
       {bool hasDue = false}) {
+    final l10n = AppLocalizations.of(context);
+    final f = AppFormats.of(l10n.localeName);
     final d = data.doc;
     final requestId = data.snapshot.requestId;
     final deposit = result?.deposit ?? d.depositEgp;
@@ -83,14 +87,13 @@ class QuoteApprovedScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 14),
               Text(
-                'تم اعتماد عرضك',
+                l10n.quoteApprovedTitle,
                 textAlign: TextAlign.center,
                 style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading),
               ),
               const SizedBox(height: 8),
               Text(
-                'العرض ${quoteSealNoAr(d.offerNumber, d.issuedAt)} اتاعتمد باسمك. '
-                'باقي خطوة واحدة عشان نبدأ التنفيذ.',
+                l10n.quoteApprovedLine(quoteSealNo(f, d.offerNumber, d.issuedAt)),
                 textAlign: TextAlign.center,
                 style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
               ),
@@ -104,13 +107,13 @@ class QuoteApprovedScreen extends ConsumerWidget {
                       children: [
                         Expanded(
                           child: QuoteAmountBlock(
-                            label: 'الدفعة الأولى المطلوبة',
+                            label: l10n.firstPaymentDue,
                             amount: deposit,
                           ),
                         ),
                         if (d.depositPercent != null)
                           QuoteChip(
-                            label: quotePercentAr(d.depositPercent),
+                            label: quotePercent(f, d.depositPercent),
                             tone: QuoteChipTone.muted,
                           ),
                       ],
@@ -130,13 +133,13 @@ class QuoteApprovedScreen extends ConsumerWidget {
                       )
                     else ...[
                       QuoteRow(
-                        label: 'من إجمالي',
-                        value: quoteMoneyAr(d.total),
+                        label: l10n.ofTotal,
+                        value: quoteMoney(f, d.total),
                         divider: true,
                       ),
                       QuoteRow(
-                        label: 'الباقي عند التسليم',
-                        value: quoteMoneyAr(balance),
+                        label: l10n.restOnDelivery,
+                        value: quoteMoney(f, balance),
                         divider: true,
                       ),
                     ],
@@ -149,15 +152,15 @@ class QuoteApprovedScreen extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'بعد ما توصل الدفعة الأولى',
+                      l10n.afterFirstPayment,
                       style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
                     ),
                     SizedBox(height: 10),
                     QuoteSteps(
                       items: [
-                        'طلبك بيدخل على خط التصنيع.',
-                        'بيوصلك صور لمراحل التسليم.',
-                        'التركيب والضمان بيبدأ من يوم التسليم.',
+                        l10n.afterFirstStep1,
+                        l10n.afterFirstStep2,
+                        l10n.afterFirstStep3,
                       ],
                     ),
                   ],
@@ -165,7 +168,7 @@ class QuoteApprovedScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 14),
               Text(
-                'نسخة العرض بالختم محفوظة في «طلباتي».',
+                l10n.sealedQuoteSaved,
                 textAlign: TextAlign.center,
                 style: AppText.of(context).caption.copyWith(color: AppColors.quieterText),
               ),
@@ -185,8 +188,8 @@ class QuoteApprovedScreen extends ConsumerWidget {
               children: [
                 QuotePrimaryButton(
                   label: result == null && !hasDue
-                      ? 'افتح الطلب'
-                      : 'ادفع الدفعة الأولى',
+                      ? l10n.openTheRequest
+                      : l10n.payFirstPayment,
                   onTap: () {
                     if (result == null) {
                       context.push(hasDue
@@ -209,7 +212,7 @@ class QuoteApprovedScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 2),
                 QuoteGhostButton(
-                  label: 'أدفع بعدين',
+                  label: l10n.payLater,
                   onTap: () => context.pushReplacement('/request/$requestId'),
                 ),
               ],

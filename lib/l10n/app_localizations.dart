@@ -3049,6 +3049,288 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الأسرع'**
   String get fastestOption;
+
+  /// No description provided for @quoteApprovedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم اعتماد عرضك'**
+  String get quoteApprovedTitle;
+
+  /// No description provided for @quoteApprovedLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'العرض {number} اتاعتمد باسمك. باقي خطوة واحدة عشان نبدأ التنفيذ.'**
+  String quoteApprovedLine(String number);
+
+  /// No description provided for @firstPaymentDue.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفعة الأولى المطلوبة'**
+  String get firstPaymentDue;
+
+  /// No description provided for @ofTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'من إجمالي'**
+  String get ofTotal;
+
+  /// No description provided for @restOnDelivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'الباقي عند التسليم'**
+  String get restOnDelivery;
+
+  /// No description provided for @afterFirstPayment.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد ما توصل الدفعة الأولى'**
+  String get afterFirstPayment;
+
+  /// No description provided for @afterFirstStep1.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبك بيدخل على خط التصنيع.'**
+  String get afterFirstStep1;
+
+  /// No description provided for @afterFirstStep2.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيوصلك صور لمراحل التسليم.'**
+  String get afterFirstStep2;
+
+  /// No description provided for @afterFirstStep3.
+  ///
+  /// In ar, this message translates to:
+  /// **'التركيب والضمان بيبدأ من يوم التسليم.'**
+  String get afterFirstStep3;
+
+  /// No description provided for @sealedQuoteSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخة العرض بالختم محفوظة في «طلباتي».'**
+  String get sealedQuoteSaved;
+
+  /// No description provided for @openTheRequest.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح الطلب'**
+  String get openTheRequest;
+
+  /// No description provided for @payFirstPayment.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادفع الدفعة الأولى'**
+  String get payFirstPayment;
+
+  /// No description provided for @payLater.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدفع بعدين'**
+  String get payLater;
+
+  /// No description provided for @approvedStamp.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الاعتماد'**
+  String get approvedStamp;
+
+  /// No description provided for @quoteExpiredSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصل طلبك للورشة. هيبعتولك عرض محدّث بنفس البنود.'**
+  String get quoteExpiredSent;
+
+  /// No description provided for @thisQuoteExpired.
+  ///
+  /// In ar, this message translates to:
+  /// **'العرض ده انتهى'**
+  String get thisQuoteExpired;
+
+  /// No description provided for @quoteExpiredBecause.
+  ///
+  /// In ar, this message translates to:
+  /// **'العرض كان صالح لحد {date}. بعد المدة دي الأسعار بتتغير مع أسعار الخامات، فمش بنقدر نأكده زي ما هو.'**
+  String quoteExpiredBecause(String date);
+
+  /// No description provided for @quoteWasExpired.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت صلاحيته'**
+  String get quoteWasExpired;
+
+  /// No description provided for @quoteIssuedOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'صدر في'**
+  String get quoteIssuedOn;
+
+  /// No description provided for @quoteWasValidUntil.
+  ///
+  /// In ar, this message translates to:
+  /// **'كان صالح لحد'**
+  String get quoteWasValidUntil;
+
+  /// No description provided for @quoteTotalAtIssue.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي وقت الإصدار'**
+  String get quoteTotalAtIssue;
+
+  /// No description provided for @whatYouCanDo.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقدر تعمل إيه'**
+  String get whatYouCanDo;
+
+  /// No description provided for @askUpdatedExplain.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلب عرض محدّث، هيراجعوا الأسعار وهيبعتلك نفس البنود بسعر اليوم في عرض جديد.'**
+  String get askUpdatedExplain;
+
+  /// No description provided for @askUpdatedQuote.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلب عرض محدّث'**
+  String get askUpdatedQuote;
+
+  /// No description provided for @talkToTeam.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلّم الفريق'**
+  String get talkToTeam;
+
+  /// No description provided for @requestStillThere.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبك نفسه لسه موجود، مفيش حاجة اتلغت.'**
+  String get requestStillThere;
+
+  /// No description provided for @quoteRowValidOffer.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض {number}'**
+  String quoteRowValidOffer(String number);
+
+  /// No description provided for @changeRequestTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب تعديل'**
+  String get changeRequestTitle;
+
+  /// No description provided for @changeRequestHeading.
+  ///
+  /// In ar, this message translates to:
+  /// **'عايز تعدّل حاجة في العرض؟'**
+  String get changeRequestHeading;
+
+  /// No description provided for @changeRequestIntro.
+  ///
+  /// In ar, this message translates to:
+  /// **'قولنا إيه اللي مش مناسب، وفريق عمران هيعتلك عرض معدّل. العرض الحالي هيفضل شغال لحد ما توصل النسخة الجديدة.'**
+  String get changeRequestIntro;
+
+  /// No description provided for @whatToChange.
+  ///
+  /// In ar, this message translates to:
+  /// **'التعديل في إيه؟'**
+  String get whatToChange;
+
+  /// No description provided for @writeDetails.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب التفاصيل'**
+  String get writeDetails;
+
+  /// No description provided for @changeDetailsHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: الدوالب عايزه بلون أفتح، وممكن أشيل الترسيحة وأسيب السرير بس. تقدر تكتب أي تفاصيل تساعدنا نحسب صح.'**
+  String get changeDetailsHint;
+
+  /// No description provided for @whatHappensNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي هيحصل بعد كده'**
+  String get whatHappensNext;
+
+  /// No description provided for @changeStep1.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبك بيوصل لفريق عمران مع العرض الحالي.'**
+  String get changeStep1;
+
+  /// No description provided for @changeStep2.
+  ///
+  /// In ar, this message translates to:
+  /// **'يراجعوا التعديل ويحسبوا السعر الجديد.'**
+  String get changeStep2;
+
+  /// No description provided for @changeStep3.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوصلك عرض جديد وتقدر تقارن وتأكد.'**
+  String get changeStep3;
+
+  /// No description provided for @currentOfferOpenUntil.
+  ///
+  /// In ar, this message translates to:
+  /// **'العرض الحالي لسه شغال، تقدر تأكده في أي وقت قبل {date}.'**
+  String currentOfferOpenUntil(String date);
+
+  /// No description provided for @dontWantOffer.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش عايز العرض خالص؟ ارفضه'**
+  String get dontWantOffer;
+
+  /// No description provided for @sendChangeRequest.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابعت طلب التعديل'**
+  String get sendChangeRequest;
+
+  /// No description provided for @backToOffer.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجوع للعرض'**
+  String get backToOffer;
+
+  /// No description provided for @rejectQuoteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ترفض العرض؟'**
+  String get rejectQuoteTitle;
+
+  /// No description provided for @rejectQuoteMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو رفضت، العرض ده بيتقفل. تقدر تطلب عرض جديد في أي وقت.'**
+  String get rejectQuoteMessage;
+
+  /// No description provided for @rejectQuote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ارفض العرض'**
+  String get rejectQuote;
+
+  /// No description provided for @changeRequestEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'قولنا إيه اللي عايز تعدّله الأول.'**
+  String get changeRequestEmpty;
+
+  /// No description provided for @changeRequestSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصل طلبك. هيراجعوا ويبعتولك عرض جديد بنفس البنود.'**
+  String get changeRequestSent;
+
+  /// No description provided for @quoteRejected.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتقفل العرض. تقدر تطلب عرض جديد في أي وقت.'**
+  String get quoteRejected;
 }
 
 class _AppLocalizationsDelegate
