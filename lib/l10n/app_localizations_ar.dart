@@ -2541,4 +2541,140 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get confirmOk => 'تمام';
+
+  @override
+  String get stageDone => 'خلصت';
+
+  @override
+  String get stageCurrent => 'شغالة دلوقتي';
+
+  @override
+  String get stageNext => 'لسه ما بدأتش';
+
+  @override
+  String get stageSkipped => 'اتخطّت';
+
+  @override
+  String get prodDelivered => 'اتسلّم';
+
+  @override
+  String prodDeliveredOn(String date) {
+    return 'اتسلّم في $date';
+  }
+
+  @override
+  String prodDayOf(String day, String total) {
+    return 'يوم $day من $total';
+  }
+
+  @override
+  String get prodPeriodOver => 'المدة خلصت، والورشة بكمّلها';
+
+  @override
+  String prodDaysLeft(String days) {
+    return 'فاضل $days يوم';
+  }
+
+  @override
+  String prodExpectedDelivery(String date) {
+    return 'التسليم المتوقع $date';
+  }
+
+  @override
+  String prodDaysElapsed(String days) {
+    return '$days يوم';
+  }
+
+  @override
+  String get prodNotStarted => 'لسه ما بدأش';
+
+  @override
+  String prodEngineer(String name) {
+    return 'مهندس التنفيذ: $name';
+  }
+
+  @override
+  String prodEngineerHours(String hours) {
+    return '$hours ساعة';
+  }
+
+  @override
+  String prodStageNotes(String stage) {
+    return 'ملاحظات ورشة $stage';
+  }
+
+  @override
+  String prodDelayReason(String reason) {
+    return 'سبب التأخير: $reason';
+  }
+
+  @override
+  String prodStartedOn(String date) {
+    return 'بدأت $date';
+  }
+
+  @override
+  String prodExpectedOn(String date) {
+    return 'المتوقع $date';
+  }
+
+  @override
+  String get prodNotStartedYet => 'لم تبدأ بعد';
+
+  @override
+  String get prodCurrentStage => 'المرحلة الحالية';
+
+  @override
+  String get prodWorkshopNote => 'ملاحظة الورشة';
+
+  @override
+  String get prodProjectStages => 'مراحل المشروع';
+
+  @override
+  String prodStagePhotos(String count) {
+    return '$count صورة';
+  }
+
+  @override
+  String get prodNoStagePhotos => 'الورشة لسه ما رفعتش صور للمرحلة دي';
+
+  @override
+  String get prodOnePhoto => 'صورة واحدة';
+
+  @override
+  String prodPhotoOf(String index, String total) {
+    return '$index من $total';
+  }
+
+  @override
+  String get prodSwipe => 'اسحب';
+
+  @override
+  String get prodStageDetails => 'تفاصيل المرحلة';
+
+  @override
+  String prodStageDetailsOf(String stage) {
+    return 'تفاصيل مرحلة $stage';
+  }
+
+  @override
+  String get prodLoadingStage => 'بنحمّل المرحلة…';
+
+  @override
+  String get prodCannotLoadStage => 'مش قادرين نحمّل المرحلة';
+
+  @override
+  String get prodStageMissing => 'المرحلة مش موجودة';
+
+  @override
+  String get prodStageNotInRequest => 'المرحلة دي مش جزء من الطلب.';
+
+  @override
+  String get prodStartDate => 'تاريخ البدء';
+
+  @override
+  String get prodExpectedDeliveryLabel => 'التسليم المتوقع';
+
+  @override
+  String get prodNotSetYet => 'لم يُحدد بعد';
 }

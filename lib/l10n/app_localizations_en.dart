@@ -2607,4 +2607,142 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get confirmOk => 'Done';
+
+  @override
+  String get stageDone => 'Done';
+
+  @override
+  String get stageCurrent => 'In progress now';
+
+  @override
+  String get stageNext => 'Not started yet';
+
+  @override
+  String get stageSkipped => 'Skipped';
+
+  @override
+  String get prodDelivered => 'Delivered';
+
+  @override
+  String prodDeliveredOn(String date) {
+    return 'Delivered on $date';
+  }
+
+  @override
+  String prodDayOf(String day, String total) {
+    return 'Day $day of $total';
+  }
+
+  @override
+  String get prodPeriodOver =>
+      'The period is over and the workshop is finishing it';
+
+  @override
+  String prodDaysLeft(String days) {
+    return '$days days left';
+  }
+
+  @override
+  String prodExpectedDelivery(String date) {
+    return 'Expected delivery $date';
+  }
+
+  @override
+  String prodDaysElapsed(String days) {
+    return '$days days';
+  }
+
+  @override
+  String get prodNotStarted => 'Not started yet';
+
+  @override
+  String prodEngineer(String name) {
+    return 'Execution engineer: $name';
+  }
+
+  @override
+  String prodEngineerHours(String hours) {
+    return '$hours hours';
+  }
+
+  @override
+  String prodStageNotes(String stage) {
+    return 'Workshop notes for $stage';
+  }
+
+  @override
+  String prodDelayReason(String reason) {
+    return 'Reason for the delay: $reason';
+  }
+
+  @override
+  String prodStartedOn(String date) {
+    return 'Started $date';
+  }
+
+  @override
+  String prodExpectedOn(String date) {
+    return 'Expected $date';
+  }
+
+  @override
+  String get prodNotStartedYet => 'Not started yet';
+
+  @override
+  String get prodCurrentStage => 'Current stage';
+
+  @override
+  String get prodWorkshopNote => 'Workshop note';
+
+  @override
+  String get prodProjectStages => 'Project stages';
+
+  @override
+  String prodStagePhotos(String count) {
+    return '$count photos';
+  }
+
+  @override
+  String get prodNoStagePhotos =>
+      'The workshop has not uploaded photos for this stage yet';
+
+  @override
+  String get prodOnePhoto => 'One photo';
+
+  @override
+  String prodPhotoOf(String index, String total) {
+    return '$index of $total';
+  }
+
+  @override
+  String get prodSwipe => 'Swipe';
+
+  @override
+  String get prodStageDetails => 'Stage details';
+
+  @override
+  String prodStageDetailsOf(String stage) {
+    return 'Stage details for $stage';
+  }
+
+  @override
+  String get prodLoadingStage => 'Loading the stage…';
+
+  @override
+  String get prodCannotLoadStage => 'We couldn\'t load the stage';
+
+  @override
+  String get prodStageMissing => 'This stage does not exist';
+
+  @override
+  String get prodStageNotInRequest => 'This stage is not part of the request.';
+
+  @override
+  String get prodStartDate => 'Start date';
+
+  @override
+  String get prodExpectedDeliveryLabel => 'Expected delivery';
+
+  @override
+  String get prodNotSetYet => 'Not set yet';
 }

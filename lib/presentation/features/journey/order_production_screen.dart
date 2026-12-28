@@ -96,10 +96,11 @@ class _ProductionBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final status =
         ref.watch(requestStatusProvider(requestId)).valueOrNull ?? '';
     final isDone = status == 'delivered' || status == 'closed';
-    final deliveredOn = formatDateAr(
+    final deliveredOn = AppFormats.of(l10n.localeName).date(
       ref.watch(requestDeliveryProvider(requestId)).valueOrNull?.deliveredAt,
     );
     final summary = ProductionSummary.from(
@@ -107,6 +108,7 @@ class _ProductionBody extends ConsumerWidget {
       isDone: isDone,
       readyForDelivery: status == 'ready_for_delivery',
       deliveredOn: deliveredOn,
+      l10n: l10n,
     );
 
     final stages = buildStages(data, allDone: isDone);

@@ -1169,5 +1169,145 @@
   "thisRoom": "الأوضة دي",
   "replyAction": "رد",
   "writeYourReplyToNote": "اكتب ردك على الملاحظة دي",
-  "confirmOk": "تمام"
+  "confirmOk": "تمام",
+  "stageDone": "خلصت",
+  "stageCurrent": "شغالة دلوقتي",
+  "stageNext": "لسه ما بدأتش",
+  "stageSkipped": "اتخطّت",
+  "prodDelivered": "اتسلّم",
+  "prodDeliveredOn": "اتسلّم في {date}",
+  "@prodDeliveredOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "prodDayOf": "يوم {day} من {total}",
+  "@prodDayOf": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "prodPeriodOver": "المدة خلصت، والورشة بكمّلها",
+  "prodDaysLeft": "فاضل {days} يوم",
+  "@prodDaysLeft": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "prodExpectedDelivery": "التسليم المتوقع {date}",
+  "@prodExpectedDelivery": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "prodDaysElapsed": "{days} يوم",
+  "@prodDaysElapsed": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "prodNotStarted": "لسه ما بدأش",
+  "prodEngineer": "مهندس التنفيذ: {name}",
+  "@prodEngineer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prodEngineerHours": "{hours} ساعة",
+  "@prodEngineerHours": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "prodStageNotes": "ملاحظات ورشة {stage}",
+  "@prodStageNotes": {
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      }
+    }
+  },
+  "prodDelayReason": "سبب التأخير: {reason}",
+  "@prodDelayReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "prodStartedOn": "بدأت {date}",
+  "@prodStartedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "prodExpectedOn": "المتوقع {date}",
+  "@prodExpectedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "prodNotStartedYet": "لم تبدأ بعد",
+  "prodCurrentStage": "المرحلة الحالية",
+  "prodWorkshopNote": "ملاحظة الورشة",
+  "prodProjectStages": "مراحل المشروع",
+  "prodStagePhotos": "{count} صورة",
+  "@prodStagePhotos": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "prodNoStagePhotos": "الورشة لسه ما رفعتش صور للمرحلة دي",
+  "prodOnePhoto": "صورة واحدة",
+  "prodPhotoOf": "{index} من {total}",
+  "@prodPhotoOf": {
+    "placeholders": {
+      "index": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "prodSwipe": "اسحب",
+  "prodStageDetails": "تفاصيل المرحلة",
+  "prodStageDetailsOf": "تفاصيل مرحلة {stage}",
+  "@prodStageDetailsOf": {
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      }
+    }
+  },
+  "prodLoadingStage": "بنحمّل المرحلة…",
+  "prodCannotLoadStage": "مش قادرين نحمّل المرحلة",
+  "prodStageMissing": "المرحلة مش موجودة",
+  "prodStageNotInRequest": "المرحلة دي مش جزء من الطلب.",
+  "prodStartDate": "تاريخ البدء",
+  "prodExpectedDeliveryLabel": "التسليم المتوقع",
+  "prodNotSetYet": "لم يُحدد بعد"
 }

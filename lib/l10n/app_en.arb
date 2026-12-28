@@ -1169,5 +1169,145 @@
   "thisRoom": "This room",
   "replyAction": "Reply",
   "writeYourReplyToNote": "Write your reply to this note",
-  "confirmOk": "Done"
+  "confirmOk": "Done",
+  "stageDone": "Done",
+  "stageCurrent": "In progress now",
+  "stageNext": "Not started yet",
+  "stageSkipped": "Skipped",
+  "prodDelivered": "Delivered",
+  "prodDeliveredOn": "Delivered on {date}",
+  "@prodDeliveredOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "prodDayOf": "Day {day} of {total}",
+  "@prodDayOf": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "prodPeriodOver": "The period is over and the workshop is finishing it",
+  "prodDaysLeft": "{days} days left",
+  "@prodDaysLeft": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "prodExpectedDelivery": "Expected delivery {date}",
+  "@prodExpectedDelivery": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "prodDaysElapsed": "{days} days",
+  "@prodDaysElapsed": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "prodNotStarted": "Not started yet",
+  "prodEngineer": "Execution engineer: {name}",
+  "@prodEngineer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prodEngineerHours": "{hours} hours",
+  "@prodEngineerHours": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "prodStageNotes": "Workshop notes for {stage}",
+  "@prodStageNotes": {
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      }
+    }
+  },
+  "prodDelayReason": "Reason for the delay: {reason}",
+  "@prodDelayReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "prodStartedOn": "Started {date}",
+  "@prodStartedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "prodExpectedOn": "Expected {date}",
+  "@prodExpectedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "prodNotStartedYet": "Not started yet",
+  "prodCurrentStage": "Current stage",
+  "prodWorkshopNote": "Workshop note",
+  "prodProjectStages": "Project stages",
+  "prodStagePhotos": "{count} photos",
+  "@prodStagePhotos": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "prodNoStagePhotos": "The workshop has not uploaded photos for this stage yet",
+  "prodOnePhoto": "One photo",
+  "prodPhotoOf": "{index} of {total}",
+  "@prodPhotoOf": {
+    "placeholders": {
+      "index": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "prodSwipe": "Swipe",
+  "prodStageDetails": "Stage details",
+  "prodStageDetailsOf": "Stage details for {stage}",
+  "@prodStageDetailsOf": {
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      }
+    }
+  },
+  "prodLoadingStage": "Loading the stage…",
+  "prodCannotLoadStage": "We couldn't load the stage",
+  "prodStageMissing": "This stage does not exist",
+  "prodStageNotInRequest": "This stage is not part of the request.",
+  "prodStartDate": "Start date",
+  "prodExpectedDeliveryLabel": "Expected delivery",
+  "prodNotSetYet": "Not set yet"
 }

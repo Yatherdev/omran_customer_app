@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/error_log.dart';
 import '../../../core/formatters.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../core/json_num.dart';
 import '../../../data/catalog_repository.dart';
 import '../../../data/journey_repository.dart';
@@ -117,11 +118,12 @@ class ProductionStage {
   /// كل حاجة اتسجلت على المرحلة خلصت أو شغالة — بتفتح صفحة فيها صورها.
   bool get isOpenable => state != StageState.next;
 
-  String get stateAr => switch (state) {
-    StageState.done => 'خلصت',
-    StageState.current => 'شغالة دلوقتي',
-    StageState.next => 'لسه ما بدأتش',
-    StageState.skipped => 'اتخطّت',
+  /// حالة المرحلة بلغة العميل. العربي زي ما هو بالحرف.
+  String stateLabel(AppLocalizations l10n) => switch (state) {
+    StageState.done => l10n.stageDone,
+    StageState.current => l10n.stageCurrent,
+    StageState.next => l10n.stageNext,
+    StageState.skipped => l10n.stageSkipped,
   };
 }
 
@@ -218,10 +220,12 @@ class ProductionSummary {
     required bool isDone,
     required bool readyForDelivery,
     required String deliveredOn,
+    required AppLocalizations l10n,
   }) {
+    final f = AppFormats.of(l10n.localeName);
     final leadDays = asInt(data['lead_days'], 0);
     final elapsedDays = asInt(data['elapsed_days'], 0);
-    final deliveryDate = formatDateAr(data['delivery_date'] as String?);
+    final deliveryDate = f.date(data['delivery_date'] as String?);
     final engineer = (data['engineer_name'] as String? ?? '').trim();
     final engineerHours = asIntOrNull(data['engineer_hours']);
 
@@ -235,24 +239,26 @@ class ProductionSummary {
     final String progressValue;
     final String? progressNote;
     if (isDone) {
-      progressValue = deliveredOn.isEmpty ? 'اتسلّم' : 'اتسلّم في $deliveredOn';
+      progressValue = deliveredOn.isEmpty
+          ? l10n.prodDelivered
+          : l10n.prodDeliveredOn(deliveredOn);
       progressNote = null;
     } else if (leadDays > 0) {
       progressValue =
-          'يوم ${formatCountAr(dayNumber)} من ${formatCountAr(leadDays)}';
+          l10n.prodDayOf(f.digits(dayNumber), f.digits(leadDays));
       final left = remainingDays == 0
-          ? 'المدة خلصت، والورشة بكمّلها'
-          : 'فاضل ${formatCountAr(remainingDays)} يوم';
+          ? l10n.prodPeriodOver
+          : l10n.prodDaysLeft(f.digits(remainingDays));
       progressNote = deliveryDate.isEmpty
           ? left
-          : '$left · التسليم المتوقع $deliveryDate';
+          : '$left · ${l10n.prodExpectedDelivery(deliveryDate)}';
     } else {
       progressValue = elapsedDays > 0
-          ? '${formatCountAr(elapsedDays)} يوم'
-          : 'لسه ما بدأش';
+          ? l10n.prodDaysElapsed(f.digits(elapsedDays))
+          : l10n.prodNotStarted;
       progressNote = deliveryDate.isEmpty
           ? null
-          : 'التسليم المتوقع $deliveryDate';
+          : l10n.prodExpectedDelivery(deliveryDate);
     }
 
     // الشريط بيعكس الأيام اللي عدت، وأول يوم بيبان فيه إن التنفيذ بدأ.
@@ -264,9 +270,9 @@ class ProductionSummary {
     }
 
     final metaParts = <String>[
-      if (engineer.isNotEmpty) 'مهندس التنفيذ: $engineer',
+      if (engineer.isNotEmpty) l10n.prodEngineer(engineer),
       if (engineer.isNotEmpty && engineerHours != null && engineerHours > 0)
-        '${formatCountAr(engineerHours)} ساعة',
+        l10n.prodEngineerHours(f.digits(engineerHours)),
     ];
 
     return ProductionSummary(

@@ -4801,6 +4801,222 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تمام'**
   String get confirmOk;
+
+  /// No description provided for @stageDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلصت'**
+  String get stageDone;
+
+  /// No description provided for @stageCurrent.
+  ///
+  /// In ar, this message translates to:
+  /// **'شغالة دلوقتي'**
+  String get stageCurrent;
+
+  /// No description provided for @stageNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه ما بدأتش'**
+  String get stageNext;
+
+  /// No description provided for @stageSkipped.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتخطّت'**
+  String get stageSkipped;
+
+  /// No description provided for @prodDelivered.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتسلّم'**
+  String get prodDelivered;
+
+  /// No description provided for @prodDeliveredOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتسلّم في {date}'**
+  String prodDeliveredOn(String date);
+
+  /// No description provided for @prodDayOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم {day} من {total}'**
+  String prodDayOf(String day, String total);
+
+  /// No description provided for @prodPeriodOver.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدة خلصت، والورشة بكمّلها'**
+  String get prodPeriodOver;
+
+  /// No description provided for @prodDaysLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاضل {days} يوم'**
+  String prodDaysLeft(String days);
+
+  /// No description provided for @prodExpectedDelivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'التسليم المتوقع {date}'**
+  String prodExpectedDelivery(String date);
+
+  /// No description provided for @prodDaysElapsed.
+  ///
+  /// In ar, this message translates to:
+  /// **'{days} يوم'**
+  String prodDaysElapsed(String days);
+
+  /// No description provided for @prodNotStarted.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه ما بدأش'**
+  String get prodNotStarted;
+
+  /// No description provided for @prodEngineer.
+  ///
+  /// In ar, this message translates to:
+  /// **'مهندس التنفيذ: {name}'**
+  String prodEngineer(String name);
+
+  /// No description provided for @prodEngineerHours.
+  ///
+  /// In ar, this message translates to:
+  /// **'{hours} ساعة'**
+  String prodEngineerHours(String hours);
+
+  /// No description provided for @prodStageNotes.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات ورشة {stage}'**
+  String prodStageNotes(String stage);
+
+  /// No description provided for @prodDelayReason.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبب التأخير: {reason}'**
+  String prodDelayReason(String reason);
+
+  /// No description provided for @prodStartedOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدأت {date}'**
+  String prodStartedOn(String date);
+
+  /// No description provided for @prodExpectedOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتوقع {date}'**
+  String prodExpectedOn(String date);
+
+  /// No description provided for @prodNotStartedYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تبدأ بعد'**
+  String get prodNotStartedYet;
+
+  /// No description provided for @prodCurrentStage.
+  ///
+  /// In ar, this message translates to:
+  /// **'المرحلة الحالية'**
+  String get prodCurrentStage;
+
+  /// No description provided for @prodWorkshopNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة الورشة'**
+  String get prodWorkshopNote;
+
+  /// No description provided for @prodProjectStages.
+  ///
+  /// In ar, this message translates to:
+  /// **'مراحل المشروع'**
+  String get prodProjectStages;
+
+  /// No description provided for @prodStagePhotos.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} صورة'**
+  String prodStagePhotos(String count);
+
+  /// No description provided for @prodNoStagePhotos.
+  ///
+  /// In ar, this message translates to:
+  /// **'الورشة لسه ما رفعتش صور للمرحلة دي'**
+  String get prodNoStagePhotos;
+
+  /// No description provided for @prodOnePhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة واحدة'**
+  String get prodOnePhoto;
+
+  /// No description provided for @prodPhotoOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'{index} من {total}'**
+  String prodPhotoOf(String index, String total);
+
+  /// No description provided for @prodSwipe.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسحب'**
+  String get prodSwipe;
+
+  /// No description provided for @prodStageDetails.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل المرحلة'**
+  String get prodStageDetails;
+
+  /// No description provided for @prodStageDetailsOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل مرحلة {stage}'**
+  String prodStageDetailsOf(String stage);
+
+  /// No description provided for @prodLoadingStage.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنحمّل المرحلة…'**
+  String get prodLoadingStage;
+
+  /// No description provided for @prodCannotLoadStage.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نحمّل المرحلة'**
+  String get prodCannotLoadStage;
+
+  /// No description provided for @prodStageMissing.
+  ///
+  /// In ar, this message translates to:
+  /// **'المرحلة مش موجودة'**
+  String get prodStageMissing;
+
+  /// No description provided for @prodStageNotInRequest.
+  ///
+  /// In ar, this message translates to:
+  /// **'المرحلة دي مش جزء من الطلب.'**
+  String get prodStageNotInRequest;
+
+  /// No description provided for @prodStartDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ البدء'**
+  String get prodStartDate;
+
+  /// No description provided for @prodExpectedDeliveryLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'التسليم المتوقع'**
+  String get prodExpectedDeliveryLabel;
+
+  /// No description provided for @prodNotSetYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُحدد بعد'**
+  String get prodNotSetYet;
 }
 
 class _AppLocalizationsDelegate
