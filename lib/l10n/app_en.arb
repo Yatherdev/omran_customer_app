@@ -423,7 +423,7 @@
   "questionStorage": "Kitchen storage",
   "questionAppliances": "Appliances",
   "questionChairs": "Number of chairs",
-  "questionsForRoom": "Questions for {room}",
+  "questionsForRoom": "Questions about {room}",
   "continueToRoomSizes": "Continue to {room} measurements",
   "theRoom": "the room",
   "weCouldnTLoad3": "We couldn't load the summary",

@@ -115,7 +115,8 @@ class _RoomNotesScreenState extends ConsumerState<RoomNotesScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
-    final roomName = localizedRoomName(
+    // جوه الجملة: «Your notes on the kitchen».
+    final roomInSentence = localizedRoomInSentence(
       l10n,
       roomKey: _room.roomKey,
       nameAr: _roomName,
@@ -165,7 +166,7 @@ class _RoomNotesScreenState extends ConsumerState<RoomNotesScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 AppHero(
-                  title: l10n.roomNotesTitle(roomName),
+                  title: l10n.roomNotesTitle(roomInSentence),
                   message: l10n.roomNotesMessage,
                 ),
                 if (_photos.isNotEmpty) ...<Widget>[

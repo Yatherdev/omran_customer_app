@@ -65,6 +65,14 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
         isArabic: l10n.localeName != 'en',
       );
 
+  /// نفس الاسم جوه جملة: «Photo of the kitchen» مش «Photo of Kitchen».
+  String _roomInSentence(AppLocalizations l10n) => localizedRoomInSentence(
+        l10n,
+        roomKey: _room.roomKey,
+        nameAr: _roomName,
+        isArabic: l10n.localeName != 'en',
+      );
+
   /// رسالة جاهزة للعرض من غير context — بتتحوّل للغة وقت الرسم.
   _CameraMsg? _msg;
 
@@ -339,7 +347,7 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
                     AppHero(
                       title: _roomName.isEmpty
                           ? l10n.designPhotos
-                          : l10n.roomPhoto(_localizedRoom(l10n)),
+                          : l10n.roomPhoto(_roomInSentence(l10n)),
                       message:
                           l10n.onePhotoIsEnough,
                     ),

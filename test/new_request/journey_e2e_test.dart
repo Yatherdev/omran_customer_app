@@ -501,7 +501,7 @@ void main() {
 
     await tapPrimary();
     expect(find.byType(RoomNotesScreen), findsOneWidget);
-    expect(find.text('Your notes on Kitchen'), findsOneWidget);
+    expect(find.text('Your notes on the kitchen'), findsOneWidget);
     expect(find.text('Your photos'), findsOneWidget);
     expect(find.text('Your notes'), findsOneWidget);
     expect(

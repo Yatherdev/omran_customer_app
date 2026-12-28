@@ -1199,7 +1199,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String questionsForRoom(Object room) {
-    return 'Questions for $room';
+    return 'Questions about $room';
   }
 
   @override

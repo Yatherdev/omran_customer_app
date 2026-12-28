@@ -114,6 +114,14 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
         isArabic: l10n.localeName != 'en',
       );
 
+  /// نفس الاسم جوه جملة: «Questions about the kitchen».
+  String _roomInSentence(AppLocalizations l10n) => localizedRoomInSentence(
+        l10n,
+        roomKey: _room.roomKey,
+        nameAr: _roomName,
+        isArabic: l10n.localeName != 'en',
+      );
+
   List<String> get _needsOptions => needsForRoom(_roomName.trim());
 
   String? get _ask => askForRoom(_roomName.trim());
@@ -330,7 +338,7 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
                     Text(
-                      l10n.questionsForRoom(_roomName.isEmpty ? l10n.theRoom : _localizedRoom(l10n)),
+                      l10n.questionsForRoom(_roomName.isEmpty ? l10n.theRoom : _roomInSentence(l10n)),
                       style: AppText.of(context).cardTitle.copyWith(color: AppColors.ink),
                     ),
                     const SizedBox(height: AppSpace.x1),
