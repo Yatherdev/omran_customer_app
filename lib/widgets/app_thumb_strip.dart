@@ -4,6 +4,7 @@ import 'app_image.dart';
 import '../core/theme/theme.dart';
 import 'dashed_border.dart';
 import '../core/formatters.dart';
+import '../l10n/app_localizations.dart';
 
 /// 58x58 numbered photo thumbnail used on the upload screen.
 /// The number badge sits at the top-start corner, 9px bold, on a 82% ink pill.
@@ -43,7 +44,9 @@ class AppThumb extends StatelessWidget {
     }
     return Semantics(
       button: onTap != null,
-      label: 'صورة رقم ${arDigits(number)}',
+      label: AppLocalizations.of(context).photoNumber(
+        AppFormats.of(AppLocalizations.of(context).localeName).digits(number),
+      ),
       child: GestureDetector(
       onTap: onTap,
       onLongPress: onLongPress,
@@ -69,7 +72,8 @@ class AppThumb extends StatelessWidget {
                   borderRadius: BorderRadius.circular(AppRadius.chip),
                 ),
                 child: Text(
-                  arDigits(number),
+                  AppFormats.of(AppLocalizations.of(context).localeName)
+                      .digits(number),
                   style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith( color: AppColors.onAccent),
                 ),
               ),
@@ -103,7 +107,7 @@ class AppAddThumb extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: 'ضيف صورة',
+      label: AppLocalizations.of(context).addPhotoLabel,
       child: GestureDetector(
       onTap: onTap,
       child: CustomPaint(

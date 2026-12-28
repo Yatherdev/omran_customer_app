@@ -18,6 +18,7 @@ import '../../../core/theme/theme.dart';
 import '../../../core/formatters.dart';
 import '../../../widgets/omran_dialogs.dart';
 import '../../../l10n/app_localizations.dart';
+import 'room_localization.dart';
 import 'section_localization.dart';
 
 part 'room_questions_rows.dart';
@@ -104,6 +105,14 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
   String get _doors => _room.doors ?? 'مش متأكد · انصحوني';
 
   String get _roomName => _room.nameAr;
+
+  /// اسم الأوضة بلغة العميل: القيمة العربي هي المفتاح، والاسم المترجم للعرض.
+  String _localizedRoom(AppLocalizations l10n) => localizedRoomName(
+        l10n,
+        roomKey: _room.roomKey,
+        nameAr: _roomName,
+        isArabic: l10n.localeName != 'en',
+      );
 
   List<String> get _needsOptions => needsForRoom(_roomName.trim());
 
@@ -292,7 +301,7 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
             ),
       primary: AppButton(
         label:
-            l10n.continueToRoomSizes(_roomName.isEmpty ? l10n.theRoom : _roomName),
+            l10n.continueToRoomSizes(_roomName.isEmpty ? l10n.theRoom : _localizedRoom(l10n)),
         onPressed: _loading ? null : _next,
       ),
       secondary: AppButtonSecondary(
@@ -321,7 +330,7 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
                     Text(
-                      l10n.questionsForRoom(_roomName.isEmpty ? l10n.theRoom : _roomName),
+                      l10n.questionsForRoom(_roomName.isEmpty ? l10n.theRoom : _localizedRoom(l10n)),
                       style: AppText.of(context).cardTitle.copyWith(color: AppColors.ink),
                     ),
                     const SizedBox(height: AppSpace.x1),

@@ -482,5 +482,33 @@
   "sectionNotAvailable": "القسم «{name}» مش متاح دلوقتي، جرّب تاني بعد شوية.",
   "weCouldnTResolveSection": "مش قادرين نحدد قسم {section} دلوقتي، جرّب تاني.",
   "roomStepOf": "أوضة {number} من {total} · {step}",
-  "offerAfterReview": "بعد المراجعة، ومكتوب فيه تاريخ انتهاء صلاحيته"
+  "offerAfterReview": "بعد المراجعة، ومكتوب فيه تاريخ انتهاء صلاحيته",
+  "photoNumber": "صورة {number}",
+  "writeYourNote": "اكتب ملاحظاتك…",
+  "continueToStep": "كمّل ل{step}",
+  "measurementsCount": "{count} مقاسات",
+  "@measurementsCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "noNeedsPicked": "مفيش احتياجات متحددة",
+  "doorOpening": "فتح أبواب",
+  "notSet": "مش متحدد",
+  "budgetFromTo": "من {min} إلى {max}",
+  "@budgetFromTo": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "editAction": "تعديل",
+  "addAction": "زوّد",
+  "addPhotoLabel": "ضيف صورة"
 }

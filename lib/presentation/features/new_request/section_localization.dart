@@ -173,3 +173,15 @@ String englishLabel(String arabic) => kArabicLabelEn[arabic] ?? arabic;
 /// Same, for a whole list.
 List<String> englishLabels(Iterable<String> arabic) =>
     <String>[for (final v in arabic) englishLabel(v)];
+
+/// Section name for display. Arabic stays the key: the id picks the English
+/// name, and the stored Arabic name is the fallback when a section is added
+/// to the database before it is added here.
+String localizedSectionName({
+  required String sectionId,
+  required String nameAr,
+  required bool isArabic,
+}) {
+  if (isArabic) return nameAr;
+  return kSectionTitleEn[sectionId] ?? kArabicLabelEn[nameAr] ?? nameAr;
+}

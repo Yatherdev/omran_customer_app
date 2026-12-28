@@ -91,6 +91,15 @@ String nextStepLabel(String next) {
   return 'كمّل ل$word';
 }
 
+/// «Continue to the place» — نفس الزرار في لغة العميل.
+String nextStepLabelFor(AppLocalizations l10n, String next) {
+  if (l10n.localeName != 'en') return nextStepLabel(next);
+  if (next.isEmpty) return l10n.continueButton;
+  final label = englishLabel(next);
+  final lowered = label.isEmpty ? label : label[0].toLowerCase() + label.substring(1);
+  return l10n.continueToStep(lowered);
+}
+
 /// «التالتة». فوق العشرين بيرجع أرقام، لأن أطول رحلة ممكنة بتعدي العشرين.
 String arOrdinal(int n) => _ordinal[n] ?? arDigits(n);
 

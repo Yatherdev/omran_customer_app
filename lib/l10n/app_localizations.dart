@@ -2749,6 +2749,72 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'بعد المراجعة، ومكتوب فيه تاريخ انتهاء صلاحيته'**
   String get offerAfterReview;
+
+  /// No description provided for @photoNumber.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة {number}'**
+  String photoNumber(Object number);
+
+  /// No description provided for @writeYourNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب ملاحظاتك…'**
+  String get writeYourNote;
+
+  /// No description provided for @continueToStep.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمّل ل{step}'**
+  String continueToStep(Object step);
+
+  /// No description provided for @measurementsCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} مقاسات'**
+  String measurementsCount(String count);
+
+  /// No description provided for @noNeedsPicked.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش احتياجات متحددة'**
+  String get noNeedsPicked;
+
+  /// No description provided for @doorOpening.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح أبواب'**
+  String get doorOpening;
+
+  /// No description provided for @notSet.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش متحدد'**
+  String get notSet;
+
+  /// No description provided for @budgetFromTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'من {min} إلى {max}'**
+  String budgetFromTo(String min, String max);
+
+  /// No description provided for @editAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل'**
+  String get editAction;
+
+  /// No description provided for @addAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'زوّد'**
+  String get addAction;
+
+  /// No description provided for @addPhotoLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف صورة'**
+  String get addPhotoLabel;
 }
 
 class _AppLocalizationsDelegate

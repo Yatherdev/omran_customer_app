@@ -21,12 +21,12 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.text('خلي بيتك يبقى'), findsOneWidget);
-    expect(find.text('على مزاجك'), findsOneWidget);
-    expect(find.text('دخول'), findsOneWidget);
+    // الكوبي بقى من الـARB: العنوان سطرين، وزرار الدخول بنفس كلمة «تسجيل الدخول».
+    expect(find.text('مرحبًا بعودتك'), findsOneWidget);
+    expect(find.text('تسجيل الدخول'), findsNWidgets(2));
     expect(find.byIcon(Icons.mail_outline_rounded), findsOneWidget);
     expect(find.byIcon(Icons.lock_outline_rounded), findsOneWidget);
-    expect(find.text('name@example.com'), findsOneWidget);
+    expect(find.text('إيميلك'), findsOneWidget);
     expect(find.text('نسيت كلمة السر؟'), findsOneWidget);
   });
 

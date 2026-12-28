@@ -145,8 +145,14 @@ class OmranListRow extends StatelessWidget {
               const SizedBox(width: AppSpace.s8),
               chip!,
             ] else if (chevron)
-              const Icon(Icons.chevron_left,
-                  size: AppIconSize.md, color: AppColors.faint),
+              // الشيفرون بيشاور ناحية اللي جاي: شمال في العربي، يمين في الإنجليزي.
+              Icon(
+                Directionality.of(context) == TextDirection.rtl
+                    ? Icons.chevron_left
+                    : Icons.chevron_right,
+                size: AppIconSize.md,
+                color: AppColors.faint,
+              ),
           ],
         ),
       ),

@@ -27,6 +27,7 @@ import '../../../core/theme/theme.dart';
 import '../../../core/formatters.dart';
 import '../../../widgets/omran_dialogs.dart';
 import '../../../l10n/app_localizations.dart';
+import 'room_localization.dart';
 
 class RoomCameraScreen extends ConsumerStatefulWidget {
   const RoomCameraScreen({
@@ -55,6 +56,14 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
   bool _loading = true;
   bool _busy = false;
   String? _error;
+
+  /// اسم الأوضة بلغة العميل: القيمة العربي هي المفتاح، والاسم المترجم للعرض.
+  String _localizedRoom(AppLocalizations l10n) => localizedRoomName(
+        l10n,
+        roomKey: _room.roomKey,
+        nameAr: _roomName,
+        isArabic: l10n.localeName != 'en',
+      );
 
   /// رسالة جاهزة للعرض من غير context — بتتحوّل للغة وقت الرسم.
   _CameraMsg? _msg;
@@ -330,7 +339,7 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
                     AppHero(
                       title: _roomName.isEmpty
                           ? l10n.designPhotos
-                          : l10n.roomPhoto(_roomName),
+                          : l10n.roomPhoto(_localizedRoom(l10n)),
                       message:
                           l10n.onePhotoIsEnough,
                     ),
@@ -379,7 +388,9 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
                   ],
                 ),
       primary: AppButton(
-        label: _roomName.isEmpty ? l10n.continueButton : l10n.continueToRoomPhotoNotes(_roomName),
+        label: _roomName.isEmpty
+            ? l10n.continueButton
+            : l10n.continueToRoomPhotoNotes(_localizedRoom(l10n)),
         onPressed: _loading || _busy ? null : _next,
       ),
       secondary: AppButtonSecondary(

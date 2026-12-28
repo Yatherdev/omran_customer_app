@@ -241,7 +241,7 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
                   ],
                 ),
       primary: AppButton(
-        label: nextStepLabel(nextLabel),
+        label: nextStepLabelFor(l10n, nextLabel),
         onPressed: _loading || _navigating ? null : () => _next(skip: false),
       ),
       secondary: AppButtonSecondary(

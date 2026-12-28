@@ -19,6 +19,8 @@ import '../../../widgets/app_feedback.dart';
 import '../../../widgets/app_flow_scaffold.dart';
 import 'journey_controller.dart';
 import 'journey_steps.dart';
+import 'room_localization.dart';
+import 'section_localization.dart';
 import 'summary_logic.dart';
 import '../../../widgets/app_section_label.dart';
 import '../../../widgets/app_skeleton.dart';
@@ -48,6 +50,9 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
 
   /// اسم قسم الطلب — من قسم المسودة نفسه، مش قراءة تانية من السيرفر.
   String _sectionName = '';
+
+  /// معرّف القسم الثابت (kitchen, dressing, …): بيه يتعرف الاسم الإنجليزي.
+  String _sectionId = '';
   final Map<String, String> _urls = {};
   bool _loading = true;
   bool _submitting = false;
@@ -74,12 +79,14 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
       final draft = _draft;
       final photos = draft.photos;
       String sectionName = '';
+      String sectionId = '';
       try {
         // الكتالوج متقري قبل كده في الرحلة — بنقراه من الكاش.
         final cats = await ref.read(categoriesProvider.future);
         for (final c in cats) {
           if (c.id == draft.categoryId) sectionName = c.nameAr;
         }
+        sectionId = draft.categoryId;
       } catch (e) {
         // قراءة فاشلة مابتتحفظش: بنبطّلها عشان المحاولة الجاية تقرا تاني.
         ref.invalidate(categoriesProvider);
@@ -107,6 +114,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
       if (!mounted) return;
       setState(() {
         _sectionName = sectionName;
+        _sectionId = sectionId;
         _urls
           ..clear()
           ..addAll(urls);
@@ -125,8 +133,21 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
     }
   }
 
-  String _sectionOf(AppLocalizations l10n) =>
-      _sectionName.isEmpty ? l10n.yourRequest : _sectionName;
+  String _sectionOf(AppLocalizations l10n) => _sectionName.isEmpty
+      ? l10n.yourRequest
+      : localizedSectionName(
+          sectionId: _sectionId,
+          nameAr: _sectionName,
+          isArabic: l10n.localeName != 'en',
+        );
+
+  /// اسم الأوضة بلغة العميل: القيمة العربي هي المفتاح، والاسم المترجم للعرض.
+  String _roomName(AppLocalizations l10n, int index) => localizedRoomName(
+        l10n,
+        roomKey: _rooms[index].roomKey,
+        nameAr: _rooms[index].nameAr,
+        isArabic: l10n.localeName != 'en',
+      );
 
   /// «X من Y جاهزة»: من الكنترولر، اللي بيعد اللي اتحفظ فعلًا
   /// (صور + مكان + إجابات + مقاسات لكل أوضة، والأولويات على الطلب).
@@ -213,7 +234,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
             ),
             for (var i = 0; i < _rooms.length; i++)
               ListTile(
-                title: Text('${f.digits(i + 1)}. ${_rooms[i].nameAr}',
+                title: Text('${f.digits(i + 1)}. ${_roomName(AppLocalizations.of(ctx), i)}',
                     style: AppText.of(ctx).body.copyWith(color: AppColors.body)),
                 subtitle: Text(
                   _rooms[i].notes.trim().isNotEmpty
@@ -313,8 +334,8 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                       const SizedBox(height: AppSpace.x2),
                       for (var i = 0; i < _rooms.length; i++) ...[
                         AppSummaryRow(
-                          title: '${f.digits(i + 1)}. ${_rooms[i].nameAr}',
-                          detail: roomDetailSummary(_rooms[i]),
+                          title: '${f.digits(i + 1)}. ${_roomName(l10n, i)}',
+                          detail: roomDetailSummary(l10n, _rooms[i]),
                           // تعديل الأوضة بيفتح أول خطوة فيها (الصور)،
                           // مش الأسئلة في النص.
                           onEdit: () => _edit('room/$i/camera'),
@@ -339,13 +360,13 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                     // («التصميم/المكان/المقاسات/الخامات/الاحتياجات») اتشالت.
                     AppSummaryRow(
                       title: l10n.budget,
-                      detail: budgetSummary(_draft.project),
+                      detail: budgetSummary(l10n, _draft.project),
                       onEdit: () => _edit('budget'),
                     ),
                     const AppDivider(),
                     AppSummaryRow(
                       title: l10n.notes,
-                      detail: notesSummary(_rooms),
+                      detail: notesSummary(l10n, _rooms),
                       // الملاحظات بتتكتب في آخر خطوة جوه كل أوضة.
                       onEdit: _editNotes,
                     ),

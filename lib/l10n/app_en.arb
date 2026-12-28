@@ -29,7 +29,7 @@
   "support": "Support",
   "whatsapp": "WhatsApp",
   "callUs": "Call us",
-  "callSecondNumber": "Call us — second number",
+  "callSecondNumber": "Call us on the second number",
   "complaint": "Complaint",
   "aboutApp": "About the app",
   "aboutOmran": "About Omran",
@@ -221,7 +221,7 @@
   "placePhotoTitle": "Photo of the space",
   "placePhotoMessage": "One photo is enough. It helps the expert understand the space without a visit.",
   "takePlacePhoto": "Take a photo",
-  "placePhotoSaved": "Done — photo saved",
+  "placePhotoSaved": "Done, photo saved",
   "placePhotoFormats": "JPG or PNG · One photo",
   "chooseFromGallery": "Choose from gallery",
   "placeReadyQuestion": "When will the space be ready?",
@@ -229,7 +229,7 @@
   "placeFinishing": "Finishing work is underway",
   "placeUnderConstruction": "Under construction",
   "placeDesignOnly": "Design only",
-  "placePhotoOptional": "Can't take a photo now? Continue — the photo is optional.",
+  "placePhotoOptional": "Can't take a photo now? You can continue. The photo is optional.",
   "continueToQuestions": "Continue to questions",
   "requestDraftMissing": "Request not found. Start by choosing a room.",
   "roomNotFoundRestart": "Room not found. Start by choosing a room.",
@@ -361,7 +361,7 @@
   "draftDiscarded": "Draft discarded",
   "requestCancelled": "Request cancelled",
   "followRequest": "Follow your request",
-  "offlineShowingLastSaved": "Offline — showing the last saved version",
+  "offlineShowingLastSaved": "Offline. Showing the last saved version",
   "weCouldnTLoad2": "We couldn't load your request",
   "noRequestHere": "No request here",
   "thisRequestDoesnT": "This request doesn't exist or isn't yours.",
@@ -398,13 +398,13 @@
       }
     }
   },
-  "tellUsWhatMatters": "Tell us what matters most and the budget you have in mind. All optional — leave blank what you don't know.",
+  "tellUsWhatMatters": "Tell us what matters most and the budget you have in mind. All optional. Leave blank what you don't know.",
   "whatMattersMost": "What matters most?",
   "roughBudget": "Rough budget",
   "orEnterExactAmount": "Or enter your exact amount",
   "from": "From",
   "text": "To",
-  "leaveThemBlankIf": "Leave them blank if you don't know — it's optional.",
+  "leaveThemBlankIf": "Leave them blank if you don't know. It's optional.",
   "continueReview": "Continue to review",
   "style": "Style",
   "materialLevel": "Material level",
@@ -431,7 +431,7 @@
   "thereSNoRoom": "There's no room in this request yet. Start by choosing the room.",
   "anyNotesRoom": "Any notes on a room?",
   "noNotes": "No notes",
-  "offlineSendingNeedsConnection": "Offline — sending needs a connection",
+  "offlineSendingNeedsConnection": "Offline. Sending needs a connection",
   "noRequestYet": "No request yet",
   "startWithPhotoSummary": "Start with a photo, and the summary builds itself.",
   "startWithPhotos": "Start with the photos",
@@ -469,8 +469,8 @@
   "backPhotos": "Back to the photos",
   "weCouldnTShow": "We couldn't show your photos right now. Try again from the top.",
   "writeNotesEachPhoto": "Write your notes on each photo",
-  "photosAreNumberedEach": "Your photos are numbered. Each one has a simple box under it — say what you like or what you want changed, and leave it blank if there's nothing.",
-  "noPinsOrMarking": "No pins or marking on the photo. Just the photo number and your note — you can come back and change it any time before sending.",
+  "photosAreNumberedEach": "Your photos are numbered. Each one has a simple box under it. Say what you like or what you want changed, and leave it blank if there is nothing.",
+  "noPinsOrMarking": "No pins or marking on the photo. Just the photo number and your note. You can come back and change it any time before sending.",
   "skipNotes": "Skip the notes",
   "weCouldnTSave2": "We couldn't save right now. Please try again.",
   "saving": "Saving…",
@@ -482,5 +482,33 @@
   "sectionNotAvailable": "The {name} section isn't available right now. Try again in a little while.",
   "weCouldnTResolveSection": "We couldn't work out the {section} section right now. Please try again.",
   "roomStepOf": "Room {number} of {total} · {step}",
-  "offerAfterReview": "After the review, with its expiry date on it"
+  "offerAfterReview": "After the review, with its expiry date on it",
+  "photoNumber": "Photo {number}",
+  "writeYourNote": "Write your note…",
+  "continueToStep": "Continue to {step}",
+  "measurementsCount": "{count} measurements",
+  "@measurementsCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "noNeedsPicked": "No needs picked",
+  "doorOpening": "Door opening",
+  "notSet": "Not set",
+  "budgetFromTo": "From {min} to {max}",
+  "@budgetFromTo": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "editAction": "Edit",
+  "addAction": "Add",
+  "addPhotoLabel": "Add a photo"
 }

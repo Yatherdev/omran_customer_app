@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/theme/theme.dart';
+import '../l10n/app_localizations.dart';
 
 /// One row of the review screen: a title, the real values, and an edit action.
 /// `missing = true` renders the "add this" row on a tinted background.
@@ -21,6 +22,7 @@ class AppSummaryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: missing
@@ -54,7 +56,7 @@ class AppSummaryRow extends StatelessWidget {
                 minimumSize: Size.zero,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
-              child: Text('زوّد', style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.warm)),
+              child: Text(l10n.addAction, style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.warm)),
             )
           else
             TextButton(
@@ -64,7 +66,7 @@ class AppSummaryRow extends StatelessWidget {
                 minimumSize: Size.zero,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
-              child: Text('تعديل', style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.primary)),
+              child: Text(l10n.editAction, style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.primary)),
             ),
         ],
       ),

@@ -5,6 +5,7 @@ import 'app_image.dart';
 import 'app_thumb_strip.dart';
 import '../core/theme/theme.dart';
 import '../core/formatters.dart';
+import '../l10n/app_localizations.dart';
 
 /// One photo and its note, as on the notes screen.
 /// White card, 1.5 #DDD5CA, radius 14, padding 9/10.
@@ -28,6 +29,7 @@ class AppNoteCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
       decoration: BoxDecoration(
@@ -76,11 +78,11 @@ class AppNoteCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('صورة ${arDigits(number)}', style: AppText.of(context).cardTitle),
+                Text(l10n.photoNumber(AppFormats.of(l10n.localeName).digits(number)), style: AppText.of(context).cardTitle),
                 const SizedBox(height: 3),
                 AppTextField(
                   controller: controller,
-                  hint: 'اكتب ملاحظاتك…',
+                  hint: l10n.writeYourNote,
                   maxLines: 2,
                   maxLength: 160,
                   onChanged: onChanged,

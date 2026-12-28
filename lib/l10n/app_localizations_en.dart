@@ -97,7 +97,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get callUs => 'Call us';
 
   @override
-  String get callSecondNumber => 'Call us — second number';
+  String get callSecondNumber => 'Call us on the second number';
 
   @override
   String get complaint => 'Complaint';
@@ -667,7 +667,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get takePlacePhoto => 'Take a photo';
 
   @override
-  String get placePhotoSaved => 'Done — photo saved';
+  String get placePhotoSaved => 'Done, photo saved';
 
   @override
   String get placePhotoFormats => 'JPG or PNG · One photo';
@@ -692,7 +692,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get placePhotoOptional =>
-      'Can\'t take a photo now? Continue — the photo is optional.';
+      'Can\'t take a photo now? You can continue. The photo is optional.';
 
   @override
   String get continueToQuestions => 'Continue to questions';
@@ -1043,7 +1043,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get offlineShowingLastSaved =>
-      'Offline — showing the last saved version';
+      'Offline. Showing the last saved version';
 
   @override
   String get weCouldnTLoad2 => 'We couldn\'t load your request';
@@ -1120,7 +1120,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tellUsWhatMatters =>
-      'Tell us what matters most and the budget you have in mind. All optional — leave blank what you don\'t know.';
+      'Tell us what matters most and the budget you have in mind. All optional. Leave blank what you don\'t know.';
 
   @override
   String get whatMattersMost => 'What matters most?';
@@ -1139,7 +1139,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get leaveThemBlankIf =>
-      'Leave them blank if you don\'t know — it\'s optional.';
+      'Leave them blank if you don\'t know. It\'s optional.';
 
   @override
   String get continueReview => 'Continue to review';
@@ -1229,7 +1229,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get offlineSendingNeedsConnection =>
-      'Offline — sending needs a connection';
+      'Offline. Sending needs a connection';
 
   @override
   String get noRequestYet => 'No request yet';
@@ -1371,11 +1371,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get photosAreNumberedEach =>
-      'Your photos are numbered. Each one has a simple box under it — say what you like or what you want changed, and leave it blank if there\'s nothing.';
+      'Your photos are numbered. Each one has a simple box under it. Say what you like or what you want changed, and leave it blank if there is nothing.';
 
   @override
   String get noPinsOrMarking =>
-      'No pins or marking on the photo. Just the photo number and your note — you can come back and change it any time before sending.';
+      'No pins or marking on the photo. Just the photo number and your note. You can come back and change it any time before sending.';
 
   @override
   String get skipNotes => 'Skip the notes';
@@ -1420,4 +1420,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get offerAfterReview => 'After the review, with its expiry date on it';
+
+  @override
+  String photoNumber(Object number) {
+    return 'Photo $number';
+  }
+
+  @override
+  String get writeYourNote => 'Write your note…';
+
+  @override
+  String continueToStep(Object step) {
+    return 'Continue to $step';
+  }
+
+  @override
+  String measurementsCount(String count) {
+    return '$count measurements';
+  }
+
+  @override
+  String get noNeedsPicked => 'No needs picked';
+
+  @override
+  String get doorOpening => 'Door opening';
+
+  @override
+  String get notSet => 'Not set';
+
+  @override
+  String budgetFromTo(String min, String max) {
+    return 'From $min to $max';
+  }
+
+  @override
+  String get editAction => 'Edit';
+
+  @override
+  String get addAction => 'Add';
+
+  @override
+  String get addPhotoLabel => 'Add a photo';
 }

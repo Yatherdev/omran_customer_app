@@ -1394,4 +1394,45 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get offerAfterReview =>
       'بعد المراجعة، ومكتوب فيه تاريخ انتهاء صلاحيته';
+
+  @override
+  String photoNumber(Object number) {
+    return 'صورة $number';
+  }
+
+  @override
+  String get writeYourNote => 'اكتب ملاحظاتك…';
+
+  @override
+  String continueToStep(Object step) {
+    return 'كمّل ل$step';
+  }
+
+  @override
+  String measurementsCount(String count) {
+    return '$count مقاسات';
+  }
+
+  @override
+  String get noNeedsPicked => 'مفيش احتياجات متحددة';
+
+  @override
+  String get doorOpening => 'فتح أبواب';
+
+  @override
+  String get notSet => 'مش متحدد';
+
+  @override
+  String budgetFromTo(String min, String max) {
+    return 'من $min إلى $max';
+  }
+
+  @override
+  String get editAction => 'تعديل';
+
+  @override
+  String get addAction => 'زوّد';
+
+  @override
+  String get addPhotoLabel => 'ضيف صورة';
 }
