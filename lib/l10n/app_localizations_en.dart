@@ -3041,4 +3041,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prodStagesError => 'We could not load the production stages';
+
+  @override
+  String get signErrMultipleContracts =>
+      'This order has more than one contract. Choose the unit whose contract you want to sign first.';
+
+  @override
+  String get signErrNoOffer =>
+      'There is no approved quote for this order, so the contract cannot be prepared.';
+
+  @override
+  String get signErrNoContract =>
+      'The contract has not been issued for this order yet.';
+
+  @override
+  String get signErrQuoteNotAccepted =>
+      'Accept the quote first, then sign the contract. Go back to the quote step and accept it.';
+
+  @override
+  String get signErrPaymentsMissing =>
+      'This order needs a fix from the team before signing. Talk to us from the order chat.';
+
+  @override
+  String get signErrForbidden =>
+      'This account is not allowed to sign the contract.';
+
+  @override
+  String get signErrOffline =>
+      'We cannot reach the server. Check your connection and try again.';
+
+  @override
+  String get signErrSessionExpired => 'Your session ended. Sign in again.';
+
+  @override
+  String get signErrGeneric =>
+      'We cannot sign the contract right now. Try again, and talk to us if it keeps happening.';
+
+  @override
+  String get reviewSaveNote => 'Save note';
+
+  @override
+  String get reviewSavedReply => 'Your saved reply';
 }

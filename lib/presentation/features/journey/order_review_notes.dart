@@ -350,7 +350,7 @@ class _RoomNoteState extends ConsumerState<_RoomNote> {
                 ),
                 const SizedBox(width: 8),
                 AppButton(
-                  label: 'احفظ الملاحظة',
+                  label: AppLocalizations.of(context).reviewSaveNote,
                   expand: false,
                   loading: _saving,
                   onPressed: _controller.text.trim().isEmpty ? null : _save,
@@ -370,7 +370,7 @@ class _RoomNoteState extends ConsumerState<_RoomNote> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'ردك المحفوظ',
+                    AppLocalizations.of(context).reviewSavedReply,
                     style: AppText.of(context).caption
                         .copyWith(color: AppColors.muted)
                         .copyWith(color: AppColors.labelSection),

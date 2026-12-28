@@ -5557,6 +5557,72 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مش قادرين نحمّل مراحل الإنتاج'**
   String get prodStagesError;
+
+  /// No description provided for @signErrMultipleContracts.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب فيه أكتر من عقد — اختار الوحدة اللي عايز توقّع عقدها الأول.'**
+  String get signErrMultipleContracts;
+
+  /// No description provided for @signErrNoOffer.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش عرض سعر معتمد للطلب، فمش قادرين نجهّز العقد.'**
+  String get signErrNoOffer;
+
+  /// No description provided for @signErrNoContract.
+  ///
+  /// In ar, this message translates to:
+  /// **'العقد لسه ما اتصدرش للطلب ده.'**
+  String get signErrNoContract;
+
+  /// No description provided for @signErrQuoteNotAccepted.
+  ///
+  /// In ar, this message translates to:
+  /// **'لازم تقبل عرض السعر الأول، والعقد بيتوقّع بعدها. ارجع لخطوة العرض واقبله.'**
+  String get signErrQuoteNotAccepted;
+
+  /// No description provided for @signErrPaymentsMissing.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب ده محتاج تصليح من الفريق قبل التوقيع. كلّمنا من محادثة الطلب.'**
+  String get signErrPaymentsMissing;
+
+  /// No description provided for @signErrForbidden.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش مسموح بتوقيع العقد من الحساب ده.'**
+  String get signErrForbidden;
+
+  /// No description provided for @signErrOffline.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نوصل للسيرفر. اتأكد من النت وجرّب تاني.'**
+  String get signErrOffline;
+
+  /// No description provided for @signErrSessionExpired.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجلسة انتهت. سجّل دخول تاني.'**
+  String get signErrSessionExpired;
+
+  /// No description provided for @signErrGeneric.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نوقّع العقد دلوقتي. جرّب تاني، ولو فضلت المشكلة كلّمنا.'**
+  String get signErrGeneric;
+
+  /// No description provided for @reviewSaveNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ الملاحظة'**
+  String get reviewSaveNote;
+
+  /// No description provided for @reviewSavedReply.
+  ///
+  /// In ar, this message translates to:
+  /// **'ردك المحفوظ'**
+  String get reviewSavedReply;
 }
 
 class _AppLocalizationsDelegate

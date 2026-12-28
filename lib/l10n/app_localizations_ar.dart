@@ -2968,4 +2968,43 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get prodStagesError => 'مش قادرين نحمّل مراحل الإنتاج';
+
+  @override
+  String get signErrMultipleContracts =>
+      'الطلب فيه أكتر من عقد — اختار الوحدة اللي عايز توقّع عقدها الأول.';
+
+  @override
+  String get signErrNoOffer =>
+      'مفيش عرض سعر معتمد للطلب، فمش قادرين نجهّز العقد.';
+
+  @override
+  String get signErrNoContract => 'العقد لسه ما اتصدرش للطلب ده.';
+
+  @override
+  String get signErrQuoteNotAccepted =>
+      'لازم تقبل عرض السعر الأول، والعقد بيتوقّع بعدها. ارجع لخطوة العرض واقبله.';
+
+  @override
+  String get signErrPaymentsMissing =>
+      'الطلب ده محتاج تصليح من الفريق قبل التوقيع. كلّمنا من محادثة الطلب.';
+
+  @override
+  String get signErrForbidden => 'مش مسموح بتوقيع العقد من الحساب ده.';
+
+  @override
+  String get signErrOffline =>
+      'مش قادرين نوصل للسيرفر. اتأكد من النت وجرّب تاني.';
+
+  @override
+  String get signErrSessionExpired => 'الجلسة انتهت. سجّل دخول تاني.';
+
+  @override
+  String get signErrGeneric =>
+      'مش قادرين نوقّع العقد دلوقتي. جرّب تاني، ولو فضلت المشكلة كلّمنا.';
+
+  @override
+  String get reviewSaveNote => 'احفظ الملاحظة';
+
+  @override
+  String get reviewSavedReply => 'ردك المحفوظ';
 }

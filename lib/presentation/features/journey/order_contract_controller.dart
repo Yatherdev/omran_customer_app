@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../l10n/app_localizations.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/error_log.dart';
@@ -20,7 +22,11 @@ class OrderContractController
   OrderContractState build(String requestId) =>
       const OrderContractState();
 
-  Future<String?> sign(String signatureName, {String? contractId}) async {
+  Future<String?> sign(
+    String signatureName, {
+    required AppLocalizations l10n,
+    String? contractId,
+  }) async {
     state = const OrderContractState(busy: true);
     try {
       await ref.read(journeyRepositoryProvider).signContract(
@@ -34,7 +40,7 @@ class OrderContractController
       return null;
     } catch (e) {
       logError('order_contract.sign', e);
-      return _signError(e);
+      return _signError(l10n, e);
     } finally {
       state = const OrderContractState();
     }
@@ -42,32 +48,32 @@ class OrderContractController
 
   /// سبب فشل التوقيع زي ما رجع من السيرفر — مش «حصلت مشكلة» اللي مش
   /// بتقول حاجة.
-  static String _signError(Object e) {
+  static String _signError(AppLocalizations l10n, Object e) {
     final raw = e is PostgrestException ? e.message : e.toString();
     // السيرفر بيرمي «code: شرح» — بنقارن بالكود بس.
     final code = raw.split(':').first.trim();
     switch (code) {
       case 'multiple_contracts':
-        return 'الطلب فيه أكتر من عقد — اختار الوحدة اللي عايز توقّع عقدها الأول.';
+        return l10n.signErrMultipleContracts;
       case 'err_no_offer':
-        return 'مفيش عرض سعر معتمد للطلب، فمش قادرين نجهّز العقد.';
+        return l10n.signErrNoOffer;
       case 'err_no_contract':
-        return 'العقد لسه ما اتصدرش للطلب ده.';
+        return l10n.signErrNoContract;
       // العقد بيتوقّع بعد قبول العرض، والدفعات بتتولد من القبول مش من
       // التوقيع. الرسالة بتقول للعميل يعمل إيه.
       case 'err_quote_not_accepted':
-        return 'لازم تقبل عرض السعر الأول، والعقد بيتوقّع بعدها. ارجع لخطوة العرض واقبله.';
+        return l10n.signErrQuoteNotAccepted;
       case 'err_payments_missing':
-        return 'الطلب ده محتاج تصليح من الفريق قبل التوقيع. كلّمنا من محادثة الطلب.';
+        return l10n.signErrPaymentsMissing;
       case 'forbidden':
-        return 'مش مسموح بتوقيع العقد من الحساب ده.';
+        return l10n.signErrForbidden;
     }
     if (e is SocketException || raw.contains('SocketException')) {
-      return 'مش قادرين نوصل للسيرفر. اتأكد من النت وجرّب تاني.';
+      return l10n.signErrOffline;
     }
-    if (e is AuthException) return 'الجلسة انتهت. سجّل دخول تاني.';
+    if (e is AuthException) return l10n.signErrSessionExpired;
     // النص الخام بيتسجل في اللوج (فوق) ومش بيوصل للعميل.
-    return 'مش قادرين نوقّع العقد دلوقتي. جرّب تاني، ولو فضلت المشكلة كلّمنا.';
+    return l10n.signErrGeneric;
   }
 }
 

@@ -54,7 +54,8 @@ class _OrderContractScreenState extends ConsumerState<OrderContractScreen> {
     }
     final error = await ref
         .read(orderContractFlowProvider(widget.requestId).notifier)
-        .sign(signatureName, contractId: contractId);
+        .sign(signatureName,
+            l10n: AppLocalizations.of(context), contractId: contractId);
     if (!mounted) return;
     showOmranToast(context, error ?? AppLocalizations.of(context).contractSignedToast);
   }

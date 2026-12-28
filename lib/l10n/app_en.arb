@@ -1434,5 +1434,16 @@
   "signatureUsesDeviceDate": "The signature is recorded with the device date",
   "contractSignNameFieldLabel": "The name shown on the contract",
   "prodStagesLoading": "Loading the production stages…",
-  "prodStagesError": "We could not load the production stages"
+  "prodStagesError": "We could not load the production stages",
+  "signErrMultipleContracts": "This order has more than one contract. Choose the unit whose contract you want to sign first.",
+  "signErrNoOffer": "There is no approved quote for this order, so the contract cannot be prepared.",
+  "signErrNoContract": "The contract has not been issued for this order yet.",
+  "signErrQuoteNotAccepted": "Accept the quote first, then sign the contract. Go back to the quote step and accept it.",
+  "signErrPaymentsMissing": "This order needs a fix from the team before signing. Talk to us from the order chat.",
+  "signErrForbidden": "This account is not allowed to sign the contract.",
+  "signErrOffline": "We cannot reach the server. Check your connection and try again.",
+  "signErrSessionExpired": "Your session ended. Sign in again.",
+  "signErrGeneric": "We cannot sign the contract right now. Try again, and talk to us if it keeps happening.",
+  "reviewSaveNote": "Save note",
+  "reviewSavedReply": "Your saved reply"
 }

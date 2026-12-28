@@ -1434,5 +1434,16 @@
   "signatureUsesDeviceDate": "التوقيع بيتسجّل بتاريخ الجهاز",
   "contractSignNameFieldLabel": "الاسم اللي هيظهر على العقد",
   "prodStagesLoading": "بنحمّل مراحل التنفيذ…",
-  "prodStagesError": "مش قادرين نحمّل مراحل الإنتاج"
+  "prodStagesError": "مش قادرين نحمّل مراحل الإنتاج",
+  "signErrMultipleContracts": "الطلب فيه أكتر من عقد — اختار الوحدة اللي عايز توقّع عقدها الأول.",
+  "signErrNoOffer": "مفيش عرض سعر معتمد للطلب، فمش قادرين نجهّز العقد.",
+  "signErrNoContract": "العقد لسه ما اتصدرش للطلب ده.",
+  "signErrQuoteNotAccepted": "لازم تقبل عرض السعر الأول، والعقد بيتوقّع بعدها. ارجع لخطوة العرض واقبله.",
+  "signErrPaymentsMissing": "الطلب ده محتاج تصليح من الفريق قبل التوقيع. كلّمنا من محادثة الطلب.",
+  "signErrForbidden": "مش مسموح بتوقيع العقد من الحساب ده.",
+  "signErrOffline": "مش قادرين نوصل للسيرفر. اتأكد من النت وجرّب تاني.",
+  "signErrSessionExpired": "الجلسة انتهت. سجّل دخول تاني.",
+  "signErrGeneric": "مش قادرين نوقّع العقد دلوقتي. جرّب تاني، ولو فضلت المشكلة كلّمنا.",
+  "reviewSaveNote": "احفظ الملاحظة",
+  "reviewSavedReply": "ردك المحفوظ"
 }
