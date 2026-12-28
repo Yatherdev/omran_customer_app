@@ -3597,4 +3597,53 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get complaintPhotoLimit => 'تقدر ترفع لحد ٣ صور';
+
+  @override
+  String get hintStepRequest => 'طلبك';
+
+  @override
+  String get hintStepQuote => 'العرض والتعاقد';
+
+  @override
+  String get hintStepDelivery => 'التنفيذ والتسليم';
+
+  @override
+  String get hintChipReceived => 'تم الاستلام';
+
+  @override
+  String get hintChipQuote => 'عرض السعر';
+
+  @override
+  String get hintChipInProgress => 'قيد التنفيذ';
+
+  @override
+  String get hintTrackOrder => 'كده هتتابع طلبك';
+
+  @override
+  String get chatGeneralTitle => 'كلمنا من غير طلب';
+
+  @override
+  String get chatOrderTitle => 'محادثة الطلب';
+
+  @override
+  String chatOrderLine(Object number) {
+    return 'طلب $number';
+  }
+
+  @override
+  String chatExpertLine(Object name) {
+    return 'الخبير $name';
+  }
+
+  @override
+  String get chatRefresh => 'حدّث المحادثة';
+
+  @override
+  String get chatReportProblem => 'إبلاغ عن مشكلة';
+
+  @override
+  String get chatClosedRate => 'المحادثة اتقفلت — قيّم الخدمة';
+
+  @override
+  String get chatRateReply => 'تقييم الرد';
 }

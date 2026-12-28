@@ -13,14 +13,20 @@ class ChatHeader extends ConsumerWidget {
     final expert = requestId == null
         ? null
         : ref.watch(_expertProvider(requestId)).valueOrNull;
+    final l10n = AppLocalizations.of(context);
+    final categoryAr = (req?['categories'] as Map?)?['name_ar'] as String?;
     final title = conversation?.type == 'general'
-        ? 'كلمنا من غير طلب'
-        : (req?['categories'] as Map?)?['name_ar'] as String? ?? 'محادثة الطلب';
+        ? l10n.chatGeneralTitle
+        : (categoryAr == null || categoryAr.trim().isEmpty
+            ? l10n.chatOrderTitle
+            : (AppFormats.of(l10n.localeName).isArabic
+                ? categoryAr
+                : englishLabel(categoryAr)));
     final orderNo = (req?['order_number'] as String?)?.trim() ?? '';
 
     final parts = <String>[
-      if (orderNo.isNotEmpty) 'طلب ${ltrIsolate(orderNo)}',
-      if (expert != null) 'الخبير $expert',
+      if (orderNo.isNotEmpty) l10n.chatOrderLine(ltrIsolate(orderNo)),
+      if (expert != null) l10n.chatExpertLine(expert),
     ];
 
     return Padding(
@@ -82,7 +88,7 @@ class ChatHeader extends ConsumerWidget {
           children: [
             ListTile(
               leading: const Icon(Icons.refresh, color: AppColors.textBrown),
-              title: const Text('حدّث المحادثة'),
+              title: Text(AppLocalizations.of(context).chatRefresh),
               onTap: () {
                 Navigator.pop(ctx);
                 ref.invalidate(_messagesProvider(conversation?.id ?? ''));
@@ -94,7 +100,7 @@ class ChatHeader extends ConsumerWidget {
                 Icons.report_gmailerrorred_outlined,
                 color: AppColors.textBrown,
               ),
-              title: const Text('إبلاغ عن مشكلة'),
+              title: Text(AppLocalizations.of(context).chatReportProblem),
               onTap: () {
                 Navigator.pop(ctx);
                 context.push('/account/complaint');
@@ -148,7 +154,7 @@ class _RatingBar extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            'المحادثة اتقفلت — قيّم الخدمة',
+            AppLocalizations.of(context).chatClosedRate,
             style: AppText.of(context).body.copyWith(color: AppColors.body),
           ),
           const SizedBox(height: AppSpace.x2),
@@ -157,7 +163,7 @@ class _RatingBar extends StatelessWidget {
             children: [
               for (var i = 1; i <= 5; i++)
                 IconButton(
-                  tooltip: 'تقييم الرد',
+                  tooltip: AppLocalizations.of(context).chatRateReply,
                   onPressed: () => onRate(i),
                   icon: const Icon(
                     Icons.star_outline,

@@ -1618,5 +1618,20 @@
   "complaintStillAnIssue": "Still a problem",
   "complaintPhotosOptional": "Photos (optional)",
   "complaintAddPhoto": "Add a photo",
-  "complaintPhotoLimit": "You can upload up to 3 photos"
+  "complaintPhotoLimit": "You can upload up to 3 photos",
+  "hintStepRequest": "Your order",
+  "hintStepQuote": "Offer and contract",
+  "hintStepDelivery": "Production and delivery",
+  "hintChipReceived": "Received",
+  "hintChipQuote": "Price offer",
+  "hintChipInProgress": "In progress",
+  "hintTrackOrder": "This is how you follow your order",
+  "chatGeneralTitle": "Talk to us without an order",
+  "chatOrderTitle": "Order conversation",
+  "chatOrderLine": "Order {number}",
+  "chatExpertLine": "Expert {name}",
+  "chatRefresh": "Refresh the conversation",
+  "chatReportProblem": "Report a problem",
+  "chatClosedRate": "The conversation is closed — rate the service",
+  "chatRateReply": "Rate the reply"
 }

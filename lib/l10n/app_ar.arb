@@ -1618,5 +1618,20 @@
   "complaintStillAnIssue": "لسه فيه مشكلة",
   "complaintPhotosOptional": "صور (اختياري)",
   "complaintAddPhoto": "أضف صورة",
-  "complaintPhotoLimit": "تقدر ترفع لحد ٣ صور"
+  "complaintPhotoLimit": "تقدر ترفع لحد ٣ صور",
+  "hintStepRequest": "طلبك",
+  "hintStepQuote": "العرض والتعاقد",
+  "hintStepDelivery": "التنفيذ والتسليم",
+  "hintChipReceived": "تم الاستلام",
+  "hintChipQuote": "عرض السعر",
+  "hintChipInProgress": "قيد التنفيذ",
+  "hintTrackOrder": "كده هتتابع طلبك",
+  "chatGeneralTitle": "كلمنا من غير طلب",
+  "chatOrderTitle": "محادثة الطلب",
+  "chatOrderLine": "طلب {number}",
+  "chatExpertLine": "الخبير {name}",
+  "chatRefresh": "حدّث المحادثة",
+  "chatReportProblem": "إبلاغ عن مشكلة",
+  "chatClosedRate": "المحادثة اتقفلت — قيّم الخدمة",
+  "chatRateReply": "تقييم الرد"
 }

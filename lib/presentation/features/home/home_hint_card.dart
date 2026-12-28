@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/formatters.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/app_card.dart';
 
@@ -25,8 +26,10 @@ class _HomeNoOrderHintCardState extends State<HomeNoOrderHintCard>
   /// للرئيسية من تاب تاني.
   static bool _playedThisRun = false;
 
-  static const _steps = ['طلبك', 'العرض والتعاقد', 'التنفيذ والتسليم'];
-  static const _chipLabels = ['تم الاستلام', 'عرض السعر', 'قيد التنفيذ'];
+  static List<String> _stepsFor(AppLocalizations l10n) =>
+      [l10n.hintStepRequest, l10n.hintStepQuote, l10n.hintStepDelivery];
+  static List<String> _chipsFor(AppLocalizations l10n) =>
+      [l10n.hintChipReceived, l10n.hintChipQuote, l10n.hintChipInProgress];
 
   /// دورتين، كل دورة ٤.٥ ثانية.
   late final AnimationController _controller = AnimationController(
@@ -99,11 +102,11 @@ class _HomeNoOrderHintCardState extends State<HomeNoOrderHintCard>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'طلبك الحالي',
+                          AppLocalizations.of(context).currentOrder,
                           style: text.caption.copyWith(color: AppColors.muted),
                         ),
                         Text(
-                          'كده هتتابع طلبك',
+                          AppLocalizations.of(context).hintTrackOrder,
                           style: text.sectionTitle
                               .copyWith(color: AppColors.heading),
                         ),
@@ -120,7 +123,7 @@ class _HomeNoOrderHintCardState extends State<HomeNoOrderHintCard>
                       borderRadius: BorderRadius.circular(AppRadius.chip),
                     ),
                     child: Text(
-                      _chipLabels[stage],
+                      _chipsFor(AppLocalizations.of(context))[stage],
                       style: text.caption.copyWith(
                         color: chipIsGold
                             ? AppColors.accentGold
@@ -131,7 +134,9 @@ class _HomeNoOrderHintCardState extends State<HomeNoOrderHintCard>
                 ],
               ),
               const SizedBox(height: AppSpace.x4),
-              _HintStepBar(steps: _steps, progress: progress),
+              _HintStepBar(
+                  steps: _stepsFor(AppLocalizations.of(context)),
+                  progress: progress),
             ],
           );
         },

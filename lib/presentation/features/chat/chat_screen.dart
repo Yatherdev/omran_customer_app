@@ -24,6 +24,7 @@ import 'chat_widgets.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_dialogs.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../new_request/section_localization.dart';
 import '../../../widgets/app_refresh.dart';
 
 part 'chat_providers.dart';

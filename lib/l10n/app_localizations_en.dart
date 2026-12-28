@@ -3682,4 +3682,53 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get complaintPhotoLimit => 'You can upload up to 3 photos';
+
+  @override
+  String get hintStepRequest => 'Your order';
+
+  @override
+  String get hintStepQuote => 'Offer and contract';
+
+  @override
+  String get hintStepDelivery => 'Production and delivery';
+
+  @override
+  String get hintChipReceived => 'Received';
+
+  @override
+  String get hintChipQuote => 'Price offer';
+
+  @override
+  String get hintChipInProgress => 'In progress';
+
+  @override
+  String get hintTrackOrder => 'This is how you follow your order';
+
+  @override
+  String get chatGeneralTitle => 'Talk to us without an order';
+
+  @override
+  String get chatOrderTitle => 'Order conversation';
+
+  @override
+  String chatOrderLine(Object number) {
+    return 'Order $number';
+  }
+
+  @override
+  String chatExpertLine(Object name) {
+    return 'Expert $name';
+  }
+
+  @override
+  String get chatRefresh => 'Refresh the conversation';
+
+  @override
+  String get chatReportProblem => 'Report a problem';
+
+  @override
+  String get chatClosedRate => 'The conversation is closed — rate the service';
+
+  @override
+  String get chatRateReply => 'Rate the reply';
 }

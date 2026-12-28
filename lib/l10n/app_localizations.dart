@@ -6661,6 +6661,96 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تقدر ترفع لحد ٣ صور'**
   String get complaintPhotoLimit;
+
+  /// No description provided for @hintStepRequest.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبك'**
+  String get hintStepRequest;
+
+  /// No description provided for @hintStepQuote.
+  ///
+  /// In ar, this message translates to:
+  /// **'العرض والتعاقد'**
+  String get hintStepQuote;
+
+  /// No description provided for @hintStepDelivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'التنفيذ والتسليم'**
+  String get hintStepDelivery;
+
+  /// No description provided for @hintChipReceived.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الاستلام'**
+  String get hintChipReceived;
+
+  /// No description provided for @hintChipQuote.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض السعر'**
+  String get hintChipQuote;
+
+  /// No description provided for @hintChipInProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد التنفيذ'**
+  String get hintChipInProgress;
+
+  /// No description provided for @hintTrackOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'كده هتتابع طلبك'**
+  String get hintTrackOrder;
+
+  /// No description provided for @chatGeneralTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمنا من غير طلب'**
+  String get chatGeneralTitle;
+
+  /// No description provided for @chatOrderTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'محادثة الطلب'**
+  String get chatOrderTitle;
+
+  /// No description provided for @chatOrderLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب {number}'**
+  String chatOrderLine(Object number);
+
+  /// No description provided for @chatExpertLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخبير {name}'**
+  String chatExpertLine(Object name);
+
+  /// No description provided for @chatRefresh.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدّث المحادثة'**
+  String get chatRefresh;
+
+  /// No description provided for @chatReportProblem.
+  ///
+  /// In ar, this message translates to:
+  /// **'إبلاغ عن مشكلة'**
+  String get chatReportProblem;
+
+  /// No description provided for @chatClosedRate.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحادثة اتقفلت — قيّم الخدمة'**
+  String get chatClosedRate;
+
+  /// No description provided for @chatRateReply.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقييم الرد'**
+  String get chatRateReply;
 }
 
 class _AppLocalizationsDelegate
