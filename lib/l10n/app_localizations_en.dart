@@ -3020,4 +3020,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get docClientSignatureLabel => 'Client signature';
+
+  @override
+  String openPhotoLabel(Object index) {
+    return 'Open photo $index';
+  }
+
+  @override
+  String get tapToSignHere => 'Tap to sign here';
+
+  @override
+  String get signatureUsesDeviceDate =>
+      'The signature is recorded with the device date';
+
+  @override
+  String get contractSignNameFieldLabel => 'The name shown on the contract';
+
+  @override
+  String get prodStagesLoading => 'Loading the production stages…';
+
+  @override
+  String get prodStagesError => 'We could not load the production stages';
 }

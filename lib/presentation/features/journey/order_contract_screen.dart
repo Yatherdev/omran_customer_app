@@ -412,8 +412,9 @@ class _SignSheetState extends State<_SignSheet> {
                   autofocus: true,
                   textInputAction: TextInputAction.done,
                   onSubmitted: (_) => _confirm(),
-                  decoration: const InputDecoration(
-                    labelText: 'الاسم اللي هيظهر على العقد',
+                  decoration: InputDecoration(
+                    labelText:
+                        AppLocalizations.of(context).contractSignNameFieldLabel,
                   ),
                 ),
                 if (_error != null) ...[

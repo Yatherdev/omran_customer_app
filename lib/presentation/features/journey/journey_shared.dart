@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_back_button.dart';
 import '../../../widgets/app_image.dart';
+import '../../../l10n/app_localizations.dart';
 
 
 /// Shared pieces for the order journey screens. Each exists once.
@@ -230,7 +231,7 @@ class StagePhotoRail extends StatelessWidget {
           Expanded(
             child: Semantics(
               button: onTap != null,
-              label: 'افتح الصورة ${i + 1}',
+              label: AppLocalizations.of(context).openPhotoLabel('${i + 1}'),
               child: GestureDetector(
                 onTap: onTap == null ? null : () => onTap!(i),
                 child: ClipRRect(
@@ -296,11 +297,11 @@ class SignatureTarget extends StatelessWidget {
                   children: [
                     const Icon(Icons.draw, size: 20, color: AppColors.accent),
                     const SizedBox(height: 6),
-                    Text('اضغط لتوقّع هنا',
+                    Text(AppLocalizations.of(context).tapToSignHere,
                         style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
                             color: AppColors.primary)),
                     const SizedBox(height: 4),
-                    Text('التوقيع بيتسجّل بتاريخ الجهاز',
+                    Text(AppLocalizations.of(context).signatureUsesDeviceDate,
                         style: AppText.of(context).caption.copyWith(color: AppColors.muted)
                             .copyWith(color: AppColors.disabledText)),
                   ],

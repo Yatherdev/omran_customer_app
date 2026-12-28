@@ -130,8 +130,7 @@ class ContractSignView extends StatelessWidget {
                       Text(AppLocalizations.of(context).orderSummary, style: AppText.of(context).cardTitle.copyWith(color: AppColors.heading)),
                       const SizedBox(height: AppSpace.s8),
                       Text(
-                        'لسه مفيش بنود متسجلة على الطلب ده. الورشة بتضيف البنود '
-                        'مع عرض السعر، وهتظهر هنا أول ما يتسجل.',
+                        AppLocalizations.of(context).noItemsYet,
                         style: AppText.of(context)
                             .caption.copyWith(color: AppColors.muted),
                       ),

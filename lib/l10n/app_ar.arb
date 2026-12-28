@@ -1428,5 +1428,11 @@
   "docStateCheckPayments": "اتأكد من صفحة الدفعات",
   "docStateLater": "لاحقًا",
   "docExecutionContract": "عقد تنفيذ",
-  "docClientSignatureLabel": "توقيع العميل"
+  "docClientSignatureLabel": "توقيع العميل",
+  "openPhotoLabel": "افتح الصورة {index}",
+  "tapToSignHere": "اضغط لتوقّع هنا",
+  "signatureUsesDeviceDate": "التوقيع بيتسجّل بتاريخ الجهاز",
+  "contractSignNameFieldLabel": "الاسم اللي هيظهر على العقد",
+  "prodStagesLoading": "بنحمّل مراحل التنفيذ…",
+  "prodStagesError": "مش قادرين نحمّل مراحل الإنتاج"
 }

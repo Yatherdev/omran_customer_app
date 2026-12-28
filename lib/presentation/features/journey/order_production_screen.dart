@@ -63,11 +63,11 @@ class OrderProductionScreen extends ConsumerWidget {
         ),
         body: snap.when(
           loading: () => AppLoadingBar(
-            label: 'بنحمّل مراحل التنفيذ…',
+            label: AppLocalizations.of(context).prodStagesLoading,
             onRetry: () => ref.invalidate(orderStagesProvider(requestId)),
           ),
           error: (_, __) => AppErrorState(
-            title: 'مش قادرين نحمّل مراحل الإنتاج',
+            title: AppLocalizations.of(context).prodStagesError,
             onRetry: () => ref.invalidate(orderStagesProvider(requestId)),
           ),
           data: (d) => WarmBackdrop(

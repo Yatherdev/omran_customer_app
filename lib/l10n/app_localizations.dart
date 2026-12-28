@@ -5521,6 +5521,42 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'توقيع العميل'**
   String get docClientSignatureLabel;
+
+  /// No description provided for @openPhotoLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح الصورة {index}'**
+  String openPhotoLabel(Object index);
+
+  /// No description provided for @tapToSignHere.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط لتوقّع هنا'**
+  String get tapToSignHere;
+
+  /// No description provided for @signatureUsesDeviceDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'التوقيع بيتسجّل بتاريخ الجهاز'**
+  String get signatureUsesDeviceDate;
+
+  /// No description provided for @contractSignNameFieldLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم اللي هيظهر على العقد'**
+  String get contractSignNameFieldLabel;
+
+  /// No description provided for @prodStagesLoading.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنحمّل مراحل التنفيذ…'**
+  String get prodStagesLoading;
+
+  /// No description provided for @prodStagesError.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نحمّل مراحل الإنتاج'**
+  String get prodStagesError;
 }
 
 class _AppLocalizationsDelegate

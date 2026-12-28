@@ -1428,5 +1428,11 @@
   "docStateCheckPayments": "Check the payments page",
   "docStateLater": "Later",
   "docExecutionContract": "Execution contract",
-  "docClientSignatureLabel": "Client signature"
+  "docClientSignatureLabel": "Client signature",
+  "openPhotoLabel": "Open photo {index}",
+  "tapToSignHere": "Tap to sign here",
+  "signatureUsesDeviceDate": "The signature is recorded with the device date",
+  "contractSignNameFieldLabel": "The name shown on the contract",
+  "prodStagesLoading": "Loading the production stages…",
+  "prodStagesError": "We could not load the production stages"
 }

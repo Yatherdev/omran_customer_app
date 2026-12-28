@@ -2948,4 +2948,24 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get docClientSignatureLabel => 'توقيع العميل';
+
+  @override
+  String openPhotoLabel(Object index) {
+    return 'افتح الصورة $index';
+  }
+
+  @override
+  String get tapToSignHere => 'اضغط لتوقّع هنا';
+
+  @override
+  String get signatureUsesDeviceDate => 'التوقيع بيتسجّل بتاريخ الجهاز';
+
+  @override
+  String get contractSignNameFieldLabel => 'الاسم اللي هيظهر على العقد';
+
+  @override
+  String get prodStagesLoading => 'بنحمّل مراحل التنفيذ…';
+
+  @override
+  String get prodStagesError => 'مش قادرين نحمّل مراحل الإنتاج';
 }
