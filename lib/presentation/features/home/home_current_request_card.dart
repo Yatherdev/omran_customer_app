@@ -3,9 +3,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../widgets/app_card.dart';
 import '../../../widgets/app_skeleton.dart';
-import '../requests/requests_screen.dart' show requestStatusLabel;
+import '../requests/requests_screen.dart' show requestStatusLabelL10n;
 
 /// Live request summary on home: category, status chip, and a 3-step
 /// progress line (الطلب / العرض والتعاقد / التنفيذ والتسليم).
@@ -67,7 +68,7 @@ class HomeCurrentRequestCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('طلبك الحالي', style: AppText.of(context).caption.copyWith(color: AppColors.muted)),
+                    Text(AppLocalizations.of(context).currentOrder, style: AppText.of(context).caption.copyWith(color: AppColors.muted)),
                     Text(category, style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading)),
                   ],
                 ),
@@ -82,7 +83,7 @@ class HomeCurrentRequestCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
-                  requestStatusLabel(status),
+                  requestStatusLabelL10n(AppLocalizations.of(context), status),
                   style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
                     color: AppColors.sage700),
                 ),

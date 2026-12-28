@@ -3543,4 +3543,68 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cmUnit => 'cm';
+
+  @override
+  String get currentOrder => 'Your current order';
+
+  @override
+  String get inProgress => 'In progress';
+
+  @override
+  String get ratingTitle => 'Rate the delivery';
+
+  @override
+  String get ratingBad => 'Not happy';
+
+  @override
+  String get ratingFair => 'Acceptable';
+
+  @override
+  String get ratingGood => 'Good';
+
+  @override
+  String get ratingVeryGood => 'Very good';
+
+  @override
+  String get ratingExcellent => 'Excellent';
+
+  @override
+  String get ratingSaveFailed => 'We could not save the rating. Try again.';
+
+  @override
+  String get deliveredTitle => 'Your order arrived';
+
+  @override
+  String get deliveredBody => 'The workshop recorded your order as delivered.';
+
+  @override
+  String deliveredBodyOn(Object date) {
+    return 'The workshop recorded your order as delivered on $date.';
+  }
+
+  @override
+  String get ratingQuestion => 'How was the experience?';
+
+  @override
+  String get ratingStarsHint => 'Pick from one to five stars';
+
+  @override
+  String get ratingNoteLabel => 'Anything to add? (optional)';
+
+  @override
+  String get ratingNoteHint => 'What you liked and what could be better';
+
+  @override
+  String get ratingLater => 'Later';
+
+  @override
+  String get ratingSubmit => 'Send the rating';
+
+  @override
+  String quoteVersionTag(Object n) {
+    return 'v$n';
+  }
+
+  @override
+  String get whatsappInquiryMessage => 'I would like to ask about an order';
 }

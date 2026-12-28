@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/formatters.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../core/theme/theme.dart';
 import '../../../data/delivery_repository.dart';
 import '../../../widgets/app_field.dart';
@@ -74,13 +75,15 @@ class _DeliveryRatingMomentState extends ConsumerState<DeliveryRatingMoment>
     super.dispose();
   }
 
-  static const _labels = {
-    1: 'مش عاجبني',
-    2: 'مقبول',
-    3: 'كويس',
-    4: 'حلو جدًا',
-    5: 'ممتاز',
-  };
+  static String _labelFor(AppLocalizations l10n, int rating) =>
+      switch (rating) {
+        1 => l10n.ratingBad,
+        2 => l10n.ratingFair,
+        3 => l10n.ratingGood,
+        4 => l10n.ratingVeryGood,
+        5 => l10n.ratingExcellent,
+        _ => '',
+      };
 
   Future<void> _submit() async {
     if (_rating == 0 || _saving) return;
@@ -97,7 +100,8 @@ class _DeliveryRatingMomentState extends ConsumerState<DeliveryRatingMoment>
       if (!mounted) return;
       setState(() => _saving = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('مقدرناش نحفظ التقييم — جرّب تاني.')),
+        SnackBar(
+            content: Text(AppLocalizations.of(context).ratingSaveFailed)),
       );
     }
   }
@@ -183,7 +187,7 @@ class _DeliveryRatingMomentState extends ConsumerState<DeliveryRatingMoment>
               const SizedBox(height: AppSpace.s12),
               _staggered(
                 Text(
-                  'وصل طلبك',
+                  AppLocalizations.of(context).deliveredTitle,
                   style: text.pageTitle.copyWith(color: AppColors.heading),
                   textAlign: TextAlign.center,
                 ),
@@ -194,8 +198,9 @@ class _DeliveryRatingMomentState extends ConsumerState<DeliveryRatingMoment>
               _staggered(
                 Text(
                   delivered.isEmpty
-                      ? 'الورشة سجّلت تسليم طلبك.'
-                      : 'الورشة سجّلت تسليم طلبك يوم $delivered.',
+                      ? AppLocalizations.of(context).deliveredBody
+                      : AppLocalizations.of(context)
+                          .deliveredBodyOn(delivered),
                   style: text.body.copyWith(color: AppColors.muted),
                   textAlign: TextAlign.center,
                 ),
@@ -228,7 +233,7 @@ class _DeliveryRatingMomentState extends ConsumerState<DeliveryRatingMoment>
               const SizedBox(height: AppSpace.s16),
               _staggered(
                 Text(
-                  'إيه رأيك في التجربة؟',
+                  AppLocalizations.of(context).ratingQuestion,
                   style: text.sectionTitle.copyWith(color: AppColors.heading),
                   textAlign: TextAlign.center,
                 ),
@@ -269,7 +274,9 @@ class _DeliveryRatingMomentState extends ConsumerState<DeliveryRatingMoment>
               // نص واحد بيتغيّر على طول — مفيش تبديل متحرك هنا عشان
               // الكلمة تبان في نفس اللحظة اللي النجمة بتتعلّم فيها.
               Text(
-                _labels[_rating] ?? 'اختار من نجمة لخمس',
+                _rating > 0
+                    ? _labelFor(AppLocalizations.of(context), _rating)
+                    : AppLocalizations.of(context).ratingStarsHint,
                 style: text.caption.copyWith(
                   color: _rating == 0 ? AppColors.muted : AppColors.heading,
                 ),
@@ -278,8 +285,8 @@ class _DeliveryRatingMomentState extends ConsumerState<DeliveryRatingMoment>
                 const SizedBox(height: AppSpace.s10),
                 AppTextField(
                   controller: _comment,
-                  label: 'تحب تقول حاجة؟ (اختياري)',
-                  hint: 'إيه اللي عجبك وإيه اللي ممكن يتحسن',
+                  label: AppLocalizations.of(context).ratingNoteLabel,
+                  hint: AppLocalizations.of(context).ratingNoteHint,
                   maxLines: 2,
                 ),
               ],
@@ -294,7 +301,7 @@ class _DeliveryRatingMomentState extends ConsumerState<DeliveryRatingMoment>
               const SizedBox(height: AppSpace.s4),
               TextButton(
                 onPressed: _saving ? null : () => Navigator.of(context).pop(false),
-                child: Text('بعدين',
+                child: Text(AppLocalizations.of(context).ratingLater,
                     style: text.caption.copyWith(color: AppColors.muted)),
               ),
             ],
@@ -363,7 +370,7 @@ class _SendButton extends StatelessWidget {
                     ),
                   )
                 : Text(
-                    'ابعت التقييم',
+                    AppLocalizations.of(context).ratingSubmit,
                     style: text.button.copyWith(
                       color: enabled ? AppColors.surface : AppColors.body,
                     ),

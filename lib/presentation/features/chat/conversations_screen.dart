@@ -12,7 +12,7 @@ import '../../../widgets/app_bell_button.dart';
 import '../../../widgets/omran_surfaces.dart';
 import '../../../widgets/app_feedback.dart';
 import '../../../widgets/live_refresh.dart';
-import '../requests/requests_screen.dart' show requestStatusLabel;
+import '../requests/requests_screen.dart' show requestStatusLabelL10n;
 import '../../../core/theme/theme.dart';
 import '../../../widgets/app_refresh.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -168,7 +168,8 @@ class OrderThreadRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final status = _threadStatusLabel(thread.requestStatus);
+    final status = _threadStatusLabel(
+        AppLocalizations.of(context), thread.requestStatus);
     final tone = _statusTone(thread.requestStatus);
     final icon = _sectionIcon(thread.title);
 
@@ -249,9 +250,10 @@ class OrderThreadRow extends ConsumerWidget {
 }
 
 /// «قيد التنفيذ» في المحادثات، وباقي الحالات بنفس كلام «طلباتي».
-String _threadStatusLabel(String status) => switch (status) {
-      'in_production' => 'قيد التنفيذ',
-      _ => requestStatusLabel(status),
+String _threadStatusLabel(AppLocalizations l10n, String status) =>
+    switch (status) {
+      'in_production' => l10n.inProgress,
+      _ => requestStatusLabelL10n(l10n, status),
     };
 
 OmranPillTone _statusTone(String status) => switch (status) {

@@ -6403,6 +6403,126 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'سم'**
   String get cmUnit;
+
+  /// No description provided for @currentOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبك الحالي'**
+  String get currentOrder;
+
+  /// No description provided for @inProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد التنفيذ'**
+  String get inProgress;
+
+  /// No description provided for @ratingTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقييم التسليم'**
+  String get ratingTitle;
+
+  /// No description provided for @ratingBad.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش عاجبني'**
+  String get ratingBad;
+
+  /// No description provided for @ratingFair.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقبول'**
+  String get ratingFair;
+
+  /// No description provided for @ratingGood.
+  ///
+  /// In ar, this message translates to:
+  /// **'كويس'**
+  String get ratingGood;
+
+  /// No description provided for @ratingVeryGood.
+  ///
+  /// In ar, this message translates to:
+  /// **'حلو جدًا'**
+  String get ratingVeryGood;
+
+  /// No description provided for @ratingExcellent.
+  ///
+  /// In ar, this message translates to:
+  /// **'ممتاز'**
+  String get ratingExcellent;
+
+  /// No description provided for @ratingSaveFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقدرناش نحفظ التقييم — جرّب تاني.'**
+  String get ratingSaveFailed;
+
+  /// No description provided for @deliveredTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصل طلبك'**
+  String get deliveredTitle;
+
+  /// No description provided for @deliveredBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'الورشة سجّلت تسليم طلبك.'**
+  String get deliveredBody;
+
+  /// No description provided for @deliveredBodyOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'الورشة سجّلت تسليم طلبك يوم {date}.'**
+  String deliveredBodyOn(Object date);
+
+  /// No description provided for @ratingQuestion.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيه رأيك في التجربة؟'**
+  String get ratingQuestion;
+
+  /// No description provided for @ratingStarsHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار من نجمة لخمس'**
+  String get ratingStarsHint;
+
+  /// No description provided for @ratingNoteLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحب تقول حاجة؟ (اختياري)'**
+  String get ratingNoteLabel;
+
+  /// No description provided for @ratingNoteHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيه اللي عجبك وإيه اللي ممكن يتحسن'**
+  String get ratingNoteHint;
+
+  /// No description provided for @ratingLater.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعدين'**
+  String get ratingLater;
+
+  /// No description provided for @ratingSubmit.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابعت التقييم'**
+  String get ratingSubmit;
+
+  /// No description provided for @quoteVersionTag.
+  ///
+  /// In ar, this message translates to:
+  /// **'v{n}'**
+  String quoteVersionTag(Object n);
+
+  /// No description provided for @whatsappInquiryMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'عايز أستفسر عن طلب'**
+  String get whatsappInquiryMessage;
 }
 
 class _AppLocalizationsDelegate

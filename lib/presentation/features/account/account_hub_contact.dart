@@ -41,7 +41,8 @@ Future<void> _launchPhone(
   // واتساب: الرقم بالكود الدولي (20…) هو اللي بيفتح المحادثة على طول.
   // wa.me لوحده بيفتح المتصفح أو شيت «إرسال إلى…» بدل المحادثة.
   final intl = _intlDigits(phone);
-  final text = Uri.encodeComponent('عايز أستفسر عن طلب');
+  final text = Uri.encodeComponent(
+      AppLocalizations.of(context).whatsappInquiryMessage);
   if (await _tryLaunch(Uri.parse('whatsapp://send?phone=$intl&text=$text'))) {
     return;
   }

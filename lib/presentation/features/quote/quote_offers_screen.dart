@@ -195,7 +195,9 @@ class _OfferRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final f = AppFormats.of(l10n.localeName);
-    final seal = quoteSealNo(f, row.offerNumber, row.issuedAt);
+    // الرقم على السطر ومعاه النسخة: «001033/26 · v2».
+    final seal = '${quoteSealNo(f, row.offerNumber, row.issuedAt)}'
+        ' · ${l10n.quoteVersionTag(f.digits(row.versionNo))}';
     final name = row.roomName.isEmpty
         ? l10n.quoteRowGeneric
         : localizedRoomName(

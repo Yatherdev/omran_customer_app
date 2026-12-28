@@ -3459,4 +3459,68 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cmUnit => 'سم';
+
+  @override
+  String get currentOrder => 'طلبك الحالي';
+
+  @override
+  String get inProgress => 'قيد التنفيذ';
+
+  @override
+  String get ratingTitle => 'تقييم التسليم';
+
+  @override
+  String get ratingBad => 'مش عاجبني';
+
+  @override
+  String get ratingFair => 'مقبول';
+
+  @override
+  String get ratingGood => 'كويس';
+
+  @override
+  String get ratingVeryGood => 'حلو جدًا';
+
+  @override
+  String get ratingExcellent => 'ممتاز';
+
+  @override
+  String get ratingSaveFailed => 'مقدرناش نحفظ التقييم — جرّب تاني.';
+
+  @override
+  String get deliveredTitle => 'وصل طلبك';
+
+  @override
+  String get deliveredBody => 'الورشة سجّلت تسليم طلبك.';
+
+  @override
+  String deliveredBodyOn(Object date) {
+    return 'الورشة سجّلت تسليم طلبك يوم $date.';
+  }
+
+  @override
+  String get ratingQuestion => 'إيه رأيك في التجربة؟';
+
+  @override
+  String get ratingStarsHint => 'اختار من نجمة لخمس';
+
+  @override
+  String get ratingNoteLabel => 'تحب تقول حاجة؟ (اختياري)';
+
+  @override
+  String get ratingNoteHint => 'إيه اللي عجبك وإيه اللي ممكن يتحسن';
+
+  @override
+  String get ratingLater => 'بعدين';
+
+  @override
+  String get ratingSubmit => 'ابعت التقييم';
+
+  @override
+  String quoteVersionTag(Object n) {
+    return 'v$n';
+  }
+
+  @override
+  String get whatsappInquiryMessage => 'عايز أستفسر عن طلب';
 }
