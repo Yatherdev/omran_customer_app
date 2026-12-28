@@ -2980,10 +2980,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get docContractNumber => 'Contract number';
 
   @override
-  String get docPartyFirst => 'First party — the workshop';
+  String get docPartyFirst => 'First party — workshop';
 
   @override
-  String get docPartySecond => 'Second party — the client';
+  String get docPartySecond => 'Second party — client';
 
   @override
   String get docWorkshopPhone => 'Phone';
@@ -3014,4 +3014,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get docStateLater => 'Later';
+
+  @override
+  String get docExecutionContract => 'Execution contract';
+
+  @override
+  String get docClientSignatureLabel => 'Client signature';
 }

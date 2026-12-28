@@ -1426,5 +1426,7 @@
   "docAwaitingSignature": "بانتظار التوقيع",
   "docStateUnderReview": "بانتظار التأكيد",
   "docStateCheckPayments": "اتأكد من صفحة الدفعات",
-  "docStateLater": "لاحقًا"
+  "docStateLater": "لاحقًا",
+  "docExecutionContract": "عقد تنفيذ",
+  "docClientSignatureLabel": "توقيع العميل"
 }

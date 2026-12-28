@@ -370,7 +370,7 @@ class _Head extends StatelessWidget {
             const Expanded(child: _TitleRule()),
             const SizedBox(width: 12),
             Text(
-              l10n.docTitle,
+              l10n.docExecutionContract,
               style: TextStyle(
                 fontFamily: AppText.sans,
                 fontSize: context.sizes.f(19),
@@ -398,7 +398,7 @@ class _Head extends StatelessWidget {
   Widget _metaLine(BuildContext context, String label, String value) {
     return Row(
       mainAxisSize: MainAxisSize.min,
-      textDirection: TextDirection.rtl,
+      textDirection: Directionality.of(context),
       children: [
         Text(label, maxLines: 1, style: _meta(context)),
         const SizedBox(width: 4),
@@ -1056,7 +1056,7 @@ class _Signatures extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          AppLocalizations.of(context).docClientSignature,
+                          AppLocalizations.of(context).docClientSignatureLabel,
                           maxLines: 1,
                           style: _caption(context),
                         ),

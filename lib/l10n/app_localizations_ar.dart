@@ -2942,4 +2942,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get docStateLater => 'لاحقًا';
+
+  @override
+  String get docExecutionContract => 'عقد تنفيذ';
+
+  @override
+  String get docClientSignatureLabel => 'توقيع العميل';
 }

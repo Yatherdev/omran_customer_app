@@ -1415,8 +1415,8 @@
   "docTermsSection": "Terms and conditions",
   "docMoneySection": "Amounts and payment",
   "docContractNumber": "Contract number",
-  "docPartyFirst": "First party — the workshop",
-  "docPartySecond": "Second party — the client",
+  "docPartyFirst": "First party — workshop",
+  "docPartySecond": "Second party — client",
   "docWorkshopPhone": "Phone",
   "docClientPhone": "Phone",
   "docScopeRow": "Unit / work",
@@ -1426,5 +1426,7 @@
   "docAwaitingSignature": "Awaiting signature",
   "docStateUnderReview": "Awaiting confirmation",
   "docStateCheckPayments": "Check the payments page",
-  "docStateLater": "Later"
+  "docStateLater": "Later",
+  "docExecutionContract": "Execution contract",
+  "docClientSignatureLabel": "Client signature"
 }

@@ -5509,6 +5509,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لاحقًا'**
   String get docStateLater;
+
+  /// No description provided for @docExecutionContract.
+  ///
+  /// In ar, this message translates to:
+  /// **'عقد تنفيذ'**
+  String get docExecutionContract;
+
+  /// No description provided for @docClientSignatureLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'توقيع العميل'**
+  String get docClientSignatureLabel;
 }
 
 class _AppLocalizationsDelegate
