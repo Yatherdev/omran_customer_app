@@ -1863,4 +1863,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get currencyEgpShort => 'ج.م';
+
+  @override
+  String quoteRowExpired(String number) {
+    return 'انتهى · عرض $number';
+  }
 }

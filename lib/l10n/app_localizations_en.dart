@@ -1912,4 +1912,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get currencyEgpShort => 'EGP';
+
+  @override
+  String quoteRowExpired(String number) {
+    return 'Expired · offer $number';
+  }
 }

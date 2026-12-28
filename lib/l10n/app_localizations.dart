@@ -3577,6 +3577,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ج.م'**
   String get currencyEgpShort;
+
+  /// No description provided for @quoteRowExpired.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهى · عرض {number}'**
+  String quoteRowExpired(String number);
 }
 
 class _AppLocalizationsDelegate

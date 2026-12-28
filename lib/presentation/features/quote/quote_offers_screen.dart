@@ -204,11 +204,14 @@ class _OfferRow extends StatelessWidget {
             nameAr: row.roomName,
             isArabic: f.isArabic,
           );
+    // المنتهي بيقول «انتهى»، والمقفول فعلًا (اتستبدل أو اترفض) بيقول «اتقفل».
     final meta = row.isAccepted
         ? l10n.quoteRowAccepted(seal)
-        : row.isClosed
-            ? l10n.quoteRowClosed(seal)
-            : l10n.quoteRowValidUntil(quoteDateFromIso(f, row.validUntil));
+        : row.isExpired
+            ? l10n.quoteRowExpired(seal)
+            : row.isClosed
+                ? l10n.quoteRowClosed(seal)
+                : l10n.quoteRowValidUntil(quoteDateFromIso(f, row.validUntil));
     return InkWell(
       onTap: onTap,
       child: Container(

@@ -764,5 +764,13 @@
   "confirmTermsPrefix": "By confirming you agree to the terms of execution and ",
   "confirmTermsBold": "replacement.",
   "confirmTermsSuffix": "\nThe payment receipt arrives on WhatsApp right away.",
-  "currencyEgpShort": "EGP"
+  "currencyEgpShort": "EGP",
+  "quoteRowExpired": "Expired · offer {number}",
+  "@quoteRowExpired": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -764,5 +764,13 @@
   "confirmTermsPrefix": "بالتأكيد أنت موافق على شروط التنفيذ و",
   "confirmTermsBold": "الاستبدال.",
   "confirmTermsSuffix": "\nهيوصلك إيصال الدفع على الواتساب فورًا.",
-  "currencyEgpShort": "ج.م"
+  "currencyEgpShort": "ج.م",
+  "quoteRowExpired": "انتهى · عرض {number}",
+  "@quoteRowExpired": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  }
 }
