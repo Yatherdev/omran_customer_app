@@ -10,6 +10,7 @@ class _UpcomingRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
+    final f = AppFormats.of(AppLocalizations.of(context).localeName);
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(
         AppSpace.s16,
@@ -25,12 +26,12 @@ class _UpcomingRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  row.titleAr,
+                  paymentKindTitleFor(row.kind, isArabic: f.isArabic),
                   style: text.cardTitle.copyWith(color: AppColors.heading),
                 ),
                 const SizedBox(height: AppSpace.s3),
                 Text(
-                  row.subtitleAr,
+                  paymentKindStageFor(row.kind, isArabic: f.isArabic),
                   style: text.caption.copyWith(color: AppColors.muted),
                 ),
               ],
@@ -38,7 +39,7 @@ class _UpcomingRow extends StatelessWidget {
           ),
           const SizedBox(width: AppSpace.s8),
           Text(
-            formatEgp(row.amountEgp),
+            f.egp(row.amountEgp),
             style: text.cardTitle.copyWith(color: AppColors.heading),
           ),
           const SizedBox(width: AppSpace.s8),
@@ -56,6 +57,7 @@ class _RefundTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final f = AppFormats.of(AppLocalizations.of(context).localeName);
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -78,7 +80,7 @@ class _RefundTile extends StatelessWidget {
                 ),
               ),
               Text(
-                formatEgp(refund.amountEgp),
+                f.egp(refund.amountEgp),
                 style: AppText.of(
                   context,
                 ).cardTitle.copyWith(color: AppColors.deepSuccess),
@@ -237,6 +239,7 @@ class _DueRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
+    final f = AppFormats.of(AppLocalizations.of(context).localeName);
     final rejected = row.state == 'rejected';
     return Container(
       padding: const EdgeInsetsDirectional.fromSTEB(
@@ -264,7 +267,7 @@ class _DueRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      row.titleAr,
+                      paymentKindTitleFor(row.kind, isArabic: f.isArabic),
                       style: text.cardTitle.copyWith(color: AppColors.heading),
                     ),
                     const SizedBox(height: AppSpace.s3),
@@ -274,7 +277,8 @@ class _DueRow extends StatelessWidget {
                                 ? AppLocalizations.of(context).proofRejectedUploadAgain
                                 : AppLocalizations.of(context)
                       .rejectedReason(row.rejectReason!.trim())
-                          : row.subtitleAr,
+                          : paymentKindStageFor(row.kind,
+                              isArabic: f.isArabic),
                       style: text.caption.copyWith(
                         color: rejected ? AppColors.danger : AppColors.muted,
                       ),
@@ -284,7 +288,7 @@ class _DueRow extends StatelessWidget {
               ),
               const SizedBox(width: AppSpace.s8),
               Text(
-                formatEgp(row.amountEgp),
+                f.egp(row.amountEgp),
                 style: text.cardTitle.copyWith(color: AppColors.heading),
               ),
               const SizedBox(width: AppSpace.s8),

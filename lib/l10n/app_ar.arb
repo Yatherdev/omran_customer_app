@@ -1019,5 +1019,10 @@
   "bankTransfer": "تحويل بنكي",
   "receiptPrepareFailed": "مش قادرين نجهّز الإيصال، جرّب تاني.",
   "receiptLoadFailed": "مش قادرين نحمّل الإيصال",
-  "shareLabel": "مشاركة"
+  "shareLabel": "مشاركة",
+  "stateDue": "مستحقة",
+  "stateUnderReview": "بانتظار تأكيد الورشة",
+  "statePaid": "مدفوعة",
+  "stateRejected": "محتاج ترفع تاني",
+  "stateCancelled": "ملغية"
 }

@@ -2363,4 +2363,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareLabel => 'Share';
+
+  @override
+  String get stateDue => 'Due';
+
+  @override
+  String get stateUnderReview => 'Waiting for the workshop to confirm';
+
+  @override
+  String get statePaid => 'Paid';
+
+  @override
+  String get stateRejected => 'Needs a new upload';
+
+  @override
+  String get stateCancelled => 'Cancelled';
 }

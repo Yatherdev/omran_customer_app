@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/app_failure.dart';
 import '../../../core/formatters.dart';
+import '../../../core/payment_names.dart';
 import '../../../core/theme/theme.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../widgets/app_photo_viewer.dart';
@@ -72,7 +73,8 @@ class PaymentRecordTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final proof = _latest;
-    final paidDate = formatDateAr(row.paidAt);
+    final paidDate =
+        AppFormats.of(AppLocalizations.of(context).localeName).date(row.paidAt);
     final rejected = row.state == 'rejected' || proof?.state == 'rejected';
     final reason =
         ((row.rejectReason ?? '').isNotEmpty
@@ -94,7 +96,7 @@ class PaymentRecordTile extends ConsumerWidget {
           if (paidDate.isNotEmpty && row.state == 'paid') ...[
             const SizedBox(height: AppSpace.s6),
             Text(
-              'اتدفعت في $paidDate',
+              AppLocalizations.of(context).paidOnDate(paidDate),
               style: AppText.of(
                 context,
               ).caption.copyWith(color: AppColors.quietText),
@@ -144,6 +146,8 @@ class _RecordHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
+    final l10n = AppLocalizations.of(context);
+    final f = AppFormats.of(l10n.localeName);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -152,12 +156,12 @@ class _RecordHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                row.titleAr,
+                paymentKindTitleFor(row.kind, isArabic: f.isArabic),
                 style: text.cardTitle.copyWith(color: AppColors.heading),
               ),
               const SizedBox(height: AppSpace.s3),
               Text(
-                row.subtitleAr,
+                paymentKindStageFor(row.kind, isArabic: f.isArabic),
                 style: text.caption.copyWith(color: AppColors.muted),
               ),
             ],
@@ -168,13 +172,13 @@ class _RecordHeader extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Text(
-              formatEgp(row.amountEgp),
+              f.egp(row.amountEgp),
               style: text.cardTitle.copyWith(color: AppColors.heading),
             ),
             if (row.stateAr.isNotEmpty && mark == null) ...[
               const SizedBox(height: AppSpace.s3),
               Text(
-                row.stateAr,
+                paymentStateLabel(l10n, row.state),
                 style: text.caption.copyWith(
                   color: rejected
                       ? AppColors.danger
@@ -299,3 +303,14 @@ class _TileTextButton extends StatelessWidget {
     );
   }
 }
+
+/// حالة الدفعة بلغة العميل. العربي زي ما هو، والإنجليزي من الـARB.
+String paymentStateLabel(AppLocalizations l10n, String state) =>
+    switch (state) {
+      'due' => l10n.stateDue,
+      'under_review' => l10n.stateUnderReview,
+      'paid' => l10n.statePaid,
+      'rejected' => l10n.stateRejected,
+      'cancelled' => l10n.stateCancelled,
+      _ => '',
+    };

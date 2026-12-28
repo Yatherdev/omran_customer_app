@@ -4375,6 +4375,36 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مشاركة'**
   String get shareLabel;
+
+  /// No description provided for @stateDue.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستحقة'**
+  String get stateDue;
+
+  /// No description provided for @stateUnderReview.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار تأكيد الورشة'**
+  String get stateUnderReview;
+
+  /// No description provided for @statePaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدفوعة'**
+  String get statePaid;
+
+  /// No description provided for @stateRejected.
+  ///
+  /// In ar, this message translates to:
+  /// **'محتاج ترفع تاني'**
+  String get stateRejected;
+
+  /// No description provided for @stateCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملغية'**
+  String get stateCancelled;
 }
 
 class _AppLocalizationsDelegate

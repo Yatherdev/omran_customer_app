@@ -1019,5 +1019,10 @@
   "bankTransfer": "Bank transfer",
   "receiptPrepareFailed": "We couldn't prepare the receipt. Please try again.",
   "receiptLoadFailed": "We couldn't load the receipt",
-  "shareLabel": "Share"
+  "shareLabel": "Share",
+  "stateDue": "Due",
+  "stateUnderReview": "Waiting for the workshop to confirm",
+  "statePaid": "Paid",
+  "stateRejected": "Needs a new upload",
+  "stateCancelled": "Cancelled"
 }

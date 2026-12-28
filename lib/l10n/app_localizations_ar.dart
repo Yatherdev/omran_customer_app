@@ -2304,4 +2304,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get shareLabel => 'مشاركة';
+
+  @override
+  String get stateDue => 'مستحقة';
+
+  @override
+  String get stateUnderReview => 'بانتظار تأكيد الورشة';
+
+  @override
+  String get statePaid => 'مدفوعة';
+
+  @override
+  String get stateRejected => 'محتاج ترفع تاني';
+
+  @override
+  String get stateCancelled => 'ملغية';
 }
