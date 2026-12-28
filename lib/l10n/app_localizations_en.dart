@@ -1117,4 +1117,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String stepOfTotal(String step, String total, String name) {
     return 'Step $step of $total · $name';
   }
+
+  @override
+  String get tellUsWhatMatters =>
+      'Tell us what matters most and the budget you have in mind. All optional — leave blank what you don\'t know.';
+
+  @override
+  String get whatMattersMost => 'What matters most?';
+
+  @override
+  String get roughBudget => 'Rough budget';
+
+  @override
+  String get orEnterExactAmount => 'Or enter your exact amount';
+
+  @override
+  String get from => 'From';
+
+  @override
+  String get text => 'To';
+
+  @override
+  String get leaveThemBlankIf =>
+      'Leave them blank if you don\'t know — it\'s optional.';
+
+  @override
+  String get continueReview => 'Continue to review';
 }

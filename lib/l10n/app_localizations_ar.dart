@@ -1105,4 +1105,29 @@ class AppLocalizationsAr extends AppLocalizations {
   String stepOfTotal(String step, String total, String name) {
     return 'الخطوة $step من $total · $name';
   }
+
+  @override
+  String get tellUsWhatMatters =>
+      'قولنا إيه الأهم بالنسبالك، والمبلغ اللي في دماغك. كله اختياري — اللي مش عارفه سيبه فاضي.';
+
+  @override
+  String get whatMattersMost => 'إيه الأهم بالنسبالك؟';
+
+  @override
+  String get roughBudget => 'الميزانية التقريبية';
+
+  @override
+  String get orEnterExactAmount => 'أو اكتب مبلغك بالظبط';
+
+  @override
+  String get from => 'من';
+
+  @override
+  String get text => 'إلى';
+
+  @override
+  String get leaveThemBlankIf => 'اتركهم فاضيين لو مش عارف — مش شرط.';
+
+  @override
+  String get continueReview => 'كمّل للمراجعة';
 }

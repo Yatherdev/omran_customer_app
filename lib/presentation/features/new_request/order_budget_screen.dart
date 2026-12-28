@@ -21,6 +21,9 @@ import 'journey_steps.dart';
 import 'section_content.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_dialogs.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../core/formatters.dart';
+import 'section_localization.dart';
 
 class OrderBudgetScreen extends ConsumerStatefulWidget {
   const OrderBudgetScreen({super.key, required this.requestId});
@@ -120,6 +123,9 @@ class _OrderBudgetScreenState extends ConsumerState<OrderBudgetScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final isEnglish = l10n.localeName == 'en';
+    final f = AppFormats.of(l10n.localeName);
     // اشتراك في الكنترولر: أي تغيير في الطلب بيرسم الشاشة تاني.
     // الاشتراك في اللي الشاشة بترسمه بس: تغيّر «بيتحفظ/اتحفظ» في الهيدر
     // مش بيعيد بناء الشاشة كلها مع كل دوسة.
@@ -127,7 +133,7 @@ class _OrderBudgetScreenState extends ConsumerState<OrderBudgetScreen> {
 
     final plan = journeyPlan;
     return AppFlowScaffold(
-      title: 'الأولويات والميزانية',
+      title: l10n.stepPrioritiesBudget,
       // العدد من الخطة الواحدة؛ ولو الطلب لسه بيتقري مفيش شريط مخمّن.
       steps: plan.bar,
       step: plan.stepOf(JourneyPlan.budgetKey),
@@ -145,19 +151,19 @@ class _OrderBudgetScreenState extends ConsumerState<OrderBudgetScreen> {
           : Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const AppHero(
-            title: 'الأولويات والميزانية',
+          AppHero(
+            title: l10n.stepPrioritiesBudget,
             message:
-                'قولنا إيه الأهم بالنسبالك، والمبلغ اللي في دماغك. كله اختياري — اللي مش عارفه سيبه فاضي.',
+                l10n.tellUsWhatMatters,
           ),
           const SizedBox(height: AppSpace.x4),
-          const AppSectionLabel('إيه الأهم بالنسبالك؟'),
+          AppSectionLabel(l10n.whatMattersMost),
           const SizedBox(height: AppSpace.x2),
           for (final p in kPriorities)
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpace.blockGap),
               child: AppLevelCard(
-                title: p,
+                title: isEnglish ? englishLabel(p) : p,
                 caption: '',
                 selected: _priorities.contains(p),
                 onTap: () => setState(() {
@@ -168,13 +174,13 @@ class _OrderBudgetScreenState extends ConsumerState<OrderBudgetScreen> {
               ),
             ),
           const SizedBox(height: AppSpace.x4),
-          const AppSectionLabel('الميزانية التقريبية'),
+          AppSectionLabel(l10n.roughBudget),
           const SizedBox(height: AppSpace.x2),
           for (final b in kBudgets)
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpace.blockGap),
               child: AppLevelCard(
-                title: b.label,
+                title: isEnglish ? englishLabel(b.label) : b.label,
                 caption: '',
                 selected: _budget == b.key,
                 onTap: () => setState(() {
@@ -187,14 +193,14 @@ class _OrderBudgetScreenState extends ConsumerState<OrderBudgetScreen> {
               ),
             ),
           const SizedBox(height: AppSpace.x4),
-          const AppSectionLabel('أو اكتب مبلغك بالظبط'),
+          AppSectionLabel(l10n.orEnterExactAmount),
           const SizedBox(height: AppSpace.x2),
           Row(
             children: [
               Expanded(
                 child: AppTextField(
                   controller: _min,
-                  hint: 'من',
+                  hint: l10n.from,
                   keyboardType: TextInputType.number,
                 ),
               ),
@@ -202,7 +208,7 @@ class _OrderBudgetScreenState extends ConsumerState<OrderBudgetScreen> {
               Expanded(
                 child: AppTextField(
                   controller: _max,
-                  hint: 'إلى',
+                  hint: l10n.text,
                   keyboardType: TextInputType.number,
                 ),
               ),
@@ -210,17 +216,17 @@ class _OrderBudgetScreenState extends ConsumerState<OrderBudgetScreen> {
           ),
           const SizedBox(height: AppSpace.x2),
           Text(
-            'اتركهم فاضيين لو مش عارف — مش شرط.',
+            l10n.leaveThemBlankIf,
             style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.ink3),
           ),
         ],
       ),
       primary: AppButton(
-        label: 'كمّل للمراجعة',
+        label: l10n.continueReview,
         onPressed: _saving || _loading ? null : _next,
       ),
       secondary: AppButtonSecondary(
-        label: 'رجوع',
+        label: l10n.back,
         onPressed: () => context.pop(),
       ),
     );

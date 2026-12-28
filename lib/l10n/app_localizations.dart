@@ -2239,6 +2239,54 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الخطوة {step} من {total} · {name}'**
   String stepOfTotal(String step, String total, String name);
+
+  /// No description provided for @tellUsWhatMatters.
+  ///
+  /// In ar, this message translates to:
+  /// **'قولنا إيه الأهم بالنسبالك، والمبلغ اللي في دماغك. كله اختياري — اللي مش عارفه سيبه فاضي.'**
+  String get tellUsWhatMatters;
+
+  /// No description provided for @whatMattersMost.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيه الأهم بالنسبالك؟'**
+  String get whatMattersMost;
+
+  /// No description provided for @roughBudget.
+  ///
+  /// In ar, this message translates to:
+  /// **'الميزانية التقريبية'**
+  String get roughBudget;
+
+  /// No description provided for @orEnterExactAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'أو اكتب مبلغك بالظبط'**
+  String get orEnterExactAmount;
+
+  /// No description provided for @from.
+  ///
+  /// In ar, this message translates to:
+  /// **'من'**
+  String get from;
+
+  /// No description provided for @text.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلى'**
+  String get text;
+
+  /// No description provided for @leaveThemBlankIf.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتركهم فاضيين لو مش عارف — مش شرط.'**
+  String get leaveThemBlankIf;
+
+  /// No description provided for @continueReview.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمّل للمراجعة'**
+  String get continueReview;
 }
 
 class _AppLocalizationsDelegate

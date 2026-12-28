@@ -397,5 +397,13 @@
         "type": "String"
       }
     }
-  }
+  },
+  "tellUsWhatMatters": "Tell us what matters most and the budget you have in mind. All optional — leave blank what you don't know.",
+  "whatMattersMost": "What matters most?",
+  "roughBudget": "Rough budget",
+  "orEnterExactAmount": "Or enter your exact amount",
+  "from": "From",
+  "text": "To",
+  "leaveThemBlankIf": "Leave them blank if you don't know — it's optional.",
+  "continueReview": "Continue to review"
 }
