@@ -80,6 +80,14 @@ const stageTitlesAr = {
   'handover': 'التسليم',
 };
 
+/// أسماء المراحل بلغة العميل. العربي هو نفسه stageTitlesAr.
+String stageTitleFor(AppLocalizations l10n, String key) => switch (key) {
+  'manufacturing' => l10n.stageTitleManufacturing,
+  'finishing' => l10n.stageTitleFinishing,
+  'handover' => l10n.stageTitleHandover,
+  _ => stageTitlesAr[key] ?? key,
+};
+
 /// حالة المرحلة من ناحية العميل.
 enum StageState { done, current, next, skipped }
 
@@ -301,8 +309,10 @@ class ProductionSummary {
   final String? engineerMeta;
 
   /// «٢٩ يوم» — كارد «فاضل». null للطلب المتسلّم أو من غير مدة.
-  String? get daysLeft => isDone || totalDays <= 0
+  String? daysLeftLabel(AppLocalizations l10n) => isDone || totalDays <= 0
       ? null
-      : '${formatCountAr(remainingDays)} يوم';
+      : l10n.prodDaysElapsed(
+          AppFormats.of(l10n.localeName).digits(remainingDays),
+        );
 }
 

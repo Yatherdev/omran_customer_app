@@ -120,7 +120,7 @@ class _ProductionBody extends ConsumerWidget {
       progress: summary.progress,
       showProgress: !isDone,
       progressNote: summary.progressNote,
-      daysLeft: summary.daysLeft,
+      daysLeft: summary.daysLeftLabel(l10n),
       deliveryDate: summary.deliveryDate.isEmpty
           ? null
           : summary.deliveryDate,

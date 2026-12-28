@@ -2682,4 +2682,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String prodStageDoneOn(String date) {
     return 'خلصت $date';
   }
+
+  @override
+  String get stageTitleManufacturing => 'التصنيع';
+
+  @override
+  String get stageTitleFinishing => 'التشطيب';
+
+  @override
+  String get stageTitleHandover => 'التسليم';
 }

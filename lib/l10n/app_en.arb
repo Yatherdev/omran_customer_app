@@ -1317,5 +1317,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "stageTitleManufacturing": "Manufacturing",
+  "stageTitleFinishing": "Finishing",
+  "stageTitleHandover": "Delivery"
 }

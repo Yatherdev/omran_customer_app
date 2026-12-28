@@ -2750,4 +2750,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String prodStageDoneOn(String date) {
     return 'Done on $date';
   }
+
+  @override
+  String get stageTitleManufacturing => 'Manufacturing';
+
+  @override
+  String get stageTitleFinishing => 'Finishing';
+
+  @override
+  String get stageTitleHandover => 'Delivery';
 }

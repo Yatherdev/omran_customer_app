@@ -57,10 +57,10 @@ String _stagePageTitle(
 ) {
   final title = loaded == null
       ? null
-      : buildStages(loaded).where((s) => s.key == stageKey).firstOrNull?.title;
+      : buildStages(loaded).where((s) => s.key == stageKey).firstOrNull?.key;
   return title == null
       ? l10n.prodStageDetails
-      : l10n.prodStageDetailsOf(title);
+      : l10n.prodStageDetailsOf(stageTitleFor(l10n, title));
 }
 
 class StageDetailScreen extends ConsumerWidget {
@@ -170,7 +170,10 @@ class _AlbumPage extends StatelessWidget {
         const SizedBox(height: AppSpace.s16),
         _StagePhoto(urls: urls, imageFor: imageFor),
         if (note.isNotEmpty)
-          _StageNoteSection(stageTitle: stage.title, note: note),
+          _StageNoteSection(
+            stageTitle: stageTitleFor(AppLocalizations.of(context), stage.key),
+            note: note,
+          ),
         if (happened.isNotEmpty || expected.isNotEmpty) ...[
           const SizedBox(height: AppSpace.s24),
           _DatesCard(happened: happened, expected: expected),

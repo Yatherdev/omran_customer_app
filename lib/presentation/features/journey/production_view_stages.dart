@@ -326,7 +326,7 @@ class _StageLine extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          stage.title,
+          stageTitleFor(AppLocalizations.of(context), stage.key),
           style: text.body.copyWith(
             color: isCurrent || isDone ? AppColors.heading : AppColors.body,
           ),

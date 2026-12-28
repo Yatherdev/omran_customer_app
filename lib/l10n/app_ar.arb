@@ -1317,5 +1317,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "stageTitleManufacturing": "التصنيع",
+  "stageTitleFinishing": "التشطيب",
+  "stageTitleHandover": "التسليم"
 }

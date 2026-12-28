@@ -5023,6 +5023,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'خلصت {date}'**
   String prodStageDoneOn(String date);
+
+  /// No description provided for @stageTitleManufacturing.
+  ///
+  /// In ar, this message translates to:
+  /// **'التصنيع'**
+  String get stageTitleManufacturing;
+
+  /// No description provided for @stageTitleFinishing.
+  ///
+  /// In ar, this message translates to:
+  /// **'التشطيب'**
+  String get stageTitleFinishing;
+
+  /// No description provided for @stageTitleHandover.
+  ///
+  /// In ar, this message translates to:
+  /// **'التسليم'**
+  String get stageTitleHandover;
 }
 
 class _AppLocalizationsDelegate
