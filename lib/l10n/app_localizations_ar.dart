@@ -3155,4 +3155,50 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get stageNotStarted => 'لم يبدأ';
+
+  @override
+  String get specMaterials => 'الخامات';
+
+  @override
+  String get specStorage => 'التخزين';
+
+  @override
+  String get specNeeds => 'الاحتياجات';
+
+  @override
+  String get specDoors => 'فتح الأبواب';
+
+  @override
+  String get specImportant => 'المهم بالنسبالك';
+
+  @override
+  String get roomDetails => 'تفاصيل الأوضة';
+
+  @override
+  String get roomsDetails => 'تفاصيل الأوض';
+
+  @override
+  String roomTab(Object index) {
+    return 'أوضة $index';
+  }
+
+  @override
+  String oneRoomFields(Object count) {
+    return 'أوضة واحدة · $count حقول';
+  }
+
+  @override
+  String roomsFieldsCount(Object fields, Object rooms) {
+    return '$rooms أوض · $fields حقل';
+  }
+
+  @override
+  String specFieldCm(Object cm, Object label) {
+    return '$label: $cm سم';
+  }
+
+  @override
+  String cmValue(Object cm) {
+    return '$cm سم';
+  }
 }

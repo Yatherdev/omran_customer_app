@@ -1487,5 +1487,17 @@
   "stageProductionDelivery": "التصنيع والتسليم",
   "tapHere": "اضغط هنا",
   "stageNow": "الآن",
-  "stageNotStarted": "لم يبدأ"
+  "stageNotStarted": "لم يبدأ",
+  "specMaterials": "الخامات",
+  "specStorage": "التخزين",
+  "specNeeds": "الاحتياجات",
+  "specDoors": "فتح الأبواب",
+  "specImportant": "المهم بالنسبالك",
+  "roomDetails": "تفاصيل الأوضة",
+  "roomsDetails": "تفاصيل الأوض",
+  "roomTab": "أوضة {index}",
+  "oneRoomFields": "أوضة واحدة · {count} حقول",
+  "roomsFieldsCount": "{rooms} أوض · {fields} حقل",
+  "specFieldCm": "{label}: {cm} سم",
+  "cmValue": "{cm} سم"
 }

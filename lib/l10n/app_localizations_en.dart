@@ -3231,4 +3231,50 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stageNotStarted => 'Not started';
+
+  @override
+  String get specMaterials => 'Materials';
+
+  @override
+  String get specStorage => 'Storage';
+
+  @override
+  String get specNeeds => 'Needs';
+
+  @override
+  String get specDoors => 'Door opening';
+
+  @override
+  String get specImportant => 'What matters to you';
+
+  @override
+  String get roomDetails => 'Room details';
+
+  @override
+  String get roomsDetails => 'Rooms details';
+
+  @override
+  String roomTab(Object index) {
+    return 'Room $index';
+  }
+
+  @override
+  String oneRoomFields(Object count) {
+    return 'One room · $count fields';
+  }
+
+  @override
+  String roomsFieldsCount(Object fields, Object rooms) {
+    return '$rooms rooms · $fields fields';
+  }
+
+  @override
+  String specFieldCm(Object cm, Object label) {
+    return '$label: $cm cm';
+  }
+
+  @override
+  String cmValue(Object cm) {
+    return '$cm cm';
+  }
 }

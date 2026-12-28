@@ -36,12 +36,12 @@ class _RoomsSheetState extends State<_RoomsSheet> {
   bool get _multi => widget.rooms.length > 1;
 
   /// عدد الصفوف المعروضة في الشيت (ثابت لكل أوضة).
-  int get _fieldCount {
+  int _fieldCount(AppLocalizations l10n, AppFormats formats) {
     // عدد الحقول اللي ليها قيمة فعلية، مش عدد صفوف المواصفات المعروضة.
-    if (widget.rooms.isEmpty) return _filledCount(_singleSpecs);
+    if (widget.rooms.isEmpty) return _filledCount(_singleSpecs(l10n, formats));
     var total = 0;
     for (final r in widget.rooms) {
-      total += _filledCount(_roomSpecs(r));
+      total += _filledCount(_roomSpecs(r, l10n, formats));
     }
     return total;
   }
@@ -53,16 +53,19 @@ class _RoomsSheetState extends State<_RoomsSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final formats = AppFormats.of(l10n.localeName);
     final height = MediaQuery.sizeOf(context).height;
     final isSingle = widget.rooms.isEmpty;
     final activeSpecs = isSingle
-        ? _singleSpecs
-        : _roomSpecs(widget.rooms[_tab.clamp(0, widget.rooms.length - 1)]);
+        ? _singleSpecs(l10n, formats)
+        : _roomSpecs(widget.rooms[_tab.clamp(0, widget.rooms.length - 1)],
+            l10n, formats);
     final activeName = isSingle
         ? (widget.singleRoomName ?? '')
         : ((widget.rooms[_tab.clamp(0, widget.rooms.length - 1)]['name_ar']
                   as String?) ??
-              'أوضة ${arDigits(_tab + 1)}');
+              l10n.roomTab(formats.digits(_tab + 1)));
     final activeNotes = isSingle
         ? ((widget.request['notes'] as String?) ?? '').trim()
         : (((widget.rooms[_tab.clamp(0, widget.rooms.length - 1)]['notes']
@@ -86,10 +89,12 @@ class _RoomsSheetState extends State<_RoomsSheet> {
             children: [
               _SheetHandle(),
               _SheetHeader(
-                title: isSingle ? 'تفاصيل الأوضة' : 'تفاصيل الأوض',
+                title: isSingle ? l10n.roomDetails : l10n.roomsDetails,
                 subtitle: isSingle
-                    ? 'أوضة واحدة · ${arDigits(_filledCount(_singleSpecs))} حقول'
-                    : '${arDigits(_roomCount)} أوض · ${arDigits(_fieldCount)} حقل',
+                    ? l10n.oneRoomFields(formats
+                        .digits(_filledCount(_singleSpecs(l10n, formats))))
+                    : l10n.roomsFieldsCount(formats.digits(_roomCount),
+                        formats.digits(_fieldCount(l10n, formats))),
                 onClose: () => Navigator.of(context).pop(),
               ),
               if (_multi) ...[
@@ -99,7 +104,7 @@ class _RoomsSheetState extends State<_RoomsSheet> {
                     rooms: <String>[
                       for (var i = 0; i < widget.rooms.length; i++)
                         (widget.rooms[i]['name_ar'] as String?) ??
-                            'أوضة ${arDigits(i + 1)}',
+                            l10n.roomTab(formats.digits(i + 1)),
                     ],
                     selected: _tab,
                     onSelected: (i) => setState(() => _tab = i),
@@ -123,7 +128,7 @@ class _RoomsSheetState extends State<_RoomsSheet> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      'أوضة ${_twoDigits(_tab + 1)}',
+                      l10n.roomTab(_twoDigits(_tab + 1, formats)),
                       style: AppText.of(context).caption.copyWith(color: AppColors.orange),
                     ),
                     const SizedBox(height: 3),
@@ -156,7 +161,8 @@ class _RoomsSheetState extends State<_RoomsSheet> {
   }
 
   /// مواصفات الأوضة بترتيب ثابت — الفاضي بيظهر «لم يحددها».
-  List<_Spec> _roomSpecs(Map<String, dynamic> room) {
+  List<_Spec> _roomSpecs(
+      Map<String, dynamic> room, AppLocalizations l10n, AppFormats formats) {
     String str(Object? v) {
       final t = v?.toString().trim() ?? '';
       return t;
@@ -170,7 +176,9 @@ class _RoomsSheetState extends State<_RoomsSheet> {
         if (value is Map) {
           final label = value['label'] ?? key;
           final cm = value['value_cm'];
-          if (cm is num) parts.add('$label: ${arDigits(cm)} سم');
+          if (cm is num) {
+            parts.add(l10n.specFieldCm('$label', formats.digits(cm)));
+          }
         }
       });
       return parts.join(' · ');
@@ -192,25 +200,27 @@ class _RoomsSheetState extends State<_RoomsSheet> {
 
     final chairs = room['chairs'];
     return <_Spec>[
-      _Spec('المقاسات', fields()),
-      _Spec('الطراز', str(room['style'])),
-      _Spec('مستوى الخامات', _levelLabels[room['level']] ?? ''),
-      _Spec('المهم بالنسبالك', needs()),
-      _Spec('فتح الأبواب', str(room['doors'])),
-      _Spec('التخزين', kitchenList('storage')),
-      _Spec('الأجهزة الكهربائية', kitchenList('appliances')),
-      _Spec('عدد الكراسي', chairs is num && chairs > 0 ? arDigits(chairs) : ''),
+      _Spec(l10n.stepSizes, fields()),
+      _Spec(l10n.style, str(room['style'])),
+      _Spec(l10n.materialLevel, levelLabelFor(l10n, room['level'])),
+      _Spec(l10n.specImportant, needs()),
+      _Spec(l10n.specDoors, str(room['doors'])),
+      _Spec(l10n.specStorage, kitchenList('storage')),
+      _Spec(l10n.appliances, kitchenList('appliances')),
+      _Spec(l10n.numberChairs,
+          chairs is num && chairs > 0 ? formats.digits(chairs) : ''),
     ];
   }
 
-  List<_Spec> get _singleSpecs {
+  List<_Spec> _singleSpecs(AppLocalizations l10n, AppFormats formats) {
     String fields() {
       if (widget.fieldRows.isEmpty) return '';
       final parts = <String>[];
       for (final row in widget.fieldRows) {
         final label = row['label_ar'] ?? row['field_key'] ?? '';
         final cm = row['value_cm'];
-        parts.add('$label: ${cm is num ? arDigits(cm) : '—'} سم');
+        parts.add(l10n.specFieldCm(
+            '$label', cm is num ? formats.digits(cm) : '—'));
       }
       return parts.join(' · ');
     }
@@ -230,19 +240,21 @@ class _RoomsSheetState extends State<_RoomsSheet> {
         : widget.request['place_ready'];
 
     return <_Spec>[
-      _Spec('المكان', switch (placeReady) {
-        'ready' => 'جاهز للتصنيع',
-        'finishing' => 'لسه تحت التشطيب',
-        'under_construction' => 'تحت الإنشاء',
-        'design_only' => 'تصميم بس',
+      _Spec(l10n.stepPlace, switch (placeReady) {
+        'ready' => l10n.placeReady,
+        'finishing' => l10n.placeFinishing,
+        'under_construction' => l10n.placeUnderConstruction,
+        'design_only' => l10n.placeDesignOnly,
         _ => '',
       }),
-      _Spec('المقاسات', fields()),
-      _Spec('الخامات', _levelLabels[widget.request['level']] ?? ''),
-      _Spec('الاحتياجات', needs()),
+      _Spec(l10n.stepSizes, fields()),
+      _Spec(l10n.specMaterials,
+          levelLabelFor(l10n, widget.request['level'])),
+      _Spec(l10n.specNeeds, needs()),
     ];
   }
 
-  String _twoDigits(int value) =>
-      value < 10 ? '٠${arDigits(value)}' : arDigits(value);
+  String _twoDigits(int value, AppFormats formats) => formats.isArabic
+      ? (value < 10 ? '٠${arDigits(value)}' : arDigits(value))
+      : value.toString().padLeft(2, '0');
 }

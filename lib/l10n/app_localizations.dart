@@ -5875,6 +5875,78 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لم يبدأ'**
   String get stageNotStarted;
+
+  /// No description provided for @specMaterials.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخامات'**
+  String get specMaterials;
+
+  /// No description provided for @specStorage.
+  ///
+  /// In ar, this message translates to:
+  /// **'التخزين'**
+  String get specStorage;
+
+  /// No description provided for @specNeeds.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاحتياجات'**
+  String get specNeeds;
+
+  /// No description provided for @specDoors.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح الأبواب'**
+  String get specDoors;
+
+  /// No description provided for @specImportant.
+  ///
+  /// In ar, this message translates to:
+  /// **'المهم بالنسبالك'**
+  String get specImportant;
+
+  /// No description provided for @roomDetails.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل الأوضة'**
+  String get roomDetails;
+
+  /// No description provided for @roomsDetails.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل الأوض'**
+  String get roomsDetails;
+
+  /// No description provided for @roomTab.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوضة {index}'**
+  String roomTab(Object index);
+
+  /// No description provided for @oneRoomFields.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوضة واحدة · {count} حقول'**
+  String oneRoomFields(Object count);
+
+  /// No description provided for @roomsFieldsCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{rooms} أوض · {fields} حقل'**
+  String roomsFieldsCount(Object fields, Object rooms);
+
+  /// No description provided for @specFieldCm.
+  ///
+  /// In ar, this message translates to:
+  /// **'{label}: {cm} سم'**
+  String specFieldCm(Object cm, Object label);
+
+  /// No description provided for @cmValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'{cm} سم'**
+  String cmValue(Object cm);
 }
 
 class _AppLocalizationsDelegate

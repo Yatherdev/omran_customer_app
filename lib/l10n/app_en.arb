@@ -1487,5 +1487,17 @@
   "stageProductionDelivery": "Production and delivery",
   "tapHere": "Tap here",
   "stageNow": "Now",
-  "stageNotStarted": "Not started"
+  "stageNotStarted": "Not started",
+  "specMaterials": "Materials",
+  "specStorage": "Storage",
+  "specNeeds": "Needs",
+  "specDoors": "Door opening",
+  "specImportant": "What matters to you",
+  "roomDetails": "Room details",
+  "roomsDetails": "Rooms details",
+  "roomTab": "Room {index}",
+  "oneRoomFields": "One room · {count} fields",
+  "roomsFieldsCount": "{rooms} rooms · {fields} fields",
+  "specFieldCm": "{label}: {cm} cm",
+  "cmValue": "{cm} cm"
 }

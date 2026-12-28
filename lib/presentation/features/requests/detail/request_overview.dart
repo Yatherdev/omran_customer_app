@@ -31,12 +31,15 @@ part 'request_overview_rooms_sheet.dart';
 part 'request_overview_photos_sheet.dart';
 part 'request_overview_sheet_widgets.dart';
 
-const Map<String, String> _levelLabels = <String, String>{
-  'economy': 'اقتصادي',
-  'balanced': 'متوازن',
-  'premium': 'فاخر',
-  'recommend': 'رشّح لي الأنسب',
-};
+/// اسم مستوى الخامات باللغة اللي العميل شايفها.
+String levelLabelFor(AppLocalizations l10n, Object? dbValue) =>
+    switch (dbValue) {
+      'economy' => l10n.levelEconomy,
+      'balanced' => l10n.levelBalanced,
+      'premium' => l10n.levelPremium,
+      'recommend' => l10n.levelRecommend,
+      _ => '',
+    };
 
 const double _roomsSubGap = 14;
 
