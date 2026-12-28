@@ -2863,4 +2863,83 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get prodContactSupervisor => 'تواصل مع المشرف الفني';
+
+  @override
+  String docDaysValue(Object days) {
+    return '$days يوم';
+  }
+
+  @override
+  String docWarrantyMonths(Object months) {
+    return '$months شهر';
+  }
+
+  @override
+  String get docContractTotal => 'إجمالي العقد';
+
+  @override
+  String get docDeposit => 'المقدم';
+
+  @override
+  String get docRemaining => 'الباقي';
+
+  @override
+  String get docItemColumn => 'البند';
+
+  @override
+  String get docValueColumn => 'القيمة';
+
+  @override
+  String get docPartiesSection => 'طرفا العقد';
+
+  @override
+  String get docSubjectSection => 'موضوع العقد';
+
+  @override
+  String get docScopeSection => 'نطاق الأعمال';
+
+  @override
+  String get docTermsSection => 'البنود والشروط';
+
+  @override
+  String get docMoneySection => 'المبالغ والسداد';
+
+  @override
+  String get docContractNumber => 'رقم العقد';
+
+  @override
+  String get docPartyFirst => 'الطرف الأول — الورشة';
+
+  @override
+  String get docPartySecond => 'الطرف الثاني — العميل';
+
+  @override
+  String get docWorkshopPhone => 'التليفون';
+
+  @override
+  String get docClientPhone => 'الهاتف';
+
+  @override
+  String get docScopeRow => 'الوحدة / الأعمال';
+
+  @override
+  String get docExpectedDeliveryDate => 'تاريخ التسليم المتوقع';
+
+  @override
+  String get docReplacement => 'الاستبدال';
+
+  @override
+  String get docSignedStamp => 'عقد موقّع';
+
+  @override
+  String get docAwaitingSignature => 'بانتظار التوقيع';
+
+  @override
+  String get docStateUnderReview => 'بانتظار التأكيد';
+
+  @override
+  String get docStateCheckPayments => 'اتأكد من صفحة الدفعات';
+
+  @override
+  String get docStateLater => 'لاحقًا';
 }

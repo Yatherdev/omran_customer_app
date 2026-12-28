@@ -284,7 +284,11 @@ class _ContractPage extends StatelessWidget {
       );
     }
 
-    final doc = ContractDocumentData.fromApi(data, companyName: workshopName);
+    final doc = ContractDocumentData.fromApi(
+      data,
+      l10n: l10n,
+      companyName: workshopName,
+    );
     final signed = doc.signed;
 
     return LayoutBuilder(

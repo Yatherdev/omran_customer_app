@@ -2935,4 +2935,83 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prodContactSupervisor => 'Contact the technical supervisor';
+
+  @override
+  String docDaysValue(Object days) {
+    return '$days days';
+  }
+
+  @override
+  String docWarrantyMonths(Object months) {
+    return '$months months';
+  }
+
+  @override
+  String get docContractTotal => 'Contract total';
+
+  @override
+  String get docDeposit => 'Deposit';
+
+  @override
+  String get docRemaining => 'Remaining';
+
+  @override
+  String get docItemColumn => 'Item';
+
+  @override
+  String get docValueColumn => 'Amount';
+
+  @override
+  String get docPartiesSection => 'Contract parties';
+
+  @override
+  String get docSubjectSection => 'Contract subject';
+
+  @override
+  String get docScopeSection => 'Scope of work';
+
+  @override
+  String get docTermsSection => 'Terms and conditions';
+
+  @override
+  String get docMoneySection => 'Amounts and payment';
+
+  @override
+  String get docContractNumber => 'Contract number';
+
+  @override
+  String get docPartyFirst => 'First party — the workshop';
+
+  @override
+  String get docPartySecond => 'Second party — the client';
+
+  @override
+  String get docWorkshopPhone => 'Phone';
+
+  @override
+  String get docClientPhone => 'Phone';
+
+  @override
+  String get docScopeRow => 'Unit / work';
+
+  @override
+  String get docExpectedDeliveryDate => 'Expected delivery date';
+
+  @override
+  String get docReplacement => 'Replacement';
+
+  @override
+  String get docSignedStamp => 'Signed contract';
+
+  @override
+  String get docAwaitingSignature => 'Awaiting signature';
+
+  @override
+  String get docStateUnderReview => 'Awaiting confirmation';
+
+  @override
+  String get docStateCheckPayments => 'Check the payments page';
+
+  @override
+  String get docStateLater => 'Later';
 }

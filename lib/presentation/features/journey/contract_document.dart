@@ -5,6 +5,7 @@ import '../../../core/json_num.dart';
 import '../../../core/payment_names.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/workshop_info.dart';
+import '../../../l10n/app_localizations.dart';
 
 // THE contract document.
 //
@@ -17,16 +18,16 @@ import '../../../core/workshop_info.dart';
 /// عرض الورقة بتصميمها — الشاشة بتصغّرها على عرض الموبايل.
 const double kContractDocDesignWidth = 358.0;
 
-String _money(num? n) => formatEgp(n).isEmpty ? '—' : formatEgp(n);
-String _num(num? n) => formatNumberAr(n);
+String _money(AppFormats f, num? n) => f.egp(n).isEmpty ? '—' : f.egp(n);
+String _num(AppFormats f, num? n) => f.number(n);
 /// التاريخ بنفس دالة التطبيق بالحرف — نفس ورقة العرض.
 ///
 /// `formatDateAr` بتطلع «٢٣ ديسمبر ٢٠٢٦» وفي سطر عربي اليوم بيقعد جنب
 /// الليبل (على اليمين) والسنة على الشمال، وده اللي ورقة العرض بتعمله.
 /// أي عزل أو RLM زيادة بيقلب الترتيب ويخلي السنة جنب الليبل — فمفيش.
-String _date(String? iso) {
+String _date(AppFormats f, String? iso) {
   if (iso == null || iso.isEmpty) return '—';
-  final out = formatDateAr(iso);
+  final out = f.date(iso);
   return out.isEmpty ? '—' : out;
 }
 
@@ -49,13 +50,17 @@ class ContractDocInstalment {
     required this.title,
     required this.percent,
     required this.amount,
-    required this.stateAr,
+    required this.state,
+    required this.paid,
   });
 
   final String title;
   final int? percent;
   final double? amount;
-  final String stateAr;
+
+  /// 'paid' / 'under_review' / 'rejected' / 'unknown' / 'due' / 'later'.
+  final String state;
+  final bool paid;
 }
 
 /// كل اللي الورقة بتطبعه، بترتيب طبعه.
@@ -117,8 +122,10 @@ class ContractDocumentData {
   /// من غير اختراع: اللي مش في البيانات بيطلع «—».
   factory ContractDocumentData.fromApi(
     Map<String, dynamic> wrapper, {
+    required AppLocalizations l10n,
     String companyName = '',
   }) {
+    final formats = AppFormats.of(l10n.localeName);
     final c = (wrapper['contract'] as Map?)?.cast<String, dynamic>() ?? {};
 
     final lines = <ContractDocLine>[
@@ -138,10 +145,14 @@ class ContractDocumentData {
       for (final p in rawPayments)
         if ((asDoubleOrNull(p['amount_egp']) ?? 0) > 0)
           ContractDocInstalment(
-            title: paymentKindTitle(p['kind'] as String? ?? ''),
+            title: paymentKindTitleFor(
+              p['kind'] as String? ?? '',
+              isArabic: formats.isArabic,
+            ),
             percent: asIntOrNull(p['percent']),
             amount: asDoubleOrNull(p['amount_egp']),
-            stateAr: _paymentState(p),
+            state: _paymentState(l10n, p),
+            paid: _paymentStateKey(p) == 'paid',
           ),
     ];
 
@@ -162,7 +173,7 @@ class ContractDocumentData {
       warranty: warrantyText.isNotEmpty
           ? warrantyText
           : (warrantyMonths != null && warrantyMonths > 0
-              ? '${formatCountAr(warrantyMonths)} شهر'
+              ? l10n.docWarrantyMonths(formats.digits(warrantyMonths))
               : ''),
       replacementDays: asIntOrNull(c['replacement_days']),
       lines: lines,
@@ -179,19 +190,34 @@ class ContractDocumentData {
   }
 }
 
-/// «مدفوعة» / «بانتظار التأكيد» — نفس كلام شاشة الدفعات.
-String _paymentState(Map<dynamic, dynamic> p) {
+/// حالة الدفعة على الورقة — نفس كلام شاشة الدفعات.
+String _paymentState(AppLocalizations l10n, Map<dynamic, dynamic> p) {
   switch (p['state'] as String?) {
     case 'paid':
-      return 'مدفوعة';
+      return l10n.statePaid;
     case 'under_review':
-      return 'بانتظار التأكيد';
+      return l10n.docStateUnderReview;
     case 'rejected':
-      return 'محتاج ترفع تاني';
+      return l10n.stateRejected;
     case 'unknown':
-      return 'اتأكد من صفحة الدفعات';
+      return l10n.docStateCheckPayments;
     default:
-      return p['due_now'] == true ? 'مستحقة' : 'لاحقًا';
+      return p['due_now'] == true ? l10n.stateDue : l10n.docStateLater;
+  }
+}
+
+String _paymentStateKey(Map<dynamic, dynamic> p) {
+  switch (p['state'] as String?) {
+    case 'paid':
+      return 'paid';
+    case 'under_review':
+      return 'under_review';
+    case 'rejected':
+      return 'rejected';
+    case 'unknown':
+      return 'unknown';
+    default:
+      return p['due_now'] == true ? 'due' : 'later';
   }
 }
 
@@ -222,6 +248,7 @@ class ContractDocument extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final d = data;
+    final l10n = AppLocalizations.of(context);
     return DefaultTextStyle(
       style: TextStyle(
         fontFamily: AppText.sans,
@@ -239,27 +266,27 @@ class ContractDocument extends StatelessWidget {
             const SizedBox(height: 8),
             Container(height: 0.94, color: AppColors.primary),
             const SizedBox(height: 9.02),
-            const _SectionLabel(text: 'طرفا العقد'),
+            _SectionLabel(text: l10n.docPartiesSection),
             const SizedBox(height: 5.26),
             _Parties(data: d),
             const SizedBox(height: 9.02),
-            const _SectionLabel(text: 'موضوع العقد'),
+            _SectionLabel(text: l10n.docSubjectSection),
             const SizedBox(height: 5.26),
             _Facts(data: d),
             if (d.lines.isNotEmpty) ...[
               const SizedBox(height: 9.02),
-              const _SectionLabel(text: 'نطاق الأعمال'),
+              _SectionLabel(text: l10n.docScopeSection),
               const SizedBox(height: 4.51),
               _Items(lines: d.lines),
             ],
             if (d.clauses.isNotEmpty) ...[
               const SizedBox(height: 9.02),
-              const _SectionLabel(text: 'البنود والشروط'),
+              _SectionLabel(text: l10n.docTermsSection),
               const SizedBox(height: 5.26),
               _Clauses(clauses: d.clauses),
             ],
             const SizedBox(height: 9.02),
-            const _SectionLabel(text: 'المبالغ والسداد'),
+            _SectionLabel(text: l10n.docMoneySection),
             const SizedBox(height: 4.51),
             _Money(data: d),
             const SizedBox(height: 10.53),
@@ -284,6 +311,8 @@ class _Head extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final formats = AppFormats.of(l10n.localeName);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -318,14 +347,17 @@ class _Head extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _metaLine(context, 'رقم العقد',
+                  _metaLine(context, l10n.docContractNumber,
                       data.number.isEmpty ? '—' : ltrIsolate(data.number)),
                   const SizedBox(height: 4),
                   _metaLine(
-                      context, 'التاريخ', _date(data.issuedAt?.toIso8601String())),
+                      context,
+                      l10n.dateLabel,
+                      _date(formats, data.issuedAt?.toIso8601String())),
                   if (data.orderNumber.isNotEmpty) ...[
                     const SizedBox(height: 4),
-                    _metaLine(context, 'رقم الطلب', ltrIsolate(data.orderNumber)),
+                    _metaLine(
+                        context, l10n.orderNumber, ltrIsolate(data.orderNumber)),
                   ],
                 ],
               ),
@@ -338,7 +370,7 @@ class _Head extends StatelessWidget {
             const Expanded(child: _TitleRule()),
             const SizedBox(width: 12),
             Text(
-              'عقد تنفيذ',
+              l10n.docTitle,
               style: TextStyle(
                 fontFamily: AppText.sans,
                 fontSize: context.sizes.f(19),
@@ -426,15 +458,17 @@ class _Parties extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final formats = AppFormats.of(l10n.localeName);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(child: _head(context, 'الطرف الأول — الورشة')),
+            Expanded(child: _head(context, l10n.docPartyFirst)),
             const SizedBox(width: 24),
-            Expanded(child: _head(context, 'الطرف الثاني — العميل')),
+            Expanded(child: _head(context, l10n.docPartySecond)),
           ],
         ),
         const SizedBox(height: 4),
@@ -447,13 +481,13 @@ class _Parties extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _line(context, 'الاسم', data.companyName),
-                  _line(context, 'العنوان', data.companyAddress),
+                  _line(context, l10n.docName, data.companyName),
+                  _line(context, l10n.docAddress, data.companyAddress),
                   _line(
                     context,
-                    'التليفون',
-                    '${toArabicDigits(data.companyPhone1)}\n'
-                    '${toArabicDigits(data.companyPhone2)}',
+                    l10n.docWorkshopPhone,
+                    '${formats.digits(data.companyPhone1)}\n'
+                    '${formats.digits(data.companyPhone2)}',
                   ),
                 ],
               ),
@@ -463,13 +497,13 @@ class _Parties extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _line(context, 'الاسم', data.customerName),
+                  _line(context, l10n.docName, data.customerName),
                   _line(
                     context,
-                    'الهاتف',
+                    l10n.docClientPhone,
                     data.customerPhone.isEmpty
                         ? ''
-                        : toArabicDigits(data.customerPhone),
+                        : formats.digits(data.customerPhone),
                     ltr: true,
                   ),
                 ],
@@ -561,21 +595,26 @@ class _Facts extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final formats = AppFormats.of(l10n.localeName);
     return Column(
       children: [
-        _row(context, 'الوحدة / الأعمال', data.productLine),
+        _row(context, l10n.docScopeRow, data.productLine),
         _row(
           context,
-          'مدة التنفيذ',
-          (data.leadDays ?? 0) > 0 ? '${_num(data.leadDays)} يوم' : '',
+          l10n.docExecutionPeriod,
+          (data.leadDays ?? 0) > 0
+              ? l10n.docDaysValue(_num(formats, data.leadDays))
+              : '',
         ),
-        _row(context, 'تاريخ التسليم المتوقع', _date(data.deliveryDate)),
-        _row(context, 'الضمان', data.warranty),
+        _row(context, l10n.docExpectedDeliveryDate,
+            _date(formats, data.deliveryDate)),
+        _row(context, l10n.docWarranty, data.warranty),
         _row(
           context,
-          'الاستبدال',
+          l10n.docReplacement,
           (data.replacementDays ?? 0) > 0
-              ? '${_num(data.replacementDays)} يوم'
+              ? l10n.docDaysValue(_num(formats, data.replacementDays))
               : '',
         ),
       ],
@@ -639,15 +678,18 @@ class _Items extends StatelessWidget {
           children: [
             Expanded(
               flex: 5,
-              child: Text('البند', style: _head(context)),
+              child: Text(AppLocalizations.of(context).docItemColumn,
+                  style: _head(context)),
             ),
             Expanded(
               flex: 2,
-              child: Text('الكمية', textAlign: TextAlign.center, style: _head(context)),
+              child: Text(AppLocalizations.of(context).quantityLabel,
+                  textAlign: TextAlign.center, style: _head(context)),
             ),
             Expanded(
               flex: 3,
-              child: Text('القيمة', textAlign: TextAlign.end, style: _head(context)),
+              child: Text(AppLocalizations.of(context).docValueColumn,
+                  textAlign: TextAlign.end, style: _head(context)),
             ),
           ],
         ),
@@ -683,7 +725,10 @@ class _Items extends StatelessWidget {
                   child: Directionality(
                     textDirection: TextDirection.ltr,
                     child: Text(
-                      (lines[i].qty ?? 0) > 0 ? _num(lines[i].qty) : '—',
+                      (lines[i].qty ?? 0) > 0
+                          ? _num(AppFormats.of(
+                              AppLocalizations.of(context).localeName), lines[i].qty)
+                          : '—',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontFamily: AppText.sans,
@@ -698,7 +743,11 @@ class _Items extends StatelessWidget {
                   child: Directionality(
                     textDirection: TextDirection.ltr,
                     child: Text(
-                      (lines[i].amount ?? 0) > 0 ? _num(lines[i].amount) : '—',
+                      (lines[i].amount ?? 0) > 0
+                          ? _num(AppFormats.of(
+                              AppLocalizations.of(context).localeName),
+                              lines[i].amount)
+                          : '—',
                       textAlign: TextAlign.start,
                       style: TextStyle(
                         fontFamily: AppText.sans,
@@ -786,14 +835,16 @@ class _Money extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final formats = AppFormats.of(l10n.localeName);
     return Column(
       children: [
         Container(height: 1.316, color: AppColors.primary),
         const SizedBox(height: 4.51),
         _line(
           context,
-          label: 'إجمالي العقد',
-          value: _money(data.total),
+          label: l10n.docContractTotal,
+          value: _money(formats, data.total),
           loud: true,
         ),
         if (data.instalments.isNotEmpty)
@@ -802,12 +853,13 @@ class _Money extends StatelessWidget {
                 last: i == data.instalments.length - 1)
         else ...[
           if (data.deposit != null)
-            _line(context, label: 'المقدم', value: _money(data.deposit)),
+            _line(context, label: l10n.docDeposit,
+                value: _money(formats, data.deposit)),
           if (data.balance != null)
             _line(
               context,
-              label: 'الباقي',
-              value: _money(data.balance),
+              label: l10n.docRemaining,
+              value: _money(formats, data.balance),
               last: true,
             ),
         ],
@@ -845,20 +897,21 @@ class _Money extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                _money(p.amount),
+                _money(AppFormats.of(AppLocalizations.of(context).localeName),
+                    p.amount),
                 style: TextStyle(
                   fontFamily: AppText.sans,
                   fontSize: context.sizes.f(11),
                   color: AppColors.body,
                 ),
               ),
-              if (p.stateAr.isNotEmpty)
+              if (p.state.isNotEmpty)
                 Text(
-                  p.stateAr,
+                  p.state,
                   style: TextStyle(
                     fontFamily: AppText.sans,
                     fontSize: context.sizes.f(8),
-                    color: p.stateAr == 'مدفوعة'
+                    color: p.paid
                         ? AppColors.success
                         : AppColors.quietText,
                   ),
@@ -954,13 +1007,16 @@ class _Signatures extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          'عن عمران — التوقيع',
+                          AppLocalizations.of(context).docForOmranSignature,
                           maxLines: 1,
                           style: _caption(context),
                         ),
                       ),
                       Text(
-                        _date(data.issuedAt?.toIso8601String()),
+                        _date(
+                            AppFormats.of(
+                                AppLocalizations.of(context).localeName),
+                            data.issuedAt?.toIso8601String()),
                         style: _caption(context),
                       ),
                     ],
@@ -1000,15 +1056,18 @@ class _Signatures extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          'توقيع العميل',
+                          AppLocalizations.of(context).docClientSignature,
                           maxLines: 1,
                           style: _caption(context),
                         ),
                       ),
                       Text(
                         data.signed
-                            ? _date(data.signedAt?.toIso8601String())
-                            : 'التاريخ',
+                            ? _date(
+                                AppFormats.of(
+                                    AppLocalizations.of(context).localeName),
+                                data.signedAt?.toIso8601String())
+                            : AppLocalizations.of(context).dateLabel,
                         style: _caption(context),
                       ),
                     ],
@@ -1051,7 +1110,9 @@ class _Stamp extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            signed ? 'عقد موقّع' : 'بانتظار التوقيع',
+            signed
+                ? AppLocalizations.of(context).docSignedStamp
+                : AppLocalizations.of(context).docAwaitingSignature,
             style: TextStyle(
               fontFamily: AppText.sans,
               fontSize: context.sizes.f(9),
@@ -1069,7 +1130,8 @@ class _Stamp extends StatelessWidget {
             ),
           ),
           Text(
-            _date(date?.toIso8601String()),
+            _date(AppFormats.of(AppLocalizations.of(context).localeName),
+                date?.toIso8601String()),
             style: TextStyle(
               fontFamily: AppText.sans,
               fontSize: context.sizes.f(7.5),

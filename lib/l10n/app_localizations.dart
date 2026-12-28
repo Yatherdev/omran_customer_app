@@ -5359,6 +5359,156 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تواصل مع المشرف الفني'**
   String get prodContactSupervisor;
+
+  /// No description provided for @docDaysValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'{days} يوم'**
+  String docDaysValue(Object days);
+
+  /// No description provided for @docWarrantyMonths.
+  ///
+  /// In ar, this message translates to:
+  /// **'{months} شهر'**
+  String docWarrantyMonths(Object months);
+
+  /// No description provided for @docContractTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي العقد'**
+  String get docContractTotal;
+
+  /// No description provided for @docDeposit.
+  ///
+  /// In ar, this message translates to:
+  /// **'المقدم'**
+  String get docDeposit;
+
+  /// No description provided for @docRemaining.
+  ///
+  /// In ar, this message translates to:
+  /// **'الباقي'**
+  String get docRemaining;
+
+  /// No description provided for @docItemColumn.
+  ///
+  /// In ar, this message translates to:
+  /// **'البند'**
+  String get docItemColumn;
+
+  /// No description provided for @docValueColumn.
+  ///
+  /// In ar, this message translates to:
+  /// **'القيمة'**
+  String get docValueColumn;
+
+  /// No description provided for @docPartiesSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'طرفا العقد'**
+  String get docPartiesSection;
+
+  /// No description provided for @docSubjectSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'موضوع العقد'**
+  String get docSubjectSection;
+
+  /// No description provided for @docScopeSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'نطاق الأعمال'**
+  String get docScopeSection;
+
+  /// No description provided for @docTermsSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'البنود والشروط'**
+  String get docTermsSection;
+
+  /// No description provided for @docMoneySection.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبالغ والسداد'**
+  String get docMoneySection;
+
+  /// No description provided for @docContractNumber.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم العقد'**
+  String get docContractNumber;
+
+  /// No description provided for @docPartyFirst.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطرف الأول — الورشة'**
+  String get docPartyFirst;
+
+  /// No description provided for @docPartySecond.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطرف الثاني — العميل'**
+  String get docPartySecond;
+
+  /// No description provided for @docWorkshopPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'التليفون'**
+  String get docWorkshopPhone;
+
+  /// No description provided for @docClientPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'الهاتف'**
+  String get docClientPhone;
+
+  /// No description provided for @docScopeRow.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوحدة / الأعمال'**
+  String get docScopeRow;
+
+  /// No description provided for @docExpectedDeliveryDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ التسليم المتوقع'**
+  String get docExpectedDeliveryDate;
+
+  /// No description provided for @docReplacement.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاستبدال'**
+  String get docReplacement;
+
+  /// No description provided for @docSignedStamp.
+  ///
+  /// In ar, this message translates to:
+  /// **'عقد موقّع'**
+  String get docSignedStamp;
+
+  /// No description provided for @docAwaitingSignature.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار التوقيع'**
+  String get docAwaitingSignature;
+
+  /// No description provided for @docStateUnderReview.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار التأكيد'**
+  String get docStateUnderReview;
+
+  /// No description provided for @docStateCheckPayments.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتأكد من صفحة الدفعات'**
+  String get docStateCheckPayments;
+
+  /// No description provided for @docStateLater.
+  ///
+  /// In ar, this message translates to:
+  /// **'لاحقًا'**
+  String get docStateLater;
 }
 
 class _AppLocalizationsDelegate
