@@ -129,7 +129,12 @@ ShareSheet buildShareSheet({
   required List<Map<String, dynamic>> fieldRows,
   required List<RequestPhoto> photos,
   Map<String, dynamic>? requestPayload,
+  /// اسم أوضة لسه من غير اسم، واسم الطلب اللي مفيش فيه أوض — باللغة اللي
+  /// بيتعرض بيها. الافتراضي هو النص العربي القديم بالظبط.
+  String Function(int index)? roomNameFallback,
+  String requestNameFallback = 'طلبك',
 }) {
+  final roomFallback = roomNameFallback ?? (int i) => 'أوضة ${i + 1}';
   final payloadRooms = _payloadRooms(requestPayload);
   final section = _sectionName(requestPayload);
 
@@ -152,7 +157,7 @@ ShareSheet buildShareSheet({
       final name = _firstNonEmpty(<Object?>[
         _categoryName(row),
         payload?['name_ar'],
-        'أوضة ${i + 1}',
+        roomFallback(i),
       ]);
       final notes = _firstNonEmpty(<Object?>[
         row['notes_ar'],
@@ -183,7 +188,7 @@ ShareSheet buildShareSheet({
       final room = payloadRooms[i];
       rooms.add(
         ShareRoom(
-          name: _firstNonEmpty(<Object?>[room['name_ar'], 'أوضة ${i + 1}']),
+          name: _firstNonEmpty(<Object?>[room['name_ar'], roomFallback(i)]),
           notes: _firstNonEmpty(<Object?>[room['notes']]),
           placeReady: sharePlaceReadyLabel(
             _firstNonEmpty(<Object?>[room['place_ready']]),
@@ -202,7 +207,7 @@ ShareSheet buildShareSheet({
     // مفيش أوض خالص: سطر واحد باسم القسم، ومقاسات على مستوى الطلب.
     rooms.add(
       ShareRoom(
-        name: section.isEmpty ? 'طلبك' : section,
+        name: section.isEmpty ? requestNameFallback : section,
         notes: _firstNonEmpty(<Object?>[requestPayload?['notes']]),
         placeReady: sharePlaceReadyLabel(
           _firstNonEmpty(<Object?>[requestPayload?['place_ready']]),

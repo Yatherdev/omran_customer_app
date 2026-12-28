@@ -79,7 +79,9 @@ class _ReceiptSheet extends StatelessWidget {
     );
     final s = Sizes.of(context);
     final text = AppPrint.of(context);
-    final date = formatDateAr(receipt.paidAt ?? receipt.issuedAt);
+    final date = AppFormats.of(
+      AppLocalizations.of(context).localeName,
+    ).date(receipt.paidAt ?? receipt.issuedAt);
 
     return Container(
       decoration: BoxDecoration(
@@ -194,7 +196,7 @@ class _ReceiptSheet extends StatelessWidget {
                         fit: BoxFit.scaleDown,
                         alignment: AlignmentDirectional.centerStart,
                         child: Text(
-                          formatEgp(receipt.amountEgp),
+                          AppFormats.of(AppLocalizations.of(context).localeName).egp(receipt.amountEgp),
                           style: text.amount.copyWith(
                             color: AppColors.heading,
                             fontFamily: AppText.sans,
@@ -220,10 +222,10 @@ class _ReceiptSheet extends StatelessWidget {
           _Kv(label: AppLocalizations.of(context).clientLabel, value: receipt.customerName),
           _Kv(label: AppLocalizations.of(context).paymentKindLabel, value: kindLabel(AppLocalizations.of(context), receipt.kind)),
           _Kv(label: AppLocalizations.of(context).paymentMethodLabel, value: methodLabel(AppLocalizations.of(context), receipt.method)),
-          _Kv(label: AppLocalizations.of(context).orderTotalLabel, value: formatEgp(receipt.orderTotalEgp)),
+          _Kv(label: AppLocalizations.of(context).orderTotalLabel, value: AppFormats.of(AppLocalizations.of(context).localeName).egp(receipt.orderTotalEgp)),
           _Kv(
             label: AppLocalizations.of(context).remainingAfterPayment,
-            value: formatEgp(receipt.orderRemainingEgp),
+            value: AppFormats.of(AppLocalizations.of(context).localeName).egp(receipt.orderRemainingEgp),
           ),
           SizedBox(height: s.d(12)),
           Text(

@@ -3922,4 +3922,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String orderPdfSizeValue(Object value) {
     return '$value cm';
   }
+
+  @override
+  String get receiptStampSignature => 'Omran stamp and signature';
+
+  @override
+  String get receiptPaidWithThis => 'Paid with this receipt';
+
+  @override
+  String shareRoomFallback(int n) {
+    return 'Room $n';
+  }
+
+  @override
+  String get shareRequestFallback => 'Your request';
 }

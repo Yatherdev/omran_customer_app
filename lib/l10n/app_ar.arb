@@ -1689,5 +1689,26 @@
   "orderPdfPhotos": "صورك",
   "orderPdfFooter": "الورقة دي فيها اللي كتبته واختارته ورفعته. مفيش أسعار هنا — العرض بيطلع بعد المراجعة الفنية.",
   "orderPdfRequestLine": "طلب رقم {number}",
-  "orderPdfSizeValue": "{value} سم"
+  "orderPdfSizeValue": "{value} سم",
+  "receiptStampSignature": "ختم وتوقيع عمران",
+  "@receiptStampSignature": {
+    "description": "Receipt signature box on the printed A4 receipt."
+  },
+  "receiptPaidWithThis": "المدفوع بهذا الإيصال",
+  "@receiptPaidWithThis": {
+    "description": "Receipt summary column: the amount paid by this receipt."
+  },
+  "shareRoomFallback": "أوضة {n}",
+  "@shareRoomFallback": {
+    "description": "Name of a room the customer did not name.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "shareRequestFallback": "طلبك",
+  "@shareRequestFallback": {
+    "description": "Name for the request when it has no rooms and no section."
+  }
 }

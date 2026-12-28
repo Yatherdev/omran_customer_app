@@ -55,6 +55,7 @@ Future<void> shareOrderPdf({
     logError('order_share.photos', e);
   }
 
+  final isArabic = AppFormats.of(l10n.localeName).isArabic;
   final sheet = buildShareSheet(
     requestId: requestId,
     orderNumber: (request?['order_number'] as String?) ?? '',
@@ -62,6 +63,9 @@ Future<void> shareOrderPdf({
     fieldRows: fieldRows,
     photos: photos,
     requestPayload: request,
+    roomNameFallback: (i) =>
+        isArabic ? 'أوضة ${i + 1}' : l10n.shareRoomFallback(i + 1),
+    requestNameFallback: isArabic ? 'طلبك' : l10n.shareRequestFallback,
   );
 
   final images = <String, Uint8List>{};
@@ -77,7 +81,6 @@ Future<void> shareOrderPdf({
     }
   }
 
-  final isArabic = AppFormats.of(l10n.localeName).isArabic;
   final bytes = await buildOrderPdf(
     sheet: sheet,
     images: images,

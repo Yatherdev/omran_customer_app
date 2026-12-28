@@ -7087,6 +7087,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{value} سم'**
   String orderPdfSizeValue(Object value);
+
+  /// Receipt signature box on the printed A4 receipt.
+  ///
+  /// In ar, this message translates to:
+  /// **'ختم وتوقيع عمران'**
+  String get receiptStampSignature;
+
+  /// Receipt summary column: the amount paid by this receipt.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدفوع بهذا الإيصال'**
+  String get receiptPaidWithThis;
+
+  /// Name of a room the customer did not name.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوضة {n}'**
+  String shareRoomFallback(int n);
+
+  /// Name for the request when it has no rooms and no section.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبك'**
+  String get shareRequestFallback;
 }
 
 class _AppLocalizationsDelegate

@@ -8,6 +8,7 @@ import '../../../core/formatters.dart';
 import '../../../core/tafqit.dart';
 import '../../../core/theme/theme.dart';
 import '../../../data/receipt_repository.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// مقاس A4 بوحدات الـPDF (٧٢ نقطة/بوصة).
 const double _n1 = 1;
@@ -72,7 +73,9 @@ class ReceiptA4Sheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final date = formatDateAr(receipt.paidAt ?? receipt.issuedAt);
+    final l10n = AppLocalizations.of(context);
+    final formats = AppFormats.of(l10n.localeName);
+    final date = formats.date(receipt.paidAt ?? receipt.issuedAt);
     return Material(
       color: AppColors.surface,
       child: Container(
@@ -92,7 +95,7 @@ class ReceiptA4Sheet extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'إيصال دفع',
+                        l10n.receiptTitle,
                         // ارتفاع السطر مثبّت على مقاس الورقة (٢٨/١٩) عشان
                         // الورقة ماتتحركش مع سلم التطبيق.
                         style: AppText.of(context).pageTitle.copyWith(
@@ -103,7 +106,7 @@ class ReceiptA4Sheet extends StatelessWidget {
                       ),
                       const SizedBox(height: _n4),
                       Text(
-                        'دفعة على حساب طلب تصنيع',
+                        l10n.receiptSubtitle,
                         style: AppPrint.of(
                           context,
                         ).note.copyWith(color: AppColors.muted),
@@ -121,12 +124,12 @@ class ReceiptA4Sheet extends StatelessWidget {
             _Boxed(
               child: Row(
                 children: [
-                  _Cell(label: 'رقم الإيصال', value: receipt.receiptNo),
-                  _Cell(label: 'رقم الطلب', value: receipt.orderNumber),
-                  _Cell(label: 'التاريخ', value: date),
+                  _Cell(label: l10n.receiptNumber, value: receipt.receiptNo),
+                  _Cell(label: l10n.orderNumberLabel, value: receipt.orderNumber),
+                  _Cell(label: l10n.dateLabel, value: date),
                   _Cell(
-                    label: 'الحالة',
-                    value: 'مدفوعة',
+                    label: l10n.statusTextLabel,
+                    value: l10n.paidStatus,
                     valueColor: AppColors.deepSuccess,
                     last: true,
                   ),
@@ -149,14 +152,14 @@ class ReceiptA4Sheet extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'المبلغ المدفوع',
+                          l10n.amountPaid,
                           style: AppPrint.of(
                             context,
                           ).note.copyWith(color: AppColors.warm),
                         ),
                         const SizedBox(height: _n4),
                         Text(
-                          formatEgp(receipt.amountEgp),
+                          formats.egp(receipt.amountEgp),
                           style: AppText.of(context).pageTitle.copyWith(
                             fontSize: _n30,
                             height: _n28 / _n19,
@@ -165,7 +168,9 @@ class ReceiptA4Sheet extends StatelessWidget {
                         ),
                         const SizedBox(height: _n4),
                         Text(
-                          tafqitEgp(receipt.amountEgp),
+                          formats.isArabic
+                              ? tafqitEgp(receipt.amountEgp)
+                              : tafqitEgpEn(receipt.amountEgp),
                           style: AppPrint.of(
                             context,
                           ).note.copyWith(color: AppColors.muted),
@@ -177,25 +182,25 @@ class ReceiptA4Sheet extends StatelessWidget {
               ),
             ),
             const SizedBox(height: _n8),
-            _Row(label: 'العميل', value: receipt.customerName),
-            _Row(label: 'نوع الدفعة', value: _kindAr(receipt.kind)),
-            _Row(label: 'طريقة الدفع', value: _methodAr(receipt.method)),
+            _Row(label: l10n.clientLabel, value: receipt.customerName),
+            _Row(label: l10n.paymentKindLabel, value: _kindLabel(l10n, receipt.kind)),
+            _Row(label: l10n.paymentMethodLabel, value: _methodLabel(l10n, receipt.method)),
             const SizedBox(height: _n14),
             // ملخص ٣ أعمدة.
             _Boxed(
               child: Row(
                 children: [
                   _Cell(
-                    label: 'إجمالي الطلب',
-                    value: formatEgp(receipt.orderTotalEgp),
+                    label: l10n.orderTotalLabel,
+                    value: formats.egp(receipt.orderTotalEgp),
                   ),
                   _Cell(
-                    label: 'المدفوع بهذا الإيصال',
-                    value: formatEgp(receipt.amountEgp),
+                    label: l10n.receiptPaidWithThis,
+                    value: formats.egp(receipt.amountEgp),
                   ),
                   _Cell(
-                    label: 'المتبقي بعد الدفعة',
-                    value: formatEgp(receipt.orderRemainingEgp),
+                    label: l10n.remainingAfterPayment,
+                    value: formats.egp(receipt.orderRemainingEgp),
                     last: true,
                   ),
                 ],
@@ -205,18 +210,23 @@ class ReceiptA4Sheet extends StatelessWidget {
             // ختم وتوقيع عمران + توقيع العميل.
             Row(
               children: [
-                const Expanded(
-                  child: _SignatureBox(label: 'ختم وتوقيع عمران', stamp: true),
+                Expanded(
+                  child: _SignatureBox(
+                    label: l10n.receiptStampSignature,
+                    stamp: true,
+                  ),
                 ),
                 const SizedBox(width: _n16),
-                const Expanded(child: _SignatureBox(label: 'توقيع العميل')),
+                Expanded(
+                  child: _SignatureBox(label: l10n.docClientSignatureLabel),
+                ),
               ],
             ),
             const SizedBox(height: _n12),
             Container(height: _n1, color: AppColors.hairline),
             const SizedBox(height: _n10),
             Text(
-              'إيصال إلكتروني صادر من تطبيق عمران، مش فاتورة ضريبية.',
+              l10n.receiptFooterNote,
               textAlign: TextAlign.center,
               style: AppPrint.of(
                 context,
@@ -228,22 +238,24 @@ class ReceiptA4Sheet extends StatelessWidget {
     );
   }
 
-  static String _kindAr(String kind) => switch (kind) {
-    'deposit' => 'الدفعة الأولى',
-    'making' => 'دفعة التصنيع',
-    'delivery' => 'دفعة التسليم',
-    'balance' => 'الدفعة النهائية',
-    _ => 'دفعة',
-  };
+  static String _kindLabel(AppLocalizations l10n, String kind) =>
+      switch (kind) {
+        'deposit' => l10n.receiptKindFirst,
+        'making' => l10n.receiptKindMaking,
+        'delivery' => l10n.receiptKindDelivery,
+        'balance' => l10n.receiptKindFinal,
+        _ => l10n.receiptKindGeneric,
+      };
 
-  static String _methodAr(String? method) => switch (method) {
-    null || '' => 'مش متسجلة',
-    'vodafone_cash' || 'vodafone' => 'فودافون كاش',
-    'instapay' => 'إنستاباي',
-    'cash' || 'cash_at_workshop' => 'كاش',
-    'bank' || 'transfer' => 'تحويل بنكي',
-    _ => method,
-  };
+  static String _methodLabel(AppLocalizations l10n, String? method) =>
+      switch (method) {
+        null || '' => l10n.notRecorded,
+        'vodafone_cash' || 'vodafone' => l10n.payVodafoneCash,
+        'instapay' => l10n.payInstapay,
+        'cash' || 'cash_at_workshop' => l10n.cashMethod,
+        'bank' || 'transfer' => l10n.bankTransfer,
+        _ => method,
+      };
 }
 
 /// صندوق بحد رفيع وحواف دايرة.
@@ -351,7 +363,10 @@ class _Stamp extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('مدفوعة', style: paper.line.copyWith(color: AppColors.warm)),
+            Text(
+              AppLocalizations.of(context).paidStatus,
+              style: paper.line.copyWith(color: AppColors.warm),
+            ),
             const SizedBox(height: _n2),
             Text(
               'OMRAN',

@@ -3838,4 +3838,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String orderPdfSizeValue(Object value) {
     return '$value سم';
   }
+
+  @override
+  String get receiptStampSignature => 'ختم وتوقيع عمران';
+
+  @override
+  String get receiptPaidWithThis => 'المدفوع بهذا الإيصال';
+
+  @override
+  String shareRoomFallback(int n) {
+    return 'أوضة $n';
+  }
+
+  @override
+  String get shareRequestFallback => 'طلبك';
 }

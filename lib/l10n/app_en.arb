@@ -1689,5 +1689,9 @@
   "orderPdfPhotos": "Your photos",
   "orderPdfFooter": "This sheet has what you wrote, chose and uploaded. There are no prices here - the offer comes after the technical review.",
   "orderPdfRequestLine": "Request {number}",
-  "orderPdfSizeValue": "{value} cm"
+  "orderPdfSizeValue": "{value} cm",
+  "receiptStampSignature": "Omran stamp and signature",
+  "receiptPaidWithThis": "Paid with this receipt",
+  "shareRoomFallback": "Room {n}",
+  "shareRequestFallback": "Your request"
 }
