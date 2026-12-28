@@ -20,6 +20,7 @@ import '../../../widgets/omran_surfaces.dart';
 import 'journey_shared.dart';
 import 'order_review_controller.dart';
 import '../../../core/theme/theme.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../widgets/omran_dialogs.dart';
 import '../../../widgets/app_photo_viewer.dart';
 import '../../../widgets/app_refresh.dart';
@@ -68,7 +69,7 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
     if (error != null) {
       showOmranToast(context, error);
     } else {
-      showOmranToast(context, 'وصل طلبك للفني، هيبعتلك عرض السعر');
+      showOmranToast(context, AppLocalizations.of(context).reviewQuoteRequested);
       context.pop();
     }
   }
@@ -76,9 +77,9 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
   Future<String?> _askNote() async {
     final note = await showOmranPrompt(
       context,
-      title: 'ليه مش موافق؟',
-      hint: 'اكتب للموظف إيه اللي مش مناسب',
-      confirmLabel: 'ابعت الرد',
+      title: AppLocalizations.of(context).whyNotApproving,
+      hint: AppLocalizations.of(context).writeWhatIsOff,
+      confirmLabel: AppLocalizations.of(context).sendReply,
     );
     return note;
   }
@@ -102,8 +103,10 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
           // ومحاذاة للبداية. السطر الفرعي اتشال لأنه كان بيكرر عدد القطع
           // والصور اللي في الكارت تحت، والجملة نفسها موجودة في صف «المراجعة».
           stacked: true,
-          title: 'المراجعة الفنية',
-          reference: 'طلب رقم ${ltrIsolate(orderRef(widget.requestId))}',
+          title: AppLocalizations.of(context).technicalReview,
+          reference: AppLocalizations.of(context).requestNumberRef(
+            ltrIsolate(orderRef(widget.requestId)),
+          ),
         ),
         body: AppRefresh(
           onRefresh: () => refreshAll(ref, <ProviderOrFamily>[
@@ -111,11 +114,11 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
           ]),
           child: snap.when(
             loading: () => AppLoadingBar(
-              label: 'بنحمّل المراجعة…',
+              label: AppLocalizations.of(context).loadingReview,
               onRetry: () => ref.invalidate(orderReviewProvider(widget.requestId)),
             ),
             error: (_, __) => AppErrorState(
-              title: 'مش قادرين نحمّل المراجعة',
+              title: AppLocalizations.of(context).cannotLoadReview,
               onRetry: () => ref.invalidate(orderReviewProvider(widget.requestId)),
             ),
             data: (d) => _ReviewBody(
@@ -172,13 +175,12 @@ class _ReviewBody extends StatelessWidget {
   }
 
   /// سطر الانتظار: الرقم من app_config، ومن غيره سطر من غير أي رقم مخترع.
-  String _waitingLine() {
+  String _waitingLine(AppLocalizations l10n) {
     final hours = parseConfigCount(data['turnaround_hours']) ?? turnaroundHours;
     if (hours == null) {
-      return 'الورشة بتراجع طلبك دلوقتي. أول ما تخلص هتشوف ملاحظات الفريق هنا.';
+      return l10n.reviewInProgressBody;
     }
-    return 'المراجعة بتاخد حوالي ${hoursPhrase(hours)}. '
-        'أول ما تخلص هتشوف ملاحظات الفريق هنا.';
+    return l10n.reviewTakesAbout('${hoursPhrase(hours)} ');
   }
 
   @override
@@ -234,15 +236,15 @@ class _ReviewBody extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // الشريحة لوحدها في سطرها — مفيش أيقونة معلّقة في الطرف التاني.
-                const OmranStatusPill(
-                  label: 'قيد المراجعة',
+                OmranStatusPill(
+                  label: AppLocalizations.of(context).underReview,
                   tone: OmranPillTone.warm,
                 ),
                 const SizedBox(height: AppSpace.x2),
-                Text('الورشة لسه بتراجع طلبك', style: section),
+                Text(AppLocalizations.of(context).workshopStillReviewing, style: section),
                 const SizedBox(height: AppSpace.x2),
                 Text(
-                  _waitingLine(),
+                  _waitingLine(AppLocalizations.of(context)),
                   style: AppText.of(context).body
                       .copyWith(color: AppColors.body)
                       .copyWith(color: AppColors.muted),
@@ -259,9 +261,9 @@ class _ReviewBody extends StatelessWidget {
               final tight = box.maxWidth < 300;
               return OmranSurface(
                 child: OmranWaitStepper(
-                  doneLabel: tight ? 'الاستلام' : 'استلمنا طلبك',
-                  currentLabel: tight ? 'المراجعة' : 'المراجعة الفنية',
-                  nextLabel: tight ? 'العرض' : 'عرض السعر',
+                  doneLabel: tight ? AppLocalizations.of(context).stageReceived : AppLocalizations.of(context).stageReceivedBody,
+                  currentLabel: tight ? AppLocalizations.of(context).technicalReview : AppLocalizations.of(context).technicalReview,
+                  nextLabel: tight ? AppLocalizations.of(context).stageQuote : AppLocalizations.of(context).stageQuoteBody,
                   labelWidth: tight ? 82 : 88,
                 ),
               );
@@ -275,22 +277,26 @@ class _ReviewBody extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('إيه اللي وصلنا منك', style: section),
+                  Text(AppLocalizations.of(context).whatWeGotFromYou, style: section),
                   const SizedBox(height: AppSpace.x2),
                   Row(
                     children: [
                       OmranStatTile(
                         value: _countOrDash(rooms.length),
-                        label: rooms.length <= 1 ? 'قطعة' : 'قطع',
+                        label: rooms.length <= 1
+                            ? AppLocalizations.of(context)
+                                .pieceLabel(_countOrDash(rooms.length))
+                            : AppLocalizations.of(context)
+                                .piecesLabel(_countOrDash(rooms.length)),
                       ),
                       const SizedBox(width: 7),
-                      OmranStatTile(value: _countOrDash(photos), label: 'صور'),
+                      OmranStatTile(value: _countOrDash(photos), label: AppLocalizations.of(context).photosLabel),
                     ],
                   ),
                   const SizedBox(height: AppSpace.x1),
-                  const OmranKeyValueRow(
-                    label: 'المراجعة',
-                    value: 'بيتم قبل التصنيع',
+                  OmranKeyValueRow(
+                    label: AppLocalizations.of(context).technicalReview,
+                    value: AppLocalizations.of(context).reviewBeforeProduction,
                   ),
                 ],
               ),
@@ -301,19 +307,25 @@ class _ReviewBody extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('إيه اللي جاي', style: section),
+                Text(AppLocalizations.of(context).whatComesNext, style: section),
                 const SizedBox(height: AppSpace.x2),
-                const OmranNextStepRow(
-                  index: '١',
-                  text: 'الخبير بيراجع صورك ومقاساتك وملاحظاتك.',
+                OmranNextStepRow(
+                  index: AppFormats.of(
+                    AppLocalizations.of(context).localeName,
+                  ).digits(1),
+                  text: AppLocalizations.of(context).reviewStep1,
                 ),
-                const OmranNextStepRow(
-                  index: '٢',
-                  text: 'لو محتاج توضيح، هيبعتلك سؤال هنا في نفس الشاشة.',
+                OmranNextStepRow(
+                  index: AppFormats.of(
+                    AppLocalizations.of(context).localeName,
+                  ).digits(2),
+                  text: AppLocalizations.of(context).reviewStep2,
                 ),
-                const OmranNextStepRow(
-                  index: '٣',
-                  text: 'بعدها بيوصلك عرض السعر ببنود واضحة وإجمالي واحد.',
+                OmranNextStepRow(
+                  index: AppFormats.of(
+                    AppLocalizations.of(context).localeName,
+                  ).digits(3),
+                  text: AppLocalizations.of(context).reviewStep3,
                   last: true,
                 ),
               ],
@@ -321,7 +333,7 @@ class _ReviewBody extends StatelessWidget {
           ),
           const SizedBox(height: AppSpace.x3),
           Text(
-            'هيوصلك إشعار أول ما المراجعة تخلص.',
+            AppLocalizations.of(context).notifyWhenReviewDone,
             style: caption.copyWith(color: AppColors.faint),
           ),
         ],
@@ -342,14 +354,14 @@ class _ReviewBody extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'المراجعة خلصت من غير ملاحظات',
+                        AppLocalizations.of(context).reviewDoneNoNotes,
                         style: AppText.of(
                           context,
                         ).sectionTitle.copyWith(color: AppColors.heading),
                       ),
                       const SizedBox(height: AppSpace.x2),
                       Text(
-                        'الخبير راجع الطلب ومفيش حاجة محتاجة تعديل.',
+                        AppLocalizations.of(context).expertReviewedNoChanges,
                         style: AppText.of(context).caption
                             .copyWith(color: AppColors.muted)
                             .copyWith(color: AppColors.muted),
@@ -419,14 +431,19 @@ class _InspectionResultTile extends ConsumerWidget {
                     size: AppIconSize.base, color: AppColors.sage600),
                 const SizedBox(width: AppSpace.s8),
                 Expanded(
-                  child: Text('تمت المعاينة بنجاح',
+                  child: Text(AppLocalizations.of(context).inspectionDone,
                       style: text.cardTitle.copyWith(color: AppColors.heading)),
                 ),
               ],
             ),
             if (day != null) ...[
               const SizedBox(height: AppSpace.s4),
-              Text('يوم ${formatDateAr(day)}',
+              Text(
+                  AppLocalizations.of(context).dayLabel(
+                    AppFormats.of(
+                      AppLocalizations.of(context).localeName,
+                    ).date(day),
+                  ),
                   style: text.caption.copyWith(color: AppColors.muted)),
             ],
             if (note != null && note.isNotEmpty) ...[
