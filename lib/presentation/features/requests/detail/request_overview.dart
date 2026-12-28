@@ -145,10 +145,11 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
     final min = widget.request['budget_min'];
     final max = widget.request['budget_max'];
     if (min is num && max is num) {
-      return l10n.budgetFromTo(formats.digits(min), formats.digits(max));
+      return l10n.budgetFromTo(
+          formats.groupedDigits(min), formats.groupedDigits(max));
     }
-    if (min is num) return l10n.budgetFrom(formats.digits(min));
-    if (max is num) return l10n.budgetUpTo(formats.digits(max));
+    if (min is num) return l10n.budgetFrom(formats.groupedDigits(min));
+    if (max is num) return l10n.budgetUpTo(formats.groupedDigits(max));
     return null;
   }
 

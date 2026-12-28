@@ -69,17 +69,18 @@ class JourneyTimeline extends StatelessWidget {
 
   /// ست مراحل بأسمائها. الأربع الأولى بتظهر دايماً، و«الدفع» و«التصنيع
   /// والتسليم» بيظهروا بعد ما العقد يتوقّع.
-  static const List<String> _labels = <String>[
-    'استلام الطلب',
-    'مراجعة فنية',
-    'عرض السعر',
-    'العقد',
-    'الدفع',
-    'التصنيع والتسليم',
-  ];
+  static List<String> _labelsFor(AppLocalizations l10n) => <String>[
+        l10n.stageOrderReceived,
+        l10n.stageTechnicalReview,
+        l10n.quote,
+        l10n.stageContract,
+        l10n.stagePayment,
+        l10n.stageProductionDelivery,
+      ];
 
   @override
   Widget build(BuildContext context) {
+    final labels = _labelsFor(AppLocalizations.of(context));
     return Container(
       padding: EdgeInsets.symmetric(
         vertical: context.sizes.d(2.7 * Sizes.designWidth / 100).clamp(8, 13),
@@ -96,7 +97,7 @@ class JourneyTimeline extends StatelessWidget {
           for (var i = 0; i < stepCount; i++) ...[
             if (i > 0) SizedBox(height: context.sizes.d(1.5 * Sizes.designWidth / 100).clamp(4, 8)),
             _JourneyRow(
-              label: _labels[i],
+              label: labels[i],
               index: i,
               step: step,
               first: i == 0,
@@ -232,10 +233,12 @@ class _JourneyRow extends StatelessWidget {
                       // الحالة الغالبة (زي «محتاج توضيح») بتتكتب هنا مكان «تم».
                       statusOverride ??
                           (done
-                              ? 'تم'
+                              ? AppLocalizations.of(context).done
                               : current
-                              ? (onTap != null ? 'اضغط هنا' : 'الآن')
-                              : 'لم يبدأ'),
+                              ? (onTap != null
+                                  ? AppLocalizations.of(context).tapHere
+                                  : AppLocalizations.of(context).stageNow)
+                              : AppLocalizations.of(context).stageNotStarted),
                       textAlign: TextAlign.end,
                       style: caption.copyWith(
                         color: done
@@ -307,7 +310,9 @@ class _TerminalChip extends StatelessWidget {
         border: Border.all(color: AppColors.dangerBorder),
       ),
       child: Text(
-        cancelled ? 'ملغي' : 'مرفوض',
+        cancelled
+            ? AppLocalizations.of(context).cancelled
+            : AppLocalizations.of(context).statusRejected,
         style: AppText.of(context).caption.copyWith(color: AppColors.danger),
       ),
     );
@@ -349,7 +354,7 @@ class _BudgetStrip extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(
-            'الميزانية',
+            AppLocalizations.of(context).budget,
             style: AppText.of(context).caption.copyWith(color: AppColors.ink2),
           ),
           sep(),
@@ -417,7 +422,7 @@ class _CellsCard extends StatelessWidget {
           // «الأوض» بتظهر دايماً: اسم الأوضة في المفرد، والعدد في الكامل.
           Expanded(
             child: _Cell(
-              label: 'الأوض',
+              label: AppLocalizations.of(context).rooms,
               value: isSingle ? singleRoomValue : arDigits(rooms.length),
               onTap: onRooms,
             ),
@@ -426,7 +431,7 @@ class _CellsCard extends StatelessWidget {
             gap,
             Expanded(
               child: _Cell(
-                label: 'الصور',
+                label: AppLocalizations.of(context).photos,
                 value: arDigits(photoCount),
                 onTap: onPhotos,
               ),

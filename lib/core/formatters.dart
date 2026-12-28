@@ -259,4 +259,9 @@ class AppFormats {
   String phone(String raw) =>
       isArabic ? formatPhoneAr(raw) : formatPhoneLatin(raw);
   String digits(Object n) => isArabic ? arDigits(n) : '$n';
+
+  /// أرقام بفواصل في الإنجليزي، وبالأرقام العربية من غير فواصل في العربي —
+  /// زي سطر الميزانية اللي كان من الأول.
+  String groupedDigits(num? n) =>
+      isArabic ? arDigits(n ?? 0) : formatNumberEn(n);
 }

@@ -3207,4 +3207,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get yourRequestDetails => 'Your request details';
+
+  @override
+  String get stageOrderReceived => 'Order received';
+
+  @override
+  String get stageTechnicalReview => 'Technical review';
+
+  @override
+  String get stageContract => 'Contract';
+
+  @override
+  String get stagePayment => 'Payment';
+
+  @override
+  String get stageProductionDelivery => 'Production and delivery';
+
+  @override
+  String get tapHere => 'Tap here';
+
+  @override
+  String get stageNow => 'Now';
+
+  @override
+  String get stageNotStarted => 'Not started';
 }

@@ -3131,4 +3131,28 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get yourRequestDetails => 'تفاصيل طلبك';
+
+  @override
+  String get stageOrderReceived => 'استلام الطلب';
+
+  @override
+  String get stageTechnicalReview => 'مراجعة فنية';
+
+  @override
+  String get stageContract => 'العقد';
+
+  @override
+  String get stagePayment => 'الدفع';
+
+  @override
+  String get stageProductionDelivery => 'التصنيع والتسليم';
+
+  @override
+  String get tapHere => 'اضغط هنا';
+
+  @override
+  String get stageNow => 'الآن';
+
+  @override
+  String get stageNotStarted => 'لم يبدأ';
 }

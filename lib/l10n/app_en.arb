@@ -1479,5 +1479,13 @@
   "rejectedBannerReason": "The workshop sent the order back for changes: {reason}",
   "editAndResend": "Edit and send again",
   "requestNumberLine": "Request {number}",
-  "yourRequestDetails": "Your request details"
+  "yourRequestDetails": "Your request details",
+  "stageOrderReceived": "Order received",
+  "stageTechnicalReview": "Technical review",
+  "stageContract": "Contract",
+  "stagePayment": "Payment",
+  "stageProductionDelivery": "Production and delivery",
+  "tapHere": "Tap here",
+  "stageNow": "Now",
+  "stageNotStarted": "Not started"
 }

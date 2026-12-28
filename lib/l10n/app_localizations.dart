@@ -5827,6 +5827,54 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تفاصيل طلبك'**
   String get yourRequestDetails;
+
+  /// No description provided for @stageOrderReceived.
+  ///
+  /// In ar, this message translates to:
+  /// **'استلام الطلب'**
+  String get stageOrderReceived;
+
+  /// No description provided for @stageTechnicalReview.
+  ///
+  /// In ar, this message translates to:
+  /// **'مراجعة فنية'**
+  String get stageTechnicalReview;
+
+  /// No description provided for @stageContract.
+  ///
+  /// In ar, this message translates to:
+  /// **'العقد'**
+  String get stageContract;
+
+  /// No description provided for @stagePayment.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع'**
+  String get stagePayment;
+
+  /// No description provided for @stageProductionDelivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'التصنيع والتسليم'**
+  String get stageProductionDelivery;
+
+  /// No description provided for @tapHere.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط هنا'**
+  String get tapHere;
+
+  /// No description provided for @stageNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآن'**
+  String get stageNow;
+
+  /// No description provided for @stageNotStarted.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يبدأ'**
+  String get stageNotStarted;
 }
 
 class _AppLocalizationsDelegate
