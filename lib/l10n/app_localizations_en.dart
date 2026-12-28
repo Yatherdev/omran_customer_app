@@ -3464,4 +3464,83 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get inspLockedNote =>
       'The time is close (less than 24 hours). Talk to us in the chat and the company will reschedule.';
+
+  @override
+  String get inspSheetSubtitle =>
+      'Pick the day that suits you and write the inspection address.';
+
+  @override
+  String get inspPickDate => 'Pick the date';
+
+  @override
+  String get inspTimeLabel => 'Time';
+
+  @override
+  String get inspCustomTimeNote =>
+      'If none of the times work, write what suits you and we will confirm it with you.';
+
+  @override
+  String get inspAddressLabel => 'Inspection address';
+
+  @override
+  String get inspAddressHint => 'City, street, building number, floor';
+
+  @override
+  String get inspNoteLabel => 'Note (optional)';
+
+  @override
+  String get inspNoteHint =>
+      'For example: after noon, or a villa behind the mosque';
+
+  @override
+  String get inspConfirmBooking => 'Confirm the inspection';
+
+  @override
+  String get inspPickDateFirst => 'Pick the date first.';
+
+  @override
+  String get inspWriteAddressFirst => 'Write the inspection address first.';
+
+  @override
+  String get inspAnotherSlot => 'Another time';
+
+  @override
+  String get amSuffix => 'AM';
+
+  @override
+  String get pmSuffix => 'PM';
+
+  @override
+  String inspWallLabel(Object n) {
+    return 'Wall $n';
+  }
+
+  @override
+  String get inspNeedOneMeasure => 'Write at least one measurement.';
+
+  @override
+  String get inspYourMeasurements => 'Your real measurements';
+
+  @override
+  String get inspMeasurementsBody =>
+      'Write the measurements in centimeters. If they are clear, we will not need an inspection.';
+
+  @override
+  String get inspWalls => 'Walls';
+
+  @override
+  String get inspAddWall => 'Add a wall';
+
+  @override
+  String get inspNotes => 'Notes';
+
+  @override
+  String get inspNotesHint =>
+      'Anything that helps: where the door is, where the window is, anything you are unsure about.';
+
+  @override
+  String get inspSaveMeasurements => 'Save the measurements';
+
+  @override
+  String get cmUnit => 'cm';
 }

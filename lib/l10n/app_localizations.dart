@@ -6259,6 +6259,150 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الميعاد قرب (أقل من ٢٤ ساعة) — كلّمنا في المحادثة والشركة هتعيد الجدولة.'**
   String get inspLockedNote;
+
+  /// No description provided for @inspSheetSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار اليوم اللي يناسبك، واكتب عنوان المعاينة.'**
+  String get inspSheetSubtitle;
+
+  /// No description provided for @inspPickDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار التاريخ'**
+  String get inspPickDate;
+
+  /// No description provided for @inspTimeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوقت'**
+  String get inspTimeLabel;
+
+  /// No description provided for @inspCustomTimeNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو الميعاد مش من المتاح، اكتب اللي يناسبك وهنأكده معاك.'**
+  String get inspCustomTimeNote;
+
+  /// No description provided for @inspAddressLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'عنوان المعاينة'**
+  String get inspAddressLabel;
+
+  /// No description provided for @inspAddressHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدينة، الشارع، رقم العمارة، الدور'**
+  String get inspAddressHint;
+
+  /// No description provided for @inspNoteLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة (اختياري)'**
+  String get inspNoteLabel;
+
+  /// No description provided for @inspNoteHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: بعد العصر، أو فيلا ورا مسجد'**
+  String get inspNoteHint;
+
+  /// No description provided for @inspConfirmBooking.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكد المعاينة'**
+  String get inspConfirmBooking;
+
+  /// No description provided for @inspPickDateFirst.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار التاريخ الأول.'**
+  String get inspPickDateFirst;
+
+  /// No description provided for @inspWriteAddressFirst.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب عنوان المعاينة الأول.'**
+  String get inspWriteAddressFirst;
+
+  /// No description provided for @inspAnotherSlot.
+  ///
+  /// In ar, this message translates to:
+  /// **'ميعاد تاني'**
+  String get inspAnotherSlot;
+
+  /// No description provided for @amSuffix.
+  ///
+  /// In ar, this message translates to:
+  /// **'ص'**
+  String get amSuffix;
+
+  /// No description provided for @pmSuffix.
+  ///
+  /// In ar, this message translates to:
+  /// **'م'**
+  String get pmSuffix;
+
+  /// No description provided for @inspWallLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'جدار {n}'**
+  String inspWallLabel(Object n);
+
+  /// No description provided for @inspNeedOneMeasure.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب مقاس واحد على الأقل.'**
+  String get inspNeedOneMeasure;
+
+  /// No description provided for @inspYourMeasurements.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقاساتك الحقيقية'**
+  String get inspYourMeasurements;
+
+  /// No description provided for @inspMeasurementsBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب المقاسات بالسنتيمتر. ولو المقاسات واضحة مش هنحتاج معاينة.'**
+  String get inspMeasurementsBody;
+
+  /// No description provided for @inspWalls.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجدران'**
+  String get inspWalls;
+
+  /// No description provided for @inspAddWall.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف جدار'**
+  String get inspAddWall;
+
+  /// No description provided for @inspNotes.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات'**
+  String get inspNotes;
+
+  /// No description provided for @inspNotesHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أي تفاصيل تفيدنا: فين الباب، فين الشباك، حاجة مش متأكد منها.'**
+  String get inspNotesHint;
+
+  /// No description provided for @inspSaveMeasurements.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ المقاسات'**
+  String get inspSaveMeasurements;
+
+  /// No description provided for @cmUnit.
+  ///
+  /// In ar, this message translates to:
+  /// **'سم'**
+  String get cmUnit;
 }
 
 class _AppLocalizationsDelegate

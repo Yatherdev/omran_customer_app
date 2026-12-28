@@ -3381,4 +3381,82 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get inspLockedNote =>
       'الميعاد قرب (أقل من ٢٤ ساعة) — كلّمنا في المحادثة والشركة هتعيد الجدولة.';
+
+  @override
+  String get inspSheetSubtitle =>
+      'اختار اليوم اللي يناسبك، واكتب عنوان المعاينة.';
+
+  @override
+  String get inspPickDate => 'اختار التاريخ';
+
+  @override
+  String get inspTimeLabel => 'الوقت';
+
+  @override
+  String get inspCustomTimeNote =>
+      'لو الميعاد مش من المتاح، اكتب اللي يناسبك وهنأكده معاك.';
+
+  @override
+  String get inspAddressLabel => 'عنوان المعاينة';
+
+  @override
+  String get inspAddressHint => 'المدينة، الشارع، رقم العمارة، الدور';
+
+  @override
+  String get inspNoteLabel => 'ملاحظة (اختياري)';
+
+  @override
+  String get inspNoteHint => 'مثال: بعد العصر، أو فيلا ورا مسجد';
+
+  @override
+  String get inspConfirmBooking => 'أكد المعاينة';
+
+  @override
+  String get inspPickDateFirst => 'اختار التاريخ الأول.';
+
+  @override
+  String get inspWriteAddressFirst => 'اكتب عنوان المعاينة الأول.';
+
+  @override
+  String get inspAnotherSlot => 'ميعاد تاني';
+
+  @override
+  String get amSuffix => 'ص';
+
+  @override
+  String get pmSuffix => 'م';
+
+  @override
+  String inspWallLabel(Object n) {
+    return 'جدار $n';
+  }
+
+  @override
+  String get inspNeedOneMeasure => 'اكتب مقاس واحد على الأقل.';
+
+  @override
+  String get inspYourMeasurements => 'مقاساتك الحقيقية';
+
+  @override
+  String get inspMeasurementsBody =>
+      'اكتب المقاسات بالسنتيمتر. ولو المقاسات واضحة مش هنحتاج معاينة.';
+
+  @override
+  String get inspWalls => 'الجدران';
+
+  @override
+  String get inspAddWall => 'ضيف جدار';
+
+  @override
+  String get inspNotes => 'ملاحظات';
+
+  @override
+  String get inspNotesHint =>
+      'أي تفاصيل تفيدنا: فين الباب، فين الشباك، حاجة مش متأكد منها.';
+
+  @override
+  String get inspSaveMeasurements => 'احفظ المقاسات';
+
+  @override
+  String get cmUnit => 'سم';
 }

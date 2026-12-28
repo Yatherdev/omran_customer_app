@@ -420,18 +420,5 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
     return formats.date(raw);
   }
 
-  static String _monthName(int m) => const [
-        'يناير',
-        'فبراير',
-        'مارس',
-        'أبريل',
-        'مايو',
-        'يونيو',
-        'يوليو',
-        'أغسطس',
-        'سبتمبر',
-        'أكتوبر',
-        'نوفمبر',
-        'ديسمبر',
-      ][(m - 1).clamp(0, 11)];
+
 }

@@ -62,15 +62,18 @@ class _InspectionSheetState extends State<_InspectionSheet> {
     if (picked != null && mounted) setState(() => _customTime = picked);
   }
 
-  String get _timeLabel {
+  String _timeLabel(AppLocalizations l10n, AppFormats formats) {
     final h = _customTime.hourOfPeriod == 0 ? 12 : _customTime.hourOfPeriod;
     final m = _customTime.minute.toString().padLeft(2, '0');
-    final suffix = _customTime.period == DayPeriod.am ? 'ص' : 'م';
-    return toArabicDigits('$h:$m $suffix');
+    final suffix =
+        _customTime.period == DayPeriod.am ? l10n.amSuffix : l10n.pmSuffix;
+    return '${formats.digits('$h:$m')} $suffix';
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final formats = AppFormats.of(l10n.localeName);
     final text = AppText.of(context);
     final days = _days();
     return Directionality(
@@ -96,10 +99,10 @@ class _InspectionSheetState extends State<_InspectionSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('احجز معاينة',
+            Text(l10n.inspBook,
                 style: text.sectionTitle.copyWith(color: AppColors.heading)),
             const SizedBox(height: AppSpace.s8),
-            Text('اختار اليوم اللي يناسبك، واكتب عنوان المعاينة.',
+            Text(l10n.inspSheetSubtitle,
                 style: text.caption.copyWith(color: AppColors.muted)),
             const SizedBox(height: AppSpace.s16),
             SizedBox(
@@ -134,14 +137,14 @@ class _InspectionSheetState extends State<_InspectionSheet> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
-                            toArabicDigits('${day.day}'),
+                            formats.digits(day.day),
                             style: text.body.copyWith(
                               color: selected ? AppColors.white : AppColors.heading,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
                           Text(
-                            _InspectionCardState._monthName(day.month),
+                            formats.monthName(day.month),
                             style: text.caption.copyWith(
                               color: selected ? AppColors.white : AppColors.muted,
                             ),
@@ -160,12 +163,11 @@ class _InspectionSheetState extends State<_InspectionSheet> {
                 children: [
                   Expanded(
                     child: _pickField(
-                      label: 'التاريخ',
+                      label: l10n.dateLabel,
                       value: _customDate == null
-                          ? 'اختار التاريخ'
-                          : toArabicDigits(
-                              '${_customDate!.day} ${_InspectionCardState._monthName(_customDate!.month)}',
-                            ),
+                          ? l10n.inspPickDate
+                          : '${formats.digits(_customDate!.day)} '
+                              '${formats.monthName(_customDate!.month)}',
                       onTap: _pickDate,
                       active: _customDate != null,
                     ),
@@ -173,8 +175,8 @@ class _InspectionSheetState extends State<_InspectionSheet> {
                   const SizedBox(width: AppSpace.s10),
                   Expanded(
                     child: _pickField(
-                      label: 'الوقت',
-                      value: _timeLabel,
+                      label: l10n.inspTimeLabel,
+                      value: _timeLabel(l10n, formats),
                       onTap: _pickTime,
                       active: true,
                     ),
@@ -183,7 +185,7 @@ class _InspectionSheetState extends State<_InspectionSheet> {
               ),
               const SizedBox(height: AppSpace.s6),
               Text(
-                'لو الميعاد مش من المتاح، اكتب اللي يناسبك وهنأكده معاك.',
+                l10n.inspCustomTimeNote,
                 style: text.caption.copyWith(color: AppColors.muted),
               ),
             ],
@@ -192,32 +194,32 @@ class _InspectionSheetState extends State<_InspectionSheet> {
               controller: _address,
               maxLines: 2,
               textAlign: TextAlign.start,
-              decoration: const InputDecoration(
-                labelText: 'عنوان المعاينة',
-                hintText: 'المدينة، الشارع، رقم العمارة، الدور',
+              decoration: InputDecoration(
+                labelText: l10n.inspAddressLabel,
+                hintText: l10n.inspAddressHint,
               ),
             ),
             const SizedBox(height: AppSpace.s10),
             TextField(
               controller: _note,
               textAlign: TextAlign.start,
-              decoration: const InputDecoration(
-                labelText: 'ملاحظة (اختياري)',
-                hintText: 'مثال: بعد العصر، أو فيلا ورا مسجد',
+              decoration: InputDecoration(
+                labelText: l10n.inspNoteLabel,
+                hintText: l10n.inspNoteHint,
               ),
             ),
             const SizedBox(height: AppSpace.s16),
             _InspectionCta(
-              label: 'أكد المعاينة',
+              label: l10n.inspConfirmBooking,
               icon: Icons.check_rounded,
               onPressed: () {
                 final address = _address.text.trim();
                 if (_customDay && _customDate == null) {
-                  showOmranToast(context, 'اختار التاريخ الأول.');
+                  showOmranToast(context, l10n.inspPickDateFirst);
                   return;
                 }
                 if (address.isEmpty) {
-                  showOmranToast(context, 'اكتب عنوان المعاينة الأول.');
+                  showOmranToast(context, l10n.inspWriteAddressFirst);
                   return;
                 }
                 Navigator.of(context).pop(
@@ -258,7 +260,7 @@ class _InspectionSheetState extends State<_InspectionSheet> {
               color: _customDay ? AppColors.white : AppColors.accentGold,
             ),
             Text(
-              'ميعاد تاني',
+              AppLocalizations.of(context).inspAnotherSlot,
               style: text.caption.copyWith(
                 color: _customDay ? AppColors.white : AppColors.accentGold,
               ),

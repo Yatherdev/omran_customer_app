@@ -63,11 +63,13 @@ class _MeasurementsSheetState extends ConsumerState<_MeasurementsSheet> {
   }
 
   void _addWall() {
-    final walls = _rows.where((r) => r.label.startsWith('جدار')).length;
+    final walls = _rows.where((r) => r.added).length;
     setState(() {
       _rows.add(_MeasureRow(
         key: 'custom_wall_${_rows.length + 1}',
-        label: 'جدار ${toArabicDigits('${walls + 1}')}',
+        label: AppLocalizations.of(context)
+            .inspWallLabel(AppFormats.of(AppLocalizations.of(context).localeName)
+                .digits(walls + 1)),
         controller: TextEditingController(),
         added: true,
       ));
@@ -91,7 +93,8 @@ class _MeasurementsSheetState extends ConsumerState<_MeasurementsSheet> {
       });
     }
     if (values.isEmpty) {
-      showOmranToast(context, 'اكتب مقاس واحد على الأقل.');
+      showOmranToast(
+          context, AppLocalizations.of(context).inspNeedOneMeasure);
       return;
     }
     Navigator.of(context).pop(<String, dynamic>{
@@ -141,7 +144,7 @@ class _MeasurementsSheetState extends ConsumerState<_MeasurementsSheet> {
                 const SizedBox(width: AppSpace.s12),
                 Expanded(
                   child: Text(
-                    'مقاساتك الحقيقية',
+                    AppLocalizations.of(context).inspYourMeasurements,
                     textAlign: TextAlign.start,
                     style: text.sectionTitle.copyWith(color: AppColors.heading),
                   ),
@@ -150,11 +153,11 @@ class _MeasurementsSheetState extends ConsumerState<_MeasurementsSheet> {
             ),
             const SizedBox(height: AppSpace.s8),
             Text(
-              'اكتب المقاسات بالسنتيمتر. ولو المقاسات واضحة مش هنحتاج معاينة.',
+              AppLocalizations.of(context).inspMeasurementsBody,
               style: text.caption.copyWith(color: AppColors.muted),
             ),
             const SizedBox(height: AppSpace.s16),
-            Text('الجدران',
+            Text(AppLocalizations.of(context).inspWalls,
                 style: text.caption.copyWith(
                   color: AppColors.muted,
                   fontWeight: FontWeight.w700,
@@ -198,7 +201,7 @@ class _MeasurementsSheetState extends ConsumerState<_MeasurementsSheet> {
                               color: AppColors.brass),
                           const SizedBox(width: AppSpace.s6),
                           Text(
-                            'ضيف جدار',
+                            AppLocalizations.of(context).inspAddWall,
                             style: text.body.copyWith(
                               color: AppColors.brass,
                               fontWeight: FontWeight.w700,
@@ -214,7 +217,7 @@ class _MeasurementsSheetState extends ConsumerState<_MeasurementsSheet> {
             const SizedBox(height: AppSpace.s16),
             SpacePhotosBlock(requestId: widget.requestId),
             const SizedBox(height: AppSpace.s16),
-            Text('ملاحظات',
+            Text(AppLocalizations.of(context).inspNotes,
                 style: text.caption.copyWith(
                   color: AppColors.muted,
                   fontWeight: FontWeight.w700,
@@ -238,15 +241,14 @@ class _MeasurementsSheetState extends ConsumerState<_MeasurementsSheet> {
                 style: text.body.copyWith(color: AppColors.heading),
                 decoration: InputDecoration(
                   border: InputBorder.none,
-                  hintText:
-                      'أي تفاصيل تفيدنا: فين الباب، فين الشباك، حاجة مش متأكد منها.',
+                  hintText: AppLocalizations.of(context).inspNotesHint,
                   hintStyle: text.caption.copyWith(color: AppColors.faint),
                 ),
               ),
             ),
             const SizedBox(height: AppSpace.s16),
             _InspectionCta(
-              label: 'احفظ المقاسات',
+              label: AppLocalizations.of(context).inspSaveMeasurements,
               icon: Icons.check_rounded,
               onPressed: _save,
             ),
@@ -303,7 +305,8 @@ class _MeasurementsSheetState extends ConsumerState<_MeasurementsSheet> {
                     ),
                   ),
                 ),
-                Text('سم', style: text.caption.copyWith(color: AppColors.muted)),
+                Text(AppLocalizations.of(context).cmUnit,
+                    style: text.caption.copyWith(color: AppColors.muted)),
               ],
             ),
           ),

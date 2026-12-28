@@ -260,6 +260,20 @@ class AppFormats {
       isArabic ? formatPhoneAr(raw) : formatPhoneLatin(raw);
   String digits(Object n) => isArabic ? arDigits(n) : '$n';
 
+  /// اسم الشهر بلغة الواجهة: «ديسمبر» / «December».
+  String monthName(int m) {
+    const ar = [
+      'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+      'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
+    ];
+    const en = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December',
+    ];
+    final i = (m - 1).clamp(0, 11);
+    return isArabic ? ar[i] : en[i];
+  }
+
   /// تاريخ ووقت كقطعة واحدة مابتتقسمش («٣٠ ديسمبر ٢٠٢٦، ١٠:٠٠ ص»).
   ///
   /// المسافات جوه القطعة غير قابلة للكسر، فالسطر مابيقفش بين اليوم والشهر ولا
