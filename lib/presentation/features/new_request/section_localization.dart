@@ -148,6 +148,16 @@ const Map<String, String> kArabicLabelEn = <String, String>{
   'شفاط': 'Extractor',
   'تلاجة': 'Fridge',
   'غسالة أطباق': 'Dishwasher',
+  // Step names, as the flow's own list holds them.
+  'اختيار النوع': 'Choose the type',
+  'الصور': 'Photos',
+  'ملاحظات الصور': 'Photo notes',
+  'المكان': 'The place',
+  'الأسئلة': 'Questions',
+  'المقاسات': 'Measurements',
+  'الملاحظات': 'Notes',
+  'الأولويات والميزانية': 'Priorities and budget',
+  'المراجعة': 'Review',
   // Where the room is up to.
   'جاهز للتصنيع': 'Ready for manufacturing',
   'لسه تحت التشطيب': 'Still being finished',

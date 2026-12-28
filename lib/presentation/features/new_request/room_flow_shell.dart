@@ -120,6 +120,7 @@ class _RoomFlowShellState extends ConsumerState<RoomFlowShell> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final plan = journeyPlan;
     final segments = widget.state.uri.pathSegments;
     final leaf = segments.isEmpty ? '' : segments.last;
@@ -153,8 +154,8 @@ class _RoomFlowShellState extends ConsumerState<RoomFlowShell> {
           child: Column(
             children: [
               AppHeader(
-                title: plan.bar.nameAt(step),
-                subtitle: plan.subtitleAt(step),
+                title: plan.barFor(l10n).nameAt(step),
+                subtitle: plan.subtitleAtFor(l10n, step),
                 onBack: _back,
               ),
               _SaveLine(state: saving, onRetry: _flush),
