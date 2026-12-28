@@ -44,7 +44,6 @@ class _SentScreenState extends ConsumerState<SentScreen> {
   }
 
   Future<void> _load() async {
-    final l10n = AppLocalizations.of(context);
     try {
       final request = await ref
           .read(requestRepositoryProvider)
@@ -59,7 +58,7 @@ class _SentScreenState extends ConsumerState<SentScreen> {
       if (mounted) {
         setState(() {
           _loading = false;
-          _error = l10n.weCouldnTLoad4;
+          _error = 'مش قادرين نحمّل رقم طلبك، جرّب تاني.';
         });
       }
     }
@@ -68,7 +67,6 @@ class _SentScreenState extends ConsumerState<SentScreen> {
   /// ورقة الطلب PDF: بتتبني على الجهاز وبتتفتح في شيت المشاركة بتاع
   /// الموبايل نفسه.
   Future<void> _sharePdf() async {
-    final l10n = AppLocalizations.of(context);
     if (_sharing) return;
     setState(() => _sharing = true);
     try {
@@ -79,7 +77,7 @@ class _SentScreenState extends ConsumerState<SentScreen> {
       );
     } catch (e) {
       logError('sent_screen._sharePdf', e);
-      if (mounted) showOmranToast(context, l10n.weCouldnTPrepare);
+      if (mounted) showOmranToast(context, 'مش قادرين نجهّز الورقة، جرّب تاني.');
     } finally {
       if (mounted) setState(() => _sharing = false);
     }
