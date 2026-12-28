@@ -117,6 +117,7 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
 
 
   Future<void> _next(List<Category> rows) async {
+    final l10n = AppLocalizations.of(context);
     setState(() {
       _saving = true;
       _error = null;
@@ -130,7 +131,7 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
       final picked = _picked;
       if (picked.isEmpty) {
         setState(() {
-          _error = 'اختار أوضة الأول';
+          _error = l10n.chooseRoomFirst;
           _saving = false;
         });
         return;
@@ -153,7 +154,7 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
       ];
       if (missing.isNotEmpty) {
         setState(() {
-          _error = 'مش قادرين نحدد قسم ${missing.first} دلوقتي، جرّب تاني.';
+          _error = l10n.weCouldnTResolveSection(missing.first);
           _saving = false;
         });
         return;
@@ -179,7 +180,7 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
         // أوضة مش محفوظة = رحلة كاملة بتضيع. بنوقف هنا ونقول السبب.
         if (!mounted) return;
         setState(() {
-          _error = ctl.lastError ?? 'مش قادرين نحفظ الاختيار، جرّب تاني.';
+          _error = ctl.lastError ?? l10n.weCouldnTSave3;
           _saving = false;
         });
         return;
@@ -192,7 +193,7 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
       logError('room_picker_screen._next', e);
       if (mounted) {
         setState(() {
-          _error = 'مش قادرين نحفظ الاختيار، جرّب تاني.';
+          _error = l10n.weCouldnTSave3;
           _saving = false;
         });
       }

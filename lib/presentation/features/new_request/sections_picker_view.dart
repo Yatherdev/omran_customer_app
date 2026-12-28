@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_kit.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../core/formatters.dart';
 
 /// قسم واحد في قايمة الأقسام.
 class OmranSectionChoice {
@@ -30,7 +32,7 @@ class SectionsPickerView extends StatelessWidget {
     required this.selectedIds,
     required this.onToggle,
     required this.onDone,
-    this.actionLabel = 'كمّل للأسئلة',
+    this.actionLabel,
   });
 
   final String intro;
@@ -42,7 +44,7 @@ class SectionsPickerView extends StatelessWidget {
   /// ضغطة على قسم: بتضيفه أو بتشيله.
   final ValueChanged<OmranSectionChoice> onToggle;
   final VoidCallback onDone;
-  final String actionLabel;
+  final String? actionLabel;
 
 
 
@@ -111,7 +113,7 @@ class SectionsPickerView extends StatelessWidget {
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(AppRadius.button)),
               ),
-              child: Text(actionLabel,
+              child: Text(actionLabel ?? AppLocalizations.of(context).continueToQuestions,
                   style: AppText.of(context)
                       .button
                       .copyWith(color: AppColors.onAccent)),

@@ -18,6 +18,7 @@ import 'journey_controller.dart';
 import 'journey_steps.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/app_loading_bar.dart';
+import '../../../l10n/app_localizations.dart';
 
 class RoomFlowShell extends ConsumerStatefulWidget {
   const RoomFlowShell({super.key, required this.state, required this.child});
@@ -181,6 +182,7 @@ class _SaveLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final failed = state == JourneySave.failed;
     final visible = failed ||
         state == JourneySave.pending ||
@@ -194,7 +196,7 @@ class _SaveLine extends StatelessWidget {
         child: Align(
           alignment: AlignmentDirectional.centerStart,
           child: Text(
-            failed ? 'مش قادرين نحفظ دلوقتي، جرّب تاني.' : 'بيتحفظ…',
+            failed ? l10n.weCouldnTSave2 : l10n.saving,
             style: AppText.of(context).caption.copyWith(color: failed ? AppColors.heading : AppColors.faint),
           ),
         ),

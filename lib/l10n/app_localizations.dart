@@ -2629,6 +2629,120 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'كمّل'**
   String get continueButton;
+
+  /// No description provided for @weCouldnTLoad5.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نحمّل ملاحظاتك، جرّب تاني.'**
+  String get weCouldnTLoad5;
+
+  /// No description provided for @noPhotosYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش صور لسه'**
+  String get noPhotosYet;
+
+  /// No description provided for @goBackPhotosUpload.
+  ///
+  /// In ar, this message translates to:
+  /// **'ارجع للصور وارفع صورة واحدة على الأقل، وبعدها تكتب ملاحظتك عليها.'**
+  String get goBackPhotosUpload;
+
+  /// No description provided for @backPhotos.
+  ///
+  /// In ar, this message translates to:
+  /// **'ارجع للصور'**
+  String get backPhotos;
+
+  /// No description provided for @weCouldnTShow.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نعرض صورك دلوقتي، جرّب تاني من فوق.'**
+  String get weCouldnTShow;
+
+  /// No description provided for @writeNotesEachPhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب ملاحظاتك على كل صورة'**
+  String get writeNotesEachPhoto;
+
+  /// No description provided for @photosAreNumberedEach.
+  ///
+  /// In ar, this message translates to:
+  /// **'النظام رقّم صورك. تحت كل صورة خانة بسيطة — اكتب اللي عاجبك أو اللي عايز تغيّره، ولو مفيش حاجة سيبها فاضية.'**
+  String get photosAreNumberedEach;
+
+  /// No description provided for @noPinsOrMarking.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش دبابيس ولا تعليم على الصورة. رقم الصورة وملاحظتك، وخلاص — تقدر ترجع تعدّل في أي وقت قبل الإرسال.'**
+  String get noPinsOrMarking;
+
+  /// No description provided for @skipNotes.
+  ///
+  /// In ar, this message translates to:
+  /// **'تخطّى الملاحظات'**
+  String get skipNotes;
+
+  /// No description provided for @weCouldnTSave2.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نحفظ دلوقتي، جرّب تاني.'**
+  String get weCouldnTSave2;
+
+  /// No description provided for @saving.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيتحفظ…'**
+  String get saving;
+
+  /// No description provided for @thisSectionIsnT.
+  ///
+  /// In ar, this message translates to:
+  /// **'القسم مش موجود في الكتالوج.'**
+  String get thisSectionIsnT;
+
+  /// No description provided for @weCouldnTStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نبدأ الطلب، جرّب تاني.'**
+  String get weCouldnTStart;
+
+  /// No description provided for @chooseRoomFirst.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار أوضة الأول'**
+  String get chooseRoomFirst;
+
+  /// No description provided for @weCouldnTSave3.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نحفظ الاختيار، جرّب تاني.'**
+  String get weCouldnTSave3;
+
+  /// No description provided for @thisRequestDoesnT2.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب مش موجود'**
+  String get thisRequestDoesnT2;
+
+  /// No description provided for @sectionNotAvailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'القسم «{name}» مش متاح دلوقتي، جرّب تاني بعد شوية.'**
+  String sectionNotAvailable(Object name);
+
+  /// No description provided for @weCouldnTResolveSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نحدد قسم {section} دلوقتي، جرّب تاني.'**
+  String weCouldnTResolveSection(Object section);
+
+  /// No description provided for @roomStepOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوضة {number} من {total} · {step}'**
+  String roomStepOf(Object number, Object step, Object total);
 }
 
 class _AppLocalizationsDelegate

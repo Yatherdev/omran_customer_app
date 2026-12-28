@@ -1324,4 +1324,70 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get continueButton => 'كمّل';
+
+  @override
+  String get weCouldnTLoad5 => 'مش قادرين نحمّل ملاحظاتك، جرّب تاني.';
+
+  @override
+  String get noPhotosYet => 'مفيش صور لسه';
+
+  @override
+  String get goBackPhotosUpload =>
+      'ارجع للصور وارفع صورة واحدة على الأقل، وبعدها تكتب ملاحظتك عليها.';
+
+  @override
+  String get backPhotos => 'ارجع للصور';
+
+  @override
+  String get weCouldnTShow => 'مش قادرين نعرض صورك دلوقتي، جرّب تاني من فوق.';
+
+  @override
+  String get writeNotesEachPhoto => 'اكتب ملاحظاتك على كل صورة';
+
+  @override
+  String get photosAreNumberedEach =>
+      'النظام رقّم صورك. تحت كل صورة خانة بسيطة — اكتب اللي عاجبك أو اللي عايز تغيّره، ولو مفيش حاجة سيبها فاضية.';
+
+  @override
+  String get noPinsOrMarking =>
+      'مفيش دبابيس ولا تعليم على الصورة. رقم الصورة وملاحظتك، وخلاص — تقدر ترجع تعدّل في أي وقت قبل الإرسال.';
+
+  @override
+  String get skipNotes => 'تخطّى الملاحظات';
+
+  @override
+  String get weCouldnTSave2 => 'مش قادرين نحفظ دلوقتي، جرّب تاني.';
+
+  @override
+  String get saving => 'بيتحفظ…';
+
+  @override
+  String get thisSectionIsnT => 'القسم مش موجود في الكتالوج.';
+
+  @override
+  String get weCouldnTStart => 'مش قادرين نبدأ الطلب، جرّب تاني.';
+
+  @override
+  String get chooseRoomFirst => 'اختار أوضة الأول';
+
+  @override
+  String get weCouldnTSave3 => 'مش قادرين نحفظ الاختيار، جرّب تاني.';
+
+  @override
+  String get thisRequestDoesnT2 => 'الطلب مش موجود';
+
+  @override
+  String sectionNotAvailable(Object name) {
+    return 'القسم «$name» مش متاح دلوقتي، جرّب تاني بعد شوية.';
+  }
+
+  @override
+  String weCouldnTResolveSection(Object section) {
+    return 'مش قادرين نحدد قسم $section دلوقتي، جرّب تاني.';
+  }
+
+  @override
+  String roomStepOf(Object number, Object step, Object total) {
+    return 'أوضة $number من $total · $step';
+  }
 }

@@ -26,6 +26,7 @@ import 'journey_steps.dart';
 import 'order_steps.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_dialogs.dart';
+import '../../../l10n/app_localizations.dart';
 
 class PhotoNotesScreen extends ConsumerStatefulWidget {
   const PhotoNotesScreen({
@@ -51,6 +52,13 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
   bool _loading = true;
   bool _navigating = false;
   String? _error;
+  _PhotoMsg? _msg;
+
+  String? _messageFor(AppLocalizations l10n) => switch (_msg) {
+        null => _error,
+        _PhotoMsg.loadNotesFailed => l10n.weCouldnTLoad5,
+        _PhotoMsg.loadPhotosFailed => l10n.weCouldnTLoadPhotos,
+      };
 
   JourneyState get _journey =>
       ref.read(journeyControllerProvider(widget.requestId));
@@ -87,9 +95,8 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
     if (!state.loaded || widget.index >= state.rooms.length) {
       setState(() {
         _loading = false;
-        _error = state.readFailed
-            ? state.error!
-            : 'مش قادرين نحمّل ملاحظاتك، جرّب تاني.';
+        _error = state.readFailed ? state.error! : null;
+        _msg = state.readFailed ? null : _PhotoMsg.loadNotesFailed;
       });
       return;
     }
@@ -120,7 +127,7 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
       _error = null;
       // الصور موجودة والتوقيع كله فشل: البانر بيقول للعميل يجرّب تاني.
       if (mine.isNotEmpty && urls.isEmpty) {
-        _error = 'مش قادرين نحمّل صورك، جرّب تاني.';
+        _msg = _PhotoMsg.loadPhotosFailed;
       }
     });
   }
@@ -162,6 +169,7 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     // اشتراك في الكنترولر: أي تغيير في الطلب بيرسم الشاشة تاني.
     // الاشتراك في اللي الشاشة بترسمه بس: تغيّر «بيتحفظ/اتحفظ» في الهيدر
     // مش بيعيد بناء الشاشة كلها مع كل دوسة.
@@ -173,13 +181,13 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
       room: widget.index,
     );
     return AppFlowBody(
-      banner: _error == null
+      banner: _messageFor(l10n) == null
           ? null
           : OmranBanner(
-              message: _error!,
+              message: _messageFor(l10n)!,
               tone: OmranBannerTone.danger,
               iconPaths: OmranIcons.alert,
-              actionLabel: 'جرّب تاني',
+              actionLabel: l10n.retry,
               onAction: () {
                 setState(() => _error = null);
                 _load();
@@ -190,26 +198,26 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
           : _photos.isEmpty
               // الحالة الفاضية للحالة الحقيقية بس: التحميل نجح ومفيش صور.
               // لو التحميل فشل، البانر فوق هو اللي بيقول الخطأ.
-              ? (_error == null
+              ? (_messageFor(l10n) == null
                   ? AppEmptyState(
-                      title: 'مفيش صور لسه',
+                      title: l10n.noPhotosYet,
                       message:
-                          'ارجع للصور وارفع صورة واحدة على الأقل، وبعدها تكتب ملاحظتك عليها.',
+                          l10n.goBackPhotosUpload,
                       iconPaths: OmranIcons.image,
-                      actionLabel: 'ارجع للصور',
+                      actionLabel: l10n.backPhotos,
                       onAction: () => context.pop(),
                     )
                   : Text(
-                      'مش قادرين نعرض صورك دلوقتي، جرّب تاني من فوق.',
+                      l10n.weCouldnTShow,
                       style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.ink2),
                     ))
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const AppHero(
-                      title: 'اكتب ملاحظاتك على كل صورة',
+                    AppHero(
+                      title: l10n.writeNotesEachPhoto,
                       message:
-                          'النظام رقّم صورك. تحت كل صورة خانة بسيطة — اكتب اللي عاجبك أو اللي عايز تغيّره، ولو مفيش حاجة سيبها فاضية.',
+                          l10n.photosAreNumberedEach,
                     ),
                     const SizedBox(height: AppSpace.x4),
                     for (var i = 0; i < _photos.length; i++)
@@ -224,9 +232,9 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
                         ),
                       ),
                     const SizedBox(height: AppSpace.x2),
-                    const OmranBanner(
+                    OmranBanner(
                       message:
-                          'مفيش دبابيس ولا تعليم على الصورة. رقم الصورة وملاحظتك، وخلاص — تقدر ترجع تعدّل في أي وقت قبل الإرسال.',
+                          l10n.noPinsOrMarking,
                       tone: OmranBannerTone.info,
                       iconPaths: OmranIcons.info,
                     ),
@@ -237,9 +245,12 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
         onPressed: _loading || _navigating ? null : () => _next(skip: false),
       ),
       secondary: AppButtonSecondary(
-        label: 'تخطّى الملاحظات',
+        label: l10n.skipNotes,
         onPressed: _loading || _navigating ? null : () => _next(skip: true),
       ),
     );
   }
 }
+
+/// رسائل الشاشة الجاهزة للعرض — بتتحوّل للغة وقت الرسم.
+enum _PhotoMsg { loadNotesFailed, loadPhotosFailed }

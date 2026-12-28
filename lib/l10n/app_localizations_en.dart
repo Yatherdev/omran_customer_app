@@ -1347,4 +1347,74 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get continueButton => 'Continue';
+
+  @override
+  String get weCouldnTLoad5 =>
+      'We couldn\'t load your notes. Please try again.';
+
+  @override
+  String get noPhotosYet => 'No photos yet';
+
+  @override
+  String get goBackPhotosUpload =>
+      'Go back to the photos and upload at least one, then write your note on it.';
+
+  @override
+  String get backPhotos => 'Back to the photos';
+
+  @override
+  String get weCouldnTShow =>
+      'We couldn\'t show your photos right now. Try again from the top.';
+
+  @override
+  String get writeNotesEachPhoto => 'Write your notes on each photo';
+
+  @override
+  String get photosAreNumberedEach =>
+      'Your photos are numbered. Each one has a simple box under it — say what you like or what you want changed, and leave it blank if there\'s nothing.';
+
+  @override
+  String get noPinsOrMarking =>
+      'No pins or marking on the photo. Just the photo number and your note — you can come back and change it any time before sending.';
+
+  @override
+  String get skipNotes => 'Skip the notes';
+
+  @override
+  String get weCouldnTSave2 => 'We couldn\'t save right now. Please try again.';
+
+  @override
+  String get saving => 'Saving…';
+
+  @override
+  String get thisSectionIsnT => 'This section isn\'t in the catalogue.';
+
+  @override
+  String get weCouldnTStart =>
+      'We couldn\'t start the request. Please try again.';
+
+  @override
+  String get chooseRoomFirst => 'Choose a room first';
+
+  @override
+  String get weCouldnTSave3 =>
+      'We couldn\'t save your choice. Please try again.';
+
+  @override
+  String get thisRequestDoesnT2 => 'This request doesn\'t exist';
+
+  @override
+  String sectionNotAvailable(Object name) {
+    return 'The $name section isn\'t available right now. Try again in a little while.';
+  }
+
+  @override
+  String weCouldnTResolveSection(Object section) {
+    return 'We couldn\'t work out the $section section right now. Please try again.';
+  }
+
+  @override
+  String roomStepOf(Object number, Object step, Object total) {
+    return 'Room $number of $total · $step';
+  }
 }
