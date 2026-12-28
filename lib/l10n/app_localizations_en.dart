@@ -3230,7 +3230,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stageNow => 'Now';
 
   @override
-  String get stageNotStarted => 'Not started';
+  String get stageNotStarted => 'Not yet';
 
   @override
   String get specMaterials => 'Materials';
