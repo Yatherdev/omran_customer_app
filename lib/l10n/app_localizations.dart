@@ -2743,6 +2743,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أوضة {number} من {total} · {step}'**
   String roomStepOf(Object number, Object step, Object total);
+
+  /// No description provided for @offerAfterReview.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد المراجعة، ومكتوب فيه تاريخ انتهاء صلاحيته'**
+  String get offerAfterReview;
 }
 
 class _AppLocalizationsDelegate

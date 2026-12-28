@@ -119,8 +119,9 @@ class _SentTicket extends ConsumerWidget {
                         l10n.technicalReview,
                         ops.expectedResponseHours == null
                             ? null
-                            : 'خلال '
-                                  '${workHoursPhrase(ops.expectedResponseHours!)}',
+                            : l10n.withinText(
+                                  workHoursPhrase(ops.expectedResponseHours!),
+                                ),
                       ),
                       const SizedBox(height: 17),
                       // ممنوع وعد برقم ثابت: المدة بتتحدد وقت إرسال العرض، ومكتوبة
@@ -128,7 +129,7 @@ class _SentTicket extends ConsumerWidget {
                       _nextStep(
                         context,
                         l10n.priceOffer,
-                        'بعد المراجعة، ومكتوب فيه تاريخ انتهاء صلاحيته',
+                        l10n.offerAfterReview,
                       ),
                     ],
                   ),

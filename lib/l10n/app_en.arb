@@ -481,5 +481,6 @@
   "thisRequestDoesnT2": "This request doesn't exist",
   "sectionNotAvailable": "The {name} section isn't available right now. Try again in a little while.",
   "weCouldnTResolveSection": "We couldn't work out the {section} section right now. Please try again.",
-  "roomStepOf": "Room {number} of {total} · {step}"
+  "roomStepOf": "Room {number} of {total} · {step}",
+  "offerAfterReview": "After the review, with its expiry date on it"
 }

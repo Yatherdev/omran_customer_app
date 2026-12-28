@@ -1390,4 +1390,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String roomStepOf(Object number, Object step, Object total) {
     return 'أوضة $number من $total · $step';
   }
+
+  @override
+  String get offerAfterReview =>
+      'بعد المراجعة، ومكتوب فيه تاريخ انتهاء صلاحيته';
 }

@@ -481,5 +481,6 @@
   "thisRequestDoesnT2": "الطلب مش موجود",
   "sectionNotAvailable": "القسم «{name}» مش متاح دلوقتي، جرّب تاني بعد شوية.",
   "weCouldnTResolveSection": "مش قادرين نحدد قسم {section} دلوقتي، جرّب تاني.",
-  "roomStepOf": "أوضة {number} من {total} · {step}"
+  "roomStepOf": "أوضة {number} من {total} · {step}",
+  "offerAfterReview": "بعد المراجعة، ومكتوب فيه تاريخ انتهاء صلاحيته"
 }

@@ -37,6 +37,9 @@ class _SentScreenState extends ConsumerState<SentScreen> {
   bool _sharing = false;
   String? _error;
 
+  /// فشل القراءة بيتحوّل للغة وقت الرسم (مفيش context في initState).
+  bool _loadFailed = false;
+
   @override
   void initState() {
     super.initState();
@@ -58,7 +61,7 @@ class _SentScreenState extends ConsumerState<SentScreen> {
       if (mounted) {
         setState(() {
           _loading = false;
-          _error = 'مش قادرين نحمّل رقم طلبك، جرّب تاني.';
+          _loadFailed = true;
         });
       }
     }
@@ -67,6 +70,7 @@ class _SentScreenState extends ConsumerState<SentScreen> {
   /// ورقة الطلب PDF: بتتبني على الجهاز وبتتفتح في شيت المشاركة بتاع
   /// الموبايل نفسه.
   Future<void> _sharePdf() async {
+    final l10n = AppLocalizations.of(context);
     if (_sharing) return;
     setState(() => _sharing = true);
     try {
@@ -77,7 +81,7 @@ class _SentScreenState extends ConsumerState<SentScreen> {
       );
     } catch (e) {
       logError('sent_screen._sharePdf', e);
-      if (mounted) showOmranToast(context, 'مش قادرين نجهّز الورقة، جرّب تاني.');
+      if (mounted) showOmranToast(context, l10n.weCouldnTPrepare);
     } finally {
       if (mounted) setState(() => _sharing = false);
     }
@@ -106,6 +110,7 @@ class _SentScreenState extends ConsumerState<SentScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
@@ -122,12 +127,12 @@ class _SentScreenState extends ConsumerState<SentScreen> {
                   constraints: BoxConstraints(minHeight: constraints.maxHeight),
                   child: _loading
                       ? const AppSkeletonList(rows: 3)
-                      : _error != null
+                      : (_error != null || _loadFailed)
                       ? Center(
                           child: Padding(
                             padding: const EdgeInsets.all(24),
                             child: OmranBanner(
-                              message: _error!,
+                              message: _error ?? l10n.weCouldnTLoad4,
                               tone: OmranBannerTone.danger,
                               iconPaths: OmranIcons.alert,
                             ),

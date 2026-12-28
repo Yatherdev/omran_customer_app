@@ -1417,4 +1417,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String roomStepOf(Object number, Object step, Object total) {
     return 'Room $number of $total · $step';
   }
+
+  @override
+  String get offerAfterReview => 'After the review, with its expiry date on it';
 }
