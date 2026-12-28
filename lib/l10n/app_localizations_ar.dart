@@ -3523,4 +3523,78 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get whatsappInquiryMessage => 'عايز أستفسر عن طلب';
+
+  @override
+  String get complaintKindLate => 'الطلب متأخر';
+
+  @override
+  String get complaintKindDefect => 'المنتج فيه عيب';
+
+  @override
+  String get complaintKindSize => 'المقاسات غلط';
+
+  @override
+  String get complaintKindPayment => 'مشكلة في الدفع';
+
+  @override
+  String get complaintKindInstall => 'مشكلة في التركيب';
+
+  @override
+  String get complaintKindMaintenance => 'صيانة';
+
+  @override
+  String get complaintKindOther => 'حاجة تانية';
+
+  @override
+  String complaintPhotoFailed(Object message) {
+    return 'الصورة ماترفعتش. $message';
+  }
+
+  @override
+  String get complaintOrderNumberHint => 'اكتب رقم الطلب';
+
+  @override
+  String get complaintLinkedToOrder => 'البلاغ مرتبط بالطلب بتاعك';
+
+  @override
+  String get complaintDescriptionHint =>
+      'اكتب اللي حصل بالتفصيل، وإحنا هنتواصل معاك.';
+
+  @override
+  String get complaintDescriptionShort => 'اكتب ١٠ حروف على الأقل';
+
+  @override
+  String get complaintOpen => 'مفتوحة';
+
+  @override
+  String get complaintInProgress => 'قيد المعالجة';
+
+  @override
+  String get complaintResolvedConfirm => 'اتحلّت — مستنية تأكيدك';
+
+  @override
+  String get complaintClosed => 'مقفولة';
+
+  @override
+  String get complaintsTitle => 'شكاويك';
+
+  @override
+  String complaintTeamReply(Object text) {
+    return 'رد الفريق: $text';
+  }
+
+  @override
+  String get complaintResolvedClose => 'اتحلّت — أقفل البلاغ';
+
+  @override
+  String get complaintStillAnIssue => 'لسه فيه مشكلة';
+
+  @override
+  String get complaintPhotosOptional => 'صور (اختياري)';
+
+  @override
+  String get complaintAddPhoto => 'أضف صورة';
+
+  @override
+  String get complaintPhotoLimit => 'تقدر ترفع لحد ٣ صور';
 }

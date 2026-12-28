@@ -3607,4 +3607,79 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get whatsappInquiryMessage => 'I would like to ask about an order';
+
+  @override
+  String get complaintKindLate => 'The order is late';
+
+  @override
+  String get complaintKindDefect => 'The product is faulty';
+
+  @override
+  String get complaintKindSize => 'The measurements are wrong';
+
+  @override
+  String get complaintKindPayment => 'A payment problem';
+
+  @override
+  String get complaintKindInstall => 'An installation problem';
+
+  @override
+  String get complaintKindMaintenance => 'Maintenance';
+
+  @override
+  String get complaintKindOther => 'Something else';
+
+  @override
+  String complaintPhotoFailed(Object message) {
+    return 'The photo was not uploaded. $message';
+  }
+
+  @override
+  String get complaintOrderNumberHint => 'Write the order number';
+
+  @override
+  String get complaintLinkedToOrder => 'The report is linked to your order';
+
+  @override
+  String get complaintDescriptionHint =>
+      'Write what happened in detail and we will contact you.';
+
+  @override
+  String get complaintDescriptionShort => 'Write at least 10 characters';
+
+  @override
+  String get complaintOpen => 'Open';
+
+  @override
+  String get complaintInProgress => 'Being handled';
+
+  @override
+  String get complaintResolvedConfirm =>
+      'Resolved — waiting for your confirmation';
+
+  @override
+  String get complaintClosed => 'Closed';
+
+  @override
+  String get complaintsTitle => 'Your complaints';
+
+  @override
+  String complaintTeamReply(Object text) {
+    return 'The team replied: $text';
+  }
+
+  @override
+  String get complaintResolvedClose => 'Resolved — close the report';
+
+  @override
+  String get complaintStillAnIssue => 'Still a problem';
+
+  @override
+  String get complaintPhotosOptional => 'Photos (optional)';
+
+  @override
+  String get complaintAddPhoto => 'Add a photo';
+
+  @override
+  String get complaintPhotoLimit => 'You can upload up to 3 photos';
 }

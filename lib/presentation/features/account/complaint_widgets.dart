@@ -20,7 +20,7 @@ class _ComplaintPhotos extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'صور (اختياري)',
+          AppLocalizations.of(context).complaintPhotosOptional,
           style: AppText.of(context).body.copyWith(color: AppColors.body),
         ),
         const SizedBox(height: AppSpace.x2),
@@ -88,7 +88,7 @@ class _ComplaintPhotos extends StatelessWidget {
                         color: AppColors.oak600,
                       ),
                       Text(
-                        'أضف صورة',
+                        AppLocalizations.of(context).complaintAddPhoto,
                         style: AppText.of(
                           context,
                         ).caption.copyWith(color: AppColors.muted),
@@ -101,7 +101,7 @@ class _ComplaintPhotos extends StatelessWidget {
         ),
         const SizedBox(height: AppSpace.x2),
         Text(
-          'تقدر ترفع لحد ٣ صور',
+          AppLocalizations.of(context).complaintPhotoLimit,
           style: AppText.of(context).caption.copyWith(color: AppColors.muted),
         ),
       ],

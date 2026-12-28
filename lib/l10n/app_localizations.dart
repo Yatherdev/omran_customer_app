@@ -6523,6 +6523,144 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'عايز أستفسر عن طلب'**
   String get whatsappInquiryMessage;
+
+  /// No description provided for @complaintKindLate.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب متأخر'**
+  String get complaintKindLate;
+
+  /// No description provided for @complaintKindDefect.
+  ///
+  /// In ar, this message translates to:
+  /// **'المنتج فيه عيب'**
+  String get complaintKindDefect;
+
+  /// No description provided for @complaintKindSize.
+  ///
+  /// In ar, this message translates to:
+  /// **'المقاسات غلط'**
+  String get complaintKindSize;
+
+  /// No description provided for @complaintKindPayment.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشكلة في الدفع'**
+  String get complaintKindPayment;
+
+  /// No description provided for @complaintKindInstall.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشكلة في التركيب'**
+  String get complaintKindInstall;
+
+  /// No description provided for @complaintKindMaintenance.
+  ///
+  /// In ar, this message translates to:
+  /// **'صيانة'**
+  String get complaintKindMaintenance;
+
+  /// No description provided for @complaintKindOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'حاجة تانية'**
+  String get complaintKindOther;
+
+  /// No description provided for @complaintPhotoFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصورة ماترفعتش. {message}'**
+  String complaintPhotoFailed(Object message);
+
+  /// No description provided for @complaintOrderNumberHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب رقم الطلب'**
+  String get complaintOrderNumberHint;
+
+  /// No description provided for @complaintLinkedToOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'البلاغ مرتبط بالطلب بتاعك'**
+  String get complaintLinkedToOrder;
+
+  /// No description provided for @complaintDescriptionHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اللي حصل بالتفصيل، وإحنا هنتواصل معاك.'**
+  String get complaintDescriptionHint;
+
+  /// No description provided for @complaintDescriptionShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب ١٠ حروف على الأقل'**
+  String get complaintDescriptionShort;
+
+  /// No description provided for @complaintOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفتوحة'**
+  String get complaintOpen;
+
+  /// No description provided for @complaintInProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد المعالجة'**
+  String get complaintInProgress;
+
+  /// No description provided for @complaintResolvedConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتحلّت — مستنية تأكيدك'**
+  String get complaintResolvedConfirm;
+
+  /// No description provided for @complaintClosed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقفولة'**
+  String get complaintClosed;
+
+  /// No description provided for @complaintsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'شكاويك'**
+  String get complaintsTitle;
+
+  /// No description provided for @complaintTeamReply.
+  ///
+  /// In ar, this message translates to:
+  /// **'رد الفريق: {text}'**
+  String complaintTeamReply(Object text);
+
+  /// No description provided for @complaintResolvedClose.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتحلّت — أقفل البلاغ'**
+  String get complaintResolvedClose;
+
+  /// No description provided for @complaintStillAnIssue.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه فيه مشكلة'**
+  String get complaintStillAnIssue;
+
+  /// No description provided for @complaintPhotosOptional.
+  ///
+  /// In ar, this message translates to:
+  /// **'صور (اختياري)'**
+  String get complaintPhotosOptional;
+
+  /// No description provided for @complaintAddPhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف صورة'**
+  String get complaintAddPhoto;
+
+  /// No description provided for @complaintPhotoLimit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقدر ترفع لحد ٣ صور'**
+  String get complaintPhotoLimit;
 }
 
 class _AppLocalizationsDelegate

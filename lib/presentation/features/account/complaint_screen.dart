@@ -30,6 +30,7 @@ class ComplaintScreen extends ConsumerStatefulWidget {
   /// shows the TK- ticket number after submit.
   final String? requestId;
 
+  /// القيم اللي بتتبعت للسيرفر بالعربي زي ما هي — العرض بس بيتترجم.
   static const kinds = [
     'الطلب متأخر',
     'المنتج فيه عيب',
@@ -39,6 +40,18 @@ class ComplaintScreen extends ConsumerStatefulWidget {
     'صيانة',
     'حاجة تانية',
   ];
+
+  static String kindLabel(AppLocalizations l10n, String kind) =>
+      switch (kind) {
+        'الطلب متأخر' => l10n.complaintKindLate,
+        'المنتج فيه عيب' => l10n.complaintKindDefect,
+        'المقاسات غلط' => l10n.complaintKindSize,
+        'مشكلة في الدفع' => l10n.complaintKindPayment,
+        'مشكلة في التركيب' => l10n.complaintKindInstall,
+        'صيانة' => l10n.complaintKindMaintenance,
+        'حاجة تانية' => l10n.complaintKindOther,
+        _ => kind,
+      };
 
   @override
   ConsumerState<ComplaintScreen> createState() => _ComplaintScreenState();
@@ -100,7 +113,7 @@ class _ComplaintScreenState extends ConsumerState<ComplaintScreen> {
         final failure = failureFrom(e, operation: 'complaint_photo');
         showOmranToast(
           context,
-          'الصورة ماترفعتش. ${failure.message}',
+          AppLocalizations.of(context).complaintPhotoFailed(failure.message),
           tone: OmranDialogTone.danger,
         );
       }
@@ -135,7 +148,7 @@ class _ComplaintScreenState extends ConsumerState<ComplaintScreen> {
               : '${AppLocalizations.of(context).complaintTicket} $ticket - ${AppLocalizations.of(context).complaintStaffReply}',
           tone: OmranDialogTone.success,
           icon: Icons.check_rounded,
-          primaryLabel: 'تمام',
+          primaryLabel: AppLocalizations.of(context).confirmOk,
           onPrimary: () {
             ok = true;
             Navigator.pop(ctx);
@@ -203,7 +216,10 @@ class _ComplaintScreenState extends ConsumerState<ComplaintScreen> {
                   ),
                   items: [
                     for (final k in ComplaintScreen.kinds)
-                      DropdownMenuItem(value: k, child: Text(k)),
+                      DropdownMenuItem(
+                        value: k,
+                        child: Text(ComplaintScreen.kindLabel(l10n, k)),
+                      ),
                   ],
                   onChanged: (v) => setState(() => _kind = v),
                 ),
@@ -211,8 +227,8 @@ class _ComplaintScreenState extends ConsumerState<ComplaintScreen> {
                 if (widget.requestId == null)
                   AppTextField(
                     controller: _order,
-                    label: 'رقم الطلب',
-                    hint: 'اكتب رقم الطلب',
+                    label: AppLocalizations.of(context).orderNumber,
+                    hint: AppLocalizations.of(context).complaintOrderNumberHint,
                     suffix: const _OptionalChip(),
                   )
                 else
@@ -224,7 +240,7 @@ class _ComplaintScreenState extends ConsumerState<ComplaintScreen> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
-                      'البلاغ مرتبط بالطلب بتاعك',
+                      AppLocalizations.of(context).complaintLinkedToOrder,
                       style: AppText.of(
                         context,
                       ).caption.copyWith(color: AppColors.muted),
@@ -233,8 +249,8 @@ class _ComplaintScreenState extends ConsumerState<ComplaintScreen> {
                 const SizedBox(height: AppSpace.x4),
                 AppTextField(
                   controller: _desc,
-                  label: 'الوصف',
-                  hint: 'اكتب اللي حصل بالتفصيل، وإحنا هنتواصل معاك.',
+                  label: AppLocalizations.of(context).complaintDescription,
+                  hint: AppLocalizations.of(context).complaintDescriptionHint,
                   maxLines: 4,
                   onChanged: (_) => setState(() {}),
                 ),
@@ -243,7 +259,7 @@ class _ComplaintScreenState extends ConsumerState<ComplaintScreen> {
                   Padding(
                     padding: const EdgeInsets.only(top: AppSpace.x1),
                     child: Text(
-                      'اكتب ١٠ حروف على الأقل',
+                      AppLocalizations.of(context).complaintDescriptionShort,
                       style: AppText.of(context).caption
                           .copyWith(color: AppColors.muted)
                           .copyWith(color: AppColors.clay700),

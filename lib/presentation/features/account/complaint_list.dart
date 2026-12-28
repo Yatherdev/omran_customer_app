@@ -56,7 +56,8 @@ class _MyComplaintsState extends ConsumerState<_MyComplaints> {
           context,
           failure.message,
           tone: OmranDialogTone.danger,
-          actionLabel: failure.retryable ? 'جرّب تاني' : null,
+          actionLabel:
+              failure.retryable ? AppLocalizations.of(context).retry : null,
           onAction: failure.retryable ? () => _respond(id, confirm) : null,
         );
       }
@@ -65,12 +66,14 @@ class _MyComplaintsState extends ConsumerState<_MyComplaints> {
     }
   }
 
-  static const _statusAr = {
-    'open': 'مفتوحة',
-    'in_progress': 'قيد المعالجة',
-    'resolved': 'اتحلّت — مستنية تأكيدك',
-    'closed': 'مقفولة',
-  };
+  static String _statusLabel(AppLocalizations l10n, Object? status) =>
+      switch (status) {
+        'open' => l10n.complaintOpen,
+        'in_progress' => l10n.complaintInProgress,
+        'resolved' => l10n.complaintResolvedConfirm,
+        'closed' => l10n.complaintClosed,
+        _ => '',
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -86,7 +89,7 @@ class _MyComplaintsState extends ConsumerState<_MyComplaints> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'شكاويك',
+          AppLocalizations.of(context).complaintsTitle,
           style: AppText.of(
             context,
           ).sectionTitle.copyWith(color: AppColors.heading),
@@ -108,8 +111,11 @@ class _MyComplaintsState extends ConsumerState<_MyComplaints> {
                       ),
                     ),
                     Text(
-                      _statusAr[c['status'] as String?] ??
-                          (c['status'] as String? ?? ''),
+                      _statusLabel(AppLocalizations.of(context), c['status'])
+                          .isEmpty
+                      ? (c['status'] as String? ?? '')
+                      : _statusLabel(
+                          AppLocalizations.of(context), c['status']),
                       style: AppText.of(context).caption
                           .copyWith(color: AppColors.muted)
                           .copyWith(
@@ -131,7 +137,8 @@ class _MyComplaintsState extends ConsumerState<_MyComplaints> {
                 if ((c['staff_note'] as String?)?.isNotEmpty ?? false) ...[
                   const SizedBox(height: 6),
                   Text(
-                    'رد الفريق: ${c['staff_note']}',
+                    AppLocalizations.of(context)
+                        .complaintTeamReply('${c['staff_note']}'),
                     style: AppText.of(context).caption
                         .copyWith(color: AppColors.muted)
                         .copyWith(color: AppColors.accent),
@@ -143,7 +150,8 @@ class _MyComplaintsState extends ConsumerState<_MyComplaints> {
                     children: [
                       Expanded(
                         child: AppButton(
-                          label: 'اتحلّت — أقفل البلاغ',
+                          label:
+                              AppLocalizations.of(context).complaintResolvedClose,
                           loading: _busyId == c['id'],
                           onPressed: () => _respond(c['id'] as String, true),
                         ),
@@ -151,7 +159,8 @@ class _MyComplaintsState extends ConsumerState<_MyComplaints> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: AppButtonSecondary(
-                          label: 'لسه فيه مشكلة',
+                          label:
+                              AppLocalizations.of(context).complaintStillAnIssue,
                           onPressed: _busyId == c['id']
                               ? null
                               : () => _respond(c['id'] as String, false),
