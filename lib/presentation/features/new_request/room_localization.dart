@@ -1,4 +1,6 @@
 import '../../../../l10n/app_localizations.dart';
+import 'section_content.dart' show kRoomKeys;
+import 'section_localization.dart' show kArabicLabelEn;
 
 String localizedRoomName(
   AppLocalizations l10n, {
@@ -40,4 +42,28 @@ String localizedRoomInSentence(
     'other' => 'your space',
     _ => 'the room',
   };
+}
+
+/// اسم الأوضة أو القسم لما يكون معانا الاسم العربي المخزّن بس — ورقة الطلب
+/// والـPDF بيمشوا بالاسم مش بالمفتاح.
+///
+/// العربي بيرجّع الاسم زي ما هو، والإنجليزي بيدوّر على المفتاح في `kRoomKeys`
+/// وبعدين على الخرايط اللي جنبه. أي اسم مش في الخرايط بيرجع عربي زي ما هو،
+/// زي `englishLabel` بالظبط، عشان يبان بدل ما يختفي.
+String localizedRoomNameFromArabic(
+  AppLocalizations l10n,
+  String nameAr, {
+  required bool isArabic,
+}) {
+  if (isArabic) return nameAr;
+  final key = kRoomKeys[nameAr];
+  if (key != null) {
+    return localizedRoomName(
+      l10n,
+      roomKey: key,
+      nameAr: nameAr,
+      isArabic: false,
+    );
+  }
+  return kArabicLabelEn[nameAr] ?? nameAr;
 }

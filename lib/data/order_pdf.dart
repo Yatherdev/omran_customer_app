@@ -69,11 +69,17 @@ Future<Uint8List> buildOrderPdf({
   required ShareSheet sheet,
   required Map<String, Uint8List> images,
   required AppLocalizations l10n,
+  /// اسم الأوضة أو القسم بالعربي المخزّن ← اللي يتكتب على الورقة.
+  String Function(String)? roomName,
+  /// تسمية المقاس بالعربي المخزّن ← اللي يتكتب على الورقة.
+  String Function(String)? fieldLabel,
   String materials = '',
   DateTime? date,
   Uint8List? logo,
 }) async {
   final formats = AppFormats.of(l10n.localeName);
+  final roomLabel = roomName ?? (String v) => v;
+  final fieldText = fieldLabel ?? (String v) => v;
   final font = pw.Font.ttf(
       await rootBundle.load('assets/fonts/NotoSansArabic-Regular.ttf'));
   final bold = pw.Font.ttf(
@@ -128,7 +134,7 @@ Future<Uint8List> buildOrderPdf({
     if (sheet.rooms.length > 1) {
       sizeRows.add(pw.Padding(
         padding: const pw.EdgeInsets.only(top: 8, bottom: 2),
-        child: valueText(room.name, size: 12, b: true),
+        child: valueText(roomLabel(room.name), size: 12, b: true),
       ));
     }
     if (room.fields.isEmpty) {
@@ -137,7 +143,8 @@ Future<Uint8List> buildOrderPdf({
     }
     for (var f = 0; f < room.fields.length; f++) {
       sizeRows.add(
-          row(room.fields[f].label, _sizeValue(formats, l10n, room.fields[f])));
+          row(fieldText(room.fields[f].label),
+              _sizeValue(formats, l10n, room.fields[f])));
       if (f < room.fields.length - 1) sizeRows.add(hairline());
     }
   }
@@ -209,8 +216,10 @@ Future<Uint8List> buildOrderPdf({
 
         pw.SizedBox(height: 4),
         label(l10n.orderPdfSection),
-        valueText(sheet.section.isEmpty ? '—' : sheet.section,
-            size: 16, b: true),
+        valueText(
+            sheet.section.isEmpty ? '—' : roomLabel(sheet.section),
+            size: 16,
+            b: true),
         pw.SizedBox(height: 4),
         hairline(),
 

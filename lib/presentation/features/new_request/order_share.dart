@@ -20,6 +20,8 @@ import '../../../data/request_repository.dart';
 import '../../../data/share_sheet.dart';
 import '../../../l10n/app_localizations.dart';
 import '../requests/detail/request_overview.dart' show levelLabelFor;
+import 'room_localization.dart' show localizedRoomNameFromArabic;
+import 'section_localization.dart' show englishLabel;
 
 
 
@@ -75,10 +77,16 @@ Future<void> shareOrderPdf({
     }
   }
 
+  final isArabic = AppFormats.of(l10n.localeName).isArabic;
   final bytes = await buildOrderPdf(
     sheet: sheet,
     images: images,
     l10n: l10n,
+    // الأسماء والتسميات اللي جاية من الداتابيز عربي، والخريطة اللي بتحوّلها
+    // إنجليزي هي نفسها اللي الشاشات بتستخدمها.
+    roomName: (ar) =>
+        localizedRoomNameFromArabic(l10n, ar, isArabic: isArabic),
+    fieldLabel: (ar) => isArabic ? ar : englishLabel(ar),
     materials: levelLabelFor(l10n, request?['level']),
   );
 
