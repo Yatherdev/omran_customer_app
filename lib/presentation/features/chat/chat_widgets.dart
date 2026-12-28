@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/config_numbers.dart';
+import '../../../core/formatters.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../core/theme/theme.dart';
 
 /// وسم حالة المحادثة: النص واللون في مكان واحد.
@@ -24,9 +26,12 @@ class ChatStatusLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final (label, color) = chatStatusLabel(status);
     final hours = responseHours;
+    final l10n = AppLocalizations.of(context);
     final response = hours == null
         ? null
-        : 'الرد عادةً في خلال ${hours == 1 ? 'ساعة' : hoursPhrase(hours)}';
+        : l10n.chatReplyWithin(hours == 1
+            ? l10n.chatHourOne
+            : hoursPhraseFor(AppFormats.of(l10n.localeName), hours));
 
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpace.x2),

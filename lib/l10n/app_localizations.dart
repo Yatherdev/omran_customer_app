@@ -6949,6 +6949,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أمس'**
   String get chatYesterday;
+
+  /// No description provided for @chatReplyWithin.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرد عادةً في خلال {hours}'**
+  String chatReplyWithin(Object hours);
+
+  /// No description provided for @chatHourOne.
+  ///
+  /// In ar, this message translates to:
+  /// **'ساعة'**
+  String get chatHourOne;
 }
 
 class _AppLocalizationsDelegate

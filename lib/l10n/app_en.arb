@@ -1666,5 +1666,7 @@
   "contentsLabel": "Contents",
   "roomNotInRequest": "This room is not in the request",
   "chatToday": "Today",
-  "chatYesterday": "Yesterday"
+  "chatYesterday": "Yesterday",
+  "chatReplyWithin": "We usually reply within {hours}",
+  "chatHourOne": "an hour"
 }

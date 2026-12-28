@@ -30,6 +30,19 @@ String workHoursPhrase(int hours) {
   return '${formatCountAr(hours)} ساعة عمل';
 }
 
+/// نفس الصيغ بلغة الواجهة: العربي زي ما هو، والإنجليزي بكلماته.
+String hoursPhraseFor(AppFormats f, int hours) => f.isArabic
+    ? hoursPhrase(hours)
+    : (hours == 1 ? '1 hour' : '$hours hours');
+
+String workHoursPhraseFor(AppFormats f, int hours) => f.isArabic
+    ? workHoursPhrase(hours)
+    : (hours == 1 ? '1 working hour' : '$hours working hours');
+
+String daysPhraseFor(AppFormats f, int days) => f.isArabic
+    ? daysPhrase(days)
+    : (days == 1 ? '1 day' : '$days days');
+
 /// «٧ أيام» / «يوم واحد» / «يومين».
 String daysPhrase(int days) {
   if (days == 1) return 'يوم واحد';

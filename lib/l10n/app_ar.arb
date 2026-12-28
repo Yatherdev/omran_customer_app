@@ -1666,5 +1666,7 @@
   "contentsLabel": "المحتويات",
   "roomNotInRequest": "الأوضة مش موجودة في الطلب",
   "chatToday": "النهاردة",
-  "chatYesterday": "أمس"
+  "chatYesterday": "أمس",
+  "chatReplyWithin": "الرد عادةً في خلال {hours}",
+  "chatHourOne": "ساعة"
 }

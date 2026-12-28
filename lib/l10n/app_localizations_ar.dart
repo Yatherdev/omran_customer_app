@@ -3757,4 +3757,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get chatYesterday => 'أمس';
+
+  @override
+  String chatReplyWithin(Object hours) {
+    return 'الرد عادةً في خلال $hours';
+  }
+
+  @override
+  String get chatHourOne => 'ساعة';
 }

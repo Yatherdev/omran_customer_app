@@ -180,7 +180,8 @@ class _ReviewBody extends StatelessWidget {
     if (hours == null) {
       return l10n.reviewInProgressBody;
     }
-    return l10n.reviewTakesAbout('${hoursPhrase(hours)} ');
+    return l10n.reviewTakesAbout(
+        '${hoursPhraseFor(AppFormats.of(l10n.localeName), hours)} ');
   }
 
   @override

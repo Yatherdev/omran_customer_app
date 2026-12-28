@@ -120,7 +120,10 @@ class _SentTicket extends ConsumerWidget {
                         ops.expectedResponseHours == null
                             ? null
                             : l10n.withinText(
-                                  workHoursPhrase(ops.expectedResponseHours!),
+                                  workHoursPhraseFor(
+                                      AppFormats.of(AppLocalizations.of(context)
+                                          .localeName),
+                                      ops.expectedResponseHours!),
                                 ),
                       ),
                       const SizedBox(height: 17),
