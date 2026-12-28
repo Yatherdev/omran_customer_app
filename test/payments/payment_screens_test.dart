@@ -106,6 +106,9 @@ void main() {
           orderPaymentsProvider('req-1').overrideWith((ref) async => rows),
         ],
         child: const MaterialApp(
+          locale: Locale('ar'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: PaymentDueScreen(requestId: 'req-1'),
         ),
       ),
@@ -134,6 +137,9 @@ void main() {
           requestRefundsProvider('req-1').overrideWith((ref) async => refunds),
         ],
         child: const MaterialApp(
+          locale: Locale('ar'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: PaymentDueScreen(requestId: 'req-1'),
         ),
       ),
