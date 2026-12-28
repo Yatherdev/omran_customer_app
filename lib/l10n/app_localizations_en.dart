@@ -3884,4 +3884,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String proofReviewing(Object hours) {
     return 'We are checking the transfer and will confirm soon, usually within $hours';
   }
+
+  @override
+  String get orderPdfTitle => 'Design request';
+
+  @override
+  String get orderPdfSection => 'Section';
+
+  @override
+  String get orderPdfSizes => 'Measurements';
+
+  @override
+  String get orderPdfMaterialsSection => 'Materials and colours';
+
+  @override
+  String get orderPdfMaterials => 'Materials';
+
+  @override
+  String get orderPdfNotSet => 'Not set';
+
+  @override
+  String get orderPdfNotes => 'Notes';
+
+  @override
+  String get orderPdfPhotos => 'Your photos';
+
+  @override
+  String get orderPdfFooter =>
+      'This sheet has what you wrote, chose and uploaded. There are no prices here - the offer comes after the technical review.';
+
+  @override
+  String orderPdfRequestLine(Object number) {
+    return 'Request $number';
+  }
+
+  @override
+  String orderPdfSizeValue(Object value) {
+    return '$value cm';
+  }
 }

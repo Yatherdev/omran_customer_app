@@ -15,6 +15,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import '../core/formatters.dart';
+import '../l10n/app_localizations.dart';
 import 'share_sheet.dart';
 
 /// أقصى عدد صور في الورقة — الورقة بتزيد، بس مش بلا نهاية.
@@ -45,15 +46,19 @@ const List<String> _months = <String>[
 String _arDate(DateTime d) =>
     toArabicDigits('${d.day} ${_months[d.month - 1]} ${d.year}');
 
+/// التاريخ بلغة الورقة: العربي زي ما هو، والإنجليزي بشهوره وأرقامه.
+String _dateFor(AppFormats f, DateTime d) =>
+    f.isArabic ? _arDate(d) : f.date(d.toIso8601String());
+
 /// «٣٠٠ سم» — الرقم والوحدة بس، من غير مصدر ولا أقواس.
-String _sizeValue(ShareField f) {
-  final v = f.valueCm;
+String _sizeValue(AppFormats f, AppLocalizations l10n, ShareField v0) {
+  final v = v0.valueCm;
   if (v == null) return '—';
   final rounded = v.roundToDouble();
   final text = (v - rounded).abs() < 0.01
       ? rounded.toInt().toString()
       : v.toStringAsFixed(1);
-  return '${toArabicDigits(text)} سم';
+  return l10n.orderPdfSizeValue(f.digits(text));
 }
 
 /// بيبني الورقة ويرجّع بايتات الـPDF.
@@ -63,10 +68,12 @@ String _sizeValue(ShareField f) {
 Future<Uint8List> buildOrderPdf({
   required ShareSheet sheet,
   required Map<String, Uint8List> images,
+  required AppLocalizations l10n,
   String materials = '',
   DateTime? date,
   Uint8List? logo,
 }) async {
+  final formats = AppFormats.of(l10n.localeName);
   final font = pw.Font.ttf(
       await rootBundle.load('assets/fonts/NotoSansArabic-Regular.ttf'));
   final bold = pw.Font.ttf(
@@ -93,12 +100,22 @@ Future<Uint8List> buildOrderPdf({
         child: pw.Text(text, style: t(9, color: _muted)),
       );
 
+  // القيم اللي جاية من الداتابيز عربي — في الصفحة الإنجليزية لازم تتلفّ في
+  // اتجاه RTL عشان الحروف تتوصل صح؛ الصفحة العربية اتجاهها RTL أصلاً فمفيش
+  // لف ولا أي تغيير في مخرجاتها.
+  pw.Widget valueText(String text, {double size = 11, bool b = false}) {
+    final w = pw.Text(text, style: t(size, b: b));
+    return formats.isArabic
+        ? w
+        : pw.Directionality(textDirection: pw.TextDirection.rtl, child: w);
+  }
+
   pw.Widget row(String name, String value) => pw.Padding(
         padding: const pw.EdgeInsets.symmetric(vertical: 1.5),
         child: pw.Row(
           mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
           children: [
-            pw.Text(name, style: t(11)),
+            valueText(name),
             pw.Text(value, style: t(11, b: true)),
           ],
         ),
@@ -111,15 +128,16 @@ Future<Uint8List> buildOrderPdf({
     if (sheet.rooms.length > 1) {
       sizeRows.add(pw.Padding(
         padding: const pw.EdgeInsets.only(top: 8, bottom: 2),
-        child: pw.Text(room.name, style: t(12, b: true)),
+        child: valueText(room.name, size: 12, b: true),
       ));
     }
     if (room.fields.isEmpty) {
-      sizeRows.add(row('المقاسات', '—'));
+      sizeRows.add(row(l10n.orderPdfSizes, '—'));
       continue;
     }
     for (var f = 0; f < room.fields.length; f++) {
-      sizeRows.add(row(room.fields[f].label, _sizeValue(room.fields[f])));
+      sizeRows.add(
+          row(room.fields[f].label, _sizeValue(formats, l10n, room.fields[f])));
       if (f < room.fields.length - 1) sizeRows.add(hairline());
     }
   }
@@ -159,7 +177,8 @@ Future<Uint8List> buildOrderPdf({
     pw.MultiPage(
       pageFormat: PdfPageFormat.a4,
       margin: const pw.EdgeInsets.all(_margin),
-      textDirection: pw.TextDirection.rtl,
+      textDirection:
+          formats.isArabic ? pw.TextDirection.rtl : pw.TextDirection.ltr,
       build: (ctx) => <pw.Widget>[
         // الترويسة: رقم الطلب والتاريخ على اليمين، واللوجو على الشمال.
         pw.Row(
@@ -169,9 +188,10 @@ Future<Uint8List> buildOrderPdf({
             pw.Column(
               crossAxisAlignment: pw.CrossAxisAlignment.start,
               children: [
-                pw.Text('طلب رقم ${sheet.orderNumber}', style: t(11, b: true)),
+                pw.Text(l10n.orderPdfRequestLine(sheet.orderNumber),
+                    style: t(11, b: true)),
                 pw.SizedBox(height: 3),
-                pw.Text(_arDate(when), style: t(9, color: _muted)),
+                pw.Text(_dateFor(formats, when), style: t(9, color: _muted)),
               ],
             ),
             pw.SizedBox(height: 26, child: pw.Image(pw.MemoryImage(mark))),
@@ -183,43 +203,41 @@ Future<Uint8List> buildOrderPdf({
         pw.SizedBox(height: 12),
         pw.Container(width: 110, height: 2, color: _accent),
         pw.SizedBox(height: 4),
-        pw.Text('طلب تصميم', style: t(20, b: true)),
+        pw.Text(l10n.orderPdfTitle, style: t(20, b: true)),
         pw.SizedBox(height: 12),
         hairline(),
 
         pw.SizedBox(height: 4),
-        label('القسم'),
-        pw.Text(sheet.section.isEmpty ? '—' : sheet.section,
-            style: t(16, b: true)),
+        label(l10n.orderPdfSection),
+        valueText(sheet.section.isEmpty ? '—' : sheet.section,
+            size: 16, b: true),
         pw.SizedBox(height: 4),
         hairline(),
 
         pw.SizedBox(height: 4),
-        label('المقاسات'),
+        label(l10n.orderPdfSizes),
         ...sizeRows,
         pw.SizedBox(height: 4),
         hairline(),
 
         pw.SizedBox(height: 4),
-        label('الخامات والألوان'),
-        row('الخامات', materials.isEmpty ? 'مش محدد' : materials),
+        label(l10n.orderPdfMaterialsSection),
+        row(l10n.orderPdfMaterials,
+            materials.isEmpty ? l10n.orderPdfNotSet : materials),
         hairline(),
 
         pw.SizedBox(height: 4),
-        label('الملاحظات'),
+        label(l10n.orderPdfNotes),
         pw.Padding(
           padding: const pw.EdgeInsets.only(top: 4),
-          child: pw.Text(
-            notes.isEmpty ? '—' : notes.join(' · '),
-            style: t(11),
-          ),
+          child: valueText(notes.isEmpty ? '—' : notes.join(' · ')),
         ),
         pw.SizedBox(height: 4),
         hairline(),
 
         if (photos.isNotEmpty) ...[
           pw.SizedBox(height: 4),
-          label('صورك'),
+          label(l10n.orderPdfPhotos),
           pw.SizedBox(height: 4),
           photoGrid,
         ],
@@ -228,8 +246,7 @@ Future<Uint8List> buildOrderPdf({
         hairline(),
         pw.SizedBox(height: 4),
         pw.Text(
-          'الورقة دي فيها اللي كتبته واختارته ورفعته. مفيش أسعار هنا — العرض '
-          'بيطلع بعد المراجعة الفنية.',
+          l10n.orderPdfFooter,
           style: t(8, color: _muted),
         ),
       ],

@@ -7021,6 +7021,72 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'بنراجع التحويل وبنأكدلك في أقرب وقت، غالبًا خلال {hours}'**
   String proofReviewing(Object hours);
+
+  /// No description provided for @orderPdfTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب تصميم'**
+  String get orderPdfTitle;
+
+  /// No description provided for @orderPdfSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'القسم'**
+  String get orderPdfSection;
+
+  /// No description provided for @orderPdfSizes.
+  ///
+  /// In ar, this message translates to:
+  /// **'المقاسات'**
+  String get orderPdfSizes;
+
+  /// No description provided for @orderPdfMaterialsSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخامات والألوان'**
+  String get orderPdfMaterialsSection;
+
+  /// No description provided for @orderPdfMaterials.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخامات'**
+  String get orderPdfMaterials;
+
+  /// No description provided for @orderPdfNotSet.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش محدد'**
+  String get orderPdfNotSet;
+
+  /// No description provided for @orderPdfNotes.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملاحظات'**
+  String get orderPdfNotes;
+
+  /// No description provided for @orderPdfPhotos.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورك'**
+  String get orderPdfPhotos;
+
+  /// No description provided for @orderPdfFooter.
+  ///
+  /// In ar, this message translates to:
+  /// **'الورقة دي فيها اللي كتبته واختارته ورفعته. مفيش أسعار هنا — العرض بيطلع بعد المراجعة الفنية.'**
+  String get orderPdfFooter;
+
+  /// No description provided for @orderPdfRequestLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب رقم {number}'**
+  String orderPdfRequestLine(Object number);
+
+  /// No description provided for @orderPdfSizeValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'{value} سم'**
+  String orderPdfSizeValue(Object value);
 }
 
 class _AppLocalizationsDelegate

@@ -1678,5 +1678,16 @@
   "confirmWord": "Confirm",
   "sendWord": "Send",
   "proofNoPayment": "No payment is linked to this order right now. Open the order payments page to see what is needed.",
-  "proofReviewing": "We are checking the transfer and will confirm soon, usually within {hours}"
+  "proofReviewing": "We are checking the transfer and will confirm soon, usually within {hours}",
+  "orderPdfTitle": "Design request",
+  "orderPdfSection": "Section",
+  "orderPdfSizes": "Measurements",
+  "orderPdfMaterialsSection": "Materials and colours",
+  "orderPdfMaterials": "Materials",
+  "orderPdfNotSet": "Not set",
+  "orderPdfNotes": "Notes",
+  "orderPdfPhotos": "Your photos",
+  "orderPdfFooter": "This sheet has what you wrote, chose and uploaded. There are no prices here - the offer comes after the technical review.",
+  "orderPdfRequestLine": "Request {number}",
+  "orderPdfSizeValue": "{value} cm"
 }

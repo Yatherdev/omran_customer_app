@@ -18,13 +18,10 @@ import '../../../data/models.dart';
 import '../../../data/order_pdf.dart';
 import '../../../data/request_repository.dart';
 import '../../../data/share_sheet.dart';
+import '../../../l10n/app_localizations.dart';
+import '../requests/detail/request_overview.dart' show levelLabelFor;
 
-const Map<String, String> _levelLabels = <String, String>{
-  'economy': 'اقتصادي',
-  'balanced': 'متوازن',
-  'premium': 'فاخر',
-  'recommend': 'رشّح لي الأنسب',
-};
+
 
 /// بيبني الورقة ويفتح شيت المشاركة. بيرمي لو حصل خطأ — اللي بينادي بيعرض
 /// الرسالة.
@@ -32,6 +29,7 @@ Future<void> shareOrderPdf({
   required RequestRepository repo,
   required CatalogRepository catalog,
   required String requestId,
+  required AppLocalizations l10n,
 }) async {
   final request = await repo.fetchRequest(requestId);
 
@@ -80,7 +78,8 @@ Future<void> shareOrderPdf({
   final bytes = await buildOrderPdf(
     sheet: sheet,
     images: images,
-    materials: _levelLabels[request?['level']] ?? '',
+    l10n: l10n,
+    materials: levelLabelFor(l10n, request?['level']),
   );
 
   final dir = await getTemporaryDirectory();
@@ -91,7 +90,7 @@ Future<void> shareOrderPdf({
   await SharePlus.instance.share(
     ShareParams(
       files: <XFile>[XFile(file.path)],
-      subject: 'طلب رقم ${sheet.orderNumber}',
+      subject: l10n.orderPdfRequestLine(sheet.orderNumber),
       // على iPad شيت المشاركة محتاج نقطة ارتكاز، وإلا بيقع.
       sharePositionOrigin: const Rect.fromLTWH(0, 0, 1, 1),
     ),

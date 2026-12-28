@@ -3800,4 +3800,42 @@ class AppLocalizationsAr extends AppLocalizations {
   String proofReviewing(Object hours) {
     return 'بنراجع التحويل وبنأكدلك في أقرب وقت، غالبًا خلال $hours';
   }
+
+  @override
+  String get orderPdfTitle => 'طلب تصميم';
+
+  @override
+  String get orderPdfSection => 'القسم';
+
+  @override
+  String get orderPdfSizes => 'المقاسات';
+
+  @override
+  String get orderPdfMaterialsSection => 'الخامات والألوان';
+
+  @override
+  String get orderPdfMaterials => 'الخامات';
+
+  @override
+  String get orderPdfNotSet => 'مش محدد';
+
+  @override
+  String get orderPdfNotes => 'الملاحظات';
+
+  @override
+  String get orderPdfPhotos => 'صورك';
+
+  @override
+  String get orderPdfFooter =>
+      'الورقة دي فيها اللي كتبته واختارته ورفعته. مفيش أسعار هنا — العرض بيطلع بعد المراجعة الفنية.';
+
+  @override
+  String orderPdfRequestLine(Object number) {
+    return 'طلب رقم $number';
+  }
+
+  @override
+  String orderPdfSizeValue(Object value) {
+    return '$value سم';
+  }
 }

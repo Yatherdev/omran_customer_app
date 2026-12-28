@@ -78,6 +78,7 @@ class _SentScreenState extends ConsumerState<SentScreen> {
         repo: ref.read(requestRepositoryProvider),
         catalog: ref.read(catalogRepositoryProvider),
         requestId: widget.requestId,
+        l10n: l10n,
       );
     } catch (e) {
       logError('sent_screen._sharePdf', e);
