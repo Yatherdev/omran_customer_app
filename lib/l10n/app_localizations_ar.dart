@@ -449,7 +449,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get contract => 'العرض والعقد';
 
   @override
-  String get signContract => 'توقيع العقد';
+  String get signContract => 'وقّع العقد';
 
   @override
   String get contractPreparing => 'العقد لسه بيتجهّز';
@@ -2691,4 +2691,165 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get stageTitleHandover => 'التسليم';
+
+  @override
+  String get contractSignNameHint => 'اكتب الاسم اللي هيظهر على العقد';
+
+  @override
+  String get contractSignedToast => 'تم توقيع العقد';
+
+  @override
+  String get loadingContract => 'بنحمّل العقد…';
+
+  @override
+  String get cannotLoadContract => 'مش قادرين نحمّل العقد';
+
+  @override
+  String unitsEachHasContract(String count) {
+    return 'الطلب فيه $count وحدات، لكل وحدة عقدها.';
+  }
+
+  @override
+  String get pickUnitForContract => 'اختار الوحدة عشان تقرا عقدها وتوقّعه.';
+
+  @override
+  String get contractWord => 'عقد';
+
+  @override
+  String get signedWord => 'موقّع';
+
+  @override
+  String get waitingYourSignature => 'بانتظار توقيعك';
+
+  @override
+  String get allUnits => 'كل الوحدات';
+
+  @override
+  String get contractSignedCopySaved =>
+      'العقد موقّع. نسخة منه محفوظة في الطلب.';
+
+  @override
+  String get signingNow => 'بنوقّع…';
+
+  @override
+  String get confirmSignature => 'تأكيد التوقيع';
+
+  @override
+  String get signingAgreesToTerms => 'بالتوقيع إنت موافق على بنود العقد';
+
+  @override
+  String get writeNameAsOnContract => 'اكتب اسمك زي ما تحب يظهر على العقد';
+
+  @override
+  String get orderSummary => 'ملخص الطلب';
+
+  @override
+  String get noItemsYet =>
+      'لسه مفيش بنود متسجلة على الطلب ده. الورشة بتضيف البنود مع عرض السعر، وهتظهر هنا أول ما يتسجل.';
+
+  @override
+  String quoteRefLabel(String ref) {
+    return 'عرض سعر $ref';
+  }
+
+  @override
+  String get paymentsSectionLabel => 'الدفعات';
+
+  @override
+  String get expectedDeliveryLabel => 'التسليم المتوقع';
+
+  @override
+  String get signatureLabel => 'التوقيع';
+
+  @override
+  String get afterSigning => 'بعد التوقيع';
+
+  @override
+  String get contractSignatureTitle => 'توقيع العقد';
+
+  @override
+  String get readTheContract => 'اقرأ العقد';
+
+  @override
+  String contractNumber(String number) {
+    return 'عقد رقم $number';
+  }
+
+  @override
+  String get signedState => 'اتوقّع';
+
+  @override
+  String get readyToSign => 'جاهز للتوقيع';
+
+  @override
+  String get workshopParty => 'الورشة';
+
+  @override
+  String get firstParty => 'الطرف الأول';
+
+  @override
+  String get customerParty => 'العميل';
+
+  @override
+  String get secondParty => 'الطرف التاني';
+
+  @override
+  String get clauseLabel => 'البند';
+
+  @override
+  String get quantityLabel => 'الكمية';
+
+  @override
+  String get amountEgpLabel => 'المبلغ (ج.م)';
+
+  @override
+  String get totalLabel => 'الإجمالي';
+
+  @override
+  String get installmentLabel => 'الدفعة';
+
+  @override
+  String get percentLabel => 'النسبة';
+
+  @override
+  String get stateLabelText => 'الحالة';
+
+  @override
+  String get signHereWithFinger => 'وقّع هنا بإصبعك';
+
+  @override
+  String get nameOnContract => 'الاسم اللي هيتكتب على العقد';
+
+  @override
+  String clausesCount(String count) {
+    return '$count بندًا';
+  }
+
+  @override
+  String get contractTermsTitle => 'شروط العقد';
+
+  @override
+  String get contractClausesTitle => 'بنود العقد';
+
+  @override
+  String get clausesRecordedNote =>
+      'البنود متسجلة في العقد. أي استفسار كلّم الورشة.';
+
+  @override
+  String get termsGroupPrice => 'العرض والسعر';
+
+  @override
+  String get termsGroupChanges => 'التعديلات والدفع';
+
+  @override
+  String get termsGroupDelivery => 'التنفيذ والتسليم';
+
+  @override
+  String get termsGroupWarranty => 'الاستلام والضمان';
+
+  @override
+  String get termsGroupCancel => 'الإلغاء والملكية';
+
+  @override
+  String get agreeWord => 'أوافق';
 }

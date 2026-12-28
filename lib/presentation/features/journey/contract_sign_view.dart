@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/theme.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../widgets/omran_kit.dart';
 import '../../../widgets/omran_surfaces.dart';
 
@@ -126,7 +127,7 @@ class ContractSignView extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('ملخص الطلب', style: AppText.of(context).cardTitle.copyWith(color: AppColors.heading)),
+                      Text(AppLocalizations.of(context).orderSummary, style: AppText.of(context).cardTitle.copyWith(color: AppColors.heading)),
                       const SizedBox(height: AppSpace.s8),
                       Text(
                         'لسه مفيش بنود متسجلة على الطلب ده. الورشة بتضيف البنود '
@@ -142,7 +143,7 @@ class ContractSignView extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('ملخص الطلب', style: AppText.of(context).cardTitle.copyWith(color: AppColors.heading)),
+                      Text(AppLocalizations.of(context).orderSummary, style: AppText.of(context).cardTitle.copyWith(color: AppColors.heading)),
                       if (quoteRef != null && quoteRef!.isNotEmpty)
                         Padding(
                           padding: const EdgeInsets.only(top: 2),
@@ -160,7 +161,7 @@ class ContractSignView extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('الدفعات', style: AppText.of(context).cardTitle.copyWith(color: AppColors.heading)),
+                      Text(AppLocalizations.of(context).paymentsSectionLabel, style: AppText.of(context).cardTitle.copyWith(color: AppColors.heading)),
                       const SizedBox(height: AppSpace.s8),
                       _PaymentsTable(payments: payments),
                     ],
@@ -187,7 +188,7 @@ class ContractSignView extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.baseline,
                           textBaseline: TextBaseline.alphabetic,
                           children: [
-                            Text('التسليم المتوقع',
+                            Text(AppLocalizations.of(context).expectedDeliveryLabel,
                                 style: AppText.of(context).caption.copyWith(color: AppColors.muted)),
                             const SizedBox(width: AppSpace.s7),
                             Expanded(
@@ -211,7 +212,7 @@ class ContractSignView extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('التوقيع', style: AppText.of(context).cardTitle.copyWith(color: AppColors.heading)),
+                    Text(AppLocalizations.of(context).signatureLabel, style: AppText.of(context).cardTitle.copyWith(color: AppColors.heading)),
                     const SizedBox(height: AppSpace.s8),
                     _SignatureBox(
                       signed: signed,
@@ -228,7 +229,7 @@ class ContractSignView extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('بعد التوقيع', style: AppText.of(context).cardTitle.copyWith(color: AppColors.heading)),
+                      Text(AppLocalizations.of(context).afterSigning, style: AppText.of(context).cardTitle.copyWith(color: AppColors.heading)),
                       const SizedBox(height: AppSpace.s6),
                       for (var i = 0; i < afterSign.length; i++)
                         _StepRow(index: '${i + 1}', step: afterSign[i]),
@@ -278,7 +279,7 @@ class ContractSignView extends StatelessWidget {
                                   AlwaysStoppedAnimation(AppColors.onAccent),
                             ),
                           )
-                        : Text('توقيع العقد',
+                        : Text(AppLocalizations.of(context).contractSignatureTitle,
                             style: AppText.of(context)
                                 .button
                                 .copyWith(color: AppColors.onAccent)),
@@ -293,7 +294,7 @@ class ContractSignView extends StatelessWidget {
                     onPressed: onRead,
                     icon: const Icon(Icons.description_outlined,
                         size: AppIconSize.md, color: AppColors.primary),
-                    label: Text('اقرأ العقد',
+                    label: Text(AppLocalizations.of(context).readTheContract,
                         style: AppText.of(context)
                             .button
                             .copyWith(color: AppColors.primary)),

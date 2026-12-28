@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../widgets/omran_back_button.dart';
 
 /// صفحة «شروط العقد» — شاشة كاملة، بنفس تصميم الاتجاه المعتمد.
@@ -23,20 +24,23 @@ class ContractTermsScreen extends StatelessWidget {
   final String? orderNumber;
 
   /// عناوين المجموعات: العنوان وأول بند فيه. عرضية بس.
-  static const List<({int from, String title})> groups =
+  /// المجموعات بعناوينها بلغة العميل: من الرقم، والعنوان من الـARB.
+  static List<({int from, String title})> groupsFor(AppLocalizations l10n) =>
       <({int from, String title})>[
-    (from: 1, title: 'العرض والسعر'),
-    (from: 5, title: 'التعديلات والدفع'),
-    (from: 8, title: 'التنفيذ والتسليم'),
-    (from: 13, title: 'الاستلام والضمان'),
-    (from: 16, title: 'الإلغاء والملكية'),
-  ];
+        (from: 1, title: l10n.termsGroupPrice),
+        (from: 5, title: l10n.termsGroupChanges),
+        (from: 8, title: l10n.termsGroupDelivery),
+        (from: 13, title: l10n.termsGroupWarranty),
+        (from: 16, title: l10n.termsGroupCancel),
+      ];
 
   @override
   Widget build(BuildContext context) {
     final clauses = parseClauses(terms);
     final head = <String>[
-      if (clauses.isNotEmpty) '${arDigits(clauses.length)} بندًا',
+      if (clauses.isNotEmpty)
+        AppLocalizations.of(context)
+            .clausesCount(AppFormats.of(AppLocalizations.of(context).localeName).digits(clauses.length)),
       if ((orderNumber ?? '').trim().isNotEmpty) orderNumber!.trim(),
     ].join(' · ');
 
@@ -58,7 +62,7 @@ class ContractTermsScreen extends StatelessWidget {
                       horizontal: AppSpace.screenPadding + 34 + AppSpace.s8,
                     ),
                     child: Text(
-                      'شروط العقد',
+                      AppLocalizations.of(context).contractTermsTitle,
                       textAlign: TextAlign.center,
                       style: AppText.of(context)
                           .sectionTitle
@@ -110,7 +114,7 @@ class ContractTermsScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: AppSpace.s14),
                         Text(
-                          'بنود العقد',
+                          AppLocalizations.of(context).contractClausesTitle,
                           style: AppText.of(context)
                               .pageTitle
                               .copyWith(color: AppColors.heading),
@@ -126,13 +130,13 @@ class ContractTermsScreen extends StatelessWidget {
                         ],
                         const SizedBox(height: AppSpace.s16),
                         for (final clause in clauses) ...[
-                          if (_groupFor(clause.number) case final String g)
+                          if (_groupFor(AppLocalizations.of(context), clause.number) case final String g)
                             _GroupHeading(title: g),
                           _ClauseRow(clause: clause),
                         ],
                         if (clauses.isEmpty)
                           Text(
-                            'البنود متسجلة في العقد. أي استفسار كلّم الورشة.',
+                            AppLocalizations.of(context).clausesRecordedNote,
                             style: AppText.of(context)
                                 .body
                                 .copyWith(color: AppColors.muted),
@@ -171,7 +175,7 @@ class ContractTermsScreen extends StatelessWidget {
                         ),
                       ),
                       child: Text(
-                        'أوافق',
+                        AppLocalizations.of(context).agreeWord,
                         style: AppText.of(context)
                             .button
                             .copyWith(color: AppColors.onAccent),
@@ -188,8 +192,8 @@ class ContractTermsScreen extends StatelessWidget {
   }
 
   /// عنوان المجموعة اللي البند ده بيبدأ عندها، أو null.
-  String? _groupFor(int number) {
-    for (final g in groups) {
+  String? _groupFor(AppLocalizations l10n, int number) {
+    for (final g in groupsFor(l10n)) {
       if (g.from == number) return g.title;
     }
     return null;

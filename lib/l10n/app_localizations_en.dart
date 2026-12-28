@@ -450,7 +450,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get contract => 'Offer and contract';
 
   @override
-  String get signContract => 'Sign contract';
+  String get signContract => 'Sign the contract';
 
   @override
   String get contractPreparing => 'Contract is being prepared';
@@ -2759,4 +2759,169 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stageTitleHandover => 'Delivery';
+
+  @override
+  String get contractSignNameHint =>
+      'Write the name that will appear on the contract';
+
+  @override
+  String get contractSignedToast => 'The contract is signed';
+
+  @override
+  String get loadingContract => 'Loading the contract…';
+
+  @override
+  String get cannotLoadContract => 'We couldn\'t load the contract';
+
+  @override
+  String unitsEachHasContract(String count) {
+    return 'The request has $count units, and each unit has its own contract.';
+  }
+
+  @override
+  String get pickUnitForContract =>
+      'Pick a unit to read and sign its contract.';
+
+  @override
+  String get contractWord => 'Contract';
+
+  @override
+  String get signedWord => 'Signed';
+
+  @override
+  String get waitingYourSignature => 'Waiting for your signature';
+
+  @override
+  String get allUnits => 'All units';
+
+  @override
+  String get contractSignedCopySaved =>
+      'The contract is signed. A copy is saved on the request.';
+
+  @override
+  String get signingNow => 'Signing…';
+
+  @override
+  String get confirmSignature => 'Confirm the signature';
+
+  @override
+  String get signingAgreesToTerms =>
+      'By signing you agree to the contract terms';
+
+  @override
+  String get writeNameAsOnContract =>
+      'Write your name as you want it on the contract';
+
+  @override
+  String get orderSummary => 'Request summary';
+
+  @override
+  String get noItemsYet =>
+      'No items are recorded on this request yet. The workshop adds them with the price offer, and they appear here once recorded.';
+
+  @override
+  String quoteRefLabel(String ref) {
+    return 'Price offer $ref';
+  }
+
+  @override
+  String get paymentsSectionLabel => 'Payments';
+
+  @override
+  String get expectedDeliveryLabel => 'Expected delivery';
+
+  @override
+  String get signatureLabel => 'Signature';
+
+  @override
+  String get afterSigning => 'After signing';
+
+  @override
+  String get contractSignatureTitle => 'Sign the contract';
+
+  @override
+  String get readTheContract => 'Read the contract';
+
+  @override
+  String contractNumber(String number) {
+    return 'Contract $number';
+  }
+
+  @override
+  String get signedState => 'Signed';
+
+  @override
+  String get readyToSign => 'Ready to sign';
+
+  @override
+  String get workshopParty => 'The workshop';
+
+  @override
+  String get firstParty => 'First party';
+
+  @override
+  String get customerParty => 'The customer';
+
+  @override
+  String get secondParty => 'Second party';
+
+  @override
+  String get clauseLabel => 'Item';
+
+  @override
+  String get quantityLabel => 'Quantity';
+
+  @override
+  String get amountEgpLabel => 'Amount (EGP)';
+
+  @override
+  String get totalLabel => 'Total';
+
+  @override
+  String get installmentLabel => 'Payment';
+
+  @override
+  String get percentLabel => 'Percentage';
+
+  @override
+  String get stateLabelText => 'Status';
+
+  @override
+  String get signHereWithFinger => 'Sign here with your finger';
+
+  @override
+  String get nameOnContract => 'The name that goes on the contract';
+
+  @override
+  String clausesCount(String count) {
+    return '$count clauses';
+  }
+
+  @override
+  String get contractTermsTitle => 'Contract terms';
+
+  @override
+  String get contractClausesTitle => 'Contract clauses';
+
+  @override
+  String get clausesRecordedNote =>
+      'The clauses are recorded in the contract. If anything is unclear, talk to the workshop.';
+
+  @override
+  String get termsGroupPrice => 'The offer and the price';
+
+  @override
+  String get termsGroupChanges => 'Changes and payment';
+
+  @override
+  String get termsGroupDelivery => 'Execution and delivery';
+
+  @override
+  String get termsGroupWarranty => 'Handover and warranty';
+
+  @override
+  String get termsGroupCancel => 'Cancellation and ownership';
+
+  @override
+  String get agreeWord => 'I agree';
 }

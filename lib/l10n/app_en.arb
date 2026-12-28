@@ -145,7 +145,7 @@
   "financialStatus": "Financial status and payments",
   "loadPaymentsError": "We could not load payments",
   "contract": "Offer and contract",
-  "signContract": "Sign contract",
+  "signContract": "Sign the contract",
   "contractPreparing": "Contract is being prepared",
   "contractPreparingDetails": "Once the workshop prepares the contract, it will appear here for signing.",
   "productionTracking": "Production tracking",
@@ -1320,5 +1320,83 @@
   },
   "stageTitleManufacturing": "Manufacturing",
   "stageTitleFinishing": "Finishing",
-  "stageTitleHandover": "Delivery"
+  "stageTitleHandover": "Delivery",
+  "contractSignNameHint": "Write the name that will appear on the contract",
+  "contractSignedToast": "The contract is signed",
+  "loadingContract": "Loading the contract…",
+  "cannotLoadContract": "We couldn't load the contract",
+  "unitsEachHasContract": "The request has {count} units, and each unit has its own contract.",
+  "@unitsEachHasContract": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "pickUnitForContract": "Pick a unit to read and sign its contract.",
+  "contractWord": "Contract",
+  "signedWord": "Signed",
+  "waitingYourSignature": "Waiting for your signature",
+  "allUnits": "All units",
+  "contractSignedCopySaved": "The contract is signed. A copy is saved on the request.",
+  "signingNow": "Signing…",
+  "confirmSignature": "Confirm the signature",
+  "signingAgreesToTerms": "By signing you agree to the contract terms",
+  "writeNameAsOnContract": "Write your name as you want it on the contract",
+  "orderSummary": "Request summary",
+  "noItemsYet": "No items are recorded on this request yet. The workshop adds them with the price offer, and they appear here once recorded.",
+  "quoteRefLabel": "Price offer {ref}",
+  "@quoteRefLabel": {
+    "placeholders": {
+      "ref": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentsSectionLabel": "Payments",
+  "expectedDeliveryLabel": "Expected delivery",
+  "signatureLabel": "Signature",
+  "afterSigning": "After signing",
+  "contractSignatureTitle": "Sign the contract",
+  "readTheContract": "Read the contract",
+  "contractNumber": "Contract {number}",
+  "@contractNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "signedState": "Signed",
+  "readyToSign": "Ready to sign",
+  "workshopParty": "The workshop",
+  "firstParty": "First party",
+  "customerParty": "The customer",
+  "secondParty": "Second party",
+  "clauseLabel": "Item",
+  "quantityLabel": "Quantity",
+  "amountEgpLabel": "Amount (EGP)",
+  "totalLabel": "Total",
+  "installmentLabel": "Payment",
+  "percentLabel": "Percentage",
+  "stateLabelText": "Status",
+  "signHereWithFinger": "Sign here with your finger",
+  "nameOnContract": "The name that goes on the contract",
+  "clausesCount": "{count} clauses",
+  "@clausesCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "contractTermsTitle": "Contract terms",
+  "contractClausesTitle": "Contract clauses",
+  "clausesRecordedNote": "The clauses are recorded in the contract. If anything is unclear, talk to the workshop.",
+  "termsGroupPrice": "The offer and the price",
+  "termsGroupChanges": "Changes and payment",
+  "termsGroupDelivery": "Execution and delivery",
+  "termsGroupWarranty": "Handover and warranty",
+  "termsGroupCancel": "Cancellation and ownership",
+  "agreeWord": "I agree"
 }

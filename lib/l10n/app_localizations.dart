@@ -971,7 +971,7 @@ abstract class AppLocalizations {
   /// No description provided for @signContract.
   ///
   /// In ar, this message translates to:
-  /// **'توقيع العقد'**
+  /// **'وقّع العقد'**
   String get signContract;
 
   /// No description provided for @contractPreparing.
@@ -5041,6 +5041,306 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'التسليم'**
   String get stageTitleHandover;
+
+  /// No description provided for @contractSignNameHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب الاسم اللي هيظهر على العقد'**
+  String get contractSignNameHint;
+
+  /// No description provided for @contractSignedToast.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم توقيع العقد'**
+  String get contractSignedToast;
+
+  /// No description provided for @loadingContract.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنحمّل العقد…'**
+  String get loadingContract;
+
+  /// No description provided for @cannotLoadContract.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نحمّل العقد'**
+  String get cannotLoadContract;
+
+  /// No description provided for @unitsEachHasContract.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب فيه {count} وحدات، لكل وحدة عقدها.'**
+  String unitsEachHasContract(String count);
+
+  /// No description provided for @pickUnitForContract.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار الوحدة عشان تقرا عقدها وتوقّعه.'**
+  String get pickUnitForContract;
+
+  /// No description provided for @contractWord.
+  ///
+  /// In ar, this message translates to:
+  /// **'عقد'**
+  String get contractWord;
+
+  /// No description provided for @signedWord.
+  ///
+  /// In ar, this message translates to:
+  /// **'موقّع'**
+  String get signedWord;
+
+  /// No description provided for @waitingYourSignature.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار توقيعك'**
+  String get waitingYourSignature;
+
+  /// No description provided for @allUnits.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الوحدات'**
+  String get allUnits;
+
+  /// No description provided for @contractSignedCopySaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'العقد موقّع. نسخة منه محفوظة في الطلب.'**
+  String get contractSignedCopySaved;
+
+  /// No description provided for @signingNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنوقّع…'**
+  String get signingNow;
+
+  /// No description provided for @confirmSignature.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد التوقيع'**
+  String get confirmSignature;
+
+  /// No description provided for @signingAgreesToTerms.
+  ///
+  /// In ar, this message translates to:
+  /// **'بالتوقيع إنت موافق على بنود العقد'**
+  String get signingAgreesToTerms;
+
+  /// No description provided for @writeNameAsOnContract.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسمك زي ما تحب يظهر على العقد'**
+  String get writeNameAsOnContract;
+
+  /// No description provided for @orderSummary.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملخص الطلب'**
+  String get orderSummary;
+
+  /// No description provided for @noItemsYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش بنود متسجلة على الطلب ده. الورشة بتضيف البنود مع عرض السعر، وهتظهر هنا أول ما يتسجل.'**
+  String get noItemsYet;
+
+  /// No description provided for @quoteRefLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض سعر {ref}'**
+  String quoteRefLabel(String ref);
+
+  /// No description provided for @paymentsSectionLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفعات'**
+  String get paymentsSectionLabel;
+
+  /// No description provided for @expectedDeliveryLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'التسليم المتوقع'**
+  String get expectedDeliveryLabel;
+
+  /// No description provided for @signatureLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'التوقيع'**
+  String get signatureLabel;
+
+  /// No description provided for @afterSigning.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد التوقيع'**
+  String get afterSigning;
+
+  /// No description provided for @contractSignatureTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'توقيع العقد'**
+  String get contractSignatureTitle;
+
+  /// No description provided for @readTheContract.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقرأ العقد'**
+  String get readTheContract;
+
+  /// No description provided for @contractNumber.
+  ///
+  /// In ar, this message translates to:
+  /// **'عقد رقم {number}'**
+  String contractNumber(String number);
+
+  /// No description provided for @signedState.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتوقّع'**
+  String get signedState;
+
+  /// No description provided for @readyToSign.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاهز للتوقيع'**
+  String get readyToSign;
+
+  /// No description provided for @workshopParty.
+  ///
+  /// In ar, this message translates to:
+  /// **'الورشة'**
+  String get workshopParty;
+
+  /// No description provided for @firstParty.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطرف الأول'**
+  String get firstParty;
+
+  /// No description provided for @customerParty.
+  ///
+  /// In ar, this message translates to:
+  /// **'العميل'**
+  String get customerParty;
+
+  /// No description provided for @secondParty.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطرف التاني'**
+  String get secondParty;
+
+  /// No description provided for @clauseLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'البند'**
+  String get clauseLabel;
+
+  /// No description provided for @quantityLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكمية'**
+  String get quantityLabel;
+
+  /// No description provided for @amountEgpLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ (ج.م)'**
+  String get amountEgpLabel;
+
+  /// No description provided for @totalLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي'**
+  String get totalLabel;
+
+  /// No description provided for @installmentLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفعة'**
+  String get installmentLabel;
+
+  /// No description provided for @percentLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'النسبة'**
+  String get percentLabel;
+
+  /// No description provided for @stateLabelText.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحالة'**
+  String get stateLabelText;
+
+  /// No description provided for @signHereWithFinger.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقّع هنا بإصبعك'**
+  String get signHereWithFinger;
+
+  /// No description provided for @nameOnContract.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم اللي هيتكتب على العقد'**
+  String get nameOnContract;
+
+  /// No description provided for @clausesCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} بندًا'**
+  String clausesCount(String count);
+
+  /// No description provided for @contractTermsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'شروط العقد'**
+  String get contractTermsTitle;
+
+  /// No description provided for @contractClausesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنود العقد'**
+  String get contractClausesTitle;
+
+  /// No description provided for @clausesRecordedNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'البنود متسجلة في العقد. أي استفسار كلّم الورشة.'**
+  String get clausesRecordedNote;
+
+  /// No description provided for @termsGroupPrice.
+  ///
+  /// In ar, this message translates to:
+  /// **'العرض والسعر'**
+  String get termsGroupPrice;
+
+  /// No description provided for @termsGroupChanges.
+  ///
+  /// In ar, this message translates to:
+  /// **'التعديلات والدفع'**
+  String get termsGroupChanges;
+
+  /// No description provided for @termsGroupDelivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'التنفيذ والتسليم'**
+  String get termsGroupDelivery;
+
+  /// No description provided for @termsGroupWarranty.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاستلام والضمان'**
+  String get termsGroupWarranty;
+
+  /// No description provided for @termsGroupCancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإلغاء والملكية'**
+  String get termsGroupCancel;
+
+  /// No description provided for @agreeWord.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوافق'**
+  String get agreeWord;
 }
 
 class _AppLocalizationsDelegate

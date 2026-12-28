@@ -145,7 +145,7 @@
   "financialStatus": "الحالة المالية والدفعات",
   "loadPaymentsError": "مش قادرين نحمّل الدفعات",
   "contract": "العرض والعقد",
-  "signContract": "توقيع العقد",
+  "signContract": "وقّع العقد",
   "contractPreparing": "العقد لسه بيتجهّز",
   "contractPreparingDetails": "أول ما الورشة تجهّز العقد هيوصلك من هنا وتقدر توقّعه.",
   "productionTracking": "متابعة الإنتاج",
@@ -1320,5 +1320,83 @@
   },
   "stageTitleManufacturing": "التصنيع",
   "stageTitleFinishing": "التشطيب",
-  "stageTitleHandover": "التسليم"
+  "stageTitleHandover": "التسليم",
+  "contractSignNameHint": "اكتب الاسم اللي هيظهر على العقد",
+  "contractSignedToast": "تم توقيع العقد",
+  "loadingContract": "بنحمّل العقد…",
+  "cannotLoadContract": "مش قادرين نحمّل العقد",
+  "unitsEachHasContract": "الطلب فيه {count} وحدات، لكل وحدة عقدها.",
+  "@unitsEachHasContract": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "pickUnitForContract": "اختار الوحدة عشان تقرا عقدها وتوقّعه.",
+  "contractWord": "عقد",
+  "signedWord": "موقّع",
+  "waitingYourSignature": "بانتظار توقيعك",
+  "allUnits": "كل الوحدات",
+  "contractSignedCopySaved": "العقد موقّع. نسخة منه محفوظة في الطلب.",
+  "signingNow": "بنوقّع…",
+  "confirmSignature": "تأكيد التوقيع",
+  "signingAgreesToTerms": "بالتوقيع إنت موافق على بنود العقد",
+  "writeNameAsOnContract": "اكتب اسمك زي ما تحب يظهر على العقد",
+  "orderSummary": "ملخص الطلب",
+  "noItemsYet": "لسه مفيش بنود متسجلة على الطلب ده. الورشة بتضيف البنود مع عرض السعر، وهتظهر هنا أول ما يتسجل.",
+  "quoteRefLabel": "عرض سعر {ref}",
+  "@quoteRefLabel": {
+    "placeholders": {
+      "ref": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentsSectionLabel": "الدفعات",
+  "expectedDeliveryLabel": "التسليم المتوقع",
+  "signatureLabel": "التوقيع",
+  "afterSigning": "بعد التوقيع",
+  "contractSignatureTitle": "توقيع العقد",
+  "readTheContract": "اقرأ العقد",
+  "contractNumber": "عقد رقم {number}",
+  "@contractNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "signedState": "اتوقّع",
+  "readyToSign": "جاهز للتوقيع",
+  "workshopParty": "الورشة",
+  "firstParty": "الطرف الأول",
+  "customerParty": "العميل",
+  "secondParty": "الطرف التاني",
+  "clauseLabel": "البند",
+  "quantityLabel": "الكمية",
+  "amountEgpLabel": "المبلغ (ج.م)",
+  "totalLabel": "الإجمالي",
+  "installmentLabel": "الدفعة",
+  "percentLabel": "النسبة",
+  "stateLabelText": "الحالة",
+  "signHereWithFinger": "وقّع هنا بإصبعك",
+  "nameOnContract": "الاسم اللي هيتكتب على العقد",
+  "clausesCount": "{count} بندًا",
+  "@clausesCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "contractTermsTitle": "شروط العقد",
+  "contractClausesTitle": "بنود العقد",
+  "clausesRecordedNote": "البنود متسجلة في العقد. أي استفسار كلّم الورشة.",
+  "termsGroupPrice": "العرض والسعر",
+  "termsGroupChanges": "التعديلات والدفع",
+  "termsGroupDelivery": "التنفيذ والتسليم",
+  "termsGroupWarranty": "الاستلام والضمان",
+  "termsGroupCancel": "الإلغاء والملكية",
+  "agreeWord": "أوافق"
 }

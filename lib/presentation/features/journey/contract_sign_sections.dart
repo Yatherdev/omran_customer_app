@@ -57,17 +57,17 @@ class _ContractHero extends StatelessWidget {
               ),
               const SizedBox(width: AppSpace.s8),
               OmranStatusPill(
-                label: signed ? 'اتوقّع' : 'جاهز للتوقيع',
+                label: signed ? AppLocalizations.of(context).signedState : AppLocalizations.of(context).readyToSign,
                 tone: signed ? OmranPillTone.success : OmranPillTone.warm,
               ),
             ],
           ),
           const SizedBox(height: AppSpace.s8),
-          _PartyRow(label: 'الورشة', value: workshopName, side: 'الطرف الأول'),
+          _PartyRow(label: AppLocalizations.of(context).workshopParty, value: workshopName, side: AppLocalizations.of(context).firstParty),
           _PartyRow(
-            label: 'العميل',
+            label: AppLocalizations.of(context).customerParty,
             value: customerName,
-            side: 'الطرف التاني',
+            side: AppLocalizations.of(context).secondParty,
             meta: customerPhone == null ? null : omranPhone(customerPhone!),
             last: true,
           ),
@@ -151,13 +151,13 @@ class _OrderTable extends StatelessWidget {
       children: [
         Row(
           children: [
-            Expanded(flex: 5, child: Text('البند', style: head)),
+            Expanded(flex: 5, child: Text(AppLocalizations.of(context).clauseLabel, style: head)),
             const SizedBox(width: AppSpace.s6),
-            SizedBox(width: AppSize.contractColQty, child: Text('الكمية', style: head)),
+            SizedBox(width: AppSize.contractColQty, child: Text(AppLocalizations.of(context).quantityLabel, style: head)),
             const SizedBox(width: AppSpace.s6),
             SizedBox(
               width: 92,
-              child: Text('المبلغ (ج.م)', style: head, textAlign: TextAlign.end),
+              child: Text(AppLocalizations.of(context).amountEgpLabel, style: head, textAlign: TextAlign.end),
             ),
           ],
         ),
@@ -205,7 +205,7 @@ class _OrderTable extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.baseline,
           textBaseline: TextBaseline.alphabetic,
           children: [
-            Text('الإجمالي', style: AppText.of(context).caption.copyWith(color: AppColors.muted)),
+            Text(AppLocalizations.of(context).totalLabel, style: AppText.of(context).caption.copyWith(color: AppColors.muted)),
             const Spacer(),
             Text(total, style: AppText.of(context).cardTitle.copyWith(color: AppColors.heading)),
           ],
@@ -228,15 +228,15 @@ class _PaymentsTable extends StatelessWidget {
       children: [
         Row(
           children: [
-            Expanded(flex: 4, child: Text('الدفعة', style: head)),
-            SizedBox(width: AppSize.contractColPercent, child: Text('النسبة', style: head)),
+            Expanded(flex: 4, child: Text(AppLocalizations.of(context).installmentLabel, style: head)),
+            SizedBox(width: AppSize.contractColPercent, child: Text(AppLocalizations.of(context).percentLabel, style: head)),
             SizedBox(
               width: 88,
-              child: Text('المبلغ (ج.م)', style: head, textAlign: TextAlign.end),
+              child: Text(AppLocalizations.of(context).amountEgpLabel, style: head, textAlign: TextAlign.end),
             ),
             SizedBox(
               width: 72,
-              child: Text('الحالة', style: head, textAlign: TextAlign.end),
+              child: Text(AppLocalizations.of(context).stateLabelText, style: head, textAlign: TextAlign.end),
             ),
           ],
         ),
@@ -375,12 +375,12 @@ class _SignatureBox extends StatelessWidget {
             ),
             const SizedBox(height: AppSpace.s6),
             if (!signed) ...[
-              Text('وقّع هنا بإصبعك',
+              Text(AppLocalizations.of(context).signHereWithFinger,
                   style: text.caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.labelSection)),
               const SizedBox(height: AppSpace.s14),
               Container(height: 1, color: AppColors.dashedBorder),
               const SizedBox(height: AppSpace.s6),
-              Text('الاسم اللي هيتكتب على العقد', style: text.caption.copyWith(color: AppColors.muted)),
+              Text(AppLocalizations.of(context).nameOnContract, style: text.caption.copyWith(color: AppColors.muted)),
             ] else ...[
               Text(signedName ?? '', style: text.cardTitle.copyWith(color: AppColors.heading)),
               if (signedLine != null)

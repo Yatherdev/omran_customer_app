@@ -49,14 +49,14 @@ class _OrderContractScreenState extends ConsumerState<OrderContractScreen> {
     if (typed == null || !mounted) return;
     final signatureName = validateSignatureName(typed);
     if (signatureName == null) {
-      showOmranToast(context, 'اكتب الاسم اللي هيظهر على العقد');
+      showOmranToast(context, AppLocalizations.of(context).contractSignNameHint);
       return;
     }
     final error = await ref
         .read(orderContractFlowProvider(widget.requestId).notifier)
         .sign(signatureName, contractId: contractId);
     if (!mounted) return;
-    showOmranToast(context, error ?? 'تم توقيع العقد');
+    showOmranToast(context, error ?? AppLocalizations.of(context).contractSignedToast);
   }
 
   @override
@@ -77,11 +77,11 @@ class _OrderContractScreenState extends ConsumerState<OrderContractScreen> {
               refreshAll(ref, <ProviderOrFamily>[orderContractDocProvider(key)]),
           child: snap.when(
             loading: () => AppLoadingBar(
-              label: 'بنحمّل العقد…',
+              label: AppLocalizations.of(context).loadingContract,
               onRetry: () => ref.invalidate(orderContractDocProvider(key)),
             ),
             error: (_, __) => AppErrorState(
-              title: 'مش قادرين نحمّل العقد',
+              title: AppLocalizations.of(context).cannotLoadContract,
               onRetry: () => ref.invalidate(orderContractDocProvider(key)),
             ),
             data: (d) {
@@ -134,12 +134,15 @@ class ContractRoomPicker extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpace.screenPadding),
       children: [
         Text(
-          'الطلب فيه ${toArabicDigits('${contracts.length}')} وحدات، لكل وحدة عقدها.',
+          AppLocalizations.of(context).unitsEachHasContract(
+            AppFormats.of(AppLocalizations.of(context).localeName)
+                .digits(contracts.length),
+          ),
           style: AppPrint.of(context).title.copyWith(color: AppColors.heading),
         ),
         const SizedBox(height: AppSpace.x2),
         Text(
-          'اختار الوحدة عشان تقرا عقدها وتوقّعه.',
+          AppLocalizations.of(context).pickUnitForContract,
           style: AppPrint.of(context)
               .body
               .copyWith(color: AppColors.muted, height: 1.7),
@@ -189,7 +192,7 @@ class _RoomRow extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        room.isEmpty ? 'عقد' : room,
+                        room.isEmpty ? AppLocalizations.of(context).contractWord : room,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: AppPrint.of(context)
@@ -218,7 +221,7 @@ class _RoomRow extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      signed ? 'موقّع' : 'بانتظار توقيعك',
+                      signed ? AppLocalizations.of(context).signedWord : AppLocalizations.of(context).waitingYourSignature,
                       style: AppText.of(context).caption.copyWith(
                             color: signed
                                 ? AppColors.success
@@ -295,7 +298,7 @@ class _ContractPage extends StatelessWidget {
                 alignment: AlignmentDirectional.centerStart,
                 child: TextButton(
                   onPressed: onBackToRooms,
-                  child: const Text('كل الوحدات'),
+                  child: Text(AppLocalizations.of(context).allUnits),
                 ),
               ),
               const SizedBox(height: 4),
@@ -304,7 +307,7 @@ class _ContractPage extends StatelessWidget {
             const SizedBox(height: 16),
             if (signed)
               Text(
-                'العقد موقّع. نسخة منه محفوظة في الطلب.',
+                AppLocalizations.of(context).contractSignedCopySaved,
                 textAlign: TextAlign.center,
                 style: AppText.of(context)
                     .caption
@@ -312,7 +315,7 @@ class _ContractPage extends StatelessWidget {
               )
             else
               AppButton(
-                label: busy ? 'بنوقّع…' : 'وقّع العقد',
+                label: busy ? AppLocalizations.of(context).signingNow : AppLocalizations.of(context).signContract,
                 onPressed: busy ? null : onSign,
               ),
           ],
@@ -394,7 +397,7 @@ class _SignSheetState extends State<_SignSheet> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'تأكيد التوقيع',
+                  AppLocalizations.of(context).confirmSignature,
                   textAlign: TextAlign.center,
                   style:
                       AppPrint.of(context).title.copyWith(color: AppColors.heading),
@@ -420,13 +423,13 @@ class _SignSheetState extends State<_SignSheet> {
                 ],
                 const SizedBox(height: 8),
                 Text(
-                  'بالتوقيع إنت موافق على بنود العقد',
+                  AppLocalizations.of(context).signingAgreesToTerms,
                   style: AppText.of(context)
                       .caption
                       .copyWith(color: AppColors.muted),
                 ),
                 const SizedBox(height: 12),
-                AppButton(label: 'وقّع العقد', onPressed: _confirm),
+                AppButton(label: AppLocalizations.of(context).signContract, onPressed: _confirm),
               ],
             ),
           ),
@@ -439,7 +442,7 @@ class _SignSheetState extends State<_SignSheet> {
   void _confirm() {
     final name = validateSignatureName(_ctrl.text);
     if (name == null) {
-      setState(() => _error = 'اكتب اسمك زي ما تحب يظهر على العقد');
+      setState(() => _error = AppLocalizations.of(context).writeNameAsOnContract);
       return;
     }
     Navigator.of(context).pop(name);
