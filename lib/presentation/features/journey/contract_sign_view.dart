@@ -147,7 +147,7 @@ class ContractSignView extends StatelessWidget {
                       if (quoteRef != null && quoteRef!.isNotEmpty)
                         Padding(
                           padding: const EdgeInsets.only(top: 2),
-                          child: Text('عرض سعر ${omranIsolate(quoteRef!)}',
+                          child: Text(AppLocalizations.of(context).quoteRefLabel(omranIsolate(quoteRef!)),
                               style: AppText.of(context).caption.copyWith(color: AppColors.muted)),
                         ),
                       const SizedBox(height: AppSpace.s8),

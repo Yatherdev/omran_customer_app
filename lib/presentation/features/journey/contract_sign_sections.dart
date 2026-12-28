@@ -43,7 +43,7 @@ class _ContractHero extends StatelessWidget {
                   children: [
                     // رقم العقد: المكان الوحيد اللي بيظهر فيه.
                     Text(
-                      'عقد رقم ${omranIsolate(number)}',
+                      AppLocalizations.of(context).contractNumber(omranIsolate(number)),
                       style: AppText.of(context).cardTitle.copyWith(color: AppColors.heading),
                     ),
                     if (issuedLabel != null)
