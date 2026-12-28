@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../widgets/app_loading_bar.dart';
 import '../../../widgets/design_kit.dart';
 import '../../../widgets/surface_card.dart';
@@ -49,11 +50,17 @@ const double _kNoteRadius = AppRadius.card;
 const double _kNoteTailRadius = AppSpace.s4;
 
 /// «تفاصيل مرحلة التصنيع» — العنوان بيتبني من اسم المرحلة نفسها.
-String _stagePageTitle(Map<String, dynamic>? loaded, String stageKey) {
+String _stagePageTitle(
+  AppLocalizations l10n,
+  Map<String, dynamic>? loaded,
+  String stageKey,
+) {
   final title = loaded == null
       ? null
       : buildStages(loaded).where((s) => s.key == stageKey).firstOrNull?.title;
-  return title == null ? 'تفاصيل المرحلة' : 'تفاصيل مرحلة $title';
+  return title == null
+      ? l10n.prodStageDetails
+      : l10n.prodStageDetailsOf(title);
 }
 
 class StageDetailScreen extends ConsumerWidget {
@@ -71,7 +78,11 @@ class StageDetailScreen extends ConsumerWidget {
     final async = ref.watch(orderStagesProvider(requestId));
     final orderNumber =
         ref.watch(orderNumberProvider(requestId)).valueOrNull ?? '';
-    final pageTitle = _stagePageTitle(async.valueOrNull, stageKey);
+    final pageTitle = _stagePageTitle(
+      AppLocalizations.of(context),
+      async.valueOrNull,
+      stageKey,
+    );
     return Scaffold(
       backgroundColor: AppColors.canvasTop,
       // نفس هيدر صفحة «التنفيذ والتسليم»: العنوان ورقم الطلب تحته.
@@ -83,20 +94,20 @@ class StageDetailScreen extends ConsumerWidget {
       body: WarmBackdrop(
         child: async.when(
           loading: () => AppLoadingBar(
-            label: 'بنحمّل المرحلة…',
+            label: AppLocalizations.of(context).prodLoadingStage,
             onRetry: () => ref.invalidate(orderStagesProvider(requestId)),
           ),
           error: (_, __) => AppErrorState(
-            title: 'مش قادرين نحمّل المرحلة',
+            title: AppLocalizations.of(context).prodCannotLoadStage,
             onRetry: () => ref.invalidate(orderStagesProvider(requestId)),
           ),
           data: (data) {
             final stages = buildStages(data);
             final index = stages.indexWhere((s) => s.key == stageKey);
             if (index < 0) {
-              return const AppEmptyState(
-                title: 'المرحلة مش موجودة',
-                message: 'المرحلة دي مش جزء من الطلب.',
+              return AppEmptyState(
+                title: AppLocalizations.of(context).prodStageMissing,
+                message: AppLocalizations.of(context).prodStageNotInRequest,
               );
             }
             final urls =

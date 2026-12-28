@@ -2677,4 +2677,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get prodNotSetYet => 'لم يُحدد بعد';
+
+  @override
+  String prodStageDoneOn(String date) {
+    return 'خلصت $date';
+  }
 }

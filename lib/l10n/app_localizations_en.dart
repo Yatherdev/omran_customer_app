@@ -2745,4 +2745,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prodNotSetYet => 'Not set yet';
+
+  @override
+  String prodStageDoneOn(String date) {
+    return 'Done on $date';
+  }
 }

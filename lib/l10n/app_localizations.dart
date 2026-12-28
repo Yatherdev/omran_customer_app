@@ -5017,6 +5017,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لم يُحدد بعد'**
   String get prodNotSetYet;
+
+  /// No description provided for @prodStageDoneOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلصت {date}'**
+  String prodStageDoneOn(String date);
 }
 
 class _AppLocalizationsDelegate

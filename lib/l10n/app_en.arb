@@ -1309,5 +1309,13 @@
   "prodStageNotInRequest": "This stage is not part of the request.",
   "prodStartDate": "Start date",
   "prodExpectedDeliveryLabel": "Expected delivery",
-  "prodNotSetYet": "Not set yet"
+  "prodNotSetYet": "Not set yet",
+  "prodStageDoneOn": "Done on {date}",
+  "@prodStageDoneOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

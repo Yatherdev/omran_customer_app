@@ -14,7 +14,7 @@ class _StageNoteSection extends StatelessWidget {
       children: [
         const SizedBox(height: AppSpace.s24),
         Text(
-          'ملاحظات ورشة $stageTitle',
+          AppLocalizations.of(context).prodStageNotes(stageTitle),
           style: AppText.of(
             context,
           ).sectionTitle.copyWith(color: AppColors.heading),
@@ -47,7 +47,7 @@ class _DelayCard extends StatelessWidget {
           const SizedBox(width: AppSpace.s12),
           Expanded(
             child: Text(
-              'سبب التأخير: $reason',
+              AppLocalizations.of(context).prodDelayReason(reason),
               style: AppText.of(context).body.copyWith(
                 color: AppColors.error,
                 height: _kDelayLineHeight,
@@ -150,15 +150,15 @@ class _DatesCard extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            col('تاريخ البدء', happened.isEmpty ? 'لم تبدأ بعد' : happened),
+            col(AppLocalizations.of(context).prodStartDate, happened.isEmpty ? AppLocalizations.of(context).prodNotStartedYet : happened),
             const VerticalDivider(
               width: AppSpace.s16,
               thickness: 1,
               color: AppColors.hairline,
             ),
             col(
-              'التسليم المتوقع',
-              expected.isEmpty ? 'لم يُحدد بعد' : expected,
+              AppLocalizations.of(context).prodExpectedDeliveryLabel,
+              expected.isEmpty ? AppLocalizations.of(context).prodNotSetYet : expected,
             ),
           ],
         ),

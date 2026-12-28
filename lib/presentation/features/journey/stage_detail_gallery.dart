@@ -53,7 +53,7 @@ class _StagePhotoState extends State<_StagePhoto> {
                   horizontal: AppSpace.s24,
                 ),
                 child: Text(
-                  'الورشة لسه ما رفعتش صور للمرحلة دي',
+                  AppLocalizations.of(context).prodNoStagePhotos,
                   textAlign: TextAlign.center,
                   style: text.body.copyWith(
                     color: AppColors.heading,
@@ -93,8 +93,13 @@ class _StagePhotoState extends State<_StagePhoto> {
               child: _PhotoChip(
                 icon: Icons.photo_library_outlined,
                 text: urls.length == 1
-                    ? 'صورة واحدة'
-                    : '${formatCountAr(_at + 1)} من ${formatCountAr(urls.length)}',
+                    ? AppLocalizations.of(context).prodOnePhoto
+                    : AppLocalizations.of(context).prodPhotoOf(
+                AppFormats.of(AppLocalizations.of(context).localeName)
+                    .digits(_at + 1),
+                AppFormats.of(AppLocalizations.of(context).localeName)
+                    .digits(urls.length),
+              ),
               ),
             ),
             if (urls.length > 1)
@@ -103,7 +108,7 @@ class _StagePhotoState extends State<_StagePhoto> {
                 end: AppSpace.s10,
                 child: _PhotoChip(
                   icon: Icons.swipe_left_outlined,
-                  text: 'اسحب',
+                  text: AppLocalizations.of(context).prodSwipe,
                   small: true,
                 ),
               ),

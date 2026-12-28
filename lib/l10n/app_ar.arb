@@ -1309,5 +1309,13 @@
   "prodStageNotInRequest": "المرحلة دي مش جزء من الطلب.",
   "prodStartDate": "تاريخ البدء",
   "prodExpectedDeliveryLabel": "التسليم المتوقع",
-  "prodNotSetYet": "لم يُحدد بعد"
+  "prodNotSetYet": "لم يُحدد بعد",
+  "prodStageDoneOn": "خلصت {date}",
+  "@prodStageDoneOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

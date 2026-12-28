@@ -54,7 +54,7 @@ class _CurrentStageCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SheetLabel('المرحلة الحالية'),
+          SheetLabel(AppLocalizations.of(context).prodCurrentStage),
           const SizedBox(height: AppSpace.s4),
           Text(
             _headline,
@@ -66,7 +66,7 @@ class _CurrentStageCard extends StatelessWidget {
               fit: BoxFit.scaleDown,
               alignment: AlignmentDirectional.centerStart,
               child: Text(
-                'بدأت $startedOn',
+                AppLocalizations.of(context).prodStartedOn(startedOn),
                 maxLines: 1,
                 style: text.caption.copyWith(color: AppColors.faint),
               ),
@@ -76,7 +76,7 @@ class _CurrentStageCard extends StatelessWidget {
             const SizedBox(height: AppSpace.s12),
             const Divider(height: 1, color: AppColors.hairline),
             const SizedBox(height: AppSpace.s12),
-            const SheetLabel('ملاحظة الورشة'),
+            SheetLabel(AppLocalizations.of(context).prodWorkshopNote),
             const SizedBox(height: AppSpace.s6),
             Text(noteText, style: text.body.copyWith(color: AppColors.body)),
           ],
@@ -94,7 +94,7 @@ class _CurrentStageCard extends StatelessWidget {
                 const SizedBox(width: AppSpace.s8),
                 Expanded(
                   child: Text(
-                    'سبب التأخير: $delayText',
+                    AppLocalizations.of(context).prodDelayReason(delayText),
                     style: text.body.copyWith(color: AppColors.error),
                   ),
                 ),
@@ -127,7 +127,7 @@ class _StagesSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'مراحل المشروع',
+          AppLocalizations.of(context).prodProjectStages,
           style: AppText.of(
             context,
           ).sectionTitle.copyWith(color: AppColors.heading),
@@ -302,23 +302,24 @@ class _StageLine extends StatelessWidget {
     final text = AppText.of(context);
     final isCurrent = stage.state == StageState.current;
     final isDone = stage.state == StageState.done;
-    final startedOn = formatDateAr(stage.happenedOn);
-    final expectedOn = formatDateAr(stage.expectedOn);
+    final f = AppFormats.of(AppLocalizations.of(context).localeName);
+    final startedOn = f.date(stage.happenedOn);
+    final expectedOn = f.date(stage.expectedOn);
     final secondary = text.caption.copyWith(color: AppColors.faint);
 
     // «بدأت …» موجودة في كارت المرحلة الحالية، فالعقدة بتقول المتوقع بس.
     final Widget? detail = switch (stage.state) {
       StageState.done when startedOn.isNotEmpty => Text(
-        'خلصت $startedOn',
+        AppLocalizations.of(context).prodStageDoneOn(startedOn),
         style: secondary,
       ),
       StageState.current when expectedOn.isNotEmpty => Text(
-        'المتوقع $expectedOn',
+        AppLocalizations.of(context).prodExpectedOn(expectedOn),
         style: secondary,
       ),
       StageState.current => null,
-      StageState.skipped => Text('اتخطّت', style: secondary),
-      _ => Text('لم تبدأ بعد', style: secondary),
+      StageState.skipped => Text(AppLocalizations.of(context).stageSkipped, style: secondary),
+      _ => Text(AppLocalizations.of(context).prodNotStartedYet, style: secondary),
     };
 
     return Column(
@@ -364,7 +365,8 @@ class _PhotosBadge extends StatelessWidget {
           ),
           const SizedBox(width: 4),
           Text(
-            '${formatCountAr(count)} صورة',
+            AppLocalizations.of(context)
+          .prodStagePhotos(AppFormats.of(AppLocalizations.of(context).localeName).digits(count)),
             style: AppText.of(context).caption.copyWith(
               color: AppColors.primary,
               fontWeight: FontWeight.w600,
