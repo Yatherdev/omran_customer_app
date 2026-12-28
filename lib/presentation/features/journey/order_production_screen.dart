@@ -115,7 +115,9 @@ class _ProductionBody extends ConsumerWidget {
     final currentStage = currentStageOf(stages);
 
     return ProductionView(
-      progressLabel: isDone ? 'التسليم' : 'مدة التنفيذ',
+      progressLabel: isDone
+          ? l10n.stageTitleHandover
+          : l10n.docExecutionPeriod,
       progressValue: summary.progressValue,
       progress: summary.progress,
       showProgress: !isDone,
@@ -124,7 +126,9 @@ class _ProductionBody extends ConsumerWidget {
       deliveryDate: summary.deliveryDate.isEmpty
           ? null
           : summary.deliveryDate,
-      currentTitle: isDone ? null : currentStage?.title,
+      currentTitle: isDone || currentStage == null
+          ? null
+          : stageTitleFor(l10n, currentStage.key),
       currentNote: currentStage?.note,
       currentDelayReason: currentStage?.delayReason,
       currentMeta: isDone ? null : summary.engineerMeta,

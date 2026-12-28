@@ -1398,5 +1398,8 @@
   "termsGroupDelivery": "التنفيذ والتسليم",
   "termsGroupWarranty": "الاستلام والضمان",
   "termsGroupCancel": "الإلغاء والملكية",
-  "agreeWord": "أوافق"
+  "agreeWord": "أوافق",
+  "prodDayUnit": "يوم",
+  "prodDaysOutOfTotal": "من {total}",
+  "prodContactSupervisor": "تواصل مع المشرف الفني"
 }

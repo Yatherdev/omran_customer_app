@@ -28,25 +28,26 @@ class _CurrentStageCard extends StatelessWidget {
   }
 
   /// «١. التصنيع» — رقم المرحلة واسمها.
-  String get _headline {
+  String _headline(AppFormats formats) {
     final stage = _stage;
     if (stage == null) return currentTitle;
-    return '${formatCountAr(stages.indexOf(stage) + 1)}. $currentTitle';
+    return '${formats.digits(stages.indexOf(stage) + 1)}. $currentTitle';
   }
 
-  String? get _startedOn {
-    final date = formatDateAr(_stage?.happenedOn);
+  String? _startedOn(AppFormats formats) {
+    final date = formats.date(_stage?.happenedOn);
     return date.isEmpty ? null : date;
   }
 
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
+    final formats = AppFormats.of(AppLocalizations.of(context).localeName);
     final stage = _stage;
     final noteText = (note ?? '').trim();
     final delayText = (delayReason ?? '').trim();
     final metaText = (meta ?? '').trim();
-    final startedOn = _startedOn;
+    final startedOn = _startedOn(formats);
     return SurfaceCard(
       onTap: onStageTap == null || stage == null
           ? null
@@ -57,7 +58,7 @@ class _CurrentStageCard extends StatelessWidget {
           SheetLabel(AppLocalizations.of(context).prodCurrentStage),
           const SizedBox(height: AppSpace.s4),
           Text(
-            _headline,
+            _headline(formats),
             style: text.sectionTitle.copyWith(color: AppColors.heading),
           ),
           if (startedOn != null) ...[
@@ -281,7 +282,7 @@ class _TimelineDot extends StatelessWidget {
             : null,
       ),
       child: Text(
-        formatCountAr(index),
+        AppFormats.of(AppLocalizations.of(context).localeName).digits(index),
         style: text.cardTitle.copyWith(
           color: filled ? AppColors.onAccent : AppColors.faint,
           fontWeight: FontWeight.w700,

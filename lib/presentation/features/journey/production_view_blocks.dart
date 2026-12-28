@@ -21,14 +21,15 @@ class _DurationBlock extends StatelessWidget {
   bool get _hasDaysLeft => (daysLeft ?? '').trim().isNotEmpty;
   bool get _hasDeliveryDate => (deliveryDate ?? '').trim().isNotEmpty;
 
-  String get _centerText =>
-      dayNumber == null ? progressValue : formatCountAr(dayNumber!);
-
-  String? get _captionText =>
-      totalDays == null ? null : 'من ${formatCountAr(totalDays!)}';
-
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final formats = AppFormats.of(l10n.localeName);
+    final centerText =
+        dayNumber == null ? progressValue : formats.digits(dayNumber!);
+    final captionText = totalDays == null
+        ? null
+        : l10n.prodDaysOutOfTotal(formats.digits(totalDays!));
     return SizedBox(
       height: _kRingBlockHeight,
       child: Row(
@@ -41,7 +42,7 @@ class _DurationBlock extends StatelessWidget {
                 if (_hasDaysLeft)
                   Expanded(
                     child: _GlassStat(
-                      label: 'فاضل',
+                      label: l10n.daysRemaining,
                       value: daysLeft!.trim(),
                     ),
                   ),
@@ -50,7 +51,7 @@ class _DurationBlock extends StatelessWidget {
                 if (_hasDeliveryDate)
                   Expanded(
                     child: _GlassStat(
-                      label: 'التسليم المتوقع',
+                      label: l10n.prodExpectedDeliveryLabel,
                       value: deliveryDate!.trim(),
                     ),
                   ),
@@ -64,11 +65,12 @@ class _DurationBlock extends StatelessWidget {
               child: DayRing(
                 key: const ValueKey('duration_bar'),
                 value: progress,
-                label: dayNumber == null ? null : 'يوم',
-                center: _centerText,
-                caption: _captionText,
+                label: dayNumber == null ? null : l10n.prodDayUnit,
+                center: centerText,
+                caption: captionText,
                 size: _kRingSize,
                 countTo: dayNumber,
+                formatCount: formats.isArabic ? null : (n) => formats.digits(n),
               ),
             ),
           ),

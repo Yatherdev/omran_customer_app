@@ -1398,5 +1398,8 @@
   "termsGroupDelivery": "Execution and delivery",
   "termsGroupWarranty": "Handover and warranty",
   "termsGroupCancel": "Cancellation and ownership",
-  "agreeWord": "I agree"
+  "agreeWord": "I agree",
+  "prodDayUnit": "day",
+  "prodDaysOutOfTotal": "of {total}",
+  "prodContactSupervisor": "Contact the technical supervisor"
 }

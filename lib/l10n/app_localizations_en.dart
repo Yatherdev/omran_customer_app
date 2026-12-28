@@ -2924,4 +2924,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get agreeWord => 'I agree';
+
+  @override
+  String get prodDayUnit => 'day';
+
+  @override
+  String prodDaysOutOfTotal(Object total) {
+    return 'of $total';
+  }
+
+  @override
+  String get prodContactSupervisor => 'Contact the technical supervisor';
 }

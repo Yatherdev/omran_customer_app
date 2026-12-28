@@ -291,6 +291,7 @@ class DayRing extends StatefulWidget {
     this.footer,
     this.size = 190,
     this.countTo,
+    this.formatCount,
   });
 
   /// من ٠ لـ١.
@@ -311,6 +312,9 @@ class DayRing extends StatefulWidget {
 
   /// الرقم اللي العدّ بيوصله. null = مفيش عدّ والرقم ثابت.
   final int? countTo;
+
+  /// طريقة كتابة الرقم وقت العدّ. null = الأرقام العربية زي الأصل.
+  final String Function(int)? formatCount;
 
   @override
   State<DayRing> createState() => _DayRingState();
@@ -364,6 +368,7 @@ class _DayRingState extends State<DayRing>
                 size: widget.size,
                 center: widget.center,
                 countTo: widget.countTo,
+                formatCount: widget.formatCount,
                 label: widget.label,
                 caption: widget.caption,
                 footer: widget.footer,
@@ -408,6 +413,7 @@ class _RingCenter extends StatelessWidget {
     required this.size,
     required this.center,
     required this.countTo,
+    this.formatCount,
     this.label,
     this.caption,
     this.footer,
@@ -417,6 +423,7 @@ class _RingCenter extends StatelessWidget {
   final double size;
   final String center;
   final int? countTo;
+  final String Function(int)? formatCount;
   final String? label;
   final String? caption;
   final String? footer;
@@ -448,6 +455,7 @@ class _RingCenter extends StatelessWidget {
                   progress: progress,
                   center: center,
                   countTo: countTo,
+                  formatCount: formatCount,
                   style: numberStyle,
                 ),
                 if (caption != null) ...[
@@ -481,11 +489,13 @@ class _RingNumber extends StatelessWidget {
     required this.center,
     required this.style,
     this.countTo,
+    this.formatCount,
   });
 
   final Animation<double> progress;
   final String center;
   final int? countTo;
+  final String Function(int)? formatCount;
   final TextStyle style;
 
   @override
@@ -497,7 +507,7 @@ class _RingNumber extends StatelessWidget {
     return AnimatedBuilder(
       animation: progress,
       builder: (context, _) => Text(
-        formatCountAr((target * progress.value).round()),
+        (formatCount ?? formatCountAr)((target * progress.value).round()),
         maxLines: 1,
         style: style,
       ),

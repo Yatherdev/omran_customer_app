@@ -5341,6 +5341,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أوافق'**
   String get agreeWord;
+
+  /// No description provided for @prodDayUnit.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم'**
+  String get prodDayUnit;
+
+  /// No description provided for @prodDaysOutOfTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'من {total}'**
+  String prodDaysOutOfTotal(Object total);
+
+  /// No description provided for @prodContactSupervisor.
+  ///
+  /// In ar, this message translates to:
+  /// **'تواصل مع المشرف الفني'**
+  String get prodContactSupervisor;
 }
 
 class _AppLocalizationsDelegate

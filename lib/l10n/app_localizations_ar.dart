@@ -2852,4 +2852,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get agreeWord => 'أوافق';
+
+  @override
+  String get prodDayUnit => 'يوم';
+
+  @override
+  String prodDaysOutOfTotal(Object total) {
+    return 'من $total';
+  }
+
+  @override
+  String get prodContactSupervisor => 'تواصل مع المشرف الفني';
 }
