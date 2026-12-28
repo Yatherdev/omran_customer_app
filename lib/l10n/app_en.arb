@@ -590,7 +590,7 @@
   "quoteStepDeposit": "You pay the deposit for that offer alone, and it is counted against its own total.",
   "quoteStepComeBack": "You can come back to the list any time and open another offer.",
   "quoteRowGeneric": "Offer",
-  "quoteRowAccepted": "Approved · offer {number}",
+  "quoteRowAccepted": "Approved · {number}",
   "@quoteRowAccepted": {
     "placeholders": {
       "number": {
@@ -598,7 +598,7 @@
       }
     }
   },
-  "quoteRowClosed": "Closed · offer {number}",
+  "quoteRowClosed": "Closed · {number}",
   "@quoteRowClosed": {
     "placeholders": {
       "number": {
@@ -765,7 +765,7 @@
   "confirmTermsBold": "replacement.",
   "confirmTermsSuffix": "\nThe payment receipt arrives on WhatsApp right away.",
   "currencyEgpShort": "EGP",
-  "quoteRowExpired": "Expired · offer {number}",
+  "quoteRowExpired": "Expired · {number}",
   "@quoteRowExpired": {
     "placeholders": {
       "number": {

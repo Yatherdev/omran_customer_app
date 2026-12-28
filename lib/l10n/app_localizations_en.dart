@@ -1563,12 +1563,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String quoteRowAccepted(String number) {
-    return 'Approved · offer $number';
+    return 'Approved · $number';
   }
 
   @override
   String quoteRowClosed(String number) {
-    return 'Closed · offer $number';
+    return 'Closed · $number';
   }
 
   @override
@@ -1915,7 +1915,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String quoteRowExpired(String number) {
-    return 'Expired · offer $number';
+    return 'Expired · $number';
   }
 
   @override
