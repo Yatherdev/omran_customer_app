@@ -125,7 +125,6 @@ class _OrderBudgetScreenState extends ConsumerState<OrderBudgetScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final isEnglish = l10n.localeName == 'en';
-    final f = AppFormats.of(l10n.localeName);
     // اشتراك في الكنترولر: أي تغيير في الطلب بيرسم الشاشة تاني.
     // الاشتراك في اللي الشاشة بترسمه بس: تغيّر «بيتحفظ/اتحفظ» في الهيدر
     // مش بيعيد بناء الشاشة كلها مع كل دوسة.
