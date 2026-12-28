@@ -4,6 +4,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/quote_repository.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../core/json_num.dart';
 import 'quote_shared.dart';
 
@@ -73,6 +74,15 @@ class QuoteHistoryRow {
     if (status == 'superseded' || status == 'cancelled') return 'اتقفل';
     if (isExpired) return 'انتهى';
     return 'جديد';
+  }
+
+  /// نفس الحالة بلغة العميل. العربي هو نفسه statusAr.
+  String statusLabel(AppLocalizations l10n) {
+    if (isAccepted) return l10n.statusApproved;
+    if (status == 'rejected') return l10n.statusRejected;
+    if (status == 'superseded' || status == 'cancelled') return l10n.statusClosed;
+    if (isExpired) return l10n.statusExpired;
+    return l10n.statusNew;
   }
 
   QuoteChipTone get statusTone {

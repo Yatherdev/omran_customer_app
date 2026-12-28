@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 
 import 'quote_document.dart';
 import '../../../core/formatters.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../core/theme/theme.dart';
 
 
@@ -406,7 +407,12 @@ class QuoteSteps extends StatelessWidget {
                   ),
                   child: Center(
                     child: Text(
-                      quoteNumAr(i + 1),
+                      quoteNum(
+                        AppFormats.of(
+                          AppLocalizations.of(context).localeName,
+                        ),
+                        i + 1,
+                      ),
                       style: TextStyle(
                         fontFamily: AppText.sans,
                         fontSize: context.sizes.f(9.5),
@@ -468,7 +474,7 @@ class QuoteErrorView extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'مش قادرين نحمّل العرض دلوقتي',
+              AppLocalizations.of(context).quoteLoadFailed,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontFamily: AppText.sans,
@@ -478,7 +484,10 @@ class QuoteErrorView extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 10),
-            TextButton(onPressed: onRetry, child: const Text('جرّب تاني')),
+            TextButton(
+              onPressed: onRetry,
+              child: Text(AppLocalizations.of(context).retry),
+            ),
           ],
         ),
       ),
@@ -516,19 +525,19 @@ class QuotePaymentStages extends StatelessWidget {
     final rows = <({int no, String label, int? percent, double? amount})>[
       (
         no: 1,
-        label: 'الدفعة الأولى — عند الاعتماد',
+        label: AppLocalizations.of(context).quoteStageFirst,
         percent: firstPercent,
         amount: firstAmount,
       ),
       (
         no: 2,
-        label: 'الدفعة الثانية — وقت التصنيع',
+        label: AppLocalizations.of(context).quoteStageSecond,
         percent: makingPercent,
         amount: makingAmount,
       ),
       (
         no: 3,
-        label: 'الدفعة الثالثة — عند التسليم',
+        label: AppLocalizations.of(context).quoteStageThird,
         percent: deliveryPercent,
         amount: deliveryAmount,
       ),
@@ -567,7 +576,12 @@ class QuotePaymentStages extends StatelessWidget {
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            quotePercentAr(rows[i].percent),
+                            quotePercent(
+                              AppFormats.of(
+                                AppLocalizations.of(context).localeName,
+                              ),
+                              rows[i].percent,
+                            ),
                             style: TextStyle(
                               fontFamily: AppText.sans,
                               fontSize: context.sizes.f(11.5),
@@ -579,8 +593,8 @@ class QuotePaymentStages extends StatelessWidget {
                       ),
                       if (rows[i].no == dueNow) ...[
                         const SizedBox(height: 4),
-                        const QuoteChip(
-                          label: 'المطلوب دلوقتي',
+                        QuoteChip(
+                          label: AppLocalizations.of(context).dueNowLabel,
                           tone: QuoteChipTone.ok,
                           dot: true,
                         ),
@@ -590,7 +604,10 @@ class QuotePaymentStages extends StatelessWidget {
                 ),
                 const SizedBox(width: 10),
                 Text(
-                  quoteMoneyAr(rows[i].amount),
+                  quoteMoney(
+                    AppFormats.of(AppLocalizations.of(context).localeName),
+                    rows[i].amount,
+                  ),
                   style: TextStyle(
                     fontFamily: AppText.sans,
                     fontSize: context.sizes.f(13),

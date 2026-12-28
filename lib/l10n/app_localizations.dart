@@ -2815,6 +2815,240 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ضيف صورة'**
   String get addPhotoLabel;
+
+  /// No description provided for @quotePageOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'{current} من {total}'**
+  String quotePageOf(String current, String total);
+
+  /// No description provided for @quoteCancelledNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'العرض ده ملغي. شوف العروض التانية في الطلب.'**
+  String get quoteCancelledNote;
+
+  /// No description provided for @quoteExpiredAskNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت صلاحية العرض. اطلب عرض جديد.'**
+  String get quoteExpiredAskNew;
+
+  /// No description provided for @quoteSeveralHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'فيه {count} عروض لك — ده العرض رقم {index}'**
+  String quoteSeveralHint(String count, String index);
+
+  /// No description provided for @quoteApproveCancelsOthers.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموافقة على رقم {index} تُلغي {others} · مفيش اعتماد بعد انتهاء الصلاحية'**
+  String quoteApproveCancelsOthers(String index, String others);
+
+  /// No description provided for @quoteNoApprovalAfterExpiry.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش اعتماد بعد انتهاء الصلاحية'**
+  String get quoteNoApprovalAfterExpiry;
+
+  /// No description provided for @quoteApprovalIsFinal.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاعتماد بختم وتاريخ واسمك · مفيش تعديل بعد الإرسال'**
+  String get quoteApprovalIsFinal;
+
+  /// No description provided for @quoteAskUpdated.
+  ///
+  /// In ar, this message translates to:
+  /// **'العرض انتهى — اطلب عرض محدّث'**
+  String get quoteAskUpdated;
+
+  /// No description provided for @quoteAskChange.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش مناسب؟ اطلب تعديل'**
+  String get quoteAskChange;
+
+  /// No description provided for @approveQuoteOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعتماد العرض {index} من {count}'**
+  String approveQuoteOf(String index, String count);
+
+  /// No description provided for @quotePdfFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نجهّز ملف الـPDF، جرّب تاني.'**
+  String get quotePdfFailed;
+
+  /// No description provided for @quoteSheetTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض سعر {number}'**
+  String quoteSheetTitle(String number);
+
+  /// No description provided for @quotesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عروض السعر'**
+  String get quotesTitle;
+
+  /// No description provided for @noQuotesYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش عروض على الطلب ده'**
+  String get noQuotesYet;
+
+  /// No description provided for @firstQuoteLandsHere.
+  ///
+  /// In ar, this message translates to:
+  /// **'أول ما الورشة تبعت عرض، هتلاقيه هنا.'**
+  String get firstQuoteLandsHere;
+
+  /// No description provided for @backToRequest.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجوع للطلب'**
+  String get backToRequest;
+
+  /// No description provided for @quoteCountLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} عروض'**
+  String quoteCountLabel(String count);
+
+  /// No description provided for @yourRequestOffers.
+  ///
+  /// In ar, this message translates to:
+  /// **'عروض طلبك'**
+  String get yourRequestOffers;
+
+  /// No description provided for @offersExplain.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب ممكن يكون ليه أكتر من عرض. افتح العرض اللي عايزه واعتمده — واعتماد أي عرض بيلغي باقي العروض.'**
+  String get offersExplain;
+
+  /// No description provided for @eachQuoteApprovedAlone.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل عرض بيتعتمد لوحده، ومفيش اعتماد بعد انتهاء صلاحيته.'**
+  String get eachQuoteApprovedAlone;
+
+  /// No description provided for @whenYouApproveRoomQuote.
+  ///
+  /// In ar, this message translates to:
+  /// **'لما تعتمد عرض أوضة'**
+  String get whenYouApproveRoomQuote;
+
+  /// No description provided for @quoteStepSealed.
+  ///
+  /// In ar, this message translates to:
+  /// **'العرض ده بيتقفل باسمك، واعتماده بيلغي باقي العروض.'**
+  String get quoteStepSealed;
+
+  /// No description provided for @quoteStepDeposit.
+  ///
+  /// In ar, this message translates to:
+  /// **'بتدفع مقدم العرض ده لوحده، وتحسب على إجماليه هو.'**
+  String get quoteStepDeposit;
+
+  /// No description provided for @quoteStepComeBack.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقدر ترجع للقايمة في أي وقت وتفتح عرض تاني.'**
+  String get quoteStepComeBack;
+
+  /// No description provided for @quoteRowGeneric.
+  ///
+  /// In ar, this message translates to:
+  /// **'العرض'**
+  String get quoteRowGeneric;
+
+  /// No description provided for @quoteRowAccepted.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتعتمد · عرض {number}'**
+  String quoteRowAccepted(String number);
+
+  /// No description provided for @quoteRowClosed.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتقفل · عرض {number}'**
+  String quoteRowClosed(String number);
+
+  /// No description provided for @quoteRowValidUntil.
+  ///
+  /// In ar, this message translates to:
+  /// **'صالح لحد {date}'**
+  String quoteRowValidUntil(String date);
+
+  /// No description provided for @quoteLoadFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نحمّل العرض دلوقتي'**
+  String get quoteLoadFailed;
+
+  /// No description provided for @quoteStageFirst.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفعة الأولى — عند الاعتماد'**
+  String get quoteStageFirst;
+
+  /// No description provided for @quoteStageSecond.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفعة الثانية — وقت التصنيع'**
+  String get quoteStageSecond;
+
+  /// No description provided for @quoteStageThird.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفعة الثالثة — عند التسليم'**
+  String get quoteStageThird;
+
+  /// No description provided for @dueNowLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المطلوب دلوقتي'**
+  String get dueNowLabel;
+
+  /// No description provided for @statusApproved.
+  ///
+  /// In ar, this message translates to:
+  /// **'معتمد'**
+  String get statusApproved;
+
+  /// No description provided for @statusRejected.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرفوض'**
+  String get statusRejected;
+
+  /// No description provided for @statusClosed.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتقفل'**
+  String get statusClosed;
+
+  /// No description provided for @statusExpired.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهى'**
+  String get statusExpired;
+
+  /// No description provided for @statusNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'جديد'**
+  String get statusNew;
+
+  /// No description provided for @fastestOption.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسرع'**
+  String get fastestOption;
 }
 
 class _AppLocalizationsDelegate

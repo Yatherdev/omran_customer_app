@@ -8,6 +8,7 @@ import '../../../data/chat_repository.dart';
 import '../../../data/payment_repository.dart';
 import 'quote_document.dart';
 import 'quote_shared.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../core/app_failure.dart';
 import '../../../core/theme/theme.dart';
 

@@ -12,6 +12,7 @@ import 'quote_pdf_export.dart';
 import 'quote_shared.dart';
 import 'quote_history.dart';
 import 'quote_view_data.dart';
+import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/app_loading_bar.dart';
 import '../../../widgets/omran_dialogs.dart';
@@ -103,7 +104,10 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
             Padding(
               padding: const EdgeInsetsDirectional.only(end: 8),
               child: Text(
-                '${quoteNumAr(_page + 1)} من ${quoteNumAr(rows.length)}',
+                l10n.quotePageOf(
+                  AppFormats.of(l10n.localeName).digits(_page + 1),
+                  AppFormats.of(l10n.localeName).digits(rows.length),
+                ),
                 style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
               ),
             ),
@@ -185,13 +189,16 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
     final d = data.doc;
     final others = [
       for (var i = 1; i <= data.count; i++)
-        if (i != data.index) quoteNumAr(i),
+        if (i != data.index)
+          quoteNum(AppFormats.of(AppLocalizations.of(context).localeName), i),
     ];
 
+    final l10n = AppLocalizations.of(context);
+    final f = AppFormats.of(l10n.localeName);
     final (String? note, Color noteColor) = switch (d) {
-      _ when d.isApproved => ('العرض ده معتمد.', AppColors.deepSuccess),
-      _ when d.isCancelled => ('العرض ده ملغي. شوف العروض التانية في الطلب.', AppColors.deepError),
-      _ when d.isExpired => ('انتهت صلاحية العرض. اطلب عرض جديد.', AppColors.deepError),
+      _ when d.isApproved => (l10n.approvedQuote, AppColors.deepSuccess),
+      _ when d.isCancelled => (l10n.quoteCancelledNote, AppColors.deepError),
+      _ when d.isExpired => (l10n.quoteExpiredAskNew, AppColors.deepError),
       _ => (null, AppColors.quietText),
     };
 
@@ -223,7 +230,10 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
                     const SizedBox(width: 7),
                     Expanded(
                       child: Text(
-                        'فيه ${quoteNumAr(data.count)} عروض لك — ده العرض رقم ${quoteNumAr(data.index)}',
+                        l10n.quoteSeveralHint(
+                          f.digits(data.count),
+                          f.digits(data.index),
+                        ),
                         style: AppText.of(context).body.copyWith(color: AppColors.heading),
                       ),
                     ),
@@ -232,12 +242,15 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
               if (data.count > 1) const SizedBox(height: 6),
               Text(
                 data.count > 1
-                    ? 'الموافقة على رقم ${quoteNumAr(data.index)} تُلغي ${others.join(' و')} · مفيش اعتماد بعد انتهاء الصلاحية'
-                    : 'مفيش اعتماد بعد انتهاء الصلاحية',
+                    ? l10n.quoteApproveCancelsOthers(
+                        f.digits(data.index),
+                        others.join(f.isArabic ? ' و' : ' and '),
+                      )
+                    : l10n.quoteNoApprovalAfterExpiry,
                 style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
               ),
               Text(
-                'الاعتماد بختم وتاريخ واسمك · مفيش تعديل بعد الإرسال',
+                l10n.quoteApprovalIsFinal,
                 style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
               ),
               if (note != null) ...[
@@ -263,9 +276,7 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
                     child: Text(
-                      d.isExpired
-                          ? 'العرض انتهى — اطلب عرض محدّث'
-                          : 'مش مناسب؟ اطلب تعديل',
+                      d.isExpired ? l10n.quoteAskUpdated : l10n.quoteAskChange,
                       style: AppText.of(context).caption.copyWith(color: AppColors.accent),
                     ),
                   ),
@@ -279,8 +290,11 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
                     child: _Button(
                       // عرض واحد: مفيش رقم. أكتر من عرض: «اعتماد العرض ١ من ٢».
                       label: data.count > 1
-                          ? 'اعتماد العرض ${quoteNumAr(data.index)} من ${quoteNumAr(data.count)}'
-                          : 'اعتماد العرض',
+                          ? l10n.approveQuoteOf(
+                              f.digits(data.index),
+                              f.digits(data.count),
+                            )
+                          : l10n.approveQuote,
                       filled: true,
                       onTap: canApprove ? () => _openConfirm(data) : null,
                     ),
@@ -289,7 +303,7 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
                   Expanded(
                     flex: 2,
                     child: _Button(
-                      label: 'نزّل PDF',
+                      label: l10n.downloadPdf,
                       icon: Icons.download,
                       filled: false,
                       onTap: _busy ? null : () => _exportPdf(data.doc),
@@ -342,7 +356,9 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
       );
     } catch (e) {
       logError('quote_view_screen._exportPdf', e);
-      if (mounted) showOmranToast(context, 'مش قادرين نجهّز ملف الـPDF، جرّب تاني.');
+      if (mounted) {
+        showOmranToast(context, AppLocalizations.of(context).quotePdfFailed);
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }

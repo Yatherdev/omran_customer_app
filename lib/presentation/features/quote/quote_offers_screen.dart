@@ -10,8 +10,12 @@ import 'package:go_router/go_router.dart';
 
 import 'quote_document.dart';
 import 'quote_shared.dart';
+import '../new_request/room_localization.dart';
+import '../new_request/section_content.dart';
 import 'quote_history.dart';
+import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
+import '../../../../l10n/app_localizations.dart';
 
 class QuoteOffersScreen extends ConsumerWidget {
   const QuoteOffersScreen({super.key, required this.requestId});
@@ -32,7 +36,7 @@ class QuoteOffersScreen extends ConsumerWidget {
         toolbarHeight: 48,
         backgroundColor: AppColors.surface,
         foregroundColor: AppColors.heading,
-        title: const Text('عروض السعر'),
+        title: Text(AppLocalizations.of(context).quotesTitle),
         centerTitle: true,
       ),
       body: async.when(
@@ -71,19 +75,19 @@ class QuoteOffersScreen extends ConsumerWidget {
             const Icon(Icons.receipt_long_outlined, size: 28, color: AppColors.quieterText),
             const SizedBox(height: 10),
             Text(
-              'لسه مفيش عروض على الطلب ده',
+              AppLocalizations.of(context).noQuotesYet,
               textAlign: TextAlign.center,
               style: AppText.of(context).body.copyWith(color: AppColors.heading),
             ),
             const SizedBox(height: 6),
             Text(
-              'أول ما الورشة تبعت عرض، هتلاقيه هنا.',
+              AppLocalizations.of(context).firstQuoteLandsHere,
               textAlign: TextAlign.center,
               style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
             ),
             const SizedBox(height: 14),
             QuoteGhostButton(
-              label: 'رجوع للطلب',
+              label: AppLocalizations.of(context).backToRequest,
               onTap: () => context.pushReplacement('/request/$requestId'),
             ),
           ],
@@ -100,18 +104,20 @@ class QuoteOffersScreen extends ConsumerWidget {
             padding: const EdgeInsetsDirectional.fromSTEB(16, 18, 16, 16),
             children: [
               Text(
-                '${quoteNumAr(rows.length)} عروض',
+                AppLocalizations.of(context).quoteCountLabel(
+                  AppFormats.of(AppLocalizations.of(context).localeName)
+                      .digits(rows.length),
+                ),
                 style: AppText.of(context).caption.copyWith(color: AppColors.labelSection),
               ),
               const SizedBox(height: 7),
               Text(
-                'عروض طلبك',
+                AppLocalizations.of(context).yourRequestOffers,
                 style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading),
               ),
               const SizedBox(height: 8),
               Text(
-                'الطلب ممكن يكون ليه أكتر من عرض. افتح العرض اللي عايزه واعتمده — '
-                'واعتماد أي عرض بيلغي باقي العروض.',
+                AppLocalizations.of(context).offersExplain,
                 style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
               ),
               const SizedBox(height: 14),
@@ -129,8 +135,8 @@ class QuoteOffersScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 12),
-              const QuoteNoteBar(
-                text: 'كل عرض بيتعتمد لوحده، ومفيش اعتماد بعد انتهاء صلاحيته.',
+              QuoteNoteBar(
+                text: AppLocalizations.of(context).eachQuoteApprovedAlone,
               ),
               const SizedBox(height: 12),
               QuoteCard(
@@ -138,15 +144,15 @@ class QuoteOffersScreen extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'لما تعتمد عرض أوضة',
+                      AppLocalizations.of(context).whenYouApproveRoomQuote,
                       style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
                     ),
                     SizedBox(height: 10),
                     QuoteSteps(
                       items: [
-                        'العرض ده بيتقفل باسمك، واعتماده بيلغي باقي العروض.',
-                        'بتدفع مقدم العرض ده لوحده، وتحسب على إجماليه هو.',
-                        'تقدر ترجع للقايمة في أي وقت وتفتح عرض تاني.',
+                        AppLocalizations.of(context).quoteStepSealed,
+                        AppLocalizations.of(context).quoteStepDeposit,
+                        AppLocalizations.of(context).quoteStepComeBack,
                       ],
                     ),
                   ],
@@ -164,7 +170,7 @@ class QuoteOffersScreen extends ConsumerWidget {
           child: SafeArea(
             top: false,
             child: QuoteGhostButton(
-              label: 'رجوع للطلب',
+              label: AppLocalizations.of(context).backToRequest,
               onTap: () => context.pushReplacement('/request/$requestId'),
             ),
           ),
@@ -187,12 +193,22 @@ class _OfferRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final name = row.roomName.isEmpty ? 'العرض' : row.roomName;
+    final l10n = AppLocalizations.of(context);
+    final f = AppFormats.of(l10n.localeName);
+    final seal = quoteSealNoAr(row.offerNumber, null);
+    final name = row.roomName.isEmpty
+        ? l10n.quoteRowGeneric
+        : localizedRoomName(
+            l10n,
+            roomKey: roomKeyFor(row.roomName),
+            nameAr: row.roomName,
+            isArabic: f.isArabic,
+          );
     final meta = row.isAccepted
-        ? 'اتعتمد · عرض ${quoteSealNoAr(row.offerNumber, null)}'
+        ? l10n.quoteRowAccepted(seal)
         : row.isClosed
-            ? 'اتقفل · عرض ${quoteSealNoAr(row.offerNumber, null)}'
-            : 'صالح لحد ${quoteDateFromIsoAr(row.validUntil)}';
+            ? l10n.quoteRowClosed(seal)
+            : l10n.quoteRowValidUntil(quoteDateFromIso(f, row.validUntil));
     return InkWell(
       onTap: onTap,
       child: Container(
@@ -220,7 +236,7 @@ class _OfferRow extends StatelessWidget {
                       ),
                       const SizedBox(width: 7),
                       QuoteChip(
-                        label: row.statusAr,
+                        label: row.statusLabel(l10n),
                         tone: row.statusTone,
                         dot: true,
                       ),
@@ -236,7 +252,7 @@ class _OfferRow extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             Text(
-              quoteMoneyAr(row.total),
+              quoteMoney(f, row.total),
               style: AppText.of(context).body.copyWith(color: row.isAccepted ? AppColors.quieterText : AppColors.heading),
             ),
             const SizedBox(width: 6),

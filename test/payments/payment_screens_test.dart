@@ -172,7 +172,12 @@ void main() {
           quoteHistoryProvider('req-1')
               .overrideWith((ref) async => [_offer('q1', 'v1')]),
         ],
-        child: MaterialApp.router(routerConfig: router),
+        child: MaterialApp.router(
+          locale: const Locale('ar'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -202,7 +207,12 @@ void main() {
           quoteHistoryProvider('req-1').overrideWith(
               (ref) async => [_offer('q1', 'v1'), _offer('q2', 'v2')]),
         ],
-        child: MaterialApp.router(routerConfig: router),
+        child: MaterialApp.router(
+          locale: const Locale('ar'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
       ),
     );
     await tester.pumpAndSettle();

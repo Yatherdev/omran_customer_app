@@ -98,7 +98,9 @@ class _QuotePage extends ConsumerWidget {
         border: Border.all(color: AppColors.sheetBorder),
       ),
       child: Text(
-        'عرض سعر ${quoteNumAr(number)}',
+        AppLocalizations.of(context).quoteSheetTitle(
+          AppFormats.of(AppLocalizations.of(context).localeName).digits(number),
+        ),
         style: AppText.of(context).caption.copyWith(color: AppColors.heading),
       ),
     );

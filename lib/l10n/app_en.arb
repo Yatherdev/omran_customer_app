@@ -510,5 +510,119 @@
   },
   "editAction": "Edit",
   "addAction": "Add",
-  "addPhotoLabel": "Add a photo"
+  "addPhotoLabel": "Add a photo",
+  "quotePageOf": "{current} of {total}",
+  "@quotePageOf": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "quoteCancelledNote": "This offer is cancelled. You can see the other offers on the request.",
+  "quoteExpiredAskNew": "This offer has expired. Ask for a new quote.",
+  "quoteSeveralHint": "You have {count} offers. This is offer {index}.",
+  "@quoteSeveralHint": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "index": {
+        "type": "String"
+      }
+    }
+  },
+  "quoteApproveCancelsOthers": "Approving offer {index} cancels {others}. Nothing can be approved after it expires.",
+  "@quoteApproveCancelsOthers": {
+    "placeholders": {
+      "index": {
+        "type": "String"
+      },
+      "others": {
+        "type": "String"
+      }
+    }
+  },
+  "quoteNoApprovalAfterExpiry": "Nothing can be approved after it expires.",
+  "quoteApprovalIsFinal": "Approving stamps it with the date and your name. Nothing can be changed after you send it.",
+  "quoteAskUpdated": "This offer has expired. Ask for an updated one.",
+  "quoteAskChange": "Not quite right? Ask for a change.",
+  "approveQuoteOf": "Approve offer {index} of {count}",
+  "@approveQuoteOf": {
+    "placeholders": {
+      "index": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "quotePdfFailed": "We couldn't prepare the PDF file. Please try again.",
+  "quoteSheetTitle": "Quote {number}",
+  "@quoteSheetTitle": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "quotesTitle": "Price offers",
+  "noQuotesYet": "No offers on this request yet",
+  "firstQuoteLandsHere": "As soon as the workshop sends an offer, it shows up here.",
+  "backToRequest": "Back to the request",
+  "quoteCountLabel": "{count} offers",
+  "@quoteCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "yourRequestOffers": "Offers on your request",
+  "offersExplain": "A request can have more than one offer. Open the one you want and approve it. Approving one cancels the others.",
+  "eachQuoteApprovedAlone": "Each offer is approved on its own. Nothing can be approved after it expires.",
+  "whenYouApproveRoomQuote": "When you approve an offer for a room",
+  "quoteStepSealed": "That offer is closed in your name, and approving it cancels the other offers.",
+  "quoteStepDeposit": "You pay the deposit for that offer alone, and it is counted against its own total.",
+  "quoteStepComeBack": "You can come back to the list any time and open another offer.",
+  "quoteRowGeneric": "Offer",
+  "quoteRowAccepted": "Approved · offer {number}",
+  "@quoteRowAccepted": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "quoteRowClosed": "Closed · offer {number}",
+  "@quoteRowClosed": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "quoteRowValidUntil": "Valid until {date}",
+  "@quoteRowValidUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "quoteLoadFailed": "We couldn't load the offer right now",
+  "quoteStageFirst": "First instalment, on approval",
+  "quoteStageSecond": "Second instalment, at manufacturing",
+  "quoteStageThird": "Third instalment, on delivery",
+  "dueNowLabel": "Due now",
+  "statusApproved": "Approved",
+  "statusRejected": "Rejected",
+  "statusClosed": "Closed",
+  "statusExpired": "Expired",
+  "statusNew": "New",
+  "fastestOption": "Fastest"
 }

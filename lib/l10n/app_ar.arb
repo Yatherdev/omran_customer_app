@@ -510,5 +510,119 @@
   },
   "editAction": "تعديل",
   "addAction": "زوّد",
-  "addPhotoLabel": "ضيف صورة"
+  "addPhotoLabel": "ضيف صورة",
+  "quotePageOf": "{current} من {total}",
+  "@quotePageOf": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "quoteCancelledNote": "العرض ده ملغي. شوف العروض التانية في الطلب.",
+  "quoteExpiredAskNew": "انتهت صلاحية العرض. اطلب عرض جديد.",
+  "quoteSeveralHint": "فيه {count} عروض لك — ده العرض رقم {index}",
+  "@quoteSeveralHint": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "index": {
+        "type": "String"
+      }
+    }
+  },
+  "quoteApproveCancelsOthers": "الموافقة على رقم {index} تُلغي {others} · مفيش اعتماد بعد انتهاء الصلاحية",
+  "@quoteApproveCancelsOthers": {
+    "placeholders": {
+      "index": {
+        "type": "String"
+      },
+      "others": {
+        "type": "String"
+      }
+    }
+  },
+  "quoteNoApprovalAfterExpiry": "مفيش اعتماد بعد انتهاء الصلاحية",
+  "quoteApprovalIsFinal": "الاعتماد بختم وتاريخ واسمك · مفيش تعديل بعد الإرسال",
+  "quoteAskUpdated": "العرض انتهى — اطلب عرض محدّث",
+  "quoteAskChange": "مش مناسب؟ اطلب تعديل",
+  "approveQuoteOf": "اعتماد العرض {index} من {count}",
+  "@approveQuoteOf": {
+    "placeholders": {
+      "index": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "quotePdfFailed": "مش قادرين نجهّز ملف الـPDF، جرّب تاني.",
+  "quoteSheetTitle": "عرض سعر {number}",
+  "@quoteSheetTitle": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "quotesTitle": "عروض السعر",
+  "noQuotesYet": "لسه مفيش عروض على الطلب ده",
+  "firstQuoteLandsHere": "أول ما الورشة تبعت عرض، هتلاقيه هنا.",
+  "backToRequest": "رجوع للطلب",
+  "quoteCountLabel": "{count} عروض",
+  "@quoteCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "yourRequestOffers": "عروض طلبك",
+  "offersExplain": "الطلب ممكن يكون ليه أكتر من عرض. افتح العرض اللي عايزه واعتمده — واعتماد أي عرض بيلغي باقي العروض.",
+  "eachQuoteApprovedAlone": "كل عرض بيتعتمد لوحده، ومفيش اعتماد بعد انتهاء صلاحيته.",
+  "whenYouApproveRoomQuote": "لما تعتمد عرض أوضة",
+  "quoteStepSealed": "العرض ده بيتقفل باسمك، واعتماده بيلغي باقي العروض.",
+  "quoteStepDeposit": "بتدفع مقدم العرض ده لوحده، وتحسب على إجماليه هو.",
+  "quoteStepComeBack": "تقدر ترجع للقايمة في أي وقت وتفتح عرض تاني.",
+  "quoteRowGeneric": "العرض",
+  "quoteRowAccepted": "اتعتمد · عرض {number}",
+  "@quoteRowAccepted": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "quoteRowClosed": "اتقفل · عرض {number}",
+  "@quoteRowClosed": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "quoteRowValidUntil": "صالح لحد {date}",
+  "@quoteRowValidUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "quoteLoadFailed": "مش قادرين نحمّل العرض دلوقتي",
+  "quoteStageFirst": "الدفعة الأولى — عند الاعتماد",
+  "quoteStageSecond": "الدفعة الثانية — وقت التصنيع",
+  "quoteStageThird": "الدفعة الثالثة — عند التسليم",
+  "dueNowLabel": "المطلوب دلوقتي",
+  "statusApproved": "معتمد",
+  "statusRejected": "مرفوض",
+  "statusClosed": "اتقفل",
+  "statusExpired": "انتهى",
+  "statusNew": "جديد",
+  "fastestOption": "الأسرع"
 }

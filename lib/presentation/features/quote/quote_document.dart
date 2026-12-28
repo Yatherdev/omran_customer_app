@@ -517,3 +517,25 @@ class QuoteDocument extends StatelessWidget {
     );
   }
 }
+
+// ── النسخ اللي بتقرا لغة العميل ────────────────────────────────────────────
+// نفس القيم بس من AppFormats: الأرقام والتواريخ والمبالغ بلغة الواجهة.
+// العربي بيرجع لنفس الدوال اللي فوق، فمفيش تنسيق بيتكتب مرتين.
+
+/// رقم بلغة العميل: لاتيني في الإنجليزي.
+String quoteNum(AppFormats f, num? n, {int decimals = 0}) =>
+    f.number(n, decimals: decimals);
+
+/// مبلغ بلغة العميل: «EGP 62,000» في الإنجليزي و«٦٢٠٠٠ ج.م» في العربي.
+String quoteMoney(AppFormats f, num? n) => f.egp(n).isEmpty ? '—' : f.egp(n);
+
+/// نسبة بلغة العميل: «40%» في الإنجليزي و«٪٤٠» في العربي.
+String quotePercent(AppFormats f, num? n) => n == null
+    ? '—'
+    : (f.isArabic
+        ? ltrIsolate('٪${toArabicDigits('${n.round()}')}')
+        : '${f.digits(n.round())}%');
+
+/// تاريخ بلغة العميل من نص ISO.
+String quoteDateFromIso(AppFormats f, String? iso) =>
+    (iso == null || iso.isEmpty) ? '—' : f.date(iso);

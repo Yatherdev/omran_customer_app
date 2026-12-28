@@ -1435,4 +1435,145 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get addPhotoLabel => 'ضيف صورة';
+
+  @override
+  String quotePageOf(String current, String total) {
+    return '$current من $total';
+  }
+
+  @override
+  String get quoteCancelledNote =>
+      'العرض ده ملغي. شوف العروض التانية في الطلب.';
+
+  @override
+  String get quoteExpiredAskNew => 'انتهت صلاحية العرض. اطلب عرض جديد.';
+
+  @override
+  String quoteSeveralHint(String count, String index) {
+    return 'فيه $count عروض لك — ده العرض رقم $index';
+  }
+
+  @override
+  String quoteApproveCancelsOthers(String index, String others) {
+    return 'الموافقة على رقم $index تُلغي $others · مفيش اعتماد بعد انتهاء الصلاحية';
+  }
+
+  @override
+  String get quoteNoApprovalAfterExpiry => 'مفيش اعتماد بعد انتهاء الصلاحية';
+
+  @override
+  String get quoteApprovalIsFinal =>
+      'الاعتماد بختم وتاريخ واسمك · مفيش تعديل بعد الإرسال';
+
+  @override
+  String get quoteAskUpdated => 'العرض انتهى — اطلب عرض محدّث';
+
+  @override
+  String get quoteAskChange => 'مش مناسب؟ اطلب تعديل';
+
+  @override
+  String approveQuoteOf(String index, String count) {
+    return 'اعتماد العرض $index من $count';
+  }
+
+  @override
+  String get quotePdfFailed => 'مش قادرين نجهّز ملف الـPDF، جرّب تاني.';
+
+  @override
+  String quoteSheetTitle(String number) {
+    return 'عرض سعر $number';
+  }
+
+  @override
+  String get quotesTitle => 'عروض السعر';
+
+  @override
+  String get noQuotesYet => 'لسه مفيش عروض على الطلب ده';
+
+  @override
+  String get firstQuoteLandsHere => 'أول ما الورشة تبعت عرض، هتلاقيه هنا.';
+
+  @override
+  String get backToRequest => 'رجوع للطلب';
+
+  @override
+  String quoteCountLabel(String count) {
+    return '$count عروض';
+  }
+
+  @override
+  String get yourRequestOffers => 'عروض طلبك';
+
+  @override
+  String get offersExplain =>
+      'الطلب ممكن يكون ليه أكتر من عرض. افتح العرض اللي عايزه واعتمده — واعتماد أي عرض بيلغي باقي العروض.';
+
+  @override
+  String get eachQuoteApprovedAlone =>
+      'كل عرض بيتعتمد لوحده، ومفيش اعتماد بعد انتهاء صلاحيته.';
+
+  @override
+  String get whenYouApproveRoomQuote => 'لما تعتمد عرض أوضة';
+
+  @override
+  String get quoteStepSealed =>
+      'العرض ده بيتقفل باسمك، واعتماده بيلغي باقي العروض.';
+
+  @override
+  String get quoteStepDeposit =>
+      'بتدفع مقدم العرض ده لوحده، وتحسب على إجماليه هو.';
+
+  @override
+  String get quoteStepComeBack => 'تقدر ترجع للقايمة في أي وقت وتفتح عرض تاني.';
+
+  @override
+  String get quoteRowGeneric => 'العرض';
+
+  @override
+  String quoteRowAccepted(String number) {
+    return 'اتعتمد · عرض $number';
+  }
+
+  @override
+  String quoteRowClosed(String number) {
+    return 'اتقفل · عرض $number';
+  }
+
+  @override
+  String quoteRowValidUntil(String date) {
+    return 'صالح لحد $date';
+  }
+
+  @override
+  String get quoteLoadFailed => 'مش قادرين نحمّل العرض دلوقتي';
+
+  @override
+  String get quoteStageFirst => 'الدفعة الأولى — عند الاعتماد';
+
+  @override
+  String get quoteStageSecond => 'الدفعة الثانية — وقت التصنيع';
+
+  @override
+  String get quoteStageThird => 'الدفعة الثالثة — عند التسليم';
+
+  @override
+  String get dueNowLabel => 'المطلوب دلوقتي';
+
+  @override
+  String get statusApproved => 'معتمد';
+
+  @override
+  String get statusRejected => 'مرفوض';
+
+  @override
+  String get statusClosed => 'اتقفل';
+
+  @override
+  String get statusExpired => 'انتهى';
+
+  @override
+  String get statusNew => 'جديد';
+
+  @override
+  String get fastestOption => 'الأسرع';
 }

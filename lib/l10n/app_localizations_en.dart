@@ -1461,4 +1461,151 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addPhotoLabel => 'Add a photo';
+
+  @override
+  String quotePageOf(String current, String total) {
+    return '$current of $total';
+  }
+
+  @override
+  String get quoteCancelledNote =>
+      'This offer is cancelled. You can see the other offers on the request.';
+
+  @override
+  String get quoteExpiredAskNew =>
+      'This offer has expired. Ask for a new quote.';
+
+  @override
+  String quoteSeveralHint(String count, String index) {
+    return 'You have $count offers. This is offer $index.';
+  }
+
+  @override
+  String quoteApproveCancelsOthers(String index, String others) {
+    return 'Approving offer $index cancels $others. Nothing can be approved after it expires.';
+  }
+
+  @override
+  String get quoteNoApprovalAfterExpiry =>
+      'Nothing can be approved after it expires.';
+
+  @override
+  String get quoteApprovalIsFinal =>
+      'Approving stamps it with the date and your name. Nothing can be changed after you send it.';
+
+  @override
+  String get quoteAskUpdated =>
+      'This offer has expired. Ask for an updated one.';
+
+  @override
+  String get quoteAskChange => 'Not quite right? Ask for a change.';
+
+  @override
+  String approveQuoteOf(String index, String count) {
+    return 'Approve offer $index of $count';
+  }
+
+  @override
+  String get quotePdfFailed =>
+      'We couldn\'t prepare the PDF file. Please try again.';
+
+  @override
+  String quoteSheetTitle(String number) {
+    return 'Quote $number';
+  }
+
+  @override
+  String get quotesTitle => 'Price offers';
+
+  @override
+  String get noQuotesYet => 'No offers on this request yet';
+
+  @override
+  String get firstQuoteLandsHere =>
+      'As soon as the workshop sends an offer, it shows up here.';
+
+  @override
+  String get backToRequest => 'Back to the request';
+
+  @override
+  String quoteCountLabel(String count) {
+    return '$count offers';
+  }
+
+  @override
+  String get yourRequestOffers => 'Offers on your request';
+
+  @override
+  String get offersExplain =>
+      'A request can have more than one offer. Open the one you want and approve it. Approving one cancels the others.';
+
+  @override
+  String get eachQuoteApprovedAlone =>
+      'Each offer is approved on its own. Nothing can be approved after it expires.';
+
+  @override
+  String get whenYouApproveRoomQuote => 'When you approve an offer for a room';
+
+  @override
+  String get quoteStepSealed =>
+      'That offer is closed in your name, and approving it cancels the other offers.';
+
+  @override
+  String get quoteStepDeposit =>
+      'You pay the deposit for that offer alone, and it is counted against its own total.';
+
+  @override
+  String get quoteStepComeBack =>
+      'You can come back to the list any time and open another offer.';
+
+  @override
+  String get quoteRowGeneric => 'Offer';
+
+  @override
+  String quoteRowAccepted(String number) {
+    return 'Approved · offer $number';
+  }
+
+  @override
+  String quoteRowClosed(String number) {
+    return 'Closed · offer $number';
+  }
+
+  @override
+  String quoteRowValidUntil(String date) {
+    return 'Valid until $date';
+  }
+
+  @override
+  String get quoteLoadFailed => 'We couldn\'t load the offer right now';
+
+  @override
+  String get quoteStageFirst => 'First instalment, on approval';
+
+  @override
+  String get quoteStageSecond => 'Second instalment, at manufacturing';
+
+  @override
+  String get quoteStageThird => 'Third instalment, on delivery';
+
+  @override
+  String get dueNowLabel => 'Due now';
+
+  @override
+  String get statusApproved => 'Approved';
+
+  @override
+  String get statusRejected => 'Rejected';
+
+  @override
+  String get statusClosed => 'Closed';
+
+  @override
+  String get statusExpired => 'Expired';
+
+  @override
+  String get statusNew => 'New';
+
+  @override
+  String get fastestOption => 'Fastest';
 }

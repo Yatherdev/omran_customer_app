@@ -88,7 +88,7 @@ class _MethodRow extends StatelessWidget {
                             border: Border.all(color: AppColors.quietLine),
                           ),
                           child: Text(
-                            'الأسرع',
+                            AppLocalizations.of(context).fastestOption,
                             style: AppText.of(
                               context,
                             ).caption.copyWith(color: AppColors.labelSection),
@@ -147,7 +147,7 @@ class _TermsSheet extends StatelessWidget {
             ),
             const SizedBox(height: AppSpace.s14),
             Text(
-              'الشروط والأحكام',
+              AppLocalizations.of(context).termsAndConditions,
               style: AppText.of(
                 context,
               ).cardTitle.copyWith(color: AppColors.heading),
@@ -175,7 +175,7 @@ class _TermsSheet extends StatelessWidget {
                   onTap: () => Navigator.of(context).pop(),
                   child: Center(
                     child: Text(
-                      'تمام',
+                      AppLocalizations.of(context).done,
                       style: AppText.of(
                         context,
                       ).cardTitle.copyWith(color: AppColors.onDarkSoft),
