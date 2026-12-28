@@ -31,7 +31,6 @@ class _TransferNumberField extends StatelessWidget {
           decoration: InputDecoration(
             hintText: hint,
             hintStyle: AppText.of(context).caption.copyWith(color: AppColors.muted),
-            hintTextDirection: TextDirection.rtl,
             filled: true,
             fillColor: AppColors.inputFill,
             contentPadding: const EdgeInsets.symmetric(

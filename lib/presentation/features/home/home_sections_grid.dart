@@ -7,6 +7,7 @@ import '../../../widgets/app_section_card.dart';
 import '../../../widgets/app_sections.dart';
 import '../../../widgets/omran_dialogs.dart';
 import '../new_request/start_single_section.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// شبكة الأقسام اللي على الرئيسية: ستة أقسام بنفس كروت شاشة كل الأقسام
 /// (`AppSectionCard` جوه `AppSectionGrid`)، وكل كارت بيبدأ طلب مفرد بالقسم
@@ -58,6 +59,7 @@ class _HomeSectionsGridState extends ConsumerState<HomeSectionsGrid> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final sections = <OmranSection>[
       for (final OmranSection s in omranSections)
         if (_homeSections.contains(s.id)) s,
@@ -72,8 +74,8 @@ class _HomeSectionsGridState extends ConsumerState<HomeSectionsGrid> {
           children: <Widget>[
             for (final OmranSection s in sections)
               AppSectionCard(
-                title: s.title,
-                caption: s.caption,
+                title: s.titleFor(l10n),
+                caption: s.captionFor(l10n),
                 icon: s.icon,
                 onTap: _starting == null ? () => _start(s) : null,
               ),

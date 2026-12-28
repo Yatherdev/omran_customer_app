@@ -473,7 +473,8 @@ void main() {
       }
     }
 
-    await tester.tap(find.text('المطبخ'));
+    await tester.ensureVisible(find.text('Kitchen'));
+    await tester.tap(find.text('Kitchen'));
     await tester.pumpAndSettle();
     await tapPrimary();
     await tapPrimary();

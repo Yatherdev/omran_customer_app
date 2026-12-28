@@ -74,7 +74,7 @@ class _InspectionSheetState extends State<_InspectionSheet> {
     final text = AppText.of(context);
     final days = _days();
     return Directionality(
-      textDirection: TextDirection.rtl,
+      textDirection: Directionality.of(context),
       child: Container(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
@@ -191,8 +191,7 @@ class _InspectionSheetState extends State<_InspectionSheet> {
             TextField(
               controller: _address,
               maxLines: 2,
-              textAlign: TextAlign.right,
-              textDirection: TextDirection.rtl,
+              textAlign: TextAlign.start,
               decoration: const InputDecoration(
                 labelText: 'عنوان المعاينة',
                 hintText: 'المدينة، الشارع، رقم العمارة، الدور',
@@ -201,8 +200,7 @@ class _InspectionSheetState extends State<_InspectionSheet> {
             const SizedBox(height: AppSpace.s10),
             TextField(
               controller: _note,
-              textAlign: TextAlign.right,
-              textDirection: TextDirection.rtl,
+              textAlign: TextAlign.start,
               decoration: const InputDecoration(
                 labelText: 'ملاحظة (اختياري)',
                 hintText: 'مثال: بعد العصر، أو فيلا ورا مسجد',

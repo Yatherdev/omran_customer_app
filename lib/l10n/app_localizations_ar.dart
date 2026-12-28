@@ -1070,4 +1070,39 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get finishedTab => 'المنتهية';
+
+  @override
+  String get appTitle => 'عمران';
+
+  @override
+  String get stepChooseType => 'اختيار النوع';
+
+  @override
+  String get stepPhotos => 'الصور';
+
+  @override
+  String get stepPhotoNotes => 'ملاحظات الصور';
+
+  @override
+  String get stepPlace => 'المكان';
+
+  @override
+  String get stepQuestions => 'الأسئلة';
+
+  @override
+  String get stepSizes => 'المقاسات';
+
+  @override
+  String get stepNotes => 'الملاحظات';
+
+  @override
+  String get stepPrioritiesBudget => 'الأولويات والميزانية';
+
+  @override
+  String get stepReview => 'المراجعة';
+
+  @override
+  String stepOfTotal(String step, String total, String name) {
+    return 'الخطوة $step من $total · $name';
+  }
 }

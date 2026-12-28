@@ -1,4 +1,5 @@
 import '../../../core/formatters.dart';
+import '../../../l10n/app_localizations.dart';
 // شكل شريط الخطوات اللي بيتعرض تحت الهيدر.
 //
 // الملف ده مالوش أي تعريف للخطوات. قايمة الخطوات نفسها — أسماؤها وترتيبها
@@ -17,6 +18,13 @@ class OrderSteps {
   int clampStep(int step) => step < 1 ? 1 : (step > total ? total : step);
 
   String nameAt(int step) => names[clampStep(step) - 1];
+
+  /// «Step 3 of 9 · Questions» — the same line in the customer's language.
+  String subtitleFor(AppLocalizations l10n, int step) {
+    if (l10n.localeName != 'en') return subtitle(step);
+    final s = clampStep(step);
+    return l10n.stepOfTotal('$s', '$total', names[s - 1]);
+  }
 
   /// «الخطوة التالتة من خمس · الأسئلة»
   String subtitle(int step) {

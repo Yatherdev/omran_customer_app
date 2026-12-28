@@ -8,7 +8,7 @@ class _FinanceBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final f = AppFormats(isArabic: l10n.localeName != 'en');
+    final f = AppFormats.of(l10n.localeName);
     final s = Sizes.of(context);
     final text = AppText.of(context);
     final pad = s.d(AppSpace.glassPadH);

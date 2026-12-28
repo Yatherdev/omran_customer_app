@@ -8,6 +8,7 @@
 import 'room_journey.dart';
 import 'journey_controller.dart';
 import 'order_steps.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// مرحلة الخطوة: اختيار الأوض، جوه أوضة، أو خطوة على مستوى الطلب كله.
 enum JourneyPhase { roomPick, room, project }
@@ -39,6 +40,21 @@ class JourneyStop {
   final int? roomStep;
 
   bool get isRoom => phase == JourneyPhase.room;
+
+  /// اسم الخطوة باللغة اللي العميل شايفها. [label] بيفضل عربي لأنه كمان
+  /// المفتاح اللي الشاشات والاختبارات بتقارن بيه.
+  String labelFor(AppLocalizations l10n) => switch (key) {
+        JourneyPlan.roomsKey => l10n.stepChooseType,
+        JourneyPlan.designKey => l10n.stepPhotos,
+        JourneyPlan.photoNotesKey => l10n.stepPhotoNotes,
+        JourneyPlan.placeKey => l10n.stepPlace,
+        JourneyPlan.questionsKey => l10n.stepQuestions,
+        JourneyPlan.sizeKey => l10n.stepSizes,
+        JourneyPlan.roomNotesKey => l10n.stepNotes,
+        JourneyPlan.budgetKey => l10n.stepPrioritiesBudget,
+        JourneyPlan.reviewKey => l10n.stepReview,
+        _ => label,
+      };
 }
 
 /// الرحلة كلها: ٩ خطوات، واحدة لكل طلب ومهما كان القسم.
@@ -144,6 +160,15 @@ class JourneyPlan {
   /// الرقم والعدد من نفس القايمة اللي الشريط بيرسمها، فالعميل بيقرا
   /// نفس الرقم اللي شايفه تحت الهيدر من أول شاشة لآخرها.
   String subtitleAt(int step) => bar.subtitle(step);
+
+  /// نفس سطر الهيدر باللغة اللي العميل شايفها.
+  String subtitleAtFor(AppLocalizations l10n, int step) =>
+      barFor(l10n).subtitleFor(l10n, step);
+
+  /// الشريط بأسماء الخطوات في لغة العميل.
+  OrderSteps barFor(AppLocalizations l10n) => OrderSteps(<String>[
+        for (final stop in stops) stop.labelFor(l10n),
+      ]);
 
   /// الشريط المرسوم: نفس قايمة الخطوات بالظبط — مفيش قايمة تانية للرسم.
   /// (كان في قايمة مختصرة «أوضة ١ + الأولويات + المراجعة» فالشاشة كانت

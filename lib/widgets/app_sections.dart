@@ -3,6 +3,8 @@
 // delete them, never list them here.
 
 import '../core/formatters.dart';
+import '../l10n/app_localizations.dart';
+import '../presentation/features/new_request/section_localization.dart';
 import 'app_icons.dart';
 
 class OmranSection {
@@ -37,6 +39,35 @@ class OmranSection {
     if (n == 1) return one;
     if (n == 2) return two;
     return '${arDigits(n)} $many';
+  }
+
+  /// The section name in the customer's language. [title] stays the Arabic
+  /// value because it is also the key the database and the flow match on.
+  String titleFor(AppLocalizations l10n) =>
+      l10n.localeName == 'en' ? (kSectionTitleEn[id] ?? title) : title;
+
+  /// The line under the name on the card, in the customer's language.
+  String captionFor(AppLocalizations l10n) =>
+      l10n.localeName == 'en' ? (kSectionCaptionEn[id] ?? caption) : caption;
+
+  /// The count line under the name, in the customer's language. The numbers
+  /// come from the section itself, so a count can never drift from it.
+  String cardCaptionFor(AppLocalizations l10n) {
+    final override = captionOverride;
+    if (l10n.localeName == 'en') {
+      if (override != null) return englishLabel(override);
+      final fields = fieldCount == 1 ? '1 field' : '$fieldCount fields';
+      final questions = questionCount == 0
+          ? 'no questions'
+          : (questionCount == 1 ? '1 question' : '$questionCount questions');
+      return '$fields · $questions';
+    }
+    if (override != null) return override;
+    final fields = _plural(fieldCount, 'حقل واحد', 'حقلين', 'حقول');
+    final questions = questionCount == 0
+        ? 'من غير أسئلة'
+        : _plural(questionCount, 'سؤال واحد', 'سؤالين', 'أسئلة');
+    return '$fields · $questions';
   }
 
   /// The line under the section name on its card.

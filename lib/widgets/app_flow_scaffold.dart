@@ -4,6 +4,7 @@ import 'app_flow_body.dart';
 import 'app_header.dart';
 import 'app_step_bar.dart';
 import '../core/theme/theme.dart';
+import '../l10n/app_localizations.dart';
 
 /// الإطار اللي كل شاشة في الرحلة بتستخدمه: هيدر، شريط الأوض، شريط الخطوات،
 /// محتوى بيسكرول، فوتر ثابت. كل شاشة بتوصف المحتوى بس.
@@ -64,7 +65,9 @@ class AppFlowScaffold extends StatelessWidget {
           children: [
             AppHeader(
               title: title,
-              subtitle: showProgress ? steps.subtitle(step) : null,
+              subtitle: showProgress
+                  ? steps.subtitleFor(AppLocalizations.of(context), step)
+                  : null,
               actionLabel: actionLabel,
               onAction: onAction,
               onBack: onBack,

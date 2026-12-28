@@ -1082,4 +1082,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get finishedTab => 'Finished';
+
+  @override
+  String get appTitle => 'Omran';
+
+  @override
+  String get stepChooseType => 'Choose the type';
+
+  @override
+  String get stepPhotos => 'Photos';
+
+  @override
+  String get stepPhotoNotes => 'Photo notes';
+
+  @override
+  String get stepPlace => 'The place';
+
+  @override
+  String get stepQuestions => 'Questions';
+
+  @override
+  String get stepSizes => 'Measurements';
+
+  @override
+  String get stepNotes => 'Notes';
+
+  @override
+  String get stepPrioritiesBudget => 'Priorities and budget';
+
+  @override
+  String get stepReview => 'Review';
+
+  @override
+  String stepOfTotal(String step, String total, String name) {
+    return 'Step $step of $total · $name';
+  }
 }

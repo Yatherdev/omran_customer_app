@@ -373,5 +373,29 @@
   "tapToReply": "tap to reply",
   "activeTab": "Active",
   "draftsTab": "Drafts",
-  "finishedTab": "Finished"
+  "finishedTab": "Finished",
+  "appTitle": "Omran",
+  "stepChooseType": "Choose the type",
+  "stepPhotos": "Photos",
+  "stepPhotoNotes": "Photo notes",
+  "stepPlace": "The place",
+  "stepQuestions": "Questions",
+  "stepSizes": "Measurements",
+  "stepNotes": "Notes",
+  "stepPrioritiesBudget": "Priorities and budget",
+  "stepReview": "Review",
+  "stepOfTotal": "Step {step} of {total} · {name}",
+  "@stepOfTotal": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

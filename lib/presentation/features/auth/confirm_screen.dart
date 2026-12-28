@@ -178,7 +178,6 @@ style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(col
             child: remaining > 0
                 ? Text(
                     '${AuthStrings.resendWaiting} $countdown',
-                    textDirection: TextDirection.rtl,
                     style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.faint),
                   )
                 : TextButton(

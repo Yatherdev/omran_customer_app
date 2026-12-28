@@ -27,8 +27,7 @@ class _InspectionStep extends StatelessWidget {
         Expanded(
           child: Text(
             label,
-            textAlign: TextAlign.right,
-            textDirection: TextDirection.rtl,
+            textAlign: TextAlign.start,
             style: text.body.copyWith(color: AppColors.body),
           ),
         ),

@@ -92,7 +92,7 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final f = AppFormats(isArabic: l10n.localeName != 'en');
+    final f = AppFormats.of(l10n.localeName);
     final requests = ref.watch(myRequestsProvider);
 
     return Scaffold(

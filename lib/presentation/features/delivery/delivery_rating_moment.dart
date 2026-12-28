@@ -239,7 +239,6 @@ class _DeliveryRatingMomentState extends ConsumerState<DeliveryRatingMoment>
               // النجوم: كل نجمة بتدخل ورا التانية.
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
-                textDirection: TextDirection.rtl,
                 children: [
                   for (var i = 1; i <= 5; i++)
                     ScaleTransition(

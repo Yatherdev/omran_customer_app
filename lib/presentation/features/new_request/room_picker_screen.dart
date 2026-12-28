@@ -254,15 +254,15 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
               for (final s in omranSections)
                 OmranSectionChoice(
                   id: s.title.trim(),
-                  title: s.title,
-                  caption: s.caption,
+                  title: s.titleFor(l10n),
+                  caption: s.captionFor(l10n),
                   iconPaths: s.icon,
                 ),
             ],
             selectedIds: {
               for (final room in _journey.rooms) room.nameAr.trim(),
             },
-            onToggle: (choice) => _toggle(choice.title.trim()),
+            onToggle: (choice) => _toggle(choice.id.trim()),
             onDone: () => _next(rows),
             actionLabel: l10n.continueToPhotos,
           ),

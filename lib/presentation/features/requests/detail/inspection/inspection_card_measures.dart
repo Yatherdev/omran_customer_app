@@ -104,7 +104,7 @@ class _MeasurementsSheetState extends ConsumerState<_MeasurementsSheet> {
   Widget build(BuildContext context) {
     final text = AppText.of(context);
     return Directionality(
-      textDirection: TextDirection.rtl,
+      textDirection: Directionality.of(context),
       child: Container(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
@@ -142,8 +142,7 @@ class _MeasurementsSheetState extends ConsumerState<_MeasurementsSheet> {
                 Expanded(
                   child: Text(
                     'مقاساتك الحقيقية',
-                    textAlign: TextAlign.right,
-                    textDirection: TextDirection.rtl,
+                    textAlign: TextAlign.start,
                     style: text.sectionTitle.copyWith(color: AppColors.heading),
                   ),
                 ),
@@ -235,8 +234,7 @@ class _MeasurementsSheetState extends ConsumerState<_MeasurementsSheet> {
                 controller: _note,
                 maxLines: 3,
                 minLines: 2,
-                textAlign: TextAlign.right,
-                textDirection: TextDirection.rtl,
+                textAlign: TextAlign.start,
                 style: text.body.copyWith(color: AppColors.heading),
                 decoration: InputDecoration(
                   border: InputBorder.none,
@@ -291,8 +289,7 @@ class _MeasurementsSheetState extends ConsumerState<_MeasurementsSheet> {
                 Expanded(
                   child: TextField(
                     controller: row.controller,
-                    textAlign: TextAlign.right,
-                    textDirection: TextDirection.rtl,
+                    textAlign: TextAlign.start,
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
                     style: text.body.copyWith(

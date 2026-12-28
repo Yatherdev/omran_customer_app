@@ -223,16 +223,34 @@ String formatEgpEn(num? amount) {
   return 'EGP\u00A0${formatNumberEn(amount.round())}';
 }
 
+/// Formats for one language. Add a language by adding a branch here and its
+/// month/digit rules below — no screen changes.
+enum AppLanguage { ar, en }
+
+AppLanguage appLanguageOf(String? languageCode) =>
+    (languageCode ?? 'ar').toLowerCase().startsWith('en')
+        ? AppLanguage.en
+        : AppLanguage.ar;
+
 /// مجموعة الفورمات للغة واحدة. الشاشة بتعملها مرة واحدة من اللغة الحالية
 /// وبتعدّي عليها، عشان شاشة إنجليزي ما تسقطش على أرقام عربي بالغلط.
 class AppFormats {
-  const AppFormats({required this.isArabic});
+  const AppFormats._(this.language);
 
-  final bool isArabic;
+  /// الفورمات اللي تخص كود لغة زي 'ar' أو 'en' أو 'fr'.
+  factory AppFormats.of(String? languageCode) =>
+      AppFormats._(appLanguageOf(languageCode));
 
-  String date(String? iso) => isArabic ? formatDateAr(iso) : formatDateEn(iso);
-  String time(String? iso) => isArabic ? formatTimeAr(iso) : formatTimeEn(iso);
-  String since(String? iso) => isArabic ? formatSinceAr(iso) : formatSinceEn(iso);
+  final AppLanguage language;
+
+  bool get isArabic => language == AppLanguage.ar;
+
+  String date(String? iso) =>
+      isArabic ? formatDateAr(iso) : formatDateEn(iso);
+  String time(String? iso) =>
+      isArabic ? formatTimeAr(iso) : formatTimeEn(iso);
+  String since(String? iso) =>
+      isArabic ? formatSinceAr(iso) : formatSinceEn(iso);
   String count(num? n) => isArabic ? formatCountAr(n) : formatCountEn(n);
   String number(num? n, {int decimals = 0}) => isArabic
       ? formatNumberAr(n, decimals: decimals)

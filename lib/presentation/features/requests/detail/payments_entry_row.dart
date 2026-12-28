@@ -15,7 +15,7 @@ class PaymentsEntryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final f = AppFormats(isArabic: l10n.localeName != 'en');
+    final f = AppFormats.of(l10n.localeName);
     final radius = BorderRadius.circular(
         context.sizes.d(4 * Sizes.designWidth / 100).clamp(12, 18));
     return Material(

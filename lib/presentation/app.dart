@@ -158,7 +158,8 @@ class _OmranCustomerAppState extends ConsumerState<OmranCustomerApp> {
       );
     }
     return MaterialApp.router(
-      title: 'عمران',
+      onGenerateTitle: (BuildContext context) =>
+          AppLocalizations.of(context).appTitle,
       debugShowCheckedModeBanner: false,
       theme: token_theme.buildAppTheme(sizes),
       routerConfig: router,

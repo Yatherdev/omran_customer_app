@@ -373,5 +373,29 @@
   "tapToReply": "اضغط للرد",
   "activeTab": "الحالية",
   "draftsTab": "المسودات",
-  "finishedTab": "المنتهية"
+  "finishedTab": "المنتهية",
+  "appTitle": "عمران",
+  "stepChooseType": "اختيار النوع",
+  "stepPhotos": "الصور",
+  "stepPhotoNotes": "ملاحظات الصور",
+  "stepPlace": "المكان",
+  "stepQuestions": "الأسئلة",
+  "stepSizes": "المقاسات",
+  "stepNotes": "الملاحظات",
+  "stepPrioritiesBudget": "الأولويات والميزانية",
+  "stepReview": "المراجعة",
+  "stepOfTotal": "الخطوة {step} من {total} · {name}",
+  "@stepOfTotal": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

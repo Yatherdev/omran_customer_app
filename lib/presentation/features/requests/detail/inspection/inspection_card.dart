@@ -58,7 +58,7 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
         final content = _contentFor(row);
         if (content == null) return const SizedBox.shrink();
         return Directionality(
-          textDirection: TextDirection.rtl,
+          textDirection: Directionality.of(context),
           child: Padding(
             padding: const EdgeInsets.only(top: AppSpace.s12),
             child: content,
@@ -249,8 +249,7 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
               Expanded(
                 child: Text(
                   title,
-                  textAlign: TextAlign.right,
-                  textDirection: TextDirection.rtl,
+                  textAlign: TextAlign.start,
                   style: text.sectionTitle.copyWith(color: AppColors.heading),
                 ),
               ),
@@ -260,8 +259,7 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
             const SizedBox(height: AppSpace.s8),
             Text(
               line,
-              textAlign: TextAlign.right,
-              textDirection: TextDirection.rtl,
+              textAlign: TextAlign.start,
               style: text.body.copyWith(color: AppColors.body),
             ),
           ],

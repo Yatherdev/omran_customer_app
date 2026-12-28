@@ -2173,6 +2173,72 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'المنتهية'**
   String get finishedTab;
+
+  /// No description provided for @appTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عمران'**
+  String get appTitle;
+
+  /// No description provided for @stepChooseType.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار النوع'**
+  String get stepChooseType;
+
+  /// No description provided for @stepPhotos.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصور'**
+  String get stepPhotos;
+
+  /// No description provided for @stepPhotoNotes.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات الصور'**
+  String get stepPhotoNotes;
+
+  /// No description provided for @stepPlace.
+  ///
+  /// In ar, this message translates to:
+  /// **'المكان'**
+  String get stepPlace;
+
+  /// No description provided for @stepQuestions.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسئلة'**
+  String get stepQuestions;
+
+  /// No description provided for @stepSizes.
+  ///
+  /// In ar, this message translates to:
+  /// **'المقاسات'**
+  String get stepSizes;
+
+  /// No description provided for @stepNotes.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملاحظات'**
+  String get stepNotes;
+
+  /// No description provided for @stepPrioritiesBudget.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأولويات والميزانية'**
+  String get stepPrioritiesBudget;
+
+  /// No description provided for @stepReview.
+  ///
+  /// In ar, this message translates to:
+  /// **'المراجعة'**
+  String get stepReview;
+
+  /// No description provided for @stepOfTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخطوة {step} من {total} · {name}'**
+  String stepOfTotal(String step, String total, String name);
 }
 
 class _AppLocalizationsDelegate
