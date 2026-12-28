@@ -21,6 +21,7 @@ import 'package:omran/presentation/features/journey/order_production_screen.dart
 import 'package:omran/presentation/features/journey/production_data.dart';
 
 import '../support/fonts.dart';
+import 'package:omran/l10n/app_localizations.dart';
 
 class _FakeJourney implements JourneyRepository {
   _FakeJourney(this.data);
@@ -109,6 +110,9 @@ Widget _host({
       ),
     ],
     child: MaterialApp.router(
+          locale: const Locale('ar'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
       routerConfig:
           router ??
           GoRouter(

@@ -10,6 +10,7 @@ import 'package:omran/core/theme/theme.dart';
 import 'package:omran/data/journey_repository.dart';
 import 'package:omran/data/realtime.dart';
 import 'package:omran/presentation/features/journey/order_contract_screen.dart';
+import 'package:omran/l10n/app_localizations.dart';
 
 Future<void> _loadFonts() async {
   for (final s in <List<String>>[
@@ -70,6 +71,9 @@ Future<void> _pump(WidgetTester tester, Map<String, dynamic> payload) async {
         journeyRepositoryProvider.overrideWith((ref) => _FakeJourney(payload)),
       ],
       child: MaterialApp.router(
+          locale: const Locale('ar'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
         theme: buildAppTheme(
           const Sizes(width: 390, height: 844, scale: 1, textScale: 1),
         ),

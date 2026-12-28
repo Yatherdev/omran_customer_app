@@ -10,6 +10,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:omran/l10n/app_localizations.dart';
 
 Widget _page(String name) =>
     Scaffold(body: Center(child: Text(name)));
@@ -92,7 +93,10 @@ void main() {
     final router = _router(notifier);
     addTearDown(notifier.dispose);
 
-    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpWidget(MaterialApp.router(
+          locale: const Locale('ar'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,routerConfig: router));
     await tester.pumpAndSettle();
     expect(find.text('حسابي المالي'), findsOneWidget);
 

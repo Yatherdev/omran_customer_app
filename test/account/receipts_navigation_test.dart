@@ -10,6 +10,7 @@ import 'package:omran/data/finance_repository.dart';
 import 'package:omran/data/receipt_repository.dart';
 import 'package:omran/presentation/features/account/receipts_screen.dart';
 import 'package:omran/presentation/features/payment/receipt_screen.dart';
+import 'package:omran/l10n/app_localizations.dart';
 
 PaymentReceipt _receipt(String no, String paymentId) => PaymentReceipt(
       receiptNo: no,
@@ -87,6 +88,9 @@ void main() {
           receiptProvider('p2').overrideWith((ref) async => _receipt('RC-01029', 'p2')),
         ],
         child: MaterialApp.router(
+          locale: const Locale('ar'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: buildAppTheme(
               const Sizes(width: 390, height: 844, scale: 1, textScale: 1)),
           routerConfig: router,
