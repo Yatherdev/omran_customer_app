@@ -3072,4 +3072,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String warrantyDaysLeft(Object days) {
     return 'فاضل $days يوم';
   }
+
+  @override
+  String get receiptsCountOne => 'إيصال';
+
+  @override
+  String get receiptsCountMany => 'إيصالات';
 }

@@ -1463,5 +1463,7 @@
   "totalPaid": "إجمالي المدفوع",
   "receiptsEmpty": "لسه مفيش إيصالات — أول دفعة تتعتمد هيظهر إيصالها هنا.",
   "warrantiesCount": "{total} ضمانات، {active} سارية",
-  "warrantyDaysLeft": "فاضل {days} يوم"
+  "warrantyDaysLeft": "فاضل {days} يوم",
+  "receiptsCountOne": "إيصال",
+  "receiptsCountMany": "إيصالات"
 }

@@ -5731,6 +5731,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'فاضل {days} يوم'**
   String warrantyDaysLeft(Object days);
+
+  /// No description provided for @receiptsCountOne.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيصال'**
+  String get receiptsCountOne;
+
+  /// No description provided for @receiptsCountMany.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيصالات'**
+  String get receiptsCountMany;
 }
 
 class _AppLocalizationsDelegate

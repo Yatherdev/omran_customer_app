@@ -24,7 +24,7 @@ String paymentKindStage(String kind) => switch (kind) {
 /// اسم الدفعة بالإنجليزي — نفس المفاتيح، نفس الترتيب.
 String paymentKindTitleEn(String kind) => switch (kind) {
       'deposit' => 'First payment',
-      'making' => 'Manufacturing payment',
+      'making' => 'Manufacturing',
       'delivery' => 'Delivery payment',
       'balance' => 'Balance',
       _ => 'Payment',

@@ -1463,5 +1463,7 @@
   "totalPaid": "Total paid",
   "receiptsEmpty": "No receipts yet. The first approved payment will show its receipt here.",
   "warrantiesCount": "{total} warranties, {active} active",
-  "warrantyDaysLeft": "{days} days left"
+  "warrantyDaysLeft": "{days} days left",
+  "receiptsCountOne": "receipt",
+  "receiptsCountMany": "receipts"
 }

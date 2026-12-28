@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/formatters.dart';
+import '../../../core/payment_names.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/theme/theme.dart';
 import '../../../data/finance_repository.dart';
@@ -102,13 +103,14 @@ class _Summary extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           Text(
-            formatEgp(total),
+            AppFormats.of(AppLocalizations.of(context).localeName).egp(total),
             textAlign: TextAlign.start,
             style: text.pageTitle.copyWith(color: AppColors.heading),
           ),
           const SizedBox(height: 4),
           Text(
-            '${arDigits(count)} ${count == 1 ? 'إيصال' : 'إيصالات'}',
+            '${AppFormats.of(AppLocalizations.of(context).localeName).digits(count)} '
+            '${count == 1 ? AppLocalizations.of(context).receiptsCountOne : AppLocalizations.of(context).receiptsCountMany}',
             textAlign: TextAlign.start,
             style: text.caption.copyWith(color: AppColors.muted),
           ),
@@ -145,14 +147,18 @@ class _ReceiptCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      row.titleAr,
+                      paymentKindTitleFor(row.kind,
+                          isArabic: AppFormats.of(
+                                  AppLocalizations.of(context).localeName)
+                              .isArabic),
                       style: text.cardTitle.copyWith(color: AppColors.heading),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      formatDateAr(row.paidAt),
+                      AppFormats.of(AppLocalizations.of(context).localeName)
+                          .date(row.paidAt),
                       style: text.caption.copyWith(color: AppColors.muted),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -162,7 +168,8 @@ class _ReceiptCard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                formatEgp(row.amountEgp),
+                AppFormats.of(AppLocalizations.of(context).localeName)
+                    .egp(row.amountEgp),
                 style: text.cardTitle.copyWith(color: AppColors.heading),
               ),
               const SizedBox(width: 10),

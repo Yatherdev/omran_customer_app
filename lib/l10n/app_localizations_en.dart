@@ -3148,4 +3148,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String warrantyDaysLeft(Object days) {
     return '$days days left';
   }
+
+  @override
+  String get receiptsCountOne => 'receipt';
+
+  @override
+  String get receiptsCountMany => 'receipts';
 }
