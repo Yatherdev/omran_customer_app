@@ -4243,6 +4243,138 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أكد التحويل'**
   String get confirmTransfer;
+
+  /// No description provided for @receiptTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيصال دفع'**
+  String get receiptTitle;
+
+  /// No description provided for @receiptSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعة على حساب طلب تصنيع'**
+  String get receiptSubtitle;
+
+  /// No description provided for @receiptNumber.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الإيصال'**
+  String get receiptNumber;
+
+  /// No description provided for @statusTextLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحالة'**
+  String get statusTextLabel;
+
+  /// No description provided for @paidStatus.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدفوعة'**
+  String get paidStatus;
+
+  /// No description provided for @dateLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'التاريخ'**
+  String get dateLabel;
+
+  /// No description provided for @amountPaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ المدفوع'**
+  String get amountPaid;
+
+  /// No description provided for @clientLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'العميل'**
+  String get clientLabel;
+
+  /// No description provided for @paymentKindLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع الدفعة'**
+  String get paymentKindLabel;
+
+  /// No description provided for @remainingAfterPayment.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتبقي بعد الدفعة'**
+  String get remainingAfterPayment;
+
+  /// No description provided for @receiptFooterNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيصال إلكتروني صادر من تطبيق عمران، مش فاتورة ضريبية.'**
+  String get receiptFooterNote;
+
+  /// No description provided for @receiptKindFirst.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفعة الأولى'**
+  String get receiptKindFirst;
+
+  /// No description provided for @receiptKindMaking.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعة التصنيع'**
+  String get receiptKindMaking;
+
+  /// No description provided for @receiptKindDelivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعة التسليم'**
+  String get receiptKindDelivery;
+
+  /// No description provided for @receiptKindFinal.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفعة النهائية'**
+  String get receiptKindFinal;
+
+  /// No description provided for @receiptKindGeneric.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعة'**
+  String get receiptKindGeneric;
+
+  /// No description provided for @notRecorded.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش متسجلة'**
+  String get notRecorded;
+
+  /// No description provided for @cashMethod.
+  ///
+  /// In ar, this message translates to:
+  /// **'كاش'**
+  String get cashMethod;
+
+  /// No description provided for @bankTransfer.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحويل بنكي'**
+  String get bankTransfer;
+
+  /// No description provided for @receiptPrepareFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نجهّز الإيصال، جرّب تاني.'**
+  String get receiptPrepareFailed;
+
+  /// No description provided for @receiptLoadFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نحمّل الإيصال'**
+  String get receiptLoadFailed;
+
+  /// No description provided for @shareLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة'**
+  String get shareLabel;
 }
 
 class _AppLocalizationsDelegate

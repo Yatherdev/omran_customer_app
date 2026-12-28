@@ -14,6 +14,7 @@ import '../../../core/error_log.dart';
 import '../../../core/formatters.dart';
 import '../../../core/tafqit.dart';
 import '../../../core/theme/theme.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../data/receipt_repository.dart';
 import 'receipt_a4_sheet.dart';
 import '../../../widgets/app_loading_bar.dart';
@@ -84,7 +85,7 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
       await SharePlus.instance.share(
         ShareParams(
           files: [XFile(file.path)],
-          subject: 'إيصال دفع',
+          subject: AppLocalizations.of(context).receiptTitle,
           // على iPad شيت المشاركة محتاج نقطة ارتكاز، وإلا بيقع.
           sharePositionOrigin: const Rect.fromLTWH(0, 0, 1, 1),
         ),
@@ -92,7 +93,7 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
     } catch (e) {
       logError('receipt_screen._export', e);
       if (mounted) {
-        showOmranToast(context, 'مش قادرين نجهّز الإيصال، جرّب تاني.');
+        showOmranToast(context, AppLocalizations.of(context).receiptPrepareFailed);
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -114,13 +115,13 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
         toolbarHeight: 56,
         backgroundColor: AppColors.surface,
         foregroundColor: AppColors.heading,
-        title: const Text('إيصال دفع'),
+        title: Text(AppLocalizations.of(context).receiptTitle),
         centerTitle: true,
       ),
       body: async.when(
         loading: () => const AppLoadingBar(),
         error: (_, __) => AppErrorState(
-          title: 'مش قادرين نحمّل الإيصال',
+          title: AppLocalizations.of(context).receiptLoadFailed,
           onRetry: () => ref.invalidate(receiptProvider(widget.paymentId)),
         ),
         data: (receipt) => Stack(
@@ -140,7 +141,7 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
                   children: [
                     Expanded(
                       child: _PillButton(
-                        label: 'مشاركة',
+                        label: AppLocalizations.of(context).shareLabel,
                         icon: Icons.download_outlined,
                         filled: true,
                         busy: _busy,
@@ -150,7 +151,7 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
                     SizedBox(width: s.d(12)),
                     Expanded(
                       child: _PillButton(
-                        label: 'مشاركة',
+                        label: AppLocalizations.of(context).shareLabel,
                         icon: Icons.ios_share,
                         filled: false,
                         busy: _busy,

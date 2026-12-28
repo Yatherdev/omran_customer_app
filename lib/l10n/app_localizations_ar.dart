@@ -2237,4 +2237,71 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get confirmTransfer => 'أكد التحويل';
+
+  @override
+  String get receiptTitle => 'إيصال دفع';
+
+  @override
+  String get receiptSubtitle => 'دفعة على حساب طلب تصنيع';
+
+  @override
+  String get receiptNumber => 'رقم الإيصال';
+
+  @override
+  String get statusTextLabel => 'الحالة';
+
+  @override
+  String get paidStatus => 'مدفوعة';
+
+  @override
+  String get dateLabel => 'التاريخ';
+
+  @override
+  String get amountPaid => 'المبلغ المدفوع';
+
+  @override
+  String get clientLabel => 'العميل';
+
+  @override
+  String get paymentKindLabel => 'نوع الدفعة';
+
+  @override
+  String get remainingAfterPayment => 'المتبقي بعد الدفعة';
+
+  @override
+  String get receiptFooterNote =>
+      'إيصال إلكتروني صادر من تطبيق عمران، مش فاتورة ضريبية.';
+
+  @override
+  String get receiptKindFirst => 'الدفعة الأولى';
+
+  @override
+  String get receiptKindMaking => 'دفعة التصنيع';
+
+  @override
+  String get receiptKindDelivery => 'دفعة التسليم';
+
+  @override
+  String get receiptKindFinal => 'الدفعة النهائية';
+
+  @override
+  String get receiptKindGeneric => 'دفعة';
+
+  @override
+  String get notRecorded => 'مش متسجلة';
+
+  @override
+  String get cashMethod => 'كاش';
+
+  @override
+  String get bankTransfer => 'تحويل بنكي';
+
+  @override
+  String get receiptPrepareFailed => 'مش قادرين نجهّز الإيصال، جرّب تاني.';
+
+  @override
+  String get receiptLoadFailed => 'مش قادرين نحمّل الإيصال';
+
+  @override
+  String get shareLabel => 'مشاركة';
 }

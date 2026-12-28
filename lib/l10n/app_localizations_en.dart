@@ -2295,4 +2295,72 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get confirmTransfer => 'Confirm the transfer';
+
+  @override
+  String get receiptTitle => 'Payment receipt';
+
+  @override
+  String get receiptSubtitle => 'A payment towards a manufacturing request';
+
+  @override
+  String get receiptNumber => 'Receipt number';
+
+  @override
+  String get statusTextLabel => 'Status';
+
+  @override
+  String get paidStatus => 'Paid';
+
+  @override
+  String get dateLabel => 'Date';
+
+  @override
+  String get amountPaid => 'Amount paid';
+
+  @override
+  String get clientLabel => 'Client';
+
+  @override
+  String get paymentKindLabel => 'Payment type';
+
+  @override
+  String get remainingAfterPayment => 'Remaining after this payment';
+
+  @override
+  String get receiptFooterNote =>
+      'An electronic receipt issued by the Omran app, not a tax invoice.';
+
+  @override
+  String get receiptKindFirst => 'First payment';
+
+  @override
+  String get receiptKindMaking => 'Manufacturing payment';
+
+  @override
+  String get receiptKindDelivery => 'Delivery payment';
+
+  @override
+  String get receiptKindFinal => 'Final payment';
+
+  @override
+  String get receiptKindGeneric => 'Payment';
+
+  @override
+  String get notRecorded => 'Not recorded';
+
+  @override
+  String get cashMethod => 'Cash';
+
+  @override
+  String get bankTransfer => 'Bank transfer';
+
+  @override
+  String get receiptPrepareFailed =>
+      'We couldn\'t prepare the receipt. Please try again.';
+
+  @override
+  String get receiptLoadFailed => 'We couldn\'t load the receipt';
+
+  @override
+  String get shareLabel => 'Share';
 }

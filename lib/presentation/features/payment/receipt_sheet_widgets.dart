@@ -105,12 +105,12 @@ class _ReceiptSheet extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'إيصال دفع',
+                      AppLocalizations.of(context).receiptTitle,
                       style: text.title.copyWith(color: AppColors.heading),
                     ),
                     SizedBox(height: s.d(4)),
                     Text(
-                      'دفعة على حساب طلب تصنيع',
+                      AppLocalizations.of(context).receiptSubtitle,
                       style: text.meta.copyWith(color: AppColors.muted),
                     ),
                   ],
@@ -132,14 +132,14 @@ class _ReceiptSheet extends StatelessWidget {
             children: [
               Expanded(
                 child: _Field(
-                  label: 'رقم الإيصال',
+                  label: AppLocalizations.of(context).receiptNumber,
                   value: receipt.receiptNo,
                   center: true,
                 ),
               ),
               Expanded(
                 child: _Field(
-                  label: 'رقم الطلب',
+                  label: AppLocalizations.of(context).orderNumberLabel,
                   value: receipt.orderNumber,
                   center: true,
                 ),
@@ -152,14 +152,14 @@ class _ReceiptSheet extends StatelessWidget {
             children: [
               Expanded(
                 child: _Field(
-                  label: 'الحالة',
-                  value: 'مدفوعة',
+                  label: AppLocalizations.of(context).statusTextLabel,
+                  value: AppLocalizations.of(context).paidStatus,
                   valueColor: AppColors.deepSuccess,
                   center: true,
                 ),
               ),
               Expanded(
-                child: _Field(label: 'التاريخ', value: date, center: true),
+                child: _Field(label: AppLocalizations.of(context).dateLabel, value: date, center: true),
               ),
             ],
           ),
@@ -186,7 +186,7 @@ class _ReceiptSheet extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'المبلغ المدفوع',
+                        AppLocalizations.of(context).amountPaid,
                         style: text.meta.copyWith(color: AppColors.warm),
                       ),
                       SizedBox(height: s.d(4)),
@@ -213,17 +213,17 @@ class _ReceiptSheet extends StatelessWidget {
             ),
           ),
           SizedBox(height: s.d(6)),
-          _Kv(label: 'العميل', value: receipt.customerName),
-          _Kv(label: 'نوع الدفعة', value: _kindAr(receipt.kind)),
-          _Kv(label: 'طريقة الدفع', value: _methodAr(receipt.method)),
-          _Kv(label: 'إجمالي الطلب', value: formatEgp(receipt.orderTotalEgp)),
+          _Kv(label: AppLocalizations.of(context).clientLabel, value: receipt.customerName),
+          _Kv(label: AppLocalizations.of(context).paymentKindLabel, value: kindLabel(AppLocalizations.of(context), receipt.kind)),
+          _Kv(label: AppLocalizations.of(context).paymentMethodLabel, value: methodLabel(AppLocalizations.of(context), receipt.method)),
+          _Kv(label: AppLocalizations.of(context).orderTotalLabel, value: formatEgp(receipt.orderTotalEgp)),
           _Kv(
-            label: 'المتبقي بعد الدفعة',
+            label: AppLocalizations.of(context).remainingAfterPayment,
             value: formatEgp(receipt.orderRemainingEgp),
           ),
           SizedBox(height: s.d(12)),
           Text(
-            'إيصال إلكتروني صادر من تطبيق عمران، مش فاتورة ضريبية.',
+            AppLocalizations.of(context).receiptFooterNote,
             style: text.tiny.copyWith(color: AppColors.quieterText),
             textAlign: TextAlign.center,
           ),
@@ -232,22 +232,25 @@ class _ReceiptSheet extends StatelessWidget {
     );
   }
 
-  static String _kindAr(String kind) => switch (kind) {
-    'deposit' => 'الدفعة الأولى',
-    'making' => 'دفعة التصنيع',
-    'delivery' => 'دفعة التسليم',
-    'balance' => 'الدفعة النهائية',
-    _ => 'دفعة',
+  /// نوع الدفعة بلغة العميل، والمفتاح اللي جاي من الداتابيز زي ما هو.
+  static String kindLabel(AppLocalizations l10n, String kind) => switch (kind) {
+    'deposit' => l10n.receiptKindFirst,
+    'making' => l10n.receiptKindMaking,
+    'delivery' => l10n.receiptKindDelivery,
+    'balance' => l10n.receiptKindFinal,
+    _ => l10n.receiptKindGeneric,
   };
 
-  static String _methodAr(String? method) => switch (method) {
-    null || '' => 'مش متسجلة',
-    'vodafone_cash' || 'vodafone' => 'فودافون كاش',
-    'instapay' => 'إنستاباي',
-    'cash' || 'cash_at_workshop' => 'كاش',
-    'bank' || 'transfer' => 'تحويل بنكي',
-    _ => method,
-  };
+  /// طريقة الدفع بلغة العميل.
+  static String methodLabel(AppLocalizations l10n, String? method) =>
+      switch (method) {
+        null || '' => l10n.notRecorded,
+        'vodafone_cash' || 'vodafone' => l10n.payVodafoneCash,
+        'instapay' => l10n.payInstapay,
+        'cash' || 'cash_at_workshop' => l10n.cashMethod,
+        'bank' || 'transfer' => l10n.bankTransfer,
+        _ => method,
+      };
 }
 
 /// خانة بعنوان صغير فوق وقيمة تحتها.
@@ -307,7 +310,7 @@ class _PaidStamp extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('مدفوعة', style: text.tiny.copyWith(color: AppColors.warm)),
+            Text(AppLocalizations.of(context).paidStatus, style: text.tiny.copyWith(color: AppColors.warm)),
             SizedBox(height: s.d(2)),
             Text('OMRAN', style: text.tiny.copyWith(color: AppColors.warm)),
           ],
