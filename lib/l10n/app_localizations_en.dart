@@ -3731,4 +3731,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatRateReply => 'Rate the reply';
+
+  @override
+  String get expertNotesTitle => 'The expert notes';
+
+  @override
+  String get expertNotesLoadError => 'We could not load the notes';
+
+  @override
+  String expertNoteNumber(Object n) {
+    return 'Note $n';
+  }
+
+  @override
+  String expertRoomPhoto(Object photo, Object room) {
+    return 'Room $room · photo $photo';
+  }
+
+  @override
+  String expertReplyTo(Object title) {
+    return 'Reply to $title';
+  }
+
+  @override
+  String get expertReplyHint => 'Write your reply';
+
+  @override
+  String get expertSendReply => 'Send the reply';
+
+  @override
+  String expertNotesCount(Object n) {
+    return '$n notes';
+  }
+
+  @override
+  String expertYourReply(Object reply) {
+    return 'Your reply: $reply';
+  }
+
+  @override
+  String get expertEditReply => 'Edit the reply';
+
+  @override
+  String get expertReply => 'Reply';
 }

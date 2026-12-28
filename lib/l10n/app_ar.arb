@@ -1633,5 +1633,16 @@
   "chatRefresh": "حدّث المحادثة",
   "chatReportProblem": "إبلاغ عن مشكلة",
   "chatClosedRate": "المحادثة اتقفلت — قيّم الخدمة",
-  "chatRateReply": "تقييم الرد"
+  "chatRateReply": "تقييم الرد",
+  "expertNotesTitle": "ملاحظات الخبير",
+  "expertNotesLoadError": "مش قادرين نحمّل الملاحظات",
+  "expertNoteNumber": "ملاحظة {n}",
+  "expertRoomPhoto": "أوضة {room} · صورة {photo}",
+  "expertReplyTo": "رد على {title}",
+  "expertReplyHint": "اكتب ردك",
+  "expertSendReply": "ابعت الرد",
+  "expertNotesCount": "{n} ملاحظات",
+  "expertYourReply": "ردك: {reply}",
+  "expertEditReply": "تعديل الرد",
+  "expertReply": "رد"
 }

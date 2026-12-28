@@ -6751,6 +6751,72 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تقييم الرد'**
   String get chatRateReply;
+
+  /// No description provided for @expertNotesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات الخبير'**
+  String get expertNotesTitle;
+
+  /// No description provided for @expertNotesLoadError.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نحمّل الملاحظات'**
+  String get expertNotesLoadError;
+
+  /// No description provided for @expertNoteNumber.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة {n}'**
+  String expertNoteNumber(Object n);
+
+  /// No description provided for @expertRoomPhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوضة {room} · صورة {photo}'**
+  String expertRoomPhoto(Object photo, Object room);
+
+  /// No description provided for @expertReplyTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'رد على {title}'**
+  String expertReplyTo(Object title);
+
+  /// No description provided for @expertReplyHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب ردك'**
+  String get expertReplyHint;
+
+  /// No description provided for @expertSendReply.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابعت الرد'**
+  String get expertSendReply;
+
+  /// No description provided for @expertNotesCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n} ملاحظات'**
+  String expertNotesCount(Object n);
+
+  /// No description provided for @expertYourReply.
+  ///
+  /// In ar, this message translates to:
+  /// **'ردك: {reply}'**
+  String expertYourReply(Object reply);
+
+  /// No description provided for @expertEditReply.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الرد'**
+  String get expertEditReply;
+
+  /// No description provided for @expertReply.
+  ///
+  /// In ar, this message translates to:
+  /// **'رد'**
+  String get expertReply;
 }
 
 class _AppLocalizationsDelegate

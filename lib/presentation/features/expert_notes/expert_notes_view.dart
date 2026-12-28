@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/formatters.dart';
 import '../../../core/pin_math.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/app_image.dart';
 import '../../../widgets/app_photo_viewer.dart';

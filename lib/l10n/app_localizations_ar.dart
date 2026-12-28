@@ -3646,4 +3646,47 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get chatRateReply => 'تقييم الرد';
+
+  @override
+  String get expertNotesTitle => 'ملاحظات الخبير';
+
+  @override
+  String get expertNotesLoadError => 'مش قادرين نحمّل الملاحظات';
+
+  @override
+  String expertNoteNumber(Object n) {
+    return 'ملاحظة $n';
+  }
+
+  @override
+  String expertRoomPhoto(Object photo, Object room) {
+    return 'أوضة $room · صورة $photo';
+  }
+
+  @override
+  String expertReplyTo(Object title) {
+    return 'رد على $title';
+  }
+
+  @override
+  String get expertReplyHint => 'اكتب ردك';
+
+  @override
+  String get expertSendReply => 'ابعت الرد';
+
+  @override
+  String expertNotesCount(Object n) {
+    return '$n ملاحظات';
+  }
+
+  @override
+  String expertYourReply(Object reply) {
+    return 'ردك: $reply';
+  }
+
+  @override
+  String get expertEditReply => 'تعديل الرد';
+
+  @override
+  String get expertReply => 'رد';
 }

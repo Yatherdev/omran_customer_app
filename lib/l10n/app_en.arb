@@ -1633,5 +1633,16 @@
   "chatRefresh": "Refresh the conversation",
   "chatReportProblem": "Report a problem",
   "chatClosedRate": "The conversation is closed — rate the service",
-  "chatRateReply": "Rate the reply"
+  "chatRateReply": "Rate the reply",
+  "expertNotesTitle": "The expert notes",
+  "expertNotesLoadError": "We could not load the notes",
+  "expertNoteNumber": "Note {n}",
+  "expertRoomPhoto": "Room {room} · photo {photo}",
+  "expertReplyTo": "Reply to {title}",
+  "expertReplyHint": "Write your reply",
+  "expertSendReply": "Send the reply",
+  "expertNotesCount": "{n} notes",
+  "expertYourReply": "Your reply: {reply}",
+  "expertEditReply": "Edit the reply",
+  "expertReply": "Reply"
 }

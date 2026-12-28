@@ -31,7 +31,7 @@ class _PhotoGroup extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  '${group.label} ${_ar(group.index)}',
+                  '${group.label} ${_ar(context, group.index)}',
                   style: text.caption.copyWith(color: AppColors.muted).copyWith(
                     color: AppColors.heading),
                 ),
@@ -39,7 +39,8 @@ class _PhotoGroup extends StatelessWidget {
               Text(
                 group.isEmpty
                     ? group.emptyLabel
-                    : '${_ar(group.notes.length)} ملاحظات',
+                    : AppLocalizations.of(context)
+                        .expertNotesCount(_ar(context, group.notes.length)),
                 style: text.caption.copyWith(color: AppColors.muted).copyWith(
                   color: group.isEmpty ? AppColors.faint : null,
                 ),
@@ -147,7 +148,7 @@ class _PinDot extends StatelessWidget {
           shape: BoxShape.circle,
         ),
         child: Text(
-          _ar(number),
+          _ar(context, number),
           style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
                 color: AppColors.onAccent),
         ),
@@ -212,7 +213,9 @@ class _NoteBody extends StatelessWidget {
               borderRadius: BorderRadius.circular(AppRadius.row),
               border: Border.all(color: AppColors.hairline),
             ),
-            child: Text('ردك: ${note.reply}', style: text.caption.copyWith(color: AppColors.muted)),
+            child: Text(
+                AppLocalizations.of(context).expertYourReply(note.reply ?? ''),
+                style: text.caption.copyWith(color: AppColors.muted)),
           ),
         ],
         Align(
@@ -226,7 +229,9 @@ class _NoteBody extends StatelessWidget {
               foregroundColor: AppColors.primary,
             ),
             child: Text(
-              note.hasReply ? 'تعديل الرد' : 'رد',
+              note.hasReply
+                  ? AppLocalizations.of(context).expertEditReply
+                  : AppLocalizations.of(context).expertReply,
               style: text.caption.copyWith(color: AppColors.muted),
             ),
           ),
@@ -252,7 +257,7 @@ class _NumberBadge extends StatelessWidget {
         shape: BoxShape.circle,
       ),
       child: Text(
-        _ar(number),
+        _ar(context, number),
         style: AppText.of(context)
             .caption.copyWith(color: AppColors.muted)
             .copyWith(color: AppColors.onAccent),
@@ -261,9 +266,6 @@ class _NumberBadge extends StatelessWidget {
   }
 }
 
-/// أرقام عربية-هندية زي باقي التطبيق.
-String _ar(int n) => '$n'.replaceAllMapped(
-      RegExp(r'[0-9]'),
-      (m) => const ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'][
-          int.parse(m.group(0)!)],
-    );
+/// أرقام بلغة الواجهة — عربية-هندية في العربي ولاتينية في الإنجليزي.
+String _ar(BuildContext context, int n) =>
+    AppFormats.of(AppLocalizations.of(context).localeName).digits(n);

@@ -5,6 +5,7 @@ import '../../../widgets/omran_back_button.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/error_log.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../core/formatters.dart';
 import '../../../data/catalog_repository.dart';
 import '../../../data/models.dart';
@@ -48,7 +49,7 @@ class ExpertNotesScreen extends ConsumerWidget {
         ),
         leadingWidth: 56,
         toolbarHeight: 48,
-        title: const Text('ملاحظات الخبير'),
+        title: Text(AppLocalizations.of(context).expertNotesTitle),
       ),
       body: AppRefresh(
         onRefresh: () =>
@@ -56,7 +57,7 @@ class ExpertNotesScreen extends ConsumerWidget {
         child: notes.when(
           loading: () => const AppLoadingBar(),
           error: (_, __) => AppErrorState(
-            title: 'مش قادرين نحمّل الملاحظات',
+            title: AppLocalizations.of(context).expertNotesLoadError,
             onRetry: () => ref.invalidate(_notesProvider(requestId)),
           ),
           data: (items) {
@@ -76,10 +77,15 @@ class ExpertNotesScreen extends ConsumerWidget {
                     for (var n = 0; n < item.notes.length; n++)
                       OmranExpertNote(
                         id: item.notes[n].id,
-                        title: 'ملاحظة ${arDigits(n + 1)}',
-                        meta:
-                            'أوضة ${arDigits(item.photo.roomIndex + 1)} · '
-                            'صورة ${arDigits(i + 1)}',
+                        title: AppLocalizations.of(context).expertNoteNumber(
+                            AppFormats.of(AppLocalizations.of(context).localeName)
+                                .digits(n + 1)),
+                        meta: AppLocalizations.of(context).expertRoomPhoto(
+                          AppFormats.of(AppLocalizations.of(context).localeName)
+                              .digits(item.photo.roomIndex + 1),
+                          AppFormats.of(AppLocalizations.of(context).localeName)
+                              .digits(i + 1),
+                        ),
                         body: item.notes[n].text,
                         reply: item.notes[n].reply,
                       ),
@@ -125,10 +131,10 @@ class ExpertNotesScreen extends ConsumerWidget {
     if (photo == null || target == null) return;
     final reply = await showOmranPrompt(
       context,
-      title: 'رد على ${note.title}',
-      hint: 'اكتب ردك',
+      title: AppLocalizations.of(context).expertReplyTo(note.title),
+      hint: AppLocalizations.of(context).expertReplyHint,
       initial: target.reply ?? '',
-      confirmLabel: 'ابعت الرد',
+      confirmLabel: AppLocalizations.of(context).expertSendReply,
     );
     if (reply == null || reply.isEmpty || !context.mounted) return;
     try {
