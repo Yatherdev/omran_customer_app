@@ -32,3 +32,11 @@ comment on column public.order_contracts.terms_en is
   'English terms body. Null = not written yet; the app falls back to terms_ar.';
 comment on column public.quote_versions.payment_terms_en is
   'English payment terms. Null = not written yet; the app falls back to payment_terms.';
+
+-- The new key has to be readable through the same two allowlists that already
+-- carry quote_terms_ar: the get_public_config function (part two) and the
+-- app_config select policy below. Same array as
+-- 20261223000009_public_payment_instructions.sql, plus 'quote_terms_en'.
+alter policy app_config_select on public.app_config
+  to authenticated
+  using ((is_staff() OR (key = ANY (ARRAY['maintenance_mode'::text, 'maintenance_message_ar'::text, 'min_customer_app_build'::text, 'workshop_phone'::text, 'workshop_phone_2'::text, 'workshop_name_ar'::text, 'payment_vodafone_number'::text, 'payment_instapay_address'::text, 'payment_workshop_address_ar'::text, 'payment_workshop_hours_ar'::text, 'payment_deposit_percent'::text, 'payment_proof_hold_hours'::text, 'payment_visit_slot_minutes'::text, 'payment_support_whatsapp'::text, 'quote_terms_ar'::text, 'quote_terms_en'::text, 'quote_valid_days'::text, 'payment_instructions_ar'::text, 'quote_turnaround_hours'::text, 'expected_response_hours'::text]))));

@@ -12,14 +12,17 @@
 --   get_quote        same parameters, same return type, same fields in the same
 --                    order, plus one new field 'terms_en' right after 'terms_ar'.
 --                    'terms_ar' keeps its exact expression.
---   get_public_config same function, one more key in the allowlist.
+--   get_public_config same function, one more key in the allowlist. The rest of
+--                    the allowlist is copied from the current definition in
+--                    20261223000009_public_payment_instructions.sql, so nothing
+--                    that is readable today stops being readable.
 -- Privileges are untouched: create or replace keeps the existing grants.
 --
 -- Undo: re-run the previous definition of both functions, which is
 -- 20261222000048_quote_no_vat_note.sql for get_quote and
--- 20261216000004_quote_flow_rpcs.sql for get_public_config. Both are plain
--- create or replace, so re-applying them removes 'terms_en' and the allowlist
--- key without touching any data.
+-- 20261223000009_public_payment_instructions.sql for get_public_config. Both
+-- are plain create or replace, so re-applying them removes 'terms_en' and the
+-- allowlist key without touching any data.
 
 create or replace function public.get_quote(p_version_id uuid)
 returns json
@@ -177,6 +180,9 @@ as $$
     'quote_valid_days',
     'quote_vat_note_ar',
     'quote_terms_six_ar',
+    'payment_instructions_ar',
+    'quote_turnaround_hours',
+    'expected_response_hours',
     'workshop_name_ar',
     'workshop_phone',
     'workshop_phone_2'
