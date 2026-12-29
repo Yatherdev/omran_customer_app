@@ -98,6 +98,8 @@ Future<void> shareOrderPdf({
     sheet: sheet,
     images: images,
     l10n: l10n,
+    // ورقة المرجع هي اللي اتعتمدت: إطار وكروت وورقة إجابات وورقة صور لكل أوضة.
+    direction: OrderPdfDirection.reference,
     specs: specs,
     project: requestSheetProject(
       l10n: l10n,
