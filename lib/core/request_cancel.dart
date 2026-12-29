@@ -38,16 +38,25 @@ RequestCancelAction cancelActionFor({
 
 /// رسالة الخطأ اللي تظهر للعميل لو الخادم رفض الإلغاء.
 /// بتقرا كود الخطأ من غير ما تستورد أي حاجة من Supabase.
-String cancelErrorMessage(Object error) {
+///
+/// العربي هو الافتراضي؛ [isArabic] بيتحدد من لغة الشاشة.
+String cancelErrorMessage(Object error, {bool isArabic = true}) {
   final text = error.toString();
   if (text.contains('cannot_cancel_at_this_stage')) {
-    return 'الطلب وصل لمرحلة مينفعش تتلغي منها. كلمنا لو محتاج تلغيه.';
+    return isArabic
+        ? 'الطلب وصل لمرحلة مينفعش تتلغي منها. كلمنا لو محتاج تلغيه.'
+        : 'The request has reached a stage where it cannot be cancelled. '
+            'Message us if you need to cancel it.';
   }
   if (text.contains('not_allowed') || text.contains('not_owner')) {
-    return 'مش مسموح تلغي الطلب ده.';
+    return isArabic
+        ? 'مش مسموح تلغي الطلب ده.'
+        : 'You are not allowed to cancel this request.';
   }
   if (text.contains('request_not_found')) {
-    return 'الطلب مش موجود.';
+    return isArabic ? 'الطلب مش موجود.' : 'The request does not exist.';
   }
-  return 'مش قادرين نلغي، جرّب تاني.';
+  return isArabic
+      ? 'مش قادرين نلغي، جرّب تاني.'
+      : 'We cannot cancel right now. Try again.';
 }

@@ -181,7 +181,10 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
     } catch (e) {
       logError('request_detail_screen._cancel', e);
       if (!mounted) return;
-      setState(() => _error = cancelErrorMessage(e));
+      setState(() => _error = cancelErrorMessage(
+            e,
+            isArabic: AppLocalizations.of(context).localeName != 'en',
+          ));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

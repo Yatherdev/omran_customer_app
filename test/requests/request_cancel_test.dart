@@ -74,4 +74,25 @@ void main() {
       );
     });
   });
+
+  test('رسالة الإلغاء بالإنجليزي', () {
+    final msg = cancelErrorMessage(
+      Exception('cannot_cancel_at_this_stage'),
+      isArabic: false,
+    );
+    expect(msg, contains('cannot be cancelled'));
+    expect(RegExp(r'[\u0600-\u06FF]').hasMatch(msg), isFalse);
+    expect(
+      cancelErrorMessage(Exception('not_owner'), isArabic: false),
+      'You are not allowed to cancel this request.',
+    );
+    expect(
+      cancelErrorMessage(Exception('request_not_found'), isArabic: false),
+      'The request does not exist.',
+    );
+    expect(
+      cancelErrorMessage(Exception('timeout'), isArabic: false),
+      'We cannot cancel right now. Try again.',
+    );
+  });
 }
