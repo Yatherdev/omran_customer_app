@@ -264,9 +264,13 @@ class AppFormats {
   /// العربي هنا زي ما كان بالحرف (نفس digits على نفس النص).
   String measure(num? v) {
     if (v == null) return '—';
-    if (isArabic) return digits(v.toString());
-    return v == v.roundToDouble() ? '${v.round()}' : '$v';
+    // الصحيح بيتكتب من غير «.٠» في اللغتين، واللي فيه كسر بيطلع بكسر واحد.
+    return digits(v == v.roundToDouble() ? '${v.round()}' : '$v');
   }
+
+  /// نص جاهز فيه أرقام عربي-هندية: في الإنجليزي بيتحوّل لأرقام لاتينية،
+  /// وفي العربي بيفضل زي ما هو بالحرف.
+  String latinDigits(String text) => isArabic ? text : _toLatinDigits(text);
 
   /// نسبة بلغة الواجهة: «٪٤٠» في العربي و«40%» في الإنجليزي.
   String percent(num? n) => n == null
@@ -307,4 +311,18 @@ class AppFormats {
   /// زي سطر الميزانية اللي كان من الأول.
   String groupedDigits(num? n) =>
       isArabic ? arDigits(n ?? 0) : formatNumberEn(n);
+}
+
+const String _arNumerals = '٠١٢٣٤٥٦٧٨٩';
+const String _latinNumerals = '0123456789';
+
+/// عربي-هندي ← لاتيني، من غير أي تغيير تاني في النص.
+String _toLatinDigits(String text) {
+  final out = StringBuffer();
+  for (final rune in text.runes) {
+    final c = String.fromCharCode(rune);
+    final i = _arNumerals.indexOf(c);
+    out.write(i == -1 ? c : _latinNumerals[i]);
+  }
+  return out.toString();
 }

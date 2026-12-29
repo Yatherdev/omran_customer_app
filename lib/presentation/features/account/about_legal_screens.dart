@@ -10,6 +10,7 @@ import 'about_view.dart';
 import 'legal_view.dart';
 import 'privacy_view.dart';
 import 'terms_view.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// عن عمران والشاشات القانونية (سياسة الاستبدال / الشروط / الخصوصية).
 
@@ -27,7 +28,9 @@ class AboutScreen extends StatelessWidget {
           // أرقام التليفون لاتينية ومعزولة LTR (ADR 004).
           phones:
               '${ltrIsolate(WorkshopInfo.phone1Dial)} و ${ltrIsolate(WorkshopInfo.phone2Dial)}',
-          hours: WorkshopInfo.hours,
+          // الأرقام لاتينية في الإنجليزي، والكلام العربي زي ما الورشة كتبته.
+          hours: AppFormats.of(AppLocalizations.of(context).localeName)
+              .latinDigits(WorkshopInfo.hours),
           // رقم الإصدار معرّف لاتيني زي باقي المعرّفات (ADR 004).
           version: ltrIsolate(snap.data?.version ?? '1.0.0'),
           onPrivacy: () => context.push('/account/legal/privacy'),
