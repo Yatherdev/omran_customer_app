@@ -4101,4 +4101,22 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get authEProviderOff =>
       'تسجيل الدخول بجوجل مش متاح دلوقتي. استخدم بريدك وكلمة السر';
+
+  @override
+  String get inspectionRescheduledToast => 'تم تغيير الميعاد، والشركة هتأكده.';
+
+  @override
+  String get inspectionRequestedToast =>
+      'تم إرسال طلب المعاينة، والشركة هتأكد الميعاد.';
+
+  @override
+  String get inspectionTimeConfirmedToast => 'اتأكد الميعاد الجديد.';
+
+  @override
+  String get inspectionMeasuresReceivedToast =>
+      'وصلتنا مقاساتك، والشركة هتسعّر على أساسها.';
+
+  @override
+  String get inspectionMeasuresSaveFailedToast =>
+      'مش قادرين نحفظ المقاسات دلوقتي.';
 }

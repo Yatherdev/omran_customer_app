@@ -1774,5 +1774,10 @@
   "authEPasswordRejected": "That password was rejected. Try a different one.",
   "authESamePassword": "The new password has to be different from the old one.",
   "authESessionEnded": "Your session ended. Sign in again.",
-  "authEProviderOff": "Google sign-in is not available right now. Use your email and password."
+  "authEProviderOff": "Google sign-in is not available right now. Use your email and password.",
+  "inspectionRescheduledToast": "The time is changed and the workshop will confirm it.",
+  "inspectionRequestedToast": "The inspection request is sent and the workshop will confirm the time.",
+  "inspectionTimeConfirmedToast": "The new time is confirmed.",
+  "inspectionMeasuresReceivedToast": "We have your measurements and the workshop will price on them.",
+  "inspectionMeasuresSaveFailedToast": "We cannot save the measurements right now."
 }

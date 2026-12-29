@@ -335,8 +335,8 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
       showOmranToast(
         context,
         reschedule != null
-            ? 'تم تغيير الميعاد، والشركة هتأكده.'
-            : 'تم إرسال طلب المعاينة، والشركة هتأكد الميعاد.',
+            ? AppLocalizations.of(context).inspectionRescheduledToast
+            : AppLocalizations.of(context).inspectionRequestedToast,
       );
     }
   }
@@ -353,7 +353,7 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
       return;
     }
     if (accept) {
-      showOmranToast(context, 'اتأكد الميعاد الجديد.');
+      showOmranToast(context, AppLocalizations.of(context).inspectionTimeConfirmedToast);
     } else {
       // الرفض بيلغي الحجز، والعميل بيقترح ميعاد بنفسه من نفس الكارت.
       await _openSheet();
@@ -399,8 +399,8 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
     showOmranToast(
       context,
       ok
-          ? 'وصلتنا مقاساتك، والشركة هتسعّر على أساسها.'
-          : 'مش قادرين نحفظ المقاسات دلوقتي.',
+          ? AppLocalizations.of(context).inspectionMeasuresReceivedToast
+          : AppLocalizations.of(context).inspectionMeasuresSaveFailedToast,
     );
   }
 

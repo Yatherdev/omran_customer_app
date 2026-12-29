@@ -1814,5 +1814,10 @@
   "authEPasswordRejected": "كلمة السر مرفوض. جرب كلمة السر تاني",
   "authESamePassword": "كلمة السر الجديد لازم يختلف عن القديم",
   "authESessionEnded": "انتهت الجلسة. سجّل دخول تاني",
-  "authEProviderOff": "تسجيل الدخول بجوجل مش متاح دلوقتي. استخدم بريدك وكلمة السر"
+  "authEProviderOff": "تسجيل الدخول بجوجل مش متاح دلوقتي. استخدم بريدك وكلمة السر",
+  "inspectionRescheduledToast": "تم تغيير الميعاد، والشركة هتأكده.",
+  "inspectionRequestedToast": "تم إرسال طلب المعاينة، والشركة هتأكد الميعاد.",
+  "inspectionTimeConfirmedToast": "اتأكد الميعاد الجديد.",
+  "inspectionMeasuresReceivedToast": "وصلتنا مقاساتك، والشركة هتسعّر على أساسها.",
+  "inspectionMeasuresSaveFailedToast": "مش قادرين نحفظ المقاسات دلوقتي."
 }

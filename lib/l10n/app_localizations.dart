@@ -7597,6 +7597,36 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تسجيل الدخول بجوجل مش متاح دلوقتي. استخدم بريدك وكلمة السر'**
   String get authEProviderOff;
+
+  /// No description provided for @inspectionRescheduledToast.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تغيير الميعاد، والشركة هتأكده.'**
+  String get inspectionRescheduledToast;
+
+  /// No description provided for @inspectionRequestedToast.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إرسال طلب المعاينة، والشركة هتأكد الميعاد.'**
+  String get inspectionRequestedToast;
+
+  /// No description provided for @inspectionTimeConfirmedToast.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتأكد الميعاد الجديد.'**
+  String get inspectionTimeConfirmedToast;
+
+  /// No description provided for @inspectionMeasuresReceivedToast.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلتنا مقاساتك، والشركة هتسعّر على أساسها.'**
+  String get inspectionMeasuresReceivedToast;
+
+  /// No description provided for @inspectionMeasuresSaveFailedToast.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نحفظ المقاسات دلوقتي.'**
+  String get inspectionMeasuresSaveFailedToast;
 }
 
 class _AppLocalizationsDelegate

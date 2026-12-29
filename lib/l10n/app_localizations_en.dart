@@ -4194,4 +4194,23 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get authEProviderOff =>
       'Google sign-in is not available right now. Use your email and password.';
+
+  @override
+  String get inspectionRescheduledToast =>
+      'The time is changed and the workshop will confirm it.';
+
+  @override
+  String get inspectionRequestedToast =>
+      'The inspection request is sent and the workshop will confirm the time.';
+
+  @override
+  String get inspectionTimeConfirmedToast => 'The new time is confirmed.';
+
+  @override
+  String get inspectionMeasuresReceivedToast =>
+      'We have your measurements and the workshop will price on them.';
+
+  @override
+  String get inspectionMeasuresSaveFailedToast =>
+      'We cannot save the measurements right now.';
 }
