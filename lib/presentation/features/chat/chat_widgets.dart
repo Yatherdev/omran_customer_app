@@ -5,6 +5,20 @@ import '../../../core/formatters.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/theme/theme.dart';
 
+/// وسم حالة المحادثة بلغة الشاشة. العربي هو نفسه chatStatusLabel حرف بحرف.
+(String, Color) chatStatusLabelFor(AppLocalizations l10n, String? status) {
+  final (ar, color) = chatStatusLabel(status);
+  if (l10n.localeName != 'en') return (ar, color);
+  final en = switch (status) {
+    'waiting_customer' => 'Waiting for your reply',
+    'waiting_staff' => 'With the team',
+    'resolved' => 'Resolved',
+    'closed' => 'The conversation is closed',
+    _ => 'Open',
+  };
+  return (en, color);
+}
+
 /// وسم حالة المحادثة: النص واللون في مكان واحد.
 (String, Color) chatStatusLabel(String? status) => switch (status) {
       'waiting_customer' => ('مستنيين ردك', AppColors.brandOrange),
@@ -24,7 +38,8 @@ class ChatStatusLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (label, color) = chatStatusLabel(status);
+    final (label, color) =
+        chatStatusLabelFor(AppLocalizations.of(context), status);
     final hours = responseHours;
     final l10n = AppLocalizations.of(context);
     final response = hours == null
