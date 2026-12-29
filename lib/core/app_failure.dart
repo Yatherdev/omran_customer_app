@@ -11,26 +11,50 @@ import 'dart:io';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'app_failure_codes.dart';
+import 'app_failure_messages_en.dart';
 
 export 'app_failure_codes.dart';
+export 'app_failure_messages_en.dart';
 
 /// نوع الفشل. الشاشة بتستخدمه عشان تختار الشكل (مفيش نت / مش موجود / فشل تحميل).
 class AppFailure implements Exception {
   const AppFailure({
     required this.kind,
-    required this.message,
+    required String message,
+    this.messageEn,
     required this.code,
     this.operation = '',
     this.projectCode = '',
     this.technical = '',
     this.retryable = true,
-  });
+  }) : messageAr = message;
 
   /// نوع الفشل.
   final AppFailureKind kind;
 
   /// الرسالة العربية اللي العميل بيقراها.
-  final String message;
+  final String messageAr;
+
+  /// نفس الرسالة بالإنجليزي. لو مش موجودة بنعرض العربي.
+  final String? messageEn;
+
+  /// اللغة اللي التطبيق شغال بيها دلوقتي. LocaleController هو المكان الوحيد
+  /// اللي بيكتبها، عشان أي فشل بيتولد في طبقة البيانات يطلع بلغة الشاشة من
+  /// غير ما كل شاشة تختار بنفسها.
+  static bool _isArabic = true;
+
+  /// بيتنادى من LocaleController عند كل تغيير لغة.
+  static void useLanguage(String code) => _isArabic = code != 'en';
+
+  /// هل التطبيق شغال بالعربي دلوقتي؟
+  static bool get isArabic => _isArabic;
+
+  /// الرسالة اللي تتعرض للعميل بلغة التطبيق الحالية.
+  String get message => messageFor(_isArabic);
+
+  /// الرسالة بلغة محددة.
+  String messageFor(bool isArabic) =>
+      isArabic ? messageAr : (messageEn ?? messageAr);
 
   /// كود مختصر يظهر تحت الرسالة: NET / TIME / SRV / AUTH / PERM / 404 /
   /// VAL / CONF / UNK، أو كود المشروع نفسه زي PAY-SPLIT أو SLOT-FULL.
@@ -134,6 +158,7 @@ AppFailure failureFrom(Object error, {String operation = ''}) {
     return AppFailure(
       kind: AppFailureKind.offline,
       message: _defaultMessage(AppFailureKind.offline),
+      messageEn: kFailureKindMessagesEn[AppFailureKind.offline]!,
       code: _defaultShort(AppFailureKind.offline),
       operation: operation,
       technical: technical,
@@ -142,6 +167,7 @@ AppFailure failureFrom(Object error, {String operation = ''}) {
     return AppFailure(
       kind: AppFailureKind.timeout,
       message: _defaultMessage(AppFailureKind.timeout),
+      messageEn: kFailureKindMessagesEn[AppFailureKind.timeout]!,
       code: _defaultShort(AppFailureKind.timeout),
       operation: operation,
       technical: technical,
@@ -150,6 +176,7 @@ AppFailure failureFrom(Object error, {String operation = ''}) {
     return AppFailure(
       kind: AppFailureKind.offline,
       message: 'الاتصال مش آمن أو مقطوع. جرّب شبكة تانية.',
+      messageEn: kFailureEnHandshake,
       code: 'NET',
       operation: operation,
       technical: technical,
@@ -158,6 +185,7 @@ AppFailure failureFrom(Object error, {String operation = ''}) {
     return AppFailure(
       kind: AppFailureKind.validation,
       message: _defaultMessage(AppFailureKind.validation),
+      messageEn: kFailureKindMessagesEn[AppFailureKind.validation]!,
       code: _defaultShort(AppFailureKind.validation),
       operation: operation,
       technical: technical,
@@ -171,6 +199,7 @@ AppFailure failureFrom(Object error, {String operation = ''}) {
     return AppFailure(
       kind: known.kind,
       message: known.message,
+      messageEn: kProjectCodeMessagesEn[project] ?? known.message,
       code: known.short,
       operation: operation,
       projectCode: project,
@@ -191,6 +220,7 @@ AppFailure failureFrom(Object error, {String operation = ''}) {
     return AppFailure(
       kind: AppFailureKind.offline,
       message: _defaultMessage(AppFailureKind.offline),
+      messageEn: kFailureKindMessagesEn[AppFailureKind.offline]!,
       code: 'NET',
       operation: operation,
       technical: technical,
@@ -202,6 +232,7 @@ AppFailure failureFrom(Object error, {String operation = ''}) {
     return AppFailure(
       kind: AppFailureKind.timeout,
       message: _defaultMessage(AppFailureKind.timeout),
+      messageEn: kFailureKindMessagesEn[AppFailureKind.timeout]!,
       code: 'TIME',
       operation: operation,
       technical: technical,
@@ -222,6 +253,7 @@ AppFailure failureFrom(Object error, {String operation = ''}) {
     return AppFailure(
       kind: AppFailureKind.auth,
       message: _defaultMessage(AppFailureKind.auth),
+      messageEn: kFailureKindMessagesEn[AppFailureKind.auth]!,
       code: 'AUTH',
       operation: operation,
       technical: technical,
@@ -239,6 +271,7 @@ AppFailure failureFrom(Object error, {String operation = ''}) {
     return AppFailure(
       kind: AppFailureKind.permission,
       message: 'مش مسموح لك بالإجراء ده.',
+      messageEn: kFailureKindMessagesEn[AppFailureKind.permission]!,
       code: 'PERM',
       operation: operation,
       technical: technical,
@@ -254,6 +287,7 @@ AppFailure failureFrom(Object error, {String operation = ''}) {
     return AppFailure(
       kind: AppFailureKind.notFound,
       message: _defaultMessage(AppFailureKind.notFound),
+      messageEn: kFailureKindMessagesEn[AppFailureKind.notFound]!,
       code: '404',
       operation: operation,
       technical: technical,
@@ -265,6 +299,7 @@ AppFailure failureFrom(Object error, {String operation = ''}) {
     return AppFailure(
       kind: AppFailureKind.conflict,
       message: 'الحاجة دي مسجلة قبل كده.',
+      messageEn: kFailureEnDuplicate,
       code: 'CONF',
       operation: operation,
       technical: technical,
@@ -274,6 +309,7 @@ AppFailure failureFrom(Object error, {String operation = ''}) {
     return AppFailure(
       kind: AppFailureKind.validation,
       message: _defaultMessage(AppFailureKind.validation),
+      messageEn: kFailureKindMessagesEn[AppFailureKind.validation]!,
       code: 'VAL',
       operation: operation,
       technical: technical,
@@ -285,6 +321,7 @@ AppFailure failureFrom(Object error, {String operation = ''}) {
     return AppFailure(
       kind: AppFailureKind.server,
       message: 'طلبات كتير في وقت قصير. استنى شوية وجرّب تاني.',
+      messageEn: kFailureEnRate,
       code: 'RATE',
       operation: operation,
       technical: technical,
@@ -297,6 +334,7 @@ AppFailure failureFrom(Object error, {String operation = ''}) {
     return AppFailure(
       kind: AppFailureKind.validation,
       message: 'الملف كبير. جرّب صورة أصغر.',
+      messageEn: kFailureEnSize,
       code: 'SIZE',
       operation: operation,
       technical: technical,
@@ -313,6 +351,7 @@ AppFailure failureFrom(Object error, {String operation = ''}) {
     return AppFailure(
       kind: AppFailureKind.unknown,
       message: _defaultMessage(AppFailureKind.unknown),
+      messageEn: kFailureKindMessagesEn[AppFailureKind.unknown]!,
       code: 'UNK',
       operation: operation,
       technical: technical,
@@ -324,6 +363,7 @@ AppFailure failureFrom(Object error, {String operation = ''}) {
     return AppFailure(
       kind: AppFailureKind.server,
       message: _defaultMessage(AppFailureKind.server),
+      messageEn: kFailureKindMessagesEn[AppFailureKind.server]!,
       code: 'SRV',
       operation: operation,
       technical: technical,
@@ -334,6 +374,7 @@ AppFailure failureFrom(Object error, {String operation = ''}) {
   return AppFailure(
     kind: AppFailureKind.unknown,
     message: _defaultMessage(AppFailureKind.unknown),
+    messageEn: kFailureKindMessagesEn[AppFailureKind.unknown]!,
     code: 'UNK',
     operation: operation,
     technical: technical,

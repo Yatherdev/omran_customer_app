@@ -55,6 +55,7 @@ Future<String?> startSingleSection({
         failure: const AppFailure(
           kind: AppFailureKind.notFound,
           message: 'القسم مش موجود في الكتالوج.',
+          messageEn: kFailureEnCategoryMissing,
           code: 'CATEGORY-404',
         ),
       );

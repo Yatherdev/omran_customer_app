@@ -55,6 +55,7 @@ class AppBrokenView extends StatelessWidget {
       failure = AppFailure(
         kind: AppFailureKind.unknown,
         message: 'حصلت مشكلة في الشاشة دي.',
+        messageEn: kFailureEnScreenProblem,
         code: 'UNK',
         operation: 'build',
         technical: technical,

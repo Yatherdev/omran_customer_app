@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'app_failure.dart';
+
 const _localePreferenceKey = 'app_locale';
 
 class LocaleController extends Notifier<Locale> {
@@ -10,6 +12,7 @@ class LocaleController extends Notifier<Locale> {
   @override
   Locale build() {
     _load();
+    AppFailure.useLanguage('ar');
     return const Locale('ar');
   }
 
@@ -17,11 +20,13 @@ class LocaleController extends Notifier<Locale> {
     _preferences ??= await SharedPreferences.getInstance();
     final code = _preferences?.getString(_localePreferenceKey);
     state = code == 'en' ? const Locale('en') : const Locale('ar');
+    AppFailure.useLanguage(state.languageCode);
   }
 
   Future<void> setLanguage(String code) async {
     final locale = code == 'en' ? const Locale('en') : const Locale('ar');
     state = locale;
+    AppFailure.useLanguage(locale.languageCode);
     _preferences ??= await SharedPreferences.getInstance();
     await _preferences!.setString(_localePreferenceKey, locale.languageCode);
   }
