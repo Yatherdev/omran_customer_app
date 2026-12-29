@@ -2371,7 +2371,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stateDue => 'Due';
 
   @override
-  String get stateUnderReview => 'Waiting for the workshop to confirm';
+  String get stateUnderReview => 'Awaiting confirmation';
 
   @override
   String get statePaid => 'Paid';

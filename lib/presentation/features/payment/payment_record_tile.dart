@@ -270,7 +270,7 @@ class _ProofBlock extends StatelessWidget {
             alignment: AlignmentDirectional.centerStart,
             child: _TileTextButton(
               icon: Icons.image_outlined,
-              label: 'شوف صورة الإثبات',
+              label: AppLocalizations.of(context).seeProofImage,
               onPressed: onViewProof,
             ),
           ),

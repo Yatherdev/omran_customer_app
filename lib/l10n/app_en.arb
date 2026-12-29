@@ -1022,7 +1022,7 @@
   "receiptLoadFailed": "We couldn't load the receipt",
   "shareLabel": "Share",
   "stateDue": "Due",
-  "stateUnderReview": "Waiting for the workshop to confirm",
+  "stateUnderReview": "Awaiting confirmation",
   "statePaid": "Paid",
   "stateRejected": "Needs a new upload",
   "stateCancelled": "Cancelled",

@@ -20,6 +20,11 @@ const double kContractDocDesignWidth = 358.0;
 
 String _money(AppFormats f, num? n) => f.egp(n).isEmpty ? '—' : f.egp(n);
 String _num(AppFormats f, num? n) => f.number(n);
+
+/// الكمية: الصحيحة تطلع «٦» مش «٦٫٠»، واللي فيها كسر بيطلع بكسر واحد.
+String _qty(AppFormats f, num? n) => n == null
+    ? '—'
+    : (n == n.roundToDouble() ? f.number(n) : f.number(n, decimals: 1));
 /// التاريخ بنفس دالة التطبيق بالحرف — نفس ورقة العرض.
 ///
 /// `formatDateAr` بتطلع «٢٣ ديسمبر ٢٠٢٦» وفي سطر عربي اليوم بيقعد جنب
@@ -726,7 +731,7 @@ class _Items extends StatelessWidget {
                     textDirection: TextDirection.ltr,
                     child: Text(
                       (lines[i].qty ?? 0) > 0
-                          ? _num(AppFormats.of(
+                          ? _qty(AppFormats.of(
                               AppLocalizations.of(context).localeName), lines[i].qty)
                           : '—',
                       textAlign: TextAlign.center,
@@ -794,7 +799,8 @@ class _Clauses extends StatelessWidget {
                 SizedBox(
                   width: 16,
                   child: Text(
-                    toArabicDigits('${i + 1}'),
+                    AppFormats.of(AppLocalizations.of(context).localeName)
+                        .digits(i + 1),
                     style: TextStyle(
                       fontFamily: AppText.sans,
                       fontSize: context.sizes.f(9),

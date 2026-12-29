@@ -13,7 +13,7 @@ void main() {
     expect(proofStateLabel(ar, 'under_review'), 'بانتظار تأكيد الورشة');
     expect(proofStateLabel(ar, 'approved'), 'مقبول');
     expect(proofStateLabel(ar, 'rejected'), 'مرفوض');
-    expect(proofStateLabel(en, 'under_review'), 'Waiting for the workshop to confirm');
+    expect(proofStateLabel(en, 'under_review'), 'Awaiting confirmation');
     expect(proofStateLabel(en, 'approved'), 'Accepted');
     expect(proofStateLabel(en, 'rejected'), 'Rejected');
     expect(proofStateLabel(en, 'other'), '');
