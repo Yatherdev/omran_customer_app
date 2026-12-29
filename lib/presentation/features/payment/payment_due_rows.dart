@@ -136,7 +136,7 @@ class _ProofLine extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpace.s2),
           Text(
-            proof.stateAr,
+            proofStateLabel(AppLocalizations.of(context), proof.state),
             style: text.caption.copyWith(
               color: rejected ? AppColors.danger : AppColors.primary,
             ),

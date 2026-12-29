@@ -260,6 +260,11 @@ class AppFormats {
       isArabic ? formatPhoneAr(raw) : formatPhoneLatin(raw);
   String digits(Object n) => isArabic ? arDigits(n) : '$n';
 
+  /// نسبة بلغة الواجهة: «٪٤٠» في العربي و«40%» في الإنجليزي.
+  String percent(num? n) => n == null
+      ? ''
+      : (isArabic ? ltrIsolate('٪${arDigits('${n.round()}')}') : '${n.round()}%');
+
   /// اسم الشهر بلغة الواجهة: «ديسمبر» / «December».
   String monthName(int m) {
     const ar = [

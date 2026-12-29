@@ -4412,6 +4412,12 @@ abstract class AppLocalizations {
   /// **'ملغية'**
   String get stateCancelled;
 
+  /// No description provided for @stateApproved.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقبول'**
+  String get stateApproved;
+
   /// No description provided for @reviewQuoteRequested.
   ///
   /// In ar, this message translates to:

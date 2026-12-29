@@ -1026,6 +1026,7 @@
   "statePaid": "مدفوعة",
   "stateRejected": "محتاج ترفع تاني",
   "stateCancelled": "ملغية",
+  "stateApproved": "مقبول",
   "reviewQuoteRequested": "وصل طلبك للفني، هيبعتلك عرض السعر",
   "whyNotApproving": "ليه مش موافق؟",
   "writeWhatIsOff": "اكتب للموظف إيه اللي مش مناسب",

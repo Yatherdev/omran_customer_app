@@ -869,9 +869,9 @@ class _Money extends StatelessWidget {
 
   Widget _instalment(BuildContext context, ContractDocInstalment p,
       {required bool last}) {
-    final percent = p.percent != null
-        ? ' (${ltrIsolate('٪${toArabicDigits('${p.percent}')}')})'
-        : '';
+    final formats = AppFormats.of(AppLocalizations.of(context).localeName);
+    final percent =
+        p.percent != null ? ' (${formats.percent(p.percent)})' : '';
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 6),
       decoration: BoxDecoration(

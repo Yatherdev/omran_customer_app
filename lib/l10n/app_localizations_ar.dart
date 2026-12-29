@@ -2324,6 +2324,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get stateCancelled => 'ملغية';
 
   @override
+  String get stateApproved => 'مقبول';
+
+  @override
   String get reviewQuoteRequested => 'وصل طلبك للفني، هيبعتلك عرض السعر';
 
   @override

@@ -2383,6 +2383,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stateCancelled => 'Cancelled';
 
   @override
+  String get stateApproved => 'Accepted';
+
+  @override
   String get reviewQuoteRequested =>
       'Your request reached the technician. The price offer is on its way.';
 

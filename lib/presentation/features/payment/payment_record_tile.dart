@@ -246,7 +246,8 @@ class _ProofBlock extends StatelessWidget {
         if (proof.stateAr.isNotEmpty && row.state != 'paid') ...[
           const SizedBox(height: AppSpace.s4),
           Text(
-            'الإثبات: ${proof.stateAr}',
+            AppLocalizations.of(context).proofStateLabel(
+                proofStateLabel(AppLocalizations.of(context), proof.state)),
             style: text.caption.copyWith(
               color: proof.state == 'rejected'
                   ? AppColors.danger
@@ -305,6 +306,14 @@ class _TileTextButton extends StatelessWidget {
 }
 
 /// حالة الدفعة بلغة العميل. العربي زي ما هو، والإنجليزي من الـARB.
+/// حالة إثبات التحويل بلغة الواجهة.
+String proofStateLabel(AppLocalizations l10n, String state) => switch (state) {
+  'under_review' => l10n.stateUnderReview,
+  'approved' => l10n.stateApproved,
+  'rejected' => l10n.statusRejected,
+  _ => '',
+};
+
 String paymentStateLabel(AppLocalizations l10n, String state) =>
     switch (state) {
       'due' => l10n.stateDue,

@@ -1026,6 +1026,7 @@
   "statePaid": "Paid",
   "stateRejected": "Needs a new upload",
   "stateCancelled": "Cancelled",
+  "stateApproved": "Accepted",
   "reviewQuoteRequested": "Your request reached the technician. The price offer is on its way.",
   "whyNotApproving": "Why do you not agree?",
   "writeWhatIsOff": "Tell the team what does not work for you",
