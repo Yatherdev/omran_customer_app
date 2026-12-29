@@ -201,6 +201,7 @@ class JourneyState {
     this.categoryId = '',
     this.save = JourneySave.idle,
     this.error,
+    this.errorEn,
     this.loaded = false,
     this.readFailed = false,
     this.preparing = false,
@@ -213,6 +214,14 @@ class JourneyState {
   final String categoryId;
   final JourneySave save;
   final String? error;
+
+  /// نفس رسالة الخطأ بالإنجليزي. لو مش موجودة بنعرض العربي.
+  final String? errorEn;
+
+  /// رسالة الخطأ بلغة الشاشة.
+  String? errorFor({required bool isArabic}) =>
+      isArabic ? error : (errorEn ?? error);
+
   final bool loaded;
 
   /// القراءة من السيرفر فشلت (مش الأوض ناقصة): الشاشة بتقول السبب الحقيقي
@@ -241,6 +250,7 @@ class JourneyState {
     String? categoryId,
     JourneySave? save,
     String? error,
+    String? errorEn,
     bool? loaded,
     bool? readFailed,
     bool? preparing,
@@ -254,6 +264,7 @@ class JourneyState {
         categoryId: categoryId ?? this.categoryId,
         save: save ?? this.save,
         error: clearError ? null : (error ?? this.error),
+        errorEn: clearError ? null : (errorEn ?? this.errorEn),
         loaded: loaded ?? this.loaded,
         readFailed: readFailed ?? this.readFailed,
         preparing: preparing ?? this.preparing,

@@ -146,6 +146,7 @@ class JourneyController extends FamilyNotifier<JourneyState, String> {
         loaded: true,
         readFailed: true,
         error: 'مش قادرين نقرا الطلب، جرّب تاني.',
+        errorEn: 'We cannot read the request right now. Try again.',
       );
     }
   }
@@ -482,6 +483,8 @@ class JourneyController extends FamilyNotifier<JourneyState, String> {
         state = state.copyWith(
           save: JourneySave.failed,
           error: 'مش قادرين نحدد قسم الأوضة دي · كلّمنا وقولنا القسم اللي اخترته',
+          errorEn: 'We cannot set the section for this room. Message us and '
+              'tell us the section you picked.',
         );
         return false;
       }
@@ -493,12 +496,16 @@ class JourneyController extends FamilyNotifier<JourneyState, String> {
         state = state.copyWith(
           save: JourneySave.failed,
           error: 'الطلب اتقفل بعد الإرسال · أي تعديل يبقى طلب تغيير من الفريق',
+          errorEn: 'The request is locked after sending. Any change becomes a '
+              'change request from the team.',
         );
         return false;
       }
       state = state.copyWith(
         save: JourneySave.failed,
         error: 'مش قادرين نحفظ دلوقتي · البيانات محفوظة عندك وهنحاول تاني',
+        errorEn: 'We cannot save right now. Your data is kept here and we will '
+            'try again.',
       );
       _retry?.cancel();
       _retry = Timer(retryDelay, flush);

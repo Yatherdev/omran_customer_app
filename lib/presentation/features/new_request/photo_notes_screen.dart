@@ -95,7 +95,11 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
     if (!state.loaded || widget.index >= state.rooms.length) {
       setState(() {
         _loading = false;
-        _error = state.readFailed ? state.error! : null;
+        _error = state.readFailed
+            ? state.errorFor(
+                isArabic: AppLocalizations.of(context).localeName != 'en',
+              )
+            : null;
         _msg = state.readFailed ? null : _PhotoMsg.loadNotesFailed;
       });
       return;

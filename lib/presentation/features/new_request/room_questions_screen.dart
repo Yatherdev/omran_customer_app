@@ -172,7 +172,9 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
     if (!state.loaded || state.readFailed) {
       setState(() {
         _loading = false;
-        _error = state.error;
+        _error = state.errorFor(
+          isArabic: AppLocalizations.of(context).localeName != 'en',
+        );
         _readFallback = state.error == null ? _ReadFallback.read : null;
       });
       return;

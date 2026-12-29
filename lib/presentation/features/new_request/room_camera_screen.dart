@@ -135,7 +135,11 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
     if (!state.loaded) {
       setState(() {
         _loading = false;
-        _error = state.readFailed ? state.error! : null;
+        _error = state.readFailed
+            ? state.errorFor(
+                isArabic: AppLocalizations.of(context).localeName != 'en',
+              )
+            : null;
         _msg = state.readFailed ? null : _CameraMsg.loadPhotosFailed;
       });
       return;
@@ -143,7 +147,11 @@ class _RoomCameraScreenState extends ConsumerState<RoomCameraScreen> {
     if (widget.index >= state.rooms.length) {
       setState(() {
         _loading = false;
-        _error = state.readFailed ? state.error! : null;
+        _error = state.readFailed
+            ? state.errorFor(
+                isArabic: AppLocalizations.of(context).localeName != 'en',
+              )
+            : null;
         _msg = state.readFailed ? null : _CameraMsg.roomMissing;
       });
       return;
