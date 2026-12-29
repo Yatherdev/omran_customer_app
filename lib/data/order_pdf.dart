@@ -782,8 +782,10 @@ Future<Uint8List> buildOrderPdf({
 
   // ---- ورقة المرجع: إطار، كروت، شرائح، شريط صور ----
   final rtl = formats.isArabic;
-  final crossStart =
-      rtl ? pw.CrossAxisAlignment.end : pw.CrossAxisAlignment.start;
+  // في الـpdf الاتجاه بيقلب start/end، فـ«start» معناها يمين في العربي
+  // وشمال في الإنجليزي. اللي كان مكتوب قبل كده (end في العربي) كان بيحط
+  // العناوين وكروت الأسئلة على الشمال.
+  const crossStart = pw.CrossAxisAlignment.start;
 
   pw.Widget refIcon(String kind) => pw.SizedBox(
         width: 20,
@@ -896,10 +898,15 @@ Future<Uint8List> buildOrderPdf({
             if (item.options.isEmpty)
               text(item.value, size: 9, b: true, color: _ink)
             else ...[
+              // Wrap في الـpdf مابيقلبش ترتيب الشرائح في العربي، فبنعكسها
+              // بإيدينا عشان أول اختيار يبقى على اليمين.
               pw.Wrap(
                 spacing: gapPill,
                 runSpacing: gapPill,
-                children: [for (final o in item.options) refPill(o)],
+                children: [
+                  for (final o in rtl ? item.options.reversed : item.options)
+                    refPill(o),
+                ],
               ),
               // «من غير إجابة» سطر لوحده تحت الاختيارات في كل كارت، مش
               // بيلزق في آخر صف. كده كل كارت مش متجاوب شكله زي التاني،
@@ -935,7 +942,7 @@ Future<Uint8List> buildOrderPdf({
               children: [
                 pw.TableRow(children: [
                   pw.Padding(
-                    padding: const pw.EdgeInsets.only(right: gapCard),
+                    padding: pw.EdgeInsets.only(right: rtl ? 0 : gapCard),
                     child: refQuestionCard(items[0]),
                   ),
                   refQuestionCard(items[1]),
@@ -996,9 +1003,7 @@ Future<Uint8List> buildOrderPdf({
   pw.Widget refSectionTitle(String title) => pw.Padding(
         padding: pw.EdgeInsets.only(top: gapBlock, bottom: gapHeading),
         child: pw.Row(
-          mainAxisAlignment: rtl
-              ? pw.MainAxisAlignment.end
-              : pw.MainAxisAlignment.start,
+          mainAxisAlignment: pw.MainAxisAlignment.start,
           children: [text(title, size: 10, b: true, color: _ink)],
         ),
       );
@@ -1015,9 +1020,15 @@ Future<Uint8List> buildOrderPdf({
         child: pw.Row(
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: [
-            refPencil(),
-            pw.SizedBox(width: 6),
+            if (!rtl) ...[
+              refPencil(),
+              pw.SizedBox(width: 6),
+            ],
             pw.Expanded(child: text(room.notes.trim(), size: 8.5)),
+            if (rtl) ...[
+              pw.SizedBox(width: 6),
+              refPencil(),
+            ],
           ],
         ),
       );
@@ -1117,13 +1128,24 @@ Future<Uint8List> buildOrderPdf({
     // بلوكات الورقة بالترتيب، وكل بلوك بيخلص قبل اللي بعده:
     // المقاسات، ثم الأسئلة، ثم الطلب كله، ثم الملاحظات. الصور ليها صفحة
     // لوحدها بعد كده، مش على صفحة الإجابات.
-    for (final r in rooms) {
-      if (rooms.length > 1) body.add(refSectionTitle(r.title));
+    // الأوض اللي مالهاش أي حاجة تتعرض بتتشال من الصفحة خالص، عشان ما ينفعش
+    // يطلع عنوان أوضة وتحته ولا سطر (الطلب عادة أوضة واحدة، وده احتياط
+    // لو وصل طلب بأكتر من أوضة).
+    final printable = <({String title, List<PdfSpecSection> sections, ShareRoom room})>[
+      for (final r in rooms)
+        if (r.sections.any((sec) => sec.items.isNotEmpty) ||
+            r.room.notes.trim().isNotEmpty ||
+            r.room.hasAnswers)
+          r,
+    ];
+
+    for (final r in printable) {
       final sizes = <PdfSpecItem>[
         for (final sec in r.sections)
           if (sec.title == l10n.orderPdfSizes) ...sec.items,
       ];
       if (sizes.isEmpty) continue;
+      if (printable.length > 1) body.add(refSectionTitle(r.title));
       body.add(refSectionTitle(l10n.orderPdfSizes));
       // صفوف متوازنة: كل الكروت بنفس العرض والفراغات متساوية، ولو الكروت
       // كتير بتتقسم على صفوف متساوية من غير كارت لوحده في آخر صف.
@@ -1158,12 +1180,13 @@ Future<Uint8List> buildOrderPdf({
       }
     }
 
-    for (final r in rooms) {
+    for (final r in printable) {
       final choices = <PdfSpecItem>[
         for (final sec in r.sections)
           if (sec.title != l10n.orderPdfSizes) ...sec.items,
       ];
       if (choices.isEmpty) continue;
+      if (printable.length > 1) body.add(refSectionTitle(r.title));
       body.add(refSectionTitle(l10n.orderPdfChoices));
       for (var k = 0; k < choices.length; k += 2) {
         body.add(refCardRow(<PdfSpecItem>[
@@ -1189,10 +1212,12 @@ Future<Uint8List> buildOrderPdf({
 
     // الملاحظات آخر بلوك، وصندوقها بيمدّ لآخر خط في الصفحة: مفيش فراغ
     // ميت تحت آخر بلوك. الصندوق بيفضل بنفس الشكل لو الملاحظة فاضية.
-    for (var i = 0; i < rooms.length; i++) {
+    final noteRooms = printable.isEmpty ? rooms : printable;
+    for (var i = 0; i < noteRooms.length; i++) {
+      if (noteRooms.length > 1) body.add(refSectionTitle(noteRooms[i].title));
       body.add(refSectionTitle(l10n.orderPdfNotes));
-      final box = refNotes(rooms[i].room);
-      body.add(i == rooms.length - 1 ? pw.Expanded(child: box) : box);
+      final box = refNotes(noteRooms[i].room);
+      body.add(i == noteRooms.length - 1 ? pw.Expanded(child: box) : box);
     }
 
     return pw.Page(
