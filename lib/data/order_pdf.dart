@@ -338,8 +338,7 @@ Future<Uint8List> buildOrderPdf({
                 for (final f in room.fields)
                   PdfSpecItem.value(
                     label: f.label,
-                    value: l10n.orderPdfSizeValue(
-                        formats.digits(f.valueCm?.toString() ?? '—')),
+                    value: l10n.orderPdfSizeValue(formats.measure(f.valueCm)),
                   ),
               ],
             ),

@@ -260,6 +260,14 @@ class AppFormats {
       isArabic ? formatPhoneAr(raw) : formatPhoneLatin(raw);
   String digits(Object n) => isArabic ? arDigits(n) : '$n';
 
+  /// مقاس بالسنتيمتر: الصحيح من غير كسر، واللي فيه كسر بكسر واحد.
+  /// العربي هنا زي ما كان بالحرف (نفس digits على نفس النص).
+  String measure(num? v) {
+    if (v == null) return '—';
+    if (isArabic) return digits(v.toString());
+    return v == v.roundToDouble() ? '${v.round()}' : '$v';
+  }
+
   /// نسبة بلغة الواجهة: «٪٤٠» في العربي و«40%» في الإنجليزي.
   String percent(num? n) => n == null
       ? ''
