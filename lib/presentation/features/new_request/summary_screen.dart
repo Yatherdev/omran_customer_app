@@ -191,7 +191,9 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
       }
       // فشل الشبكة بيشغّل بانر «مفيش نت» بدل رسالة عامة.
       setState(() {
-        _error = failure.messageAr;
+        _error = failure.messageFor(
+          isArabic: AppLocalizations.of(context).localeName != 'en',
+        );
         _offline = failureFrom(e).kind == AppFailureKind.offline;
       });
     } finally {

@@ -238,6 +238,19 @@ class SubmitRequestException implements Exception {
 
   final String messageAr;
 
+  /// الرسالة بلغة الشاشة. الإنجليزي متكتب هنا جنب العربي.
+  String messageFor({required bool isArabic}) => isArabic ? messageAr : _messageEn;
+
+  String get _messageEn => switch (code) {
+    'request_already_submitted' => 'This request has already been sent.',
+    'category_required' => 'Pick the section first, then send the request.',
+    'rooms_required' =>
+      'A request needs at least one room. Start from the photos.',
+    'not_owner' =>
+      'This request is not in your account. Go back to my requests and try again.',
+    _ => 'We cannot send it right now. Check your connection and try again.',
+  };
+
   static SubmitRequestException from(Object error) {
     final text = error.toString();
     if (text.contains('request_already_submitted')) {
