@@ -940,12 +940,14 @@ Future<Uint8List> buildOrderPdf({
                 1: pw.FlexColumnWidth(1),
               },
               children: [
+                // الجدول مابيقلبش ترتيب خلاياه في العربي، فبنقلبها بإيدينا:
+                // أول كارت في الصف لازم يبقى على اليمين.
                 pw.TableRow(children: [
                   pw.Padding(
-                    padding: pw.EdgeInsets.only(right: rtl ? 0 : gapCard),
-                    child: refQuestionCard(items[0]),
+                    padding: pw.EdgeInsets.only(right: gapCard),
+                    child: refQuestionCard(rtl ? items[1] : items[0]),
                   ),
-                  refQuestionCard(items[1]),
+                  refQuestionCard(rtl ? items[0] : items[1]),
                 ]),
               ],
             )
@@ -1019,16 +1021,11 @@ Future<Uint8List> buildOrderPdf({
         ),
         child: pw.Row(
           crossAxisAlignment: pw.CrossAxisAlignment.start,
+          // القلم عند بداية السطر: يمين في العربي، شمال في الإنجليزي.
           children: [
-            if (!rtl) ...[
-              refPencil(),
-              pw.SizedBox(width: 6),
-            ],
+            refPencil(),
+            pw.SizedBox(width: 6),
             pw.Expanded(child: text(room.notes.trim(), size: 8.5)),
-            if (rtl) ...[
-              pw.SizedBox(width: 6),
-              refPencil(),
-            ],
           ],
         ),
       );
