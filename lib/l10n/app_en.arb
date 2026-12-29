@@ -1788,5 +1788,8 @@
   "paymentProofUploadAgain": "Upload another proof",
   "paymentProofUpload": "Upload the payment proof",
   "paymentProofNoReferenceYet": "The proof is uploaded and the reference is not recorded yet",
-  "transferNoAmountDue": "No amount is due on this order right now. Any new payment shows on the order payments page."
+  "transferNoAmountDue": "No amount is due on this order right now. Any new payment shows on the order payments page.",
+  "sheetNotSpecified": "Not specified",
+  "sheetYourNote": "Your note",
+  "sheetClose": "Close"
 }

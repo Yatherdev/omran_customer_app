@@ -1828,5 +1828,8 @@
   "paymentProofUploadAgain": "ارفع إثبات تاني",
   "paymentProofUpload": "ارفع إثبات الدفع",
   "paymentProofNoReferenceYet": "الإثبات مرفوع، والرقم لسه ما اتسجلش",
-  "transferNoAmountDue": "مفيش مبلغ مطلوب على الطلب ده دلوقتي. أي دفعة جديدة هتظهر في صفحة دفعات الطلب."
+  "transferNoAmountDue": "مفيش مبلغ مطلوب على الطلب ده دلوقتي. أي دفعة جديدة هتظهر في صفحة دفعات الطلب.",
+  "sheetNotSpecified": "لم يحددها",
+  "sheetYourNote": "ملاحظتك",
+  "sheetClose": "اقفل"
 }

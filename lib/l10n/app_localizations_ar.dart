@@ -4149,4 +4149,13 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get transferNoAmountDue =>
       'مفيش مبلغ مطلوب على الطلب ده دلوقتي. أي دفعة جديدة هتظهر في صفحة دفعات الطلب.';
+
+  @override
+  String get sheetNotSpecified => 'لم يحددها';
+
+  @override
+  String get sheetYourNote => 'ملاحظتك';
+
+  @override
+  String get sheetClose => 'اقفل';
 }

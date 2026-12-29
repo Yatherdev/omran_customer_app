@@ -7681,6 +7681,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مفيش مبلغ مطلوب على الطلب ده دلوقتي. أي دفعة جديدة هتظهر في صفحة دفعات الطلب.'**
   String get transferNoAmountDue;
+
+  /// No description provided for @sheetNotSpecified.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يحددها'**
+  String get sheetNotSpecified;
+
+  /// No description provided for @sheetYourNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظتك'**
+  String get sheetYourNote;
+
+  /// No description provided for @sheetClose.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقفل'**
+  String get sheetClose;
 }
 
 class _AppLocalizationsDelegate

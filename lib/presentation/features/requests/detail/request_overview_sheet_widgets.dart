@@ -200,7 +200,12 @@ class _FieldsGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final specs = <_Spec>[
       for (final r in rows)
-        _Spec(r.label, r.value.isEmpty ? 'لم يحددها' : r.value),
+        _Spec(
+          r.label,
+          r.value.isEmpty
+              ? AppLocalizations.of(context).sheetNotSpecified
+              : r.value,
+        ),
     ];
     final lines = <List<_Spec>>[];
     var pending = <_Spec>[];
@@ -245,7 +250,8 @@ class _FieldsGrid extends StatelessWidget {
   }
 
   Widget _cell(BuildContext context, _Spec spec) {
-    final empty = spec.value == 'لم يحددها';
+    final empty =
+        spec.value == AppLocalizations.of(context).sheetNotSpecified;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -283,7 +289,7 @@ class _SheetNote extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            'ملاحظتك',
+            AppLocalizations.of(context).sheetYourNote,
             style: AppText.of(context).caption.copyWith(color: AppColors.orange),
           ),
           const SizedBox(height: 5),
@@ -319,7 +325,7 @@ class _SheetCloseButton extends StatelessWidget {
             border: Border.all(color: AppColors.border2),
           ),
           child: Text(
-            'اقفل',
+            AppLocalizations.of(context).sheetClose,
             style: AppText.of(context).caption.copyWith(color: AppColors.primary),
           ),
         ),

@@ -4247,4 +4247,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get transferNoAmountDue =>
       'No amount is due on this order right now. Any new payment shows on the order payments page.';
+
+  @override
+  String get sheetNotSpecified => 'Not specified';
+
+  @override
+  String get sheetYourNote => 'Your note';
+
+  @override
+  String get sheetClose => 'Close';
 }
