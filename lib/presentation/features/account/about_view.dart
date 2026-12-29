@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../widgets/omran_kit.dart';
+import '../../../core/screen_labels.dart';
 
 /// «عن عمران» على السلم: اسم، فقرة تعريف، بيانات الشركة، التطبيق، ولينكات
 /// قانونية. كل المحتوى جاي من الشاشة (WorkshopInfo) — مفيش نص متثبت هنا.
@@ -38,9 +39,10 @@ class AboutOmranView extends StatelessWidget {
       children: [
         Column(
           children: [
-            Text('عمران', style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading)),
+            Text(AppLocalizations.of(context).appTitle,
+                style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading)),
             const SizedBox(height: AppSpace.s2),
-            Text('من عمران للأثاث والتصنيع',
+            Text(aboutTagline(AppLocalizations.of(context)),
                 style: AppText.of(context).caption.copyWith(color: AppColors.muted)),
           ],
         ),

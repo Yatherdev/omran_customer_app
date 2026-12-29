@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 import '../../../../data/quote_repository.dart';
 import '../../../../widgets/app_feedback.dart';
 import '../../quote/quote_history.dart';
+import '../../../../core/screen_labels.dart';
+import '../../../../l10n/app_localizations.dart';
 
 /// Resolves the current quote version for a request and forwards to the
 /// quote document. Used as a fallback when the detail extras lookup has
@@ -63,12 +65,12 @@ class _QuoteDocResolverState extends ConsumerState<QuoteDocResolver> {
           child: OmranBackButton(),
         ),
         leadingWidth: 56,
-        toolbarHeight: 48,title: const Text('عرض السعر')),
+        toolbarHeight: 48,title: Text(AppLocalizations.of(context).quote)),
       body: Center(
         child: _error == null
             ? const CircularProgressIndicator()
             : AppErrorState(
-                title: 'العرض مش متاح دلوقتي',
+                title: quoteUnavailableTitle(AppLocalizations.of(context)),
                 onRetry: () {
                   setState(() => _error = null);
                   _resolve();

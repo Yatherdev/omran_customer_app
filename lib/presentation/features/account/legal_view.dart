@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../core/legal/legal_doc.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/screen_labels.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// ودجت واحد لكل الصفحات القانونية: سياسة الاستبدال، الشروط والأحكام،
 /// سياسة الخصوصية. بياخد [LegalDoc] زي ما هو من `lib/core/legal/` — مفيش نص
@@ -113,9 +115,10 @@ class _OmranLegalViewState extends State<OmranLegalView> {
                   children: [
                     Row(
                       children: [
-                        Text('المحتويات', style: text.sectionTitle.copyWith(color: AppColors.heading)),
+                        Text(AppLocalizations.of(context).contentsLabel,
+                            style: text.sectionTitle.copyWith(color: AppColors.heading)),
                         const SizedBox(width: AppSpace.s8),
-                        Text('${doc.sections.length} أقسام',
+                        Text(sectionsCountLabel(AppLocalizations.of(context), doc.sections.length),
                             style: text.caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.muted)),
                       ],
                     ),

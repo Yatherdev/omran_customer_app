@@ -37,7 +37,7 @@ class FinanceScreen extends ConsumerWidget {
         toolbarHeight: 56,
         backgroundColor: AppColors.surface,
         foregroundColor: AppColors.heading,
-        title: const Text('حسابي المالي'),
+        title: Text(AppLocalizations.of(context).finances),
         centerTitle: true,
       ),
       body: AppRefresh(

@@ -171,7 +171,7 @@ class _Index extends StatelessWidget {
                   .copyWith(color: AppColors.labelSection),
             ),
             const SizedBox(width: AppSpace.s8),
-            Text('${sections.length} أقسام', style: text.caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.muted).copyWith(color: AppColors.muted).copyWith(color: AppColors.muted)),
+            Text(sectionsCountLabel(AppLocalizations.of(context), sections.length), style: text.caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.muted).copyWith(color: AppColors.muted).copyWith(color: AppColors.muted)),
           ],
         ),
         const SizedBox(height: AppSpace.s8),

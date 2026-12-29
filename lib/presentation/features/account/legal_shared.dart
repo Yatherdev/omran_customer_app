@@ -4,6 +4,7 @@ import '../../../core/formatters.dart';
 import '../../../core/legal/legal_content.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/screen_labels.dart';
 
 export '../../../core/legal/legal_content.dart';
 
