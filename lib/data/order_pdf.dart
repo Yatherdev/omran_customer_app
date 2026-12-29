@@ -188,6 +188,37 @@ Future<Uint8List> buildOrderPdf({
     );
   }
 
+  /// رقم الصفحة: اتجاهه LTR مخصوص. في العربي الأرقام العربي-هندية بتتقلب مع
+  /// الشرطة لو الاتجاه RTL، فـ«١ / ٢» تطلع «٢ / ١». علامات العزل (U+2066)
+  /// مالهاش جليف في خط الورقة، فبنحدد اتجاه النص نفسه بدلها.
+  pw.Widget pageCounter(int page, int total,
+          {double size = 6.5, bool b = false}) =>
+      pw.Text(
+        '${formats.digits(page)} / ${formats.digits(total)}',
+        style: t(size, b: b, color: _muted),
+        textDirection: pw.TextDirection.ltr,
+      );
+
+  /// كابشن الصورة مقسوم على الرقم: «صورة» + مسافة + «١». النص الكامل جاي من
+  /// الترجمة، وبنفصل عنده بس، عشان أي لغة تحط الرقم في مكانه.
+  pw.Widget photoCaption(int index) {
+    final n = formats.digits(index);
+    final full = l10n.orderPdfPhotoNo(n);
+    final at = full.indexOf(n);
+    final head = at < 0 ? full : full.substring(0, at).trimRight();
+    final tail = at < 0 ? '' : full.substring(at + n.length).trimLeft();
+    pw.Widget part(String v) => text(v, size: 8, b: true, color: _accent);
+    return pw.Row(
+      children: [
+        if (head.isNotEmpty) part(head),
+        if (head.isNotEmpty) pw.SizedBox(width: 3),
+        part(n),
+        if (tail.isNotEmpty) pw.SizedBox(width: 3),
+        if (tail.isNotEmpty) part(tail),
+      ],
+    );
+  }
+
   /// علامة ✔ مرسومة — مش حرف في خط ممكن يكون مش موجود.
   pw.Widget tick({PdfColor color = PdfColors.white, double size = 8}) =>
       pw.CustomPaint(
@@ -762,18 +793,23 @@ Future<Uint8List> buildOrderPdf({
         decoration: const pw.BoxDecoration(
           border: pw.Border(top: pw.BorderSide(color: _hairline, width: 0.6)),
         ),
+        // رقم الصفحة على اليمين في كل الصفحات وفي اللغتين، زي صفحة المرجع،
+        // عشان ما ينطش من ناحية لناحية بين صفحة وصفحة.
         child: pw.Row(
-          mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
           children: [
-            pw.Expanded(
-              child: text(l10n.orderPdfFooter, size: 6.5, color: _muted),
-            ),
-            pw.SizedBox(width: 10),
-            text(
-              '${formats.digits(page)} / ${formats.digits(totalPages)}',
-              size: 6.5,
-              color: _muted,
-            ),
+            if (formats.isArabic) ...[
+              pageCounter(page, totalPages),
+              pw.SizedBox(width: 10),
+              pw.Expanded(
+                child: text(l10n.orderPdfFooter, size: 6.5, color: _muted),
+              ),
+            ] else ...[
+              pw.Expanded(
+                child: text(l10n.orderPdfFooter, size: 6.5, color: _muted),
+              ),
+              pw.SizedBox(width: 10),
+              pageCounter(page, totalPages),
+            ],
           ],
         ),
       );
@@ -1316,8 +1352,7 @@ Future<Uint8List> buildOrderPdf({
               child: pw.Row(
                 children: [
                   if (rtl) ...[
-                    text('${formats.digits(pageNo)} / ${formats.digits(pages)}',
-                        size: 7.5, b: true, color: _muted),
+                    pageCounter(pageNo, pages, size: 7.5, b: true),
                     pw.SizedBox(width: 10),
                     pw.Expanded(
                       child: text(l10n.orderPdfFooter, size: 7, color: _muted),
@@ -1327,8 +1362,7 @@ Future<Uint8List> buildOrderPdf({
                       child: text(l10n.orderPdfFooter, size: 7, color: _muted),
                     ),
                     pw.SizedBox(width: 10),
-                    text('${formats.digits(pageNo)} / ${formats.digits(pages)}',
-                        size: 7.5, b: true, color: _muted),
+                    pageCounter(pageNo, pages, size: 7.5, b: true),
                   ],
                 ],
               ),
@@ -1461,42 +1495,35 @@ Future<Uint8List> buildOrderPdf({
         build: (ctx) => pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.stretch,
           children: [
+            // الصورة هي اللي بتاخد المساحة الفاضلة، والكابشن والفوتر مكانهم
+            // محجوز تحتها. قبل كده الصورة بكامل عرض الصفحة كانت بتاكل المساحة
+            // كلها فالكابشن كان بيتشال من غير ما حد ياخد باله.
             pw.Expanded(
-              child: pw.Center(
-                child: pw.Column(
-                  mainAxisSize: pw.MainAxisSize.min,
-                  crossAxisAlignment: pw.CrossAxisAlignment.stretch,
-                  children: [
-                    pw.Container(
-                      alignment: pw.Alignment.center,
-                      child: pw.Image(
-                        pw.MemoryImage(photo.bytes),
-                        fit: pw.BoxFit.contain,
-                      ),
-                    ),
-                    pw.SizedBox(height: 7),
-                    pw.Row(
-                      children: [
-                        text(
-                          l10n.orderPdfPhotoNo(formats.digits(i + 1)),
-                          size: 8,
-                          b: true,
-                          color: _accent,
-                        ),
-                        if (photo.note != null) ...[
-                          pw.SizedBox(width: 6),
-                          pw.Expanded(
-                            child: pw.Container(
-                              alignment: pw.Alignment.centerLeft,
-                              child: text(photo.note!, size: 8.5),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ],
+              child: pw.Container(
+                alignment: pw.Alignment.center,
+                child: pw.Image(
+                  pw.MemoryImage(photo.bytes),
+                  fit: pw.BoxFit.contain,
                 ),
               ),
+            ),
+            pw.SizedBox(height: 7),
+            pw.Row(
+              children: [
+                // المشكّل بيبلع المسافة اللي قبل رقم عربي-هندي فبتطلع «صورة١»،
+                // وعلامات الاتجاه مالهاش جليف في خط الورقة. فبنقسم الكابشن:
+                // الكلمة، مسافة محجوزة، الرقم — في اتجاه الصفحة نفسه.
+                photoCaption(i + 1),
+                if (photo.note != null) ...[
+                  pw.SizedBox(width: 6),
+                  pw.Expanded(
+                    child: pw.Container(
+                      alignment: pw.Alignment.centerLeft,
+                      child: text(photo.note!, size: 8.5),
+                    ),
+                  ),
+                ],
+              ],
             ),
             footerRow(totalPages - photos.length + i + 1),
           ],
