@@ -710,7 +710,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get roomNotFoundInRequest => 'الأوضة مش موجودة في الطلب';
 
   @override
-  String get measurementValueInvalid => 'الرقم مش منطقي، راجع المقاس.';
+  String get measurementValueInvalid =>
+      'الرقم مش منطقي، راجع المقاس (من ١٠ لـ٢٠٠٠ سم، أو سيبه فاضي).';
 
   @override
   String get roomKitchen => 'المطبخ';

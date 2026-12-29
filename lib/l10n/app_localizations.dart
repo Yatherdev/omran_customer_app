@@ -1475,7 +1475,7 @@ abstract class AppLocalizations {
   /// No description provided for @measurementValueInvalid.
   ///
   /// In ar, this message translates to:
-  /// **'الرقم مش منطقي، راجع المقاس.'**
+  /// **'الرقم مش منطقي، راجع المقاس (من ١٠ لـ٢٠٠٠ سم، أو سيبه فاضي).'**
   String get measurementValueInvalid;
 
   /// No description provided for @roomKitchen.

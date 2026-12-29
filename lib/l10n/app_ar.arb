@@ -236,7 +236,7 @@
   "savePlacePhotoError": "مش قادرين نحفظ الصورة، جرّب تاني.",
   "requestReadError": "مش قادرين نقرأ الطلب، جرّب تاني.",
   "roomNotFoundInRequest": "الأوضة مش موجودة في الطلب",
-  "measurementValueInvalid": "الرقم مش منطقي، راجع المقاس.",
+  "measurementValueInvalid": "الرقم مش منطقي، راجع المقاس (من ١٠ لـ٢٠٠٠ سم، أو سيبه فاضي).",
   "roomKitchen": "المطبخ",
   "roomBedroom": "أوضة نوم",
   "roomDressing": "دريسنج",

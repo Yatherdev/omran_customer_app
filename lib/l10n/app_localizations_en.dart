@@ -457,7 +457,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get contractPreparingDetails =>
-      'Once the workshop prepares the contract, it will appear here for signing.';
+      'Once the workshop prepares the contract, it will reach you here and you can sign it.';
 
   @override
   String get productionTracking => 'Production tracking';

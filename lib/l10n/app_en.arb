@@ -147,7 +147,7 @@
   "contract": "Offer and contract",
   "signContract": "Sign the contract",
   "contractPreparing": "Contract is being prepared",
-  "contractPreparingDetails": "Once the workshop prepares the contract, it will appear here for signing.",
+  "contractPreparingDetails": "Once the workshop prepares the contract, it will reach you here and you can sign it.",
   "productionTracking": "Production tracking",
   "delivery": "Delivery and warranty",
   "chat": "Chats",
