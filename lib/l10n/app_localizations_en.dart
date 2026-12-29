@@ -4213,4 +4213,20 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get inspectionMeasuresSaveFailedToast =>
       'We cannot save the measurements right now.';
+
+  @override
+  String get chatRatingAlreadyRecorded =>
+      'You have already rated this conversation';
+
+  @override
+  String get chatRatingSaveFailed =>
+      'We cannot save the rating right now. Try again.';
+
+  @override
+  String get chatEmptyGeneral =>
+      'Send your question and the team will answer you here.';
+
+  @override
+  String get chatEmptyExpert =>
+      'Start the conversation with the expert on your order.';
 }

@@ -4119,4 +4119,16 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get inspectionMeasuresSaveFailedToast =>
       'مش قادرين نحفظ المقاسات دلوقتي.';
+
+  @override
+  String get chatRatingAlreadyRecorded => 'التقييم اتسجل قبل كده';
+
+  @override
+  String get chatRatingSaveFailed => 'مش قادرين نسجل التقييم، جرّب تاني.';
+
+  @override
+  String get chatEmptyGeneral => 'ابعت سؤالك وهنرد عليك من الفريق.';
+
+  @override
+  String get chatEmptyExpert => 'ابدأ الكلام مع الخبير المسؤول عن طلبك.';
 }

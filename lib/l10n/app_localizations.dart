@@ -7627,6 +7627,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مش قادرين نحفظ المقاسات دلوقتي.'**
   String get inspectionMeasuresSaveFailedToast;
+
+  /// No description provided for @chatRatingAlreadyRecorded.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقييم اتسجل قبل كده'**
+  String get chatRatingAlreadyRecorded;
+
+  /// No description provided for @chatRatingSaveFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نسجل التقييم، جرّب تاني.'**
+  String get chatRatingSaveFailed;
+
+  /// No description provided for @chatEmptyGeneral.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابعت سؤالك وهنرد عليك من الفريق.'**
+  String get chatEmptyGeneral;
+
+  /// No description provided for @chatEmptyExpert.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ الكلام مع الخبير المسؤول عن طلبك.'**
+  String get chatEmptyExpert;
 }
 
 class _AppLocalizationsDelegate

@@ -1819,5 +1819,9 @@
   "inspectionRequestedToast": "تم إرسال طلب المعاينة، والشركة هتأكد الميعاد.",
   "inspectionTimeConfirmedToast": "اتأكد الميعاد الجديد.",
   "inspectionMeasuresReceivedToast": "وصلتنا مقاساتك، والشركة هتسعّر على أساسها.",
-  "inspectionMeasuresSaveFailedToast": "مش قادرين نحفظ المقاسات دلوقتي."
+  "inspectionMeasuresSaveFailedToast": "مش قادرين نحفظ المقاسات دلوقتي.",
+  "chatRatingAlreadyRecorded": "التقييم اتسجل قبل كده",
+  "chatRatingSaveFailed": "مش قادرين نسجل التقييم، جرّب تاني.",
+  "chatEmptyGeneral": "ابعت سؤالك وهنرد عليك من الفريق.",
+  "chatEmptyExpert": "ابدأ الكلام مع الخبير المسؤول عن طلبك."
 }

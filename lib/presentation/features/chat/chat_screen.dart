@@ -222,8 +222,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
       showOmranToast(
         context,
         already
-            ? 'التقييم اتسجل قبل كده'
-            : 'مش قادرين نسجل التقييم، جرّب تاني.',
+            ? AppLocalizations.of(context).chatRatingAlreadyRecorded
+            : AppLocalizations.of(context).chatRatingSaveFailed,
       );
     }
   }
@@ -271,8 +271,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                         padding: const EdgeInsets.all(AppSpace.x6),
                         child: Text(
                           convData?.type == 'general'
-                              ? 'ابعت سؤالك وهنرد عليك من الفريق.'
-                              : 'ابدأ الكلام مع الخبير المسؤول عن طلبك.',
+                              ? AppLocalizations.of(context).chatEmptyGeneral
+                              : AppLocalizations.of(context).chatEmptyExpert,
                           textAlign: TextAlign.center,
                           style: AppText.of(context).body
                               .copyWith(color: AppColors.body)
