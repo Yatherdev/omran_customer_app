@@ -147,7 +147,13 @@ class _AuthFieldState extends State<AuthField> {
                   style: AppText.of(context).body.copyWith(color: AppColors.body).copyWith(color: AppColors.heading),
                   cursorColor: AppColors.heading,
                   textDirection: widget.ltr ? TextDirection.ltr : null,
-                  textAlign: widget.ltr ? TextAlign.start : TextAlign.end,
+                  // في العربي زي ما هو بالظبط. في الإنجليزي النص بيبدأ من
+                  // الشمال مهما كان نوع الفيلد.
+                  textAlign:
+                      (widget.ltr ||
+                              Directionality.of(context) != TextDirection.rtl)
+                          ? TextAlign.start
+                          : TextAlign.end,
                   decoration: InputDecoration(
                     isCollapsed: true,
                     filled: false,
