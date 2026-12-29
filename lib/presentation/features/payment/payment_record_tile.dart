@@ -26,7 +26,10 @@ Future<void> openPaymentProof(
         .signedProofUrl(proof.storagePath);
     if (!context.mounted) return;
     if (url.isEmpty) {
-      showOmranToast(context, 'مش قادرين نفتح صورة الإثبات دلوقتي، جرّب تاني.');
+      showOmranToast(
+        context,
+        AppLocalizations.of(context).paymentProofOpenFailed,
+      );
       return;
     }
     await openPhotoViewer(context, urls: <String>[url]);
@@ -120,7 +123,9 @@ class PaymentRecordTile extends ConsumerWidget {
               alignment: AlignmentDirectional.centerStart,
               child: _TileTextButton(
                 icon: Icons.file_upload_outlined,
-                label: rejected ? 'ارفع إثبات تاني' : 'ارفع إثبات الدفع',
+                label: rejected
+                    ? AppLocalizations.of(context).paymentProofUploadAgain
+                    : AppLocalizations.of(context).paymentProofUpload,
                 onPressed: onUpload!,
               ),
             ),
@@ -232,7 +237,7 @@ class _ProofBlock extends StatelessWidget {
               child: Text(
                 proof.hasReference
                     ? proof.reference
-                    : 'الإثبات مرفوع، والرقم لسه ما اتسجلش',
+                    : AppLocalizations.of(context).paymentProofNoReferenceYet,
                 textAlign: TextAlign.start,
                 style: text.caption.copyWith(
                   color: proof.hasReference

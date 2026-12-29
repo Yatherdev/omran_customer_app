@@ -4131,4 +4131,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get chatEmptyExpert => 'ابدأ الكلام مع الخبير المسؤول عن طلبك.';
+
+  @override
+  String get paymentProofOpenFailed =>
+      'مش قادرين نفتح صورة الإثبات دلوقتي، جرّب تاني.';
+
+  @override
+  String get paymentProofUploadAgain => 'ارفع إثبات تاني';
+
+  @override
+  String get paymentProofUpload => 'ارفع إثبات الدفع';
+
+  @override
+  String get paymentProofNoReferenceYet =>
+      'الإثبات مرفوع، والرقم لسه ما اتسجلش';
 }

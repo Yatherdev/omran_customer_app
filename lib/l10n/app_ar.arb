@@ -1823,5 +1823,9 @@
   "chatRatingAlreadyRecorded": "التقييم اتسجل قبل كده",
   "chatRatingSaveFailed": "مش قادرين نسجل التقييم، جرّب تاني.",
   "chatEmptyGeneral": "ابعت سؤالك وهنرد عليك من الفريق.",
-  "chatEmptyExpert": "ابدأ الكلام مع الخبير المسؤول عن طلبك."
+  "chatEmptyExpert": "ابدأ الكلام مع الخبير المسؤول عن طلبك.",
+  "paymentProofOpenFailed": "مش قادرين نفتح صورة الإثبات دلوقتي، جرّب تاني.",
+  "paymentProofUploadAgain": "ارفع إثبات تاني",
+  "paymentProofUpload": "ارفع إثبات الدفع",
+  "paymentProofNoReferenceYet": "الإثبات مرفوع، والرقم لسه ما اتسجلش"
 }

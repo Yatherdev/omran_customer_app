@@ -1783,5 +1783,9 @@
   "chatRatingAlreadyRecorded": "You have already rated this conversation",
   "chatRatingSaveFailed": "We cannot save the rating right now. Try again.",
   "chatEmptyGeneral": "Send your question and the team will answer you here.",
-  "chatEmptyExpert": "Start the conversation with the expert on your order."
+  "chatEmptyExpert": "Start the conversation with the expert on your order.",
+  "paymentProofOpenFailed": "We cannot open the proof photo right now. Try again.",
+  "paymentProofUploadAgain": "Upload another proof",
+  "paymentProofUpload": "Upload the payment proof",
+  "paymentProofNoReferenceYet": "The proof is uploaded and the reference is not recorded yet"
 }

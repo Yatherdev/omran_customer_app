@@ -7651,6 +7651,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ابدأ الكلام مع الخبير المسؤول عن طلبك.'**
   String get chatEmptyExpert;
+
+  /// No description provided for @paymentProofOpenFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نفتح صورة الإثبات دلوقتي، جرّب تاني.'**
+  String get paymentProofOpenFailed;
+
+  /// No description provided for @paymentProofUploadAgain.
+  ///
+  /// In ar, this message translates to:
+  /// **'ارفع إثبات تاني'**
+  String get paymentProofUploadAgain;
+
+  /// No description provided for @paymentProofUpload.
+  ///
+  /// In ar, this message translates to:
+  /// **'ارفع إثبات الدفع'**
+  String get paymentProofUpload;
+
+  /// No description provided for @paymentProofNoReferenceYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإثبات مرفوع، والرقم لسه ما اتسجلش'**
+  String get paymentProofNoReferenceYet;
 }
 
 class _AppLocalizationsDelegate

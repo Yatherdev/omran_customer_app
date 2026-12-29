@@ -4229,4 +4229,18 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get chatEmptyExpert =>
       'Start the conversation with the expert on your order.';
+
+  @override
+  String get paymentProofOpenFailed =>
+      'We cannot open the proof photo right now. Try again.';
+
+  @override
+  String get paymentProofUploadAgain => 'Upload another proof';
+
+  @override
+  String get paymentProofUpload => 'Upload the payment proof';
+
+  @override
+  String get paymentProofNoReferenceYet =>
+      'The proof is uploaded and the reference is not recorded yet';
 }
