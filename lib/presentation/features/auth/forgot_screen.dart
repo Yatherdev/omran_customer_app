@@ -36,7 +36,7 @@ class _ForgotScreenState extends ConsumerState<ForgotScreen> {
   Future<void> _send() async {
     if (_loading) return;
     _emailTouched = true;
-    _emailError = emailFieldError(_email.text);
+    _emailError = emailFieldError(_email.text, l10n: AppLocalizations.of(context));
     setState(() {});
     if (_emailError != null) {
       showAuthToast(context, _emailError!);
@@ -61,7 +61,7 @@ class _ForgotScreenState extends ConsumerState<ForgotScreen> {
       );
     } catch (e) {
       if (!mounted) return;
-      final failure = mapAuthError(e);
+      final failure = mapAuthError(e, l10n: AppLocalizations.of(context));
       if (failure.slot == AuthErrorSlot.email) {
         setState(() {
           _loading = false;
@@ -102,7 +102,7 @@ class _ForgotScreenState extends ConsumerState<ForgotScreen> {
             textInputAction: TextInputAction.done,
             onChanged: (_) {
               if (_emailTouched) {
-                _emailError = emailFieldError(_email.text);
+                _emailError = emailFieldError(_email.text, l10n: AppLocalizations.of(context));
               }
               setState(() {});
             },
@@ -110,7 +110,7 @@ class _ForgotScreenState extends ConsumerState<ForgotScreen> {
               if (hasFocus) return;
               setState(() {
                 _emailTouched = true;
-                _emailError = emailFieldError(_email.text);
+                _emailError = emailFieldError(_email.text, l10n: AppLocalizations.of(context));
               });
             },
             onSubmitted: (_) => _send(),

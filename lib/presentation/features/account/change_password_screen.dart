@@ -102,7 +102,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = mapAuthError(e).message;
+        _error = mapAuthError(e, l10n: AppLocalizations.of(context)).message;
       });
     }
   }

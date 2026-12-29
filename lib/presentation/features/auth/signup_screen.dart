@@ -87,7 +87,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
   bool _validate() {
     _nameTouched = _emailTouched = _passwordTouched = _confirmTouched = true;
     _nameError = _nameErrorFor(_name.text);
-    _emailError = emailFieldError(_email.text);
+    _emailError = emailFieldError(_email.text, l10n: AppLocalizations.of(context));
     _passwordError = _passwordErrorFor(_password.text);
     _confirmError = _confirmErrorFor(_confirm.text);
     setState(() {});
@@ -151,7 +151,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
       }
     } on AuthException catch (e) {
       if (!mounted) return;
-      final failure = mapAuthError(e);
+      final failure = mapAuthError(e, l10n: AppLocalizations.of(context));
       String? toastMsg;
       setState(() {
         _loading = false;
@@ -178,7 +178,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
       }
     } catch (e) {
       if (!mounted) return;
-      final msg = mapAuthError(e).message;
+      final msg = mapAuthError(e, l10n: AppLocalizations.of(context)).message;
       setState(() => _loading = false);
       showAuthToast(context, msg);
     }
@@ -201,7 +201,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
       }
     } catch (e) {
       if (!mounted) return;
-      final msg = mapAuthError(e).message;
+      final msg = mapAuthError(e, l10n: AppLocalizations.of(context)).message;
       setState(() => _socialLoading = null);
       showAuthToast(context, msg);
     }
@@ -223,7 +223,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
             _nameError = _nameErrorFor(_name.text);
           }
           if (which == 'email' && _emailTouched) {
-            _emailError = emailFieldError(_email.text);
+            _emailError = emailFieldError(_email.text, l10n: AppLocalizations.of(context));
           }
           if (which == 'password' && _passwordTouched) {
             _passwordError = _passwordErrorFor(_password.text);
@@ -244,7 +244,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
           }
           if (which == 'email') {
             _emailTouched = true;
-            _emailError = emailFieldError(_email.text);
+            _emailError = emailFieldError(_email.text, l10n: AppLocalizations.of(context));
           }
           if (which == 'password') {
             _passwordTouched = true;

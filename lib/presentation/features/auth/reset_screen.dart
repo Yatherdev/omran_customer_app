@@ -92,7 +92,7 @@ class _ResetScreenState extends ConsumerState<ResetScreen> {
       // session refreshed -> router gate swaps to the shell
     } catch (e) {
       if (!mounted) return;
-      final msg = mapAuthError(e).message;
+      final msg = mapAuthError(e, l10n: AppLocalizations.of(context)).message;
       setState(() => _loading = false);
       showAuthToast(context, msg);
     }

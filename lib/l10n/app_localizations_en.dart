@@ -4124,4 +4124,71 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authVPasswordsDiffer => 'The two passwords do not match';
+
+  @override
+  String get authEBadCredentials =>
+      'The email or password is not right. Check both and try again.';
+
+  @override
+  String get authEEmailNotConfirmed =>
+      'This email is not confirmed yet. We sent you a new code.';
+
+  @override
+  String get authERateLimit =>
+      'Too many attempts. Wait a moment and try again.';
+
+  @override
+  String get authEOffline => 'No internet connection. Try again.';
+
+  @override
+  String get authEUnknown => 'Something went wrong. Try again.';
+
+  @override
+  String get authEEmailRegistered =>
+      'This email is already registered. Sign in instead.';
+
+  @override
+  String get authEWeakPassword =>
+      'That password is too weak. Choose a stronger one.';
+
+  @override
+  String get authEForgotSentOn => 'We sent a link to';
+
+  @override
+  String get authENoSuchEmail => 'There is no account with this email.';
+
+  @override
+  String get authESendLater => 'Wait a moment before sending again.';
+
+  @override
+  String get authESendFailed =>
+      'We cannot send the email right now. Try again.';
+
+  @override
+  String get authEWrongCode => 'That code is not right. Try again.';
+
+  @override
+  String get authECodeExpired => 'That code has expired. Ask for a new one.';
+
+  @override
+  String get authETooManyOtp =>
+      'Too many attempts. Wait a minute and try again.';
+
+  @override
+  String get authELinkExpired => 'That link has expired. Ask for a new link.';
+
+  @override
+  String get authEPasswordRejected =>
+      'That password was rejected. Try a different one.';
+
+  @override
+  String get authESamePassword =>
+      'The new password has to be different from the old one.';
+
+  @override
+  String get authESessionEnded => 'Your session ended. Sign in again.';
+
+  @override
+  String get authEProviderOff =>
+      'Google sign-in is not available right now. Use your email and password.';
 }

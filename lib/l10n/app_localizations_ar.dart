@@ -4038,4 +4038,64 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get authVPasswordsDiffer => 'كلمة السرين مش زي بعض';
+
+  @override
+  String get authEBadCredentials =>
+      'بيانات الدخول مش صحيحة. راجع الإيميل وكلمة السر';
+
+  @override
+  String get authEEmailNotConfirmed =>
+      'الإيميل ده لسه مش متأكد منه. بعتنالك كود جديد';
+
+  @override
+  String get authERateLimit => 'محاولات كتير. استنى شوية وجرب تاني';
+
+  @override
+  String get authEOffline => 'مفيش اتصال بالإنترنت. جرب تاني';
+
+  @override
+  String get authEUnknown => 'حصلت مشكلة. جرب تاني';
+
+  @override
+  String get authEEmailRegistered => 'الإيميل ده مسجل قبل كده. سجّل دخول';
+
+  @override
+  String get authEWeakPassword => 'كلمة السر ضعيف. جرب كلمة السر أقوى';
+
+  @override
+  String get authEForgotSentOn => 'بعتنالك رابط على';
+
+  @override
+  String get authENoSuchEmail => 'مفيش إيميل بالعنوان ده';
+
+  @override
+  String get authESendLater => 'استنى شوية قبل ما تبعت تاني';
+
+  @override
+  String get authESendFailed => 'مش قادرين نبعت الإيميل دلوقتي. جرب تاني';
+
+  @override
+  String get authEWrongCode => 'الكود غلط. جرب تاني';
+
+  @override
+  String get authECodeExpired => 'الكود انتهت صلاحيته. اطلب كود جديد';
+
+  @override
+  String get authETooManyOtp => 'محاولات كتير. استنى دقيقة وجرب تاني';
+
+  @override
+  String get authELinkExpired => 'الرابط انتهت صلاحيته. اطلب رابط جديد';
+
+  @override
+  String get authEPasswordRejected => 'كلمة السر مرفوض. جرب كلمة السر تاني';
+
+  @override
+  String get authESamePassword => 'كلمة السر الجديد لازم يختلف عن القديم';
+
+  @override
+  String get authESessionEnded => 'انتهت الجلسة. سجّل دخول تاني';
+
+  @override
+  String get authEProviderOff =>
+      'تسجيل الدخول بجوجل مش متاح دلوقتي. استخدم بريدك وكلمة السر';
 }

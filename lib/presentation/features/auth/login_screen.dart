@@ -43,7 +43,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   bool _validate() {
     _emailTouched = _passwordTouched = true;
-    _emailError = emailFieldError(_email.text);
+    _emailError = emailFieldError(_email.text, l10n: AppLocalizations.of(context));
     _passwordError = _passwordErrorFor(_password.text);
     setState(() {});
     return _emailError == null && _passwordError == null;
@@ -64,7 +64,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       // success: the router gate replaces the auth stack with the shell
     } on AuthException catch (e) {
       if (!mounted) return;
-      final failure = mapAuthError(e);
+      final failure = mapAuthError(e, l10n: AppLocalizations.of(context));
       String? toastMsg;
       setState(() {
         _loading = false;
@@ -93,7 +93,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       }
     } catch (e) {
       if (!mounted) return;
-      final msg = mapAuthError(e).message;
+      final msg = mapAuthError(e, l10n: AppLocalizations.of(context)).message;
       setState(() => _loading = false);
       showAuthToast(context, msg);
     }
@@ -116,7 +116,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       }
     } catch (e) {
       if (mounted) {
-        final msg = mapAuthError(e).message;
+        final msg = mapAuthError(e, l10n: AppLocalizations.of(context)).message;
         setState(() {
           _socialLoading = null;
         });
@@ -150,14 +150,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             prefixIcon: Icons.mail_outline_rounded,
             textInputAction: TextInputAction.next,
             onChanged: (v) {
-              if (_emailTouched) _emailError = emailFieldError(v);
+              if (_emailTouched) _emailError = emailFieldError(v, l10n: AppLocalizations.of(context));
               setState(() {});
             },
             onFocusChange: (hasFocus) {
               if (hasFocus) return;
               setState(() {
                 _emailTouched = true;
-                _emailError = emailFieldError(_email.text);
+                _emailError = emailFieldError(_email.text, l10n: AppLocalizations.of(context));
               });
             },
           ),

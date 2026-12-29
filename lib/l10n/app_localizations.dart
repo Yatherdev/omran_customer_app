@@ -7477,6 +7477,120 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'كلمة السرين مش زي بعض'**
   String get authVPasswordsDiffer;
+
+  /// No description provided for @authEBadCredentials.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيانات الدخول مش صحيحة. راجع الإيميل وكلمة السر'**
+  String get authEBadCredentials;
+
+  /// No description provided for @authEEmailNotConfirmed.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإيميل ده لسه مش متأكد منه. بعتنالك كود جديد'**
+  String get authEEmailNotConfirmed;
+
+  /// No description provided for @authERateLimit.
+  ///
+  /// In ar, this message translates to:
+  /// **'محاولات كتير. استنى شوية وجرب تاني'**
+  String get authERateLimit;
+
+  /// No description provided for @authEOffline.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش اتصال بالإنترنت. جرب تاني'**
+  String get authEOffline;
+
+  /// No description provided for @authEUnknown.
+  ///
+  /// In ar, this message translates to:
+  /// **'حصلت مشكلة. جرب تاني'**
+  String get authEUnknown;
+
+  /// No description provided for @authEEmailRegistered.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإيميل ده مسجل قبل كده. سجّل دخول'**
+  String get authEEmailRegistered;
+
+  /// No description provided for @authEWeakPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة السر ضعيف. جرب كلمة السر أقوى'**
+  String get authEWeakPassword;
+
+  /// No description provided for @authEForgotSentOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعتنالك رابط على'**
+  String get authEForgotSentOn;
+
+  /// No description provided for @authENoSuchEmail.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش إيميل بالعنوان ده'**
+  String get authENoSuchEmail;
+
+  /// No description provided for @authESendLater.
+  ///
+  /// In ar, this message translates to:
+  /// **'استنى شوية قبل ما تبعت تاني'**
+  String get authESendLater;
+
+  /// No description provided for @authESendFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نبعت الإيميل دلوقتي. جرب تاني'**
+  String get authESendFailed;
+
+  /// No description provided for @authEWrongCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكود غلط. جرب تاني'**
+  String get authEWrongCode;
+
+  /// No description provided for @authECodeExpired.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكود انتهت صلاحيته. اطلب كود جديد'**
+  String get authECodeExpired;
+
+  /// No description provided for @authETooManyOtp.
+  ///
+  /// In ar, this message translates to:
+  /// **'محاولات كتير. استنى دقيقة وجرب تاني'**
+  String get authETooManyOtp;
+
+  /// No description provided for @authELinkExpired.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرابط انتهت صلاحيته. اطلب رابط جديد'**
+  String get authELinkExpired;
+
+  /// No description provided for @authEPasswordRejected.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة السر مرفوض. جرب كلمة السر تاني'**
+  String get authEPasswordRejected;
+
+  /// No description provided for @authESamePassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة السر الجديد لازم يختلف عن القديم'**
+  String get authESamePassword;
+
+  /// No description provided for @authESessionEnded.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت الجلسة. سجّل دخول تاني'**
+  String get authESessionEnded;
+
+  /// No description provided for @authEProviderOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الدخول بجوجل مش متاح دلوقتي. استخدم بريدك وكلمة السر'**
+  String get authEProviderOff;
 }
 
 class _AppLocalizationsDelegate

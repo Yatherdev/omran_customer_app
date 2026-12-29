@@ -100,7 +100,7 @@ class _ConfirmScreenState extends ConsumerState<ConfirmScreen> {
       }
     } catch (e) {
       if (!mounted) return;
-      final failure = mapAuthError(e);
+      final failure = mapAuthError(e, l10n: AppLocalizations.of(context));
       String? toastMsg;
       setState(() {
         _loading = false;
@@ -123,7 +123,7 @@ class _ConfirmScreenState extends ConsumerState<ConfirmScreen> {
       await ref.read(authRepositoryProvider).resendSignupOtp(widget.email);
       _restartCountdown();
     } catch (e) {
-      if (mounted) showAuthToast(context, mapAuthError(e).message);
+      if (mounted) showAuthToast(context, mapAuthError(e, l10n: AppLocalizations.of(context)).message);
     }
   }
 

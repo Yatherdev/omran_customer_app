@@ -1,6 +1,8 @@
 /// Strings for the auth screens. No Arabic literal belongs in a widget.
 library;
 
+import '../l10n/app_localizations.dart';
+
 abstract final class AuthStrings {
   // login
   static const loginTitle = 'مرحبًا بعودتك!';
@@ -165,10 +167,12 @@ abstract final class AuthStrings {
 /// وترجع برسالة عامة).
 final RegExp _emailPattern = RegExp(r'^[\w.+-]+@[\w-]+\.[\w.-]{2,}$');
 
-String? emailFieldError(String value) {
+String? emailFieldError(String value, {AppLocalizations? l10n}) {
   final v = value.trim();
-  if (v.isEmpty) return AuthStrings.vEmailEmpty;
-  if (!_emailPattern.hasMatch(v)) return AuthStrings.vEmailInvalid;
+  if (v.isEmpty) return l10n?.authVEmailEmpty ?? AuthStrings.vEmailEmpty;
+  if (!_emailPattern.hasMatch(v)) {
+    return l10n?.authVEmailInvalid ?? AuthStrings.vEmailInvalid;
+  }
   return null;
 }
 
