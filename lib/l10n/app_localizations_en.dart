@@ -4243,4 +4243,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get paymentProofNoReferenceYet =>
       'The proof is uploaded and the reference is not recorded yet';
+
+  @override
+  String get transferNoAmountDue =>
+      'No amount is due on this order right now. Any new payment shows on the order payments page.';
 }

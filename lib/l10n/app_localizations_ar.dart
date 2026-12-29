@@ -4145,4 +4145,8 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get paymentProofNoReferenceYet =>
       'الإثبات مرفوع، والرقم لسه ما اتسجلش';
+
+  @override
+  String get transferNoAmountDue =>
+      'مفيش مبلغ مطلوب على الطلب ده دلوقتي. أي دفعة جديدة هتظهر في صفحة دفعات الطلب.';
 }

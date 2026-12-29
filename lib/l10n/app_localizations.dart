@@ -7675,6 +7675,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الإثبات مرفوع، والرقم لسه ما اتسجلش'**
   String get paymentProofNoReferenceYet;
+
+  /// No description provided for @transferNoAmountDue.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش مبلغ مطلوب على الطلب ده دلوقتي. أي دفعة جديدة هتظهر في صفحة دفعات الطلب.'**
+  String get transferNoAmountDue;
 }
 
 class _AppLocalizationsDelegate

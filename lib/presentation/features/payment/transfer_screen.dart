@@ -156,9 +156,7 @@ class _TransferState extends ConsumerState<TransferInstructionsScreen> {
         appBar: _bar(),
         body: AppEmptyState(
           title: AppLocalizations.of(context).noPaymentDue,
-          message:
-              'مفيش مبلغ مطلوب على الطلب ده دلوقتي. '
-              'أي دفعة جديدة هتظهر في صفحة دفعات الطلب.',
+          message: AppLocalizations.of(context).transferNoAmountDue,
           icon: Icons.payments_outlined,
           actionLabel: AppLocalizations.of(context).requestPayments,
           onAction: () =>

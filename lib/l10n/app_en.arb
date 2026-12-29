@@ -1787,5 +1787,6 @@
   "paymentProofOpenFailed": "We cannot open the proof photo right now. Try again.",
   "paymentProofUploadAgain": "Upload another proof",
   "paymentProofUpload": "Upload the payment proof",
-  "paymentProofNoReferenceYet": "The proof is uploaded and the reference is not recorded yet"
+  "paymentProofNoReferenceYet": "The proof is uploaded and the reference is not recorded yet",
+  "transferNoAmountDue": "No amount is due on this order right now. Any new payment shows on the order payments page."
 }
