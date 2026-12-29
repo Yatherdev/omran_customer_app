@@ -3965,4 +3965,163 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sharePlaceDesignOnly => 'Design only';
+
+  @override
+  String get authActionHide => 'Hide';
+
+  @override
+  String get authActionShow => 'Show';
+
+  @override
+  String get authChangeEmail => 'Change email';
+
+  @override
+  String get authConfirmButton => 'Confirm';
+
+  @override
+  String get authConfirmHeadline1 => 'Enter the code';
+
+  @override
+  String get authConfirmHeadline2 => 'from your email';
+
+  @override
+  String get authConfirmIncomplete => 'Enter the full code';
+
+  @override
+  String get authConfirmPasswordHint => 'Type the password again';
+
+  @override
+  String get authConfirmPasswordLabel => 'Confirm password';
+
+  @override
+  String get authDividerOr => 'or';
+
+  @override
+  String get authFieldNameHint => 'What should we call you?';
+
+  @override
+  String get authFieldPasswordHintSignup => 'At least 8 characters';
+
+  @override
+  String get authForgotHeadline1 => 'Forgot your password?';
+
+  @override
+  String get authForgotHeadline2 => 'we will bring it back';
+
+  @override
+  String get authForgotTagline1 => 'Fast and secure recovery';
+
+  @override
+  String get authForgotTagline2 => 'The reset code arrives in your email';
+
+  @override
+  String get authLoginLink => 'Sign in';
+
+  @override
+  String get authNameLabel => 'Name';
+
+  @override
+  String get authNewPasswordLabel => 'New password';
+
+  @override
+  String get authOpenAppButton => 'Open the app';
+
+  @override
+  String get authPasswordLabel => 'Password';
+
+  @override
+  String get authPasswordRule =>
+      'At least 8 characters, with a number or a symbol';
+
+  @override
+  String get authRememberedItLine => 'Remembered it?';
+
+  @override
+  String get authResendNow => 'Send again';
+
+  @override
+  String get authResendWaiting => 'Didn\'t get the code? Send again in';
+
+  @override
+  String get authResetAfterSaveNote => 'You will be signed in after saving';
+
+  @override
+  String get authResetCtaRecover => 'Send a new link';
+
+  @override
+  String get authResetHeadline1 => 'A new password';
+
+  @override
+  String get authResetHeadline2 => 'make it strong';
+
+  @override
+  String get authResetTitle => 'New password';
+
+  @override
+  String get authSavePasswordButton => 'Save the password';
+
+  @override
+  String get authSendCodeButton => 'Send the recovery link';
+
+  @override
+  String get authSuccessEmailLabel => 'Email';
+
+  @override
+  String get authSuccessHeadline1 => 'Your account is ready';
+
+  @override
+  String get authSuccessHeadline2 => 'Welcome to Omran';
+
+  @override
+  String get authSuccessStateLabel => 'Account status';
+
+  @override
+  String get authSuccessStateValue => 'Active';
+
+  @override
+  String get authTaglineLine1 => 'Furniture made to your measure';
+
+  @override
+  String get authTaglineLine2 => 'and craft that stays with you for years';
+
+  @override
+  String get authTermsAnd => 'and';
+
+  @override
+  String get authTermsPrivacy => 'Privacy policy';
+
+  @override
+  String get authTermsTerms => 'Terms of use';
+
+  @override
+  String get authVConfirmEmpty => 'Confirm the password';
+
+  @override
+  String get authVEmailEmpty => 'Enter your email';
+
+  @override
+  String get authVEmailInvalid =>
+      'That email does not look right. Check the format.';
+
+  @override
+  String get authVNameEmpty => 'Enter your name';
+
+  @override
+  String get authVNameShort => 'That name is too short';
+
+  @override
+  String get authVPasswordChoose => 'Choose a password';
+
+  @override
+  String get authVPasswordEmpty => 'Enter the password';
+
+  @override
+  String get authVPasswordShort => 'The password needs at least 8 characters';
+
+  @override
+  String get authVPasswordWeak =>
+      'The password needs at least 8 characters, with a number or a symbol';
+
+  @override
+  String get authVPasswordsDiffer => 'The two passwords do not match';
 }

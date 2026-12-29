@@ -7,6 +7,7 @@ import '../../../data/auth_error_map.dart';
 import '../../../data/auth_repository.dart';
 import 'auth_ui.dart';
 import '../../../core/theme/theme.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// إعادة تعيين الباسورد. Only works with a live recovery
 /// session; without one it shows the expired-link error and the button becomes
@@ -104,9 +105,9 @@ class _ResetScreenState extends ConsumerState<ResetScreen> {
     if (!hasSession) {
       return AuthScaffold(
         onBack: () => context.go('/auth/login'),
-        head: const AuthHeadline(
-          firstLine: AuthStrings.resetHeadline1,
-          secondLine: AuthStrings.resetHeadline2,
+        head: AuthHeadline(
+          firstLine: AppLocalizations.of(context).authResetHeadline1,
+          secondLine: AppLocalizations.of(context).authResetHeadline2,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -115,7 +116,7 @@ class _ResetScreenState extends ConsumerState<ResetScreen> {
             const AuthLockup(),
             const SizedBox(height: AuthDims.formGapReset),
             AuthPrimaryButton(
-              label: AuthStrings.resetCtaRecover,
+              label: AppLocalizations.of(context).authResetCtaRecover,
               onPressed: () => context.push('/auth/forgot'),
             ),
             const AuthLineError(AuthStrings.eLinkExpired),
@@ -125,9 +126,9 @@ class _ResetScreenState extends ConsumerState<ResetScreen> {
     }
     return AuthScaffold(
       onBack: () => context.go('/auth/login'),
-      head: const AuthHeadline(
-        firstLine: AuthStrings.resetHeadline1,
-        secondLine: AuthStrings.resetHeadline2,
+      head: AuthHeadline(
+        firstLine: AppLocalizations.of(context).authResetHeadline1,
+        secondLine: AppLocalizations.of(context).authResetHeadline2,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -137,13 +138,13 @@ class _ResetScreenState extends ConsumerState<ResetScreen> {
           const SizedBox(height: AuthDims.formGapReset),
           AuthField(
             controller: _newPassword,
-            label: AuthStrings.newPasswordLabel,
+            label: AppLocalizations.of(context).authNewPasswordLabel,
             error: null,
             obscure: true,
             enabled: !_loading,
             showLabel: false,
             prefixIcon: Icons.lock_outline_rounded,
-            hint: AuthStrings.fieldPasswordHintSignup,
+            hint: AppLocalizations.of(context).authFieldPasswordHintSignup,
             textInputAction: TextInputAction.next,
             autofillHints: const <String>[AutofillHints.newPassword],
             onChanged: (_) {
@@ -165,14 +166,14 @@ class _ResetScreenState extends ConsumerState<ResetScreen> {
           const SizedBox(height: AuthDims.fieldGap),
           AuthField(
             controller: _confirm,
-            label: AuthStrings.confirmPasswordLabel,
+            label: AppLocalizations.of(context).authConfirmPasswordLabel,
             error: null,
             obscure: true,
             showPasswordToggle: false,
             enabled: !_loading,
             showLabel: false,
             prefixIcon: Icons.lock_outline_rounded,
-            hint: AuthStrings.confirmPasswordHint,
+            hint: AppLocalizations.of(context).authConfirmPasswordHint,
             textInputAction: TextInputAction.done,
             autofillHints: const <String>[AutofillHints.newPassword],
             onChanged: (_) {
@@ -218,13 +219,13 @@ style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(col
           ),
           const SizedBox(height: AppSpace.x5),
           AuthPrimaryButton(
-            label: AuthStrings.savePasswordButton,
+            label: AppLocalizations.of(context).authSavePasswordButton,
             loading: _loading,
             enabled: !_loading,
             onPressed: _save,
           ),
           const SizedBox(height: AppSpace.x5),
-          const AuthNote(AuthStrings.resetAfterSaveNote),
+          AuthNote(AppLocalizations.of(context).authResetAfterSaveNote),
         ],
       ),
     );

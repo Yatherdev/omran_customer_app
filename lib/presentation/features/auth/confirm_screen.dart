@@ -10,6 +10,7 @@ import '../../../data/auth_error_map.dart';
 import '../../../data/auth_repository.dart';
 import 'auth_ui.dart';
 import '../../../core/theme/theme.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// تأكيد الإيميل. Six-digit code, auto-submit on the sixth
 /// digit after 120 ms, 60 s resend countdown stored as a deadline (not
@@ -81,7 +82,7 @@ class _ConfirmScreenState extends ConsumerState<ConfirmScreen> {
     if (_loading) return;
     if (token.length < 6) {
       // الرسالة توست، ومفيش نص خطأ تحت الخانات.
-      showAuthToast(context, AuthStrings.confirmIncomplete);
+      showAuthToast(context, AppLocalizations.of(context).authConfirmIncomplete);
       return;
     }
     setState(() {
@@ -141,9 +142,9 @@ class _ConfirmScreenState extends ConsumerState<ConfirmScreen> {
 
     return AuthScaffold(
       onBack: () => context.pop(),
-      head: const AuthHeadline(
-        firstLine: AuthStrings.confirmHeadline1,
-        secondLine: AuthStrings.confirmHeadline2,
+      head: AuthHeadline(
+        firstLine: AppLocalizations.of(context).authConfirmHeadline1,
+        secondLine: AppLocalizations.of(context).authConfirmHeadline2,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -177,28 +178,28 @@ style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(col
           Center(
             child: remaining > 0
                 ? Text(
-                    '${AuthStrings.resendWaiting} $countdown',
+                    '${AppLocalizations.of(context).authResendWaiting} $countdown',
                     style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.faint),
                   )
                 : TextButton(
                     onPressed: _resend,
                     child: Text(
-                      AuthStrings.resendNow,
+                      AppLocalizations.of(context).authResendNow,
 style: AppText.of(context).button.copyWith(color: AppColors.heading),
                     ),
                   ),
           ),
           const SizedBox(height: AppSpace.x5),
           AuthPrimaryButton(
-            label: AuthStrings.confirmButton,
+            label: AppLocalizations.of(context).authConfirmButton,
             loading: _loading,
             enabled: !_loading,
             onPressed: _submit,
           ),
           const SizedBox(height: AppSpace.x5),
           AuthFooterLine(
-            question: AuthStrings.rememberedItLine,
-            action: AuthStrings.loginLink,
+            question: AppLocalizations.of(context).authRememberedItLine,
+            action: AppLocalizations.of(context).authLoginLink,
             onAction: () => context.push('/auth/login'),
           ),
           const SizedBox(height: AppSpace.x2),

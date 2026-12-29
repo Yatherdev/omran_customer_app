@@ -10,6 +10,7 @@ import '../../../widgets/app_button.dart';
 import '../../../widgets/app_field.dart';
 import 'account_scaffold.dart';
 import '../../../widgets/omran_dialogs.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// تغيير كلمة السر من جوه الحساب.
 ///
@@ -109,11 +110,11 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
   @override
   Widget build(BuildContext context) {
     return AccountScaffold(
-      title: AuthStrings.resetTitle,
+      title: AppLocalizations.of(context).authResetTitle,
       bottom: Padding(
         padding: const EdgeInsets.all(AppSpace.screenPadding),
         child: AppButton(
-          label: AuthStrings.savePasswordButton,
+          label: AppLocalizations.of(context).authSavePasswordButton,
           loading: _loading,
           onPressed: _save,
         ),
@@ -135,7 +136,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
               children: [
                 AppTextField(
                   controller: _current,
-                  label: AuthStrings.passwordLabel,
+                  label: AppLocalizations.of(context).authPasswordLabel,
                   errorText: _currentError,
                   obscureText: true,
                   enabled: !_loading,
@@ -146,7 +147,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                 const SizedBox(height: AppSpace.x4),
                 AppTextField(
                   controller: _newPassword,
-                  label: AuthStrings.newPasswordLabel,
+                  label: AppLocalizations.of(context).authNewPasswordLabel,
                   helperText: AuthStrings.passwordRule,
                   errorText: _newError,
                   obscureText: true,
@@ -158,7 +159,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                 const SizedBox(height: AppSpace.x4),
                 AppTextField(
                   controller: _confirm,
-                  label: AuthStrings.confirmPasswordLabel,
+                  label: AppLocalizations.of(context).authConfirmPasswordLabel,
                   errorText: _confirmError,
                   obscureText: true,
                   enabled: !_loading,

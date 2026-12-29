@@ -4,10 +4,10 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import '../../../../core/auth_strings.dart';
 
 import '../auth_ui.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../../l10n/app_localizations.dart';
 
 
 /// The approved lockup reveal: the orange tile fades in behind the ink
@@ -179,25 +179,26 @@ class AuthHeadline extends StatelessWidget {
 class AuthTagline extends StatelessWidget {
   const AuthTagline({
     super.key,
-    this.line1 = AuthStrings.taglineLine1,
-    this.line2 = AuthStrings.taglineLine2,
+    this.line1,
+    this.line2,
   });
 
-  final String line1;
-  final String line2;
+  /// فاضيين = النص بلغة العميل من الـARB.
+  final String? line1;
+  final String? line2;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: <Widget>[
         Text(
-          line1,
+          line1 ?? AppLocalizations.of(context).authTaglineLine1,
           textAlign: TextAlign.center,
           style: AppText.of(context).cardTitle.copyWith(color: AppColors.heading),
         ),
         const SizedBox(height: AuthDims.taglineLineGap),
         Text(
-          line2,
+          line2 ?? AppLocalizations.of(context).authTaglineLine2,
           textAlign: TextAlign.center,
           style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.faint),
         ),
@@ -394,11 +395,11 @@ class AuthTermsLine extends StatelessWidget {
       TextSpan(
         style: _style(context),
         children: [
-          TextSpan(text: '${AuthStrings.termsPrefix} '),
+          TextSpan(text: '${AppLocalizations.of(context).termsPrefix} '),
           WidgetSpan(
             child: GestureDetector(
               onTap: onTerms,
-              child: Text(AuthStrings.termsTerms,
+              child: Text(AppLocalizations.of(context).authTermsTerms,
                   style: _style(context).copyWith(
                       color: AppColors.brandOrange,
                       decoration: TextDecoration.underline,
@@ -406,11 +407,11 @@ class AuthTermsLine extends StatelessWidget {
                       decorationThickness: 1)),
             ),
           ),
-          const TextSpan(text: ' ${AuthStrings.termsAnd} '),
+          TextSpan(text: ' ${AppLocalizations.of(context).authTermsAnd} '),
           WidgetSpan(
             child: GestureDetector(
               onTap: onPrivacy,
-              child: Text(AuthStrings.termsPrivacy,
+              child: Text(AppLocalizations.of(context).authTermsPrivacy,
                   style: _style(context).copyWith(
                       color: AppColors.brandOrange,
                       decoration: TextDecoration.underline,

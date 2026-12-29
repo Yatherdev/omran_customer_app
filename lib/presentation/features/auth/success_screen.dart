@@ -3,10 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../data/auth_repository.dart';
-import '../../../core/auth_strings.dart';
 import 'auth_ui.dart';
 import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// The account exists and the address is confirmed. The approved screen puts
 /// the lockup first, then the walnut check circle, then the headline: the check
@@ -74,9 +74,9 @@ class SuccessScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: AuthDims.successCheckGap),
-          const AuthHeadline(
-            firstLine: AuthStrings.successHeadline1,
-            secondLine: AuthStrings.successHeadline2,
+          AuthHeadline(
+            firstLine: AppLocalizations.of(context).authSuccessHeadline1,
+            secondLine: AppLocalizations.of(context).authSuccessHeadline2,
             centered: true,
           ),
           const SizedBox(height: AuthDims.successSectionGap),
@@ -95,7 +95,7 @@ class SuccessScreen extends ConsumerWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: <Widget>[
                       Text(
-                        AuthStrings.successEmailLabel,
+                        AppLocalizations.of(context).authSuccessEmailLabel,
 style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.fieldLabel),
                       ),
                       Flexible(
@@ -120,11 +120,11 @@ style: AppText.of(context).button.copyWith(color: AppColors.heading),
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: <Widget>[
                         Text(
-                          AuthStrings.successStateLabel,
+                          AppLocalizations.of(context).authSuccessStateLabel,
 style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.fieldLabel),
                         ),
                         Text(
-                          AuthStrings.successStateValue,
+                          AppLocalizations.of(context).authSuccessStateValue,
 style: AppText.of(context).button.copyWith(color: AppColors.heading).copyWith(color: AppColors.success),
                         ),
                       ],
@@ -135,7 +135,7 @@ style: AppText.of(context).button.copyWith(color: AppColors.heading).copyWith(co
             ),
           const SizedBox(height: AuthDims.successSectionGap),
           AuthPrimaryButton(
-            label: AuthStrings.openAppButton,
+            label: AppLocalizations.of(context).authOpenAppButton,
             onPressed: () => context.go('/home'),
           ),
         ],

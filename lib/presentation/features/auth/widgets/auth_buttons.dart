@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/auth_strings.dart';
 
 import '../auth_ui.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../../l10n/app_localizations.dart';
 
 
 /// The one walnut button. Never disabled-by-validation: screens validate on
@@ -95,7 +95,7 @@ class AuthOrDivider extends StatelessWidget {
         const Expanded(child: _Hairline()),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: AuthDims.orPad),
-          child: Text(AuthStrings.dividerOr,
+          child: Text(AppLocalizations.of(context).authDividerOr,
               style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.faint)),
         ),
         const Expanded(child: _Hairline()),

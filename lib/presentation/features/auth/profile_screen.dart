@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/app_failure.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../../core/auth_strings.dart';
 import '../../../core/phone.dart';
 import '../../../data/auth_repository.dart';
 import 'auth_ui.dart';
@@ -151,12 +150,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           const SizedBox(height: AuthDims.taglineGapSignup),
           AuthField(
             controller: _nameController,
-            label: AuthStrings.nameLabel,
+            label: AppLocalizations.of(context).authNameLabel,
             error: _nameError,
             enabled: !_loading,
             showLabel: false,
             prefixIcon: Icons.person_outline_rounded,
-            hint: AuthStrings.fieldNameHint,
+            hint: AppLocalizations.of(context).authFieldNameHint,
             textInputAction: TextInputAction.next,
             onFocusChange: (f) {
               if (!f && _nameError != null) {

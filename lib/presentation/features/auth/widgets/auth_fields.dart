@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/auth_strings.dart';
 
 import '../auth_ui.dart';
 import '../../../../core/theme/theme.dart';
@@ -176,7 +175,7 @@ class _AuthFieldState extends State<AuthField> {
                     height: AuthDims.touchTarget,
                     child: Center(
                       child: Text(
-                        _obscured ? AuthStrings.actionShow : AuthStrings.actionHide,
+                        _obscured ? AppLocalizations.of(context).authActionShow : AppLocalizations.of(context).authActionHide,
                         style: AppText.of(context).body.copyWith(color: AppColors.body).copyWith(color: AppColors.fieldLabel),
                       ),
                     ),

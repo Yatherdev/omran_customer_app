@@ -7165,6 +7165,318 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تصميم بس'**
   String get sharePlaceDesignOnly;
+
+  /// No description provided for @authActionHide.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء'**
+  String get authActionHide;
+
+  /// No description provided for @authActionShow.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار'**
+  String get authActionShow;
+
+  /// No description provided for @authChangeEmail.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير الإيميل'**
+  String get authChangeEmail;
+
+  /// No description provided for @authConfirmButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد'**
+  String get authConfirmButton;
+
+  /// No description provided for @authConfirmHeadline1.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب الكود'**
+  String get authConfirmHeadline1;
+
+  /// No description provided for @authConfirmHeadline2.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي وصلك'**
+  String get authConfirmHeadline2;
+
+  /// No description provided for @authConfirmIncomplete.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل الكود كاملًا'**
+  String get authConfirmIncomplete;
+
+  /// No description provided for @authConfirmPasswordHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب كلمة السر تاني'**
+  String get authConfirmPasswordHint;
+
+  /// No description provided for @authConfirmPasswordLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد كلمة السر'**
+  String get authConfirmPasswordLabel;
+
+  /// No description provided for @authDividerOr.
+  ///
+  /// In ar, this message translates to:
+  /// **'أو'**
+  String get authDividerOr;
+
+  /// No description provided for @authFieldNameHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم اللي تحب نناديك بيه'**
+  String get authFieldNameHint;
+
+  /// No description provided for @authFieldPasswordHintSignup.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة السر من ٨ أحرف'**
+  String get authFieldPasswordHintSignup;
+
+  /// No description provided for @authForgotHeadline1.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسيت كلمة السر؟'**
+  String get authForgotHeadline1;
+
+  /// No description provided for @authForgotHeadline2.
+  ///
+  /// In ar, this message translates to:
+  /// **'هنرجّعها لك'**
+  String get authForgotHeadline2;
+
+  /// No description provided for @authForgotTagline1.
+  ///
+  /// In ar, this message translates to:
+  /// **'استرجاع آمن وسريع'**
+  String get authForgotTagline1;
+
+  /// No description provided for @authForgotTagline2.
+  ///
+  /// In ar, this message translates to:
+  /// **'كود التغيير بيوصلك على إيميلك'**
+  String get authForgotTagline2;
+
+  /// No description provided for @authLoginLink.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل دخول'**
+  String get authLoginLink;
+
+  /// No description provided for @authNameLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم'**
+  String get authNameLabel;
+
+  /// No description provided for @authNewPasswordLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة السر الجديدة'**
+  String get authNewPasswordLabel;
+
+  /// No description provided for @authOpenAppButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح التطبيق'**
+  String get authOpenAppButton;
+
+  /// No description provided for @authPasswordLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة السر'**
+  String get authPasswordLabel;
+
+  /// No description provided for @authPasswordRule.
+  ///
+  /// In ar, this message translates to:
+  /// **'لازم 8 حروف على الأقل، وفيها رقم أو رمز'**
+  String get authPasswordRule;
+
+  /// No description provided for @authRememberedItLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتكرتها؟'**
+  String get authRememberedItLine;
+
+  /// No description provided for @authResendNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابعت تاني'**
+  String get authResendNow;
+
+  /// No description provided for @authResendWaiting.
+  ///
+  /// In ar, this message translates to:
+  /// **'مبعتناش الكود؟ ابعت تاني بعد'**
+  String get authResendWaiting;
+
+  /// No description provided for @authResetAfterSaveNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'هترجع تسجل دخول بعد الحفظ'**
+  String get authResetAfterSaveNote;
+
+  /// No description provided for @authResetCtaRecover.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابعت رابط جديد'**
+  String get authResetCtaRecover;
+
+  /// No description provided for @authResetHeadline1.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة سر جديدة'**
+  String get authResetHeadline1;
+
+  /// No description provided for @authResetHeadline2.
+  ///
+  /// In ar, this message translates to:
+  /// **'خليها قوية'**
+  String get authResetHeadline2;
+
+  /// No description provided for @authResetTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة السر جديد'**
+  String get authResetTitle;
+
+  /// No description provided for @authSavePasswordButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ كلمة السر'**
+  String get authSavePasswordButton;
+
+  /// No description provided for @authSendCodeButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابعت رابط الاستعادة'**
+  String get authSendCodeButton;
+
+  /// No description provided for @authSuccessEmailLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإيميل'**
+  String get authSuccessEmailLabel;
+
+  /// No description provided for @authSuccessHeadline1.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابك اتعمل'**
+  String get authSuccessHeadline1;
+
+  /// No description provided for @authSuccessHeadline2.
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلاً بيك في عمران'**
+  String get authSuccessHeadline2;
+
+  /// No description provided for @authSuccessStateLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'حالة الحساب'**
+  String get authSuccessStateLabel;
+
+  /// No description provided for @authSuccessStateValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفعّل'**
+  String get authSuccessStateValue;
+
+  /// No description provided for @authTaglineLine1.
+  ///
+  /// In ar, this message translates to:
+  /// **'أثاث بيتعمل على مقاسك'**
+  String get authTaglineLine1;
+
+  /// No description provided for @authTaglineLine2.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصنعة تفضل معاك سنين'**
+  String get authTaglineLine2;
+
+  /// No description provided for @authTermsAnd.
+  ///
+  /// In ar, this message translates to:
+  /// **'و'**
+  String get authTermsAnd;
+
+  /// No description provided for @authTermsPrivacy.
+  ///
+  /// In ar, this message translates to:
+  /// **'سياسة الخصوصية'**
+  String get authTermsPrivacy;
+
+  /// No description provided for @authTermsTerms.
+  ///
+  /// In ar, this message translates to:
+  /// **'شروط الاستخدام'**
+  String get authTermsTerms;
+
+  /// No description provided for @authVConfirmEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكّد كلمة السر'**
+  String get authVConfirmEmpty;
+
+  /// No description provided for @authVEmailEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب إيميلك'**
+  String get authVEmailEmpty;
+
+  /// No description provided for @authVEmailInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإيميل مش مظبوط — اتأكد من الصيغة.'**
+  String get authVEmailInvalid;
+
+  /// No description provided for @authVNameEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسمك'**
+  String get authVNameEmpty;
+
+  /// No description provided for @authVNameShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم قصير جدًا'**
+  String get authVNameShort;
+
+  /// No description provided for @authVPasswordChoose.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار كلمة السر'**
+  String get authVPasswordChoose;
+
+  /// No description provided for @authVPasswordEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب كلمة السر'**
+  String get authVPasswordEmpty;
+
+  /// No description provided for @authVPasswordShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة السر لازم ٨ أحرف على الأقل'**
+  String get authVPasswordShort;
+
+  /// No description provided for @authVPasswordWeak.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة السر لازم ٨ حروف على الأقل، وفيها رقم أو رمز'**
+  String get authVPasswordWeak;
+
+  /// No description provided for @authVPasswordsDiffer.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة السرين مش زي بعض'**
+  String get authVPasswordsDiffer;
 }
 
 class _AppLocalizationsDelegate

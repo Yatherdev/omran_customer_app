@@ -3881,4 +3881,161 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sharePlaceDesignOnly => 'تصميم بس';
+
+  @override
+  String get authActionHide => 'إخفاء';
+
+  @override
+  String get authActionShow => 'إظهار';
+
+  @override
+  String get authChangeEmail => 'تغيير الإيميل';
+
+  @override
+  String get authConfirmButton => 'تأكيد';
+
+  @override
+  String get authConfirmHeadline1 => 'اكتب الكود';
+
+  @override
+  String get authConfirmHeadline2 => 'اللي وصلك';
+
+  @override
+  String get authConfirmIncomplete => 'أدخل الكود كاملًا';
+
+  @override
+  String get authConfirmPasswordHint => 'اكتب كلمة السر تاني';
+
+  @override
+  String get authConfirmPasswordLabel => 'تأكيد كلمة السر';
+
+  @override
+  String get authDividerOr => 'أو';
+
+  @override
+  String get authFieldNameHint => 'الاسم اللي تحب نناديك بيه';
+
+  @override
+  String get authFieldPasswordHintSignup => 'كلمة السر من ٨ أحرف';
+
+  @override
+  String get authForgotHeadline1 => 'نسيت كلمة السر؟';
+
+  @override
+  String get authForgotHeadline2 => 'هنرجّعها لك';
+
+  @override
+  String get authForgotTagline1 => 'استرجاع آمن وسريع';
+
+  @override
+  String get authForgotTagline2 => 'كود التغيير بيوصلك على إيميلك';
+
+  @override
+  String get authLoginLink => 'سجّل دخول';
+
+  @override
+  String get authNameLabel => 'الاسم';
+
+  @override
+  String get authNewPasswordLabel => 'كلمة السر الجديدة';
+
+  @override
+  String get authOpenAppButton => 'افتح التطبيق';
+
+  @override
+  String get authPasswordLabel => 'كلمة السر';
+
+  @override
+  String get authPasswordRule => 'لازم 8 حروف على الأقل، وفيها رقم أو رمز';
+
+  @override
+  String get authRememberedItLine => 'افتكرتها؟';
+
+  @override
+  String get authResendNow => 'ابعت تاني';
+
+  @override
+  String get authResendWaiting => 'مبعتناش الكود؟ ابعت تاني بعد';
+
+  @override
+  String get authResetAfterSaveNote => 'هترجع تسجل دخول بعد الحفظ';
+
+  @override
+  String get authResetCtaRecover => 'ابعت رابط جديد';
+
+  @override
+  String get authResetHeadline1 => 'كلمة سر جديدة';
+
+  @override
+  String get authResetHeadline2 => 'خليها قوية';
+
+  @override
+  String get authResetTitle => 'كلمة السر جديد';
+
+  @override
+  String get authSavePasswordButton => 'احفظ كلمة السر';
+
+  @override
+  String get authSendCodeButton => 'ابعت رابط الاستعادة';
+
+  @override
+  String get authSuccessEmailLabel => 'الإيميل';
+
+  @override
+  String get authSuccessHeadline1 => 'حسابك اتعمل';
+
+  @override
+  String get authSuccessHeadline2 => 'أهلاً بيك في عمران';
+
+  @override
+  String get authSuccessStateLabel => 'حالة الحساب';
+
+  @override
+  String get authSuccessStateValue => 'مفعّل';
+
+  @override
+  String get authTaglineLine1 => 'أثاث بيتعمل على مقاسك';
+
+  @override
+  String get authTaglineLine2 => 'وصنعة تفضل معاك سنين';
+
+  @override
+  String get authTermsAnd => 'و';
+
+  @override
+  String get authTermsPrivacy => 'سياسة الخصوصية';
+
+  @override
+  String get authTermsTerms => 'شروط الاستخدام';
+
+  @override
+  String get authVConfirmEmpty => 'أكّد كلمة السر';
+
+  @override
+  String get authVEmailEmpty => 'اكتب إيميلك';
+
+  @override
+  String get authVEmailInvalid => 'الإيميل مش مظبوط — اتأكد من الصيغة.';
+
+  @override
+  String get authVNameEmpty => 'اكتب اسمك';
+
+  @override
+  String get authVNameShort => 'الاسم قصير جدًا';
+
+  @override
+  String get authVPasswordChoose => 'اختار كلمة السر';
+
+  @override
+  String get authVPasswordEmpty => 'اكتب كلمة السر';
+
+  @override
+  String get authVPasswordShort => 'كلمة السر لازم ٨ أحرف على الأقل';
+
+  @override
+  String get authVPasswordWeak =>
+      'كلمة السر لازم ٨ حروف على الأقل، وفيها رقم أو رمز';
+
+  @override
+  String get authVPasswordsDiffer => 'كلمة السرين مش زي بعض';
 }
