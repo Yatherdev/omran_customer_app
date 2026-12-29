@@ -1188,10 +1188,12 @@ Future<Uint8List> buildOrderPdf({
       }
     }
 
-    for (final r in rooms) {
-      if (r.room.notes.trim().isEmpty) continue;
+    // الملاحظات آخر بلوك، وصندوقها بيمدّ لآخر خط في الصفحة: مفيش فراغ
+    // ميت تحت آخر بلوك. الصندوق بيفضل بنفس الشكل لو الملاحظة فاضية.
+    for (var i = 0; i < rooms.length; i++) {
       body.add(refSectionTitle(l10n.orderPdfNotes));
-      body.add(refNotes(r.room));
+      final box = refNotes(rooms[i].room);
+      body.add(i == rooms.length - 1 ? pw.Expanded(child: box) : box);
     }
 
     return pw.Page(
