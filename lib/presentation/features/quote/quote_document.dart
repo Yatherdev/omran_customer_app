@@ -220,6 +220,7 @@ class QuoteDocumentData {
     required this.balanceEgp,
     required this.vatNote,
     required this.terms,
+    this.termsEn = const <String>[],
     required this.exclusions,
     required this.history,
     required this.versionStatus,
@@ -263,6 +264,16 @@ class QuoteDocumentData {
   final double? balanceEgp;
   final String vatNote;
   final List<String> terms;
+
+  /// نفس البنود بالإنجليزي. فاضية = الورشة لسه مكاتبتهاش، والقايمة بترجع
+  /// للعربي زي ما هو.
+  final List<String> termsEn;
+
+  /// البنود بلغة العميل: الإنجليزي لو موجود، وإلا العربي.
+  List<String> termsFor(AppLocalizations l10n) {
+    final isArabic = AppFormats.of(l10n.localeName).isArabic;
+    return (!isArabic && termsEn.isNotEmpty) ? termsEn : terms;
+  }
   final String exclusions;
   final List<QuoteDocHistoryRow> history;
 
@@ -333,6 +344,8 @@ class QuoteDocumentData {
         items.fold<double>(0, (sum, line) => sum + line.amount);
     final rawMaterials = (quote['materials'] as List?) ?? const [];
     final rawTerms = (quote['terms'] as List?) ?? const [];
+    // الشروط بالإنجليزي بتيجي في نفس الشكل؛ فاضية = الورشة لسه مكاتبتهاش.
+    final rawTermsEn = (quote['terms_en'] as List?) ?? const [];
     return QuoteDocumentData(
       offerNumber: (quote['offer_number'] as String? ?? ''),
       roomName: (quote['room_name'] as String? ?? '').trim(),
@@ -362,6 +375,7 @@ class QuoteDocumentData {
       balanceEgp: asDoubleOrNull(quote['balance_egp']),
       vatNote: (quote['vat_note'] as String? ?? '').trim(),
       terms: [for (final t in rawTerms) t.toString()],
+      termsEn: [for (final t in rawTermsEn) t.toString()],
       exclusions: (quote['exclusions'] as String? ?? '').trim(),
       history: [
         for (final h in history)
@@ -497,7 +511,7 @@ class QuoteDocument extends StatelessWidget {
               ),
             ),
           ],
-          if (d.terms.isNotEmpty) ...[
+          if (d.termsFor(AppLocalizations.of(context)).isNotEmpty) ...[
             const SizedBox(height: 9.02),
             KeyedSubtree(
               key: termsKey,
@@ -506,7 +520,7 @@ class QuoteDocument extends StatelessWidget {
                 children: [
                   _SectionLabel(text: AppLocalizations.of(context).termsAndConditions),
                   const SizedBox(height: 5.26),
-                  _Terms(terms: d.terms),
+                  _Terms(terms: d.termsFor(AppLocalizations.of(context))),
                   if (d.exclusions.isNotEmpty) ...[
                     const SizedBox(height: 7.52),
                     _Excluded(text: d.exclusions),

@@ -55,6 +55,7 @@ class PaymentRepository {
       depositEgp: asDoubleOrNull(j['deposit_egp']),
       balanceEgp: asDoubleOrNull(j['balance_egp']),
       termsAr: j['terms_ar'] as String?,
+      termsEn: j['terms_en'] as String?,
       issuerName: j['issuer_name'] as String? ?? '',
       status: j['status'] as String? ?? '',
       versionStatus: j['version_status'] as String? ?? '',
@@ -300,6 +301,7 @@ class QuoteSnapshot {
     required this.depositEgp,
     required this.balanceEgp,
     required this.termsAr,
+    this.termsEn,
     this.issuerName = '',
     required this.status,
     required this.versionStatus,
@@ -347,6 +349,17 @@ class QuoteSnapshot {
   final double? depositEgp;
   final double? balanceEgp;
   final String? termsAr;
+
+  /// الشروط بالإنجليزي لو الورشة كتبتها. null = لسه متكتبتش.
+  final String? termsEn;
+
+  /// نص الشروط بلغة العميل: الإنجليزي لو موجود، وإلا العربي زي ما هو.
+  String? termsFor({required bool isArabic}) {
+    final en = termsEn?.trim();
+    if (!isArabic && en != null && en.isNotEmpty) return en;
+    final ar = termsAr?.trim();
+    return (ar == null || ar.isEmpty) ? null : ar;
+  }
   final String issuerName;
   final String status;
   final String versionStatus;

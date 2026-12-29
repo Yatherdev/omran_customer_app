@@ -44,8 +44,12 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
   /// الزرار مقفول لحد ما العميل يوافق على الشروط.
   bool get _canPay => _terms && !_busy;
 
-  /// نص الشروط زي ما جه من الداتابيز (`quote_terms_ar`).
-  String get _termsText => (widget.snapshot.termsAr ?? '').trim();
+  /// نص الشروط زي ما جه من الداتابيز: الإنجليزي لو الورشة كتبته، وإلا
+  /// العربي (`quote_terms_ar`) زي ما هو.
+  String get _termsText {
+    final formats = AppFormats.of(AppLocalizations.of(context).localeName);
+    return (widget.snapshot.termsFor(isArabic: formats.isArabic) ?? '').trim();
+  }
 
   /// طرق الدفع: المعرّف بس هو اللي بيتبعت، والاسم والوصف من الـARB.
   static const _methods = <({String id, bool fastest})>[
