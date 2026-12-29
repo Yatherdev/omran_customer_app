@@ -7111,6 +7111,54 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'طلبك'**
   String get shareRequestFallback;
+
+  /// No description provided for @orderPdfWholeOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب كله'**
+  String get orderPdfWholeOrder;
+
+  /// No description provided for @orderPdfNotAnswered.
+  ///
+  /// In ar, this message translates to:
+  /// **'من غير إجابة'**
+  String get orderPdfNotAnswered;
+
+  /// Sub-heading on the request sheet: the answers the customer chose.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختياراتك'**
+  String get orderPdfChoices;
+
+  /// Caption under a photo on the request sheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة {n}'**
+  String orderPdfPhotoNo(String n);
+
+  /// Place state as it reads on the request sheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاهز للقياس'**
+  String get sharePlaceReady;
+
+  /// Place state as it reads on the request sheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه بيتشطب'**
+  String get sharePlaceFinishing;
+
+  /// Place state as it reads on the request sheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحت الإنشاء'**
+  String get sharePlaceUnderConstruction;
+
+  /// Place state as it reads on the request sheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصميم بس'**
+  String get sharePlaceDesignOnly;
 }
 
 class _AppLocalizationsDelegate

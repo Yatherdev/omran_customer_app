@@ -8,6 +8,7 @@
 library;
 
 import '../core/formatters.dart';
+import '../l10n/app_localizations.dart';
 import 'models.dart';
 
 /// مصدر المقاس زي ما العميل شافه.
@@ -23,6 +24,17 @@ String sharePlaceReadyLabel(String? value) => switch (value) {
       'finishing' => 'لسه بيتشطب',
       'under_construction' => 'تحت الإنشاء',
       'design_only' => 'تصميم بس',
+      _ => '',
+    };
+
+/// نفس الحالات الأربعة بالإنجليزي. العربي بيفضل زي ما هو في
+/// `sharePlaceReadyLabel` حرف بحرف.
+String sharePlaceReadyLabelEn(AppLocalizations l10n, String? value) =>
+    switch (value) {
+      'ready' => l10n.sharePlaceReady,
+      'finishing' => l10n.sharePlaceFinishing,
+      'under_construction' => l10n.sharePlaceUnderConstruction,
+      'design_only' => l10n.sharePlaceDesignOnly,
       _ => '',
     };
 
@@ -68,6 +80,14 @@ class ShareRoom {
     required this.fields,
     required this.photos,
     this.placeReady = '',
+    this.placeReadyCode = '',
+    this.style = '',
+    this.needs = const <String>[],
+    this.doors = '',
+    this.storage = const <String>[],
+    this.appliances = const <String>[],
+    this.chairs = 0,
+    this.level = '',
   });
 
   final String name;
@@ -76,8 +96,34 @@ class ShareRoom {
   final List<SharePhoto> photos;
   final String placeReady;
 
+  /// نفس الحالة بالكود المخزّن (ready · finishing · under_construction ·
+  /// design_only) — الورقة الإنجليزية بتقرا منه.
+  final String placeReadyCode;
+
+  /// باقي إجابات العميل على الأوضة — نصوص مخزّنة زي ما هي، والترجمة بتاعة
+  /// العرض بتحصل في الخرايط اللي بره.
+  final String style;
+  final List<String> needs;
+  final String doors;
+  final List<String> storage;
+  final List<String> appliances;
+  final int chairs;
+  final String level;
+
+  bool get hasAnswers =>
+      style.trim().isNotEmpty ||
+      needs.isNotEmpty ||
+      doors.trim().isNotEmpty ||
+      storage.isNotEmpty ||
+      appliances.isNotEmpty ||
+      chairs > 0 ||
+      level.trim().isNotEmpty;
+
   bool get hasContent =>
-      fields.isNotEmpty || notes.trim().isNotEmpty || photos.isNotEmpty;
+      fields.isNotEmpty ||
+      notes.trim().isNotEmpty ||
+      photos.isNotEmpty ||
+      hasAnswers;
 }
 
 /// الورقة كاملة.
@@ -86,6 +132,12 @@ class ShareSheet {
     required this.orderNumber,
     required this.section,
     required this.rooms,
+    this.priorities = const <String>[],
+    this.budgetBand = '',
+    this.budgetMin,
+    this.budgetMax,
+    this.customerName = '',
+    this.customerPhone = '',
   });
 
   final String orderNumber;
@@ -94,6 +146,14 @@ class ShareSheet {
   final String section;
 
   final List<ShareRoom> rooms;
+
+  /// أسئلة الطلب كله: الأولويات والميزانية واللي كتبه العميل بنفسه.
+  final List<String> priorities;
+  final String budgetBand;
+  final int? budgetMin;
+  final int? budgetMax;
+  final String customerName;
+  final String customerPhone;
 
   int get fieldCount =>
       rooms.fold<int>(0, (sum, room) => sum + room.fields.length);
@@ -167,11 +227,20 @@ ShareSheet buildShareSheet({
         row['place_ready'],
         payload?['place_ready'],
       ]);
+      final answers = _answersOf(payload, requestPayload?['level']);
       rooms.add(
         ShareRoom(
           name: name,
           notes: notes,
           placeReady: sharePlaceReadyLabel(ready),
+          placeReadyCode: ready,
+          style: answers['style']! as String,
+          needs: answers['needs']! as List<String>,
+          doors: answers['doors']! as String,
+          storage: answers['storage']! as List<String>,
+          appliances: answers['appliances']! as List<String>,
+          chairs: answers['chairs']! as int,
+          level: answers['level']! as String,
           fields: _fieldsFor(
             fieldRows: fieldRows,
             roomId: rowId,
@@ -193,6 +262,7 @@ ShareSheet buildShareSheet({
           placeReady: sharePlaceReadyLabel(
             _firstNonEmpty(<Object?>[room['place_ready']]),
           ),
+          placeReadyCode: _firstNonEmpty(<Object?>[room['place_ready']]),
           fields: _fieldsFor(
             fieldRows: fieldRows,
             roomId: null,
@@ -205,13 +275,23 @@ ShareSheet buildShareSheet({
     }
   } else {
     // مفيش أوض خالص: سطر واحد باسم القسم، ومقاسات على مستوى الطلب.
+    final answers = _answersOf(null, requestPayload?['level']);
     rooms.add(
       ShareRoom(
+        style: answers['style']! as String,
+        needs: <String>[
+          ...answers['needs']! as List<String>,
+          if (requestPayload?['needs'] is List)
+            for (final n in requestPayload!['needs'] as List)
+              if (n is String && n.trim().isNotEmpty) n.trim(),
+        ],
+        level: answers['level']! as String,
         name: section.isEmpty ? requestNameFallback : section,
         notes: _firstNonEmpty(<Object?>[requestPayload?['notes']]),
         placeReady: sharePlaceReadyLabel(
           _firstNonEmpty(<Object?>[requestPayload?['place_ready']]),
         ),
+        placeReadyCode: _firstNonEmpty(<Object?>[requestPayload?['place_ready']]),
         fields: _fieldsFor(
           fieldRows: fieldRows,
           roomId: null,
@@ -223,10 +303,23 @@ ShareSheet buildShareSheet({
     );
   }
 
+  final priorities = requestPayload?['priorities'];
+  final min = requestPayload?['budget_min'];
+  final max = requestPayload?['budget_max'];
   return ShareSheet(
     orderNumber: orderNumber.isEmpty ? orderRef(requestId) : orderNumber,
     section: section,
     rooms: rooms,
+    priorities: <String>[
+      if (priorities is List)
+        for (final p in priorities)
+          if (p is String && p.trim().isNotEmpty) p,
+    ],
+    budgetBand: (requestPayload?['budget_band'] as String?) ?? '',
+    budgetMin: min is num ? min.toInt() : null,
+    budgetMax: max is num ? max.toInt() : null,
+    customerName: (requestPayload?['customer_name'] as String?) ?? '',
+    customerPhone: (requestPayload?['customer_phone'] as String?) ?? '',
   );
 }
 
@@ -289,6 +382,34 @@ List<SharePhoto> _photosFor(List<RequestPhoto> photos, int roomIndex) => <ShareP
             note: (p.note ?? '').trim().isEmpty ? null : p.note!.trim(),
           ),
     ];
+
+/// إجابات العميل على الأوضة: الطراز، المهم بالنسباله، الأبواب، تخزين وأجهزة
+/// المطبخ، وعدد الكراسي — من حمولة الأوضة زي ما اتحفظت.
+Map<String, Object> _answersOf(
+  Map<String, dynamic>? payloadRoom,
+  Object? requestLevel,
+) {
+  List<String> list(Object? v) => <String>[
+        if (v is List)
+          for (final e in v)
+            if (e is String && e.trim().isNotEmpty) e.trim(),
+      ];
+  String text(Object? v) => v is String ? v.trim() : '';
+
+  final kitchen = payloadRoom?['kitchen'];
+  final chairs = payloadRoom?['chairs'];
+  return <String, Object>{
+    'style': text(payloadRoom?['style']),
+    'needs': list(payloadRoom?['needs']),
+    'doors': text(payloadRoom?['doors']),
+    'storage': kitchen is Map ? list(kitchen['storage']) : const <String>[],
+    'appliances': kitchen is Map ? list(kitchen['appliances']) : const <String>[],
+    'chairs': chairs is num ? chairs.toInt() : 0,
+    'level': text(payloadRoom?['level']).isEmpty
+        ? text(requestLevel)
+        : text(payloadRoom?['level']),
+  };
+}
 
 List<Map<String, dynamic>> _payloadRooms(Map<String, dynamic>? request) {
   final raw = request?['rooms'];

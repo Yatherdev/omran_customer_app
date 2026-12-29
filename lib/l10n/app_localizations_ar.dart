@@ -3852,4 +3852,30 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get shareRequestFallback => 'طلبك';
+
+  @override
+  String get orderPdfWholeOrder => 'الطلب كله';
+
+  @override
+  String get orderPdfNotAnswered => 'من غير إجابة';
+
+  @override
+  String get orderPdfChoices => 'اختياراتك';
+
+  @override
+  String orderPdfPhotoNo(String n) {
+    return 'صورة $n';
+  }
+
+  @override
+  String get sharePlaceReady => 'جاهز للقياس';
+
+  @override
+  String get sharePlaceFinishing => 'لسه بيتشطب';
+
+  @override
+  String get sharePlaceUnderConstruction => 'تحت الإنشاء';
+
+  @override
+  String get sharePlaceDesignOnly => 'تصميم بس';
 }

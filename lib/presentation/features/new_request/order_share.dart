@@ -20,8 +20,7 @@ import '../../../data/request_repository.dart';
 import '../../../data/share_sheet.dart';
 import '../../../l10n/app_localizations.dart';
 import '../requests/detail/request_overview.dart' show levelLabelFor;
-import 'room_localization.dart' show localizedRoomNameFromArabic;
-import 'section_localization.dart' show englishLabel;
+import 'request_sheet_questions.dart';
 
 
 
@@ -81,15 +80,32 @@ Future<void> shareOrderPdf({
     }
   }
 
+  final formats = AppFormats.of(l10n.localeName);
+
+  // الورقة بتعرض كل أسئلة الرحلة لكل أوضة، واللي العميل اختاره معلَّم.
+  final specs = <PdfRoomSpec>[
+    for (final room in sheet.rooms)
+      requestSheetRoom(
+        l10n: l10n,
+        formats: formats,
+        isArabic: isArabic,
+        room: room,
+        roomNameAr: room.name,
+      ),
+  ];
+
   final bytes = await buildOrderPdf(
     sheet: sheet,
     images: images,
     l10n: l10n,
-    // الأسماء والتسميات اللي جاية من الداتابيز عربي، والخريطة اللي بتحوّلها
-    // إنجليزي هي نفسها اللي الشاشات بتستخدمها.
-    roomName: (ar) =>
-        localizedRoomNameFromArabic(l10n, ar, isArabic: isArabic),
-    fieldLabel: (ar) => isArabic ? ar : englishLabel(ar),
+    specs: specs,
+    project: requestSheetProject(
+      l10n: l10n,
+      formats: formats,
+      isArabic: isArabic,
+      sheet: sheet,
+    ),
+    customerName: (request?['customer_name'] as String?) ?? '',
     materials: levelLabelFor(l10n, request?['level']),
   );
 

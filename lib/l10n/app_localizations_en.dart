@@ -3936,4 +3936,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareRequestFallback => 'Your request';
+
+  @override
+  String get orderPdfWholeOrder => 'The whole order';
+
+  @override
+  String get orderPdfNotAnswered => 'Not answered';
+
+  @override
+  String get orderPdfChoices => 'Your choices';
+
+  @override
+  String orderPdfPhotoNo(String n) {
+    return 'Photo $n';
+  }
+
+  @override
+  String get sharePlaceReady => 'Ready for measurements';
+
+  @override
+  String get sharePlaceFinishing => 'Being finished';
+
+  @override
+  String get sharePlaceUnderConstruction => 'Under construction';
+
+  @override
+  String get sharePlaceDesignOnly => 'Design only';
 }

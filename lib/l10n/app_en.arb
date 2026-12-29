@@ -1693,5 +1693,13 @@
   "receiptStampSignature": "Omran stamp and signature",
   "receiptPaidWithThis": "Paid with this receipt",
   "shareRoomFallback": "Room {n}",
-  "shareRequestFallback": "Your request"
+  "shareRequestFallback": "Your request",
+  "orderPdfWholeOrder": "The whole order",
+  "orderPdfNotAnswered": "Not answered",
+  "orderPdfChoices": "Your choices",
+  "orderPdfPhotoNo": "Photo {n}",
+  "sharePlaceReady": "Ready for measurements",
+  "sharePlaceFinishing": "Being finished",
+  "sharePlaceUnderConstruction": "Under construction",
+  "sharePlaceDesignOnly": "Design only"
 }

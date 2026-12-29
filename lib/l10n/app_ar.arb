@@ -1710,5 +1710,36 @@
   "shareRequestFallback": "طلبك",
   "@shareRequestFallback": {
     "description": "Name for the request when it has no rooms and no section."
+  },
+  "orderPdfWholeOrder": "الطلب كله",
+  "orderPdfNotAnswered": "من غير إجابة",
+  "orderPdfChoices": "اختياراتك",
+  "@orderPdfChoices": {
+    "description": "Sub-heading on the request sheet: the answers the customer chose."
+  },
+  "orderPdfPhotoNo": "صورة {n}",
+  "@orderPdfPhotoNo": {
+    "description": "Caption under a photo on the request sheet.",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "sharePlaceReady": "جاهز للقياس",
+  "@sharePlaceReady": {
+    "description": "Place state as it reads on the request sheet."
+  },
+  "sharePlaceFinishing": "لسه بيتشطب",
+  "@sharePlaceFinishing": {
+    "description": "Place state as it reads on the request sheet."
+  },
+  "sharePlaceUnderConstruction": "تحت الإنشاء",
+  "@sharePlaceUnderConstruction": {
+    "description": "Place state as it reads on the request sheet."
+  },
+  "sharePlaceDesignOnly": "تصميم بس",
+  "@sharePlaceDesignOnly": {
+    "description": "Place state as it reads on the request sheet."
   }
 }
