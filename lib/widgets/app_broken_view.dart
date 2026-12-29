@@ -13,6 +13,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../core/app_error_reporter.dart';
+import '../core/broken_view_strings.dart';
 import '../core/app_failure.dart';
 import '../core/app_recovery.dart';
 import 'app_button.dart';
@@ -74,8 +75,10 @@ class AppBrokenView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // العربي هو الافتراضي لو الشاشة اترسمت فوق MaterialApp ومفيش Localizations.
+    final rtl = _isRtl(context);
     return Directionality(
-      textDirection: TextDirection.rtl,
+      textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
       child: Material(
         color: AppColors.ground,
         child: _MaybeSafeArea(
@@ -102,13 +105,21 @@ class AppBrokenView extends StatelessWidget {
                       ),
                       SizedBox(height: tight ? AppSpace.x2 : AppSpace.x3),
                       Text(
-                        'حصلت مشكلة',
+                        BrokenViewStrings.pick(
+                          rtl,
+                          BrokenViewStrings.problemTitleAr,
+                          BrokenViewStrings.problemTitleEn,
+                        ),
                         textAlign: TextAlign.center,
                         style: AppText.of(context).body.copyWith(color: AppColors.body),
                       ),
                       SizedBox(height: tight ? 2 : AppSpace.x1),
                       Text(
-                        'الشاشة دي وقعت مشكلة مش متوقعة. جرّب تاني، ولو فضلت أعد تشغيل الشاشة.',
+                        BrokenViewStrings.pick(
+                          rtl,
+                          BrokenViewStrings.problemBodyAr,
+                          BrokenViewStrings.problemBodyEn,
+                        ),
                         textAlign: TextAlign.center,
                         style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.ink2),
                       ),
@@ -135,7 +146,11 @@ class AppBrokenView extends StatelessWidget {
                       SizedBox(
                         width: 200,
                         child: AppButton(
-                          label: 'جرّب تاني',
+                          label: BrokenViewStrings.pick(
+                            rtl,
+                            BrokenViewStrings.retryAr,
+                            BrokenViewStrings.retryEn,
+                          ),
                           onPressed: onRetry ?? AppRecovery.rebuildUi,
                         ),
                       ),
@@ -143,7 +158,11 @@ class AppBrokenView extends StatelessWidget {
                       SizedBox(
                         width: 200,
                         child: AppButtonSecondary(
-                          label: 'إعادة تشغيل الشاشة',
+                          label: BrokenViewStrings.pick(
+                            rtl,
+                            BrokenViewStrings.restartAr,
+                            BrokenViewStrings.restartEn,
+                          ),
                           onPressed: onRestart ?? AppRecovery.restartScreen,
                         ),
                       ),
@@ -189,8 +208,9 @@ class AppRouteNotFoundPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final rtl = _isRtl(context);
     return Directionality(
-      textDirection: TextDirection.rtl,
+      textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
       child: Material(
         color: AppColors.ground,
         child: _MaybeSafeArea(
@@ -215,13 +235,21 @@ class AppRouteNotFoundPage extends StatelessWidget {
                   ),
                   const SizedBox(height: AppSpace.x3),
                   Text(
-                    'الصفحة دي مش موجودة',
+                    BrokenViewStrings.pick(
+                      rtl,
+                      BrokenViewStrings.routeTitleAr,
+                      BrokenViewStrings.routeTitleEn,
+                    ),
                     textAlign: TextAlign.center,
                     style: AppText.of(context).body.copyWith(color: AppColors.body),
                   ),
                   const SizedBox(height: AppSpace.x1),
                   Text(
-                    'يمكن اللينك قديم أو الصفحة اتشالت. ارجع للرئيسية وكمّل من هناك.',
+                    BrokenViewStrings.pick(
+                      rtl,
+                      BrokenViewStrings.routeBodyAr,
+                      BrokenViewStrings.routeBodyEn,
+                    ),
                     textAlign: TextAlign.center,
                     style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.ink2),
                   ),
@@ -229,7 +257,11 @@ class AppRouteNotFoundPage extends StatelessWidget {
                   SizedBox(
                     width: 200,
                     child: AppButton(
-                      label: 'الرئيسية',
+                      label: BrokenViewStrings.pick(
+                        rtl,
+                        BrokenViewStrings.homeAr,
+                        BrokenViewStrings.homeEn,
+                      ),
                       onPressed: onHome,
                     ),
                   ),
@@ -241,4 +273,11 @@ class AppRouteNotFoundPage extends StatelessWidget {
       ),
     );
   }
+}
+
+/// هل الشاشة عربي؟ لو مفيش Localizations (الشاشة اترسمت فوق MaterialApp)
+/// بنفترض العربي، وده اللي كان بيحصل قبل كده.
+bool _isRtl(BuildContext context) {
+  final locale = Localizations.maybeLocaleOf(context);
+  return locale == null || locale.languageCode != 'en';
 }

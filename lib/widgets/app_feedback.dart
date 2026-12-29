@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../core/app_failure.dart';
+import '../core/broken_view_strings.dart';
+import '../l10n/app_localizations.dart';
 import 'app_icons.dart';
 import 'app_button.dart';
 import '../core/theme/theme.dart';
@@ -65,13 +67,13 @@ class AppEmptyState extends StatelessWidget {
 class AppErrorState extends StatelessWidget {
   const AppErrorState({
     super.key,
-    this.title = 'حصلت مشكلة',
+    this.title,
     this.message,
     this.onRetry,
     this.failure,
   });
 
-  final String title;
+  final String? title;
   final String? message;
   final VoidCallback? onRetry;
   final AppFailure? failure;
@@ -79,9 +81,21 @@ class AppErrorState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final f = failure;
+    final l10n = AppLocalizations.of(context);
+    final rtl = l10n.localeName != 'en';
+    final title = this.title ??
+        BrokenViewStrings.pick(
+          rtl,
+          BrokenViewStrings.problemTitleAr,
+          BrokenViewStrings.problemTitleEn,
+        );
     final body = message ??
         f?.message ??
-        (AppFailure.isArabic ? 'جرّب تاني كمان شوية.' : kFailureEnRetryLater);
+        BrokenViewStrings.pick(
+          rtl,
+          BrokenViewStrings.retryLaterAr,
+          BrokenViewStrings.retryLaterEn,
+        );
     final canRetry = onRetry != null && (f?.retryable ?? true);
     return Center(
       child: Padding(
@@ -105,7 +119,7 @@ class AppErrorState extends StatelessWidget {
             if (canRetry) ...[
               const SizedBox(height: AppSpace.x4),
               AppButton(
-                label: 'جرّب تاني',
+                label: l10n.retry,
                 onPressed: onRetry,
                 expand: false,
               ),
@@ -203,7 +217,7 @@ class AppInlineError extends StatelessWidget {
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
               child: Text(
-                'جرّب تاني',
+                AppLocalizations.of(context).retry,
                 style: AppText.of(context).body.copyWith(color: AppColors.body).copyWith(color: AppColors.danger),
               ),
             ),
