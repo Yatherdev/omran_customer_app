@@ -199,24 +199,14 @@ Future<Uint8List> buildOrderPdf({
         textDirection: pw.TextDirection.ltr,
       );
 
-  /// كابشن الصورة مقسوم على الرقم: «صورة» + مسافة + «١». النص الكامل جاي من
-  /// الترجمة، وبنفصل عنده بس، عشان أي لغة تحط الرقم في مكانه.
+  /// كابشن الصورة. المشكّل بيبلع مسافة واحدة قبل رقم عربي-هندي، فـ«صورة ١»
+  /// بتطلع «صورة١». تلات مسافات في النص الواحد بتسيب فجوة حقيقية 3.6pt مقاسة
+  /// بـpdftotext -bbox، زي 3.0pt بتاعة «Photo 1». مسافة واحدة في الإنجليزي
+  /// زي ما هي. (الـRow مش بيحترم عرض الفواصل هنا، فالحل جوه النص نفسه.)
   pw.Widget photoCaption(int index) {
-    final n = formats.digits(index);
-    final full = l10n.orderPdfPhotoNo(n);
-    final at = full.indexOf(n);
-    final head = at < 0 ? full : full.substring(0, at).trimRight();
-    final tail = at < 0 ? '' : full.substring(at + n.length).trimLeft();
-    pw.Widget part(String v) => text(v, size: 8, b: true, color: _accent);
-    return pw.Row(
-      children: [
-        if (head.isNotEmpty) part(head),
-        if (head.isNotEmpty) pw.SizedBox(width: 3),
-        part(n),
-        if (tail.isNotEmpty) pw.SizedBox(width: 3),
-        if (tail.isNotEmpty) part(tail),
-      ],
-    );
+    final full = l10n.orderPdfPhotoNo(formats.digits(index));
+    final value = formats.isArabic ? full.replaceFirst(' ', '   ') : full;
+    return text(value, size: 8, b: true, color: _accent);
   }
 
   /// علامة ✔ مرسومة — مش حرف في خط ممكن يكون مش موجود.
