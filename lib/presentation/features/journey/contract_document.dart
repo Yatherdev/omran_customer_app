@@ -182,7 +182,14 @@ class ContractDocumentData {
               : ''),
       replacementDays: asIntOrNull(c['replacement_days']),
       lines: lines,
-      clauses: _clauses((c['terms'] as String? ?? '').trim()),
+      // الشروط بلغة القارئ: الإنجليزي لو الورشة كتبته، وإلا العربي زي ما هو.
+      clauses: _clauses(
+        formats.isArabic
+            ? (c['terms'] as String? ?? '').trim()
+            : ((c['terms_en'] as String? ?? '').trim().isNotEmpty
+                ? (c['terms_en'] as String).trim()
+                : (c['terms'] as String? ?? '').trim()),
+      ),
       total: asDoubleOrNull(c['total_egp']) ?? 0,
       deposit: asDoubleOrNull(c['deposit_egp']),
       balance: asDoubleOrNull(c['balance_egp']),
