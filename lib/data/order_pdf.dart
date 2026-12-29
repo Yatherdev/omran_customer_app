@@ -895,20 +895,20 @@ Future<Uint8List> buildOrderPdf({
             pw.SizedBox(height: 3),
             if (item.options.isEmpty)
               text(item.value, size: 9, b: true, color: _ink)
-            else
+            else ...[
               pw.Wrap(
                 spacing: gapPill,
                 runSpacing: gapPill,
-                children: [
-                  for (final o in item.options) refPill(o),
-                  if (!item.options.any((o) => o.chosen))
-                    pw.Padding(
-                      padding: const pw.EdgeInsets.symmetric(vertical: 3),
-                      child: text(l10n.orderPdfNotAnswered,
-                          size: 7.5, color: _muted),
-                    ),
-                ],
+                children: [for (final o in item.options) refPill(o)],
               ),
+              // «من غير إجابة» سطر لوحده تحت الاختيارات في كل كارت، مش
+              // بيلزق في آخر صف. كده كل كارت مش متجاوب شكله زي التاني،
+              // ومفيش كارت بيتغير شكله لما الاختيارات تاخد سطرين.
+              if (!item.options.any((o) => o.chosen)) ...[
+                pw.SizedBox(height: gapPill + 1),
+                text(l10n.orderPdfNotAnswered, size: 7.5, color: _muted),
+              ],
+            ],
           ],
         ),
       );
