@@ -876,6 +876,7 @@
       }
     }
   },
+  "quoteShareSubject": "Quote",
   "docPageOf": "Page {page} of {total}",
   "@docPageOf": {
     "placeholders": {

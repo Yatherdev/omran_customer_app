@@ -3824,6 +3824,12 @@ abstract class AppLocalizations {
   /// **' · تليفون: {phones}'**
   String docPhoneSuffix(String phones);
 
+  /// No description provided for @quoteShareSubject.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض السعر'**
+  String get quoteShareSubject;
+
   /// No description provided for @docPageOf.
   ///
   /// In ar, this message translates to:

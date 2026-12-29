@@ -2008,6 +2008,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get quoteShareSubject => 'عرض السعر';
+
+  @override
   String docPageOf(String page, String total) {
     return 'صفحة $page من $total';
   }

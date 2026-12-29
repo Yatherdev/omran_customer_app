@@ -876,6 +876,7 @@
       }
     }
   },
+  "quoteShareSubject": "عرض السعر",
   "docPageOf": "صفحة {page} من {total}",
   "@docPageOf": {
     "placeholders": {

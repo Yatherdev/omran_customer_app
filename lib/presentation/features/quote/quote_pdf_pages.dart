@@ -7,6 +7,9 @@ import 'package:flutter/painting.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import '../../../core/formatters.dart';
+import '../../../l10n/app_localizations.dart';
+
 /// عرض محتوى صفحة A4 بعد هوامش ٢٠مم (٥٩٥٫٢٨ − ٢×٥٦٫٧).
 const double kQuotePdfContentWidth = 482;
 
@@ -38,6 +41,8 @@ Future<Uint8List> quotePdfFromSheet(
   required double footTop,
   List<double> cuts = const <double>[],
   required TextStyle footerStyle,
+  required AppLocalizations l10n,
+  required AppFormats formats,
 }) async {
   final scale = kQuotePdfContentWidth / src.width;
   final totalH = src.height.toDouble();
@@ -95,7 +100,11 @@ Future<Uint8List> quotePdfFromSheet(
     final spacer = math.max(0.0, kQuotePdfContentHeight - usedPt - gapPt);
     final footerPng = await _png(
       await quotePdfFooterWithPage(footerBase, i + 1, pages.length,
-          ratio: ratio, style: footerStyle),
+          ratio: ratio,
+          style: footerStyle,
+          label: l10n.docPageOf(
+              formats.digits(i + 1), formats.digits(pages.length)),
+          isArabic: formats.isArabic),
     );
     doc.addPage(
       pw.Page(
@@ -246,16 +255,18 @@ Future<ui.Image> quotePdfFooterWithPage(
   int total, {
   required double ratio,
   required TextStyle style,
+  required String label,
+  required bool isArabic,
 }) async {
   final recorder = ui.PictureRecorder();
   final canvas = ui.Canvas(recorder);
   canvas.drawImage(footer, ui.Offset.zero, ui.Paint());
   final tp = TextPainter(
     text: TextSpan(
-      text: 'صفحة ${_ar(page)} من ${_ar(total)}',
+      text: label,
       style: style.copyWith(fontSize: style.fontSize! * ratio),
     ),
-    textDirection: ui.TextDirection.rtl,
+    textDirection: isArabic ? ui.TextDirection.rtl : ui.TextDirection.ltr,
   )..layout();
   // على اليمين: اللوجو ساكن على الشمال في الفوتر، فالناحية اليمين فاضية.
   tp.paint(
@@ -266,8 +277,3 @@ Future<ui.Image> quotePdfFooterWithPage(
   return picture.toImage(footer.width, footer.height);
 }
 
-String _ar(int n) => n
-    .toString()
-    .split('')
-    .map((c) => const ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'][int.parse(c)])
-    .join();

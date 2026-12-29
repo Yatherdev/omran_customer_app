@@ -2057,6 +2057,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get quoteShareSubject => 'Quote';
+
+  @override
   String docPageOf(String page, String total) {
     return 'Page $page of $total';
   }

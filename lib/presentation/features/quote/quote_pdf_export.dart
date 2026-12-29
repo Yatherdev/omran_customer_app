@@ -7,7 +7,9 @@ import 'package:flutter/rendering.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
+import '../../../l10n/app_localizations.dart';
 import 'quote_document.dart';
 import 'quote_pdf_pages.dart';
 
@@ -139,6 +141,8 @@ Future<void> shareQuotePdf(
   QuoteSheetKeys keys, {
   required TextStyle footerStyle,
 }) async {
+  final l10n = AppLocalizations.of(context);
+  final formats = AppFormats.of(l10n.localeName);
   ui.Image? sheet;
   try {
     final (image, headBottom, footTop, cuts) =
@@ -152,6 +156,8 @@ Future<void> shareQuotePdf(
       footTop: footTop,
       cuts: cuts,
       footerStyle: footerStyle,
+      l10n: l10n,
+      formats: formats,
     );
     final dir = await getTemporaryDirectory();
     final safe = quoteOfferNoAr(doc.offerNumber)
@@ -159,7 +165,7 @@ Future<void> shareQuotePdf(
     final file = File('${dir.path}/omran-quote-$safe.pdf');
     await file.writeAsBytes(bytes);
     await SharePlus.instance.share(
-      ShareParams(files: [XFile(file.path)], subject: 'عرض السعر'),
+      ShareParams(files: [XFile(file.path)], subject: l10n.quoteShareSubject),
     );
   } finally {
     sheet?.dispose();
