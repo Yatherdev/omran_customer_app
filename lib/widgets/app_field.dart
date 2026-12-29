@@ -190,26 +190,27 @@ class AppMeasurementRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // الاسم لوحده في سطر: بياخد العرض كله ويلفّ سطر تاني في
+                // الإنجليزي بدل ما يتقص. «اختياري» بينزل جنب السطر الصغير
+                // تحته، عشان ما يزنقش الاسم في نص كلمة.
+                Text(
+                  label,
+                  style: AppText.of(context).body.copyWith(color: AppColors.body),
+                ),
+                const SizedBox(height: 2),
                 Row(
                   children: [
                     Text(
-                      label,
-                      style: AppText.of(
-                        context,
-                      ).body.copyWith(color: AppColors.body),
+                      hint,
+                      style: AppText.of(context).caption
+                          .copyWith(color: AppColors.muted)
+                          .copyWith(color: AppColors.ink2),
                     ),
                     if (optional) ...[
                       const SizedBox(width: AppSpace.x2),
                       AppPill(label: l10n.optional),
                     ],
                   ],
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  hint,
-                  style: AppText.of(context).caption
-                      .copyWith(color: AppColors.muted)
-                      .copyWith(color: AppColors.ink2),
                 ),
               ],
             ),
