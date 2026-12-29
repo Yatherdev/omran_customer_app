@@ -166,7 +166,11 @@ class AccountHubScreen extends ConsumerWidget {
               await ref.read(accountRepositoryProvider).deleteAccount();
               if (ctx.mounted) Navigator.pop(ctx, true);
             } on AccountDeletionException catch (e) {
-              if (ctx.mounted) setDlg(() => serverReason = e.message);
+              if (ctx.mounted) {
+                setDlg(() => serverReason = e.messageFor(
+                      isArabic: AppLocalizations.of(ctx).localeName != 'en',
+                    ));
+              }
             } catch (e) {
               logError('account_hub_screen._confirmDelete', e);
               if (ctx.mounted) {

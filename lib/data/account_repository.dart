@@ -112,9 +112,15 @@ class AccountRepository {
     try {
       await _client.functions.invoke('delete-account');
     } on FunctionException catch (e) {
-      throw AccountDeletionException(deletionMessage(e));
+      throw AccountDeletionException(
+        deletionMessage(e),
+        messageEn: deletionMessage(e, isArabic: false),
+      );
     } catch (e) {
-      throw AccountDeletionException('مش قادرين نحذف الحساب دلوقتي، جرّب تاني.');
+      throw const AccountDeletionException(
+        'مش قادرين نحذف الحساب دلوقتي، جرّب تاني.',
+        messageEn: 'We cannot delete the account right now. Try again.',
+      );
     }
   }
 
@@ -146,25 +152,41 @@ final accountRepositoryProvider = Provider<AccountRepository>(
 
 /// رسالة الحذف اللي بتتعرض للعميل. بترجّع نص عربي مفهوم لكل حالة معروفة،
 /// وأي حاجة تانية بتاخد رسالة عامة.
-String deletionMessage(FunctionException e) {
+String deletionMessage(FunctionException e, {bool isArabic = true}) {
   final body = e.details;
   final code = body is Map ? (body['error'] as String? ?? '') : '';
   if (code.contains('open_orders')) {
-    return 'عندك طلب لسه شغال. الحساب بيتحذف بعد ما كل طلباتك تتقفل أو تتلغي.';
+    return isArabic
+        ? 'عندك طلب لسه شغال. الحساب بيتحذف بعد ما كل طلباتك تتقفل أو تتلغي.'
+        : 'You still have an open request. The account is deleted after all '
+            'your requests are closed or cancelled.';
   }
   if (code.contains('storage_failed')) {
-    return 'مش قادرين نمسح ملفاتك دلوقتي. حسابك زي ما هو، جرّب تاني بعد شوية.';
+    return isArabic
+        ? 'مش قادرين نمسح ملفاتك دلوقتي. حسابك زي ما هو، جرّب تاني بعد شوية.'
+        : 'We cannot delete your files right now. Your account is unchanged; '
+            'try again in a moment.';
   }
   if (code.contains('not_signed_in')) {
-    return 'لازم تسجل دخول تاني وبعدين تحذف الحساب.';
+    return isArabic
+        ? 'لازم تسجل دخول تاني وبعدين تحذف الحساب.'
+        : 'Sign in again and then delete the account.';
   }
-  return 'مش قادرين نحذف الحساب دلوقتي، جرّب تاني.';
+  return isArabic
+      ? 'مش قادرين نحذف الحساب دلوقتي، جرّب تاني.'
+      : 'We cannot delete the account right now. Try again.';
 }
 
 /// فشل حذف الحساب برسالة صالحة للعرض.
 class AccountDeletionException implements Exception {
-  const AccountDeletionException(this.message);
+  const AccountDeletionException(this.message, {String? messageEn})
+    : _messageEn = messageEn;
   final String message;
+  final String? _messageEn;
+
+  /// الرسالة بلغة الشاشة؛ الإنجليزي لو متبعت، وإلا العربي.
+  String messageFor({required bool isArabic}) =>
+      isArabic ? message : (_messageEn ?? message);
   @override
   String toString() => message;
 }
