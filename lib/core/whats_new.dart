@@ -50,20 +50,12 @@ const Map<String, WhatsNewRelease> kWhatsNewReleases = <String, WhatsNewRelease>
     ctaEn: 'Got it',
     points: <WhatsNewPoint>[
       WhatsNewPoint(
-        ar: 'التطبيق كله بقى إنجليزي، مش الأزرار بس.',
-        en: 'The whole app speaks English, not just the buttons.',
-      ),
-      WhatsNewPoint(
-        ar: 'العربي زي ما هو في الإعدادات.',
-        en: 'Arabic is still in the settings.',
+        ar: 'التطبيق كله بقى إنجليزي، والعربي لسه موجود في الإعدادات.',
+        en: 'The whole app is in English now, and Arabic is still in the settings.',
       ),
       WhatsNewPoint(
         ar: 'العقد والشروط وسياسة الخصوصية بقوا بلغة العميل.',
         en: "The contract, the terms and the privacy policy are in the customer's language.",
-      ),
-      WhatsNewPoint(
-        ar: 'اسم الشركة وعنوانها في العقد بقوا إنجليزي.',
-        en: 'The company name and address in the contract are in English.',
       ),
       WhatsNewPoint(
         ar: 'لو التحميل فشل، شاشة الخطأ بتظهر بدل ما التطبيق يقفل.',

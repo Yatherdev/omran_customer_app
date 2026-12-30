@@ -61,6 +61,8 @@ void main() {
     final w = double.parse(parts[0]);
     final lang = parts[1];
     final state = parts[2];
+    final scale =
+        parts.length > 3 ? double.parse(parts[3].substring(1)) : 1.0;
     final size = Size(w, w == 390 ? 844 : 640);
     await tester.binding.setSurfaceSize(size);
     final key = GlobalKey();
@@ -74,7 +76,8 @@ void main() {
             Sizes(width: size.width, height: size.height, scale: 1, textScale: 1)),
         debugShowCheckedModeBanner: false,
         home: MediaQuery(
-          data: MediaQueryData(size: size, textScaler: TextScaler.noScaling),
+          data: MediaQueryData(
+              size: size, textScaler: TextScaler.linear(scale)),
           child: Directionality(
             textDirection: lang == 'ar' ? TextDirection.rtl : TextDirection.ltr,
             child: _AutoShow(lang: lang),

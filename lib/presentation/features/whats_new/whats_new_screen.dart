@@ -64,7 +64,26 @@ class _WhatsNewScreenState extends State<WhatsNewScreen>
 
   late final AnimationController _c =
       AnimationController(vsync: this, duration: _total);
+  final ScrollController _scroll = ScrollController();
   bool _started = false;
+
+  /// فيه محتوى تحت لسه مستخبي؟ لو أيوة، الحرف اللي تحت بيتلاشى بدل ما
+  /// يتقطع ورا الفوتر — القطع من غير إشارة بيبان عيب رندر مش سكرول.
+  bool _more = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(_updateMore);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _updateMore());
+  }
+
+  void _updateMore() {
+    if (!_scroll.hasClients || !mounted) return;
+    final pos = _scroll.position;
+    final more = pos.maxScrollExtent - pos.pixels > 1;
+    if (more != _more) setState(() => _more = more);
+  }
 
   @override
   void didChangeDependencies() {
@@ -80,6 +99,7 @@ class _WhatsNewScreenState extends State<WhatsNewScreen>
 
   @override
   void dispose() {
+    _scroll.dispose();
     _c.dispose();
     super.dispose();
   }
@@ -133,7 +153,31 @@ class _WhatsNewScreenState extends State<WhatsNewScreen>
               // الفوتر، مش مساحة سايبها في النص.
               Expanded(
                 child: LayoutBuilder(
-                  builder: (context, box) => SingleChildScrollView(
+                  builder: (context, box) => ShaderMask(
+                    // تلاشي آخر ١٢٪ من المساحة لما يبقى فيه باقي تحت.
+                    shaderCallback: (rect) {
+                      // شريط تلاشي ثابت ٣٢ بكسل، مش نسبة: نسبة كبيرة
+                      // بتغسل السطر الأخير كله لما الزيادة تبقى بسيطة.
+                      final fade = (32 / rect.height).clamp(0.0, 0.4);
+                      return LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: _more
+                            ? const <Color>[
+                                Color(0xFFFFFFFF),
+                                Color(0xFFFFFFFF),
+                                Color(0x00FFFFFF),
+                              ]
+                            : const <Color>[
+                                Color(0xFFFFFFFF),
+                                Color(0xFFFFFFFF),
+                              ],
+                        stops: _more ? <double>[0, 1 - fade, 1] : const <double>[0, 1],
+                      ).createShader(rect);
+                    },
+                    blendMode: BlendMode.dstIn,
+                    child: SingleChildScrollView(
+                    controller: _scroll,
                     padding: const EdgeInsetsDirectional.fromSTEB(
                         side, AppSpace.s24, side, AppSpace.s16),
                     child: ConstrainedBox(
@@ -187,6 +231,7 @@ class _WhatsNewScreenState extends State<WhatsNewScreen>
                       _card(text, release),
                         ],
                       ),
+                    ),
                     ),
                   ),
                 ),
