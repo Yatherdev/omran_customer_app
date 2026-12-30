@@ -6,22 +6,20 @@ import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../../data/auth_repository.dart';
-import '../auth/widgets/auth_widgets.dart';
+import 'splash_lockup.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/whats_new.dart';
 import '../whats_new/whats_new_screen.dart';
 
-/// سبراش البداية: هو السبراش الوحيد. نافذة أندرويد الافتتاحية بترسم نفس
-/// اللوك-أب بنفس المقاس وفي نفس المكان وبإيد واحدة، والشاشة دي بتكمّل
-/// عليه، فالتسليم من النافذة للشاشة مش بيبان.
+/// سبراش البداية: هو السبراش الوحيد، والحركة كلها هنا.
 ///
-/// الحركة: مربّع الـR بيبدأ شبه شفاف ويفضح على ٤ ثواني، والحرف بيبان مع
-/// فتح اللون. النافذة الافتتاحية بترسم **أول فريم** من الحركة دي بالظبط،
-/// فالتسليم مش بيبان والحركة بتكمل من مكانها.
+/// الحركة: العلامة بتتجمّع بالحركة نفسها — الخط بيرسم من قمّته، والحروف
+/// بتطلع، والمربع البرتقالي بينزل ويثبت، والـR يستقر، والقوسين بيقفلوا من
+/// بره، وبعدها الجملة بتظهر. مفيش عنصر بيظهر بالتلاشي غير الجملة الأخيرة.
 ///
-/// المدة: ٤ ثواني كحد أدنى، مش قطع. لو التطبيق لسه بيقوم بعد الأربعة،
-/// الشاشة بتفضل لحد ما يبقى جاهز وبعدها بتسلّم — عمرها ما بتختفي على شاشة
-/// نصّها مبني.
+/// المدة: الحركة ١٨٠٠ms، وبعدها وقفة قصيرة على اللوجو الكامل. لو التطبيق
+/// لسه بيقوم بعد كده، الشاشة بتفضل لحد ما يبقى جاهز وبعدها بتسلّم — عمرها
+/// ما بتختفي على شاشة نصّها مبني.
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
@@ -30,9 +28,12 @@ class SplashScreen extends ConsumerStatefulWidget {
 }
 
 class _SplashScreenState extends ConsumerState<SplashScreen> {
+  /// مدة الحركة.
+  static const int _revealMs = 1800;
+
   /// مدة الحركة = أقصر مدة تفضل فيها الشاشة: الحركة بتخلص في نفس اللحظة
-  /// اللي الشاشة مسموح لها تسيب فيها.
-  static const int _minMs = 4000;
+  /// اللي الشاشة مسموح لها تسيب فيها، وبعدها وقفة قصيرة على اللوجو الكامل.
+  static const int _minMs = _revealMs + 400;
 
   /// سقف انتظار البروفايل: شبكة معلّقة ماينفعش تحبس العميل على السبراش
   /// للأبد. لو عدّى، بنكمّل والشاشات نفسها بتعرض حالتها.
@@ -115,9 +116,11 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     return Scaffold(
       backgroundColor: AppColors.page,
       body: const Center(
-        // أول فريم من الحركة = اللي النافذة الافتتاحية سايباه، فمفيش
-        // إعادة رسم للعلامة، والحركة بتكمل من غير أي وقفة.
-        child: AuthLockup(width: _width, durationMs: _minMs),
+        // أول فريم من الحركة فاضي: لون الأرضية بس، والعلامة بتتبني بعده.
+        child: SplashLockup(
+          width: _width,
+          duration: Duration(milliseconds: _revealMs),
+        ),
       ),
     );
   }
