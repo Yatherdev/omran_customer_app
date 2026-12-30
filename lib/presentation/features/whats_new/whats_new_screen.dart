@@ -119,7 +119,7 @@ class _WhatsNewScreenState extends State<WhatsNewScreen>
     final release = widget.release;
     final width = MediaQuery.sizeOf(context).width;
     // اللوجو بطل الشاشة: نص العرض على التليفون، وبسقف على التابلت.
-    final logoWidth = (width * 0.52).clamp(150.0, 230.0);
+    final logoWidth = (width * 0.56).clamp(160.0, 240.0);
     const side = AppSpace.s24;
 
     return Scaffold(
@@ -129,8 +129,8 @@ class _WhatsNewScreenState extends State<WhatsNewScreen>
           bottom: false,
           child: Column(
             children: [
-              // المحتوى بيتوسّط في المساحة الفاضية لما يبقى أقصر من الشاشة،
-              // وبيسكرول لما يبقى أطول منها (خط مكبّر على ٣٢٠).
+              // المحتوى من فوق والهوا تحته: الفراغ يبقى مقصود ومقفول بخط
+              // الفوتر، مش مساحة سايبها في النص.
               Expanded(
                 child: LayoutBuilder(
                   builder: (context, box) => SingleChildScrollView(
@@ -151,7 +151,7 @@ class _WhatsNewScreenState extends State<WhatsNewScreen>
                               width: logoWidth, durationMs: _logoMs),
                         ),
                       ),
-                      const SizedBox(height: AppSpace.s18),
+                      const SizedBox(height: AppSpace.s20),
                       // رقم النسخة بيانات، مش عنوان.
                       _staged(
                         begin: 0.14,
@@ -172,11 +172,18 @@ class _WhatsNewScreenState extends State<WhatsNewScreen>
                         child: Text(
                           release.title(widget.languageCode),
                           textAlign: TextAlign.center,
+                          // صندوق سطر ثابت: العربي والإنجليزي بياخدوا نفس
+                          // المساحة الرأسية، فالنفس تحت العنوان واحد في اللغتين.
+                          strutStyle: StrutStyle(
+                            fontSize: text.pageTitle.fontSize!,
+                            height: 1.45,
+                            forceStrutHeight: true,
+                          ),
                           style: text.pageTitle
                               .copyWith(color: AppColors.heading),
                         ),
                       ),
-                      const SizedBox(height: AppSpace.s24),
+                      const SizedBox(height: AppSpace.s28),
                       _card(text, release),
                         ],
                       ),
@@ -187,9 +194,14 @@ class _WhatsNewScreenState extends State<WhatsNewScreen>
               // الزرار تحت، ثابت، ومش بيسكرول مع المحتوى.
               SafeArea(
                 top: false,
-                child: Padding(
+                child: Container(
+                  decoration: const BoxDecoration(
+                    border: Border(
+                      top: BorderSide(color: AppColors.hairline),
+                    ),
+                  ),
                   padding: const EdgeInsetsDirectional.fromSTEB(
-                      side, AppSpace.s8, side, AppSpace.s12),
+                      side, AppSpace.s12, side, AppSpace.s12),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -229,8 +241,9 @@ class _WhatsNewScreenState extends State<WhatsNewScreen>
       begin: 0.26,
       end: 0.44,
       child: GlassCard(
+        border: AppColors.hairline,
         padding: const EdgeInsetsDirectional.symmetric(
-            horizontal: AppSpace.s20, vertical: AppSpace.s18),
+            horizontal: AppSpace.s20, vertical: AppSpace.s20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -240,7 +253,7 @@ class _WhatsNewScreenState extends State<WhatsNewScreen>
                 end: 0.56 + i * 0.10,
                 child: Padding(
                   padding: EdgeInsetsDirectional.only(
-                      bottom: i == points.length - 1 ? 0 : AppSpace.s16),
+                      bottom: i == points.length - 1 ? 0 : AppSpace.s18),
                   child: Text(
                     points[i].text(widget.languageCode),
                     style: text.body.copyWith(
@@ -274,9 +287,10 @@ class _Dismiss extends StatelessWidget {
         child: Center(
           child: Text(
             label,
-            style: AppText.of(context)
-                .label
-                .copyWith(color: AppColors.muted),
+            style: AppText.of(context).label.copyWith(
+                  color: AppColors.body,
+                  fontWeight: FontWeight.w600,
+                ),
           ),
         ),
       ),
