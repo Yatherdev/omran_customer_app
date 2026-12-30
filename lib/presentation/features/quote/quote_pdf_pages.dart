@@ -25,7 +25,12 @@ const double _kPageGapPx = 10;
 /// بلوك جوه صورة الوثيقة، بإحداثيات البكسل: من فوق لتحت.
 typedef PdfKeepBand = ({double top, double bottom});
 
-/// بيبني ملف الـPDF من صورة الوثيقة المرسومة.
+/// بيرسم شريحة من الورقة بكسلها (top وheight بالبكسل) ويرجّعها بألوانها
+/// المقوّاة. كل نداء بيرسم شريحة واحدة بس، والمستدعي بيتصرف فيها وبعدين
+/// بيطلب اللي بعدها — عشان الذاكرة تفضل شريحة واحدة.
+typedef QuotePdfBandRenderer = Future<ui.Image> Function(int top, int height);
+
+/// بيبني ملف الـPDF من شرايح الورقة المرسومة.
 ///
 /// الصفحة بتتركب من تلات حتت: الترويسة اللي بتتكرر، بلوكات المحتوى، والفوتر
 /// مع رقم الصفحة. الترويسة بتيجي مرة واحدة على أول صفحة بس — الصفحات اللي
@@ -35,8 +40,10 @@ typedef PdfKeepBand = ({double top, double bottom});
 ///
 /// [headBottom] و[footTop] إحداثيات بكسل في [src]: نهاية الترويسة وبداية
 /// الفوتر. [cuts] بدايات البلوكات بينهم.
-Future<Uint8List> quotePdfFromSheet(
-  ui.Image src, {
+Future<Uint8List> quotePdfFromSheet({
+  required int widthPx,
+  required double totalHeightPx,
+  required QuotePdfBandRenderer renderBand,
   required double headBottom,
   required double footTop,
   List<double> cuts = const <double>[],
@@ -44,8 +51,11 @@ Future<Uint8List> quotePdfFromSheet(
   required AppLocalizations l10n,
   required AppFormats formats,
 }) async {
-  final scale = kQuotePdfContentWidth / src.width;
-  final totalH = src.height.toDouble();
+  final scale = kQuotePdfContentWidth / widthPx;
+  // مقاس بكسلات الورقة بالنسبة لعرض محتوى الصفحة — بيظبط حجم النص اللي
+  // بيتحط على صورة الفوتر (رقم الصفحة).
+  final ratio = widthPx / kQuotePdfContentWidth;
+  final totalH = totalHeightPx;
   final footTopPx = math.min(footTop, totalH);
   final headH = headBottom;
   final footH = totalH - footTopPx;
@@ -70,10 +80,8 @@ Future<Uint8List> quotePdfFromSheet(
 
   final pages = packPdfPages(blocks, availableFirst, rest: availableRest);
 
-  final header = await _cut(src, 0, headH.ceil());
-  final headerPng = await _png(header);
-  final footerBase = await _cut(src, footTopPx.toInt(), footH.ceil());
-  final ratio = src.width / kQuotePdfContentWidth;
+  final headerPng = await _png(await renderBand(0, headH.ceil()));
+  final footerBase = await renderBand(footTopPx.toInt(), footH.ceil());
 
   final doc = pw.Document();
   final gapPt = _kPageGapPx * scale;
@@ -84,8 +92,8 @@ Future<Uint8List> quotePdfFromSheet(
     final withHeader = i == 0;
     var usedPt = (withHeader ? headH * scale : 0.0) + footH * scale;
     for (final b in pageBlocks) {
-      final img = await _cut(src, b.top.toInt(), (b.bottom - b.top).ceil());
-      final png = await _png(img);
+      final png =
+          await _png(await renderBand(b.top.toInt(), (b.bottom - b.top).ceil()));
       final hPt = (b.bottom - b.top) * scale;
       usedPt += hPt;
       images.add(
@@ -179,21 +187,6 @@ List<List<PdfKeepBand>> packPdfPages(
     }
   }
   return pages;
-}
-
-Future<ui.Image> _cut(ui.Image src, int top, int height) async {
-  final t = math.max(0, math.min(top, src.height - 1));
-  final h = math.max(1, math.min(height, src.height - t));
-  final recorder = ui.PictureRecorder();
-  final canvas = ui.Canvas(recorder);
-  canvas.drawImageRect(
-    src,
-    ui.Rect.fromLTWH(0, t.toDouble(), src.width.toDouble(), h.toDouble()),
-    ui.Rect.fromLTWH(0, 0, src.width.toDouble(), h.toDouble()),
-    ui.Paint(),
-  );
-  final picture = recorder.endRecording();
-  return picture.toImage(src.width, h);
 }
 
 Future<Uint8List> _png(ui.Image image) async {
