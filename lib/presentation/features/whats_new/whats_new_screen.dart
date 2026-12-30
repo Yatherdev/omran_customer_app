@@ -139,7 +139,9 @@ class _WhatsNewScreenState extends State<WhatsNewScreen>
     final release = widget.release;
     final width = MediaQuery.sizeOf(context).width;
     // اللوجو بطل الشاشة: نص العرض على التليفون، وبسقف على التابلت.
-    final logoWidth = (width * 0.56).clamp(160.0, 240.0);
+    // ١٨ أقل من النسبة: على ٣٢٠ بيدي ٨ بكسل ارتفاع أقل، عشان الكارت
+    // يقفل بحدّه فوق شريط التلاشي بدل ما يدوب فيه.
+    final logoWidth = ((width * 0.56) - 18).clamp(150.0, 222.0);
     const side = AppSpace.s24;
 
     return Scaffold(
@@ -195,7 +197,7 @@ class _WhatsNewScreenState extends State<WhatsNewScreen>
                               width: logoWidth, durationMs: _logoMs),
                         ),
                       ),
-                      const SizedBox(height: AppSpace.s20),
+                      const SizedBox(height: AppSpace.s16),
                       // رقم النسخة بيانات، مش عنوان.
                       _staged(
                         begin: 0.14,
@@ -209,7 +211,7 @@ class _WhatsNewScreenState extends State<WhatsNewScreen>
                           ),
                         ),
                       ),
-                      const SizedBox(height: AppSpace.s28),
+                      const SizedBox(height: AppSpace.s24),
                       _staged(
                         begin: 0.20,
                         end: 0.42,
@@ -227,7 +229,7 @@ class _WhatsNewScreenState extends State<WhatsNewScreen>
                               .copyWith(color: AppColors.heading),
                         ),
                       ),
-                      const SizedBox(height: AppSpace.s28),
+                      const SizedBox(height: AppSpace.s24),
                       _card(text, release),
                         ],
                       ),
