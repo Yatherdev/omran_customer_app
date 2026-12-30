@@ -26,12 +26,19 @@ abstract final class AppColors {
   static const Color accentPressed = Color(0xFF3E2917);
   static const Color accentSoft = Color(0xFFF7F2EB);
   static const Color brandOrange = Color(0xFFC8742C);
+
+  /// حبر العلامة: نفس لون اللوجو في ملفات الـSVG (#2B1A12).
+  static const Color brandInk = Color(0xFF2B1A12);
   static const Color brass = Color(0xFFB08D57);
   static const Color labelSection = Color(0xFF7A5A2E);
   static const Color membershipCardTop = Color(0xFFFCF7EF);
   static const Color membershipCardBottom = Color(0xFFF1E4D2);
   static const Color openOrderGlass = Color(0xADC8742C);
   static const Color openOrderInk = Color(0xFFF5EFE6);
+
+  /// شريط التلاشي (dstIn): الأبيض الكامل بيسيب المحتوى، والشفاف بيمسحه.
+  static const Color fadeMaskOpaque = Color(0xFFFFFFFF);
+  static const Color fadeMaskClear = Color(0x00FFFFFF);
   static const Color heroGradientStart = primary;
   static const Color heroGradientEnd = accent;
 

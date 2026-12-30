@@ -10,6 +10,10 @@ import '../core/app_failure.dart';
 import '../core/payment_names.dart';
 import '../core/json_num.dart';
 
+/// طرق الدفع اللي بتحويل: إثبات التحويل جزء من الدفعة، فالعميل مايعدّيش
+/// الخطوة اللي بعدها من غير ما يرفعه. طريقة بتتضاف أو تتشال من السطر ده.
+const Set<String> kTransferMethods = <String>{'vodafone_cash', 'instapay'};
+
 /// Quotation & payment flow repository — thin wrappers over the
 /// security-definer RPCs. The app never computes money or writes a status.
 class PaymentRepository {

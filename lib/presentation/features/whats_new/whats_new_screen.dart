@@ -171,13 +171,13 @@ class _WhatsNewScreenState extends State<WhatsNewScreen>
                         end: Alignment.bottomCenter,
                         colors: _more
                             ? const <Color>[
-                                Color(0xFFFFFFFF),
-                                Color(0xFFFFFFFF),
-                                Color(0x00FFFFFF),
+                                AppColors.fadeMaskOpaque,
+                                AppColors.fadeMaskOpaque,
+                                AppColors.fadeMaskClear,
                               ]
                             : const <Color>[
-                                Color(0xFFFFFFFF),
-                                Color(0xFFFFFFFF),
+                                AppColors.fadeMaskOpaque,
+                                AppColors.fadeMaskOpaque,
                               ],
                         stops: _more ? <double>[0, 1 - fade, 1] : const <double>[0, 1],
                       ).createShader(rect);

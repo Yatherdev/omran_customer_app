@@ -20,10 +20,15 @@ class TransferInstructionsScreen extends ConsumerStatefulWidget {
     super.key,
     required this.requestId,
     required this.method,
+    this.afterUploadVersion,
   });
 
   final String requestId;
   final String method; // 'vodafone_cash' | 'instapay'
+
+  /// لما الشاشة تيجي من اعتماد عرض، بنكمّل على «تم اعتماد عرضك» بعد ما
+  /// الإثبات يترفع وينجح. null في أي حالة تانية، وبنروح على شاشة المراجعة.
+  final String? afterUploadVersion;
 
   @override
   ConsumerState<TransferInstructionsScreen> createState() => _TransferState();
@@ -89,6 +94,11 @@ class _TransferState extends ConsumerState<TransferInstructionsScreen> {
     if (!mounted) return;
     if (failure != null) {
       showOmranToast(context, failure.message);
+      return;
+    }
+    final String? approvedVersion = widget.afterUploadVersion;
+    if (approvedVersion != null) {
+      context.pushReplacement('/quote/$approvedVersion/approved');
       return;
     }
     context.pushReplacement('/pay/$requestId/review?payment=${pay.id}');

@@ -332,8 +332,20 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
     if (result == null || !mounted) return;
     ref.invalidate(quoteOffersProvider(widget.versionId));
     ref.invalidate(quoteViewProvider(_version));
-    // الموافقة بتعدّي على شاشة «تم اعتماد عرضك» الأول، وهي اللي بتكمّل
-    // على شاشة طريقة الدفع.
+    // الدفعة الأولى بطريقة تحويل: الإثبات جزء منها، فبنروح على شاشة الدفع
+    // اللي فيها التحويل ورفع الإثبات. «تم اعتماد عرضك» بتتفتح بعد ما
+    // الإثبات يترفع وينجح، مش قبله.
+    if (kTransferMethods.contains(result.method)) {
+      final String method = result.method == 'vodafone_cash'
+          ? 'vodafone'
+          : 'instapay';
+      context.pushReplacement(
+        '/pay/${data.snapshot.requestId}/$method'
+        '?next=approved&version=$_version',
+      );
+      return;
+    }
+    // طريقة من غير تحويل: شاشة الاعتماد زي ما هي.
     context.pushReplacement(
       '/quote/$_version/approved',
       extra: result,

@@ -59,6 +59,14 @@ import '../features/requests/requests_screen.dart';
 
 import 'app_nav.dart';
 
+/// شاشة الدفع بتستقبل `next=approved&version=<id>` لما تكون جاية من اعتماد
+/// عرض: بعد ما الإثبات يترفع وينجح بتكمّل على «تم اعتماد عرضك» بدل شاشة
+/// المراجعة. غير كده بترجع null والسلوك القديم زي ما هو.
+String? _afterUploadVersion(GoRouterState state) =>
+    state.uri.queryParameters['next'] == 'approved'
+        ? state.uri.queryParameters['version']
+        : null;
+
 /// كل مسارات التطبيق. الراوتر في app.dart بيستخدمها جوه GoRouter.
 List<RouteBase> appRoutes() => [
 
@@ -304,6 +312,7 @@ List<RouteBase> appRoutes() => [
         builder: (_, state) => TransferInstructionsScreen(
           requestId: state.pathParameters['requestId']!,
           method: 'vodafone_cash',
+          afterUploadVersion: _afterUploadVersion(state),
         ),
       ),
       GoRoute(
@@ -311,6 +320,7 @@ List<RouteBase> appRoutes() => [
         builder: (_, state) => TransferInstructionsScreen(
           requestId: state.pathParameters['requestId']!,
           method: 'instapay',
+          afterUploadVersion: _afterUploadVersion(state),
         ),
       ),
       GoRoute(

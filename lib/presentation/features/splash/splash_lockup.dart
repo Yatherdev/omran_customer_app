@@ -235,7 +235,7 @@ abstract final class _Art {
   static const double width = 986;
   static const double height = 426;
   static const Offset centre = Offset(600, 343);
-  static const Color ink = Color(0xFF2B1A12);
+  static const Color ink = AppColors.brandInk;
 
   static final Path leftBracket = Path()
     ..moveTo(140, 476)
