@@ -1960,6 +1960,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get docItemsSection => 'البنود';
 
   @override
+  String get docItemsContinued => 'البنود — تابع';
+
+  @override
+  String get docItemsColName => 'البند';
+
+  @override
+  String get docItemsColBasis => 'البيان';
+
+  @override
+  String get docItemsColPrice => 'السعر';
+
+  @override
   String get docStatusDraft => 'مسودة';
 
   @override

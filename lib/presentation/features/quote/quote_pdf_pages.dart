@@ -35,6 +35,10 @@ double quotePdfPageCapacity({
 /// بلوك جوه صورة الوثيقة، بإحداثيات البكسل: من فوق لتحت.
 typedef PdfKeepBand = ({double top, double bottom});
 
+/// ترويسة صفحة كمّل فيها جدول البنود: صورتها جاهزة بنفس رسم الورقة،
+/// وارتفاعها بالبكسل في صورة الورقة. بتتحسب على سعة صفحات التكملة بس.
+typedef PdfContinuationHeader = ({Uint8List png, double heightPx});
+
 /// بيرسم شريحة من الورقة بكسلها (top وheight بالبكسل) ويرجّعها بألوانها
 /// المقوّاة. كل نداء بيرسم شريحة واحدة بس، والمستدعي بيتصرف فيها وبعدين
 /// بيطلب اللي بعدها — عشان الذاكرة تفضل شريحة واحدة.
@@ -58,6 +62,7 @@ Future<Uint8List> quotePdfFromSheet({
   required double footTop,
   List<double> cuts = const <double>[],
   Set<double> breakBefore = const <double>{},
+  PdfContinuationHeader? itemsContinuation,
   required TextStyle footerStyle,
   required AppLocalizations l10n,
   required AppFormats formats,
@@ -89,8 +94,13 @@ Future<Uint8List> quotePdfFromSheet({
   final availableRest = pageContentPx - footH - _kPageGapPx;
   if (availableRest <= 20) throw StateError('page too small');
 
-  final pages = packPdfPages(blocks, availableFirst,
-      rest: availableRest, breakBefore: breakBefore);
+  final pages = packPdfPages(
+    blocks,
+    availableFirst,
+    rest: availableRest,
+    breakBefore: breakBefore,
+    breakBeforeCost: itemsContinuation?.heightPx ?? 0,
+  );
 
   final headerPng = await _png(await renderBand(0, headH.ceil()));
   final footerBase = await renderBand(footTopPx.toInt(), footH.ceil());
@@ -103,6 +113,24 @@ Future<Uint8List> quotePdfFromSheet({
     // الترويسة على أول صفحة بس.
     final withHeader = i == 0;
     var usedPt = (withHeader ? headH * scale : 0.0) + footH * scale;
+    // صفحة بتبدأ بجزء من جدول البنود (مش أول جزء) بتاخد ترويسة مكررة:
+    // عنوان «البنود — تابع» وعناوين الأعمدة. الصفحة الأولى ما بتاخدهاش.
+    final continuesItems = !withHeader &&
+        pageBlocks.isNotEmpty &&
+        breakBefore.contains(pageBlocks.first.top) &&
+        itemsContinuation != null;
+    if (continuesItems) {
+      final hPt = itemsContinuation.heightPx * scale;
+      usedPt += hPt;
+      images.add(
+        pw.Image(
+          pw.MemoryImage(itemsContinuation.png),
+          width: kQuotePdfContentWidth,
+          height: hPt,
+          fit: pw.BoxFit.fill,
+        ),
+      );
+    }
     for (final b in pageBlocks) {
       final png =
           await _png(await renderBand(b.top.toInt(), (b.bottom - b.top).ceil()));
@@ -169,6 +197,7 @@ List<List<PdfKeepBand>> packPdfPages(
   double available, {
   double? rest,
   Set<double> breakBefore = const <double>{},
+  double breakBeforeCost = 0,
 }) {
   final pages = <List<PdfKeepBand>>[];
   var current = <PdfKeepBand>[];
@@ -178,11 +207,13 @@ List<List<PdfKeepBand>> packPdfPages(
     // سعة الصفحة اللي بنملأها دلوقتي: الأولى فيها الترويسة، واللي بعدها لأ.
     final capacity = pages.isEmpty ? available : (rest ?? available);
     // [breakBefore] بيفرض إن البلوك يبدأ صفحة جديدة (شرايح جدول البنود).
-    if (current.isNotEmpty &&
-        (used + h > capacity || breakBefore.contains(b.top))) {
+    final startsPage = breakBefore.contains(b.top);
+    if (current.isNotEmpty && (used + h > capacity || startsPage)) {
       pages.add(current);
       current = <PdfKeepBand>[];
-      used = 0;
+      // الصفحة الجديدة لو بتبدأ بجزء من جدول البنود، ترويسته المكررة بتتاكل
+      // من سعتها هي بس ([breakBeforeCost]) — الصفحة الأولى ما بتخسربش صف.
+      used = startsPage ? breakBeforeCost : 0;
     }
     current.add(b);
     used += h;
@@ -192,7 +223,12 @@ List<List<PdfKeepBand>> packPdfPages(
   // آخر صفحة ما تبقاش شبه فاضية: لو طلع فيها بلوك واحد بس واللي قبله فيه أكتر
   // من واحد، بننزّل معاه آخر بلوك من اللي قبله — بشرط إن الاتنين يركبوا في
   // ارتفاع صفحة الاستكمال.
-  if (pages.length > 1 && pages.last.length == 1 && pages[pages.length - 2].length > 1) {
+  // صفحة البنود التابعة ما بتاخدش بلوك من اللي قبلها: ترويستها في أولها
+  // والترتيب بيتلخبط لو دخل بلوك قبلها.
+  if (pages.length > 1 &&
+      pages.last.length == 1 &&
+      pages[pages.length - 2].length > 1 &&
+      !breakBefore.contains(pages.last.first.top)) {
     final prev = pages[pages.length - 2];
     final moved = prev.last;
     final movedH = moved.bottom - moved.top;

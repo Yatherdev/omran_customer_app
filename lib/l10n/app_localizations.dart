@@ -3734,6 +3734,30 @@ abstract class AppLocalizations {
   /// **'البنود'**
   String get docItemsSection;
 
+  /// No description provided for @docItemsContinued.
+  ///
+  /// In ar, this message translates to:
+  /// **'البنود — تابع'**
+  String get docItemsContinued;
+
+  /// No description provided for @docItemsColName.
+  ///
+  /// In ar, this message translates to:
+  /// **'البند'**
+  String get docItemsColName;
+
+  /// No description provided for @docItemsColBasis.
+  ///
+  /// In ar, this message translates to:
+  /// **'البيان'**
+  String get docItemsColBasis;
+
+  /// No description provided for @docItemsColPrice.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر'**
+  String get docItemsColPrice;
+
   /// No description provided for @docStatusDraft.
   ///
   /// In ar, this message translates to:

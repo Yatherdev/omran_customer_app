@@ -2008,6 +2008,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get docItemsSection => 'Items';
 
   @override
+  String get docItemsContinued => 'Items — continued';
+
+  @override
+  String get docItemsColName => 'Item';
+
+  @override
+  String get docItemsColBasis => 'Description';
+
+  @override
+  String get docItemsColPrice => 'Price';
+
+  @override
   String get docStatusDraft => 'Draft';
 
   @override

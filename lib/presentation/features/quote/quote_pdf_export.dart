@@ -64,36 +64,45 @@ Widget _quoteSheetDocument(
 /// [layer] بيحوّط الورقة في RepaintBoundary خاص بيها. وقت تصدير الشرايح
 /// بيتقفل: الطبقة دي بتترسم مرة واحدة بحجم المستند كله وتتخزن، فبتلغّي
 /// الفايدة من إن الشريحة هي اللي بتتصوّر.
+/// نفس إطار الورقة (الاتجاه، المقاسات، الثيم، Material) لأي جزء بيتصدّر
+/// لوحده. ترويسة صفحة البنود التابعة بتترسم بنفس الإطار ده عشان خطها
+/// ومقاسها يبقوا نسخة من الورقة بالحرف.
+Widget _sheetFrame(Widget child) {
+  return Directionality(
+    textDirection: ui.TextDirection.rtl,
+    child: MediaQuery(
+      data: const MediaQueryData(
+        size: Size(Sizes.designWidth, 844),
+        devicePixelRatio: 1,
+        textScaler: TextScaler.noScaling,
+        padding: EdgeInsets.zero,
+      ),
+      child: Theme(
+        data: buildAppTheme(
+          const Sizes(
+            width: Sizes.designWidth,
+            height: 844,
+            scale: 1,
+            textScale: 1,
+          ),
+        ),
+        // Material is load-bearing: without it every Text inherits the
+        // red/yellow error style and the PDF prints yellow double
+        // underlines under the whole document.
+        child: Material(color: AppColors.surface, child: child),
+      ),
+    ),
+  );
+}
+
 Widget quoteSheetBody(
   QuoteDocumentData doc,
   QuoteSheetKeys keys, {
   bool layer = true,
   double itemsScale = 1,
 }) {
-  return Directionality(
-      textDirection: ui.TextDirection.rtl,
-      child: MediaQuery(
-        data: const MediaQueryData(
-          size: Size(Sizes.designWidth, 844),
-          devicePixelRatio: 1,
-          textScaler: TextScaler.noScaling,
-          padding: EdgeInsets.zero,
-        ),
-        child: Theme(
-          data: buildAppTheme(
-            const Sizes(
-              width: Sizes.designWidth,
-              height: 844,
-              scale: 1,
-              textScale: 1,
-            ),
-          ),
-          // Material is load-bearing: without it every Text inherits the
-          // red/yellow error style and the PDF prints yellow double
-          // underlines under the whole document.
-          child: Material(
-            color: AppColors.surface,
-            child: Builder(
+  return _sheetFrame(
+            Builder(
               // الورقة بترسم بعرض تصميمها (٣٥٨) مش بعرض محتوى الصفحة:
               // الـPDF بيوسّعها لعرض A4، فكل حاجة — الخطوط والخطوط
               // الرفيعة — بتكبر مع بعض زي ما هي على الشاشة بالظبط.
@@ -112,10 +121,53 @@ Widget quoteSheetBody(
                           itemsScale: itemsScale),
                     ),
             ),
+  );
+}
+
+/// ترويسة صفحة البنود التابعة كصورة مستقلة: بتترسم بنفس عرض الورقة،
+/// والتصدير بياخد ارتفاعها من هنا ويحسبها على صفحات التكملة.
+Widget _itemsContinuationWidget(GlobalKey key) => Positioned(
+      left: -10000,
+      top: 0,
+      child: RepaintBoundary(
+        key: key,
+        child: SizedBox(
+          width: kQuoteDocDesignWidth,
+          // نفس هامش الورقة الجانبي، فالأعمدة بتطلع فوق أعمدتها بالظبط.
+          child: Padding(
+            padding: const EdgeInsetsDirectional.symmetric(
+                horizontal: kQuoteDocPadH),
+            child: _sheetFrame(const QuoteItemsContinuationHeader()),
           ),
         ),
       ),
-  );
+    );
+
+/// بيرسم ترويسة صفحة البنود التابعة مرة واحدة ويرجّع صورتها وارتفاعها.
+/// بترجع null لو الرسم ما طلعش (ساعتها الصفحات بتكمّل زي الأول، من غير
+/// ترويسة — أحسن من إن التصدير كله يقع).
+Future<PdfContinuationHeader?> _renderItemsContinuation(
+  OverlayState overlay,
+  double ratio,
+) async {
+  final key = GlobalKey();
+  final entry = OverlayEntry(builder: (_) => _itemsContinuationWidget(key));
+  overlay.insert(entry);
+  try {
+    await WidgetsBinding.instance.endOfFrame;
+    await WidgetsBinding.instance.endOfFrame;
+    final box = key.currentContext?.findRenderObject();
+    if (box is! RenderRepaintBoundary || !box.hasSize || box.size.height <= 0) {
+      return null;
+    }
+    final image = await box.toImage(pixelRatio: ratio);
+    final data = await image.toByteData(format: ui.ImageByteFormat.png);
+    image.dispose();
+    if (data == null) return null;
+    return (png: data.buffer.asUint8List(), heightPx: box.size.height * ratio);
+  } finally {
+    entry.remove();
+  }
 }
 
 /// مقاس الرسم اللي الورقة بتترسم بيه قبل ما تدخل الـPDF: ضعف عرض التصميم.
@@ -261,26 +313,35 @@ Future<Uint8List> quotePdfBytes(
     final breakBefore = <double>{};
     final itemsTop = topOf(keys.itemsKey);
     final rows = doc.items.length;
-    if (itemsTop != null && rows > 0) {
+    PdfContinuationHeader? itemsContinuation;
+    if (itemsTop != null && rows > 1) {
       final itemsRoot = keys.itemsKey.currentContext!.findRenderObject()!;
       // ارتفاع الجدول نفسه (من غير المسافة اللي بعده).
       final blockH = (itemsRoot as RenderBox).size.height * ratio;
       if (blockH > pageCapacity) {
+        // الجدول بيكمّل على صفحة تانية، فصفحات التكملة بتاخد ترويسة مكررة
+        // (عنوان القسم + عناوين الأعمدة). بتترسم هنا مرة واحدة، وارتفاعها
+        // بيتحسب على سعة صفحات التكملة بس.
+        itemsContinuation = await _renderItemsContinuation(overlay, ratio);
+        final contCost = itemsContinuation?.heightPx ?? 0;
         final rowHs = _itemRowHeights(itemsRoot, rows);
         if (rowHs.length == rows) {
           final totalRows = rowHs.fold<double>(0, (a, b) => a + b) * ratio;
           final headerPx = blockH - totalRows;
+          // أول جزء بيملا صفحة كاملة لوحده؛ اللي بعده بياخد صفحة ناقص
+          // الترويسة المكررة.
+          var capacity = pageCapacity;
           var used = headerPx;
           var acc = 0.0;
           for (var i = 0; i < rows; i++) {
             final h = rowHs[i] * ratio;
-            if (i > 0 && used + h > pageCapacity) {
+            if (i > 0 && used + h > capacity) {
               final cut = itemsTop + headerPx + acc;
               cuts.add(cut);
               breakBefore.add(cut);
-              used = 0;
+              capacity = pageCapacity - contCost;
+              used = contCost + h;
               acc += h;
-              used += h;
               continue;
             }
             used += h;
@@ -349,6 +410,7 @@ Future<Uint8List> quotePdfBytes(
       footTop: footTop,
       cuts: cuts,
       breakBefore: breakBefore,
+      itemsContinuation: itemsContinuation,
       footerStyle: footerStyle,
       l10n: l10n,
       formats: formats,

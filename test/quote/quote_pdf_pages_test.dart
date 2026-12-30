@@ -57,4 +57,49 @@ void main() {
     expect(pages.last.length, 1);
     expect(_used(pages.last), lessThanOrEqualTo(100));
   });
+
+  test('الترويسة المكررة بتتحسب على سعة صفحة التابعة بس', () {
+    // صفحة ١: بيانات (٣٠) + أول جزء من البنود (٦٠) = ٩٠، فاضل ١٠.
+    // صفحة ٢ بتبدأ بباقي البنود، وترويستها ٢٠ بتتاكل من سعتها هي:
+    // ٢٠ + ٦٠ + ٢٥ = ١٠٥ > ١٠٠، فالإجماليات بتنزل صفحة لوحدها.
+    final pages = packPdfPages(
+      _bands(<(double, double)>[(0, 30), (30, 90), (90, 150), (150, 175)]),
+      100,
+      rest: 100,
+      breakBefore: <double>{90},
+      breakBeforeCost: 20,
+    );
+    expect(pages.length, 3);
+    expect(pages[0].length, 2);
+    expect(pages[1].single.top, 90);
+    expect(pages[2].single.top, 150);
+  });
+
+  test('الترويسة ما بتنقصش من سعة الصفحة الأولى', () {
+    // نفس البلوكات من غير ترويسة: الإجماليات بتركب في صفحة التابعة.
+    final pages = packPdfPages(
+      _bands(<(double, double)>[(0, 30), (30, 90), (90, 150), (150, 175)]),
+      100,
+      rest: 100,
+      breakBefore: <double>{90},
+    );
+    expect(pages.length, 2);
+    expect(pages[0].length, 2);
+    expect(pages[1].length, 2);
+  });
+
+  test('صفحة البنود التابعة ما بتاخدش بلوك من اللي قبلها', () {
+    // آخر صفحة فيها بلوك واحد (جزء من البنود) واللي قبلها فيه اتنين؛
+    // القاعدة القديمة كانت هتنزّل بلوك معاها، والترويسة كانت هتبقى فوقه.
+    final pages = packPdfPages(
+      _bands(<(double, double)>[(0, 40), (40, 70), (70, 90)]),
+      100,
+      rest: 100,
+      breakBefore: <double>{70},
+      breakBeforeCost: 20,
+    );
+    expect(pages.length, 2);
+    expect(pages[0].length, 2);
+    expect(pages[1].single.top, 70);
+  });
 }

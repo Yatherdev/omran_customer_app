@@ -30,6 +30,10 @@ const bool kShowMaterialCodes = true;
 /// عرض الورقة بتصميمها — الشاشة والـPDF بيترسموا بيه عشان يبقوا نفس البكسلات.
 const double kQuoteDocDesignWidth = 358.0;
 
+/// الهامش الأفقي جوه الورقة (يمين وشمال). أي جزء بيتصدّر لوحده — زي ترويسة
+/// صفحة البنود التابعة — بياخد نفس الهامش عشان أعمدته تطلع فوق أعمدتها.
+const double kQuoteDocPadH = 20;
+
 // numbers, Arabic-Indic, formatted once
 
 /// 62000 -> «٦٢٠٠٠». No currency, no thousands separator, no decimals unless asked.
@@ -481,7 +485,7 @@ class QuoteDocument extends StatelessWidget {
       ),
       child: Container(
       color: AppColors.surface,
-      padding: const EdgeInsetsDirectional.fromSTEB(20, 22, 20, 20),
+      padding: const EdgeInsetsDirectional.fromSTEB(kQuoteDocPadH, 22, kQuoteDocPadH, 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

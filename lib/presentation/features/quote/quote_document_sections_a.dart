@@ -405,6 +405,11 @@ class _OfferData extends StatelessWidget {
 /// تصدير الـPDF بيستخدمه عشان يعرف قد إيه من البلوك صفوف وقد إيه ترويسة.
 const double kQuoteItemsHeaderHeight = 18.45;
 
+/// عرض خانة السعر في جدول البنود. رقم بسبع أرقام وفواصل («١,٢٣٤,٥٦٧») بيدخل
+/// فيها كامل عند أكبر مقاس للخط (٤٣ من ٦٤ بكسل). الرقم نفسه ثابت في الصفوف
+/// وفي ترويسة صفحة التابعة، فالأعمدة بتفضل فوق بعضها.
+const double kQuoteItemPriceWidth = 64;
+
 class _Items extends StatelessWidget {
   const _Items({
     required this.items,
@@ -495,7 +500,7 @@ class _Items extends StatelessWidget {
             ),
           ),
           SizedBox(
-            width: 64,
+            width: kQuoteItemPriceWidth,
             child: Directionality(
               textDirection: TextDirection.ltr,
               child: Text(
@@ -518,6 +523,62 @@ class _Items extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+// ترويسة صفحة البنود التابعة
+
+/// أول صفحة فيها جدول البنود بتبدأ بعنوان القسم «البنود». الصفحة اللي
+/// بيكمّل فيها الجدول كانت بتبدأ صفوف على الفاضي، من غير عنوان ومن غير
+/// عناوين أعمدة، فالصفوف كانت بتتقري من غير ما تعرف عمود إيه.
+///
+/// الترويسة دي بتتحط فوق كل صفحة تكمّل فيها البنود، بنفس عنوان القسم
+/// (بكلمة «تابع») وبنفس عناوين الأعمدة وعروضها. تصدير الـPDF بيرسمها لوحده
+/// وبيحسب ارتفاعها على سعة صفحات التكملة بس — الصفحة الأولى ما بتخسربش صف.
+class QuoteItemsContinuationHeader extends StatelessWidget {
+  const QuoteItemsContinuationHeader({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final style = TextStyle(
+      fontFamily: AppText.sans,
+      fontSize: context.sizes.f(9),
+      fontWeight: FontWeight.w600,
+      height: 1.269,
+      color: AppColors.quietText,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _SectionLabel(text: l.docItemsContinued),
+        const SizedBox(height: 3.01),
+        Row(
+          children: [
+            Expanded(
+              flex: 4,
+              child: Text(l.docItemsColName,
+                  textAlign: TextAlign.start, style: style),
+            ),
+            Expanded(
+              flex: 6,
+              child: Text(l.docItemsColBasis,
+                  textAlign: TextAlign.center, style: style),
+            ),
+            SizedBox(
+              width: kQuoteItemPriceWidth,
+              child: Directionality(
+                textDirection: TextDirection.ltr,
+                child: Text(l.docItemsColPrice,
+                    textAlign: TextAlign.start, style: style),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 3.01),
+        Container(height: 0.94, color: AppColors.rowLine),
+      ],
     );
   }
 }
