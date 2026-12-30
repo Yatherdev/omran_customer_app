@@ -102,16 +102,22 @@ class _AuthLockupState extends State<AuthLockup>
                 },
               ),
             ),
-            SvgPicture.asset(
-              AuthAssets.lockupLightNor,
-              fit: BoxFit.fill,
+            // اللوجو واللمعة زخرفة: قارئ الشاشة مكانش بيلاقي ليبل، فكان
+            // بيعلن «صورة» من غير أي معنى. بنستبعدها بدل ما نعلنها.
+            ExcludeSemantics(
+              child: SvgPicture.asset(
+                AuthAssets.lockupLightNor,
+                fit: BoxFit.fill,
+              ),
             ),
-            SvgPicture.asset(
-              AuthAssets.lockupLightR,
-              fit: BoxFit.fill,
-              colorFilter: const ColorFilter.mode(
-                AppColors.white,
-                BlendMode.srcIn,
+            ExcludeSemantics(
+              child: SvgPicture.asset(
+                AuthAssets.lockupLightR,
+                fit: BoxFit.fill,
+                colorFilter: const ColorFilter.mode(
+                  AppColors.white,
+                  BlendMode.srcIn,
+                ),
               ),
             ),
           ],
