@@ -37,9 +37,6 @@ class _FakeAuth implements AuthRepository {
     throw AuthException('confirm your email first');
   }
 
-  /// شاشة النجاح بتسأل لو الإيميل اتأكد.
-  bool get isEmailConfirmed => otpVerified;
-
   @override
   Future<AuthResponse> verifyEmailOtp(String email, String token) async {
     otp = token;
