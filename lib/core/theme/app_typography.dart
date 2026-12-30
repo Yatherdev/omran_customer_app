@@ -105,6 +105,7 @@ final class AppText {
 /// أدوار، وبنسميها عشان حارس التوكنز يمنع أي `fontSize:` برقم خام جديد.
 /// اللي يستخدم حجم منها ياخده بالاسم ده، مش يكتب الرقم تاني.
 abstract final class AppFont {
+  static const double s10 = 10;
   static const double s12 = 12;
   static const double s13 = 13;
   static const double s14 = 14;

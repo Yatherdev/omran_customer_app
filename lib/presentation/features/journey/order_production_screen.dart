@@ -66,14 +66,15 @@ class OrderProductionScreen extends ConsumerWidget {
             label: AppLocalizations.of(context).prodStagesLoading,
             onRetry: () => ref.invalidate(orderStagesProvider(requestId)),
           ),
-          error: (_, __) => AppErrorState(
+          error: (e, __) => AppErrorState(
+            failure: failureFrom(e, operation: 'load_production'),
             title: AppLocalizations.of(context).prodStagesError,
             onRetry: () => ref.invalidate(orderStagesProvider(requestId)),
           ),
           data: (d) => WarmBackdrop(
             child: _ProductionBody(
-            data: d,
-            requestId: requestId,
+              data: d,
+              requestId: requestId,
               onChat: () => _openChat(context, ref),
             ),
           ),
@@ -115,17 +116,13 @@ class _ProductionBody extends ConsumerWidget {
     final currentStage = currentStageOf(stages);
 
     return ProductionView(
-      progressLabel: isDone
-          ? l10n.stageTitleHandover
-          : l10n.docExecutionPeriod,
+      progressLabel: isDone ? l10n.stageTitleHandover : l10n.docExecutionPeriod,
       progressValue: summary.progressValue,
       progress: summary.progress,
       showProgress: !isDone,
       progressNote: summary.progressNote,
       daysLeft: summary.daysLeftLabel(l10n),
-      deliveryDate: summary.deliveryDate.isEmpty
-          ? null
-          : summary.deliveryDate,
+      deliveryDate: summary.deliveryDate.isEmpty ? null : summary.deliveryDate,
       currentTitle: isDone || currentStage == null
           ? null
           : stageTitleFor(l10n, currentStage.key),

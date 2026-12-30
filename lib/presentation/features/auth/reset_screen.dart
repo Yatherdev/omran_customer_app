@@ -8,6 +8,7 @@ import '../../../data/auth_repository.dart';
 import 'auth_ui.dart';
 import '../../../core/theme/theme.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../core/ui_copy.dart';
 
 /// إعادة تعيين الباسورد. Only works with a live recovery
 /// session; without one it shows the expired-link error and the button becomes
@@ -33,15 +34,15 @@ class _ResetScreenState extends ConsumerState<ResetScreen> {
   static bool _rule(String p) => passwordRuleOk(p);
 
   String? _newErrorFor(String v) {
-    if (v.isEmpty) return AuthStrings.vPasswordChoose;
-    if (v.length < 8) return AuthStrings.vPasswordShort;
-    if (!_rule(v)) return AuthStrings.vPasswordWeak;
+    if (v.isEmpty) return AppLocalizations.of(context).authVPasswordChoose;
+    if (v.length < 8) return AppLocalizations.of(context).authVPasswordShort;
+    if (!_rule(v)) return AppLocalizations.of(context).authVPasswordWeak;
     return null;
   }
 
   String? _confirmErrorFor(String v) {
-    if (v.isEmpty) return AuthStrings.vConfirmEmpty;
-    if (v != _newPassword.text) return AuthStrings.vPasswordsDiffer;
+    if (v.isEmpty) return AppLocalizations.of(context).authVConfirmEmpty;
+    if (v != _newPassword.text) return AppLocalizations.of(context).authVPasswordsDiffer;
     return null;
   }
 
@@ -61,8 +62,7 @@ class _ResetScreenState extends ConsumerState<ResetScreen> {
     super.dispose();
   }
 
-  bool get _hasSession =>
-      ref.read(authRepositoryProvider).isSignedIn;
+  bool get _hasSession => ref.read(authRepositoryProvider).isSignedIn;
 
   bool _validate() {
     _newTouched = _confirmTouched = true;
@@ -79,7 +79,16 @@ class _ResetScreenState extends ConsumerState<ResetScreen> {
       return;
     }
     if (!_validate()) {
-      showAuthToast(context, _newError ?? _confirmError ?? 'راجع كلمة السر.');
+      showAuthToast(
+        context,
+        _newError ??
+            _confirmError ??
+            uiCopy(
+              AppLocalizations.of(context),
+              ar: 'راجع كلمة السر.',
+              en: 'Check your password.',
+            ),
+      );
       return;
     }
     setState(() {
@@ -200,18 +209,18 @@ class _ResetScreenState extends ConsumerState<ResetScreen> {
             child: Row(
               children: <Widget>[
                 Icon(
-                  _ruleOk
-                      ? Icons.check_circle
-                      : Icons.check_circle_outline,
+                  _ruleOk ? Icons.check_circle : Icons.check_circle_outline,
                   size: AuthDims.iconMd,
                   color: _ruleOk ? AppColors.success : AppColors.success,
                 ),
                 const SizedBox(width: AppSpace.x2),
                 Expanded(
                   child: Text(
-                    AuthStrings.passwordRule,
+                    AppLocalizations.of(context).authPasswordRule,
                     textAlign: TextAlign.start,
-style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.fieldLabel),
+                    style: AppText.of(context).caption
+                        .copyWith(color: AppColors.muted)
+                        .copyWith(color: AppColors.fieldLabel),
                   ),
                 ),
               ],

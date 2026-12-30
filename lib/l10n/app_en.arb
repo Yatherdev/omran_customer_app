@@ -175,7 +175,7 @@
   "warrantiesTitle": "My warranties",
   "warrantiesLoadError": "We could not load warranties",
   "noWarranties": "No warranties registered",
-  "noWarrantiesMessage": "After you receive an order, the warranty for each section will appear here.",
+  "noWarrantiesMessage": "After you receive a request, the warranty for each section will appear here.",
   "activeWarranties": "Active",
   "daysRemaining": "Remaining",
   "complaintTitle": "Complaint",
@@ -194,8 +194,6 @@
   "deliverySubmitReview": "Submit rating",
   "generalChatTitle": "Chat without a request",
   "generalChatSubtitle": "A question about prices or materials",
-  "oneMinuteAgo": "1 minute ago",
-  "twoMinutesAgo": "2 minutes ago",
   "minutesAgo": "{count} minutes ago",
   "@minutesAgo": {
     "placeholders": {
@@ -312,7 +310,7 @@
   "continueToBudget": "Continue · Priorities and budget",
   "remaining": "Remaining",
   "paid": "Paid",
-  "orderTotal": "Order total",
+  "orderTotal": "Request total",
   "due": "Due",
   "payments": "Payments",
   "paymentSchedule": "Your payment schedule",
@@ -454,7 +452,7 @@
   "uploadRoomPhotosFrom": "Upload the room photos from your phone",
   "jPGOrPNGUp": "JPG or PNG · up to 8 photos",
   "photosStayPhoneWe": "Your photos stay on your phone. We only use them for the request.",
-  "weCouldnTLoad4": "We couldn't load your order number. Please try again.",
+  "weCouldnTLoad4": "We couldn't load your request number. Please try again.",
   "weCouldnTPrepare": "We couldn't prepare the sheet. Please try again.",
   "within": "Within ",
   "afterReviewWithIts": "After the review, with its expiry date on it",
@@ -487,6 +485,14 @@
   "writeYourNote": "Write your note…",
   "continueToStep": "Continue to {step}",
   "measurementsCount": "{count} measurements",
+  "measurementsCountOne": "1 measurement",
+  "@measurementsCountOne": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "@measurementsCount": {
     "placeholders": {
       "count": {
@@ -707,6 +713,14 @@
   "quoteDate": "Offer date",
   "itemsLabel": "Items",
   "itemsCount": "{count} items",
+  "itemsCountOne": "1 item",
+  "@itemsCountOne": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "@itemsCount": {
     "placeholders": {
       "count": {
@@ -891,7 +905,7 @@
   "paidLabel": "Paid",
   "remainingLabel": "Remaining",
   "paidTotalLabel": "Paid so far",
-  "orderTotalLabel": "Order total",
+  "orderTotalLabel": "Request total",
   "upcomingPayments": "Upcoming payments",
   "recordedPayments": "Recorded payments",
   "noPaymentsYet": "No payments on this request yet.",
@@ -1066,7 +1080,7 @@
       }
     }
   },
-  "pieceLabel": "{count} piece",
+  "pieceLabel": "{count} pieces",
   "@pieceLabel": {
     "placeholders": {
       "count": {
@@ -1160,6 +1174,14 @@
   "oneNote": "One note",
   "twoNotes": "Two notes",
   "notesCount": "{count} notes",
+  "notesCountOne": "1 note",
+  "@notesCountOne": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "@notesCount": {
     "placeholders": {
       "count": {
@@ -1437,11 +1459,11 @@
   "contractSignNameFieldLabel": "The name shown on the contract",
   "prodStagesLoading": "Loading the production stages…",
   "prodStagesError": "We could not load the production stages",
-  "signErrMultipleContracts": "This order has more than one contract. Choose the unit whose contract you want to sign first.",
-  "signErrNoOffer": "There is no approved quote for this order, so the contract cannot be prepared.",
-  "signErrNoContract": "The contract has not been issued for this order yet.",
+  "signErrMultipleContracts": "This request has more than one contract. Choose the unit whose contract you want to sign first.",
+  "signErrNoOffer": "There is no approved quote for this request, so the contract cannot be prepared.",
+  "signErrNoContract": "The contract has not been issued for this request yet.",
   "signErrQuoteNotAccepted": "Accept the quote first, then sign the contract. Go back to the quote step and accept it.",
-  "signErrPaymentsMissing": "This order needs a fix from the team before signing. Talk to us from the order chat.",
+  "signErrPaymentsMissing": "This request needs a fix from the team before signing. Talk to us from the request chat.",
   "signErrForbidden": "This account is not allowed to sign the contract.",
   "signErrOffline": "We cannot reach the server. Check your connection and try again.",
   "signErrSessionExpired": "Your session ended. Sign in again.",
@@ -1454,8 +1476,8 @@
   "sysUpdateTitle": "Update needed",
   "sysUpdateBody": "A newer version of the app has important features and fixes. Update it and come back.",
   "sysUpdateButton": "Update the app",
-  "logoutMessage": "You will sign out of your account on this device. Your data and orders stay saved, and you can sign in again any time.",
-  "deleteAccountMessage": "If you confirm, the account is closed and you cannot sign in again with the same number.",
+  "logoutMessage": "You will sign out of your account on this device. Your data and requests stay saved, and you can sign in again any time.",
+  "deleteAccountMessage": "If you confirm, the account is closed and you cannot sign in again with the same email address.",
   "callAppFailed": "We cannot open the phone app. The number is {phone}",
   "whatsappUnavailable": "WhatsApp is not available on this device. You can call us or copy the number.",
   "copyNumber": "Copy the number",
@@ -1465,6 +1487,17 @@
   "totalPaid": "Total paid",
   "receiptsEmpty": "No receipts yet. The first approved payment will show its receipt here.",
   "warrantiesCount": "{total} warranties, {active} active",
+  "warrantiesCountOne": "1 warranty, {active} active",
+  "@warrantiesCountOne": {
+    "placeholders": {
+      "active": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
   "warrantyDaysLeft": "{days} days left",
   "receiptsCountOne": "receipt",
   "receiptsCountMany": "receipts",
@@ -1474,15 +1507,15 @@
   "levelRecommend": "Pick the best for me",
   "budgetFrom": "From {min}",
   "budgetUpTo": "Up to {max}",
-  "noQuoteYet": "There is no quote for this order yet",
+  "noQuoteYet": "There is no quote for this request yet",
   "duePaymentBanner": "You have a payment due",
   "duePaymentAction": "{amount} · tap to pay",
-  "rejectedBanner": "The workshop sent the order back for changes. Edit what is needed and send it again.",
-  "rejectedBannerReason": "The workshop sent the order back for changes: {reason}",
+  "rejectedBanner": "The workshop sent the request back for changes. Edit what is needed and send it again.",
+  "rejectedBannerReason": "The workshop sent the request back for changes: {reason}",
   "editAndResend": "Edit and send again",
   "requestNumberLine": "Request {number}",
   "yourRequestDetails": "Your request details",
-  "stageOrderReceived": "Order received",
+  "stageOrderReceived": "Request received",
   "stageTechnicalReview": "Technical review",
   "stageContract": "Contract",
   "stagePayment": "Payment",
@@ -1506,20 +1539,28 @@
   "expertNotesOnPhotos": "The expert notes on your photos",
   "photosCountValue": "{count} photos",
   "photoLimitPlace": "The limit is {count} photos of the place",
-  "photoLimitRequest": "The limit is {count} photos per order",
-  "addedToPlacePhotos": "They will be added to the photos of the place and reach the workshop with your order.",
+  "photoLimitRequest": "The limit is {count} photos per request",
+  "addedToPlacePhotos": "They will be added to the photos of the place and reach the workshop with your request.",
   "addedToDesignPhotos": "They will be added to the design photos.",
   "addPhotoTitle": "Add the photo",
   "addPhotosCount": "Add {count} photos",
+  "addPhotosCountOne": "Add 1 photo",
+  "@addPhotosCountOne": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "deletePhotoTitle": "Delete the photo",
-  "deletePhotoMessage": "The photo will be deleted from the order permanently.",
+  "deletePhotoMessage": "The photo will be deleted from the request permanently.",
   "deleteAction": "Delete",
   "uploadPhotosFailed": "We could not upload the photos. Try again.",
   "deletePhotoFailed": "We could not delete the photo. Try again.",
   "spacePhotoLimit": "The limit is {count} photos of the place.",
   "addPlacePhoto": "Add a photo of the place",
-  "spacePhotosWhy": "These photos reach the workshop with your order and make the pricing more accurate.",
-  "spacePhotoDeleteMessage": "The photo will be removed from the order permanently.",
+  "spacePhotosWhy": "These photos reach the workshop with your request and make the pricing more accurate.",
+  "spacePhotoDeleteMessage": "The photo will be removed from the request permanently.",
   "deletePhotoFailedNow": "We cannot delete the photo right now.",
   "spacePhotosHint": "One or two photos of the place help us price more accurately.",
   "addPhotoAction": "Add",
@@ -1527,7 +1568,7 @@
   "inspWasOn": "It was on {day}",
   "inspMissedBody": "The inspection did not happen at that time. Ask for a new appointment and we will confirm it.",
   "inspRequestNew": "Ask for a new appointment",
-  "inspProposedTitle": "An appointment proposed by the company",
+  "inspProposedTitle": "An appointment proposed by the workshop",
   "inspProposedLine": "Proposed: {when}",
   "inspCurrentLine": "Current: {when}",
   "inspAcceptSlot": "Accept this appointment",
@@ -1535,8 +1576,8 @@
   "inspConfirmedTitle": "The inspection is confirmed",
   "inspRequestedTitle": "An inspection is requested",
   "inspOnDay": "On {day}",
-  "inspEngineerComing": "The company engineer will come at that time.",
-  "inspAwaitingCompany": "Waiting for the company to confirm the time.",
+  "inspEngineerComing": "The workshop engineer will come at that time.",
+  "inspAwaitingCompany": "Waiting for the workshop to confirm the time.",
   "inspChangeSlot": "Change the time",
   "inspNeedTitle": "We need an inspection before the final price",
   "inspStep1": "You pick the day and the address",
@@ -1546,14 +1587,14 @@
   "inspHaveMeasurements": "I have the real measurements",
   "inspCtaTitle": "Want to settle the final price?",
   "inspCtaBody": "The price you received is an estimate. If you like, book an inspection and the engineer will see the place and confirm the measurements.",
-  "inspChangedToast": "The time was changed and the company will confirm it.",
-  "inspSentToast": "Your inspection request was sent and the company will confirm the time.",
+  "inspChangedToast": "The time was changed and the workshop will confirm it.",
+  "inspSentToast": "Your inspection request was sent and the workshop will confirm the time.",
   "inspConfirmedToast": "The new time is confirmed.",
   "inspCancelledToast": "The inspection was cancelled.",
-  "inspMeasurementsToast": "We received your measurements and the company will price from them.",
+  "inspMeasurementsToast": "We received your measurements and the workshop will price from them.",
   "dateNotSet": "Not set",
   "inspSaveFailed": "We cannot save the measurements right now.",
-  "inspLockedNote": "The time is close (less than 24 hours). Talk to us in the chat and the company will reschedule.",
+  "inspLockedNote": "The time is close (less than 24 hours). Talk to us in the chat and the workshop will reschedule.",
   "inspSheetSubtitle": "Pick the day that suits you and write the inspection address.",
   "inspPickDate": "Pick the date",
   "inspTimeLabel": "Time",
@@ -1578,7 +1619,7 @@
   "inspNotesHint": "Anything that helps: where the door is, where the window is, anything you are unsure about.",
   "inspSaveMeasurements": "Save the measurements",
   "cmUnit": "cm",
-  "currentOrder": "Your current order",
+  "currentOrder": "Your current request",
   "inProgress": "In progress",
   "ratingTitle": "Rate the delivery",
   "ratingBad": "Not happy",
@@ -1587,9 +1628,9 @@
   "ratingVeryGood": "Very good",
   "ratingExcellent": "Excellent",
   "ratingSaveFailed": "We could not save the rating. Try again.",
-  "deliveredTitle": "Your order arrived",
-  "deliveredBody": "The workshop recorded your order as delivered.",
-  "deliveredBodyOn": "The workshop recorded your order as delivered on {date}.",
+  "deliveredTitle": "Your request arrived",
+  "deliveredBody": "The workshop recorded your request as delivered.",
+  "deliveredBodyOn": "The workshop recorded your request as delivered on {date}.",
   "ratingQuestion": "How was the experience?",
   "ratingStarsHint": "Pick from one to five stars",
   "ratingNoteLabel": "Anything to add? (optional)",
@@ -1597,8 +1638,8 @@
   "ratingLater": "Later",
   "ratingSubmit": "Send the rating",
   "quoteVersionTag": "v{n}",
-  "whatsappInquiryMessage": "I would like to ask about an order",
-  "complaintKindLate": "The order is late",
+  "whatsappInquiryMessage": "I would like to ask about a request",
+  "complaintKindLate": "The request is late",
   "complaintKindDefect": "The product is faulty",
   "complaintKindSize": "The measurements are wrong",
   "complaintKindPayment": "A payment problem",
@@ -1606,8 +1647,8 @@
   "complaintKindMaintenance": "Maintenance",
   "complaintKindOther": "Something else",
   "complaintPhotoFailed": "The photo was not uploaded. {message}",
-  "complaintOrderNumberHint": "Write the order number",
-  "complaintLinkedToOrder": "The report is linked to your order",
+  "complaintOrderNumberHint": "Write the request number",
+  "complaintLinkedToOrder": "The report is linked to your request",
   "complaintDescriptionHint": "Write what happened in detail and we will contact you.",
   "complaintDescriptionShort": "Write at least 10 characters",
   "complaintOpen": "Open",
@@ -1621,16 +1662,16 @@
   "complaintPhotosOptional": "Photos (optional)",
   "complaintAddPhoto": "Add a photo",
   "complaintPhotoLimit": "You can upload up to 3 photos",
-  "hintStepRequest": "Your order",
+  "hintStepRequest": "Your request",
   "hintStepQuote": "Offer and contract",
   "hintStepDelivery": "Production and delivery",
   "hintChipReceived": "Received",
   "hintChipQuote": "Price offer",
   "hintChipInProgress": "In progress",
-  "hintTrackOrder": "This is how you follow your order",
-  "chatGeneralTitle": "Talk to us without an order",
-  "chatOrderTitle": "Order conversation",
-  "chatOrderLine": "Order {number}",
+  "hintTrackOrder": "This is how you follow your request",
+  "chatGeneralTitle": "Talk to us without a request",
+  "chatOrderTitle": "Request conversation",
+  "chatOrderLine": "Request {number}",
   "chatExpertLine": "Expert {name}",
   "chatRefresh": "Refresh the conversation",
   "chatReportProblem": "Report a problem",
@@ -1644,6 +1685,14 @@
   "expertReplyHint": "Write your reply",
   "expertSendReply": "Send the reply",
   "expertNotesCount": "{n} notes",
+  "expertNotesCountOne": "1 note",
+  "@expertNotesCountOne": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
   "expertYourReply": "Your reply: {reply}",
   "expertEditReply": "Edit the reply",
   "expertReply": "Reply",
@@ -1671,7 +1720,7 @@
   "chatYesterday": "Yesterday",
   "chatReplyWithin": "We usually reply within {hours}",
   "chatHourOne": "an hour",
-  "photoSheetTitle": "Your order photos",
+  "photoSheetTitle": "Your request photos",
   "photoSheetHint": "Swipe to flip · tap a thumbnail to jump to it",
   "photoNoteLabel": "A note on the photo",
   "photoNoteHint": "Write what you want the expert to look at in this photo",
@@ -1679,7 +1728,7 @@
   "photoDeleteAction": "Delete the photo",
   "confirmWord": "Confirm",
   "sendWord": "Send",
-  "proofNoPayment": "No payment is linked to this order right now. Open the order payments page to see what is needed.",
+  "proofNoPayment": "No payment is linked to this request right now. Open the request payments page to see what is needed.",
   "proofReviewing": "We are checking the transfer and will confirm soon, usually within {hours}",
   "orderPdfTitle": "Design request",
   "orderPdfSection": "Section",
@@ -1696,7 +1745,7 @@
   "receiptPaidWithThis": "Paid with this receipt",
   "shareRoomFallback": "Room {n}",
   "shareRequestFallback": "Your request",
-  "orderPdfWholeOrder": "The whole order",
+  "orderPdfWholeOrder": "The whole request",
   "orderPdfNotAnswered": "Not answered",
   "orderPdfChoices": "Your choices",
   "orderPdfPhotoNo": "Photo {n}",
@@ -1783,13 +1832,917 @@
   "chatRatingAlreadyRecorded": "You have already rated this conversation",
   "chatRatingSaveFailed": "We cannot save the rating right now. Try again.",
   "chatEmptyGeneral": "Send your question and the team will answer you here.",
-  "chatEmptyExpert": "Start the conversation with the expert on your order.",
+  "chatEmptyExpert": "Start the conversation with the expert on your request.",
   "paymentProofOpenFailed": "We cannot open the proof photo right now. Try again.",
   "paymentProofUploadAgain": "Upload another proof",
   "paymentProofUpload": "Upload the payment proof",
   "paymentProofNoReferenceYet": "The proof is uploaded and the reference is not recorded yet",
-  "transferNoAmountDue": "No amount is due on this order right now. Any new payment shows on the order payments page.",
+  "transferNoAmountDue": "No amount is due on this request right now. Any new payment shows on the request payments page.",
   "sheetNotSpecified": "Not specified",
   "sheetYourNote": "Your note",
-  "sheetClose": "Close"
+  "sheetClose": "Close",
+  "itemsCountZero": "{count} items",
+  "@itemsCountZero": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "measurementsCountZero": "{count} measurements",
+  "@measurementsCountZero": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "measurementsCountTwo": "{count} measurements",
+  "@measurementsCountTwo": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "measurementsCountFew": "{count} measurements",
+  "@measurementsCountFew": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "measurementsCountMany": "{count} measurements",
+  "@measurementsCountMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "measurementsCountRest": "{count} measurements",
+  "@measurementsCountRest": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "itemsCountTwo": "{count} items",
+  "@itemsCountTwo": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "itemsCountFew": "{count} items",
+  "@itemsCountFew": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "itemsCountMany": "{count} items",
+  "@itemsCountMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "itemsCountRest": "{count} items",
+  "@itemsCountRest": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "notesCountZero": "{count} notes",
+  "@notesCountZero": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "notesCountTwo": "{count} notes",
+  "@notesCountTwo": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "notesCountFew": "{count} notes",
+  "@notesCountFew": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "notesCountMany": "{count} notes",
+  "@notesCountMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "notesCountRest": "{count} notes",
+  "@notesCountRest": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "expertNotesCountZero": "{n} notes",
+  "expertNotesCountTwo": "{n} notes",
+  "expertNotesCountFew": "{n} notes",
+  "expertNotesCountMany": "{n} notes",
+  "expertNotesCountRest": "{n} notes",
+  "prodStagePhotosZero": "{count} photos",
+  "@prodStagePhotosZero": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "prodStagePhotosOne": "1 photo",
+  "@prodStagePhotosOne": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "prodStagePhotosTwo": "{count} photos",
+  "@prodStagePhotosTwo": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "prodStagePhotosFew": "{count} photos",
+  "@prodStagePhotosFew": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "prodStagePhotosMany": "{count} photos",
+  "@prodStagePhotosMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "prodStagePhotosRest": "{count} photos",
+  "@prodStagePhotosRest": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "photosCountValueZero": "{count} photos",
+  "photosCountValueOne": "1 photo",
+  "photosCountValueTwo": "{count} photos",
+  "photosCountValueFew": "{count} photos",
+  "photosCountValueMany": "{count} photos",
+  "photosCountValueRest": "{count} photos",
+  "addPhotosCountTwo": "Add {count} photos",
+  "addPhotosCountFew": "Add {count} photos",
+  "addPhotosCountMany": "Add {count} photos",
+  "addPhotosCountRest": "Add {count} photos",
+  "photoLimitPlaceOne": "You can add 1 photo per place",
+  "photoLimitPlaceTwo": "You can add {count} photos per place",
+  "photoLimitPlaceFew": "You can add {count} photos per place",
+  "photoLimitPlaceMany": "You can add {count} photos per place",
+  "photoLimitPlaceRest": "You can add {count} photos per place",
+  "spacePhotoLimitOne": "You can add 1 photo per place.",
+  "spacePhotoLimitTwo": "You can add {count} photos per place.",
+  "spacePhotoLimitFew": "You can add {count} photos per place.",
+  "spacePhotoLimitMany": "You can add {count} photos per place.",
+  "spacePhotoLimitRest": "You can add {count} photos per place.",
+  "photoLimitRequestOne": "You can add 1 photo per order",
+  "photoLimitRequestTwo": "You can add {count} photos per order",
+  "photoLimitRequestFew": "You can add {count} photos per order",
+  "photoLimitRequestMany": "You can add {count} photos per order",
+  "photoLimitRequestRest": "You can add {count} photos per order",
+  "piecesLabelZero": "{count} pieces",
+  "@piecesLabelZero": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "piecesLabelOne": "1 piece",
+  "@piecesLabelOne": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "piecesLabelTwo": "{count} pieces",
+  "@piecesLabelTwo": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "piecesLabelFew": "{count} pieces",
+  "@piecesLabelFew": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "piecesLabelMany": "{count} pieces",
+  "@piecesLabelMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "piecesLabelRest": "{count} pieces",
+  "@piecesLabelRest": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "pieceLabelZero": "{count} pieces",
+  "@pieceLabelZero": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "pieceLabelOne": "{count} piece",
+  "@pieceLabelOne": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "pieceLabelTwo": "{count} pieces",
+  "@pieceLabelTwo": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "pieceLabelFew": "{count} pieces",
+  "@pieceLabelFew": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "pieceLabelMany": "{count} pieces",
+  "@pieceLabelMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "pieceLabelRest": "{count} pieces",
+  "@pieceLabelRest": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "clausesCountZero": "{count} clauses",
+  "@clausesCountZero": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "clausesCountOne": "1 clause",
+  "@clausesCountOne": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "clausesCountTwo": "{count} clauses",
+  "@clausesCountTwo": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "clausesCountFew": "{count} clauses",
+  "@clausesCountFew": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "clausesCountMany": "{count} clauses",
+  "@clausesCountMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "clausesCountRest": "{count} clauses",
+  "@clausesCountRest": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "warrantiesCountZero": "{total} warranties, {active} active",
+  "warrantiesCountTwo": "{total} warranties, {active} active",
+  "warrantiesCountFew": "{total} warranties, {active} active",
+  "warrantiesCountMany": "{total} warranties, {active} active",
+  "warrantiesCountRest": "{total} warranties, {active} active",
+  "quoteCountLabelZero": "{count} offers",
+  "@quoteCountLabelZero": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "quoteCountLabelOne": "1 offer",
+  "@quoteCountLabelOne": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "quoteCountLabelTwo": "{count} offers",
+  "@quoteCountLabelTwo": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "quoteCountLabelFew": "{count} offers",
+  "@quoteCountLabelFew": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "quoteCountLabelMany": "{count} offers",
+  "@quoteCountLabelMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "quoteCountLabelRest": "{count} offers",
+  "@quoteCountLabelRest": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "quoteSeveralHintOne": "You have 1 offer. This is offer {index}.",
+  "@quoteSeveralHintOne": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "index": {
+        "type": "String"
+      }
+    }
+  },
+  "quoteSeveralHintTwo": "You have {count} offers. This is offer {index}.",
+  "@quoteSeveralHintTwo": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "index": {
+        "type": "String"
+      }
+    }
+  },
+  "quoteSeveralHintFew": "You have {count} offers. This is offer {index}.",
+  "@quoteSeveralHintFew": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "index": {
+        "type": "String"
+      }
+    }
+  },
+  "quoteSeveralHintMany": "You have {count} offers. This is offer {index}.",
+  "@quoteSeveralHintMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "index": {
+        "type": "String"
+      }
+    }
+  },
+  "quoteSeveralHintRest": "You have {count} offers. This is offer {index}.",
+  "@quoteSeveralHintRest": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "index": {
+        "type": "String"
+      }
+    }
+  },
+  "unitsEachHasContractOne": "The request has 1 unit, and each unit has its own contract.",
+  "@unitsEachHasContractOne": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "unitsEachHasContractTwo": "The request has {count} units, and each unit has its own contract.",
+  "@unitsEachHasContractTwo": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "unitsEachHasContractFew": "The request has {count} units, and each unit has its own contract.",
+  "@unitsEachHasContractFew": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "unitsEachHasContractMany": "The request has {count} units, and each unit has its own contract.",
+  "@unitsEachHasContractMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "unitsEachHasContractRest": "The request has {count} units, and each unit has its own contract.",
+  "@unitsEachHasContractRest": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "minutesAgoZero": "Just now",
+  "@minutesAgoZero": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "minutesAgoOne": "1 minute ago",
+  "@minutesAgoOne": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "minutesAgoTwo": "2 minutes ago",
+  "@minutesAgoTwo": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "minutesAgoFew": "{count} minutes ago",
+  "@minutesAgoFew": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "minutesAgoMany": "{count} minutes ago",
+  "@minutesAgoMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "minutesAgoRest": "{count} minutes ago",
+  "@minutesAgoRest": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "oneRoomFieldsZero": "One room · no fields",
+  "oneRoomFieldsOne": "One room · 1 field",
+  "oneRoomFieldsTwo": "One room · {count} fields",
+  "oneRoomFieldsFew": "One room · {count} fields",
+  "oneRoomFieldsMany": "One room · {count} fields",
+  "oneRoomFieldsRest": "One room · {count} fields",
+  "firstOfThreeOne": "Single payment · total {total}",
+  "@firstOfThreeOne": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "firstOfThreeTwo": "First of {count} payments · total {total}",
+  "@firstOfThreeTwo": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "firstOfThreeFew": "First of {count} payments · total {total}",
+  "@firstOfThreeFew": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "firstOfThreeMany": "First of {count} payments · total {total}",
+  "@firstOfThreeMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "firstOfThreeRest": "First of {count} payments · total {total}",
+  "@firstOfThreeRest": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "@expertNotesCountZero": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "@expertNotesCountTwo": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "@expertNotesCountFew": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "@expertNotesCountMany": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "@expertNotesCountRest": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "@photosCountValueZero": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@photosCountValueOne": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@photosCountValueTwo": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@photosCountValueFew": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@photosCountValueMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@photosCountValueRest": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@addPhotosCountTwo": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@addPhotosCountFew": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@addPhotosCountMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@addPhotosCountRest": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@photoLimitPlaceOne": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@photoLimitPlaceTwo": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@photoLimitPlaceFew": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@photoLimitPlaceMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@photoLimitPlaceRest": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@spacePhotoLimitOne": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@spacePhotoLimitTwo": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@spacePhotoLimitFew": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@spacePhotoLimitMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@spacePhotoLimitRest": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@photoLimitRequestOne": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@photoLimitRequestTwo": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@photoLimitRequestFew": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@photoLimitRequestMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@photoLimitRequestRest": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@warrantiesCountZero": {
+    "placeholders": {
+      "active": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "@warrantiesCountTwo": {
+    "placeholders": {
+      "active": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "@warrantiesCountFew": {
+    "placeholders": {
+      "active": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "@warrantiesCountMany": {
+    "placeholders": {
+      "active": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "@warrantiesCountRest": {
+    "placeholders": {
+      "active": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "@oneRoomFieldsZero": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@oneRoomFieldsOne": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@oneRoomFieldsTwo": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@oneRoomFieldsFew": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@oneRoomFieldsMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@oneRoomFieldsRest": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "languageSwitchLabel": "Change language",
+  "oneMinuteAgo": "1 minute ago",
+  "twoMinutesAgo": "2 minutes ago"
 }

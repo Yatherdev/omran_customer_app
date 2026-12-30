@@ -19,7 +19,7 @@
   "offline": "مش متصل بالإنترنت",
   "noConnection": "مفيش اتصال بالإنترنت",
   "openSettings": "افتح الإعدادات",
-  "requiredField": "هذا الحقل مطلوب",
+  "requiredField": "الحقل ده مطلوب",
   "optional": "اختياري",
   "account": "حسابي",
   "personalData": "بياناتي",
@@ -105,7 +105,7 @@
   "chats": "المحادثات",
   "goodMorning": "صباح الخير",
   "goodEvening": "مساء الخير",
-  "goodNight": "مساء النور",
+  "goodNight": "مساء الخير",
   "welcome": "أهلاً بيك",
   "less": "أقل",
   "more": "المزيد",
@@ -287,7 +287,7 @@
   "measurementTableLength": "طول الطربيزة",
   "measurementTableWidth": "عرض الطربيزة",
   "measurementClearance": "مساحة الحركة",
-  "measurementTvUnitWidth": "عرض المكتبة",
+  "measurementTvUnitWidth": "عرض وحدة التليفزيون",
   "measurementHeight": "الارتفاع",
   "measurementWalls": "الحوائط",
   "measurementCountertop": "الرخام",
@@ -413,7 +413,7 @@
   "kitchenStorage": "التخزين في المطبخ",
   "appliances": "الأجهزة الكهربائية",
   "numberChairs": "عدد الكراسي",
-  "weCouldnTRead": "مش قادرين نقرا الطلب، جرّب تاني.",
+  "weCouldnTRead": "مش قادرين نقرأ الطلب، جرّب تاني.",
   "weCouldnTRead2": "مش قادرين نقرأ الأوضة",
   "quickChoicesEveryAnswer": "اختيارات سريعة. كل إجابة بتساعد الخبير يفهم الأوضة من غير مكالمة.",
   "questionStyle": "الطراز",
@@ -486,7 +486,7 @@
   "photoNumber": "صورة {number}",
   "writeYourNote": "اكتب ملاحظاتك…",
   "continueToStep": "كمّل ل{step}",
-  "measurementsCount": "{count} مقاسات",
+  "measurementsCount": "{count} مقاس",
   "@measurementsCount": {
     "placeholders": {
       "count": {
@@ -639,7 +639,7 @@
   "restOnDelivery": "الباقي عند التسليم",
   "afterFirstPayment": "بعد ما توصل الدفعة الأولى",
   "afterFirstStep1": "طلبك بيدخل على خط التصنيع.",
-  "afterFirstStep2": "بيوصلك صور لمراحل التسليم.",
+  "afterFirstStep2": "بيوصلك صور لمراحل التصنيع.",
   "afterFirstStep3": "التركيب والضمان بيبدأ من يوم التسليم.",
   "sealedQuoteSaved": "نسخة العرض بالختم محفوظة في «طلباتي».",
   "openTheRequest": "افتح الطلب",
@@ -706,7 +706,7 @@
   "readyToReview": "جاهز للمراجعة",
   "quoteDate": "تاريخ العرض",
   "itemsLabel": "البنود",
-  "itemsCount": "{count} بنود",
+  "itemsCount": "{count} بند",
   "@itemsCount": {
     "placeholders": {
       "count": {
@@ -1159,7 +1159,7 @@
   "wholeRequest": "على الطلب كله",
   "oneNote": "ملاحظة واحدة",
   "twoNotes": "ملاحظتين",
-  "notesCount": "{count} ملاحظات",
+  "notesCount": "{count} ملاحظة",
   "@notesCount": {
     "placeholders": {
       "count": {
@@ -1384,7 +1384,7 @@
   "stateLabelText": "الحالة",
   "signHereWithFinger": "وقّع هنا بإصبعك",
   "nameOnContract": "الاسم اللي هيتكتب على العقد",
-  "clausesCount": "{count} بندًا",
+  "clausesCount": "{count} بند",
   "@clausesCount": {
     "placeholders": {
       "count": {
@@ -1455,7 +1455,7 @@
   "sysUpdateBody": "فيه نسخة أحدث من التطبيق فيها ميزات وتحسينات مهمة. حدّث التطبيق وارجع تاني.",
   "sysUpdateButton": "حدّث التطبيق",
   "logoutMessage": "هتخرج من حسابك على الجهاز ده. بياناتك وطلباتك هتفضل محفوظة، وتقدر ترجع تسجل دخول في أي وقت.",
-  "deleteAccountMessage": "لو أكدت، الحساب هيتقفل ومش هتقدر تسجل دخول تاني بنفس الرقم.",
+  "deleteAccountMessage": "لو أكدت، الحساب هيتقفل ومش هتقدر تسجل دخول تاني بنفس الإيميل.",
   "callAppFailed": "مش قادرين نفتح تطبيق الاتصال. الرقم: {phone}",
   "whatsappUnavailable": "واتساب مش متاح على الجهاز. تقدر تتصل بينا أو تنسخ الرقم.",
   "copyNumber": "انسخ الرقم",
@@ -1464,7 +1464,7 @@
   "receiptsLoadError": "مش قادرين نحمّل الإيصالات",
   "totalPaid": "إجمالي المدفوع",
   "receiptsEmpty": "لسه مفيش إيصالات — أول دفعة تتعتمد هيظهر إيصالها هنا.",
-  "warrantiesCount": "{total} ضمانات، {active} سارية",
+  "warrantiesCount": "{total} ضمان، {active} سارية",
   "warrantyDaysLeft": "فاضل {days} يوم",
   "receiptsCountOne": "إيصال",
   "receiptsCountMany": "إيصالات",
@@ -1504,7 +1504,7 @@
   "cmValue": "{cm} سم",
   "placePhotos": "صور المكان",
   "expertNotesOnPhotos": "ملاحظات الخبير على صورك",
-  "photosCountValue": "{count} صور",
+  "photosCountValue": "{count} صورة",
   "photoLimitPlace": "الحد {count} صور للمكان",
   "photoLimitRequest": "الحد {count} صور للطلب",
   "addedToPlacePhotos": "ستضاف إلى صور المكان، وبتوصل للورشة مع طلبك.",
@@ -1527,7 +1527,7 @@
   "inspWasOn": "كان يوم {day}",
   "inspMissedBody": "المعاينة ماتنفذتش في الميعاد ده. اطلب ميعاد جديد ونأكدلك.",
   "inspRequestNew": "اطلب ميعاد جديد",
-  "inspProposedTitle": "ميعاد مقترح من الشركة",
+  "inspProposedTitle": "ميعاد مقترح من الورشة",
   "inspProposedLine": "المقترح: {when}",
   "inspCurrentLine": "الحالي: {when}",
   "inspAcceptSlot": "أوافق على الميعاد",
@@ -1535,8 +1535,8 @@
   "inspConfirmedTitle": "المعاينة متأكدة",
   "inspRequestedTitle": "معاينة مطلوبة",
   "inspOnDay": "يوم {day}",
-  "inspEngineerComing": "مهندس الشركة هيوصلك في الميعاد ده.",
-  "inspAwaitingCompany": "في انتظار تأكيد الشركة للميعاد.",
+  "inspEngineerComing": "مهندس الورشة هيوصلك في الميعاد ده.",
+  "inspAwaitingCompany": "في انتظار تأكيد الورشة للميعاد.",
   "inspChangeSlot": "تغيير الميعاد",
   "inspNeedTitle": "محتاجين معاينة قبل السعر النهائي",
   "inspStep1": "تحجز يوم المعاينة والعنوان",
@@ -1546,14 +1546,14 @@
   "inspHaveMeasurements": "عندي المقاسات الحقيقية",
   "inspCtaTitle": "تحب نظبط السعر النهائي؟",
   "inspCtaBody": "السعر اللي وصلك تقديري. لو حابب، احجز معاينة والمهندس يشوف المكان ويأكد المقاسات.",
-  "inspChangedToast": "تم تغيير الميعاد، والشركة هتأكده.",
-  "inspSentToast": "تم إرسال طلب المعاينة، والشركة هتأكد الميعاد.",
+  "inspChangedToast": "تم تغيير الميعاد، والورشة هتأكده.",
+  "inspSentToast": "تم إرسال طلب المعاينة، والورشة هتأكد الميعاد.",
   "inspConfirmedToast": "اتأكد الميعاد الجديد.",
   "inspCancelledToast": "اتلغت المعاينة.",
-  "inspMeasurementsToast": "وصلتنا مقاساتك، والشركة هتسعّر على أساسها.",
+  "inspMeasurementsToast": "وصلتنا مقاساتك، والورشة هتسعّر على أساسها.",
   "dateNotSet": "غير محدد",
   "inspSaveFailed": "مش قادرين نحفظ المقاسات دلوقتي.",
-  "inspLockedNote": "الميعاد قرب (أقل من ٢٤ ساعة) — كلّمنا في المحادثة والشركة هتعيد الجدولة.",
+  "inspLockedNote": "الميعاد قرب (أقل من ٢٤ ساعة) — كلّمنا في المحادثة والورشة هتعيد الجدولة.",
   "inspSheetSubtitle": "اختار اليوم اللي يناسبك، واكتب عنوان المعاينة.",
   "inspPickDate": "اختار التاريخ",
   "inspTimeLabel": "الوقت",
@@ -1609,7 +1609,7 @@
   "complaintOrderNumberHint": "اكتب رقم الطلب",
   "complaintLinkedToOrder": "البلاغ مرتبط بالطلب بتاعك",
   "complaintDescriptionHint": "اكتب اللي حصل بالتفصيل، وإحنا هنتواصل معاك.",
-  "complaintDescriptionShort": "اكتب ١٠ حروف على الأقل",
+  "complaintDescriptionShort": "اكتب ١٠ أحرف على الأقل",
   "complaintOpen": "مفتوحة",
   "complaintInProgress": "قيد المعالجة",
   "complaintResolvedConfirm": "اتحلّت — مستنية تأكيدك",
@@ -1643,7 +1643,7 @@
   "expertReplyTo": "رد على {title}",
   "expertReplyHint": "اكتب ردك",
   "expertSendReply": "ابعت الرد",
-  "expertNotesCount": "{n} ملاحظات",
+  "expertNotesCount": "{n} ملاحظة",
   "expertYourReply": "ردك: {reply}",
   "expertEditReply": "تعديل الرد",
   "expertReply": "رد",
@@ -1755,7 +1755,7 @@
   "authConfirmPasswordLabel": "تأكيد كلمة السر",
   "authDividerOr": "أو",
   "authFieldNameHint": "الاسم اللي تحب نناديك بيه",
-  "authFieldPasswordHintSignup": "كلمة السر من ٨ أحرف",
+  "authFieldPasswordHintSignup": "٨ أحرف على الأقل",
   "authForgotHeadline1": "نسيت كلمة السر؟",
   "authForgotHeadline2": "هنرجّعها لك",
   "authForgotTagline1": "استرجاع آمن وسريع",
@@ -1765,7 +1765,7 @@
   "authNewPasswordLabel": "كلمة السر الجديدة",
   "authOpenAppButton": "افتح التطبيق",
   "authPasswordLabel": "كلمة السر",
-  "authPasswordRule": "لازم 8 حروف على الأقل، وفيها رقم أو رمز",
+  "authPasswordRule": "٨ أحرف على الأقل، وفيها رقم أو رمز",
   "authRememberedItLine": "افتكرتها؟",
   "authResendNow": "ابعت تاني",
   "authResendWaiting": "مبعتناش الكود؟ ابعت تاني بعد",
@@ -1773,7 +1773,7 @@
   "authResetCtaRecover": "ابعت رابط جديد",
   "authResetHeadline1": "كلمة سر جديدة",
   "authResetHeadline2": "خليها قوية",
-  "authResetTitle": "كلمة السر جديد",
+  "authResetTitle": "كلمة السر الجديدة",
   "authSavePasswordButton": "احفظ كلمة السر",
   "authSendCodeButton": "ابعت رابط الاستعادة",
   "authSuccessEmailLabel": "الإيميل",
@@ -1794,31 +1794,31 @@
   "authVPasswordChoose": "اختار كلمة السر",
   "authVPasswordEmpty": "اكتب كلمة السر",
   "authVPasswordShort": "كلمة السر لازم ٨ أحرف على الأقل",
-  "authVPasswordWeak": "كلمة السر لازم ٨ حروف على الأقل، وفيها رقم أو رمز",
+  "authVPasswordWeak": "كلمة السر لازم ٨ أحرف على الأقل، وفيها رقم أو رمز",
   "authVPasswordsDiffer": "كلمة السرين مش زي بعض",
   "authEBadCredentials": "بيانات الدخول مش صحيحة. راجع الإيميل وكلمة السر",
   "authEEmailNotConfirmed": "الإيميل ده لسه مش متأكد منه. بعتنالك كود جديد",
-  "authERateLimit": "محاولات كتير. استنى شوية وجرب تاني",
-  "authEOffline": "مفيش اتصال بالإنترنت. جرب تاني",
-  "authEUnknown": "حصلت مشكلة. جرب تاني",
+  "authERateLimit": "محاولات كتير. استنى شوية وجرّب تاني",
+  "authEOffline": "مفيش اتصال بالإنترنت. جرّب تاني",
+  "authEUnknown": "حصلت مشكلة. جرّب تاني",
   "authEEmailRegistered": "الإيميل ده مسجل قبل كده. سجّل دخول",
-  "authEWeakPassword": "كلمة السر ضعيف. جرب كلمة السر أقوى",
+  "authEWeakPassword": "كلمة السر ضعيفة. جرّب كلمة سر أقوى",
   "authEForgotSentOn": "بعتنالك رابط على",
   "authENoSuchEmail": "مفيش إيميل بالعنوان ده",
   "authESendLater": "استنى شوية قبل ما تبعت تاني",
-  "authESendFailed": "مش قادرين نبعت الإيميل دلوقتي. جرب تاني",
-  "authEWrongCode": "الكود غلط. جرب تاني",
+  "authESendFailed": "مش قادرين نبعت الإيميل دلوقتي. جرّب تاني",
+  "authEWrongCode": "الكود غلط. جرّب تاني",
   "authECodeExpired": "الكود انتهت صلاحيته. اطلب كود جديد",
-  "authETooManyOtp": "محاولات كتير. استنى دقيقة وجرب تاني",
+  "authETooManyOtp": "محاولات كتير. استنى دقيقة وجرّب تاني",
   "authELinkExpired": "الرابط انتهت صلاحيته. اطلب رابط جديد",
-  "authEPasswordRejected": "كلمة السر مرفوض. جرب كلمة السر تاني",
-  "authESamePassword": "كلمة السر الجديد لازم يختلف عن القديم",
+  "authEPasswordRejected": "كلمة السر مرفوضة. جرّب كلمة سر تانية",
+  "authESamePassword": "كلمة السر الجديدة لازم تختلف عن القديمة",
   "authESessionEnded": "انتهت الجلسة. سجّل دخول تاني",
   "authEProviderOff": "تسجيل الدخول بجوجل مش متاح دلوقتي. استخدم بريدك وكلمة السر",
-  "inspectionRescheduledToast": "تم تغيير الميعاد، والشركة هتأكده.",
-  "inspectionRequestedToast": "تم إرسال طلب المعاينة، والشركة هتأكد الميعاد.",
+  "inspectionRescheduledToast": "تم تغيير الميعاد، والورشة هتأكده.",
+  "inspectionRequestedToast": "تم إرسال طلب المعاينة، والورشة هتأكد الميعاد.",
   "inspectionTimeConfirmedToast": "اتأكد الميعاد الجديد.",
-  "inspectionMeasuresReceivedToast": "وصلتنا مقاساتك، والشركة هتسعّر على أساسها.",
+  "inspectionMeasuresReceivedToast": "وصلتنا مقاساتك، والورشة هتسعّر على أساسها.",
   "inspectionMeasuresSaveFailedToast": "مش قادرين نحفظ المقاسات دلوقتي.",
   "chatRatingAlreadyRecorded": "التقييم اتسجل قبل كده",
   "chatRatingSaveFailed": "مش قادرين نسجل التقييم، جرّب تاني.",
@@ -1831,5 +1831,816 @@
   "transferNoAmountDue": "مفيش مبلغ مطلوب على الطلب ده دلوقتي. أي دفعة جديدة هتظهر في صفحة دفعات الطلب.",
   "sheetNotSpecified": "لم يحددها",
   "sheetYourNote": "ملاحظتك",
-  "sheetClose": "اقفل"
+  "sheetClose": "اقفل",
+  "measurementsCountZero": "مفيش مقاسات",
+  "measurementsCountOne": "مقاس واحد",
+  "measurementsCountTwo": "مقاسان",
+  "measurementsCountFew": "{count} مقاسات",
+  "measurementsCountMany": "{count} مقاسًا",
+  "measurementsCountRest": "{count} مقاس",
+  "itemsCountZero": "مفيش بنود",
+  "itemsCountOne": "بند واحد",
+  "itemsCountTwo": "بندان",
+  "itemsCountFew": "{count} بنود",
+  "itemsCountMany": "{count} بندًا",
+  "itemsCountRest": "{count} بند",
+  "notesCountZero": "مفيش ملاحظات",
+  "notesCountOne": "ملاحظة واحدة",
+  "notesCountTwo": "ملاحظتان",
+  "notesCountFew": "{count} ملاحظات",
+  "notesCountMany": "{count} ملاحظة",
+  "notesCountRest": "{count} ملاحظة",
+  "expertNotesCountZero": "مفيش ملاحظات",
+  "expertNotesCountOne": "ملاحظة واحدة",
+  "expertNotesCountTwo": "ملاحظتان",
+  "expertNotesCountFew": "{n} ملاحظات",
+  "expertNotesCountMany": "{n} ملاحظة",
+  "expertNotesCountRest": "{n} ملاحظة",
+  "prodStagePhotosZero": "مفيش صور",
+  "prodStagePhotosOne": "صورة واحدة",
+  "prodStagePhotosTwo": "صورتان",
+  "prodStagePhotosFew": "{count} صور",
+  "prodStagePhotosMany": "{count} صورة",
+  "prodStagePhotosRest": "{count} صورة",
+  "photosCountValueZero": "مفيش صور",
+  "photosCountValueOne": "صورة واحدة",
+  "photosCountValueTwo": "صورتان",
+  "photosCountValueFew": "{count} صور",
+  "photosCountValueMany": "{count} صورة",
+  "photosCountValueRest": "{count} صورة",
+  "addPhotosCountOne": "إضافة صورة واحدة",
+  "addPhotosCountTwo": "إضافة صورتين",
+  "addPhotosCountFew": "إضافة {count} صور",
+  "addPhotosCountMany": "إضافة {count} صورة",
+  "addPhotosCountRest": "إضافة {count} صورة",
+  "photoLimitPlaceOne": "مسموح بصورة واحدة للمكان",
+  "photoLimitPlaceTwo": "مسموح بصورتين للمكان",
+  "photoLimitPlaceFew": "مسموح بـ{count} صور للمكان",
+  "photoLimitPlaceMany": "مسموح بـ{count} صورة للمكان",
+  "photoLimitPlaceRest": "مسموح بـ{count} صورة للمكان",
+  "spacePhotoLimitOne": "مسموح بصورة واحدة للمكان.",
+  "spacePhotoLimitTwo": "مسموح بصورتين للمكان.",
+  "spacePhotoLimitFew": "مسموح بـ{count} صور للمكان.",
+  "spacePhotoLimitMany": "مسموح بـ{count} صورة للمكان.",
+  "spacePhotoLimitRest": "مسموح بـ{count} صورة للمكان.",
+  "photoLimitRequestOne": "مسموح بصورة واحدة للطلب",
+  "photoLimitRequestTwo": "مسموح بصورتين للطلب",
+  "photoLimitRequestFew": "مسموح بـ{count} صور للطلب",
+  "photoLimitRequestMany": "مسموح بـ{count} صورة للطلب",
+  "photoLimitRequestRest": "مسموح بـ{count} صورة للطلب",
+  "piecesLabelZero": "مفيش قطع",
+  "piecesLabelOne": "قطعة واحدة",
+  "piecesLabelTwo": "قطعتان",
+  "piecesLabelFew": "{count} قطع",
+  "piecesLabelMany": "{count} قطعة",
+  "piecesLabelRest": "{count} قطعة",
+  "pieceLabelZero": "مفيش قطع",
+  "pieceLabelOne": "قطعة واحدة",
+  "pieceLabelTwo": "قطعتان",
+  "pieceLabelFew": "{count} قطع",
+  "pieceLabelMany": "{count} قطعة",
+  "pieceLabelRest": "{count} قطعة",
+  "clausesCountZero": "مفيش بنود",
+  "clausesCountOne": "بند واحد",
+  "clausesCountTwo": "بندان",
+  "clausesCountFew": "{count} بنود",
+  "clausesCountMany": "{count} بندًا",
+  "clausesCountRest": "{count} بند",
+  "warrantiesCountZero": "مفيش ضمانات",
+  "warrantiesCountOne": "ضمان واحد، {active} ساري",
+  "warrantiesCountTwo": "ضمانان، {active} ساري",
+  "warrantiesCountFew": "{total} ضمانات، {active} ساري",
+  "warrantiesCountMany": "{total} ضمانًا، {active} ساري",
+  "warrantiesCountRest": "{total} ضمان، {active} ساري",
+  "quoteCountLabelZero": "مفيش عروض",
+  "quoteCountLabelOne": "عرض واحد",
+  "quoteCountLabelTwo": "عرضان",
+  "quoteCountLabelFew": "{count} عروض",
+  "quoteCountLabelMany": "{count} عرضًا",
+  "quoteCountLabelRest": "{count} عرض",
+  "quoteSeveralHintOne": "فيه عرض واحد لك — ده العرض رقم {index}",
+  "quoteSeveralHintTwo": "فيه عرضان لك — ده العرض رقم {index}",
+  "quoteSeveralHintFew": "فيه {count} عروض لك — ده العرض رقم {index}",
+  "quoteSeveralHintMany": "فيه {count} عرضًا لك — ده العرض رقم {index}",
+  "quoteSeveralHintRest": "فيه {count} عرض لك — ده العرض رقم {index}",
+  "unitsEachHasContractOne": "الطلب فيه وحدة واحدة، لكل وحدة عقدها.",
+  "unitsEachHasContractTwo": "الطلب فيه وحدتان، لكل وحدة عقدها.",
+  "unitsEachHasContractFew": "الطلب فيه {count} وحدات، لكل وحدة عقدها.",
+  "unitsEachHasContractMany": "الطلب فيه {count} وحدة، لكل وحدة عقدها.",
+  "unitsEachHasContractRest": "الطلب فيه {count} وحدة، لكل وحدة عقدها.",
+  "minutesAgoZero": "من شوية",
+  "minutesAgoOne": "من دقيقة",
+  "minutesAgoTwo": "من دقيقتين",
+  "minutesAgoFew": "من {count} دقايق",
+  "minutesAgoMany": "من {count} دقيقة",
+  "minutesAgoRest": "من {count} دقيقة",
+  "oneRoomFieldsZero": "أوضة واحدة · مفيش حقول",
+  "oneRoomFieldsOne": "أوضة واحدة · حقل واحد",
+  "oneRoomFieldsTwo": "أوضة واحدة · حقلان",
+  "oneRoomFieldsFew": "أوضة واحدة · {count} حقول",
+  "oneRoomFieldsMany": "أوضة واحدة · {count} حقلًا",
+  "oneRoomFieldsRest": "أوضة واحدة · {count} حقل",
+  "firstOfThreeOne": "الدفعة الأولى من دفعة واحدة · الإجمالي {total}",
+  "firstOfThreeTwo": "الدفعة الأولى من دفعتين · الإجمالي {total}",
+  "firstOfThreeFew": "الدفعة الأولى من {count} دفعات · الإجمالي {total}",
+  "firstOfThreeMany": "الدفعة الأولى من {count} دفعة · الإجمالي {total}",
+  "firstOfThreeRest": "الدفعة الأولى من {count} دفعة · الإجمالي {total}",
+  "languageSwitchLabel": "تغيير اللغة",
+  "@warrantiesCountOne": {
+    "placeholders": {
+      "active": {
+        "type": "String"
+      }
+    }
+  },
+  "@itemsCountZero": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@measurementsCountZero": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@measurementsCountTwo": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@measurementsCountFew": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@measurementsCountMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@measurementsCountRest": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@itemsCountTwo": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@itemsCountFew": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@itemsCountMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@itemsCountRest": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@notesCountZero": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@notesCountTwo": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@notesCountFew": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@notesCountMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@notesCountRest": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@expertNotesCountZero": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "@expertNotesCountTwo": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "@expertNotesCountFew": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "@expertNotesCountMany": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "@expertNotesCountRest": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "@prodStagePhotosZero": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@prodStagePhotosTwo": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@prodStagePhotosFew": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@prodStagePhotosMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@prodStagePhotosRest": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@photosCountValueZero": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@photosCountValueTwo": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@photosCountValueFew": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@photosCountValueMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@photosCountValueRest": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@addPhotosCountTwo": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@addPhotosCountFew": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@addPhotosCountMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@addPhotosCountRest": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@photoLimitPlaceTwo": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@photoLimitPlaceFew": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@photoLimitPlaceMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@photoLimitPlaceRest": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@spacePhotoLimitTwo": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@spacePhotoLimitFew": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@spacePhotoLimitMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@spacePhotoLimitRest": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@photoLimitRequestTwo": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@photoLimitRequestFew": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@photoLimitRequestMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@photoLimitRequestRest": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@piecesLabelZero": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@piecesLabelTwo": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@piecesLabelFew": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@piecesLabelMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@piecesLabelRest": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@pieceLabelZero": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@pieceLabelOne": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@pieceLabelTwo": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@pieceLabelFew": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@pieceLabelMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@pieceLabelRest": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@clausesCountZero": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@clausesCountTwo": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@clausesCountFew": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@clausesCountMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@clausesCountRest": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@warrantiesCountZero": {
+    "placeholders": {
+      "active": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "@warrantiesCountTwo": {
+    "placeholders": {
+      "active": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "@warrantiesCountFew": {
+    "placeholders": {
+      "active": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "@warrantiesCountMany": {
+    "placeholders": {
+      "active": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "@warrantiesCountRest": {
+    "placeholders": {
+      "active": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "@quoteCountLabelZero": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@quoteCountLabelTwo": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@quoteCountLabelFew": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@quoteCountLabelMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@quoteCountLabelRest": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@quoteSeveralHintOne": {
+    "placeholders": {
+      "index": {
+        "type": "String"
+      }
+    }
+  },
+  "@quoteSeveralHintTwo": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "index": {
+        "type": "String"
+      }
+    }
+  },
+  "@quoteSeveralHintFew": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "index": {
+        "type": "String"
+      }
+    }
+  },
+  "@quoteSeveralHintMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "index": {
+        "type": "String"
+      }
+    }
+  },
+  "@quoteSeveralHintRest": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "index": {
+        "type": "String"
+      }
+    }
+  },
+  "@unitsEachHasContractTwo": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@unitsEachHasContractFew": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@unitsEachHasContractMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@unitsEachHasContractRest": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@minutesAgoFew": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@minutesAgoMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@minutesAgoRest": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@oneRoomFieldsTwo": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@oneRoomFieldsFew": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@oneRoomFieldsMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@oneRoomFieldsRest": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@firstOfThreeOne": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "@firstOfThreeTwo": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "@firstOfThreeFew": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "@firstOfThreeMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "@firstOfThreeRest": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  }
 }

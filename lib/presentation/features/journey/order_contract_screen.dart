@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/count_forms.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/formatters.dart';
@@ -17,6 +18,7 @@ import 'contract_mappers.dart';
 import 'journey_shared.dart';
 import 'order_contract_controller.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../core/app_failure.dart';
 
 /// /order/:id/contract — العقد كورقة مطبوعة + التوقيع.
 ///
@@ -35,8 +37,7 @@ class _OrderContractScreenState extends ConsumerState<OrderContractScreen> {
   /// الوحدة المختارة لما الطلب فيه أكتر من عقد.
   String? _contractId;
 
-  bool get _busy =>
-      ref.watch(orderContractFlowProvider(widget.requestId)).busy;
+  bool get _busy => ref.watch(orderContractFlowProvider(widget.requestId)).busy;
 
   Future<void> _sign(String? contractId) async {
     final name = '';
@@ -49,15 +50,24 @@ class _OrderContractScreenState extends ConsumerState<OrderContractScreen> {
     if (typed == null || !mounted) return;
     final signatureName = validateSignatureName(typed);
     if (signatureName == null) {
-      showOmranToast(context, AppLocalizations.of(context).contractSignNameHint);
+      showOmranToast(
+        context,
+        AppLocalizations.of(context).contractSignNameHint,
+      );
       return;
     }
     final error = await ref
         .read(orderContractFlowProvider(widget.requestId).notifier)
-        .sign(signatureName,
-            l10n: AppLocalizations.of(context), contractId: contractId);
+        .sign(
+          signatureName,
+          l10n: AppLocalizations.of(context),
+          contractId: contractId,
+        );
     if (!mounted) return;
-    showOmranToast(context, error ?? AppLocalizations.of(context).contractSignedToast);
+    showOmranToast(
+      context,
+      error ?? AppLocalizations.of(context).contractSignedToast,
+    );
   }
 
   @override
@@ -74,14 +84,16 @@ class _OrderContractScreenState extends ConsumerState<OrderContractScreen> {
       child: Scaffold(
         appBar: JourneyAppBar(title: l10n.contract),
         body: AppRefresh(
-          onRefresh: () =>
-              refreshAll(ref, <ProviderOrFamily>[orderContractDocProvider(key)]),
+          onRefresh: () => refreshAll(ref, <ProviderOrFamily>[
+            orderContractDocProvider(key),
+          ]),
           child: snap.when(
             loading: () => AppLoadingBar(
               label: AppLocalizations.of(context).loadingContract,
               onRetry: () => ref.invalidate(orderContractDocProvider(key)),
             ),
-            error: (_, __) => AppErrorState(
+            error: (e, __) => AppErrorState(
+              failure: failureFrom(e, operation: 'load_contract'),
               title: AppLocalizations.of(context).cannotLoadContract,
               onRetry: () => ref.invalidate(orderContractDocProvider(key)),
             ),
@@ -106,7 +118,7 @@ class _OrderContractScreenState extends ConsumerState<OrderContractScreen> {
                 onSign: () => _sign(_contractId),
                 workshopName:
                     ref.watch(workshopNameProvider).valueOrNull ??
-                        WorkshopInfo.name,
+                    WorkshopInfo.name,
               );
             },
           ),
@@ -135,18 +147,18 @@ class ContractRoomPicker extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpace.screenPadding),
       children: [
         Text(
-          AppLocalizations.of(context).unitsEachHasContract(
-            AppFormats.of(AppLocalizations.of(context).localeName)
-                .digits(contracts.length),
+          AppLocalizations.of(context).countUnits(
+            contracts.length,
+            AppFormats.of(AppLocalizations.of(context).localeName),
           ),
           style: AppPrint.of(context).title.copyWith(color: AppColors.heading),
         ),
         const SizedBox(height: AppSpace.x2),
         Text(
           AppLocalizations.of(context).pickUnitForContract,
-          style: AppPrint.of(context)
-              .body
-              .copyWith(color: AppColors.muted, height: 1.7),
+          style: AppPrint.of(
+            context,
+          ).body.copyWith(color: AppColors.muted, height: 1.7),
         ),
         const SizedBox(height: AppSpace.x4),
         for (final raw in contracts.whereType<Map<dynamic, dynamic>>())
@@ -193,19 +205,21 @@ class _RoomRow extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        room.isEmpty ? AppLocalizations.of(context).contractWord : room,
+                        room.isEmpty
+                            ? AppLocalizations.of(context).contractWord
+                            : room,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: AppPrint.of(context)
-                            .title
-                            .copyWith(color: AppColors.heading),
+                        style: AppPrint.of(
+                          context,
+                        ).title.copyWith(color: AppColors.heading),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         number.isEmpty ? '' : ltrIsolate(number),
-                        style: AppText.of(context)
-                            .caption
-                            .copyWith(color: AppColors.quietText),
+                        style: AppText.of(
+                          context,
+                        ).caption.copyWith(color: AppColors.quietText),
                       ),
                     ],
                   ),
@@ -216,18 +230,20 @@ class _RoomRow extends StatelessWidget {
                   children: [
                     Text(
                       formatEgp(total),
-                      style: AppPrint.of(context)
-                          .title
-                          .copyWith(color: AppColors.primary),
+                      style: AppPrint.of(
+                        context,
+                      ).title.copyWith(color: AppColors.primary),
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      signed ? AppLocalizations.of(context).signedWord : AppLocalizations.of(context).waitingYourSignature,
+                      signed
+                          ? AppLocalizations.of(context).signedWord
+                          : AppLocalizations.of(context).waitingYourSignature,
                       style: AppText.of(context).caption.copyWith(
-                            color: signed
-                                ? AppColors.success
-                                : AppColors.brandOrange,
-                          ),
+                        color: signed
+                            ? AppColors.success
+                            : AppColors.brandOrange,
+                      ),
                     ),
                   ],
                 ),
@@ -272,14 +288,16 @@ class _ContractPage extends StatelessWidget {
         children: [
           Text(
             l10n.contractPreparing,
-            style: AppPrint.of(context).title.copyWith(color: AppColors.heading),
+            style: AppPrint.of(
+              context,
+            ).title.copyWith(color: AppColors.heading),
           ),
           const SizedBox(height: AppSpace.x2),
           Text(
             l10n.contractPreparingDetails,
-            style: AppPrint.of(context)
-                .body
-                .copyWith(color: AppColors.muted, height: 1.7),
+            style: AppPrint.of(
+              context,
+            ).body.copyWith(color: AppColors.muted, height: 1.7),
           ),
         ],
       );
@@ -314,13 +332,15 @@ class _ContractPage extends StatelessWidget {
               Text(
                 AppLocalizations.of(context).contractSignedCopySaved,
                 textAlign: TextAlign.center,
-                style: AppText.of(context)
-                    .caption
-                    .copyWith(color: AppColors.success),
+                style: AppText.of(
+                  context,
+                ).caption.copyWith(color: AppColors.success),
               )
             else
               AppButton(
-                label: busy ? AppLocalizations.of(context).signingNow : AppLocalizations.of(context).signContract,
+                label: busy
+                    ? AppLocalizations.of(context).signingNow
+                    : AppLocalizations.of(context).signContract,
                 onPressed: busy ? null : onSign,
               ),
           ],
@@ -404,8 +424,9 @@ class _SignSheetState extends State<_SignSheet> {
                 Text(
                   AppLocalizations.of(context).confirmSignature,
                   textAlign: TextAlign.center,
-                  style:
-                      AppPrint.of(context).title.copyWith(color: AppColors.heading),
+                  style: AppPrint.of(
+                    context,
+                  ).title.copyWith(color: AppColors.heading),
                 ),
                 const SizedBox(height: 8),
                 TextField(
@@ -414,28 +435,32 @@ class _SignSheetState extends State<_SignSheet> {
                   textInputAction: TextInputAction.done,
                   onSubmitted: (_) => _confirm(),
                   decoration: InputDecoration(
-                    labelText:
-                        AppLocalizations.of(context).contractSignNameFieldLabel,
+                    labelText: AppLocalizations.of(
+                      context,
+                    ).contractSignNameFieldLabel,
                   ),
                 ),
                 if (_error != null) ...[
                   const SizedBox(height: 6),
                   Text(
                     _error!,
-                    style: AppText.of(context)
-                        .caption
-                        .copyWith(color: AppColors.danger),
+                    style: AppText.of(
+                      context,
+                    ).caption.copyWith(color: AppColors.danger),
                   ),
                 ],
                 const SizedBox(height: 8),
                 Text(
                   AppLocalizations.of(context).signingAgreesToTerms,
-                  style: AppText.of(context)
-                      .caption
-                      .copyWith(color: AppColors.muted),
+                  style: AppText.of(
+                    context,
+                  ).caption.copyWith(color: AppColors.muted),
                 ),
                 const SizedBox(height: 12),
-                AppButton(label: AppLocalizations.of(context).signContract, onPressed: _confirm),
+                AppButton(
+                  label: AppLocalizations.of(context).signContract,
+                  onPressed: _confirm,
+                ),
               ],
             ),
           ),
@@ -448,7 +473,9 @@ class _SignSheetState extends State<_SignSheet> {
   void _confirm() {
     final name = validateSignatureName(_ctrl.text);
     if (name == null) {
-      setState(() => _error = AppLocalizations.of(context).writeNameAsOnContract);
+      setState(
+        () => _error = AppLocalizations.of(context).writeNameAsOnContract,
+      );
       return;
     }
     Navigator.of(context).pop(name);

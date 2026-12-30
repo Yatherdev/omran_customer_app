@@ -366,8 +366,8 @@ class _PhotosBadge extends StatelessWidget {
           ),
           const SizedBox(width: 4),
           Text(
-            AppLocalizations.of(context)
-          .prodStagePhotos(AppFormats.of(AppLocalizations.of(context).localeName).digits(count)),
+            AppLocalizations.of(context).countProdStagePhotos(
+                count, AppFormats.of(AppLocalizations.of(context).localeName)),
             style: AppText.of(context).caption.copyWith(
               color: AppColors.primary,
               fontWeight: FontWeight.w600,

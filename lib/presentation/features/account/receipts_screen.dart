@@ -12,6 +12,7 @@ import '../../../widgets/app_loading_bar.dart';
 import '../../../widgets/app_refresh.dart';
 import '../../../widgets/app_feedback.dart';
 import '../../../widgets/omran_back_button.dart';
+import '../../../core/app_failure.dart';
 
 class ReceiptsScreen extends ConsumerWidget {
   const ReceiptsScreen({super.key});
@@ -37,7 +38,8 @@ class ReceiptsScreen extends ConsumerWidget {
         onRefresh: () => refreshAll(ref, [financeProvider]),
         child: async.when(
           loading: () => const AppLoadingBar(),
-          error: (_, __) => AppErrorState(
+          error: (e, __) => AppErrorState(
+            failure: failureFrom(e, operation: 'load_receipts'),
             title: AppLocalizations.of(context).receiptsLoadError,
             onRetry: () => ref.invalidate(financeProvider),
           ),
@@ -65,7 +67,7 @@ class ReceiptsScreen extends ConsumerWidget {
                 ],
               ],
             );
-            },
+          },
         ),
       ),
     );
@@ -147,18 +149,21 @@ class _ReceiptCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      paymentKindTitleFor(row.kind,
-                          isArabic: AppFormats.of(
-                                  AppLocalizations.of(context).localeName)
-                              .isArabic),
+                      paymentKindTitleFor(
+                        row.kind,
+                        isArabic: AppFormats.of(
+                          AppLocalizations.of(context).localeName,
+                        ).isArabic,
+                      ),
                       style: text.cardTitle.copyWith(color: AppColors.heading),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      AppFormats.of(AppLocalizations.of(context).localeName)
-                          .date(row.paidAt),
+                      AppFormats.of(
+                        AppLocalizations.of(context).localeName,
+                      ).date(row.paidAt),
                       style: text.caption.copyWith(color: AppColors.muted),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -168,8 +173,9 @@ class _ReceiptCard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                AppFormats.of(AppLocalizations.of(context).localeName)
-                    .egp(row.amountEgp),
+                AppFormats.of(
+                  AppLocalizations.of(context).localeName,
+                ).egp(row.amountEgp),
                 style: text.cardTitle.copyWith(color: AppColors.heading),
               ),
               const SizedBox(width: 10),

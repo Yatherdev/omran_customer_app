@@ -1,4 +1,5 @@
 import '../../../core/formatters.dart';
+import '../../../core/count_forms.dart';
 import '../../../data/models.dart';
 import '../../../l10n/app_localizations.dart';
 import 'journey_controller.dart';
@@ -18,11 +19,11 @@ const Map<String, String> _levelLabels = {
 /// picked, and the style/level/door answers. Nothing here is a price.
 String roomDetailSummary(AppLocalizations l10n, RoomDraft room) {
   final isArabic = l10n.localeName != 'en';
-  final f = AppFormats.of(l10n.localeName);
   // الأجوبة جاية من الداتابيز بالعربي، واللي بيتعرض هو اللي في خرايط الترجمة.
   String label(String arabic) => isArabic ? arabic : englishLabel(arabic);
   final parts = <String>[
-    l10n.measurementsCount(f.digits(room.fields.length)),
+    l10n.countMeasurements(
+        room.fields.length, AppFormats.of(l10n.localeName)),
     if ((room.style ?? '').isNotEmpty) label(room.style!),
     if (_levelLabels[room.level] != null) label(_levelLabels[room.level]!),
     if ((room.doors ?? '').isNotEmpty) l10n.doorOpening,

@@ -18,6 +18,7 @@ import '../../../widgets/app_feedback.dart';
 import '../payment/payment_data.dart';
 import 'journey_shared.dart';
 import 'production_data.dart';
+import '../../../core/app_failure.dart';
 
 part 'stage_detail_pills.dart';
 part 'stage_detail_gallery.dart';
@@ -97,7 +98,8 @@ class StageDetailScreen extends ConsumerWidget {
             label: AppLocalizations.of(context).prodLoadingStage,
             onRetry: () => ref.invalidate(orderStagesProvider(requestId)),
           ),
-          error: (_, __) => AppErrorState(
+          error: (e, __) => AppErrorState(
+            failure: failureFrom(e, operation: 'load_stage'),
             title: AppLocalizations.of(context).prodCannotLoadStage,
             onRetry: () => ref.invalidate(orderStagesProvider(requestId)),
           ),
@@ -154,8 +156,9 @@ class _AlbumPage extends StatelessWidget {
     final side = width >= _kTabletBreakpoint
         ? (width - _kMaxContentWidth) / 2
         : AppSpace.s16;
-    final happened = formatDateAr(stage.happenedOn);
-    final expected = formatDateAr(stage.expectedOn);
+    final f = AppFormats.of(AppLocalizations.of(context).localeName);
+    final happened = f.date(stage.happenedOn);
+    final expected = f.date(stage.expectedOn);
     final note = (stage.note ?? '').trim();
 
     return ListView(
@@ -187,4 +190,3 @@ class _AlbumPage extends StatelessWidget {
     );
   }
 }
-

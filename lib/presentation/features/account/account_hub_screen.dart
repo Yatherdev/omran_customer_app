@@ -34,7 +34,8 @@ class AccountHubScreen extends ConsumerWidget {
     final profile = ref.watch(profileProvider);
     final phone2 = ref.watch(_workshopPhone2Provider).valueOrNull ?? '';
     final whatsapp =
-        ref.watch(_workshopPhoneProvider).valueOrNull ?? WorkshopInfo.whatsappDial;
+        ref.watch(_workshopPhoneProvider).valueOrNull ??
+        WorkshopInfo.whatsappDial;
     final warrantyActive =
         ref.watch(_hasActiveWarrantyProvider).valueOrNull ?? false;
 
@@ -51,7 +52,8 @@ class AccountHubScreen extends ConsumerWidget {
         child: SafeArea(
           child: profile.when(
             loading: () => const AppLoadingBar(),
-            error: (_, __) => AppErrorState(
+            error: (e, __) => AppErrorState(
+              failure: failureFrom(e, operation: 'load_account'),
               title: l10n.loadAccountError,
               onRetry: () => ref.invalidate(profileProvider),
             ),
@@ -61,10 +63,9 @@ class AccountHubScreen extends ConsumerWidget {
               }
               final name = (p['full_name'] as String?)?.trim() ?? '';
               final phone = (p['phone'] as String?) ?? '';
-              final language =
-                  (p['language'] as String?) == 'en'
-                      ? l10n.english
-                      : l10n.arabic;
+              final language = (p['language'] as String?) == 'en'
+                  ? l10n.english
+                  : l10n.arabic;
 
               return AccountHubView(
                 name: name,
@@ -80,8 +81,7 @@ class AccountHubScreen extends ConsumerWidget {
                 onWarranties: () => context.push('/account/warranties'),
                 onComplaint: () => context.push('/account/complaint'),
                 onAbout: () => context.push('/account/about'),
-                onReplacement: () =>
-                    context.push('/account/legal/replacement'),
+                onReplacement: () => context.push('/account/legal/replacement'),
                 onTerms: () => context.push('/account/legal/terms'),
                 onWhatsapp: () => _contact(context, ref, whatsapp: true),
                 onCall: () => _contact(context, ref, whatsapp: false),
@@ -93,9 +93,10 @@ class AccountHubScreen extends ConsumerWidget {
                 onLogout: () => _confirmLogout(context, ref),
                 onDelete: () => _confirmDelete(context, ref),
                 onPrivacy: () => _openPrivacy(context),
-                onBack: () => context.canPop() ? context.pop() : context.go('/'),
+                onBack: () =>
+                    context.canPop() ? context.pop() : context.go('/'),
               );
-              },
+            },
           ),
         ),
       ),
@@ -167,15 +168,21 @@ class AccountHubScreen extends ConsumerWidget {
               if (ctx.mounted) Navigator.pop(ctx, true);
             } on AccountDeletionException catch (e) {
               if (ctx.mounted) {
-                setDlg(() => serverReason = e.messageFor(
-                      isArabic: AppLocalizations.of(ctx).localeName != 'en',
-                    ));
+                setDlg(
+                  () => serverReason = e.messageFor(
+                    isArabic: AppLocalizations.of(ctx).localeName != 'en',
+                  ),
+                );
               }
             } catch (e) {
               logError('account_hub_screen._confirmDelete', e);
               if (ctx.mounted) {
-                setDlg(() => serverReason =
-                    failureFrom(e, operation: 'delete_account').message);
+                setDlg(
+                  () => serverReason = failureFrom(
+                    e,
+                    operation: 'delete_account',
+                  ).message,
+                );
               }
             }
           },

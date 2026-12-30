@@ -7,9 +7,12 @@ class _ReviewerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rawName = (review['reviewer_name'] as String? ?? '').trim();
-    final name = rawName.isEmpty ? AppLocalizations.of(context).omranTeam : rawName;
-    final date = formatDateAr(review['reviewed_at'] as String?);
-    final time = formatTimeAr(review['reviewed_at'] as String?);
+    final name = rawName.isEmpty
+        ? AppLocalizations.of(context).omranTeam
+        : rawName;
+    final f = AppFormats.of(AppLocalizations.of(context).localeName);
+    final date = f.date(review['reviewed_at'] as String?);
+    final time = f.time(review['reviewed_at'] as String?);
     return AppCard(
       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
       child: Row(
@@ -152,8 +155,12 @@ class _RoomBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rawName = (room['name'] as String? ?? '').trim();
-    final name = rawName.isEmpty ? AppLocalizations.of(context).roomGenericLabel : rawName;
-    final lineName = rawName.isEmpty ? AppLocalizations.of(context).thisRoom : rawName;
+    final name = rawName.isEmpty
+        ? AppLocalizations.of(context).roomGenericLabel
+        : rawName;
+    final lineName = rawName.isEmpty
+        ? AppLocalizations.of(context).thisRoom
+        : rawName;
     final notes = ((room['notes'] as List?) ?? const [])
         .whereType<Map<String, dynamic>>()
         .toList();
@@ -324,7 +331,9 @@ class _RoomNoteState extends ConsumerState<_RoomNote> {
                       child: Padding(
                         padding: const EdgeInsetsDirectional.only(start: 6),
                         child: Text(
-                          _hasReply ? AppLocalizations.of(context).editAction : AppLocalizations.of(context).replyAction,
+                          _hasReply
+                              ? AppLocalizations.of(context).editAction
+                              : AppLocalizations.of(context).replyAction,
                           style: AppText.of(context).caption
                               .copyWith(color: AppColors.muted)
                               .copyWith(color: AppColors.muted),

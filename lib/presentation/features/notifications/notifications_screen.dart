@@ -2,6 +2,7 @@
 // التاريخ)، كل صف بأيقونة نوعه على اليمين، عنوان بولد، سطر ثانوي، والوقت
 // على الشمال. الضغطة بتعلّم المقروء وتفتح الطلب أو المحادثة زي ما كانت.
 import 'package:flutter/material.dart';
+import '../../../core/count_forms.dart';
 import '../../../widgets/app_loading_bar.dart';
 import '../../../widgets/omran_back_button.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,6 +19,7 @@ import '../../../widgets/app_refresh.dart';
 
 import 'notifications_data.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../core/app_failure.dart';
 
 export 'notifications_data.dart';
 
@@ -59,10 +61,8 @@ String _whenLabel(BuildContext context, String? iso) {
   // الوقت اللي في المستقبل (فرق ساعات السيرفر) بيتقرا «دلوقتي» مش رقم سالب.
   if (diff.inMinutes < 1) return l10n.now;
   if (diff.inMinutes < 60) {
-    final m = diff.inMinutes;
-    if (m == 1) return l10n.oneMinuteAgo;
-    if (m == 2) return l10n.twoMinutesAgo;
-    return l10n.minutesAgo(isArabic ? formatCountAr(m) : '$m');
+    return l10n.countMinutesAgo(
+        diff.inMinutes, AppFormats.of(l10n.localeName));
   }
   if (isArabic) return formatTimeAr(iso);
   return MaterialLocalizations.of(
@@ -186,7 +186,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
       ),
       body: async.when(
         loading: () => const AppLoadingBar(),
-        error: (_, __) => AppErrorState(
+        error: (e, __) => AppErrorState(
+          failure: failureFrom(e, operation: 'load_notifications'),
           title: l10n.loadNotificationsError,
           onRetry: () => ref.invalidate(myNotificationsProvider),
         ),

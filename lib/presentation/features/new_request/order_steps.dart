@@ -44,7 +44,7 @@ const _ordinal = <int, String>{
   5: 'الخامسة',
   6: 'السادسة',
   7: 'السابعة',
-  8: 'التامنة',
+  8: 'الثامنة',
   9: 'التاسعة',
   10: 'العاشرة',
   11: 'الحادية عشرة',
@@ -54,7 +54,7 @@ const _ordinal = <int, String>{
   15: 'الخامسة عشرة',
   16: 'السادسة عشرة',
   17: 'السابعة عشرة',
-  18: 'التامنة عشرة',
+  18: 'الثامنة عشرة',
   19: 'التاسعة عشرة',
   20: 'العشرين',
 };
@@ -96,7 +96,9 @@ String nextStepLabelFor(AppLocalizations l10n, String next) {
   if (l10n.localeName != 'en') return nextStepLabel(next);
   if (next.isEmpty) return l10n.continueButton;
   final label = englishLabel(next);
-  final lowered = label.isEmpty ? label : label[0].toLowerCase() + label.substring(1);
+  final lowered = label.isEmpty
+      ? label
+      : label[0].toLowerCase() + label.substring(1);
   return l10n.continueToStep(lowered);
 }
 

@@ -9,6 +9,7 @@ import '../../../widgets/omran_dialogs.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/locale_controller.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../core/ui_copy.dart';
 
 class LanguageScreen extends ConsumerWidget {
   const LanguageScreen({super.key});
@@ -45,7 +46,9 @@ class LanguageScreen extends ConsumerWidget {
           AccountCard(
             child: Text(
               l10n.languageChangeRestartSafe,
-              style: AppText.of(context).caption.copyWith(color: AppColors.muted),
+              style: AppText.of(
+                context,
+              ).caption.copyWith(color: AppColors.muted),
             ),
           ),
         ],
@@ -65,9 +68,13 @@ class LanguageScreen extends ConsumerWidget {
       final failure = failureFrom(e, operation: 'save_language');
       showOmranToast(
         context,
-        'اللغة ماتغيرتش. ${failure.message}',
+        uiCopy(
+          AppLocalizations.of(context),
+          ar: 'اللغة ماتغيرتش. ${failure.message}',
+          en: 'The language was not changed. ${failure.message}',
+        ),
         tone: OmranDialogTone.danger,
-        actionLabel: 'جرّب تاني',
+        actionLabel: AppLocalizations.of(context).retry,
         onAction: () => _pick(context, ref, lang),
       );
     }
@@ -102,15 +109,23 @@ class _LangRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: AppText.of(context).body.copyWith(color: AppColors.body)),
-                  Text(sub, style: AppText.of(context).caption.copyWith(color: AppColors.muted)),
+                  Text(
+                    title,
+                    style: AppText.of(
+                      context,
+                    ).body.copyWith(color: AppColors.body),
+                  ),
+                  Text(
+                    sub,
+                    style: AppText.of(
+                      context,
+                    ).caption.copyWith(color: AppColors.muted),
+                  ),
                 ],
               ),
             ),
             Icon(
-              selected
-                  ? Icons.radio_button_checked
-                  : Icons.radio_button_off,
+              selected ? Icons.radio_button_checked : Icons.radio_button_off,
               color: selected ? AppColors.textBrown : AppColors.oak400,
             ),
           ],

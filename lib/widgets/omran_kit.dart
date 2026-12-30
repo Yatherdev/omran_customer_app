@@ -23,8 +23,9 @@ class OmranGroupLabel extends StatelessWidget {
         children: [
           Text(
             text,
-            style: AppText.of(context).sectionTitle.copyWith(
-                  color: AppColors.labelSection),
+            style: AppText.of(
+              context,
+            ).sectionTitle.copyWith(color: AppColors.labelSection),
           ),
           const SizedBox(width: AppSpace.s8),
           const Expanded(child: Divider(height: 1, color: AppColors.hairline)),
@@ -39,8 +40,7 @@ class OmranGroupCard extends StatelessWidget {
   const OmranGroupCard({
     super.key,
     required this.children,
-    this.padding =
-        const EdgeInsets.symmetric(horizontal: AppSpace.s14),
+    this.padding = const EdgeInsets.symmetric(horizontal: AppSpace.s14),
   });
 
   final List<Widget> children;
@@ -64,7 +64,10 @@ class OmranGroupCard extends StatelessWidget {
         border: Border.all(color: AppColors.hairline),
         boxShadow: AppShadow.card,
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: rows,
+      ),
     );
   }
 }
@@ -110,18 +113,23 @@ class OmranListRow extends StatelessWidget {
                 color: danger ? AppColors.errorTint : AppColors.accentSoft,
                 borderRadius: BorderRadius.circular(AppRadius.tile),
                 border: Border.all(
-                    color: danger
-                        ? AppColors.errorBorder
-                        : AppColors.iconSquareBorder),
+                  color: danger
+                      ? AppColors.errorBorder
+                      : AppColors.iconSquareBorder,
+                ),
               ),
               child: Center(
                 child: iconPaths != null
-                    ? AppIcon(iconPaths!,
+                    ? AppIcon(
+                        iconPaths!,
                         size: AppIconSize.md,
-                        color: danger ? AppColors.error : AppColors.primary)
-                    : Icon(icon,
+                        color: danger ? AppColors.error : AppColors.primary,
+                      )
+                    : Icon(
+                        icon,
                         size: AppIconSize.md,
-                        color: danger ? AppColors.error : AppColors.primary),
+                        color: danger ? AppColors.error : AppColors.primary,
+                      ),
               ),
             ),
             const SizedBox(width: AppSpace.s10),
@@ -129,14 +137,21 @@ class OmranListRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(label,
-                      style: AppText.of(context)
-                          .body.copyWith(color: AppColors.body)
-                          .copyWith(color: ink)),
+                  Text(
+                    label,
+                    style: AppText.of(
+                      context,
+                    ).body.copyWith(color: AppColors.body).copyWith(color: ink),
+                  ),
                   if (meta != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 1),
-                      child: Text(meta!, style: AppText.of(context).caption.copyWith(color: AppColors.muted)),
+                      child: Text(
+                        meta!,
+                        style: AppText.of(
+                          context,
+                        ).caption.copyWith(color: AppColors.muted),
+                      ),
                     ),
                 ],
               ),
@@ -145,11 +160,10 @@ class OmranListRow extends StatelessWidget {
               const SizedBox(width: AppSpace.s8),
               chip!,
             ] else if (chevron)
-              // الشيفرون بيشاور ناحية اللي جاي: شمال في العربي، يمين في الإنجليزي.
-              Icon(
-                Directionality.of(context) == TextDirection.rtl
-                    ? Icons.chevron_left
-                    : Icons.chevron_right,
+              // الأيقونة بتتقلب لوحدها مع اتجاه الشاشة (matchTextDirection)،
+              // فبنكتبها مرة واحدة: يمين في الإنجليزي، وشمال في العربي.
+              const Icon(
+                Icons.chevron_right,
                 size: AppIconSize.md,
                 color: AppColors.faint,
               ),
@@ -198,10 +212,13 @@ class OmranTabStrip extends StatelessWidget {
                   alignment: Alignment.center,
                   child: Text(
                     labels[i],
-                    style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
+                    style: AppText.of(context).caption
+                        .copyWith(color: AppColors.muted)
+                        .copyWith(
                           color: i == index
                               ? AppColors.heading
-                              : AppColors.fieldLabel),
+                              : AppColors.fieldLabel,
+                        ),
                   ),
                 ),
               ),
@@ -248,21 +265,25 @@ class OmranChatBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Align(
-      alignment:
-          mine ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
+      alignment: mine
+          ? AlignmentDirectional.centerEnd
+          : AlignmentDirectional.centerStart,
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxWidth: MediaQuery.sizeOf(context).width * 0.76,
         ),
         child: Container(
           padding: const EdgeInsets.symmetric(
-              horizontal: AppSpace.s11, vertical: AppSpace.s9),
+            horizontal: AppSpace.s11,
+            vertical: AppSpace.s9,
+          ),
           decoration: BoxDecoration(
             // فقاعة العميل غامقة عشان تبان فورًا: التباين مع فقاعة الخبير
             // لازم يبان بالعين، مش فرق درجة واحدة.
             color: mine ? AppColors.primary : AppColors.surface,
             border: Border.all(
-                color: mine ? AppColors.primary : AppColors.hairline),
+              color: mine ? AppColors.primary : AppColors.hairline,
+            ),
             borderRadius: BorderRadiusDirectional.only(
               topStart: const Radius.circular(AppRadius.control),
               topEnd: const Radius.circular(AppRadius.control),
@@ -285,7 +306,9 @@ class OmranChatBubble extends StatelessWidget {
               if (fileName != null)
                 Container(
                   padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpace.s8, vertical: AppSpace.s6),
+                    horizontal: AppSpace.s8,
+                    vertical: AppSpace.s6,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.surface,
                     borderRadius: BorderRadius.circular(AppRadius.tile),
@@ -294,32 +317,45 @@ class OmranChatBubble extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.picture_as_pdf_outlined,
-                          size: AppIconSize.base, color: AppColors.error),
+                      const Icon(
+                        Icons.picture_as_pdf_outlined,
+                        size: AppIconSize.base,
+                        color: AppColors.error,
+                      ),
                       const SizedBox(width: AppSpace.s6),
                       Flexible(
                         child: Text(
                           fileName!,
                           overflow: TextOverflow.ellipsis,
-                          style: AppText.of(context)
-                              .caption.copyWith(color: AppColors.muted)
+                          style: AppText.of(context).caption
+                              .copyWith(color: AppColors.muted)
                               .copyWith(color: AppColors.heading),
                         ),
                       ),
                       if (fileSize != null) ...[
                         const SizedBox(width: AppSpace.s6),
-                        Text(fileSize!, style: AppText.of(context).caption.copyWith(color: AppColors.muted)),
+                        Text(
+                          fileSize!,
+                          style: AppText.of(
+                            context,
+                          ).caption.copyWith(color: AppColors.muted),
+                        ),
                       ],
                     ],
                   ),
                 ),
               if (text.trim().isNotEmpty)
                 Padding(
-                  padding: EdgeInsets.only(top: _hasAttachment ? AppSpace.s6 : 0),
+                  padding: EdgeInsets.only(
+                    top: _hasAttachment ? AppSpace.s6 : 0,
+                  ),
                   child: Text(
                     text,
-                    style: AppText.of(context).body.copyWith(color: AppColors.body).copyWith(
-                          color: mine ? AppColors.onAccent : AppColors.heading),
+                    style: AppText.of(context).body
+                        .copyWith(color: AppColors.body)
+                        .copyWith(
+                          color: mine ? AppColors.onAccent : AppColors.heading,
+                        ),
                   ),
                 ),
               if (time != null || (mine && delivery != null))
@@ -331,17 +367,17 @@ class OmranChatBubble extends StatelessWidget {
                       if (time != null)
                         Text(
                           time!,
-                          style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
-                              color: mine
-                                  ? AppColors.onAccent.withValues(alpha: 0.75)
-                                  : AppColors.disabledText),
+                          style: AppText.of(context).caption
+                              .copyWith(color: AppColors.muted)
+                              .copyWith(
+                                color: mine
+                                    ? AppColors.onAccent.withValues(alpha: 0.75)
+                                    : AppColors.disabledText,
+                              ),
                         ),
                       if (mine && delivery != null) ...[
                         if (time != null) const SizedBox(width: AppSpace.s4),
-                        _DeliveryMark(
-                          delivery: delivery!,
-                          onDark: mine,
-                        ),
+                        _DeliveryMark(delivery: delivery!, onDark: mine),
                       ],
                     ],
                   ),
@@ -376,7 +412,9 @@ class OmranComposer extends StatelessWidget {
     final hintText = hint ?? AppLocalizations.of(context).messageHint;
     return Container(
       padding: const EdgeInsets.symmetric(
-          horizontal: AppSpace.s12, vertical: AppSpace.s9),
+        horizontal: AppSpace.s12,
+        vertical: AppSpace.s9,
+      ),
       decoration: const BoxDecoration(
         color: AppColors.surface,
         border: Border(top: BorderSide(color: AppColors.hairline)),
@@ -395,8 +433,11 @@ class OmranComposer extends StatelessWidget {
                   shape: BoxShape.circle,
                   border: Border.all(color: AppColors.inputBorder),
                 ),
-                child: const Icon(Icons.photo_camera_outlined,
-                    size: AppIconSize.md, color: AppColors.primary),
+                child: const Icon(
+                  Icons.photo_camera_outlined,
+                  size: AppIconSize.md,
+                  color: AppColors.primary,
+                ),
               ),
             ),
             const SizedBox(width: AppSpace.s8),
@@ -409,18 +450,21 @@ class OmranComposer extends StatelessWidget {
                 enabled: enabled,
                 textInputAction: TextInputAction.send,
                 onSubmitted: (_) => onSend(),
-                style: AppText.of(context)
-                    .body.copyWith(color: AppColors.body)
+                style: AppText.of(context).body
+                    .copyWith(color: AppColors.body)
                     .copyWith(color: AppColors.heading),
                 decoration: InputDecoration(
                   hintText: hintText,
-                  hintStyle:
-                      AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.faint),
+                  hintStyle: AppText.of(context).caption
+                      .copyWith(color: AppColors.muted)
+                      .copyWith(color: AppColors.faint),
                   filled: true,
                   fillColor: AppColors.inputFill,
                   isDense: true,
                   contentPadding: const EdgeInsets.symmetric(
-                      horizontal: AppSpace.s12, vertical: AppSpace.s9),
+                    horizontal: AppSpace.s12,
+                    vertical: AppSpace.s9,
+                  ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(AppRadius.pill),
                     borderSide: const BorderSide(color: AppColors.inputBorder),
@@ -432,7 +476,9 @@ class OmranComposer extends StatelessWidget {
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(AppRadius.pill),
                     borderSide: const BorderSide(
-                        color: AppColors.accent, width: AppBorder.focus),
+                      color: AppColors.accent,
+                      width: AppBorder.focus,
+                    ),
                   ),
                 ),
               ),
@@ -449,8 +495,11 @@ class OmranComposer extends StatelessWidget {
                 color: AppColors.primary,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.send_rounded,
-                  size: AppIconSize.md, color: AppColors.onAccent),
+              child: const Icon(
+                Icons.send_rounded,
+                size: AppIconSize.md,
+                color: AppColors.onAccent,
+              ),
             ),
           ),
         ],
@@ -484,7 +533,9 @@ class OmranUploadBox extends StatelessWidget {
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(
-            horizontal: AppSpace.s12, vertical: AppSpace.s16),
+          horizontal: AppSpace.s12,
+          vertical: AppSpace.s16,
+        ),
         decoration: BoxDecoration(
           color: AppColors.cardTop,
           borderRadius: BorderRadius.circular(AppRadius.control),
@@ -492,19 +543,30 @@ class OmranUploadBox extends StatelessWidget {
         ),
         child: Column(
           children: [
-            Icon(fileName == null ? Icons.upload_rounded : Icons.check_circle_outline_rounded,
-                size: AppIconSize.xl, color: AppColors.primary),
+            Icon(
+              fileName == null
+                  ? Icons.upload_rounded
+                  : Icons.check_circle_outline_rounded,
+              size: AppIconSize.xl,
+              color: AppColors.primary,
+            ),
             const SizedBox(height: AppSpace.s6),
             Text(
               fileName ?? label,
               textAlign: TextAlign.center,
-              style: AppText.of(context)
-                  .caption.copyWith(color: AppColors.muted),
+              style: AppText.of(
+                context,
+              ).caption.copyWith(color: AppColors.muted),
             ),
             if (hint != null && fileName == null)
               Padding(
                 padding: const EdgeInsets.only(top: 2),
-                child: Text(hint!, style: AppText.of(context).caption.copyWith(color: AppColors.muted)),
+                child: Text(
+                  hint!,
+                  style: AppText.of(
+                    context,
+                  ).caption.copyWith(color: AppColors.muted),
+                ),
               ),
           ],
         ),
@@ -540,13 +602,26 @@ class OmranAmountBlock extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: AppText.of(context).caption.copyWith(color: AppColors.muted)),
+          Text(
+            label,
+            style: AppText.of(context).caption.copyWith(color: AppColors.muted),
+          ),
           const SizedBox(height: AppSpace.s3),
-          Text(amount, style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading)),
+          Text(
+            amount,
+            style: AppText.of(
+              context,
+            ).pageTitle.copyWith(color: AppColors.heading),
+          ),
           if (note != null)
             Padding(
               padding: const EdgeInsets.only(top: 2),
-              child: Text(note!, style: AppText.of(context).caption.copyWith(color: AppColors.muted)),
+              child: Text(
+                note!,
+                style: AppText.of(
+                  context,
+                ).caption.copyWith(color: AppColors.muted),
+              ),
             ),
         ],
       ),
@@ -580,13 +655,17 @@ class OmranKvLine extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.baseline,
         textBaseline: TextBaseline.alphabetic,
         children: [
-          Text(label, style: AppText.of(context).caption.copyWith(color: AppColors.muted)),
+          Text(
+            label,
+            style: AppText.of(context).caption.copyWith(color: AppColors.muted),
+          ),
           const SizedBox(width: AppSpace.s7),
           Expanded(
             child: Text(
               value,
-              style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
-                    color: AppColors.heading),
+              style: AppText.of(context).caption
+                  .copyWith(color: AppColors.muted)
+                  .copyWith(color: AppColors.heading),
             ),
           ),
         ],
@@ -641,8 +720,8 @@ class _DeliveryMark extends StatelessWidget {
     final read = delivery == OmranChatDelivery.read;
     final color = onDark
         ? (read
-            ? AppColors.onAccent
-            : AppColors.onAccent.withValues(alpha: 0.7))
+              ? AppColors.onAccent
+              : AppColors.onAccent.withValues(alpha: 0.7))
         : (read ? AppColors.primary : AppColors.disabledText);
     final icon = switch (delivery) {
       OmranChatDelivery.sending => Icons.schedule_rounded,

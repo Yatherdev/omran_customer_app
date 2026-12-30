@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import '../../../core/count_forms.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -230,10 +231,7 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
                     const SizedBox(width: 7),
                     Expanded(
                       child: Text(
-                        l10n.quoteSeveralHint(
-                          f.digits(data.count),
-                          f.digits(data.index),
-                        ),
+                        l10n.countQuoteSeveral(data.count, data.index, f),
                         style: AppText.of(context).body.copyWith(color: AppColors.heading),
                       ),
                     ),

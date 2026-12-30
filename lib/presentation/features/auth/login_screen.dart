@@ -10,6 +10,7 @@ import 'auth_ui.dart';
 import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../core/ui_copy.dart';
 
 /// تسجيل الدخول — email only. Tabs, the alternate mode and
 /// Facebook are removed; Google stays behind authFlagsProvider.
@@ -30,9 +31,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   bool _passwordTouched = false;
   String? _socialLoading; // 'google' | 'facebook'
 
-
   String? _passwordErrorFor(String v) =>
-      v.isEmpty ? AuthStrings.vPasswordEmpty : null;
+      v.isEmpty ? AppLocalizations.of(context).authVPasswordEmpty : null;
 
   @override
   void dispose() {
@@ -43,7 +43,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   bool _validate() {
     _emailTouched = _passwordTouched = true;
-    _emailError = emailFieldError(_email.text, l10n: AppLocalizations.of(context));
+    _emailError = emailFieldError(
+      _email.text,
+      l10n: AppLocalizations.of(context),
+    );
     _passwordError = _passwordErrorFor(_password.text);
     setState(() {});
     return _emailError == null && _passwordError == null;
@@ -52,7 +55,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Future<void> _login() async {
     if (_loading) return;
     if (!_validate()) {
-      showAuthToast(context, _emailError ?? _passwordError ?? 'كمّل بياناتك.');
+      showAuthToast(
+        context,
+        _emailError ??
+            _passwordError ??
+            uiCopy(
+              AppLocalizations.of(context),
+              ar: 'كمّل بياناتك.',
+              en: 'Fill in your details.',
+            ),
+      );
       return;
     }
     setState(() {
@@ -86,7 +98,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           await repo.resendSignupOtp(_email.text.trim());
         } catch (e) {
           logError('login_screen._login', e);
-}
+        }
         if (mounted) {
           context.push('/auth/confirm', extra: {'email': _email.text.trim()});
         }
@@ -103,7 +115,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     if (_loading || _socialLoading != null) return;
     setState(() => _socialLoading = provider);
     try {
-      await ref.read(authRepositoryProvider).signInWithProvider(
+      await ref
+          .read(authRepositoryProvider)
+          .signInWithProvider(
             provider == 'google'
                 ? OAuthProvider.google
                 : OAuthProvider.facebook,
@@ -128,12 +142,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final flags = ref.watch(authFlagsProvider).valueOrNull ?? AuthFlags.fallback;
+    final flags =
+        ref.watch(authFlagsProvider).valueOrNull ?? AuthFlags.fallback;
     return AuthScaffold(
-      head: AuthHeadline(
-        firstLine: l10n.loginWelcome,
-        secondLine: l10n.login,
-      ),
+      head: AuthHeadline(firstLine: l10n.loginWelcome, secondLine: l10n.login),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -150,14 +162,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             prefixIcon: Icons.mail_outline_rounded,
             textInputAction: TextInputAction.next,
             onChanged: (v) {
-              if (_emailTouched) _emailError = emailFieldError(v, l10n: AppLocalizations.of(context));
+              if (_emailTouched)
+                _emailError = emailFieldError(
+                  v,
+                  l10n: AppLocalizations.of(context),
+                );
               setState(() {});
             },
             onFocusChange: (hasFocus) {
               if (hasFocus) return;
               setState(() {
                 _emailTouched = true;
-                _emailError = emailFieldError(_email.text, l10n: AppLocalizations.of(context));
+                _emailError = emailFieldError(
+                  _email.text,
+                  l10n: AppLocalizations.of(context),
+                );
               });
             },
           ),
@@ -198,7 +217,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               ),
               child: Text(
                 l10n.forgotPassword,
-                style: AppText.of(context).button.copyWith(color: AppColors.heading),
+                style: AppText.of(
+                  context,
+                ).button.copyWith(color: AppColors.heading),
               ),
             ),
           ),

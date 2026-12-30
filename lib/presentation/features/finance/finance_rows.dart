@@ -38,7 +38,9 @@ class _SectionLine extends StatelessWidget {
       children: [
         Text(
           title,
-          style: AppText.of(context).cardTitle.copyWith(color: AppColors.heading),
+          style: AppText.of(
+            context,
+          ).cardTitle.copyWith(color: AppColors.heading),
         ),
         const SizedBox(width: 10),
         const Expanded(child: Divider(height: 1, color: AppColors.hairline)),
@@ -131,6 +133,10 @@ class _OrderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
+    final l10n = AppLocalizations.of(context);
+    final title = l10n.localeName == 'en'
+        ? localizedRoomNameFromArabic(l10n, row.titleAr, isArabic: false)
+        : row.titleAr;
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -145,17 +151,14 @@ class _OrderCard extends StatelessWidget {
           ),
           child: Row(
             children: [
-              GlassIconSquare(
-                glyph: AppGlyph.svg(_roomIcon(row)),
-                size: 38,
-              ),
+              GlassIconSquare(glyph: AppGlyph.svg(_roomIcon(row)), size: 38),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      row.titleAr,
+                      title,
                       style: text.cardTitle.copyWith(color: AppColors.heading),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -170,15 +173,17 @@ class _OrderCard extends StatelessWidget {
               ),
               if (row.dueNowCount > 0)
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.warmBg,
                     borderRadius: BorderRadius.circular(AppRadius.row),
                     border: Border.all(color: AppColors.warmBorder),
                   ),
                   child: Text(
-                    'مستحق عليك',
+                    uiCopy(l10n, ar: 'مستحق عليك', en: 'Due now'),
                     style: text.caption.copyWith(color: AppColors.warm),
                   ),
                 ),
@@ -189,9 +194,8 @@ class _OrderCard extends StatelessWidget {
     );
   }
 
-  String _roomIcon(FinanceRequestRow row) => row.roomsCount > 0
-      ? OmranIcons.bed
-      : OmranIcons.chair;
+  String _roomIcon(FinanceRequestRow row) =>
+      row.roomsCount > 0 ? OmranIcons.bed : OmranIcons.chair;
 }
 
 /// مفيش مدفوعات لسه: بلوك بإطار متقطع.
@@ -211,10 +215,15 @@ class _EmptyPayments extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
         child: Text(
-          'لسه مفيش دفعات — أول إثبات دفع هيظهر هنا.',
+          uiCopy(
+            AppLocalizations.of(context),
+            ar: 'لسه مفيش دفعات — أول إثبات دفع هيظهر هنا.',
+            en: 'No payments yet — the first proof of payment will show here.',
+          ),
           textAlign: TextAlign.center,
-          style:
-              AppText.of(context).caption.copyWith(color: AppColors.quietText),
+          style: AppText.of(
+            context,
+          ).caption.copyWith(color: AppColors.quietText),
         ),
       ),
     );
@@ -230,7 +239,9 @@ class _PaymentRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = Sizes.of(context);
     final text = AppText.of(context);
-    final date = formatDateAr(row.paidAt);
+    final l10n = AppLocalizations.of(context);
+    final f = AppFormats.of(l10n.localeName);
+    final date = f.date(row.paidAt);
     return InkWell(
       onTap: () => context.push('/payment/${row.paymentId}/receipt'),
       child: Padding(
@@ -246,7 +257,7 @@ class _PaymentRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    row.titleAr,
+                    paymentKindTitleFor(row.kind, isArabic: f.isArabic),
                     style: text.cardTitle.copyWith(color: AppColors.glassInk),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -256,7 +267,10 @@ class _PaymentRow extends StatelessWidget {
                     date.isEmpty
                         ? row.orderNumber
                         : '$date • ${row.orderNumber}',
-                    style: text.caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.muted).copyWith(color: AppColors.glassFaint),
+                    style: text.caption
+                        .copyWith(color: AppColors.muted)
+                        .copyWith(color: AppColors.muted)
+                        .copyWith(color: AppColors.glassFaint),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -270,15 +284,24 @@ class _PaymentRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    formatNumberAr(row.amountEgp),
-                    style: text.cardTitle.copyWith(color: AppColors.glassInk).copyWith(
-                      color: AppColors.accent,
-                    ),
+                    f.egp(row.amountEgp),
+                    style: text.cardTitle
+                        .copyWith(color: AppColors.glassInk)
+                        .copyWith(color: AppColors.accent),
                   ),
                   SizedBox(height: s.d(3)),
                   Text(
-                    row.receiptNo == null ? 'إيصال' : 'إيصال ${row.receiptNo}',
-                    style: text.caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.muted).copyWith(color: AppColors.glassFaint),
+                    row.receiptNo == null
+                        ? uiCopy(l10n, ar: 'إيصال', en: 'Receipt')
+                        : uiCopy(
+                            l10n,
+                            ar: 'إيصال ${row.receiptNo}',
+                            en: 'Receipt ${row.receiptNo}',
+                          ),
+                    style: text.caption
+                        .copyWith(color: AppColors.muted)
+                        .copyWith(color: AppColors.muted)
+                        .copyWith(color: AppColors.glassFaint),
                   ),
                 ],
               ),

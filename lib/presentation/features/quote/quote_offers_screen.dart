@@ -3,6 +3,7 @@
 // القرار: عروض منفصلة، كل أوضة عرض لوحدها، والقايمة جوه الطلب مش برّه.
 // طلب فيه أكتر من عرض بيفتح هنا، والاعتماد بيتم لكل عرض لوحده.
 import 'package:flutter/material.dart';
+import '../../../core/count_forms.dart';
 import '../../../widgets/app_loading_bar.dart';
 import '../../../widgets/omran_back_button.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -104,9 +105,9 @@ class QuoteOffersScreen extends ConsumerWidget {
             padding: const EdgeInsetsDirectional.fromSTEB(16, 18, 16, 16),
             children: [
               Text(
-                AppLocalizations.of(context).quoteCountLabel(
-                  AppFormats.of(AppLocalizations.of(context).localeName)
-                      .digits(rows.length),
+                AppLocalizations.of(context).countQuoteOffers(
+                  rows.length,
+                  AppFormats.of(AppLocalizations.of(context).localeName),
                 ),
                 style: AppText.of(context).caption.copyWith(color: AppColors.labelSection),
               ),

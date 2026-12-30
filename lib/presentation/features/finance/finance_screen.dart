@@ -15,6 +15,10 @@ import '../../../widgets/dashed_border.dart';
 import '../../../widgets/paid_progress_bar.dart';
 import '../../../widgets/omran_back_button.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../core/ui_copy.dart';
+import '../../../core/payment_names.dart';
+import '../new_request/room_localization.dart';
+import '../../../core/app_failure.dart';
 
 part 'finance_body.dart';
 part 'finance_rows.dart';
@@ -44,14 +48,29 @@ class FinanceScreen extends ConsumerWidget {
         onRefresh: () => refreshAll(ref, [financeProvider]),
         child: async.when(
           loading: () => const AppLoadingBar(),
-          error: (_, __) => AppErrorState(
-            title: 'مش قادرين نحمّل حسابك',
+          error: (e, __) => AppErrorState(
+            failure: failureFrom(e, operation: 'load_finance'),
+            title: uiCopy(
+              AppLocalizations.of(context),
+              ar: 'مش قادرين نحمّل حسابك',
+              en: 'We could not load your account',
+            ),
             onRetry: () => ref.invalidate(financeProvider),
           ),
           data: (snapshot) => snapshot.isEmpty
-              ? const AppEmptyState(
-                  title: 'مفيش حسابات لسه',
-                  message: 'لما يبدأ طلب، هتلاقي دفعاتك ومتبقيها هنا.',
+              ? AppEmptyState(
+                  title: uiCopy(
+                    AppLocalizations.of(context),
+                    ar: 'مفيش حسابات لسه',
+                    en: 'No finances yet',
+                  ),
+                  message: uiCopy(
+                    AppLocalizations.of(context),
+                    ar: 'لما يبدأ طلب، هتلاقي دفعاتك ومتبقيها هنا.',
+                    en:
+                        'Once a request starts, your payments and what is left '
+                        'will show here.',
+                  ),
                   iconPaths: OmranIcons.money,
                 )
               : _FinanceBody(snapshot: snapshot),

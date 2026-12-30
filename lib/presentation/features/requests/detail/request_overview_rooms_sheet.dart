@@ -91,8 +91,8 @@ class _RoomsSheetState extends State<_RoomsSheet> {
               _SheetHeader(
                 title: isSingle ? l10n.roomDetails : l10n.roomsDetails,
                 subtitle: isSingle
-                    ? l10n.oneRoomFields(formats
-                        .digits(_filledCount(_singleSpecs(l10n, formats))))
+                    ? l10n.countOneRoomFields(
+                        _filledCount(_singleSpecs(l10n, formats)), formats)
                     : l10n.roomsFieldsCount(formats.digits(_roomCount),
                         formats.digits(_fieldCount(l10n, formats))),
                 onClose: () => Navigator.of(context).pop(),

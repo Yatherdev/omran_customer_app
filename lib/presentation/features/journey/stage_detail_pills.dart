@@ -11,6 +11,7 @@ class _StagePills extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
+    final f = AppFormats.of(AppLocalizations.of(context).localeName);
     final n = stages.length;
     return LayoutBuilder(
       builder: (context, box) {
@@ -49,7 +50,7 @@ class _StagePills extends StatelessWidget {
                       children: [
                         SizedBox(
                           height: nodeBox,
-                          child: Center(child: _node(text, i)),
+                          child: Center(child: _node(text, f, i)),
                         ),
                         const SizedBox(height: AppSpace.s6),
                         Text(
@@ -77,8 +78,8 @@ class _StagePills extends StatelessWidget {
     );
   }
 
-  Widget _node(AppText text, int i) {
-    final number = formatCountAr(i + 1);
+  Widget _node(AppText text, AppFormats f, int i) {
+    final number = f.count(i + 1);
     if (i < index) {
       // مرحلة خلصت: دايرة صغيرة مليانة وعلامة صح.
       return Container(
@@ -131,11 +132,7 @@ class _StagePills extends StatelessWidget {
           width: _kStepperNodeBorderThin,
         ),
       ),
-      child: Text(
-        number,
-        style: text.caption.copyWith(color: AppColors.faint),
-      ),
+      child: Text(number, style: text.caption.copyWith(color: AppColors.faint)),
     );
   }
 }
-

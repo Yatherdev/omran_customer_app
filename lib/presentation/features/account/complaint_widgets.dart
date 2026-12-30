@@ -121,7 +121,7 @@ class _OptionalChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
-        'اختياري',
+        AppLocalizations.of(context).optional,
         style: AppText.of(context).caption.copyWith(color: AppColors.muted),
       ),
     );

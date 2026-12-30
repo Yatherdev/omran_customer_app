@@ -4,7 +4,13 @@ import '../widgets/app_field.dart';
 /// full-furnishing loop. Labels match the kit's screens word for word.
 
 const Map<String, List<String>> needsBySection = {
-  'المطبخ': ['جزيرة وسطية', 'بار', 'تخزين إضافي', 'أجهزة مدمجة', 'إضاءة تحت الدولاب'],
+  'المطبخ': [
+    'جزيرة وسطية',
+    'بار',
+    'تخزين إضافي',
+    'أجهزة مدمجة',
+    'إضاءة تحت الدولاب',
+  ],
   'دريسنج': ['تخزين إضافي', 'مرايا'],
   'أوضة نوم': ['تسريحة', 'إضاءة'],
   'غرفة أطفال': ['سرير بدورين', 'مكتب دراسة', 'تخزين تحت السرير', 'رفوف مثبتة'],
@@ -28,10 +34,26 @@ const List<({String id, String label})> budgets = [
 ];
 
 const List<({String id, String label, String caption})> doorSwingOptions = [
-  (id: 'hinged', label: 'باب بيفتح على الحائط', caption: 'مفصلي، بيفتح للبرة فمحتاج مساحة فتح قدامه.'),
-  (id: 'sliding', label: 'سحّاب', caption: 'بيوفر المساحة اللي قدام الدولاب. محتاج عرض الحائط كامل.'),
-  (id: 'open', label: 'مفتوح من غير أبواب', caption: 'رفوف مفتوحة، أسهل في الوصول وأصعب في التنضيف.'),
-  (id: 'unsure', label: 'مش متأكد · انصحوني', caption: 'الخبير بيشوف المكان ويقول الأنسب.'),
+  (
+    id: 'hinged',
+    label: 'باب بيفتح على الحائط',
+    caption: 'مفصلي، بيفتح للبرة فمحتاج مساحة فتح قدامه.',
+  ),
+  (
+    id: 'sliding',
+    label: 'سحّاب',
+    caption: 'بيوفر المساحة اللي قدام الدولاب. محتاج عرض الحائط كامل.',
+  ),
+  (
+    id: 'open',
+    label: 'مفتوح من غير أبواب',
+    caption: 'رفوف مفتوحة، أسهل في الوصول وأصعب في التنضيف.',
+  ),
+  (
+    id: 'unsure',
+    label: 'مش متأكد · انصحوني',
+    caption: 'الخبير بيشوف المكان ويقول الأنسب.',
+  ),
 ];
 
 /// Sections that get the door-swing screen: dressing and the TV unit only.
@@ -39,7 +61,8 @@ const Set<String> sectionsWithDoors = {'دريسنج', 'وحدة تليفزيو�
 
 /// True when the needs screen runs for this section. The kit skips it for
 /// وحدة تليفزيون and has no list for أخرى.
-bool sectionHasNeeds(String sectionTitle) => needsBySection.containsKey(sectionTitle);
+bool sectionHasNeeds(String sectionTitle) =>
+    needsBySection.containsKey(sectionTitle);
 
 /// Section id → categories.name_ar. The theme lists English ids; the database
 /// stores Arabic names. This map is the only place they meet.
@@ -108,7 +131,7 @@ List<DimensionField> dimensionsFor(String sectionId) {
       ];
     case 'tv':
       return const [
-        DimensionField(label: 'عرض المكتبة', initial: '240'),
+        DimensionField(label: 'عرض وحدة التليفزيون', initial: '240'),
         DimensionField(label: 'العمق', initial: '45'),
         DimensionField(label: 'الارتفاع', initial: '200'),
       ];

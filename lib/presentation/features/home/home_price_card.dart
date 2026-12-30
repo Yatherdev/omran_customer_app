@@ -5,6 +5,8 @@ import '../../../widgets/app_card.dart';
 import '../../../widgets/hero_carousel.dart';
 import '../../../widgets/hero_logo_badge.dart';
 import '../../../widgets/open_order_button.dart';
+import '../../../core/ui_copy.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// «اعرف التكلفة» hero card: rotating room photo, full lockup top-left,
 /// Arabic headline, and the «ابدأ طلب جديد» camera-glass CTA.
@@ -15,8 +17,7 @@ class HomePriceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final BorderRadius buttonRadius =
-        BorderRadius.circular(AppRadius.control);
+    final BorderRadius buttonRadius = BorderRadius.circular(AppRadius.control);
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         final double cardWidth = constraints.maxWidth;
@@ -66,14 +67,30 @@ class HomePriceCard extends StatelessWidget {
                     children: [
                       const SizedBox(height: AppSpace.x1),
                       Text(
-                        'إعـرف التكلفة',
-                        style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading, fontFamily: AppText.kufi).copyWith(
-                          color: AppColors.white),
+                        uiCopy(
+                          AppLocalizations.of(context),
+                          ar: 'اعرف التكلفة',
+                          en: 'Know the price',
+                        ),
+                        style: AppText.of(context).pageTitle
+                            .copyWith(
+                              color: AppColors.heading,
+                              fontFamily: AppText.kufi,
+                            )
+                            .copyWith(color: AppColors.white),
                       ),
                       const SizedBox(height: AppSpace.x1),
                       Text(
-                        'إختار اللي تحبه وأرفع صورته. فريقنا يرجعلك بسعر مفصل',
-                        style: AppText.of(context).body.copyWith(color: AppColors.body).copyWith(color: AppColors.oak200),
+                        uiCopy(
+                          AppLocalizations.of(context),
+                          ar: 'اختار اللي تحبه وارفع صورته. فريقنا يرجعلك بسعر مفصل',
+                          en:
+                              'Pick what you like and upload a photo. '
+                              'Our team comes back with a detailed price.',
+                        ),
+                        style: AppText.of(context).body
+                            .copyWith(color: AppColors.body)
+                            .copyWith(color: AppColors.oak200),
                       ),
                       const SizedBox(height: AppSpace.x3),
                       // The button sizes itself: loose width constraints with
@@ -82,10 +99,12 @@ class HomePriceCard extends StatelessWidget {
                         child: OpenOrderButton(
                           height: 44,
                           color: AppColors.accentGold,
-                          label: 'ابدأ طلب جديد',
-                          labelStyle: Theme.of(context)
-                              .textTheme
-                              .labelLarge!
+                          label: uiCopy(
+                            AppLocalizations.of(context),
+                            ar: 'ابدأ طلب جديد',
+                            en: 'Start a new request',
+                          ),
+                          labelStyle: Theme.of(context).textTheme.labelLarge!
                               .copyWith(color: AppColors.onPrimary),
                           radius: buttonRadius,
                           onTap: onStart,

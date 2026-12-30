@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/count_forms.dart';
 
 import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
@@ -39,8 +40,9 @@ class ContractTermsScreen extends StatelessWidget {
     final clauses = parseClauses(terms);
     final head = <String>[
       if (clauses.isNotEmpty)
-        AppLocalizations.of(context)
-            .clausesCount(AppFormats.of(AppLocalizations.of(context).localeName).digits(clauses.length)),
+        AppLocalizations.of(context).countClauses(
+            clauses.length,
+            AppFormats.of(AppLocalizations.of(context).localeName)),
       if ((orderNumber ?? '').trim().isNotEmpty) orderNumber!.trim(),
     ].join(' · ');
 

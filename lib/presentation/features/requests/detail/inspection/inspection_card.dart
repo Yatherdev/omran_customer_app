@@ -40,8 +40,7 @@ class InspectionCard extends ConsumerStatefulWidget {
 }
 
 class _InspectionCardState extends ConsumerState<InspectionCard> {
-  bool get _busy =>
-      ref.watch(inspectionFlowProvider(widget.requestId)).busy;
+  bool get _busy => ref.watch(inspectionFlowProvider(widget.requestId)).busy;
 
   String get _status => widget.request['status'] as String? ?? '';
   bool get _needsInspection => widget.request['needs_inspection'] == true;
@@ -88,7 +87,9 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
         title: l10n.inspMissedTitle,
         lines: [
           if (row?['scheduled_date'] != null)
-            l10n.inspWasOn(_dayLabel(row!['scheduled_date'] as String, formats)),
+            l10n.inspWasOn(
+              _dayLabel(row!['scheduled_date'] as String, formats),
+            ),
           l10n.inspMissedBody,
         ],
         actions: [
@@ -114,10 +115,20 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
         title: l10n.inspProposedTitle,
         lines: [
           l10n.inspProposedLine(
-              _whenLabel(row!['proposed_date'] as String?, row['proposed_time'] as String?, formats)),
+            _whenLabel(
+              row!['proposed_date'] as String?,
+              row['proposed_time'] as String?,
+              formats,
+            ),
+          ),
           if (row['scheduled_date'] != null)
             l10n.inspCurrentLine(
-                _whenLabel(row['scheduled_date'] as String?, row['scheduled_time'] as String?, formats)),
+              _whenLabel(
+                row['scheduled_date'] as String?,
+                row['scheduled_time'] as String?,
+                formats,
+              ),
+            ),
         ],
         primary: _InspectionCta(
           label: l10n.inspAcceptSlot,
@@ -159,8 +170,7 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
               expand: false,
               onPressed: _busy ? null : () => _cancel(row?['id'] as String?),
             ),
-          if (!canChange)
-            const _LockedNote(),
+          if (!canChange) const _LockedNote(),
         ],
       );
     }
@@ -171,14 +181,8 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
         icon: Icons.straighten_outlined,
         tint: AppColors.warm,
         title: l10n.inspNeedTitle,
-        lines: [
-          if (note != null && note.isNotEmpty) note,
-        ],
-        steps: [
-          l10n.inspStep1,
-          l10n.inspStep2,
-          l10n.inspStep3,
-        ],
+        lines: [if (note != null && note.isNotEmpty) note],
+        steps: [l10n.inspStep1, l10n.inspStep2, l10n.inspStep3],
         primary: _InspectionCta(
           label: l10n.inspBook,
           icon: Icons.calendar_today_outlined,
@@ -197,9 +201,7 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
         icon: Icons.straighten_outlined,
         tint: AppColors.muted,
         title: l10n.inspCtaTitle,
-        lines: [
-          l10n.inspCtaBody,
-        ],
+        lines: [l10n.inspCtaBody],
         primary: _InspectionCta(
           label: l10n.inspBook,
           icon: Icons.calendar_today_outlined,
@@ -270,7 +272,8 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
           for (var i = 0; i < steps.length; i++)
             Padding(
               padding: EdgeInsets.only(
-                  bottom: i == steps.length - 1 ? 0 : AppSpace.s12),
+                bottom: i == steps.length - 1 ? 0 : AppSpace.s12,
+              ),
               child: _InspectionStep(index: i + 1, label: steps[i]),
             ),
           if (primary != null) ...[
@@ -306,7 +309,8 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
       useSafeArea: true,
       backgroundColor: Colors.transparent,
       builder: (_) => _InspectionSheet(
-        initialAddress: (widget.request['area_text'] as String?) ??
+        initialAddress:
+            (widget.request['area_text'] as String?) ??
             (widget.request['address'] as String?) ??
             '',
       ),
@@ -314,10 +318,12 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
     if (picked == null || !mounted) return;
 
     final ctrl = ref.read(inspectionFlowProvider(widget.requestId).notifier);
-    final rescheduleId =
-        reschedule != null ? reschedule['id'] as String? : null;
-    final cancelFirstId =
-        cancelFirst != null ? cancelFirst['id'] as String? : null;
+    final rescheduleId = reschedule != null
+        ? reschedule['id'] as String?
+        : null;
+    final cancelFirstId = cancelFirst != null
+        ? cancelFirst['id'] as String?
+        : null;
     final failure = await ctrl.submitBooking(
       date: picked.date,
       address: picked.address,
@@ -341,7 +347,10 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
     }
   }
 
-  Future<void> _answerProposal(Map<String, dynamic> row, {required bool accept}) async {
+  Future<void> _answerProposal(
+    Map<String, dynamic> row, {
+    required bool accept,
+  }) async {
     final id = row['id'] as String?;
     if (id == null) return;
     final failure = await ref
@@ -353,7 +362,10 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
       return;
     }
     if (accept) {
-      showOmranToast(context, AppLocalizations.of(context).inspectionTimeConfirmedToast);
+      showOmranToast(
+        context,
+        AppLocalizations.of(context).inspectionTimeConfirmedToast,
+      );
     } else {
       // الرفض بيلغي الحجز، والعميل بيقترح ميعاد بنفسه من نفس الكارت.
       await _openSheet();
@@ -369,7 +381,7 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
     if (failure != null) {
       showOmranToast(context, failure.message);
     } else {
-      showOmranToast(context, 'اتلغت المعاينة.');
+      showOmranToast(context, AppLocalizations.of(context).inspCancelledToast);
     }
   }
 
@@ -419,6 +431,4 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
     if (parsed == null) return raw;
     return formats.date(raw);
   }
-
-
 }

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_kit.dart';
+import '../../../core/ui_copy.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// رسالة واحدة بشكل جاهز للعرض.
 class OmranChatMessage {
@@ -48,7 +50,7 @@ class ChatView extends StatefulWidget {
     this.closedNote,
     this.sending = false,
     this.typing = false,
-    this.typingLabel = 'الخبير بيكتب…',
+    this.typingLabel,
   });
 
   final List<OmranChatMessage> messages;
@@ -62,7 +64,7 @@ class ChatView extends StatefulWidget {
 
   /// مؤشر الكتابة: بيظهر مكانه في آخر المحادثة على ناحية الخبير.
   final bool typing;
-  final String typingLabel;
+  final String? typingLabel;
 
   @override
   State<ChatView> createState() => _ChatViewState();
@@ -124,7 +126,15 @@ class _ChatViewState extends State<ChatView> {
             separatorBuilder: (_, __) => const SizedBox(height: AppSpace.s8),
             itemBuilder: (context, i) {
               if (widget.typing && i == _visible.length) {
-                return _TypingBubble(label: widget.typingLabel);
+                return _TypingBubble(
+                  label:
+                      widget.typingLabel ??
+                      uiCopy(
+                        AppLocalizations.of(context),
+                        ar: 'الخبير بيكتب…',
+                        en: 'The expert is typing…',
+                      ),
+                );
               }
               final m = _visible[i];
               // المحادثة نصّية: المرفقات مش بتتعرض (لا اللي جاية من الخبراء
@@ -151,7 +161,9 @@ class _ChatViewState extends State<ChatView> {
           Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(
-                horizontal: AppSpace.screenPadding, vertical: AppSpace.s12),
+              horizontal: AppSpace.screenPadding,
+              vertical: AppSpace.s12,
+            ),
             decoration: const BoxDecoration(
               color: AppColors.surface,
               border: Border(top: BorderSide(color: AppColors.hairline)),
@@ -159,7 +171,9 @@ class _ChatViewState extends State<ChatView> {
             child: Text(
               widget.closedNote!,
               textAlign: TextAlign.center,
-              style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.muted),
+              style: AppText.of(context).caption
+                  .copyWith(color: AppColors.muted)
+                  .copyWith(color: AppColors.muted),
             ),
           )
         else
@@ -186,7 +200,9 @@ class _TypingBubble extends StatelessWidget {
       alignment: AlignmentDirectional.centerStart,
       child: Container(
         padding: const EdgeInsets.symmetric(
-            horizontal: AppSpace.s11, vertical: AppSpace.s9),
+          horizontal: AppSpace.s11,
+          vertical: AppSpace.s9,
+        ),
         decoration: BoxDecoration(
           color: AppColors.surface,
           border: Border.all(color: AppColors.hairline),
@@ -212,9 +228,12 @@ class _TypingBubble extends StatelessWidget {
               ),
             ],
             const SizedBox(width: AppSpace.s8),
-            Text(label,
-                style: AppText.of(context)
-                    .caption.copyWith(color: AppColors.muted)),
+            Text(
+              label,
+              style: AppText.of(
+                context,
+              ).caption.copyWith(color: AppColors.muted),
+            ),
           ],
         ),
       ),
@@ -232,12 +251,17 @@ class _DayChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(
-          horizontal: AppSpace.s9, vertical: AppSpace.s3),
+        horizontal: AppSpace.s9,
+        vertical: AppSpace.s3,
+      ),
       decoration: BoxDecoration(
         color: AppColors.cardBottom.withValues(alpha: 0.6),
         borderRadius: BorderRadius.circular(AppRadius.pill),
       ),
-      child: Text(label, style: AppText.of(context).caption.copyWith(color: AppColors.muted)),
+      child: Text(
+        label,
+        style: AppText.of(context).caption.copyWith(color: AppColors.muted),
+      ),
     );
   }
 }

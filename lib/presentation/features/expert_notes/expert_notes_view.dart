@@ -8,6 +8,7 @@ import '../../../widgets/app_image.dart';
 import '../../../widgets/app_photo_viewer.dart';
 
 import 'expert_notes_models.dart';
+import '../../../core/ui_copy.dart';
 
 export 'expert_notes_models.dart';
 
@@ -24,16 +25,16 @@ class ExpertNotesView extends StatelessWidget {
     required this.groups,
     required this.onReply,
     this.loading = false,
-    this.emptyTitle = 'مفيش ملاحظات لسه',
-    this.emptyBody = 'لما الخبير يعلّق على صورك هتظهر هنا.',
+    this.emptyTitle,
+    this.emptyBody,
     this.onSelect,
   });
 
   final List<OmranPhotoNotes> groups;
   final void Function(OmranPhotoNotes group, OmranExpertNote note) onReply;
   final bool loading;
-  final String emptyTitle;
-  final String emptyBody;
+  final String? emptyTitle;
+  final String? emptyBody;
 
   /// لما العميل يلمس ملاحظة، الشاشة تحدّد دبوسها.
   final void Function(OmranPhotoNotes group, int noteIndex)? onSelect;
@@ -62,11 +63,29 @@ class ExpertNotesView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(emptyTitle, style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading)),
+                Text(
+                  emptyTitle ??
+                      uiCopy(
+                        AppLocalizations.of(context),
+                        ar: 'مفيش ملاحظات لسه',
+                        en: 'No notes yet',
+                      ),
+                  style: AppText.of(
+                    context,
+                  ).sectionTitle.copyWith(color: AppColors.heading),
+                ),
                 const SizedBox(height: AppSpace.s4),
-                Text(emptyBody,
-                    style: AppText.of(context)
-                        .caption.copyWith(color: AppColors.muted)),
+                Text(
+                  emptyBody ??
+                      uiCopy(
+                        AppLocalizations.of(context),
+                        ar: 'لما الخبير يعلّق على صورك هتظهر هنا.',
+                        en: 'When the expert comments on your photos, it will show here.',
+                      ),
+                  style: AppText.of(
+                    context,
+                  ).caption.copyWith(color: AppColors.muted),
+                ),
               ],
             ),
           ),
@@ -85,7 +104,9 @@ class ExpertNotesView extends StatelessWidget {
       itemBuilder: (context, i) => _PhotoGroup(
         group: groups[i],
         onReply: (note) => onReply(groups[i], note),
-        onSelect: onSelect == null ? null : (index) => onSelect!(groups[i], index),
+        onSelect: onSelect == null
+            ? null
+            : (index) => onSelect!(groups[i], index),
       ),
     );
   }

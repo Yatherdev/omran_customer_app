@@ -1,7 +1,5 @@
 part of 'request_overview.dart';
 
-
-
 class _StatusChip extends StatelessWidget {
   const _StatusChip({required this.label, this.onTap});
 
@@ -38,7 +36,6 @@ class _StatusChip extends StatelessWidget {
   }
 }
 
-
 /// خط الرحلة اللي العميل بيتابعه: نقطة لكل مرحلة، والمرحلة الحالية
 /// والملاحظة اللي عليها. الطول بيزيد مع النص — مفيش ارتفاع ثابت يتقصّ.
 class JourneyTimeline extends StatelessWidget {
@@ -70,13 +67,13 @@ class JourneyTimeline extends StatelessWidget {
   /// ست مراحل بأسمائها. الأربع الأولى بتظهر دايماً، و«الدفع» و«التصنيع
   /// والتسليم» بيظهروا بعد ما العقد يتوقّع.
   static List<String> _labelsFor(AppLocalizations l10n) => <String>[
-        l10n.stageOrderReceived,
-        l10n.stageTechnicalReview,
-        l10n.quote,
-        l10n.stageContract,
-        l10n.stagePayment,
-        l10n.stageProductionDelivery,
-      ];
+    l10n.stageOrderReceived,
+    l10n.stageTechnicalReview,
+    l10n.quote,
+    l10n.stageContract,
+    l10n.stagePayment,
+    l10n.stageProductionDelivery,
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -84,18 +81,27 @@ class JourneyTimeline extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(
         vertical: context.sizes.d(2.7 * Sizes.designWidth / 100).clamp(8, 13),
-        horizontal: context.sizes.d(3.4 * Sizes.designWidth / 100).clamp(10, 15),
+        horizontal: context.sizes
+            .d(3.4 * Sizes.designWidth / 100)
+            .clamp(10, 15),
       ),
       decoration: BoxDecoration(
         color: AppColors.paperAlt,
-        borderRadius: BorderRadius.circular(context.sizes.d(4 * Sizes.designWidth / 100).clamp(12, 18)),
+        borderRadius: BorderRadius.circular(
+          context.sizes.d(4 * Sizes.designWidth / 100).clamp(12, 18),
+        ),
         border: Border.all(color: AppColors.border2),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           for (var i = 0; i < stepCount; i++) ...[
-            if (i > 0) SizedBox(height: context.sizes.d(1.5 * Sizes.designWidth / 100).clamp(4, 8)),
+            if (i > 0)
+              SizedBox(
+                height: context.sizes
+                    .d(1.5 * Sizes.designWidth / 100)
+                    .clamp(4, 8),
+              ),
             _JourneyRow(
               label: labels[i],
               index: i,
@@ -236,8 +242,8 @@ class _JourneyRow extends StatelessWidget {
                               ? AppLocalizations.of(context).done
                               : current
                               ? (onTap != null
-                                  ? AppLocalizations.of(context).tapHere
-                                  : AppLocalizations.of(context).stageNow)
+                                    ? AppLocalizations.of(context).tapHere
+                                    : AppLocalizations.of(context).stageNow)
                               : AppLocalizations.of(context).stageNotStarted),
                       textAlign: TextAlign.end,
                       style: caption.copyWith(
@@ -290,7 +296,6 @@ class _JourneyRow extends StatelessWidget {
   }
 }
 
-
 /// شيب أحمر «ملغي» / «مرفوض» فوق خطوات الرحلة للطلبات المنتهية.
 class _TerminalChip extends StatelessWidget {
   const _TerminalChip({required this.cancelled});
@@ -319,7 +324,6 @@ class _TerminalChip extends StatelessWidget {
   }
 }
 
-
 class _BudgetStrip extends StatelessWidget {
   const _BudgetStrip({this.band, this.range});
 
@@ -336,18 +340,24 @@ class _BudgetStrip extends StatelessWidget {
       width: 1,
       height: context.sizes.d(3.2 * Sizes.designWidth / 100).clamp(11, 14),
       color: AppColors.border2,
-      margin: EdgeInsets.symmetric(horizontal: context.sizes.d(1.8 * Sizes.designWidth / 100).clamp(5, 8)),
+      margin: EdgeInsets.symmetric(
+        horizontal: context.sizes.d(1.8 * Sizes.designWidth / 100).clamp(5, 8),
+      ),
     );
 
     return Container(
       margin: EdgeInsets.symmetric(horizontal: AppSpace.rowPadH),
       padding: EdgeInsets.symmetric(
         vertical: context.sizes.d(2.4 * Sizes.designWidth / 100).clamp(7, 10),
-        horizontal: context.sizes.d(3.4 * Sizes.designWidth / 100).clamp(10, 15),
+        horizontal: context.sizes
+            .d(3.4 * Sizes.designWidth / 100)
+            .clamp(10, 15),
       ),
       decoration: BoxDecoration(
         color: AppColors.accentSoft,
-        borderRadius: BorderRadius.circular(context.sizes.d(3 * Sizes.designWidth / 100).clamp(9, 13)),
+        borderRadius: BorderRadius.circular(
+          context.sizes.d(3 * Sizes.designWidth / 100).clamp(9, 13),
+        ),
         border: Border.all(color: AppColors.border2),
       ),
       child: Row(
@@ -363,7 +373,9 @@ class _BudgetStrip extends StatelessWidget {
               level,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: AppText.of(context).caption.copyWith(color: AppColors.orange),
+              style: AppText.of(
+                context,
+              ).caption.copyWith(color: AppColors.orange),
             ),
           ),
           if (sub != null) ...[
@@ -373,7 +385,9 @@ class _BudgetStrip extends StatelessWidget {
                 sub,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppText.of(context).caption.copyWith(color: AppColors.ink2),
+                style: AppText.of(
+                  context,
+                ).caption.copyWith(color: AppColors.ink2),
               ),
             ),
           ],
@@ -382,7 +396,6 @@ class _BudgetStrip extends StatelessWidget {
     );
   }
 }
-
 
 class _CellsCard extends StatelessWidget {
   const _CellsCard({
@@ -407,6 +420,7 @@ class _CellsCard extends StatelessWidget {
     // أوضة واحدة، وكانت بتعرض «١» بدل الاسم.
     final isSingle = rooms.length <= 1;
     final showPhotos = photoCount > 0;
+    final f = AppFormats.of(AppLocalizations.of(context).localeName);
 
     const gap = SizedBox(width: AppSpace.s8);
     return Container(
@@ -423,7 +437,7 @@ class _CellsCard extends StatelessWidget {
           Expanded(
             child: _Cell(
               label: AppLocalizations.of(context).rooms,
-              value: isSingle ? singleRoomValue : arDigits(rooms.length),
+              value: isSingle ? singleRoomValue : f.digits(rooms.length),
               onTap: onRooms,
             ),
           ),
@@ -432,7 +446,7 @@ class _CellsCard extends StatelessWidget {
             Expanded(
               child: _Cell(
                 label: AppLocalizations.of(context).photos,
-                value: arDigits(photoCount),
+                value: f.digits(photoCount),
                 onTap: onPhotos,
               ),
             ),
@@ -475,7 +489,9 @@ class _Cell extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppText.of(context).caption.copyWith(color: AppColors.ink2),
+                style: AppText.of(
+                  context,
+                ).caption.copyWith(color: AppColors.ink2),
               ),
               const SizedBox(height: AppSpace.s4),
               Row(

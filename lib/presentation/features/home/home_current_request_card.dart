@@ -7,6 +7,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../widgets/app_card.dart';
 import '../../../widgets/app_skeleton.dart';
 import '../requests/requests_screen.dart' show requestStatusLabelL10n;
+import '../../../core/ui_copy.dart';
 
 /// Live request summary on home: category, status chip, and a 3-step
 /// progress line (الطلب / العرض والتعاقد / التنفيذ والتسليم).
@@ -18,8 +19,12 @@ class HomeCurrentRequestCard extends StatelessWidget {
   /// Milestone index reached for [status]:
   /// 0 = request received, 1 = quote/contract stage, 2 = production+delivery.
   static int _stageOf(String status) {
-    if (const {'in_production', 'ready_for_delivery', 'delivered', 'closed'}
-        .contains(status)) {
+    if (const {
+      'in_production',
+      'ready_for_delivery',
+      'delivered',
+      'closed',
+    }.contains(status)) {
       return 2;
     }
     if (const {
@@ -34,12 +39,18 @@ class HomeCurrentRequestCard extends StatelessWidget {
     return 0;
   }
 
-  static const _steps = ['طلبك', 'العرض والتعاقد', 'التنفيذ والتسليم'];
+  static List<String> _steps(AppLocalizations l10n) => <String>[
+    uiCopy(l10n, ar: 'طلبك', en: 'Your request'),
+    uiCopy(l10n, ar: 'العرض والتعاقد', en: 'Offer and contract'),
+    uiCopy(l10n, ar: 'التنفيذ والتسليم', en: 'Production and delivery'),
+  ];
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final category =
-        (request['categories'] as Map?)?['name_ar'] as String? ?? 'طلبك';
+        (request['categories'] as Map?)?['name_ar'] as String? ??
+        uiCopy(l10n, ar: 'طلبك', en: 'Your request');
     final status = request['status'] as String? ?? '';
     final stage = _stageOf(status);
 
@@ -68,8 +79,18 @@ class HomeCurrentRequestCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(AppLocalizations.of(context).currentOrder, style: AppText.of(context).caption.copyWith(color: AppColors.muted)),
-                    Text(category, style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading)),
+                    Text(
+                      AppLocalizations.of(context).currentOrder,
+                      style: AppText.of(
+                        context,
+                      ).caption.copyWith(color: AppColors.muted),
+                    ),
+                    Text(
+                      category,
+                      style: AppText.of(
+                        context,
+                      ).sectionTitle.copyWith(color: AppColors.heading),
+                    ),
                   ],
                 ),
               ),
@@ -84,14 +105,15 @@ class HomeCurrentRequestCard extends StatelessWidget {
                 ),
                 child: Text(
                   requestStatusLabelL10n(AppLocalizations.of(context), status),
-                  style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
-                    color: AppColors.sage700),
+                  style: AppText.of(context).caption
+                      .copyWith(color: AppColors.muted)
+                      .copyWith(color: AppColors.sage700),
                 ),
               ),
             ],
           ),
           const SizedBox(height: AppSpace.x3),
-          _StepProgress(steps: _steps, currentStage: stage),
+          _StepProgress(steps: _steps(l10n), currentStage: stage),
         ],
       ),
     );
@@ -155,8 +177,8 @@ class _StepProgress extends StatelessWidget {
                   color: i < currentStage
                       ? AppColors.sage600
                       : i == currentStage
-                          ? AppColors.accentGold
-                          : AppColors.oak100,
+                      ? AppColors.accentGold
+                      : AppColors.oak100,
                   border: Border.all(
                     color: i <= currentStage
                         ? AppColors.sage600
@@ -166,14 +188,22 @@ class _StepProgress extends StatelessWidget {
                 ),
                 child: Center(
                   child: i < currentStage
-                      ? const Icon(Icons.check,
-                          size: 15, color: AppColors.white)
+                      ? const Icon(
+                          Icons.check,
+                          size: 15,
+                          color: AppColors.white,
+                        )
                       : Text(
-                          arDigits(i + 1),
-                          style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
-                            color: i == currentStage
-                                ? AppColors.onPrimary
-                                : AppColors.muted),
+                          AppFormats.of(
+                            AppLocalizations.of(context).localeName,
+                          ).digits(i + 1),
+                          style: AppText.of(context).caption
+                              .copyWith(color: AppColors.muted)
+                              .copyWith(
+                                color: i == currentStage
+                                    ? AppColors.onPrimary
+                                    : AppColors.muted,
+                              ),
                         ),
                 ),
               ),
@@ -185,10 +215,13 @@ class _StepProgress extends StatelessWidget {
                   textAlign: TextAlign.center,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
-                    color: i <= currentStage
-                        ? AppColors.textBrown
-                        : AppColors.oak500),
+                  style: AppText.of(context).caption
+                      .copyWith(color: AppColors.muted)
+                      .copyWith(
+                        color: i <= currentStage
+                            ? AppColors.textBrown
+                            : AppColors.oak500,
+                      ),
                 ),
               ),
             ],

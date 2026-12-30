@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../core/formatters.dart';
 import '../core/theme/theme.dart';
+import '../core/ui_copy.dart';
+import '../l10n/app_localizations.dart';
 
 /// شريط نسبة المدفوع: مسار بيج، الجزء المدفوع منه بلون العلامة، والنسبة في وسطه.
 ///
@@ -67,7 +69,9 @@ class PaidProgressBar extends StatelessWidget {
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
-                      '${arDigits(paidPct)}٪ مدفوع',
+                      '${AppFormats.of(AppLocalizations.of(context).localeName).digits(paidPct)}'
+                      '${AppFormats.of(AppLocalizations.of(context).localeName).isArabic ? '٪' : '%'} '
+                      '${uiCopy(AppLocalizations.of(context), ar: 'مدفوع', en: 'paid')}',
                       style: AppText.of(
                         context,
                       ).caption.copyWith(color: AppColors.heading),

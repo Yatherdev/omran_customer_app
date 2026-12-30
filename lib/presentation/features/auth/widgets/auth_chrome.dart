@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 
+import '../../../../l10n/app_localizations.dart';
+import '../../../../widgets/language_switch.dart';
 import '../auth_ui.dart';
 import '../../../../core/theme/theme.dart';
 
@@ -149,9 +151,7 @@ class AuthScaffold extends StatelessWidget {
         child: Column(
           children: [
             SizedBox(
-              height: (onBack != null || onClose != null)
-                  ? AuthDims.actionBarHeight
-                  : 0,
+              height: AuthDims.actionBarHeight,
               child: Stack(
                 children: [
                   if (onBack != null)
@@ -169,13 +169,22 @@ class AuthScaffold extends StatelessWidget {
                         padding: const EdgeInsetsDirectional.only(start: AuthDims.edgeInset),
                         child: _GlyphButton(
                           icon: Icons.close,
-                          label: 'اقفل',
+                          label: AppLocalizations.of(context).close,
                           size: AuthDims.iconXs,
                           color: AppColors.muted,
                           onTap: onClose!,
                         ),
                       ),
                     ),
+                  // مفتاح اللغة في كل شاشات الدخول: بيشتغل قبل تسجيل الدخول
+                  // والاختيار محفوظ على الجهاز.
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.only(end: AuthDims.edgeInset),
+                      child: const OmranLanguageSwitch(),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -252,17 +261,20 @@ class _BackCircle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: 'رجوع',
+      label: AppLocalizations.of(context).back,
       child: GestureDetector(
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
         child: Container(
           width: AuthDims.backCircle,
           height: AuthDims.backCircle,
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             color: AppColors.cardTop,
             shape: BoxShape.circle,
+            border: Border.all(color: AppColors.hairline),
           ),
+          // chevron_left في Flutter أصلاً matchTextDirection، فبيقلب لوحده في
+          // العربي. أي قلب يدوي هنا هيقلبه مرتين ويرجّعه غلط.
           child: const Icon(Icons.chevron_left,
               size: 20, color: AppColors.heading),
         ),

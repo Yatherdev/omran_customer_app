@@ -79,7 +79,7 @@ class _RoomSizeScreenState extends ConsumerState<RoomSizeScreen> {
       'طول الطربيزة' => l10n.measurementTableLength,
       'عرض الطربيزة' => l10n.measurementTableWidth,
       'مساحة الحركة' => l10n.measurementClearance,
-      'عرض المكتبة' => l10n.measurementTvUnitWidth,
+      'عرض وحدة التليفزيون' => l10n.measurementTvUnitWidth,
       'الارتفاع' => l10n.measurementHeight,
       'الحوائط' => l10n.measurementWalls,
       'الرخام' => l10n.measurementCountertop,

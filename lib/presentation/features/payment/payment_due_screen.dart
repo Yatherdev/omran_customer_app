@@ -22,6 +22,7 @@ import '../../../core/theme/theme.dart';
 import '../../../widgets/app_refresh.dart';
 import '../../../core/json_num.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../core/app_failure.dart';
 
 part 'payment_due_logic.dart';
 part 'payment_due_cards.dart';
@@ -63,7 +64,8 @@ class PaymentDueScreen extends ConsumerWidget {
               refreshAll(ref, <ProviderOrFamily>[myDuePaymentsProvider]),
           child: async.when(
             loading: () => const AppLoadingBar(),
-            error: (_, __) => AppErrorState(
+            error: (e, __) => AppErrorState(
+              failure: failureFrom(e, operation: 'load_payments'),
               title: l10n.loadPaymentsError,
               onRetry: () => ref.invalidate(orderPaymentsProvider(requestId)),
             ),
@@ -129,4 +131,3 @@ class PaymentDueScreen extends ConsumerWidget {
     );
   }
 }
-

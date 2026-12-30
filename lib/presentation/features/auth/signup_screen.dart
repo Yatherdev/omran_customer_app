@@ -12,6 +12,7 @@ import '../../../core/error_log.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_dialogs.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../core/ui_copy.dart';
 
 /// إنشاء حساب. Mandatory: no customer reaches the app
 /// without an account. Three fields, one walnut button, social row, terms.
@@ -61,33 +62,33 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     super.dispose();
   }
 
-
-
   String? _nameErrorFor(String v) {
     final n = v.trim();
-    if (n.isEmpty) return AuthStrings.vNameEmpty;
-    if (n.length < 2) return AuthStrings.vNameShort;
+    if (n.isEmpty) return AppLocalizations.of(context).authVNameEmpty;
+    if (n.length < 2) return AppLocalizations.of(context).authVNameShort;
     return null;
   }
 
-
   String? _passwordErrorFor(String v) {
-    if (v.isEmpty) return AuthStrings.vPasswordChoose;
-    if (v.length < 8) return AuthStrings.vPasswordShort;
-    if (!passwordRuleOk(v)) return AuthStrings.vPasswordWeak;
+    if (v.isEmpty) return AppLocalizations.of(context).authVPasswordChoose;
+    if (v.length < 8) return AppLocalizations.of(context).authVPasswordShort;
+    if (!passwordRuleOk(v)) return AppLocalizations.of(context).authVPasswordWeak;
     return null;
   }
 
   String? _confirmErrorFor(String v) {
-    if (v.isEmpty) return AuthStrings.vConfirmEmpty;
-    if (v != _password.text) return AuthStrings.vPasswordsDiffer;
+    if (v.isEmpty) return AppLocalizations.of(context).authVConfirmEmpty;
+    if (v != _password.text) return AppLocalizations.of(context).authVPasswordsDiffer;
     return null;
   }
 
   bool _validate() {
     _nameTouched = _emailTouched = _passwordTouched = _confirmTouched = true;
     _nameError = _nameErrorFor(_name.text);
-    _emailError = emailFieldError(_email.text, l10n: AppLocalizations.of(context));
+    _emailError = emailFieldError(
+      _email.text,
+      l10n: AppLocalizations.of(context),
+    );
     _passwordError = _passwordErrorFor(_password.text);
     _confirmError = _confirmErrorFor(_confirm.text);
     setState(() {});
@@ -102,8 +103,15 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     if (!_validate()) {
       showAuthToast(
         context,
-        _nameError ?? _emailError ?? _passwordError ?? _confirmError ??
-            'كمّل بياناتك.',
+        _nameError ??
+            _emailError ??
+            _passwordError ??
+            _confirmError ??
+            uiCopy(
+              AppLocalizations.of(context),
+              ar: 'كمّل بياناتك.',
+              en: 'Fill in your details.',
+            ),
       );
       return;
     }
@@ -137,11 +145,10 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
           // fall through to OTP confirm screen
         }
         if (!mounted) return;
-        context.pushReplacement('/auth/confirm',
-            extra: {
-              'email': _email.text.trim(),
-              'name': _name.text.trim(),
-            });
+        context.pushReplacement(
+          '/auth/confirm',
+          extra: {'email': _email.text.trim(), 'name': _name.text.trim()},
+        );
         return;
       }
       // session != null (confirm email off): straight to the success screen,
@@ -170,11 +177,10 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
       // user_already_exists after a successful signup means the account
       // exists and the person is mid-confirmation -> confirm screen, not an error.
       if (e.message.toLowerCase().contains('already')) {
-        context.push('/auth/confirm',
-            extra: {
-              'email': _email.text.trim(),
-              'name': _name.text.trim(),
-            });
+        context.push(
+          '/auth/confirm',
+          extra: {'email': _email.text.trim(), 'name': _name.text.trim()},
+        );
       }
     } catch (e) {
       if (!mounted) return;
@@ -190,7 +196,9 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     if (_loading || _socialLoading != null) return;
     setState(() => _socialLoading = provider);
     try {
-      await ref.read(authRepositoryProvider).signInWithProvider(
+      await ref
+          .read(authRepositoryProvider)
+          .signInWithProvider(
             provider == 'google'
                 ? OAuthProvider.google
                 : OAuthProvider.facebook,
@@ -211,53 +219,60 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
   Future<void> _openPrivacy(BuildContext context) async {
     if (await openPrivacyPolicy()) return;
     if (!context.mounted) return;
-    showOmranToast(context, 'مش قادرين نفتح صفحة الخصوصية، جرّب تاني.');
+    showOmranToast(context, AppLocalizations.of(context).privacyOpenFailed);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final flags = ref.watch(authFlagsProvider).valueOrNull ?? AuthFlags.fallback;
+    final flags =
+        ref.watch(authFlagsProvider).valueOrNull ?? AuthFlags.fallback;
     void revalidate(String which) => setState(() {
-          if (which == 'name' && _nameTouched) {
-            _nameError = _nameErrorFor(_name.text);
-          }
-          if (which == 'email' && _emailTouched) {
-            _emailError = emailFieldError(_email.text, l10n: AppLocalizations.of(context));
-          }
-          if (which == 'password' && _passwordTouched) {
-            _passwordError = _passwordErrorFor(_password.text);
-            // التأكيد بيعتمد على قيمة الباسورد
-            if (_confirmTouched) {
-              _confirmError = _confirmErrorFor(_confirm.text);
-            }
-          }
-          if (which == 'confirm' && _confirmTouched) {
-            _confirmError = _confirmErrorFor(_confirm.text);
-          }
-        });
+      if (which == 'name' && _nameTouched) {
+        _nameError = _nameErrorFor(_name.text);
+      }
+      if (which == 'email' && _emailTouched) {
+        _emailError = emailFieldError(
+          _email.text,
+          l10n: AppLocalizations.of(context),
+        );
+      }
+      if (which == 'password' && _passwordTouched) {
+        _passwordError = _passwordErrorFor(_password.text);
+        // التأكيد بيعتمد على قيمة الباسورد
+        if (_confirmTouched) {
+          _confirmError = _confirmErrorFor(_confirm.text);
+        }
+      }
+      if (which == 'confirm' && _confirmTouched) {
+        _confirmError = _confirmErrorFor(_confirm.text);
+      }
+    });
 
     void blur(String which) => setState(() {
-          if (which == 'name') {
-            _nameTouched = true;
-            _nameError = _nameErrorFor(_name.text);
-          }
-          if (which == 'email') {
-            _emailTouched = true;
-            _emailError = emailFieldError(_email.text, l10n: AppLocalizations.of(context));
-          }
-          if (which == 'password') {
-            _passwordTouched = true;
-            _passwordError = _passwordErrorFor(_password.text);
-            if (_confirmTouched) {
-              _confirmError = _confirmErrorFor(_confirm.text);
-            }
-          }
-          if (which == 'confirm') {
-            _confirmTouched = true;
-            _confirmError = _confirmErrorFor(_confirm.text);
-          }
-        });
+      if (which == 'name') {
+        _nameTouched = true;
+        _nameError = _nameErrorFor(_name.text);
+      }
+      if (which == 'email') {
+        _emailTouched = true;
+        _emailError = emailFieldError(
+          _email.text,
+          l10n: AppLocalizations.of(context),
+        );
+      }
+      if (which == 'password') {
+        _passwordTouched = true;
+        _passwordError = _passwordErrorFor(_password.text);
+        if (_confirmTouched) {
+          _confirmError = _confirmErrorFor(_confirm.text);
+        }
+      }
+      if (which == 'confirm') {
+        _confirmTouched = true;
+        _confirmError = _confirmErrorFor(_confirm.text);
+      }
+    });
 
     return AuthScaffold(
       head: AuthHeadline(
@@ -370,4 +385,3 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     );
   }
 }
-

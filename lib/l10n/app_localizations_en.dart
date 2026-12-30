@@ -546,7 +546,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noWarrantiesMessage =>
-      'After you receive an order, the warranty for each section will appear here.';
+      'After you receive a request, the warranty for each section will appear here.';
 
   @override
   String get activeWarranties => 'Active';
@@ -891,7 +891,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paid => 'Paid';
 
   @override
-  String get orderTotal => 'Order total';
+  String get orderTotal => 'Request total';
 
   @override
   String get due => 'Due';
@@ -1312,7 +1312,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get weCouldnTLoad4 =>
-      'We couldn\'t load your order number. Please try again.';
+      'We couldn\'t load your request number. Please try again.';
 
   @override
   String get weCouldnTPrepare =>
@@ -2074,7 +2074,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paidTotalLabel => 'Paid so far';
 
   @override
-  String get orderTotalLabel => 'Order total';
+  String get orderTotalLabel => 'Request total';
 
   @override
   String get upcomingPayments => 'Upcoming payments';
@@ -2450,7 +2450,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String pieceLabel(String count) {
-    return '$count piece';
+    return '$count pieces';
   }
 
   @override
@@ -3050,15 +3050,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signErrMultipleContracts =>
-      'This order has more than one contract. Choose the unit whose contract you want to sign first.';
+      'This request has more than one contract. Choose the unit whose contract you want to sign first.';
 
   @override
   String get signErrNoOffer =>
-      'There is no approved quote for this order, so the contract cannot be prepared.';
+      'There is no approved quote for this request, so the contract cannot be prepared.';
 
   @override
   String get signErrNoContract =>
-      'The contract has not been issued for this order yet.';
+      'The contract has not been issued for this request yet.';
 
   @override
   String get signErrQuoteNotAccepted =>
@@ -3066,7 +3066,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signErrPaymentsMissing =>
-      'This order needs a fix from the team before signing. Talk to us from the order chat.';
+      'This request needs a fix from the team before signing. Talk to us from the request chat.';
 
   @override
   String get signErrForbidden =>
@@ -3111,11 +3111,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get logoutMessage =>
-      'You will sign out of your account on this device. Your data and orders stay saved, and you can sign in again any time.';
+      'You will sign out of your account on this device. Your data and requests stay saved, and you can sign in again any time.';
 
   @override
   String get deleteAccountMessage =>
-      'If you confirm, the account is closed and you cannot sign in again with the same number.';
+      'If you confirm, the account is closed and you cannot sign in again with the same email address.';
 
   @override
   String callAppFailed(Object phone) {
@@ -3184,7 +3184,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get noQuoteYet => 'There is no quote for this order yet';
+  String get noQuoteYet => 'There is no quote for this request yet';
 
   @override
   String get duePaymentBanner => 'You have a payment due';
@@ -3196,11 +3196,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rejectedBanner =>
-      'The workshop sent the order back for changes. Edit what is needed and send it again.';
+      'The workshop sent the request back for changes. Edit what is needed and send it again.';
 
   @override
   String rejectedBannerReason(Object reason) {
-    return 'The workshop sent the order back for changes: $reason';
+    return 'The workshop sent the request back for changes: $reason';
   }
 
   @override
@@ -3215,7 +3215,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get yourRequestDetails => 'Your request details';
 
   @override
-  String get stageOrderReceived => 'Order received';
+  String get stageOrderReceived => 'Request received';
 
   @override
   String get stageTechnicalReview => 'Technical review';
@@ -3302,12 +3302,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String photoLimitRequest(Object count) {
-    return 'The limit is $count photos per order';
+    return 'The limit is $count photos per request';
   }
 
   @override
   String get addedToPlacePhotos =>
-      'They will be added to the photos of the place and reach the workshop with your order.';
+      'They will be added to the photos of the place and reach the workshop with your request.';
 
   @override
   String get addedToDesignPhotos => 'They will be added to the design photos.';
@@ -3325,7 +3325,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deletePhotoMessage =>
-      'The photo will be deleted from the order permanently.';
+      'The photo will be deleted from the request permanently.';
 
   @override
   String get deleteAction => 'Delete';
@@ -3346,11 +3346,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get spacePhotosWhy =>
-      'These photos reach the workshop with your order and make the pricing more accurate.';
+      'These photos reach the workshop with your request and make the pricing more accurate.';
 
   @override
   String get spacePhotoDeleteMessage =>
-      'The photo will be removed from the order permanently.';
+      'The photo will be removed from the request permanently.';
 
   @override
   String get deletePhotoFailedNow => 'We cannot delete the photo right now.';
@@ -3378,7 +3378,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inspRequestNew => 'Ask for a new appointment';
 
   @override
-  String get inspProposedTitle => 'An appointment proposed by the company';
+  String get inspProposedTitle => 'An appointment proposed by the workshop';
 
   @override
   String inspProposedLine(Object when) {
@@ -3409,11 +3409,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inspEngineerComing =>
-      'The company engineer will come at that time.';
+      'The workshop engineer will come at that time.';
 
   @override
   String get inspAwaitingCompany =>
-      'Waiting for the company to confirm the time.';
+      'Waiting for the workshop to confirm the time.';
 
   @override
   String get inspChangeSlot => 'Change the time';
@@ -3445,11 +3445,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inspChangedToast =>
-      'The time was changed and the company will confirm it.';
+      'The time was changed and the workshop will confirm it.';
 
   @override
   String get inspSentToast =>
-      'Your inspection request was sent and the company will confirm the time.';
+      'Your inspection request was sent and the workshop will confirm the time.';
 
   @override
   String get inspConfirmedToast => 'The new time is confirmed.';
@@ -3459,7 +3459,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inspMeasurementsToast =>
-      'We received your measurements and the company will price from them.';
+      'We received your measurements and the workshop will price from them.';
 
   @override
   String get dateNotSet => 'Not set';
@@ -3469,7 +3469,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inspLockedNote =>
-      'The time is close (less than 24 hours). Talk to us in the chat and the company will reschedule.';
+      'The time is close (less than 24 hours). Talk to us in the chat and the workshop will reschedule.';
 
   @override
   String get inspSheetSubtitle =>
@@ -3551,7 +3551,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cmUnit => 'cm';
 
   @override
-  String get currentOrder => 'Your current order';
+  String get currentOrder => 'Your current request';
 
   @override
   String get inProgress => 'In progress';
@@ -3578,14 +3578,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ratingSaveFailed => 'We could not save the rating. Try again.';
 
   @override
-  String get deliveredTitle => 'Your order arrived';
+  String get deliveredTitle => 'Your request arrived';
 
   @override
-  String get deliveredBody => 'The workshop recorded your order as delivered.';
+  String get deliveredBody =>
+      'The workshop recorded your request as delivered.';
 
   @override
   String deliveredBodyOn(Object date) {
-    return 'The workshop recorded your order as delivered on $date.';
+    return 'The workshop recorded your request as delivered on $date.';
   }
 
   @override
@@ -3612,10 +3613,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get whatsappInquiryMessage => 'I would like to ask about an order';
+  String get whatsappInquiryMessage => 'I would like to ask about a request';
 
   @override
-  String get complaintKindLate => 'The order is late';
+  String get complaintKindLate => 'The request is late';
 
   @override
   String get complaintKindDefect => 'The product is faulty';
@@ -3641,10 +3642,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get complaintOrderNumberHint => 'Write the order number';
+  String get complaintOrderNumberHint => 'Write the request number';
 
   @override
-  String get complaintLinkedToOrder => 'The report is linked to your order';
+  String get complaintLinkedToOrder => 'The report is linked to your request';
 
   @override
   String get complaintDescriptionHint =>
@@ -3690,7 +3691,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get complaintPhotoLimit => 'You can upload up to 3 photos';
 
   @override
-  String get hintStepRequest => 'Your order';
+  String get hintStepRequest => 'Your request';
 
   @override
   String get hintStepQuote => 'Offer and contract';
@@ -3708,17 +3709,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hintChipInProgress => 'In progress';
 
   @override
-  String get hintTrackOrder => 'This is how you follow your order';
+  String get hintTrackOrder => 'This is how you follow your request';
 
   @override
-  String get chatGeneralTitle => 'Talk to us without an order';
+  String get chatGeneralTitle => 'Talk to us without a request';
 
   @override
-  String get chatOrderTitle => 'Order conversation';
+  String get chatOrderTitle => 'Request conversation';
 
   @override
   String chatOrderLine(Object number) {
-    return 'Order $number';
+    return 'Request $number';
   }
 
   @override
@@ -3858,7 +3859,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatHourOne => 'an hour';
 
   @override
-  String get photoSheetTitle => 'Your order photos';
+  String get photoSheetTitle => 'Your request photos';
 
   @override
   String get photoSheetHint => 'Swipe to flip · tap a thumbnail to jump to it';
@@ -3884,7 +3885,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get proofNoPayment =>
-      'No payment is linked to this order right now. Open the order payments page to see what is needed.';
+      'No payment is linked to this request right now. Open the request payments page to see what is needed.';
 
   @override
   String proofReviewing(Object hours) {
@@ -3944,7 +3945,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shareRequestFallback => 'Your request';
 
   @override
-  String get orderPdfWholeOrder => 'The whole order';
+  String get orderPdfWholeOrder => 'The whole request';
 
   @override
   String get orderPdfNotAnswered => 'Not answered';
@@ -4228,7 +4229,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatEmptyExpert =>
-      'Start the conversation with the expert on your order.';
+      'Start the conversation with the expert on your request.';
 
   @override
   String get paymentProofOpenFailed =>
@@ -4246,7 +4247,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transferNoAmountDue =>
-      'No amount is due on this order right now. Any new payment shows on the order payments page.';
+      'No amount is due on this request right now. Any new payment shows on the request payments page.';
 
   @override
   String get sheetNotSpecified => 'Not specified';
@@ -4256,4 +4257,535 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sheetClose => 'Close';
+
+  @override
+  String measurementsCountZero(String count) {
+    return '$count measurements';
+  }
+
+  @override
+  String get measurementsCountOne => '1 measurement';
+
+  @override
+  String measurementsCountTwo(String count) {
+    return '$count measurements';
+  }
+
+  @override
+  String measurementsCountFew(String count) {
+    return '$count measurements';
+  }
+
+  @override
+  String measurementsCountMany(String count) {
+    return '$count measurements';
+  }
+
+  @override
+  String measurementsCountRest(String count) {
+    return '$count measurements';
+  }
+
+  @override
+  String itemsCountZero(String count) {
+    return '$count items';
+  }
+
+  @override
+  String get itemsCountOne => '1 item';
+
+  @override
+  String itemsCountTwo(String count) {
+    return '$count items';
+  }
+
+  @override
+  String itemsCountFew(String count) {
+    return '$count items';
+  }
+
+  @override
+  String itemsCountMany(String count) {
+    return '$count items';
+  }
+
+  @override
+  String itemsCountRest(String count) {
+    return '$count items';
+  }
+
+  @override
+  String notesCountZero(String count) {
+    return '$count notes';
+  }
+
+  @override
+  String get notesCountOne => '1 note';
+
+  @override
+  String notesCountTwo(String count) {
+    return '$count notes';
+  }
+
+  @override
+  String notesCountFew(String count) {
+    return '$count notes';
+  }
+
+  @override
+  String notesCountMany(String count) {
+    return '$count notes';
+  }
+
+  @override
+  String notesCountRest(String count) {
+    return '$count notes';
+  }
+
+  @override
+  String expertNotesCountZero(String n) {
+    return '$n notes';
+  }
+
+  @override
+  String get expertNotesCountOne => '1 note';
+
+  @override
+  String expertNotesCountTwo(String n) {
+    return '$n notes';
+  }
+
+  @override
+  String expertNotesCountFew(String n) {
+    return '$n notes';
+  }
+
+  @override
+  String expertNotesCountMany(String n) {
+    return '$n notes';
+  }
+
+  @override
+  String expertNotesCountRest(String n) {
+    return '$n notes';
+  }
+
+  @override
+  String prodStagePhotosZero(String count) {
+    return '$count photos';
+  }
+
+  @override
+  String get prodStagePhotosOne => '1 photo';
+
+  @override
+  String prodStagePhotosTwo(String count) {
+    return '$count photos';
+  }
+
+  @override
+  String prodStagePhotosFew(String count) {
+    return '$count photos';
+  }
+
+  @override
+  String prodStagePhotosMany(String count) {
+    return '$count photos';
+  }
+
+  @override
+  String prodStagePhotosRest(String count) {
+    return '$count photos';
+  }
+
+  @override
+  String photosCountValueZero(String count) {
+    return '$count photos';
+  }
+
+  @override
+  String get photosCountValueOne => '1 photo';
+
+  @override
+  String photosCountValueTwo(String count) {
+    return '$count photos';
+  }
+
+  @override
+  String photosCountValueFew(String count) {
+    return '$count photos';
+  }
+
+  @override
+  String photosCountValueMany(String count) {
+    return '$count photos';
+  }
+
+  @override
+  String photosCountValueRest(String count) {
+    return '$count photos';
+  }
+
+  @override
+  String get addPhotosCountOne => 'Add 1 photo';
+
+  @override
+  String addPhotosCountTwo(String count) {
+    return 'Add $count photos';
+  }
+
+  @override
+  String addPhotosCountFew(String count) {
+    return 'Add $count photos';
+  }
+
+  @override
+  String addPhotosCountMany(String count) {
+    return 'Add $count photos';
+  }
+
+  @override
+  String addPhotosCountRest(String count) {
+    return 'Add $count photos';
+  }
+
+  @override
+  String get photoLimitPlaceOne => 'You can add 1 photo per place';
+
+  @override
+  String photoLimitPlaceTwo(String count) {
+    return 'You can add $count photos per place';
+  }
+
+  @override
+  String photoLimitPlaceFew(String count) {
+    return 'You can add $count photos per place';
+  }
+
+  @override
+  String photoLimitPlaceMany(String count) {
+    return 'You can add $count photos per place';
+  }
+
+  @override
+  String photoLimitPlaceRest(String count) {
+    return 'You can add $count photos per place';
+  }
+
+  @override
+  String get spacePhotoLimitOne => 'You can add 1 photo per place.';
+
+  @override
+  String spacePhotoLimitTwo(String count) {
+    return 'You can add $count photos per place.';
+  }
+
+  @override
+  String spacePhotoLimitFew(String count) {
+    return 'You can add $count photos per place.';
+  }
+
+  @override
+  String spacePhotoLimitMany(String count) {
+    return 'You can add $count photos per place.';
+  }
+
+  @override
+  String spacePhotoLimitRest(String count) {
+    return 'You can add $count photos per place.';
+  }
+
+  @override
+  String get photoLimitRequestOne => 'You can add 1 photo per order';
+
+  @override
+  String photoLimitRequestTwo(String count) {
+    return 'You can add $count photos per order';
+  }
+
+  @override
+  String photoLimitRequestFew(String count) {
+    return 'You can add $count photos per order';
+  }
+
+  @override
+  String photoLimitRequestMany(String count) {
+    return 'You can add $count photos per order';
+  }
+
+  @override
+  String photoLimitRequestRest(String count) {
+    return 'You can add $count photos per order';
+  }
+
+  @override
+  String piecesLabelZero(String count) {
+    return '$count pieces';
+  }
+
+  @override
+  String get piecesLabelOne => '1 piece';
+
+  @override
+  String piecesLabelTwo(String count) {
+    return '$count pieces';
+  }
+
+  @override
+  String piecesLabelFew(String count) {
+    return '$count pieces';
+  }
+
+  @override
+  String piecesLabelMany(String count) {
+    return '$count pieces';
+  }
+
+  @override
+  String piecesLabelRest(String count) {
+    return '$count pieces';
+  }
+
+  @override
+  String pieceLabelZero(String count) {
+    return '$count pieces';
+  }
+
+  @override
+  String pieceLabelOne(String count) {
+    return '$count piece';
+  }
+
+  @override
+  String pieceLabelTwo(String count) {
+    return '$count pieces';
+  }
+
+  @override
+  String pieceLabelFew(String count) {
+    return '$count pieces';
+  }
+
+  @override
+  String pieceLabelMany(String count) {
+    return '$count pieces';
+  }
+
+  @override
+  String pieceLabelRest(String count) {
+    return '$count pieces';
+  }
+
+  @override
+  String clausesCountZero(String count) {
+    return '$count clauses';
+  }
+
+  @override
+  String get clausesCountOne => '1 clause';
+
+  @override
+  String clausesCountTwo(String count) {
+    return '$count clauses';
+  }
+
+  @override
+  String clausesCountFew(String count) {
+    return '$count clauses';
+  }
+
+  @override
+  String clausesCountMany(String count) {
+    return '$count clauses';
+  }
+
+  @override
+  String clausesCountRest(String count) {
+    return '$count clauses';
+  }
+
+  @override
+  String warrantiesCountZero(String active, String total) {
+    return '$total warranties, $active active';
+  }
+
+  @override
+  String warrantiesCountOne(String active) {
+    return '1 warranty, $active active';
+  }
+
+  @override
+  String warrantiesCountTwo(String active, String total) {
+    return '$total warranties, $active active';
+  }
+
+  @override
+  String warrantiesCountFew(String active, String total) {
+    return '$total warranties, $active active';
+  }
+
+  @override
+  String warrantiesCountMany(String active, String total) {
+    return '$total warranties, $active active';
+  }
+
+  @override
+  String warrantiesCountRest(String active, String total) {
+    return '$total warranties, $active active';
+  }
+
+  @override
+  String quoteCountLabelZero(String count) {
+    return '$count offers';
+  }
+
+  @override
+  String get quoteCountLabelOne => '1 offer';
+
+  @override
+  String quoteCountLabelTwo(String count) {
+    return '$count offers';
+  }
+
+  @override
+  String quoteCountLabelFew(String count) {
+    return '$count offers';
+  }
+
+  @override
+  String quoteCountLabelMany(String count) {
+    return '$count offers';
+  }
+
+  @override
+  String quoteCountLabelRest(String count) {
+    return '$count offers';
+  }
+
+  @override
+  String quoteSeveralHintOne(String index) {
+    return 'You have 1 offer. This is offer $index.';
+  }
+
+  @override
+  String quoteSeveralHintTwo(String count, String index) {
+    return 'You have $count offers. This is offer $index.';
+  }
+
+  @override
+  String quoteSeveralHintFew(String count, String index) {
+    return 'You have $count offers. This is offer $index.';
+  }
+
+  @override
+  String quoteSeveralHintMany(String count, String index) {
+    return 'You have $count offers. This is offer $index.';
+  }
+
+  @override
+  String quoteSeveralHintRest(String count, String index) {
+    return 'You have $count offers. This is offer $index.';
+  }
+
+  @override
+  String get unitsEachHasContractOne =>
+      'The request has 1 unit, and each unit has its own contract.';
+
+  @override
+  String unitsEachHasContractTwo(String count) {
+    return 'The request has $count units, and each unit has its own contract.';
+  }
+
+  @override
+  String unitsEachHasContractFew(String count) {
+    return 'The request has $count units, and each unit has its own contract.';
+  }
+
+  @override
+  String unitsEachHasContractMany(String count) {
+    return 'The request has $count units, and each unit has its own contract.';
+  }
+
+  @override
+  String unitsEachHasContractRest(String count) {
+    return 'The request has $count units, and each unit has its own contract.';
+  }
+
+  @override
+  String get minutesAgoZero => 'Just now';
+
+  @override
+  String get minutesAgoOne => '1 minute ago';
+
+  @override
+  String get minutesAgoTwo => '2 minutes ago';
+
+  @override
+  String minutesAgoFew(String count) {
+    return '$count minutes ago';
+  }
+
+  @override
+  String minutesAgoMany(String count) {
+    return '$count minutes ago';
+  }
+
+  @override
+  String minutesAgoRest(String count) {
+    return '$count minutes ago';
+  }
+
+  @override
+  String get oneRoomFieldsZero => 'One room · no fields';
+
+  @override
+  String get oneRoomFieldsOne => 'One room · 1 field';
+
+  @override
+  String oneRoomFieldsTwo(String count) {
+    return 'One room · $count fields';
+  }
+
+  @override
+  String oneRoomFieldsFew(String count) {
+    return 'One room · $count fields';
+  }
+
+  @override
+  String oneRoomFieldsMany(String count) {
+    return 'One room · $count fields';
+  }
+
+  @override
+  String oneRoomFieldsRest(String count) {
+    return 'One room · $count fields';
+  }
+
+  @override
+  String firstOfThreeOne(String total) {
+    return 'Single payment · total $total';
+  }
+
+  @override
+  String firstOfThreeTwo(String count, String total) {
+    return 'First of $count payments · total $total';
+  }
+
+  @override
+  String firstOfThreeFew(String count, String total) {
+    return 'First of $count payments · total $total';
+  }
+
+  @override
+  String firstOfThreeMany(String count, String total) {
+    return 'First of $count payments · total $total';
+  }
+
+  @override
+  String firstOfThreeRest(String count, String total) {
+    return 'First of $count payments · total $total';
+  }
+
+  @override
+  String get languageSwitchLabel => 'Change language';
 }

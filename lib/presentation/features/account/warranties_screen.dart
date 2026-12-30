@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/count_forms.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -11,6 +12,7 @@ import '../../../widgets/app_refresh.dart';
 import '../../../widgets/app_feedback.dart';
 import '../../../widgets/glass_kit.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../core/app_failure.dart';
 
 /// ضماناتي: كارت واحد، صف لكل ضمان، الحالة باللون.
 class WarrantiesScreen extends ConsumerWidget {
@@ -24,7 +26,8 @@ class WarrantiesScreen extends ConsumerWidget {
       title: l10n.warrantiesTitle,
       child: async.when(
         loading: () => const AppLoadingBar(),
-        error: (_, __) => AppErrorState(
+        error: (e, __) => AppErrorState(
+          failure: failureFrom(e, operation: 'load_warranties'),
           title: l10n.warrantiesLoadError,
           onRetry: () => ref.invalidate(myWarrantiesProvider),
         ),
@@ -63,13 +66,14 @@ class _WarrantyList extends StatelessWidget {
         Padding(
           padding: EdgeInsetsDirectional.symmetric(horizontal: s.d(6)),
           child: Text(
-            AppLocalizations.of(context).warrantiesCount(
-              AppFormats.of(AppLocalizations.of(context).localeName)
-                  .digits(items.length),
-              AppFormats.of(AppLocalizations.of(context).localeName)
-                  .digits(active),
+            AppLocalizations.of(context).countWarranties(
+              items.length,
+              active,
+              AppFormats.of(AppLocalizations.of(context).localeName),
             ),
-            style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.glassLabel),
+            style: AppText.of(context).caption
+                .copyWith(color: AppColors.muted)
+                .copyWith(color: AppColors.glassLabel),
           ),
         ),
         SizedBox(height: s.d(AppSpace.glassGapSmall)),
@@ -78,7 +82,9 @@ class _WarrantyList extends StatelessWidget {
           fill: AppColors.glassCardSoft,
           shadows: AppShadow.glassWarranty,
           padding: EdgeInsetsDirectional.symmetric(
-              horizontal: s.d(AppSpace.glassPadH), vertical: s.d(2)),
+            horizontal: s.d(AppSpace.glassPadH),
+            vertical: s.d(2),
+          ),
           child: Column(
             children: [
               for (var i = 0; i < items.length; i++) ...[
@@ -107,10 +113,12 @@ class _WarrantyRow extends StatelessWidget {
     final days = item.isActive ? item.daysLeft.clamp(0, 100000) : 0;
     return InkWell(
       onTap: () => context.push(
-            '/account/complaint?kind=صيانة&request=${item.requestId}'),
+        '/account/complaint?kind=صيانة&request=${item.requestId}',
+      ),
       child: Padding(
         padding: EdgeInsetsDirectional.symmetric(
-            vertical: s.d(AppSpace.glassRowPadVTight)),
+          vertical: s.d(AppSpace.glassRowPadVTight),
+        ),
         child: Column(
           children: [
             Row(
@@ -118,22 +126,36 @@ class _WarrantyRow extends StatelessWidget {
                 Container(
                   width: s.d(7),
                   height: s.d(7),
-                  decoration: BoxDecoration(color: tone, shape: BoxShape.circle),
+                  decoration: BoxDecoration(
+                    color: tone,
+                    shape: BoxShape.circle,
+                  ),
                 ),
                 SizedBox(width: s.d(8)),
-                Text(item.titleAr, style: text.cardTitle.copyWith(color: AppColors.glassInk)),
+                Text(
+                  item.titleAr,
+                  style: text.cardTitle.copyWith(color: AppColors.glassInk),
+                ),
                 const Spacer(),
                 Text(
-                    AppLocalizations.of(context).warrantyDaysLeft(
-                        AppFormats.of(AppLocalizations.of(context).localeName)
-                            .digits(days)),
-                    style: text.cardTitle.copyWith(color: AppColors.glassInk).copyWith(color: tone)),
+                  AppLocalizations.of(context).warrantyDaysLeft(
+                    AppFormats.of(
+                      AppLocalizations.of(context).localeName,
+                    ).digits(days),
+                  ),
+                  style: text.cardTitle
+                      .copyWith(color: AppColors.glassInk)
+                      .copyWith(color: tone),
+                ),
               ],
             ),
             SizedBox(height: s.d(10)),
             Row(
               children: [
-                Text(item.orderNumber, style: text.caption.copyWith(color: AppColors.glassMeta)),
+                Text(
+                  item.orderNumber,
+                  style: text.caption.copyWith(color: AppColors.glassMeta),
+                ),
                 SizedBox(width: s.d(12)),
                 Expanded(
                   child: ThinBar(

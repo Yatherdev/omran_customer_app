@@ -7,6 +7,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../auth_ui.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../../widgets/locale_fade.dart';
 import '../../../../l10n/app_localizations.dart';
 
 
@@ -138,7 +139,9 @@ class AuthHeadline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    // العنوان بيفتح مع حركة مفتاح اللغة، مش بيتقفش على أول فريم.
+    return LocaleFade(
+      child: Column(
       crossAxisAlignment:
           centered ? CrossAxisAlignment.center : CrossAxisAlignment.start,
       children: <Widget>[
@@ -171,6 +174,7 @@ class AuthHeadline extends StatelessWidget {
           ),
         ],
       ],
+    ),
     );
   }
 }

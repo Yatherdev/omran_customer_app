@@ -3,6 +3,8 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/ui_copy.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// كارت عضوية عمران: كارت بنك فخم بنسبة كارت حقيقي.
 ///
@@ -15,13 +17,13 @@ class MembershipCard extends StatelessWidget {
     super.key,
     required this.name,
     required this.phone,
-    this.footer = 'عضوية عمران',
+    this.footer,
     this.onTap,
   });
 
   final String name;
   final String phone;
-  final String footer;
+  final String? footer;
   final VoidCallback? onTap;
 
   /// نسبة كارت بنك حقيقي.
@@ -46,7 +48,10 @@ class MembershipCard extends StatelessWidget {
                   gradient: const LinearGradient(
                     begin: Alignment.topRight,
                     end: Alignment.bottomLeft,
-                    colors: [AppColors.membershipCardTop, AppColors.membershipCardBottom],
+                    colors: [
+                      AppColors.membershipCardTop,
+                      AppColors.membershipCardBottom,
+                    ],
                   ),
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(
@@ -67,7 +72,12 @@ class MembershipCard extends StatelessWidget {
                       child: CustomPaint(painter: _RoofWatermark()),
                     ),
                     Padding(
-                      padding: const EdgeInsetsDirectional.fromSTEB(18, 14, 18, 16),
+                      padding: const EdgeInsetsDirectional.fromSTEB(
+                        18,
+                        14,
+                        18,
+                        16,
+                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -101,15 +111,17 @@ class MembershipCard extends StatelessWidget {
                                     name,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading).copyWith(
-                                      color: AppColors.heading),
+                                    style: AppText.of(context).sectionTitle
+                                        .copyWith(color: AppColors.heading)
+                                        .copyWith(color: AppColors.heading),
                                   ),
                                   if (phone.trim().isNotEmpty) ...[
                                     const SizedBox(height: 2),
                                     Text(
                                       formatPhoneLatin(phone),
-                                      style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
-                                        color: AppColors.muted),
+                                      style: AppText.of(context).caption
+                                          .copyWith(color: AppColors.muted)
+                                          .copyWith(color: AppColors.muted),
                                     ),
                                   ],
                                 ],
@@ -118,9 +130,15 @@ class MembershipCard extends StatelessWidget {
                               Padding(
                                 padding: const EdgeInsets.only(bottom: 2),
                                 child: Text(
-                                  footer,
-                                  style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
-                                    color: AppColors.accent),
+                                  footer ??
+                                      uiCopy(
+                                        AppLocalizations.of(context),
+                                        ar: 'عضوية عمران',
+                                        en: 'Omran membership',
+                                      ),
+                                  style: AppText.of(context).caption
+                                      .copyWith(color: AppColors.muted)
+                                      .copyWith(color: AppColors.accent),
                                 ),
                               ),
                             ],

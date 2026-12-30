@@ -56,7 +56,8 @@ class ExpertNotesScreen extends ConsumerWidget {
             refreshAll(ref, <ProviderOrFamily>[_notesProvider(requestId)]),
         child: notes.when(
           loading: () => const AppLoadingBar(),
-          error: (_, __) => AppErrorState(
+          error: (e, __) => AppErrorState(
+            failure: failureFrom(e, operation: 'load_expert_notes'),
             title: AppLocalizations.of(context).expertNotesLoadError,
             onRetry: () => ref.invalidate(_notesProvider(requestId)),
           ),
@@ -78,13 +79,17 @@ class ExpertNotesScreen extends ConsumerWidget {
                       OmranExpertNote(
                         id: item.notes[n].id,
                         title: AppLocalizations.of(context).expertNoteNumber(
-                            AppFormats.of(AppLocalizations.of(context).localeName)
-                                .digits(n + 1)),
+                          AppFormats.of(
+                            AppLocalizations.of(context).localeName,
+                          ).digits(n + 1),
+                        ),
                         meta: AppLocalizations.of(context).expertRoomPhoto(
-                          AppFormats.of(AppLocalizations.of(context).localeName)
-                              .digits(item.photo.roomIndex + 1),
-                          AppFormats.of(AppLocalizations.of(context).localeName)
-                              .digits(i + 1),
+                          AppFormats.of(
+                            AppLocalizations.of(context).localeName,
+                          ).digits(item.photo.roomIndex + 1),
+                          AppFormats.of(
+                            AppLocalizations.of(context).localeName,
+                          ).digits(i + 1),
                         ),
                         body: item.notes[n].text,
                         reply: item.notes[n].reply,

@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'home_notification_bell.dart';
+import '../../../widgets/locale_fade.dart';
+import '../../../widgets/language_switch.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -15,10 +18,10 @@ import '../delivery/delivery_rating_moment.dart';
 import '../../../data/delivery_repository.dart';
 import 'home_current_request_card.dart';
 import 'home_hint_card.dart';
-import 'home_notification_bell.dart';
 import 'home_price_card.dart';
 import 'home_sections_grid.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../core/screen_labels.dart';
 
 /// Signed-in shell with the customer bottom bar.
 class HomeShell extends ConsumerWidget {
@@ -142,7 +145,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     for (final r in requests) {
       final status = r['status'] as String? ?? 'draft';
       final draft = r['draft'] as bool? ?? true;
-      if (!draft && status != 'draft' &&
+      if (!draft &&
+          status != 'draft' &&
           !const {'delivered', 'closed', 'cancelled'}.contains(status)) {
         current = r;
         break;
@@ -151,103 +155,119 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     return SafeArea(
       child: AppRefresh(
-        onRefresh: () => refreshAll(ref, <ProviderOrFamily>[
-          myRequestsProvider,
-        ]),
+        onRefresh: () =>
+            refreshAll(ref, <ProviderOrFamily>[myRequestsProvider]),
         child: ListView(
-        padding: const EdgeInsets.all(AppSpace.screenPadding),
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(_greeting(l10n), style: AppText.of(context).caption.copyWith(color: AppColors.muted)),
-                    Text(
-                      name.isEmpty ? l10n.welcome : name,
-                      style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading),
+          padding: const EdgeInsets.all(AppSpace.screenPadding),
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  // النص بيفتح مع حركة مفتاح اللغة بدل ما يتقفش على أول فريم.
+                  child: LocaleFade(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _greeting(l10n),
+                          style: AppText.of(
+                            context,
+                          ).caption.copyWith(color: AppColors.muted),
+                        ),
+                        Text(
+                          name.isEmpty ? l10n.welcome : name,
+                          style: AppText.of(
+                            context,
+                          ).pageTitle.copyWith(color: AppColors.heading),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
-              ),
-              const HomeNotificationBell(),
-            ],
-          ),
-          const SizedBox(height: AppSpace.x4),
+                const OmranLanguageSwitch(),
+                const SizedBox(width: AppSpace.s8),
+                const HomeNotificationBell(),
+              ],
+            ),
+            const SizedBox(height: AppSpace.x4),
 
-          // Big brand card first: know the cost.
-          HomePriceCard(onStart: () => _startSingle(context, ref)),
-          const SizedBox(height: AppSpace.x4),
+            // Big brand card first: know the cost.
+            HomePriceCard(onStart: () => _startSingle(context, ref)),
+            const SizedBox(height: AppSpace.x4),
 
-          // كارت الحالة: رحلة الطلب لما يبقى فيه طلب، وكارت الهينت (منظر
-          // بس، مش بيتضغط) لما ما يبقاش فيه.
-          //
-          // حالات التحميل والفشل: قبل كده كان فشل تحميل الطلبات بيطلع
-          // كارت الهينت لعميل عنده طلب شغال، وده اللي كان بيخلي الشاشة
-          // تبان مش في محلها.
-          if (requestsAsync.isLoading && !requestsAsync.hasValue)
-            const HomeRequestSkeleton()
-          else if (requestsAsync.hasError)
-            AppInlineError(failure: failureFrom(
-                requestsAsync.error!,
-                operation: 'fetch_my_requests',
-              ),
-              onRetry: () => ref.invalidate(myRequestsProvider),
-            )
-          else if (current != null)
-            HomeCurrentRequestCard(request: current)
-          else
-            const HomeNoOrderHintCard(),
-          const SizedBox(height: AppSpace.x4),
-
-          // شبكة الأقسام: ستة أقسام بنفس كروت شاشة كل الأقسام، وكل كارت
-          // بيبدأ طلب مفرد بالقسم بتاعه. «المزيد» تحتها بتكشّر الباقي.
-          HomeSectionsGrid(expanded: _showAllSections),
-          const SizedBox(height: AppSpace.x3),
-
-          // الأقسام المفردة: كلمة على اليمين قابلة للضغط، لينك نصي من غير
-          // برواز ولا خلفية، بنفس لون وسمك نص التطبيق، وسهم صغير جنبها.
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(AppRadius.pill),
-              onTap: () =>
-                  setState(() => _showAllSections = !_showAllSections),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  vertical: AppSpace.x2,
-                  horizontal: AppSpace.x1,
+            // كارت الحالة: رحلة الطلب لما يبقى فيه طلب، وكارت الهينت (منظر
+            // بس، مش بيتضغط) لما ما يبقاش فيه.
+            //
+            // حالات التحميل والفشل: قبل كده كان فشل تحميل الطلبات بيطلع
+            // كارت الهينت لعميل عنده طلب شغال، وده اللي كان بيخلي الشاشة
+            // تبان مش في محلها.
+            if (requestsAsync.isLoading && !requestsAsync.hasValue)
+              const HomeRequestSkeleton()
+            else if (requestsAsync.hasError)
+              AppInlineError(
+                failure: failureFrom(
+                  requestsAsync.error!,
+                  operation: 'fetch_my_requests',
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      _showAllSections ? l10n.less : l10n.more,
-                      style: AppText.of(context).body.copyWith(color: AppColors.body),
-                    ),
-                    const SizedBox(width: AppSpace.x1),
-                    // RTL: chevron_right بيرسم «<» ناحية الشمال، يعني في
-                    // اتجاه التقدّم جوه سكشن «المزيد».
-                    const Icon(
-                      Icons.chevron_right,
-                      size: 16,
-                      color: AppColors.body,
-                    ),
-                  ],
+                onRetry: () => ref.invalidate(myRequestsProvider),
+              )
+            else if (current != null)
+              HomeCurrentRequestCard(request: current)
+            else
+              const HomeNoOrderHintCard(),
+            const SizedBox(height: AppSpace.x4),
+
+            // شبكة الأقسام: ستة أقسام بنفس كروت شاشة كل الأقسام، وكل كارت
+            // بيبدأ طلب مفرد بالقسم بتاعه. «المزيد» تحتها بتكشّر الباقي.
+            HomeSectionsGrid(expanded: _showAllSections),
+            const SizedBox(height: AppSpace.x3),
+
+            // الأقسام المفردة: كلمة على اليمين قابلة للضغط، لينك نصي من غير
+            // برواز ولا خلفية، بنفس لون وسمك نص التطبيق، وسهم صغير جنبها.
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(AppRadius.pill),
+                onTap: () =>
+                    setState(() => _showAllSections = !_showAllSections),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: AppSpace.x2,
+                    horizontal: AppSpace.x1,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        _showAllSections ? l10n.less : l10n.more,
+                        style: AppText.of(
+                          context,
+                        ).body.copyWith(color: AppColors.body),
+                      ),
+                      const SizedBox(width: AppSpace.x1),
+                      // RTL: chevron_right بيرسم «<» ناحية الشمال، يعني في
+                      // اتجاه التقدّم جوه سكشن «المزيد».
+                      const Icon(
+                        Icons.chevron_right,
+                        size: 16,
+                        color: AppColors.body,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
-          const SizedBox(height: AppSpace.x4),
+            const SizedBox(height: AppSpace.x4),
 
-          Text(
-            'من عمران للأثاث والتصنيع',
-            style: AppText.of(context).caption.copyWith(color: AppColors.muted),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: AppSpace.x2),
-        ],
+            Text(
+              aboutTagline(l10n),
+              style: AppText.of(
+                context,
+              ).caption.copyWith(color: AppColors.muted),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: AppSpace.x2),
+          ],
         ),
       ),
     );

@@ -127,9 +127,9 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
                     note: photos[i].note ?? '',
                   ),
               ],
-              countLine: AppLocalizations.of(context).photosCountValue(
-                  AppFormats.of(AppLocalizations.of(context).localeName)
-                      .digits(photos.length)),
+              countLine: AppLocalizations.of(context).countPhotosValue(
+                  photos.length,
+                  AppFormats.of(AppLocalizations.of(context).localeName)),
               onAdd: _addPhotos,
               onDelete: _deleteCurrent,
               onOpen: (i) => setState(() => _page = i),
@@ -197,12 +197,12 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
         showOmranToast(
           context,
           isPlace
-              ? AppLocalizations.of(context).photoLimitPlace(
-                  AppFormats.of(AppLocalizations.of(context).localeName)
-                      .digits(_maxPlacePhotos))
-              : AppLocalizations.of(context).photoLimitRequest(
-                  AppFormats.of(AppLocalizations.of(context).localeName)
-                      .digits(_maxPhotos)),
+              ? AppLocalizations.of(context).countPhotoLimitPlace(
+                  _maxPlacePhotos,
+                  AppFormats.of(AppLocalizations.of(context).localeName))
+              : AppLocalizations.of(context).countPhotoLimitRequest(
+                  _maxPhotos,
+                  AppFormats.of(AppLocalizations.of(context).localeName)),
         );
         setState(() => _busy = false);
         return;
@@ -224,9 +224,9 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
         builder: (dialogContext) => OmranDialog(
           title: single
               ? AppLocalizations.of(context).addPhotoTitle
-              : AppLocalizations.of(context).addPhotosCount(
-                  AppFormats.of(AppLocalizations.of(context).localeName)
-                      .digits(picked.length)),
+              : AppLocalizations.of(context).countAddPhotos(
+                  picked.length,
+                  AppFormats.of(AppLocalizations.of(context).localeName)),
           message: body,
           tone: OmranDialogTone.confirm,
           icon: Icons.add,

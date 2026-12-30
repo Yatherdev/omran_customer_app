@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/count_forms.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -25,6 +26,7 @@ import '../../../widgets/omran_dialogs.dart';
 import '../../../widgets/app_photo_viewer.dart';
 import '../../../widgets/app_refresh.dart';
 import '../../../core/json_num.dart';
+import '../../../core/app_failure.dart';
 
 part 'order_review_notes.dart';
 part 'order_review_photos.dart';
@@ -43,8 +45,7 @@ class OrderReviewScreen extends ConsumerStatefulWidget {
 }
 
 class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
-  bool get _busy =>
-      ref.watch(orderReviewFlowProvider(widget.requestId)).busy;
+  bool get _busy => ref.watch(orderReviewFlowProvider(widget.requestId)).busy;
 
   Future<void> _respond(String changeId, bool accept) async {
     String? note;
@@ -69,7 +70,10 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
     if (error != null) {
       showOmranToast(context, error);
     } else {
-      showOmranToast(context, AppLocalizations.of(context).reviewQuoteRequested);
+      showOmranToast(
+        context,
+        AppLocalizations.of(context).reviewQuoteRequested,
+      );
       context.pop();
     }
   }
@@ -104,9 +108,9 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
           // والصور اللي في الكارت تحت، والجملة نفسها موجودة في صف «المراجعة».
           stacked: true,
           title: AppLocalizations.of(context).technicalReview,
-          reference: AppLocalizations.of(context).requestNumberRef(
-            ltrIsolate(orderRef(widget.requestId)),
-          ),
+          reference: AppLocalizations.of(
+            context,
+          ).requestNumberRef(ltrIsolate(orderRef(widget.requestId))),
         ),
         body: AppRefresh(
           onRefresh: () => refreshAll(ref, <ProviderOrFamily>[
@@ -115,11 +119,14 @@ class _OrderReviewScreenState extends ConsumerState<OrderReviewScreen> {
           child: snap.when(
             loading: () => AppLoadingBar(
               label: AppLocalizations.of(context).loadingReview,
-              onRetry: () => ref.invalidate(orderReviewProvider(widget.requestId)),
+              onRetry: () =>
+                  ref.invalidate(orderReviewProvider(widget.requestId)),
             ),
-            error: (_, __) => AppErrorState(
+            error: (e, __) => AppErrorState(
+              failure: failureFrom(e, operation: 'load_review'),
               title: AppLocalizations.of(context).cannotLoadReview,
-              onRetry: () => ref.invalidate(orderReviewProvider(widget.requestId)),
+              onRetry: () =>
+                  ref.invalidate(orderReviewProvider(widget.requestId)),
             ),
             data: (d) => _ReviewBody(
               data: d,
@@ -181,7 +188,8 @@ class _ReviewBody extends StatelessWidget {
       return l10n.reviewInProgressBody;
     }
     return l10n.reviewTakesAbout(
-        '${hoursPhraseFor(AppFormats.of(l10n.localeName), hours)} ');
+      '${hoursPhraseFor(AppFormats.of(l10n.localeName), hours)} ',
+    );
   }
 
   @override
@@ -242,7 +250,10 @@ class _ReviewBody extends StatelessWidget {
                   tone: OmranPillTone.warm,
                 ),
                 const SizedBox(height: AppSpace.x2),
-                Text(AppLocalizations.of(context).workshopStillReviewing, style: section),
+                Text(
+                  AppLocalizations.of(context).workshopStillReviewing,
+                  style: section,
+                ),
                 const SizedBox(height: AppSpace.x2),
                 Text(
                   _waitingLine(AppLocalizations.of(context)),
@@ -262,9 +273,15 @@ class _ReviewBody extends StatelessWidget {
               final tight = box.maxWidth < 300;
               return OmranSurface(
                 child: OmranWaitStepper(
-                  doneLabel: tight ? AppLocalizations.of(context).stageReceived : AppLocalizations.of(context).stageReceivedBody,
-                  currentLabel: tight ? AppLocalizations.of(context).technicalReview : AppLocalizations.of(context).technicalReview,
-                  nextLabel: tight ? AppLocalizations.of(context).stageQuote : AppLocalizations.of(context).stageQuoteBody,
+                  doneLabel: tight
+                      ? AppLocalizations.of(context).stageReceived
+                      : AppLocalizations.of(context).stageReceivedBody,
+                  currentLabel: tight
+                      ? AppLocalizations.of(context).technicalReview
+                      : AppLocalizations.of(context).technicalReview,
+                  nextLabel: tight
+                      ? AppLocalizations.of(context).stageQuote
+                      : AppLocalizations.of(context).stageQuoteBody,
                   labelWidth: tight ? 82 : 88,
                 ),
               );
@@ -278,20 +295,25 @@ class _ReviewBody extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(AppLocalizations.of(context).whatWeGotFromYou, style: section),
+                  Text(
+                    AppLocalizations.of(context).whatWeGotFromYou,
+                    style: section,
+                  ),
                   const SizedBox(height: AppSpace.x2),
                   Row(
                     children: [
                       OmranStatTile(
                         value: _countOrDash(rooms.length),
-                        label: rooms.length <= 1
-                            ? AppLocalizations.of(context)
-                                .pieceLabel(_countOrDash(rooms.length))
-                            : AppLocalizations.of(context)
-                                .piecesLabel(_countOrDash(rooms.length)),
+                        label: AppLocalizations.of(context).countPiece(
+                            rooms.length,
+                            AppFormats.of(
+                                AppLocalizations.of(context).localeName)),
                       ),
                       const SizedBox(width: 7),
-                      OmranStatTile(value: _countOrDash(photos), label: AppLocalizations.of(context).photosLabel),
+                      OmranStatTile(
+                        value: _countOrDash(photos),
+                        label: AppLocalizations.of(context).photosLabel,
+                      ),
                     ],
                   ),
                   const SizedBox(height: AppSpace.x1),
@@ -308,7 +330,10 @@ class _ReviewBody extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(AppLocalizations.of(context).whatComesNext, style: section),
+                Text(
+                  AppLocalizations.of(context).whatComesNext,
+                  style: section,
+                ),
                 const SizedBox(height: AppSpace.x2),
                 OmranNextStepRow(
                   index: AppFormats.of(
@@ -428,24 +453,30 @@ class _InspectionResultTile extends ConsumerWidget {
           children: [
             Row(
               children: [
-                const Icon(Icons.verified_outlined,
-                    size: AppIconSize.base, color: AppColors.sage600),
+                const Icon(
+                  Icons.verified_outlined,
+                  size: AppIconSize.base,
+                  color: AppColors.sage600,
+                ),
                 const SizedBox(width: AppSpace.s8),
                 Expanded(
-                  child: Text(AppLocalizations.of(context).inspectionDone,
-                      style: text.cardTitle.copyWith(color: AppColors.heading)),
+                  child: Text(
+                    AppLocalizations.of(context).inspectionDone,
+                    style: text.cardTitle.copyWith(color: AppColors.heading),
+                  ),
                 ),
               ],
             ),
             if (day != null) ...[
               const SizedBox(height: AppSpace.s4),
               Text(
-                  AppLocalizations.of(context).dayLabel(
-                    AppFormats.of(
-                      AppLocalizations.of(context).localeName,
-                    ).date(day),
-                  ),
-                  style: text.caption.copyWith(color: AppColors.muted)),
+                AppLocalizations.of(context).dayLabel(
+                  AppFormats.of(
+                    AppLocalizations.of(context).localeName,
+                  ).date(day),
+                ),
+                style: text.caption.copyWith(color: AppColors.muted),
+              ),
             ],
             if (note != null && note.isNotEmpty) ...[
               const SizedBox(height: AppSpace.s8),

@@ -55,22 +55,22 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
     final confirm = _confirm.text;
     setState(() {
       _error = null;
-      _currentError = current.isEmpty ? AuthStrings.vPasswordEmpty : null;
+      _currentError = current.isEmpty ? AppLocalizations.of(context).authVPasswordEmpty : null;
       if (next.isEmpty) {
-        _newError = AuthStrings.vPasswordChoose;
+        _newError = AppLocalizations.of(context).authVPasswordChoose;
       } else if (next.length < 8) {
-        _newError = AuthStrings.vPasswordShort;
+        _newError = AppLocalizations.of(context).authVPasswordShort;
       } else if (!_rule(next)) {
-        _newError = AuthStrings.vPasswordWeak;
+        _newError = AppLocalizations.of(context).authVPasswordWeak;
       } else if (next == current) {
         _newError = AuthStrings.eSamePassword;
       } else {
         _newError = null;
       }
       if (confirm.isEmpty) {
-        _confirmError = AuthStrings.vConfirmEmpty;
+        _confirmError = AppLocalizations.of(context).authVConfirmEmpty;
       } else if (confirm != next) {
-        _confirmError = AuthStrings.vPasswordsDiffer;
+        _confirmError = AppLocalizations.of(context).authVPasswordsDiffer;
       } else {
         _confirmError = null;
       }
@@ -148,7 +148,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                 AppTextField(
                   controller: _newPassword,
                   label: AppLocalizations.of(context).authNewPasswordLabel,
-                  helperText: AuthStrings.passwordRule,
+                  helperText: AppLocalizations.of(context).authPasswordRule,
                   errorText: _newError,
                   obscureText: true,
                   enabled: !_loading,

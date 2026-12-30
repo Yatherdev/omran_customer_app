@@ -12,8 +12,13 @@ export '../../../widgets/app_field.dart' show FieldSource;
 /// `FieldDef` in `data/models.dart` (that one is a DB row; this one is a
 /// screen field).
 class RoomFieldDef {
-  const RoomFieldDef(this.key, this.label, this.hint,
-      {this.required = true, this.defaultCm});
+  const RoomFieldDef(
+    this.key,
+    this.label,
+    this.hint, {
+    this.required = true,
+    this.defaultCm,
+  });
 
   final String key;
   final String label;
@@ -40,27 +45,28 @@ final Map<String, List<RoomFieldDef>> kFieldsBySection = {
   // مش معروفة بترجع لها (شوف fieldsForRoom).
   for (final entry in sectionCategoryName.entries)
     entry.value: [
-        for (final f in dimensionsFor(entry.key))
-          RoomFieldDef(
-            f.key ?? f.label,
-            f.label,
-            'سم',
-            required: !f.optional,
-            // الرقم التقديري المعتمد في الكِت — كل قسم بيفتح مليان،
-            // والعميل بيعدّل اللي مش مضبوط.
-            defaultCm: int.tryParse(f.initial),
-          ),
-      ],
+      for (final f in dimensionsFor(entry.key))
+        RoomFieldDef(
+          f.key ?? f.label,
+          f.label,
+          'سم',
+          required: !f.optional,
+          // الرقم التقديري المعتمد في الكِت — كل قسم بيفتح مليان،
+          // والعميل بيعدّل اللي مش مضبوط.
+          defaultCm: int.tryParse(f.initial),
+        ),
+    ],
 };
 
 /// سؤال الخبير: لكل أوضة سطر بيقول الفريق هيسأل عن إيه بعد الطلب.
 /// بتتحدث مع كل سؤال حقيقي اتضاف في الشاشة، فمفيش تكرار.
 const Map<String, String> kAsksBySection = {
-  'المطبخ': 'أسئلة الفريق: الحوض والشفاط، وقطع البوتاجاز والتفاصيل اللي مش باينة في الصور',
+  'المطبخ':
+      'أسئلة الفريق: الحوض والشفاط، وقطع البوتاجاز والتفاصيل اللي مش باينة في الصور',
   'دريسنج': 'أسئلة الفريق: قطع الدريسنج والكراسي، وموضع المرايا',
   'أوضة نوم': 'أسئلة الفريق: سرير بدورين؟ مساحة التسريحة؟ وموضع النوافذ',
   'غرفة أطفال': 'أسئلة الفريق: سرير بدورين؟ مكتب دراسة؟ وتخزين تحت السرير؟',
-  'ركنة أو أنتريه': 'أسئلة الفريق: ركنة ولا أنتريه؟ وعدد الكراسي والافطار',
+  'ركنة أو أنتريه': 'أسئلة الفريق: ركنة ولا أنتريه؟ وعدد الكراسي',
   'سفرة': 'أسئلة الفريق: تفاصيل الطاولة وموضع الكراسي',
   'وحدة تليفزيون': 'أسئلة الفريق: ارتفاع التليفزيون ومكان الكابلات',
 };
@@ -94,32 +100,46 @@ const Map<String, String> kRoomKeys = <String, String>{
 };
 
 /// محتوى الأوضتين الجديدتين بس. أي أوضة تانية بتقرا من خرايط الكِت اللي فوق.
-const Map<String, List<RoomFieldDef>> kRoomFields = <String, List<RoomFieldDef>>{
-  'أوضة نوم': <RoomFieldDef>[
-    RoomFieldDef('room_length', 'طول الغرفة', 'من الحيطة للحيطة', defaultCm: 400),
-    RoomFieldDef('room_width', 'عرض الغرفة', 'العرض اللي السرير هيتحط فيه',
-        defaultCm: 350),
-  ],
-  'دريسنج': <RoomFieldDef>[
-    RoomFieldDef('wall_length', 'طول الحائط', 'أطول حائط في الأوضة', defaultCm: 300),
-    RoomFieldDef('depth', 'العمق المتاح', 'من الحائط لأول حاجة قدامه',
-        defaultCm: 65),
-    RoomFieldDef('ceiling', 'ارتفاع السقف', 'بعد التشطيب', defaultCm: 270),
-  ],
-};
+const Map<String, List<RoomFieldDef>> kRoomFields =
+    <String, List<RoomFieldDef>>{
+      'أوضة نوم': <RoomFieldDef>[
+        RoomFieldDef(
+          'room_length',
+          'طول الغرفة',
+          'من الحيطة للحيطة',
+          defaultCm: 400,
+        ),
+        RoomFieldDef(
+          'room_width',
+          'عرض الغرفة',
+          'العرض اللي السرير هيتحط فيه',
+          defaultCm: 350,
+        ),
+      ],
+      'دريسنج': <RoomFieldDef>[
+        RoomFieldDef(
+          'wall_length',
+          'طول الحائط',
+          'أطول حائط في الأوضة',
+          defaultCm: 300,
+        ),
+        RoomFieldDef(
+          'depth',
+          'العمق المتاح',
+          'من الحائط لأول حاجة قدامه',
+          defaultCm: 65,
+        ),
+        RoomFieldDef('ceiling', 'ارتفاع السقف', 'بعد التشطيب', defaultCm: 270),
+      ],
+    };
 
 const Map<String, List<String>> kRoomNeeds = <String, List<String>>{
   'أوضة نوم': <String>[
     'تخزين تحت السرير',
     'مساحة للمرآة والتسريحة',
-    'إضاءة وتشطيب'
+    'إضاءة وتشطيب',
   ],
-  'دريسنج': <String>[
-    'تخزين',
-    'شكل الأبواب',
-    'سهولة التنظيف',
-    'دريسنج مفتوح'
-  ],
+  'دريسنج': <String>['تخزين', 'شكل الأبواب', 'سهولة التنظيف', 'دريسنج مفتوح'],
 };
 
 /// أسئلة المطبخ الإضافية: التخزين (اختيار متعدد) والأجهزة الكهربائية.
@@ -181,10 +201,14 @@ List<RoomFieldDef> fieldsForRoom(String nameAr) {
 }
 
 List<String> needsForRoom(String nameAr) {
-  final base = kRoomNeeds[nameAr] ?? kNeedsBySection[nameAr] ?? const <String>[];
+  final base =
+      kRoomNeeds[nameAr] ?? kNeedsBySection[nameAr] ?? const <String>[];
   // «عدد الكراسي» في السفرة مش اختيار من اللستة — ده عداد لوحده في الشاشة.
   if (nameAr == kChairsRoom) {
-    return <String>[for (final n in base) if (n != kChairsNeed) n];
+    return <String>[
+      for (final n in base)
+        if (n != kChairsNeed) n,
+    ];
   }
   return base;
 }

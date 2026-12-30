@@ -38,9 +38,12 @@ class _PhotoGroup extends StatelessWidget {
               ),
               Text(
                 group.isEmpty
-                    ? group.emptyLabel
-                    : AppLocalizations.of(context)
-                        .expertNotesCount(_ar(context, group.notes.length)),
+                    ? uiCopy(AppLocalizations.of(context),
+                        ar: group.emptyLabel, en: 'No notes yet')
+                    : group.notes.length == 1
+                        ? AppLocalizations.of(context).expertNotesCountOne
+                        : AppLocalizations.of(context).expertNotesCount(
+                            _ar(context, group.notes.length)),
                 style: text.caption.copyWith(color: AppColors.muted).copyWith(
                   color: group.isEmpty ? AppColors.faint : null,
                 ),

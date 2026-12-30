@@ -18,10 +18,25 @@ class _Footer extends StatelessWidget {
       children: [
         Container(height: AppBorder.hairline, color: AppColors.hairline),
         const SizedBox(height: AppSpace.s12),
-        Text('$versionLabel · $updatedLabel',
-            style: text.caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.muted).copyWith(color: AppColors.muted).copyWith(color: AppColors.muted), textAlign: TextAlign.center),
+        Text(
+          '$versionLabel · $updatedLabel',
+          style: text.caption
+              .copyWith(color: AppColors.muted)
+              .copyWith(color: AppColors.muted)
+              .copyWith(color: AppColors.muted)
+              .copyWith(color: AppColors.muted),
+          textAlign: TextAlign.center,
+        ),
         const SizedBox(height: AppSpace.s4),
-        Text(owner, style: text.caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.muted).copyWith(color: AppColors.muted).copyWith(color: AppColors.muted), textAlign: TextAlign.center),
+        Text(
+          owner,
+          style: text.caption
+              .copyWith(color: AppColors.muted)
+              .copyWith(color: AppColors.muted)
+              .copyWith(color: AppColors.muted)
+              .copyWith(color: AppColors.muted),
+          textAlign: TextAlign.center,
+        ),
       ],
     );
   }
@@ -55,13 +70,20 @@ class _Actions extends StatelessWidget {
                 height: AppSize.button,
                 child: OutlinedButton.icon(
                   onPressed: onPrint,
-                  icon: const Icon(Icons.print_outlined,
-                      size: AppIconSize.md, color: AppColors.primary),
+                  icon: const Icon(
+                    Icons.print_outlined,
+                    size: AppIconSize.md,
+                    color: AppColors.primary,
+                  ),
                   label: Text(
-                    'اطبع',
-                    style: AppText.of(context)
-                        .button
-                        .copyWith(color: AppColors.primary),
+                    uiCopy(
+                      AppLocalizations.of(context),
+                      ar: 'اطبع',
+                      en: 'Print',
+                    ),
+                    style: AppText.of(
+                      context,
+                    ).button.copyWith(color: AppColors.primary),
                   ),
                   style: OutlinedButton.styleFrom(
                     side: const BorderSide(color: AppColors.inputBorder),
@@ -80,13 +102,20 @@ class _Actions extends StatelessWidget {
                 height: AppSize.button,
                 child: FilledButton.icon(
                   onPressed: onDownload,
-                  icon: const Icon(Icons.download_rounded,
-                      size: AppIconSize.md, color: AppColors.onAccent),
+                  icon: const Icon(
+                    Icons.download_rounded,
+                    size: AppIconSize.md,
+                    color: AppColors.onAccent,
+                  ),
                   label: Text(
-                    'نزّل PDF',
-                    style: AppText.of(context)
-                        .button
-                        .copyWith(color: AppColors.onAccent),
+                    uiCopy(
+                      AppLocalizations.of(context),
+                      ar: 'نزّل PDF',
+                      en: 'Download PDF',
+                    ),
+                    style: AppText.of(
+                      context,
+                    ).button.copyWith(color: AppColors.onAccent),
                   ),
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.primary,

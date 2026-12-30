@@ -1,6 +1,7 @@
 // وصل عرض سعر جديد — الشاشة اللي بتفتح من إشعار «عرض السعر جاهز».
 // قبل كده الإشعار كان بيفتح الطلب، والعميل كان لازم يدور على العرض بنفسه.
 import 'package:flutter/material.dart';
+import '../../../core/count_forms.dart';
 import '../../../widgets/app_loading_bar.dart';
 import '../../../widgets/omran_back_button.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -185,7 +186,7 @@ class _QuoteArrivalScreenState extends ConsumerState<QuoteArrivalScreen> {
                         ),
                         QuoteRow(
                           label: l10n.itemsLabel,
-                          value: l10n.itemsCount(f.digits(d.items.length)),
+                          value: l10n.countItems(d.items.length, f),
                           divider: true,
                         ),
                         QuoteRow(

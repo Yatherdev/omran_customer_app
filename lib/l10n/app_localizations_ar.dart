@@ -67,7 +67,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get openSettings => 'افتح الإعدادات';
 
   @override
-  String get requiredField => 'هذا الحقل مطلوب';
+  String get requiredField => 'الحقل ده مطلوب';
 
   @override
   String get optional => 'اختياري';
@@ -327,7 +327,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get goodEvening => 'مساء الخير';
 
   @override
-  String get goodNight => 'مساء النور';
+  String get goodNight => 'مساء الخير';
 
   @override
   String get welcome => 'أهلاً بيك';
@@ -827,7 +827,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get measurementClearance => 'مساحة الحركة';
 
   @override
-  String get measurementTvUnitWidth => 'عرض المكتبة';
+  String get measurementTvUnitWidth => 'عرض وحدة التليفزيون';
 
   @override
   String get measurementHeight => 'الارتفاع';
@@ -1154,7 +1154,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get numberChairs => 'عدد الكراسي';
 
   @override
-  String get weCouldnTRead => 'مش قادرين نقرا الطلب، جرّب تاني.';
+  String get weCouldnTRead => 'مش قادرين نقرأ الطلب، جرّب تاني.';
 
   @override
   String get weCouldnTRead2 => 'مش قادرين نقرأ الأوضة';
@@ -1411,7 +1411,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String measurementsCount(String count) {
-    return '$count مقاسات';
+    return '$count مقاس';
   }
 
   @override
@@ -1602,7 +1602,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get afterFirstStep1 => 'طلبك بيدخل على خط التصنيع.';
 
   @override
-  String get afterFirstStep2 => 'بيوصلك صور لمراحل التسليم.';
+  String get afterFirstStep2 => 'بيوصلك صور لمراحل التصنيع.';
 
   @override
   String get afterFirstStep3 => 'التركيب والضمان بيبدأ من يوم التسليم.';
@@ -1754,7 +1754,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String itemsCount(String count) {
-    return '$count بنود';
+    return '$count بند';
   }
 
   @override
@@ -2531,7 +2531,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String notesCount(String count) {
-    return '$count ملاحظات';
+    return '$count ملاحظة';
   }
 
   @override
@@ -2829,7 +2829,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String clausesCount(String count) {
-    return '$count بندًا';
+    return '$count بند';
   }
 
   @override
@@ -3040,7 +3040,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get deleteAccountMessage =>
-      'لو أكدت، الحساب هيتقفل ومش هتقدر تسجل دخول تاني بنفس الرقم.';
+      'لو أكدت، الحساب هيتقفل ومش هتقدر تسجل دخول تاني بنفس الإيميل.';
 
   @override
   String callAppFailed(Object phone) {
@@ -3072,7 +3072,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String warrantiesCount(Object active, Object total) {
-    return '$total ضمانات، $active سارية';
+    return '$total ضمان، $active سارية';
   }
 
   @override
@@ -3217,7 +3217,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String photosCountValue(Object count) {
-    return '$count صور';
+    return '$count صورة';
   }
 
   @override
@@ -3300,7 +3300,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get inspRequestNew => 'اطلب ميعاد جديد';
 
   @override
-  String get inspProposedTitle => 'ميعاد مقترح من الشركة';
+  String get inspProposedTitle => 'ميعاد مقترح من الورشة';
 
   @override
   String inspProposedLine(Object when) {
@@ -3330,10 +3330,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get inspEngineerComing => 'مهندس الشركة هيوصلك في الميعاد ده.';
+  String get inspEngineerComing => 'مهندس الورشة هيوصلك في الميعاد ده.';
 
   @override
-  String get inspAwaitingCompany => 'في انتظار تأكيد الشركة للميعاد.';
+  String get inspAwaitingCompany => 'في انتظار تأكيد الورشة للميعاد.';
 
   @override
   String get inspChangeSlot => 'تغيير الميعاد';
@@ -3364,10 +3364,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'السعر اللي وصلك تقديري. لو حابب، احجز معاينة والمهندس يشوف المكان ويأكد المقاسات.';
 
   @override
-  String get inspChangedToast => 'تم تغيير الميعاد، والشركة هتأكده.';
+  String get inspChangedToast => 'تم تغيير الميعاد، والورشة هتأكده.';
 
   @override
-  String get inspSentToast => 'تم إرسال طلب المعاينة، والشركة هتأكد الميعاد.';
+  String get inspSentToast => 'تم إرسال طلب المعاينة، والورشة هتأكد الميعاد.';
 
   @override
   String get inspConfirmedToast => 'اتأكد الميعاد الجديد.';
@@ -3377,7 +3377,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get inspMeasurementsToast =>
-      'وصلتنا مقاساتك، والشركة هتسعّر على أساسها.';
+      'وصلتنا مقاساتك، والورشة هتسعّر على أساسها.';
 
   @override
   String get dateNotSet => 'غير محدد';
@@ -3387,7 +3387,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get inspLockedNote =>
-      'الميعاد قرب (أقل من ٢٤ ساعة) — كلّمنا في المحادثة والشركة هتعيد الجدولة.';
+      'الميعاد قرب (أقل من ٢٤ ساعة) — كلّمنا في المحادثة والورشة هتعيد الجدولة.';
 
   @override
   String get inspSheetSubtitle =>
@@ -3568,7 +3568,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'اكتب اللي حصل بالتفصيل، وإحنا هنتواصل معاك.';
 
   @override
-  String get complaintDescriptionShort => 'اكتب ١٠ حروف على الأقل';
+  String get complaintDescriptionShort => 'اكتب ١٠ أحرف على الأقل';
 
   @override
   String get complaintOpen => 'مفتوحة';
@@ -3683,7 +3683,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String expertNotesCount(Object n) {
-    return '$n ملاحظات';
+    return '$n ملاحظة';
   }
 
   @override
@@ -3920,7 +3920,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get authFieldNameHint => 'الاسم اللي تحب نناديك بيه';
 
   @override
-  String get authFieldPasswordHintSignup => 'كلمة السر من ٨ أحرف';
+  String get authFieldPasswordHintSignup => '٨ أحرف على الأقل';
 
   @override
   String get authForgotHeadline1 => 'نسيت كلمة السر؟';
@@ -3950,7 +3950,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get authPasswordLabel => 'كلمة السر';
 
   @override
-  String get authPasswordRule => 'لازم 8 حروف على الأقل، وفيها رقم أو رمز';
+  String get authPasswordRule => '٨ أحرف على الأقل، وفيها رقم أو رمز';
 
   @override
   String get authRememberedItLine => 'افتكرتها؟';
@@ -3974,7 +3974,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get authResetHeadline2 => 'خليها قوية';
 
   @override
-  String get authResetTitle => 'كلمة السر جديد';
+  String get authResetTitle => 'كلمة السر الجديدة';
 
   @override
   String get authSavePasswordButton => 'احفظ كلمة السر';
@@ -4038,7 +4038,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get authVPasswordWeak =>
-      'كلمة السر لازم ٨ حروف على الأقل، وفيها رقم أو رمز';
+      'كلمة السر لازم ٨ أحرف على الأقل، وفيها رقم أو رمز';
 
   @override
   String get authVPasswordsDiffer => 'كلمة السرين مش زي بعض';
@@ -4052,19 +4052,19 @@ class AppLocalizationsAr extends AppLocalizations {
       'الإيميل ده لسه مش متأكد منه. بعتنالك كود جديد';
 
   @override
-  String get authERateLimit => 'محاولات كتير. استنى شوية وجرب تاني';
+  String get authERateLimit => 'محاولات كتير. استنى شوية وجرّب تاني';
 
   @override
-  String get authEOffline => 'مفيش اتصال بالإنترنت. جرب تاني';
+  String get authEOffline => 'مفيش اتصال بالإنترنت. جرّب تاني';
 
   @override
-  String get authEUnknown => 'حصلت مشكلة. جرب تاني';
+  String get authEUnknown => 'حصلت مشكلة. جرّب تاني';
 
   @override
   String get authEEmailRegistered => 'الإيميل ده مسجل قبل كده. سجّل دخول';
 
   @override
-  String get authEWeakPassword => 'كلمة السر ضعيف. جرب كلمة السر أقوى';
+  String get authEWeakPassword => 'كلمة السر ضعيفة. جرّب كلمة سر أقوى';
 
   @override
   String get authEForgotSentOn => 'بعتنالك رابط على';
@@ -4076,25 +4076,25 @@ class AppLocalizationsAr extends AppLocalizations {
   String get authESendLater => 'استنى شوية قبل ما تبعت تاني';
 
   @override
-  String get authESendFailed => 'مش قادرين نبعت الإيميل دلوقتي. جرب تاني';
+  String get authESendFailed => 'مش قادرين نبعت الإيميل دلوقتي. جرّب تاني';
 
   @override
-  String get authEWrongCode => 'الكود غلط. جرب تاني';
+  String get authEWrongCode => 'الكود غلط. جرّب تاني';
 
   @override
   String get authECodeExpired => 'الكود انتهت صلاحيته. اطلب كود جديد';
 
   @override
-  String get authETooManyOtp => 'محاولات كتير. استنى دقيقة وجرب تاني';
+  String get authETooManyOtp => 'محاولات كتير. استنى دقيقة وجرّب تاني';
 
   @override
   String get authELinkExpired => 'الرابط انتهت صلاحيته. اطلب رابط جديد';
 
   @override
-  String get authEPasswordRejected => 'كلمة السر مرفوض. جرب كلمة السر تاني';
+  String get authEPasswordRejected => 'كلمة السر مرفوضة. جرّب كلمة سر تانية';
 
   @override
-  String get authESamePassword => 'كلمة السر الجديد لازم يختلف عن القديم';
+  String get authESamePassword => 'كلمة السر الجديدة لازم تختلف عن القديمة';
 
   @override
   String get authESessionEnded => 'انتهت الجلسة. سجّل دخول تاني';
@@ -4104,18 +4104,18 @@ class AppLocalizationsAr extends AppLocalizations {
       'تسجيل الدخول بجوجل مش متاح دلوقتي. استخدم بريدك وكلمة السر';
 
   @override
-  String get inspectionRescheduledToast => 'تم تغيير الميعاد، والشركة هتأكده.';
+  String get inspectionRescheduledToast => 'تم تغيير الميعاد، والورشة هتأكده.';
 
   @override
   String get inspectionRequestedToast =>
-      'تم إرسال طلب المعاينة، والشركة هتأكد الميعاد.';
+      'تم إرسال طلب المعاينة، والورشة هتأكد الميعاد.';
 
   @override
   String get inspectionTimeConfirmedToast => 'اتأكد الميعاد الجديد.';
 
   @override
   String get inspectionMeasuresReceivedToast =>
-      'وصلتنا مقاساتك، والشركة هتسعّر على أساسها.';
+      'وصلتنا مقاساتك، والورشة هتسعّر على أساسها.';
 
   @override
   String get inspectionMeasuresSaveFailedToast =>
@@ -4159,4 +4159,534 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sheetClose => 'اقفل';
+
+  @override
+  String measurementsCountZero(String count) {
+    return 'مفيش مقاسات';
+  }
+
+  @override
+  String get measurementsCountOne => 'مقاس واحد';
+
+  @override
+  String measurementsCountTwo(String count) {
+    return 'مقاسان';
+  }
+
+  @override
+  String measurementsCountFew(String count) {
+    return '$count مقاسات';
+  }
+
+  @override
+  String measurementsCountMany(String count) {
+    return '$count مقاسًا';
+  }
+
+  @override
+  String measurementsCountRest(String count) {
+    return '$count مقاس';
+  }
+
+  @override
+  String itemsCountZero(String count) {
+    return 'مفيش بنود';
+  }
+
+  @override
+  String get itemsCountOne => 'بند واحد';
+
+  @override
+  String itemsCountTwo(String count) {
+    return 'بندان';
+  }
+
+  @override
+  String itemsCountFew(String count) {
+    return '$count بنود';
+  }
+
+  @override
+  String itemsCountMany(String count) {
+    return '$count بندًا';
+  }
+
+  @override
+  String itemsCountRest(String count) {
+    return '$count بند';
+  }
+
+  @override
+  String notesCountZero(String count) {
+    return 'مفيش ملاحظات';
+  }
+
+  @override
+  String get notesCountOne => 'ملاحظة واحدة';
+
+  @override
+  String notesCountTwo(String count) {
+    return 'ملاحظتان';
+  }
+
+  @override
+  String notesCountFew(String count) {
+    return '$count ملاحظات';
+  }
+
+  @override
+  String notesCountMany(String count) {
+    return '$count ملاحظة';
+  }
+
+  @override
+  String notesCountRest(String count) {
+    return '$count ملاحظة';
+  }
+
+  @override
+  String expertNotesCountZero(String n) {
+    return 'مفيش ملاحظات';
+  }
+
+  @override
+  String get expertNotesCountOne => 'ملاحظة واحدة';
+
+  @override
+  String expertNotesCountTwo(String n) {
+    return 'ملاحظتان';
+  }
+
+  @override
+  String expertNotesCountFew(String n) {
+    return '$n ملاحظات';
+  }
+
+  @override
+  String expertNotesCountMany(String n) {
+    return '$n ملاحظة';
+  }
+
+  @override
+  String expertNotesCountRest(String n) {
+    return '$n ملاحظة';
+  }
+
+  @override
+  String prodStagePhotosZero(String count) {
+    return 'مفيش صور';
+  }
+
+  @override
+  String get prodStagePhotosOne => 'صورة واحدة';
+
+  @override
+  String prodStagePhotosTwo(String count) {
+    return 'صورتان';
+  }
+
+  @override
+  String prodStagePhotosFew(String count) {
+    return '$count صور';
+  }
+
+  @override
+  String prodStagePhotosMany(String count) {
+    return '$count صورة';
+  }
+
+  @override
+  String prodStagePhotosRest(String count) {
+    return '$count صورة';
+  }
+
+  @override
+  String photosCountValueZero(String count) {
+    return 'مفيش صور';
+  }
+
+  @override
+  String get photosCountValueOne => 'صورة واحدة';
+
+  @override
+  String photosCountValueTwo(String count) {
+    return 'صورتان';
+  }
+
+  @override
+  String photosCountValueFew(String count) {
+    return '$count صور';
+  }
+
+  @override
+  String photosCountValueMany(String count) {
+    return '$count صورة';
+  }
+
+  @override
+  String photosCountValueRest(String count) {
+    return '$count صورة';
+  }
+
+  @override
+  String get addPhotosCountOne => 'إضافة صورة واحدة';
+
+  @override
+  String addPhotosCountTwo(String count) {
+    return 'إضافة صورتين';
+  }
+
+  @override
+  String addPhotosCountFew(String count) {
+    return 'إضافة $count صور';
+  }
+
+  @override
+  String addPhotosCountMany(String count) {
+    return 'إضافة $count صورة';
+  }
+
+  @override
+  String addPhotosCountRest(String count) {
+    return 'إضافة $count صورة';
+  }
+
+  @override
+  String get photoLimitPlaceOne => 'مسموح بصورة واحدة للمكان';
+
+  @override
+  String photoLimitPlaceTwo(String count) {
+    return 'مسموح بصورتين للمكان';
+  }
+
+  @override
+  String photoLimitPlaceFew(String count) {
+    return 'مسموح بـ$count صور للمكان';
+  }
+
+  @override
+  String photoLimitPlaceMany(String count) {
+    return 'مسموح بـ$count صورة للمكان';
+  }
+
+  @override
+  String photoLimitPlaceRest(String count) {
+    return 'مسموح بـ$count صورة للمكان';
+  }
+
+  @override
+  String get spacePhotoLimitOne => 'مسموح بصورة واحدة للمكان.';
+
+  @override
+  String spacePhotoLimitTwo(String count) {
+    return 'مسموح بصورتين للمكان.';
+  }
+
+  @override
+  String spacePhotoLimitFew(String count) {
+    return 'مسموح بـ$count صور للمكان.';
+  }
+
+  @override
+  String spacePhotoLimitMany(String count) {
+    return 'مسموح بـ$count صورة للمكان.';
+  }
+
+  @override
+  String spacePhotoLimitRest(String count) {
+    return 'مسموح بـ$count صورة للمكان.';
+  }
+
+  @override
+  String get photoLimitRequestOne => 'مسموح بصورة واحدة للطلب';
+
+  @override
+  String photoLimitRequestTwo(String count) {
+    return 'مسموح بصورتين للطلب';
+  }
+
+  @override
+  String photoLimitRequestFew(String count) {
+    return 'مسموح بـ$count صور للطلب';
+  }
+
+  @override
+  String photoLimitRequestMany(String count) {
+    return 'مسموح بـ$count صورة للطلب';
+  }
+
+  @override
+  String photoLimitRequestRest(String count) {
+    return 'مسموح بـ$count صورة للطلب';
+  }
+
+  @override
+  String piecesLabelZero(String count) {
+    return 'مفيش قطع';
+  }
+
+  @override
+  String get piecesLabelOne => 'قطعة واحدة';
+
+  @override
+  String piecesLabelTwo(String count) {
+    return 'قطعتان';
+  }
+
+  @override
+  String piecesLabelFew(String count) {
+    return '$count قطع';
+  }
+
+  @override
+  String piecesLabelMany(String count) {
+    return '$count قطعة';
+  }
+
+  @override
+  String piecesLabelRest(String count) {
+    return '$count قطعة';
+  }
+
+  @override
+  String pieceLabelZero(String count) {
+    return 'مفيش قطع';
+  }
+
+  @override
+  String pieceLabelOne(String count) {
+    return 'قطعة واحدة';
+  }
+
+  @override
+  String pieceLabelTwo(String count) {
+    return 'قطعتان';
+  }
+
+  @override
+  String pieceLabelFew(String count) {
+    return '$count قطع';
+  }
+
+  @override
+  String pieceLabelMany(String count) {
+    return '$count قطعة';
+  }
+
+  @override
+  String pieceLabelRest(String count) {
+    return '$count قطعة';
+  }
+
+  @override
+  String clausesCountZero(String count) {
+    return 'مفيش بنود';
+  }
+
+  @override
+  String get clausesCountOne => 'بند واحد';
+
+  @override
+  String clausesCountTwo(String count) {
+    return 'بندان';
+  }
+
+  @override
+  String clausesCountFew(String count) {
+    return '$count بنود';
+  }
+
+  @override
+  String clausesCountMany(String count) {
+    return '$count بندًا';
+  }
+
+  @override
+  String clausesCountRest(String count) {
+    return '$count بند';
+  }
+
+  @override
+  String warrantiesCountZero(String active, String total) {
+    return 'مفيش ضمانات';
+  }
+
+  @override
+  String warrantiesCountOne(String active) {
+    return 'ضمان واحد، $active ساري';
+  }
+
+  @override
+  String warrantiesCountTwo(String active, String total) {
+    return 'ضمانان، $active ساري';
+  }
+
+  @override
+  String warrantiesCountFew(String active, String total) {
+    return '$total ضمانات، $active ساري';
+  }
+
+  @override
+  String warrantiesCountMany(String active, String total) {
+    return '$total ضمانًا، $active ساري';
+  }
+
+  @override
+  String warrantiesCountRest(String active, String total) {
+    return '$total ضمان، $active ساري';
+  }
+
+  @override
+  String quoteCountLabelZero(String count) {
+    return 'مفيش عروض';
+  }
+
+  @override
+  String get quoteCountLabelOne => 'عرض واحد';
+
+  @override
+  String quoteCountLabelTwo(String count) {
+    return 'عرضان';
+  }
+
+  @override
+  String quoteCountLabelFew(String count) {
+    return '$count عروض';
+  }
+
+  @override
+  String quoteCountLabelMany(String count) {
+    return '$count عرضًا';
+  }
+
+  @override
+  String quoteCountLabelRest(String count) {
+    return '$count عرض';
+  }
+
+  @override
+  String quoteSeveralHintOne(String index) {
+    return 'فيه عرض واحد لك — ده العرض رقم $index';
+  }
+
+  @override
+  String quoteSeveralHintTwo(String count, String index) {
+    return 'فيه عرضان لك — ده العرض رقم $index';
+  }
+
+  @override
+  String quoteSeveralHintFew(String count, String index) {
+    return 'فيه $count عروض لك — ده العرض رقم $index';
+  }
+
+  @override
+  String quoteSeveralHintMany(String count, String index) {
+    return 'فيه $count عرضًا لك — ده العرض رقم $index';
+  }
+
+  @override
+  String quoteSeveralHintRest(String count, String index) {
+    return 'فيه $count عرض لك — ده العرض رقم $index';
+  }
+
+  @override
+  String get unitsEachHasContractOne => 'الطلب فيه وحدة واحدة، لكل وحدة عقدها.';
+
+  @override
+  String unitsEachHasContractTwo(String count) {
+    return 'الطلب فيه وحدتان، لكل وحدة عقدها.';
+  }
+
+  @override
+  String unitsEachHasContractFew(String count) {
+    return 'الطلب فيه $count وحدات، لكل وحدة عقدها.';
+  }
+
+  @override
+  String unitsEachHasContractMany(String count) {
+    return 'الطلب فيه $count وحدة، لكل وحدة عقدها.';
+  }
+
+  @override
+  String unitsEachHasContractRest(String count) {
+    return 'الطلب فيه $count وحدة، لكل وحدة عقدها.';
+  }
+
+  @override
+  String get minutesAgoZero => 'من شوية';
+
+  @override
+  String get minutesAgoOne => 'من دقيقة';
+
+  @override
+  String get minutesAgoTwo => 'من دقيقتين';
+
+  @override
+  String minutesAgoFew(String count) {
+    return 'من $count دقايق';
+  }
+
+  @override
+  String minutesAgoMany(String count) {
+    return 'من $count دقيقة';
+  }
+
+  @override
+  String minutesAgoRest(String count) {
+    return 'من $count دقيقة';
+  }
+
+  @override
+  String get oneRoomFieldsZero => 'أوضة واحدة · مفيش حقول';
+
+  @override
+  String get oneRoomFieldsOne => 'أوضة واحدة · حقل واحد';
+
+  @override
+  String oneRoomFieldsTwo(String count) {
+    return 'أوضة واحدة · حقلان';
+  }
+
+  @override
+  String oneRoomFieldsFew(String count) {
+    return 'أوضة واحدة · $count حقول';
+  }
+
+  @override
+  String oneRoomFieldsMany(String count) {
+    return 'أوضة واحدة · $count حقلًا';
+  }
+
+  @override
+  String oneRoomFieldsRest(String count) {
+    return 'أوضة واحدة · $count حقل';
+  }
+
+  @override
+  String firstOfThreeOne(String total) {
+    return 'الدفعة الأولى من دفعة واحدة · الإجمالي $total';
+  }
+
+  @override
+  String firstOfThreeTwo(String count, String total) {
+    return 'الدفعة الأولى من دفعتين · الإجمالي $total';
+  }
+
+  @override
+  String firstOfThreeFew(String count, String total) {
+    return 'الدفعة الأولى من $count دفعات · الإجمالي $total';
+  }
+
+  @override
+  String firstOfThreeMany(String count, String total) {
+    return 'الدفعة الأولى من $count دفعة · الإجمالي $total';
+  }
+
+  @override
+  String firstOfThreeRest(String count, String total) {
+    return 'الدفعة الأولى من $count دفعة · الإجمالي $total';
+  }
+
+  @override
+  String get languageSwitchLabel => 'تغيير اللغة';
 }

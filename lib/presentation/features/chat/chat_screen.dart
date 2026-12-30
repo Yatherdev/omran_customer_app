@@ -200,7 +200,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
   }
 
   String? _timeLabel(String iso) {
-    final t = formatTimeAr(iso);
+    final t = AppFormats.of(AppLocalizations.of(context).localeName).time(iso);
     return t.isEmpty ? null : t;
   }
 
@@ -329,9 +329,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                       onAttach: null,
                       typing: _staffTyping,
                       sending: _sending,
-                      closedNote: closed
-                          ? l10n.closedConversation
-                          : null,
+                      closedNote: closed ? l10n.closedConversation : null,
                     ),
                   );
                 },

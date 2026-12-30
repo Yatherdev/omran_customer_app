@@ -50,7 +50,7 @@ const Map<String, String> kArabicLabelEn = <String, String>{
   'طول الطربيزة': 'Table length',
   'عرض الطربيزة': 'Table width',
   'مساحة الحركة': 'Walking space',
-  'عرض المكتبة': 'Shelf width',
+  'عرض وحدة التليفزيون': 'TV unit width',
   'العمق': 'Depth',
   'الارتفاع': 'Height',
   'الحوائط': 'Walls',
@@ -62,7 +62,8 @@ const Map<String, String> kArabicLabelEn = <String, String>{
   'من الحيطة للحيطة': 'Wall to wall',
   'العرض اللي السرير هيتحط فيه': 'The width the bed goes into',
   'أطول حائط في الأوضة': 'The longest wall in the room',
-  'من الحائط لأول حاجة قدامه': 'From the wall to the first thing in front of it',
+  'من الحائط لأول حاجة قدامه':
+      'From the wall to the first thing in front of it',
   'بعد التشطيب': 'After finishing',
   // What the team will ask about.
   'أسئلة الفريق: الحوض والشفاط، وقطع البوتاجاز والتفاصيل اللي مش باينة في الصور':
@@ -73,8 +74,8 @@ const Map<String, String> kArabicLabelEn = <String, String>{
       'Team questions: a bunk bed? room for a vanity? and where the windows are',
   'أسئلة الفريق: سرير بدورين؟ مكتب دراسة؟ وتخزين تحت السرير؟':
       'Team questions: a bunk bed? a study desk? storage under the bed?',
-  'أسئلة الفريق: ركنة ولا أنتريه؟ وعدد الكراسي والافطار':
-      'Team questions: a corner sofa or a salon set? the number of chairs and the dining table',
+  'أسئلة الفريق: ركنة ولا أنتريه؟ وعدد الكراسي':
+      'Team questions: a corner sofa or a salon set? and the number of chairs',
   'أسئلة الفريق: تفاصيل الطاولة وموضع الكراسي':
       'Team questions: the table details and where the chairs go',
   'أسئلة الفريق: ارتفاع التليفزيون ومكان الكابلات':
@@ -171,8 +172,9 @@ const Map<String, String> kArabicLabelEn = <String, String>{
 String englishLabel(String arabic) => kArabicLabelEn[arabic] ?? arabic;
 
 /// Same, for a whole list.
-List<String> englishLabels(Iterable<String> arabic) =>
-    <String>[for (final v in arabic) englishLabel(v)];
+List<String> englishLabels(Iterable<String> arabic) => <String>[
+  for (final v in arabic) englishLabel(v),
+];
 
 /// Section name for display. Arabic stays the key: the id picks the English
 /// name, and the stored Arabic name is the fallback when a section is added

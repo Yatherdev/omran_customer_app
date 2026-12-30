@@ -225,7 +225,7 @@ void main() {
     await tester.pumpAndSettle();
     await _openSheet(tester);
 
-    expect(find.text('٢ صور'), findsOneWidget);
+    expect(find.text('صورتان'), findsOneWidget);
     await tester.tap(find.text('أضف صور'));
     await tester.pumpAndSettle();
     expect(find.text('إضافة الصورة'), findsOneWidget);
@@ -257,7 +257,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(repo.rows.length, 2);
-    expect(find.text('٢ صور'), findsOneWidget);
+    expect(find.text('صورتان'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -279,7 +279,7 @@ void main() {
     await tester.tap(find.text('أضف صور'));
     await tester.pumpAndSettle();
 
-    expect(find.text('الحد ٤ صور للمكان'), findsOneWidget);
+    expect(find.text('مسموح بـ٤ صور للمكان'), findsOneWidget);
     expect(picker.calls, 0);
     expect(repo.rows.length, 4);
   });

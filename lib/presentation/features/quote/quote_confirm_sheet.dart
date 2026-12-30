@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/count_forms.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:go_router/go_router.dart';
@@ -257,7 +258,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                     ),
                     const SizedBox(height: AppSpace.s6),
                     Text(
-                      l10n.firstOfThree('3', quoteMoney(f, total)),
+                      l10n.countFirstOfThree(3, quoteMoney(f, total), f),
                       style: AppText.of(
                         context,
                       ).caption.copyWith(color: AppColors.quietText),

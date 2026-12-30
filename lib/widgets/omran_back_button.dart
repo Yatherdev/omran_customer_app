@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/theme/theme.dart';
+import '../l10n/app_localizations.dart';
 
 /// زرار الرجوع الموحّد: دايرة بيضاء بحد رفيع وسهم للشمال.
 /// النمط المعتمد من التصميم — كل شاشة فيها رجوع في الهيدر بتستخدمه.
@@ -13,7 +14,7 @@ class OmranBackButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return IconButton(
-      tooltip: 'رجوع',
+      tooltip: AppLocalizations.of(context).back,
       onPressed: onTap ?? () => Navigator.of(context).maybePop(),
       icon: const Icon(Icons.chevron_left, size: 22, color: AppColors.primary),
       style: IconButton.styleFrom(

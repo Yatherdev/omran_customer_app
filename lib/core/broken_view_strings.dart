@@ -10,7 +10,7 @@ abstract final class BrokenViewStrings {
   static const String problemTitleEn = 'Something went wrong';
 
   static const String problemBodyAr =
-      'الشاشة دي وقعت مشكلة مش متوقعة. جرّب تاني، ولو فضلت أعد تشغيل الشاشة.';
+      'حصلت مشكلة مش متوقعة في الشاشة دي. جرّب تاني، ولو فضلت أعد تشغيل الشاشة.';
   static const String problemBodyEn =
       'This screen hit an unexpected problem. Try again, and if it stays, '
       'restart the screen.';

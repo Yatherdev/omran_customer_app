@@ -16,9 +16,12 @@ import '../requests/requests_screen.dart' show requestStatusLabelL10n;
 import '../../../core/theme/theme.dart';
 import '../../../widgets/app_refresh.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../core/ui_copy.dart';
 
 /// محادثة واحدة لكل طلب — مش لكل شخص.
-final orderThreadsProvider = FutureProvider.autoDispose<List<OrderThread>>((ref) {
+final orderThreadsProvider = FutureProvider.autoDispose<List<OrderThread>>((
+  ref,
+) {
   ref.watch(realtimeDbTickProvider);
   return ref.watch(chatRepositoryProvider).fetchOrderThreads();
 });
@@ -68,77 +71,89 @@ class ConversationsBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     return AppRefresh(
-      onRefresh: () => refreshAll(ref, <ProviderOrFamily>[
-        orderThreadsProvider,
-      ]),
+      onRefresh: () =>
+          refreshAll(ref, <ProviderOrFamily>[orderThreadsProvider]),
       child: ListView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        AppSpace.screenPadding,
-        AppSpace.x2,
-        AppSpace.screenPadding,
-        AppSpace.x6,
-      ),
-      children: [
-        // الهيدر: العنوان على اليمين (بداية السطر في RTL) والجرس على الشمال.
-        // أول ابن في Row في RTL بيقعد على اليمين، فالعمود الأول والعنوان
-        // جواه بيبدأ من اليمين، والجرس آخر ابن = الشمال.
-        Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(l10n.conversations, style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading)),
-                  const SizedBox(height: 2),
-                  Text(
-                    l10n.conversationsSubtitle,
-                    style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.muted),
-                  ),
-                ],
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsetsDirectional.fromSTEB(
+          AppSpace.screenPadding,
+          AppSpace.x2,
+          AppSpace.screenPadding,
+          AppSpace.x6,
+        ),
+        children: [
+          // الهيدر: العنوان على اليمين (بداية السطر في RTL) والجرس على الشمال.
+          // أول ابن في Row في RTL بيقعد على اليمين، فالعمود الأول والعنوان
+          // جواه بيبدأ من اليمين، والجرس آخر ابن = الشمال.
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.conversations,
+                      style: AppText.of(
+                        context,
+                      ).pageTitle.copyWith(color: AppColors.heading),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      l10n.conversationsSubtitle,
+                      style: AppText.of(context).caption
+                          .copyWith(color: AppColors.muted)
+                          .copyWith(color: AppColors.muted),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(width: AppSpace.x3),
-            const AppBellButton(),
-          ],
-        ),
-        const SizedBox(height: AppSpace.x4),
+              const SizedBox(width: AppSpace.x3),
+              const AppBellButton(),
+            ],
+          ),
+          const SizedBox(height: AppSpace.x4),
 
-        // محادثة من غير طلب: سؤال عن الأسعار أو الخامات قبل ما يبعت طلب.
-        const GeneralChatCard(),
-        const SizedBox(height: AppSpace.x5),
+          // محادثة من غير طلب: سؤال عن الأسعار أو الخامات قبل ما يبعت طلب.
+          const GeneralChatCard(),
+          const SizedBox(height: AppSpace.x5),
 
-        Text(
-          l10n.conversationQuestion,
-          textAlign: TextAlign.center,
-          style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading),
-        ),
-        const SizedBox(height: AppSpace.x2),
-        Text(
-          l10n.conversationChooseRequest,
-          textAlign: TextAlign.center,
-          style: AppText.of(context).body.copyWith(color: AppColors.body).copyWith(color: AppColors.muted),
-        ),
-        const SizedBox(height: AppSpace.x5),
-
-        if (threads.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpace.x6),
-            child: Text(
-              l10n.noRequestsChats,
-              textAlign: TextAlign.center,
-              style: AppText.of(context).body.copyWith(color: AppColors.body).copyWith(color: AppColors.muted),
-            ),
-          )
-        else ...[
-          ThreadSectionLabel(l10n.yourRequests),
+          Text(
+            l10n.conversationQuestion,
+            textAlign: TextAlign.center,
+            style: AppText.of(
+              context,
+            ).pageTitle.copyWith(color: AppColors.heading),
+          ),
           const SizedBox(height: AppSpace.x2),
-          for (final t in threads) ...[
-            OrderThreadRow(thread: t),
-            const SizedBox(height: AppSpace.x2 + 2),
+          Text(
+            l10n.conversationChooseRequest,
+            textAlign: TextAlign.center,
+            style: AppText.of(context).body
+                .copyWith(color: AppColors.body)
+                .copyWith(color: AppColors.muted),
+          ),
+          const SizedBox(height: AppSpace.x5),
+
+          if (threads.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpace.x6),
+              child: Text(
+                l10n.noRequestsChats,
+                textAlign: TextAlign.center,
+                style: AppText.of(context).body
+                    .copyWith(color: AppColors.body)
+                    .copyWith(color: AppColors.muted),
+              ),
+            )
+          else ...[
+            ThreadSectionLabel(l10n.yourRequests),
+            const SizedBox(height: AppSpace.x2),
+            for (final t in threads) ...[
+              OrderThreadRow(thread: t),
+              const SizedBox(height: AppSpace.x2 + 2),
+            ],
           ],
         ],
-      ],
       ),
     );
   }
@@ -169,7 +184,9 @@ class OrderThreadRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final status = _threadStatusLabel(
-        AppLocalizations.of(context), thread.requestStatus);
+      AppLocalizations.of(context),
+      thread.requestStatus,
+    );
     final tone = _statusTone(thread.requestStatus);
     final icon = _sectionIcon(thread.title);
 
@@ -204,7 +221,9 @@ class OrderThreadRow extends ConsumerWidget {
                   thread.title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading),
+                  style: AppText.of(
+                    context,
+                  ).sectionTitle.copyWith(color: AppColors.heading),
                 ),
                 const SizedBox(height: 3),
                 Row(
@@ -212,12 +231,21 @@ class OrderThreadRow extends ConsumerWidget {
                     Flexible(
                       child: Text(
                         thread.orderNumber.isEmpty
-                            ? 'طلب'
-                            : 'طلب ${ltrIsolate(thread.orderNumber)}',
+                            ? uiCopy(
+                                AppLocalizations.of(context),
+                                ar: 'طلب',
+                                en: 'Request',
+                              )
+                            : uiCopy(
+                                AppLocalizations.of(context),
+                                ar: 'طلب ${ltrIsolate(thread.orderNumber)}',
+                                en: 'Request ${ltrIsolate(thread.orderNumber)}',
+                              ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppText.of(context)
-                            .caption.copyWith(color: AppColors.muted),
+                        style: AppText.of(
+                          context,
+                        ).caption.copyWith(color: AppColors.muted),
                       ),
                     ),
                     const SizedBox(width: 6),
@@ -227,22 +255,23 @@ class OrderThreadRow extends ConsumerWidget {
                 if ((thread.expertName ?? '').trim().isNotEmpty) ...[
                   const SizedBox(height: 2),
                   Text(
-                    'الخبير ${thread.expertName!.trim()}',
+                    uiCopy(
+                      AppLocalizations.of(context),
+                      ar: 'الخبير ${thread.expertName!.trim()}',
+                      en: 'Expert ${thread.expertName!.trim()}',
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppText.of(context)
-                        .caption.copyWith(color: AppColors.muted),
+                    style: AppText.of(
+                      context,
+                    ).caption.copyWith(color: AppColors.muted),
                   ),
                 ],
               ],
             ),
           ),
           const SizedBox(width: AppSpace.x2),
-          const Icon(
-            Icons.chevron_right,
-            size: 20,
-            color: AppColors.oak400,
-          ),
+          const Icon(Icons.chevron_right, size: 20, color: AppColors.oak400),
         ],
       ),
     );
@@ -257,12 +286,12 @@ String _threadStatusLabel(AppLocalizations l10n, String status) =>
     };
 
 OmranPillTone _statusTone(String status) => switch (status) {
-      'awaiting_customer' => OmranPillTone.warm,
-      'delivered' || 'closed' => OmranPillTone.success,
-      'cancelled' => OmranPillTone.danger,
-      'quoted' || 'negotiating' || 'contracted' => OmranPillTone.warm,
-      _ => OmranPillTone.quiet,
-    };
+  'awaiting_customer' => OmranPillTone.warm,
+  'delivered' || 'closed' => OmranPillTone.success,
+  'cancelled' => OmranPillTone.danger,
+  'quoted' || 'negotiating' || 'contracted' => OmranPillTone.warm,
+  _ => OmranPillTone.quiet,
+};
 
 /// أيقونة القسم اللي الطلب تابع له، ومن غير مطابقة أيقونة البيت.
 String _sectionIcon(String title) {
@@ -283,11 +312,8 @@ class GeneralChatCard extends ConsumerWidget {
     return OmranSurface(
       fillColor: AppColors.accentSoft,
       borderColor: AppColors.warmBorder,
-      onTap: () => openGeneralChat(
-        context,
-        ref,
-        screen: 'conversations_screen',
-      ),
+      onTap: () =>
+          openGeneralChat(context, ref, screen: 'conversations_screen'),
       child: Row(
         children: [
           Container(
@@ -313,14 +339,16 @@ class GeneralChatCard extends ConsumerWidget {
               children: [
                 Text(
                   l10n.generalChatTitle,
-                  style: AppText.of(context).body.copyWith(color: AppColors.body).copyWith(
-                        color: AppColors.heading),
+                  style: AppText.of(context).body
+                      .copyWith(color: AppColors.body)
+                      .copyWith(color: AppColors.heading),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   l10n.generalChatSubtitle,
-                  style: AppText.of(context)
-                      .caption.copyWith(color: AppColors.muted),
+                  style: AppText.of(
+                    context,
+                  ).caption.copyWith(color: AppColors.muted),
                 ),
               ],
             ),

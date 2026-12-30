@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/count_forms.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -75,9 +76,9 @@ class _SpacePhotosBlockState extends ConsumerState<SpacePhotosBlock> {
     if (remaining <= 0) {
       showOmranToast(
           context,
-          AppLocalizations.of(context).spacePhotoLimit(
-              AppFormats.of(AppLocalizations.of(context).localeName)
-                  .digits(_maxPhotos)));
+          AppLocalizations.of(context).countSpacePhotoLimit(
+              _maxPhotos,
+              AppFormats.of(AppLocalizations.of(context).localeName)));
       return;
     }
     setState(() => _busy = true);
@@ -95,9 +96,9 @@ class _SpacePhotosBlockState extends ConsumerState<SpacePhotosBlock> {
         context,
         title: single
             ? AppLocalizations.of(context).addPlacePhoto
-            : AppLocalizations.of(context).addPhotosCount(
-                AppFormats.of(AppLocalizations.of(context).localeName)
-                    .digits(picked.length)),
+            : AppLocalizations.of(context).countAddPhotos(
+                picked.length,
+                AppFormats.of(AppLocalizations.of(context).localeName)),
         message: AppLocalizations.of(context).spacePhotosWhy,
         confirmLabel: AppLocalizations.of(context).addPhotoAction,
         icon: Icons.add_photo_alternate_outlined,

@@ -264,4 +264,13 @@ abstract final class AppColors {
   static const Color glassButtonLine = Color(0x8C4E3423);
   static const Color glassButtonFill = Color(0x80FFFFFF);
   static const Color glassButtonShadow = Color(0x8C4E3423);
+
+  // ألوان الأعلام في مفتاح اللغة — بيانات علم، مش ألوان تصميم.
+  static const Color flagEgRed = Color(0xFFCE1126);
+  static const Color flagEgWhite = Color(0xFFF6F6F4);
+  static const Color flagEgBlack = Color(0xFF141414);
+  static const Color flagEgGold = Color(0xFFC09300);
+  static const Color flagUsRed = Color(0xFFB22234);
+  static const Color flagUsWhite = Color(0xFFFFFFFF);
+  static const Color flagUsBlue = Color(0xFF3C3B6E);
 }

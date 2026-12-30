@@ -5,6 +5,7 @@ import '../../../core/legal/legal_content.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/screen_labels.dart';
+import '../../../core/ui_copy.dart';
 
 export '../../../core/legal/legal_content.dart';
 
@@ -128,22 +129,29 @@ class _OmranLegalPageState extends State<OmranLegalPage> {
                   if (i > 0) const SizedBox(height: AppSpace.s10),
                   Text(
                     widget.intro[i],
-                    style: text.body.copyWith(color: AppColors.body).copyWith(color: AppColors.body).copyWith(color: AppColors.body).copyWith(color: AppColors.body).copyWith(
-                      color: AppColors.body),
+                    style: text.body
+                        .copyWith(color: AppColors.body)
+                        .copyWith(color: AppColors.body)
+                        .copyWith(color: AppColors.body)
+                        .copyWith(color: AppColors.body)
+                        .copyWith(color: AppColors.body),
                   ),
                 ],
               ],
               if (widget.summary.isNotEmpty) ...[
                 const SizedBox(height: AppSpace.s16),
                 _Summary(
-                    title: widget.summaryTitle ??
-                        AppLocalizations.of(context).inShort,
-                    lines: widget.summary),
+                  title:
+                      widget.summaryTitle ??
+                      AppLocalizations.of(context).inShort,
+                  lines: widget.summary,
+                ),
               ],
               if (widget.sections.length > 1) ...[
                 const SizedBox(height: AppSpace.s16),
                 _Index(
-                  title: widget.indexTitle ??
+                  title:
+                      widget.indexTitle ??
                       AppLocalizations.of(context).contentsLabel,
                   sections: widget.sections,
                   onTap: _jump,

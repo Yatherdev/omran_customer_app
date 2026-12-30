@@ -21,6 +21,7 @@ import '../../../widgets/app_loading_bar.dart';
 import '../../../widgets/app_feedback.dart';
 import '../../../widgets/omran_back_button.dart';
 import '../../../widgets/omran_dialogs.dart';
+import '../../../core/app_failure.dart';
 
 part 'receipt_sheet_widgets.dart';
 
@@ -93,7 +94,10 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
     } catch (e) {
       logError('receipt_screen._export', e);
       if (mounted) {
-        showOmranToast(context, AppLocalizations.of(context).receiptPrepareFailed);
+        showOmranToast(
+          context,
+          AppLocalizations.of(context).receiptPrepareFailed,
+        );
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -120,7 +124,8 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
       ),
       body: async.when(
         loading: () => const AppLoadingBar(),
-        error: (_, __) => AppErrorState(
+        error: (e, __) => AppErrorState(
+          failure: failureFrom(e, operation: 'load_receipt'),
           title: AppLocalizations.of(context).receiptLoadFailed,
           onRetry: () => ref.invalidate(receiptProvider(widget.paymentId)),
         ),

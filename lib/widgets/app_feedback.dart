@@ -41,10 +41,20 @@ class AppEmptyState extends StatelessWidget {
             else
               Icon(icon, size: 48, color: AppColors.oak400),
             const SizedBox(height: AppSpace.x3),
-            Text(title, style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading), textAlign: TextAlign.center),
+            Text(
+              title,
+              style: AppText.of(
+                context,
+              ).sectionTitle.copyWith(color: AppColors.heading),
+              textAlign: TextAlign.center,
+            ),
             if (message != null) ...[
               const SizedBox(height: AppSpace.x2),
-              Text(message!, style: AppText.of(context).body.copyWith(color: AppColors.body), textAlign: TextAlign.center),
+              Text(
+                message!,
+                style: AppText.of(context).body.copyWith(color: AppColors.body),
+                textAlign: TextAlign.center,
+              ),
             ],
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: AppSpace.x4),
@@ -83,13 +93,15 @@ class AppErrorState extends StatelessWidget {
     final f = failure;
     final l10n = AppLocalizations.of(context);
     final rtl = l10n.localeName != 'en';
-    final title = this.title ??
+    final title =
+        this.title ??
         BrokenViewStrings.pick(
           rtl,
           BrokenViewStrings.problemTitleAr,
           BrokenViewStrings.problemTitleEn,
         );
-    final body = message ??
+    final body =
+        message ??
         f?.message ??
         BrokenViewStrings.pick(
           rtl,
@@ -111,18 +123,35 @@ class AppErrorState extends StatelessWidget {
               color: AppColors.oak400,
             ),
             const SizedBox(height: AppSpace.x3),
-            Text(title, style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading), textAlign: TextAlign.center),
+            Text(
+              title,
+              style: AppText.of(
+                context,
+              ).sectionTitle.copyWith(color: AppColors.heading),
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: AppSpace.x2),
-            Text(body, style: AppText.of(context).body.copyWith(color: AppColors.body), textAlign: TextAlign.center),
-            // الكود المختصر مالوش لازمة عند العميل — بيتسجل في السجل
-            // (AppErrorReporter) مع العملية، وده مكانه.
+            Text(
+              body,
+              style: AppText.of(context).body.copyWith(color: AppColors.body),
+              textAlign: TextAlign.center,
+            ),
+            // الكود المختصر بيتعرض صغير تحت الرسالة: العميل بيقولّه للدعم،
+            // والدعم بيلاقي بيه الخطأ في السجل من غير ما يسأل عن الشاشة.
+            if (f != null && f.code.isNotEmpty) ...[
+              const SizedBox(height: AppSpace.x1),
+              Text(
+                f.code,
+                textAlign: TextAlign.center,
+                style: AppText.of(context).caption.copyWith(
+                  color: AppColors.quietText,
+                  fontFamily: AppText.sans,
+                ),
+              ),
+            ],
             if (canRetry) ...[
               const SizedBox(height: AppSpace.x4),
-              AppButton(
-                label: l10n.retry,
-                onPressed: onRetry,
-                expand: false,
-              ),
+              AppButton(label: l10n.retry, onPressed: onRetry, expand: false),
             ],
           ],
         ),
@@ -158,7 +187,9 @@ class AppLoadingView extends StatelessWidget {
               Text(
                 label!,
                 textAlign: TextAlign.center,
-                style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.muted),
+                style: AppText.of(context).caption
+                    .copyWith(color: AppColors.muted)
+                    .copyWith(color: AppColors.muted),
               ),
             ],
           ],
@@ -203,7 +234,9 @@ class AppInlineError extends StatelessWidget {
               children: [
                 Text(
                   failure.message,
-                  style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.danger),
+                  style: AppText.of(context).caption
+                      .copyWith(color: AppColors.muted)
+                      .copyWith(color: AppColors.danger),
                 ),
               ],
             ),
@@ -218,7 +251,9 @@ class AppInlineError extends StatelessWidget {
               ),
               child: Text(
                 AppLocalizations.of(context).retry,
-                style: AppText.of(context).body.copyWith(color: AppColors.body).copyWith(color: AppColors.danger),
+                style: AppText.of(context).body
+                    .copyWith(color: AppColors.body)
+                    .copyWith(color: AppColors.danger),
               ),
             ),
         ],

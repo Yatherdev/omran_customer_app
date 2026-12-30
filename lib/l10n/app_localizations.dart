@@ -215,7 +215,7 @@ abstract class AppLocalizations {
   /// No description provided for @requiredField.
   ///
   /// In ar, this message translates to:
-  /// **'هذا الحقل مطلوب'**
+  /// **'الحقل ده مطلوب'**
   String get requiredField;
 
   /// No description provided for @optional.
@@ -731,7 +731,7 @@ abstract class AppLocalizations {
   /// No description provided for @goodNight.
   ///
   /// In ar, this message translates to:
-  /// **'مساء النور'**
+  /// **'مساء الخير'**
   String get goodNight;
 
   /// No description provided for @welcome.
@@ -1697,7 +1697,7 @@ abstract class AppLocalizations {
   /// No description provided for @measurementTvUnitWidth.
   ///
   /// In ar, this message translates to:
-  /// **'عرض المكتبة'**
+  /// **'عرض وحدة التليفزيون'**
   String get measurementTvUnitWidth;
 
   /// No description provided for @measurementHeight.
@@ -2333,7 +2333,7 @@ abstract class AppLocalizations {
   /// No description provided for @weCouldnTRead.
   ///
   /// In ar, this message translates to:
-  /// **'مش قادرين نقرا الطلب، جرّب تاني.'**
+  /// **'مش قادرين نقرأ الطلب، جرّب تاني.'**
   String get weCouldnTRead;
 
   /// No description provided for @weCouldnTRead2.
@@ -2771,7 +2771,7 @@ abstract class AppLocalizations {
   /// No description provided for @measurementsCount.
   ///
   /// In ar, this message translates to:
-  /// **'{count} مقاسات'**
+  /// **'{count} مقاس'**
   String measurementsCount(String count);
 
   /// No description provided for @noNeedsPicked.
@@ -3095,7 +3095,7 @@ abstract class AppLocalizations {
   /// No description provided for @afterFirstStep2.
   ///
   /// In ar, this message translates to:
-  /// **'بيوصلك صور لمراحل التسليم.'**
+  /// **'بيوصلك صور لمراحل التصنيع.'**
   String get afterFirstStep2;
 
   /// No description provided for @afterFirstStep3.
@@ -3371,7 +3371,7 @@ abstract class AppLocalizations {
   /// No description provided for @itemsCount.
   ///
   /// In ar, this message translates to:
-  /// **'{count} بنود'**
+  /// **'{count} بند'**
   String itemsCount(String count);
 
   /// No description provided for @quoteValidUntil.
@@ -4781,7 +4781,7 @@ abstract class AppLocalizations {
   /// No description provided for @notesCount.
   ///
   /// In ar, this message translates to:
-  /// **'{count} ملاحظات'**
+  /// **'{count} ملاحظة'**
   String notesCount(String count);
 
   /// No description provided for @roomGenericLabel.
@@ -5297,7 +5297,7 @@ abstract class AppLocalizations {
   /// No description provided for @clausesCount.
   ///
   /// In ar, this message translates to:
-  /// **'{count} بندًا'**
+  /// **'{count} بند'**
   String clausesCount(String count);
 
   /// No description provided for @contractTermsTitle.
@@ -5681,7 +5681,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAccountMessage.
   ///
   /// In ar, this message translates to:
-  /// **'لو أكدت، الحساب هيتقفل ومش هتقدر تسجل دخول تاني بنفس الرقم.'**
+  /// **'لو أكدت، الحساب هيتقفل ومش هتقدر تسجل دخول تاني بنفس الإيميل.'**
   String get deleteAccountMessage;
 
   /// No description provided for @callAppFailed.
@@ -5735,7 +5735,7 @@ abstract class AppLocalizations {
   /// No description provided for @warrantiesCount.
   ///
   /// In ar, this message translates to:
-  /// **'{total} ضمانات، {active} سارية'**
+  /// **'{total} ضمان، {active} سارية'**
   String warrantiesCount(Object active, Object total);
 
   /// No description provided for @warrantyDaysLeft.
@@ -5975,7 +5975,7 @@ abstract class AppLocalizations {
   /// No description provided for @photosCountValue.
   ///
   /// In ar, this message translates to:
-  /// **'{count} صور'**
+  /// **'{count} صورة'**
   String photosCountValue(Object count);
 
   /// No description provided for @photoLimitPlace.
@@ -6113,7 +6113,7 @@ abstract class AppLocalizations {
   /// No description provided for @inspProposedTitle.
   ///
   /// In ar, this message translates to:
-  /// **'ميعاد مقترح من الشركة'**
+  /// **'ميعاد مقترح من الورشة'**
   String get inspProposedTitle;
 
   /// No description provided for @inspProposedLine.
@@ -6161,13 +6161,13 @@ abstract class AppLocalizations {
   /// No description provided for @inspEngineerComing.
   ///
   /// In ar, this message translates to:
-  /// **'مهندس الشركة هيوصلك في الميعاد ده.'**
+  /// **'مهندس الورشة هيوصلك في الميعاد ده.'**
   String get inspEngineerComing;
 
   /// No description provided for @inspAwaitingCompany.
   ///
   /// In ar, this message translates to:
-  /// **'في انتظار تأكيد الشركة للميعاد.'**
+  /// **'في انتظار تأكيد الورشة للميعاد.'**
   String get inspAwaitingCompany;
 
   /// No description provided for @inspChangeSlot.
@@ -6227,13 +6227,13 @@ abstract class AppLocalizations {
   /// No description provided for @inspChangedToast.
   ///
   /// In ar, this message translates to:
-  /// **'تم تغيير الميعاد، والشركة هتأكده.'**
+  /// **'تم تغيير الميعاد، والورشة هتأكده.'**
   String get inspChangedToast;
 
   /// No description provided for @inspSentToast.
   ///
   /// In ar, this message translates to:
-  /// **'تم إرسال طلب المعاينة، والشركة هتأكد الميعاد.'**
+  /// **'تم إرسال طلب المعاينة، والورشة هتأكد الميعاد.'**
   String get inspSentToast;
 
   /// No description provided for @inspConfirmedToast.
@@ -6251,7 +6251,7 @@ abstract class AppLocalizations {
   /// No description provided for @inspMeasurementsToast.
   ///
   /// In ar, this message translates to:
-  /// **'وصلتنا مقاساتك، والشركة هتسعّر على أساسها.'**
+  /// **'وصلتنا مقاساتك، والورشة هتسعّر على أساسها.'**
   String get inspMeasurementsToast;
 
   /// No description provided for @dateNotSet.
@@ -6269,7 +6269,7 @@ abstract class AppLocalizations {
   /// No description provided for @inspLockedNote.
   ///
   /// In ar, this message translates to:
-  /// **'الميعاد قرب (أقل من ٢٤ ساعة) — كلّمنا في المحادثة والشركة هتعيد الجدولة.'**
+  /// **'الميعاد قرب (أقل من ٢٤ ساعة) — كلّمنا في المحادثة والورشة هتعيد الجدولة.'**
   String get inspLockedNote;
 
   /// No description provided for @inspSheetSubtitle.
@@ -6605,7 +6605,7 @@ abstract class AppLocalizations {
   /// No description provided for @complaintDescriptionShort.
   ///
   /// In ar, this message translates to:
-  /// **'اكتب ١٠ حروف على الأقل'**
+  /// **'اكتب ١٠ أحرف على الأقل'**
   String get complaintDescriptionShort;
 
   /// No description provided for @complaintOpen.
@@ -6809,7 +6809,7 @@ abstract class AppLocalizations {
   /// No description provided for @expertNotesCount.
   ///
   /// In ar, this message translates to:
-  /// **'{n} ملاحظات'**
+  /// **'{n} ملاحظة'**
   String expertNotesCount(Object n);
 
   /// No description provided for @expertYourReply.
@@ -7241,7 +7241,7 @@ abstract class AppLocalizations {
   /// No description provided for @authFieldPasswordHintSignup.
   ///
   /// In ar, this message translates to:
-  /// **'كلمة السر من ٨ أحرف'**
+  /// **'٨ أحرف على الأقل'**
   String get authFieldPasswordHintSignup;
 
   /// No description provided for @authForgotHeadline1.
@@ -7301,7 +7301,7 @@ abstract class AppLocalizations {
   /// No description provided for @authPasswordRule.
   ///
   /// In ar, this message translates to:
-  /// **'لازم 8 حروف على الأقل، وفيها رقم أو رمز'**
+  /// **'٨ أحرف على الأقل، وفيها رقم أو رمز'**
   String get authPasswordRule;
 
   /// No description provided for @authRememberedItLine.
@@ -7349,7 +7349,7 @@ abstract class AppLocalizations {
   /// No description provided for @authResetTitle.
   ///
   /// In ar, this message translates to:
-  /// **'كلمة السر جديد'**
+  /// **'كلمة السر الجديدة'**
   String get authResetTitle;
 
   /// No description provided for @authSavePasswordButton.
@@ -7475,7 +7475,7 @@ abstract class AppLocalizations {
   /// No description provided for @authVPasswordWeak.
   ///
   /// In ar, this message translates to:
-  /// **'كلمة السر لازم ٨ حروف على الأقل، وفيها رقم أو رمز'**
+  /// **'كلمة السر لازم ٨ أحرف على الأقل، وفيها رقم أو رمز'**
   String get authVPasswordWeak;
 
   /// No description provided for @authVPasswordsDiffer.
@@ -7499,19 +7499,19 @@ abstract class AppLocalizations {
   /// No description provided for @authERateLimit.
   ///
   /// In ar, this message translates to:
-  /// **'محاولات كتير. استنى شوية وجرب تاني'**
+  /// **'محاولات كتير. استنى شوية وجرّب تاني'**
   String get authERateLimit;
 
   /// No description provided for @authEOffline.
   ///
   /// In ar, this message translates to:
-  /// **'مفيش اتصال بالإنترنت. جرب تاني'**
+  /// **'مفيش اتصال بالإنترنت. جرّب تاني'**
   String get authEOffline;
 
   /// No description provided for @authEUnknown.
   ///
   /// In ar, this message translates to:
-  /// **'حصلت مشكلة. جرب تاني'**
+  /// **'حصلت مشكلة. جرّب تاني'**
   String get authEUnknown;
 
   /// No description provided for @authEEmailRegistered.
@@ -7523,7 +7523,7 @@ abstract class AppLocalizations {
   /// No description provided for @authEWeakPassword.
   ///
   /// In ar, this message translates to:
-  /// **'كلمة السر ضعيف. جرب كلمة السر أقوى'**
+  /// **'كلمة السر ضعيفة. جرّب كلمة سر أقوى'**
   String get authEWeakPassword;
 
   /// No description provided for @authEForgotSentOn.
@@ -7547,13 +7547,13 @@ abstract class AppLocalizations {
   /// No description provided for @authESendFailed.
   ///
   /// In ar, this message translates to:
-  /// **'مش قادرين نبعت الإيميل دلوقتي. جرب تاني'**
+  /// **'مش قادرين نبعت الإيميل دلوقتي. جرّب تاني'**
   String get authESendFailed;
 
   /// No description provided for @authEWrongCode.
   ///
   /// In ar, this message translates to:
-  /// **'الكود غلط. جرب تاني'**
+  /// **'الكود غلط. جرّب تاني'**
   String get authEWrongCode;
 
   /// No description provided for @authECodeExpired.
@@ -7565,7 +7565,7 @@ abstract class AppLocalizations {
   /// No description provided for @authETooManyOtp.
   ///
   /// In ar, this message translates to:
-  /// **'محاولات كتير. استنى دقيقة وجرب تاني'**
+  /// **'محاولات كتير. استنى دقيقة وجرّب تاني'**
   String get authETooManyOtp;
 
   /// No description provided for @authELinkExpired.
@@ -7577,13 +7577,13 @@ abstract class AppLocalizations {
   /// No description provided for @authEPasswordRejected.
   ///
   /// In ar, this message translates to:
-  /// **'كلمة السر مرفوض. جرب كلمة السر تاني'**
+  /// **'كلمة السر مرفوضة. جرّب كلمة سر تانية'**
   String get authEPasswordRejected;
 
   /// No description provided for @authESamePassword.
   ///
   /// In ar, this message translates to:
-  /// **'كلمة السر الجديد لازم يختلف عن القديم'**
+  /// **'كلمة السر الجديدة لازم تختلف عن القديمة'**
   String get authESamePassword;
 
   /// No description provided for @authESessionEnded.
@@ -7601,13 +7601,13 @@ abstract class AppLocalizations {
   /// No description provided for @inspectionRescheduledToast.
   ///
   /// In ar, this message translates to:
-  /// **'تم تغيير الميعاد، والشركة هتأكده.'**
+  /// **'تم تغيير الميعاد، والورشة هتأكده.'**
   String get inspectionRescheduledToast;
 
   /// No description provided for @inspectionRequestedToast.
   ///
   /// In ar, this message translates to:
-  /// **'تم إرسال طلب المعاينة، والشركة هتأكد الميعاد.'**
+  /// **'تم إرسال طلب المعاينة، والورشة هتأكد الميعاد.'**
   String get inspectionRequestedToast;
 
   /// No description provided for @inspectionTimeConfirmedToast.
@@ -7619,7 +7619,7 @@ abstract class AppLocalizations {
   /// No description provided for @inspectionMeasuresReceivedToast.
   ///
   /// In ar, this message translates to:
-  /// **'وصلتنا مقاساتك، والشركة هتسعّر على أساسها.'**
+  /// **'وصلتنا مقاساتك، والورشة هتسعّر على أساسها.'**
   String get inspectionMeasuresReceivedToast;
 
   /// No description provided for @inspectionMeasuresSaveFailedToast.
@@ -7699,6 +7699,690 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اقفل'**
   String get sheetClose;
+
+  /// No description provided for @measurementsCountZero.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش مقاسات'**
+  String measurementsCountZero(String count);
+
+  /// No description provided for @measurementsCountOne.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقاس واحد'**
+  String get measurementsCountOne;
+
+  /// No description provided for @measurementsCountTwo.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقاسان'**
+  String measurementsCountTwo(String count);
+
+  /// No description provided for @measurementsCountFew.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} مقاسات'**
+  String measurementsCountFew(String count);
+
+  /// No description provided for @measurementsCountMany.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} مقاسًا'**
+  String measurementsCountMany(String count);
+
+  /// No description provided for @measurementsCountRest.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} مقاس'**
+  String measurementsCountRest(String count);
+
+  /// No description provided for @itemsCountZero.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش بنود'**
+  String itemsCountZero(String count);
+
+  /// No description provided for @itemsCountOne.
+  ///
+  /// In ar, this message translates to:
+  /// **'بند واحد'**
+  String get itemsCountOne;
+
+  /// No description provided for @itemsCountTwo.
+  ///
+  /// In ar, this message translates to:
+  /// **'بندان'**
+  String itemsCountTwo(String count);
+
+  /// No description provided for @itemsCountFew.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} بنود'**
+  String itemsCountFew(String count);
+
+  /// No description provided for @itemsCountMany.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} بندًا'**
+  String itemsCountMany(String count);
+
+  /// No description provided for @itemsCountRest.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} بند'**
+  String itemsCountRest(String count);
+
+  /// No description provided for @notesCountZero.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش ملاحظات'**
+  String notesCountZero(String count);
+
+  /// No description provided for @notesCountOne.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة واحدة'**
+  String get notesCountOne;
+
+  /// No description provided for @notesCountTwo.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظتان'**
+  String notesCountTwo(String count);
+
+  /// No description provided for @notesCountFew.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} ملاحظات'**
+  String notesCountFew(String count);
+
+  /// No description provided for @notesCountMany.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} ملاحظة'**
+  String notesCountMany(String count);
+
+  /// No description provided for @notesCountRest.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} ملاحظة'**
+  String notesCountRest(String count);
+
+  /// No description provided for @expertNotesCountZero.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش ملاحظات'**
+  String expertNotesCountZero(String n);
+
+  /// No description provided for @expertNotesCountOne.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة واحدة'**
+  String get expertNotesCountOne;
+
+  /// No description provided for @expertNotesCountTwo.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظتان'**
+  String expertNotesCountTwo(String n);
+
+  /// No description provided for @expertNotesCountFew.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n} ملاحظات'**
+  String expertNotesCountFew(String n);
+
+  /// No description provided for @expertNotesCountMany.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n} ملاحظة'**
+  String expertNotesCountMany(String n);
+
+  /// No description provided for @expertNotesCountRest.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n} ملاحظة'**
+  String expertNotesCountRest(String n);
+
+  /// No description provided for @prodStagePhotosZero.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش صور'**
+  String prodStagePhotosZero(String count);
+
+  /// No description provided for @prodStagePhotosOne.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة واحدة'**
+  String get prodStagePhotosOne;
+
+  /// No description provided for @prodStagePhotosTwo.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورتان'**
+  String prodStagePhotosTwo(String count);
+
+  /// No description provided for @prodStagePhotosFew.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} صور'**
+  String prodStagePhotosFew(String count);
+
+  /// No description provided for @prodStagePhotosMany.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} صورة'**
+  String prodStagePhotosMany(String count);
+
+  /// No description provided for @prodStagePhotosRest.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} صورة'**
+  String prodStagePhotosRest(String count);
+
+  /// No description provided for @photosCountValueZero.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش صور'**
+  String photosCountValueZero(String count);
+
+  /// No description provided for @photosCountValueOne.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة واحدة'**
+  String get photosCountValueOne;
+
+  /// No description provided for @photosCountValueTwo.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورتان'**
+  String photosCountValueTwo(String count);
+
+  /// No description provided for @photosCountValueFew.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} صور'**
+  String photosCountValueFew(String count);
+
+  /// No description provided for @photosCountValueMany.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} صورة'**
+  String photosCountValueMany(String count);
+
+  /// No description provided for @photosCountValueRest.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} صورة'**
+  String photosCountValueRest(String count);
+
+  /// No description provided for @addPhotosCountOne.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة صورة واحدة'**
+  String get addPhotosCountOne;
+
+  /// No description provided for @addPhotosCountTwo.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة صورتين'**
+  String addPhotosCountTwo(String count);
+
+  /// No description provided for @addPhotosCountFew.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة {count} صور'**
+  String addPhotosCountFew(String count);
+
+  /// No description provided for @addPhotosCountMany.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة {count} صورة'**
+  String addPhotosCountMany(String count);
+
+  /// No description provided for @addPhotosCountRest.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة {count} صورة'**
+  String addPhotosCountRest(String count);
+
+  /// No description provided for @photoLimitPlaceOne.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسموح بصورة واحدة للمكان'**
+  String get photoLimitPlaceOne;
+
+  /// No description provided for @photoLimitPlaceTwo.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسموح بصورتين للمكان'**
+  String photoLimitPlaceTwo(String count);
+
+  /// No description provided for @photoLimitPlaceFew.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسموح بـ{count} صور للمكان'**
+  String photoLimitPlaceFew(String count);
+
+  /// No description provided for @photoLimitPlaceMany.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسموح بـ{count} صورة للمكان'**
+  String photoLimitPlaceMany(String count);
+
+  /// No description provided for @photoLimitPlaceRest.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسموح بـ{count} صورة للمكان'**
+  String photoLimitPlaceRest(String count);
+
+  /// No description provided for @spacePhotoLimitOne.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسموح بصورة واحدة للمكان.'**
+  String get spacePhotoLimitOne;
+
+  /// No description provided for @spacePhotoLimitTwo.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسموح بصورتين للمكان.'**
+  String spacePhotoLimitTwo(String count);
+
+  /// No description provided for @spacePhotoLimitFew.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسموح بـ{count} صور للمكان.'**
+  String spacePhotoLimitFew(String count);
+
+  /// No description provided for @spacePhotoLimitMany.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسموح بـ{count} صورة للمكان.'**
+  String spacePhotoLimitMany(String count);
+
+  /// No description provided for @spacePhotoLimitRest.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسموح بـ{count} صورة للمكان.'**
+  String spacePhotoLimitRest(String count);
+
+  /// No description provided for @photoLimitRequestOne.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسموح بصورة واحدة للطلب'**
+  String get photoLimitRequestOne;
+
+  /// No description provided for @photoLimitRequestTwo.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسموح بصورتين للطلب'**
+  String photoLimitRequestTwo(String count);
+
+  /// No description provided for @photoLimitRequestFew.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسموح بـ{count} صور للطلب'**
+  String photoLimitRequestFew(String count);
+
+  /// No description provided for @photoLimitRequestMany.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسموح بـ{count} صورة للطلب'**
+  String photoLimitRequestMany(String count);
+
+  /// No description provided for @photoLimitRequestRest.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسموح بـ{count} صورة للطلب'**
+  String photoLimitRequestRest(String count);
+
+  /// No description provided for @piecesLabelZero.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش قطع'**
+  String piecesLabelZero(String count);
+
+  /// No description provided for @piecesLabelOne.
+  ///
+  /// In ar, this message translates to:
+  /// **'قطعة واحدة'**
+  String get piecesLabelOne;
+
+  /// No description provided for @piecesLabelTwo.
+  ///
+  /// In ar, this message translates to:
+  /// **'قطعتان'**
+  String piecesLabelTwo(String count);
+
+  /// No description provided for @piecesLabelFew.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} قطع'**
+  String piecesLabelFew(String count);
+
+  /// No description provided for @piecesLabelMany.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} قطعة'**
+  String piecesLabelMany(String count);
+
+  /// No description provided for @piecesLabelRest.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} قطعة'**
+  String piecesLabelRest(String count);
+
+  /// No description provided for @pieceLabelZero.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش قطع'**
+  String pieceLabelZero(String count);
+
+  /// No description provided for @pieceLabelOne.
+  ///
+  /// In ar, this message translates to:
+  /// **'قطعة واحدة'**
+  String pieceLabelOne(String count);
+
+  /// No description provided for @pieceLabelTwo.
+  ///
+  /// In ar, this message translates to:
+  /// **'قطعتان'**
+  String pieceLabelTwo(String count);
+
+  /// No description provided for @pieceLabelFew.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} قطع'**
+  String pieceLabelFew(String count);
+
+  /// No description provided for @pieceLabelMany.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} قطعة'**
+  String pieceLabelMany(String count);
+
+  /// No description provided for @pieceLabelRest.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} قطعة'**
+  String pieceLabelRest(String count);
+
+  /// No description provided for @clausesCountZero.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش بنود'**
+  String clausesCountZero(String count);
+
+  /// No description provided for @clausesCountOne.
+  ///
+  /// In ar, this message translates to:
+  /// **'بند واحد'**
+  String get clausesCountOne;
+
+  /// No description provided for @clausesCountTwo.
+  ///
+  /// In ar, this message translates to:
+  /// **'بندان'**
+  String clausesCountTwo(String count);
+
+  /// No description provided for @clausesCountFew.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} بنود'**
+  String clausesCountFew(String count);
+
+  /// No description provided for @clausesCountMany.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} بندًا'**
+  String clausesCountMany(String count);
+
+  /// No description provided for @clausesCountRest.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} بند'**
+  String clausesCountRest(String count);
+
+  /// No description provided for @warrantiesCountZero.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش ضمانات'**
+  String warrantiesCountZero(String active, String total);
+
+  /// No description provided for @warrantiesCountOne.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضمان واحد، {active} ساري'**
+  String warrantiesCountOne(String active);
+
+  /// No description provided for @warrantiesCountTwo.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضمانان، {active} ساري'**
+  String warrantiesCountTwo(String active, String total);
+
+  /// No description provided for @warrantiesCountFew.
+  ///
+  /// In ar, this message translates to:
+  /// **'{total} ضمانات، {active} ساري'**
+  String warrantiesCountFew(String active, String total);
+
+  /// No description provided for @warrantiesCountMany.
+  ///
+  /// In ar, this message translates to:
+  /// **'{total} ضمانًا، {active} ساري'**
+  String warrantiesCountMany(String active, String total);
+
+  /// No description provided for @warrantiesCountRest.
+  ///
+  /// In ar, this message translates to:
+  /// **'{total} ضمان، {active} ساري'**
+  String warrantiesCountRest(String active, String total);
+
+  /// No description provided for @quoteCountLabelZero.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش عروض'**
+  String quoteCountLabelZero(String count);
+
+  /// No description provided for @quoteCountLabelOne.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض واحد'**
+  String get quoteCountLabelOne;
+
+  /// No description provided for @quoteCountLabelTwo.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرضان'**
+  String quoteCountLabelTwo(String count);
+
+  /// No description provided for @quoteCountLabelFew.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} عروض'**
+  String quoteCountLabelFew(String count);
+
+  /// No description provided for @quoteCountLabelMany.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} عرضًا'**
+  String quoteCountLabelMany(String count);
+
+  /// No description provided for @quoteCountLabelRest.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} عرض'**
+  String quoteCountLabelRest(String count);
+
+  /// No description provided for @quoteSeveralHintOne.
+  ///
+  /// In ar, this message translates to:
+  /// **'فيه عرض واحد لك — ده العرض رقم {index}'**
+  String quoteSeveralHintOne(String index);
+
+  /// No description provided for @quoteSeveralHintTwo.
+  ///
+  /// In ar, this message translates to:
+  /// **'فيه عرضان لك — ده العرض رقم {index}'**
+  String quoteSeveralHintTwo(String count, String index);
+
+  /// No description provided for @quoteSeveralHintFew.
+  ///
+  /// In ar, this message translates to:
+  /// **'فيه {count} عروض لك — ده العرض رقم {index}'**
+  String quoteSeveralHintFew(String count, String index);
+
+  /// No description provided for @quoteSeveralHintMany.
+  ///
+  /// In ar, this message translates to:
+  /// **'فيه {count} عرضًا لك — ده العرض رقم {index}'**
+  String quoteSeveralHintMany(String count, String index);
+
+  /// No description provided for @quoteSeveralHintRest.
+  ///
+  /// In ar, this message translates to:
+  /// **'فيه {count} عرض لك — ده العرض رقم {index}'**
+  String quoteSeveralHintRest(String count, String index);
+
+  /// No description provided for @unitsEachHasContractOne.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب فيه وحدة واحدة، لكل وحدة عقدها.'**
+  String get unitsEachHasContractOne;
+
+  /// No description provided for @unitsEachHasContractTwo.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب فيه وحدتان، لكل وحدة عقدها.'**
+  String unitsEachHasContractTwo(String count);
+
+  /// No description provided for @unitsEachHasContractFew.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب فيه {count} وحدات، لكل وحدة عقدها.'**
+  String unitsEachHasContractFew(String count);
+
+  /// No description provided for @unitsEachHasContractMany.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب فيه {count} وحدة، لكل وحدة عقدها.'**
+  String unitsEachHasContractMany(String count);
+
+  /// No description provided for @unitsEachHasContractRest.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب فيه {count} وحدة، لكل وحدة عقدها.'**
+  String unitsEachHasContractRest(String count);
+
+  /// No description provided for @minutesAgoZero.
+  ///
+  /// In ar, this message translates to:
+  /// **'من شوية'**
+  String get minutesAgoZero;
+
+  /// No description provided for @minutesAgoOne.
+  ///
+  /// In ar, this message translates to:
+  /// **'من دقيقة'**
+  String get minutesAgoOne;
+
+  /// No description provided for @minutesAgoTwo.
+  ///
+  /// In ar, this message translates to:
+  /// **'من دقيقتين'**
+  String get minutesAgoTwo;
+
+  /// No description provided for @minutesAgoFew.
+  ///
+  /// In ar, this message translates to:
+  /// **'من {count} دقايق'**
+  String minutesAgoFew(String count);
+
+  /// No description provided for @minutesAgoMany.
+  ///
+  /// In ar, this message translates to:
+  /// **'من {count} دقيقة'**
+  String minutesAgoMany(String count);
+
+  /// No description provided for @minutesAgoRest.
+  ///
+  /// In ar, this message translates to:
+  /// **'من {count} دقيقة'**
+  String minutesAgoRest(String count);
+
+  /// No description provided for @oneRoomFieldsZero.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوضة واحدة · مفيش حقول'**
+  String get oneRoomFieldsZero;
+
+  /// No description provided for @oneRoomFieldsOne.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوضة واحدة · حقل واحد'**
+  String get oneRoomFieldsOne;
+
+  /// No description provided for @oneRoomFieldsTwo.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوضة واحدة · حقلان'**
+  String oneRoomFieldsTwo(String count);
+
+  /// No description provided for @oneRoomFieldsFew.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوضة واحدة · {count} حقول'**
+  String oneRoomFieldsFew(String count);
+
+  /// No description provided for @oneRoomFieldsMany.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوضة واحدة · {count} حقلًا'**
+  String oneRoomFieldsMany(String count);
+
+  /// No description provided for @oneRoomFieldsRest.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوضة واحدة · {count} حقل'**
+  String oneRoomFieldsRest(String count);
+
+  /// No description provided for @firstOfThreeOne.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفعة الأولى من دفعة واحدة · الإجمالي {total}'**
+  String firstOfThreeOne(String total);
+
+  /// No description provided for @firstOfThreeTwo.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفعة الأولى من دفعتين · الإجمالي {total}'**
+  String firstOfThreeTwo(String count, String total);
+
+  /// No description provided for @firstOfThreeFew.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفعة الأولى من {count} دفعات · الإجمالي {total}'**
+  String firstOfThreeFew(String count, String total);
+
+  /// No description provided for @firstOfThreeMany.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفعة الأولى من {count} دفعة · الإجمالي {total}'**
+  String firstOfThreeMany(String count, String total);
+
+  /// No description provided for @firstOfThreeRest.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفعة الأولى من {count} دفعة · الإجمالي {total}'**
+  String firstOfThreeRest(String count, String total);
+
+  /// No description provided for @languageSwitchLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير اللغة'**
+  String get languageSwitchLabel;
 }
 
 class _AppLocalizationsDelegate
