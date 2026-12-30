@@ -203,6 +203,8 @@ class OmranTabStrip extends StatelessWidget {
                 onTap: () => onChanged(i),
                 behavior: HitTestBehavior.opaque,
                 child: Container(
+                  // ٤٤ على الأقل: التاب كان ٣٤ وده أصغر من حد اللمس المريح.
+                  constraints: const BoxConstraints(minHeight: 44),
                   padding: const EdgeInsets.symmetric(vertical: AppSpace.s7),
                   decoration: BoxDecoration(
                     color: i == index ? AppColors.surface : Colors.transparent,
