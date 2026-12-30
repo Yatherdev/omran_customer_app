@@ -455,6 +455,115 @@ begin
   end if;
 end $$;
 
+
+-- ---------------------------------------------------------------------------
+-- ٤. المدفوعات الجزئية: المقبوض، الباقي، سقف الدفعة، والإثبات على التحويل.
+-- ---------------------------------------------------------------------------
+-- إعداد (بدور المالك، لأن RLS بيمنع أي كتابة مباشرة على order_payments).
+update public.order_payments set method = 'instapay'
+ where request_id = '33333333-3333-3333-3333-333333333333' and kind = 'deposit';
+
+select set_config('request.jwt.claim.sub',
+                  '22222222-2222-2222-2222-222222222222', true);
+select set_config('request.jwt.claims',
+                  '{"sub":"22222222-2222-2222-2222-222222222222"}', true);
+set local role authenticated;
+
+do $$
+declare
+  v_pay public.order_payments;
+  v_failed boolean := false;
+begin
+  select * into v_pay from public.order_payments
+   where request_id = '33333333-3333-3333-3333-333333333333' and kind = 'deposit';
+
+  -- تحويل من غير إثبات: ممنوع يتقفل.
+  begin
+    perform public.staff_mark_payment_paid(v_pay.id, 'instapay', 100);
+  exception when others then
+    v_failed := true;
+  end;
+  if not v_failed then
+    raise exception 'FAIL: تحويل من غير إثبات اتسجل';
+  end if;
+end $$;
+
+reset role;
+update public.order_payments set method = 'cash_at_workshop'
+ where request_id = '33333333-3333-3333-3333-333333333333' and kind = 'deposit';
+set local role authenticated;
+
+do $$
+declare
+  v_pay public.order_payments;
+  v_id uuid;
+  v_part numeric;
+  v_failed boolean;
+begin
+  select * into v_pay from public.order_payments
+   where request_id = '33333333-3333-3333-3333-333333333333' and kind = 'deposit';
+  v_id := v_pay.id;
+  v_part := round(v_pay.amount_egp / 2, 2);
+
+  -- قسط أول: الدفعة تفضل مستحقة بالباقي.
+  perform public.staff_mark_payment_paid(v_id, 'cash_at_workshop', v_part);
+  select * into v_pay from public.order_payments where id = v_id;
+  if v_pay.state <> 'due' then
+    raise exception 'FAIL: الدفعة الجزئية قفلت (state=%)', v_pay.state;
+  end if;
+  if v_pay.paid_egp <> v_part then
+    raise exception 'FAIL: المقبوض % بدل %', v_pay.paid_egp, v_part;
+  end if;
+
+  -- زيادة على الباقي: مرفوضة.
+  v_failed := false;
+  begin
+    perform public.staff_mark_payment_paid(v_id, 'cash_at_workshop',
+                                           v_pay.amount_egp);
+  exception when others then
+    v_failed := true;
+  end;
+  if not v_failed then
+    raise exception 'FAIL: مبلغ أكبر من الباقي اتقبل';
+  end if;
+
+  -- تاني قسط: يقفلها.
+  perform public.staff_mark_payment_paid(v_id, 'cash_at_workshop',
+                                         v_pay.amount_egp - v_part);
+  select * into v_pay from public.order_payments where id = v_id;
+  if v_pay.state <> 'paid' then
+    raise exception 'FAIL: الدفعة مقفلتش بعد آخر قسط (state=%)', v_pay.state;
+  end if;
+  if v_pay.paid_egp <> v_pay.amount_egp then
+    raise exception 'FAIL: المقبوض % والمطلوب %', v_pay.paid_egp, v_pay.amount_egp;
+  end if;
+end $$;
+
+-- العميل: المدفوع في رحلة الطلب جاي من paid_egp.
+reset role;
+select set_config('request.jwt.claim.sub',
+                  '11111111-1111-1111-1111-111111111111', true);
+select set_config('request.jwt.claims',
+                  '{"sub":"11111111-1111-1111-1111-111111111111"}', true);
+set local role authenticated;
+
+do $$
+declare
+  v jsonb;
+  v_paid numeric;
+  v_should numeric;
+begin
+  v := public.get_order_journey('33333333-3333-3333-3333-333333333333')::jsonb;
+  v_paid := coalesce((v -> 'cost' ->> 'paid_egp')::numeric, -1);
+  select coalesce(sum(paid_egp), 0) into v_should
+    from public.order_payments
+   where request_id = '33333333-3333-3333-3333-333333333333';
+  if v_paid <> v_should then
+    raise exception 'FAIL: رحلة الطلب بتقول مدفوع % والداتابيز %',
+      v_paid, v_should;
+  end if;
+end $$;
+
 reset role;
 
 rollback;

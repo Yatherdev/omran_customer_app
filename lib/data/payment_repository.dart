@@ -455,6 +455,7 @@ class OrderPaymentRow {
     required this.id,
     required this.kind,
     required this.amountEgp,
+    this.paidEgp = 0,
     required this.percent,
     required this.state,
     required this.rejectReason,
@@ -466,7 +467,18 @@ class OrderPaymentRow {
   final String id;
   final String kind;
   final double amountEgp;
+
+  /// المقبوض على الدفعة. أقل من [amountEgp] = دفع جزئي، والدفعة لسه مستحقة
+  /// بالباقي.
+  final double paidEgp;
   final int? percent;
+
+  /// الباقي على الدفعة بعد اللي اتقبض.
+  double get remainingEgp =>
+      (amountEgp - paidEgp).clamp(0, amountEgp).toDouble();
+
+  /// دفع جزء ومش باقي كله: العميل لازم يشوف الباقي عليه.
+  bool get isPartlyPaid => paidEgp > 0 && paidEgp < amountEgp;
   final String state;
   final String? rejectReason;
   final bool dueNow;
@@ -477,6 +489,11 @@ class OrderPaymentRow {
     id: j['id'] as String? ?? '',
     kind: j['kind'] as String? ?? '',
     amountEgp: asDouble(j['amount_egp'], 0),
+    // سيرفر قديم من غير paid_egp: المدفوعة بتتحسب كاملة، والمستحقة صفر.
+    paidEgp: asDoubleOrNull(j['paid_egp']) ??
+        ((j['state'] as String? ?? '') == 'paid'
+            ? asDouble(j['amount_egp'], 0)
+            : 0),
     percent: asIntOrNull(j['percent']),
     state: j['state'] as String? ?? 'due',
     rejectReason: (j['reject_reason'] as String?)?.trim(),

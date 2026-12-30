@@ -283,6 +283,16 @@ class _DueRow extends StatelessWidget {
                         color: rejected ? AppColors.danger : AppColors.muted,
                       ),
                     ),
+                    if (row.isPartlyPaid) ...[
+                      const SizedBox(height: AppSpace.s3),
+                      Text(
+                        AppLocalizations.of(context).paymentRemaining(
+                          row.titleAr,
+                          f.egp(row.remainingEgp),
+                        ),
+                        style: text.caption.copyWith(color: AppColors.heading),
+                      ),
+                    ],
                   ],
                 ),
               ),

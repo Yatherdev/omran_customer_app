@@ -4788,4 +4788,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get languageSwitchLabel => 'Change language';
+
+  @override
+  String paymentRemaining(String kind, String amount) {
+    return '$amount still due on $kind';
+  }
 }

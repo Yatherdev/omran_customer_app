@@ -4689,4 +4689,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get languageSwitchLabel => 'تغيير اللغة';
+
+  @override
+  String paymentRemaining(String kind, String amount) {
+    return 'المتبقي من $kind: $amount';
+  }
 }

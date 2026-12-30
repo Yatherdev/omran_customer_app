@@ -2642,5 +2642,9 @@
         "type": "String"
       }
     }
+  },
+  "paymentRemaining": "المتبقي من {kind}: {amount}",
+  "@paymentRemaining": {
+    "placeholders": {"kind": {"type": "String"}, "amount": {"type": "String"}}
   }
 }

@@ -2744,5 +2744,9 @@
   },
   "languageSwitchLabel": "Change language",
   "oneMinuteAgo": "1 minute ago",
-  "twoMinutesAgo": "2 minutes ago"
+  "twoMinutesAgo": "2 minutes ago",
+  "paymentRemaining": "{amount} still due on {kind}",
+  "@paymentRemaining": {
+    "placeholders": {"kind": {"type": "String"}, "amount": {"type": "String"}}
+  }
 }

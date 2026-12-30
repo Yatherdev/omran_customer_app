@@ -8383,6 +8383,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تغيير اللغة'**
   String get languageSwitchLabel;
+
+  /// No description provided for @paymentRemaining.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتبقي من {kind}: {amount}'**
+  String paymentRemaining(String kind, String amount);
 }
 
 class _AppLocalizationsDelegate
