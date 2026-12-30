@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 
 import 'auth_repository.dart';
 import 'realtime_db_tick.dart';
+import '../core/app_failure.dart';
 import '../core/payment_names.dart';
 import '../core/json_num.dart';
 
@@ -15,6 +16,25 @@ class PaymentRepository {
   PaymentRepository(this._client);
 
   final SupabaseClient _client;
+
+  /// مبلغ جاي من رد السيرفر. مش موجود أو مش رقم = فشل مفهوم بيتعرض للعميل،
+  /// مش `!` بينفجر بعد ما الدفع خلص. صفر أو رقم مخترع أسوأ من الرسالة دي.
+  static double amountOrFail(Object? raw, String field) {
+    final double? value = asDoubleOrNull(raw);
+    if (value == null) throw amountUnreadable(field);
+    return value;
+  }
+
+  /// الفشل اللي بيتعرض لما مبلغ في رد السيرفر مش مقروء.
+  static AppFailure amountUnreadable(String field) => AppFailure(
+    kind: AppFailureKind.server,
+    message: 'مش قادرين نقرأ المبلغ من السيرفر — جرّب تاني.',
+    messageEn: "We couldn't read the amount from the server. Please try again.",
+    code: 'SRV',
+    operation: 'read_amount',
+    technical: 'unreadable amount: $field',
+    retryable: true,
+  );
 
   // models
 
@@ -144,14 +164,7 @@ class PaymentRepository {
       params: {'p_version_id': versionId, 'p_method': method, 'p_terms': terms},
     );
     final m = Map<String, dynamic>.from(res as Map);
-    return SubmitOrderResult(
-      orderId: m['order_id'] as String,
-      paymentId: m['payment_id'] as String,
-      deposit: asNum(m['deposit'])!.toDouble(),
-      balance: m['balance'] == null ? null : asNum(m['balance'])!.toDouble(),
-      method: m['method'] as String? ?? method,
-      idempotent: m['idempotent'] as bool? ?? false,
-    );
+    return SubmitOrderResult.fromJson(m, fallbackMethod: method);
   }
 
   /// Upload proof bytes to payment-proofs, then register via RPC.
@@ -378,6 +391,25 @@ class SubmitOrderResult {
     required this.idempotent,
   });
 
+  /// بيقرا رد submit_order. المبالغ بتتقرا بأمان: العميل هنا لسه دافع وضاغط
+  /// تأكيد، فمبلغ مش مقروء لازم يبقى رسالة مفهومة، مش انهيار في وشه.
+  factory SubmitOrderResult.fromJson(
+    Map<String, dynamic> m, {
+    String fallbackMethod = '',
+  }) {
+    final Object? rawBalance = m['balance'];
+    return SubmitOrderResult(
+      orderId: m['order_id'] as String,
+      paymentId: m['payment_id'] as String,
+      deposit: PaymentRepository.amountOrFail(m['deposit'], 'deposit'),
+      balance: rawBalance == null
+          ? null
+          : PaymentRepository.amountOrFail(rawBalance, 'balance'),
+      method: m['method'] as String? ?? fallbackMethod,
+      idempotent: m['idempotent'] as bool? ?? false,
+    );
+  }
+
   final String orderId;
   final String paymentId;
   final double deposit;
@@ -407,7 +439,7 @@ class OrderPayment {
     id: j['id'] as String,
     requestId: j['request_id'] as String,
     kind: j['kind'] as String,
-    amountEgp: asNum(j['amount_egp'])!.toDouble(),
+    amountEgp: PaymentRepository.amountOrFail(j['amount_egp'], 'amount_egp'),
     method: j['method'] as String?,
     state: j['state'] as String,
   );
