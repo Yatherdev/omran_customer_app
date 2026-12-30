@@ -211,7 +211,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             child: TextButton(
               onPressed: _loading ? null : () => context.push('/auth/forgot'),
               style: TextButton.styleFrom(
-                minimumSize: Size.zero,
+                // ٤٤ على الأقل: اللينك كان ٢٣ ارتفاع، وصعب يتلمس.
+                minimumSize: const Size(0, 44),
                 padding: EdgeInsets.zero,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
