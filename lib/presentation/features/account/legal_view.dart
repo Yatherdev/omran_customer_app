@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/legal/legal_doc.dart';
+import '../../../core/legal/legal_localized.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/screen_labels.dart';
 import '../../../l10n/app_localizations.dart';
@@ -16,11 +17,13 @@ class OmranLegalView extends StatefulWidget {
   const OmranLegalView({
     super.key,
     required this.doc,
-    this.updatedLabel = kLegalLastUpdated,
+    this.updatedLabel,
   });
 
   final LegalDoc doc;
-  final String updatedLabel;
+
+  /// آخر تحديث بلغة القارئ. null = حسب لغة الواجهة.
+  final String? updatedLabel;
 
   @override
   State<OmranLegalView> createState() => _OmranLegalViewState();
@@ -173,7 +176,9 @@ class _OmranLegalViewState extends State<OmranLegalView> {
               const SizedBox(height: AppSpace.s24),
               Center(
                 child: Text(
-                  widget.updatedLabel,
+                  widget.updatedLabel ??
+                      legalLastUpdatedFor(
+                          AppLocalizations.of(context).localeName),
                   style: text.caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.muted),
                   textAlign: TextAlign.center,
                 ),

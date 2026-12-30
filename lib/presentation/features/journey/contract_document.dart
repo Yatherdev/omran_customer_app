@@ -194,8 +194,10 @@ class ContractDocumentData {
       deposit: asDoubleOrNull(c['deposit_egp']),
       balance: asDoubleOrNull(c['balance_egp']),
       instalments: instalments,
-      companyName: companyName.trim().isEmpty ? WorkshopInfo.name : companyName,
-      companyAddress: WorkshopInfo.address,
+      // الاسم والعنوان على الورقة بلغة القارئ، زي البنود بالظبط.
+      companyName: _companyNameFor(companyName, isArabic: formats.isArabic),
+      companyAddress:
+          formats.isArabic ? WorkshopInfo.address : WorkshopInfo.addressEn,
       companyPhone1: WorkshopInfo.phone1,
       companyPhone2: WorkshopInfo.phone2,
     );
@@ -235,6 +237,14 @@ String _paymentStateKey(Map<dynamic, dynamic> p) {
 
 /// نص البنود في القاعدة سطر لكل بند. لو جاء كتلة واحدة، بيفضل بند واحد
 /// طويل — والورقة بتلفّه، مش بتقصّه.
+/// اسم الشركة على العقد بلغة القارئ: الإنجليزي لو الاسم المخزّن عربي أو
+/// فاضي، والعربي زي ما هو.
+String _companyNameFor(String fromConfig, {required bool isArabic}) {
+  final v = fromConfig.trim();
+  if (v.isNotEmpty && (isArabic || !hasArabicLetters(v))) return v;
+  return isArabic ? WorkshopInfo.name : WorkshopInfo.nameEn;
+}
+
 List<String> _clauses(String terms) {
   if (terms.isEmpty) return const [];
   final out = <String>[];

@@ -296,7 +296,7 @@ class _Footer extends StatelessWidget {
     ].join(' / ');
     // اسم الشركة مش هنا: بيظهر مرة واحدة في الترويسة. الفوتر: العنوان
     // والتليفون بس، بنفس الفواصل.
-    final line = d.companyAddress +
+    final line = d.companyAddressFor(AppLocalizations.of(context)) +
         (phones.isEmpty
             ? ''
             : AppLocalizations.of(context).docPhoneSuffix(phones));

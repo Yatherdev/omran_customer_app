@@ -6,6 +6,12 @@ abstract final class WorkshopInfo {
   static const String hours =
       'من ٩ صباحًا حتى ٨ مساءً، من السبت إلى الخميس، والجمعة أجازة';
 
+  /// نفس البيانات بالإنجليزي للعميل الأجنبي: الاسم والعنوان والمواعيد.
+  /// العربي فوق هو الأصل، وده نسخة جنبه مش بديل عنه.
+  static const String nameEn = 'Omran Furniture and Manufacturing';
+  static const String addressEn = 'Gamasa coastal road, El Rawda, Talkha, Dakahlia';
+  static const String hoursEn = '9 am to 8 pm, Saturday to Thursday. Friday is a day off';
+
   /// الأرقام زي ما تظهر للعميل (أرقام عربية).
   static const String phone1 = '01507116315';
   static const String phone2 = '01065757773';

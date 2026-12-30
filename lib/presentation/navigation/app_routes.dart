@@ -2,10 +2,9 @@
 // في app.dart، والمسارات هنا عشان الملف يفضل مقروء.
 import 'package:go_router/go_router.dart';
 
-import '../../core/legal/legal_privacy.dart';
-import '../../core/legal/legal_replacement_warranty.dart';
-import '../../core/legal/legal_terms.dart';
+import '../../core/legal/legal_localized.dart';
 import '../../data/payment_repository.dart';
+import '../../l10n/app_localizations.dart';
 import '../features/account/account_hub_screen.dart';
 import '../features/account/about_legal_screens.dart';
 import '../features/account/complaint_screen.dart';
@@ -373,28 +372,36 @@ List<RouteBase> appRoutes() => [
         ),
       ),
       GoRoute(path: '/account/about', builder: (_, __) => const AboutScreen()),
+      // الصفحات التلاتة بتاخد الوثيقة بلغة الواجهة، والعنوان من الترجمة.
       GoRoute(
         path: '/account/legal/replacement',
-        builder: (_, __) => const LegalScreen(
-          title: 'سياسة الاستبدال',
-          doc: legalReplacementWarrantyDoc,
-        ),
+        builder: (context, __) {
+          final l10n = AppLocalizations.of(context);
+          return LegalScreen(
+            title: l10n.replacementPolicy,
+            doc: replacementWarrantyDocFor(l10n.localeName),
+          );
+        },
       ),
       GoRoute(
         path: '/account/legal/terms',
-        builder: (_, __) => const LegalScreen(
-          title: 'الشروط والأحكام',
-          doc: legalTermsDoc,
-          kind: LegalKind.terms,
-        ),
+        builder: (context, __) {
+          final l10n = AppLocalizations.of(context);
+          return LegalScreen(
+            title: l10n.termsAndConditions,
+            kind: LegalKind.terms,
+          );
+        },
       ),
       GoRoute(
         path: '/account/legal/privacy',
-        builder: (_, __) => const LegalScreen(
-          title: 'سياسة الخصوصية',
-          doc: legalPrivacyDoc,
-          kind: LegalKind.privacy,
-        ),
+        builder: (context, __) {
+          final l10n = AppLocalizations.of(context);
+          return LegalScreen(
+            title: l10n.privacyPolicy,
+            kind: LegalKind.privacy,
+          );
+        },
       ),
       StatefulShellRoute.indexedStack(
         builder: (_, __, shell) => HomeShell(navigationShell: shell),

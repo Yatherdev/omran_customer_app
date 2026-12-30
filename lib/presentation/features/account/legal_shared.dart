@@ -5,6 +5,7 @@ import '../../../core/legal/legal_content.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/screen_labels.dart';
+import '../../../core/workshop_info.dart';
 import '../../../core/ui_copy.dart';
 
 export '../../../core/legal/legal_content.dart';
@@ -34,7 +35,7 @@ class OmranLegalPage extends StatefulWidget {
     this.summary = const <String>[],
     this.summaryTitle,
     this.indexTitle,
-    this.footerOwner = 'عمران للأثاث والتصنيع',
+    this.footerOwner,
     this.onDownload,
     this.onPrint,
   });
@@ -53,7 +54,8 @@ class OmranLegalPage extends StatefulWidget {
   final List<String> summary;
   final String? summaryTitle;
   final String? indexTitle;
-  final String footerOwner;
+  /// اسم الشركة تحت الصفحة. null = حسب لغة الواجهة.
+  final String? footerOwner;
   final VoidCallback? onDownload;
   final VoidCallback? onPrint;
 
@@ -170,7 +172,10 @@ class _OmranLegalPageState extends State<OmranLegalPage> {
               _Footer(
                 updatedLabel: widget.updatedLabel,
                 versionLabel: widget.versionLabel,
-                owner: widget.footerOwner,
+                owner: widget.footerOwner ??
+                    (AppLocalizations.of(context).localeName == 'en'
+                        ? WorkshopInfo.nameEn
+                        : WorkshopInfo.name),
               ),
             ],
           ),

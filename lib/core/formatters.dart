@@ -234,6 +234,10 @@ AppLanguage appLanguageOf(String? languageCode) =>
 
 /// مجموعة الفورمات للغة واحدة. الشاشة بتعملها مرة واحدة من اللغة الحالية
 /// وبتعدّي عليها، عشان شاشة إنجليزي ما تسقطش على أرقام عربي بالغلط.
+/// فيه حروف عربي؟ بنستخدمها عشان نعرف النص اللي جاي من الداتابيز عربي
+/// ولا إنجليزي، قبل ما يتطبع على ورقة العميل الأجنبي.
+bool hasArabicLetters(String text) => RegExp(r'[\u0600-\u06FF]').hasMatch(text);
+
 class AppFormats {
   const AppFormats._(this.language);
 

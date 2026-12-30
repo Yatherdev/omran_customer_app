@@ -269,6 +269,23 @@ class QuoteDocumentData {
   /// للعربي زي ما هو.
   final List<String> termsEn;
 
+  /// اسم الشركة على الورقة بلغة القارئ: الإنجليزي لو المخزّن في القاعدة
+  /// عربي أو فاضي، والعربي زي ما هو.
+  String companyNameFor(AppLocalizations l10n) {
+    final isArabic = AppFormats.of(l10n.localeName).isArabic;
+    final v = companyName.trim();
+    if (v.isNotEmpty && (isArabic || !hasArabicLetters(v))) return v;
+    return isArabic ? WorkshopInfo.name : WorkshopInfo.nameEn;
+  }
+
+  /// عنوان الشركة على الورقة بلغة القارئ — نفس قاعدة الاسم.
+  String companyAddressFor(AppLocalizations l10n) {
+    final isArabic = AppFormats.of(l10n.localeName).isArabic;
+    final v = companyAddress.trim();
+    if (v.isNotEmpty && (isArabic || !hasArabicLetters(v))) return v;
+    return isArabic ? WorkshopInfo.address : WorkshopInfo.addressEn;
+  }
+
   /// البنود بلغة العميل: الإنجليزي لو موجود، وإلا العربي.
   List<String> termsFor(AppLocalizations l10n) {
     final isArabic = AppFormats.of(l10n.localeName).isArabic;

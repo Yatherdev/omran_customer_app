@@ -29,3 +29,17 @@ const legalContactSection = LegalSection(
     '• التواصل من خلال التطبيق متاح في أي وقت.',
   ],
 );
+
+/// تاريخ آخر تحديث الوثائق بالإنجليزي. الأرقام لاتينية زي باقي الإنجليزي.
+const String kLegalLastUpdatedEn = 'Last updated: 16 December 2026';
+
+/// قسم «التواصل» بالإنجليزي — نفس الأرقام والعنوان.
+const legalContactSectionEn = LegalSection(
+  title: 'Contact',
+  lines: <String>[
+    '• Phone: 01507116315 and 01065757773.',
+    '• Address: Gamasa coastal road, El Rawda, Talkha, Dakahlia.',
+    '• Working hours: 9 am to 8 pm, Saturday to Thursday. Friday is a day off.',
+    '• Contact through the app is available at any time.',
+  ],
+);
