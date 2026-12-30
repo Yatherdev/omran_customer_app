@@ -79,6 +79,10 @@ comment on table public.staff_login_attempts is
 
 alter table public.staff_login_attempts enable row level security;
 
+-- على سوبابيز الجداول الجديدة بتاخد صلاحيات anon/authenticated افتراضيًا؛
+-- الجدول ده للدوال بس (security definer)، فمفيش صلاحية مباشرة لأي دور عميل.
+revoke all on table public.staff_login_attempts from anon, authenticated;
+
 create index if not exists staff_login_attempts_username_at_idx
   on public.staff_login_attempts (username, at desc);
 create index if not exists staff_login_attempts_ip_at_idx
