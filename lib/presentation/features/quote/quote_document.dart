@@ -440,6 +440,7 @@ class QuoteDocument extends StatelessWidget {
     this.footKey,
     this.pageNumber,
     this.pageCount,
+    this.itemsScale = 1,
   });
 
   final QuoteDocumentData data;
@@ -463,6 +464,10 @@ class QuoteDocument extends StatelessWidget {
   /// رقم الصفحة وعددها في الـPDF، بيتحددوا بعد ما نعرف الوثيقة هتتقسم كام.
   final int? pageNumber;
   final int? pageCount;
+
+  /// تصغير صفوف البنود لوحدها لما الجدول مايلاقيش مكان في صفحة واحدة.
+  /// ١ = المقاس العادي. باقي الورقة ما بيتغيرش.
+  final double itemsScale;
 
   @override
   Widget build(BuildContext context) {
@@ -502,7 +507,11 @@ class QuoteDocument extends StatelessWidget {
               children: [
                 _SectionLabel(text: AppLocalizations.of(context).docItemsSection),
                 const SizedBox(height: 4.51),
-                _Items(items: d.items, total: d.total),
+                _Items(
+                  items: d.items,
+                  total: d.total,
+                  scale: itemsScale,
+                ),
               ],
             ),
           ),

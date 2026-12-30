@@ -32,12 +32,25 @@ class QuoteSheetKeys {
 /// وبلوك التوقيع اللي بيتحط في آخر صفحة.
 /// الورقة نفسها: نفس الشجرة بالحرف اللي بتترسم للتصدير، من غير ما تتعلّق
 /// بالـOverlay. التصدير بيرسمها مرة واحدة للقياس، ومرة لكل شريحة على حدة.
-Widget quoteSheetWidget(QuoteDocumentData doc, QuoteSheetKeys keys) =>
-    Positioned(left: -10000, top: 0, child: quoteSheetBody(doc, keys));
+Widget quoteSheetWidget(
+  QuoteDocumentData doc,
+  QuoteSheetKeys keys, {
+  double itemsScale = 1,
+}) =>
+    Positioned(
+      left: -10000,
+      top: 0,
+      child: quoteSheetBody(doc, keys, itemsScale: itemsScale),
+    );
 
-Widget _quoteSheetDocument(QuoteDocumentData doc, QuoteSheetKeys keys) =>
+Widget _quoteSheetDocument(
+  QuoteDocumentData doc,
+  QuoteSheetKeys keys, {
+  double itemsScale = 1,
+}) =>
     QuoteDocument(
       data: doc,
+      itemsScale: itemsScale,
       headKey: keys.headKey,
       dataKey: keys.dataKey,
       itemsKey: keys.itemsKey,
@@ -55,6 +68,7 @@ Widget quoteSheetBody(
   QuoteDocumentData doc,
   QuoteSheetKeys keys, {
   bool layer = true,
+  double itemsScale = 1,
 }) {
   return Directionality(
       textDirection: ui.TextDirection.rtl,
@@ -88,12 +102,14 @@ Widget quoteSheetBody(
                       key: keys.exportKey,
                       child: SizedBox(
                         width: kQuoteDocDesignWidth,
-                        child: _quoteSheetDocument(doc, keys),
+                        child: _quoteSheetDocument(doc, keys,
+                            itemsScale: itemsScale),
                       ),
                     )
                   : SizedBox(
                       width: kQuoteDocDesignWidth,
-                      child: _quoteSheetDocument(doc, keys),
+                      child: _quoteSheetDocument(doc, keys,
+                          itemsScale: itemsScale),
                     ),
             ),
           ),
@@ -127,6 +143,31 @@ Future<void> _waitForSheetImages(RenderObject root, {int maxFrames = 10}) async 
   }
 }
 
+/// ارتفاعات صفوف جدول البنود زي ما اترسمت بالظبط (بالبكسل المنطقي).
+/// القطع بين الصفحات بيحصل على حدود الصفوف، مش على متوسط محسوب.
+List<double> _itemRowHeights(RenderObject itemsRoot, int rows) {
+  RenderFlex? found;
+  void visit(RenderObject o) {
+    if (found != null) return;
+    if (o is RenderFlex && o.childCount == rows) {
+      found = o;
+      return;
+    }
+    o.visitChildren(visit);
+  }
+
+  visit(itemsRoot);
+  final flex = found;
+  if (flex == null) return const <double>[];
+  final heights = <double>[];
+  RenderBox? child = flex.firstChild;
+  while (child != null) {
+    heights.add(child.size.height);
+    child = flex.childAfter(child);
+  }
+  return heights;
+}
+
 Future<Uint8List> quotePdfBytes(
   BuildContext context,
   QuoteDocumentData doc,
@@ -137,7 +178,15 @@ Future<Uint8List> quotePdfBytes(
   final overlay = Overlay.of(context);
   final l10n = AppLocalizations.of(context);
   final formats = AppFormats.of(l10n.localeName);
-  final measure = OverlayEntry(builder: (_) => quoteSheetWidget(doc, keys));
+  // مقاس صفوف البنود بيتغير لو الجدول مش لاقي مكان في صفحة واحدة، فالورقة
+  // بتترسم من جديد بالمقاس الجديد قبل القياس.
+  final itemsScale = ValueNotifier<double>(1);
+  final measure = OverlayEntry(
+    builder: (_) => ValueListenableBuilder<double>(
+      valueListenable: itemsScale,
+      builder: (_, s, __) => quoteSheetWidget(doc, keys, itemsScale: s),
+    ),
+  );
   // (top, height, seq): الـseq بيضمن إن كل شريحة بتبعت إشعار جديد حتى لو
   // طلبت نفس المكان تاني، فالرسم بيتبني قبل التصوير.
   final win = ValueNotifier<({double top, double height, int seq})>(
@@ -170,8 +219,30 @@ Future<Uint8List> quotePdfBytes(
       return (top + box.size.height) * ratio;
     }
 
-    final headBottom = bottomOf(keys.headKey) ?? 0;
     final footTop = topOf(keys.footKey) ?? heightPx;
+    final footHeightPx = (footTop == heightPx ? 0.0 : heightPx - footTop);
+    final pageCapacity = quotePdfPageCapacity(
+      widthPx: widthPx,
+      footHeightPx: footHeightPx,
+    );
+    double itemsHeightPx() {
+      final box = keys.itemsKey.currentContext?.findRenderObject();
+      if (box is! RenderBox || !box.hasSize) return 0;
+      return box.size.height * ratio;
+    }
+
+    // جدول البنود لازم يركب صفحة واحدة. لو مش راكب، بنضيّق الصفوف بالتدريج
+    // لحد أرضية مقروءة (٠٫٨٨ من المقاس = حوالي ١٠٫٦ نقطة على الورق)، وبعد
+    // كده بس بيكمل على صفحة تانية.
+    const scales = <double>[1, 0.94, 0.88];
+    for (final s in scales) {
+      if (itemsHeightPx() <= pageCapacity) break;
+      itemsScale.value = s;
+      await WidgetsBinding.instance.endOfFrame;
+      await WidgetsBinding.instance.endOfFrame;
+    }
+
+    final headBottom = bottomOf(keys.headKey) ?? 0;
     // بدايات البلوكات: الصفحات بتتقطع بينهم، مش في نص أي بلوك.
     final cuts = <double>[
       for (final k in <GlobalKey>[
@@ -184,6 +255,41 @@ Future<Uint8List> quotePdfBytes(
       ])
         if (topOf(k) case final t?) t,
     ]..sort();
+
+    // لو الجدول أطول من صفحة كاملة حتى عند الأرضية: بيتقسم على صفحات عند
+    // حدود الصفوف، وكل جزء بيبدأ صفحة لوحده. مفيش حالة يتشال فيها.
+    final breakBefore = <double>{};
+    final itemsTop = topOf(keys.itemsKey);
+    final rows = doc.items.length;
+    if (itemsTop != null && rows > 0) {
+      final itemsRoot = keys.itemsKey.currentContext!.findRenderObject()!;
+      // ارتفاع الجدول نفسه (من غير المسافة اللي بعده).
+      final blockH = (itemsRoot as RenderBox).size.height * ratio;
+      if (blockH > pageCapacity) {
+        final rowHs = _itemRowHeights(itemsRoot, rows);
+        if (rowHs.length == rows) {
+          final totalRows = rowHs.fold<double>(0, (a, b) => a + b) * ratio;
+          final headerPx = blockH - totalRows;
+          var used = headerPx;
+          var acc = 0.0;
+          for (var i = 0; i < rows; i++) {
+            final h = rowHs[i] * ratio;
+            if (i > 0 && used + h > pageCapacity) {
+              final cut = itemsTop + headerPx + acc;
+              cuts.add(cut);
+              breakBefore.add(cut);
+              used = 0;
+              acc += h;
+              used += h;
+              continue;
+            }
+            used += h;
+            acc += h;
+          }
+          cuts.sort();
+        }
+      }
+    }
 
     // نافذة بارتفاع شريحة واحدة على نفس الورقة: الورقة بتترسم كاملة جوه
     // نافذة مقصوصة، فالمطلوب من المحرّك شريحة واحدة بس في المرة.
@@ -209,7 +315,8 @@ Future<Uint8List> quotePdfBytes(
                   maxHeight: size.height,
                   child: Transform.translate(
                     offset: Offset(0, -w.top),
-                    child: quoteSheetBody(doc, keys, layer: false),
+                    child: quoteSheetBody(doc, keys,
+                        layer: false, itemsScale: itemsScale.value),
                   ),
                 ),
               ),
@@ -241,6 +348,7 @@ Future<Uint8List> quotePdfBytes(
       headBottom: headBottom,
       footTop: footTop,
       cuts: cuts,
+      breakBefore: breakBefore,
       footerStyle: footerStyle,
       l10n: l10n,
       formats: formats,
@@ -249,6 +357,7 @@ Future<Uint8List> quotePdfBytes(
     window?.remove();
     if (measureMounted) measure.remove();
     win.dispose();
+    itemsScale.dispose();
   }
 }
 

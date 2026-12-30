@@ -401,11 +401,23 @@ class _OfferData extends StatelessWidget {
 
 // البنود: الاسم يمين، البيان في الوسط باهت، السعر شمال
 
+/// ارتفاع ترويسة جدول البنود (العنوان + الخط + المسافة) بالبكسل المنطقي.
+/// تصدير الـPDF بيستخدمه عشان يعرف قد إيه من البلوك صفوف وقد إيه ترويسة.
+const double kQuoteItemsHeaderHeight = 18.45;
+
 class _Items extends StatelessWidget {
-  const _Items({required this.items, required this.total});
+  const _Items({
+    required this.items,
+    required this.total,
+    this.scale = 1,
+  });
 
   final List<QuoteDocLine> items;
   final double total;
+
+  /// ١ = المقاس العادي. أقل من كده بيضيّق الصف والخط مع بعض لما الجدول
+  /// يحتاج صفحة كاملة وأكتر.
+  final double scale;
 
   @override
   Widget build(BuildContext context) {
@@ -440,8 +452,11 @@ class _Items extends StatelessWidget {
     required double amount,
     required bool last,
   }) {
+    // صف مضغوط: نفس الأعمدة ونفس القيم، حشو أقل وعمود سعر أضيق، عشان
+    // العشرين بند يركبوا في صفحة واحدة من غير ما الخط نفسه يصغر.
+    final fs = 9.0 * scale;
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 7),
+      padding: EdgeInsets.symmetric(vertical: 4 * scale),
       decoration: BoxDecoration(
         border: last
             ? null
@@ -451,13 +466,13 @@ class _Items extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Expanded(
-            flex: 5,
+            flex: 4,
             child: Text(
               title,
               textAlign: TextAlign.start,
               style: TextStyle(
                 fontFamily: AppText.sans,
-                fontSize: context.sizes.f(9),
+                fontSize: context.sizes.f(fs),
                 height: 1.269,
                 fontWeight: FontWeight.w600,
                 color: AppColors.heading,
@@ -473,14 +488,14 @@ class _Items extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontFamily: AppText.sans,
-                fontSize: context.sizes.f(9),
+                fontSize: context.sizes.f(fs),
                 height: 1.316,
                 color: AppColors.quietText,
               ),
             ),
           ),
           SizedBox(
-            width: 78,
+            width: 64,
             child: Directionality(
               textDirection: TextDirection.ltr,
               child: Text(
@@ -489,9 +504,12 @@ class _Items extends StatelessWidget {
                   amount,
                 ),
                 textAlign: TextAlign.start,
+                maxLines: 1,
+                softWrap: false,
                 style: TextStyle(
                   fontFamily: AppText.sans,
-                  fontSize: context.sizes.f(10.5),
+                  fontSize: context.sizes.f(9.5 * scale),
+                  height: 1.2,
                   fontWeight: FontWeight.w400,
                   color: AppColors.heading,
                 ),

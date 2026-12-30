@@ -22,6 +22,16 @@ const double kQuotePdfMarginPt = 56.7;
 /// المسافة بين آخر بلوك والفوتر، بالبكسل في صورة الورقة.
 const double _kPageGapPx = 10;
 
+/// قد إيه من الورقة بياخده المحتوى في صفحة كاملة (بعد الفوتر والمسافة).
+/// التصدير بيستخدمه عشان يعرف الجدول محتاج صفحة لوحده ولا لأ.
+double quotePdfPageCapacity({
+  required int widthPx,
+  required double footHeightPx,
+}) =>
+    kQuotePdfContentHeight / (kQuotePdfContentWidth / widthPx) -
+    footHeightPx -
+    _kPageGapPx;
+
 /// بلوك جوه صورة الوثيقة، بإحداثيات البكسل: من فوق لتحت.
 typedef PdfKeepBand = ({double top, double bottom});
 
@@ -47,6 +57,7 @@ Future<Uint8List> quotePdfFromSheet({
   required double headBottom,
   required double footTop,
   List<double> cuts = const <double>[],
+  Set<double> breakBefore = const <double>{},
   required TextStyle footerStyle,
   required AppLocalizations l10n,
   required AppFormats formats,
@@ -78,7 +89,8 @@ Future<Uint8List> quotePdfFromSheet({
   final availableRest = pageContentPx - footH - _kPageGapPx;
   if (availableRest <= 20) throw StateError('page too small');
 
-  final pages = packPdfPages(blocks, availableFirst, rest: availableRest);
+  final pages = packPdfPages(blocks, availableFirst,
+      rest: availableRest, breakBefore: breakBefore);
 
   final headerPng = await _png(await renderBand(0, headH.ceil()));
   final footerBase = await renderBand(footTopPx.toInt(), footH.ceil());
@@ -156,6 +168,7 @@ List<List<PdfKeepBand>> packPdfPages(
   List<PdfKeepBand> blocks,
   double available, {
   double? rest,
+  Set<double> breakBefore = const <double>{},
 }) {
   final pages = <List<PdfKeepBand>>[];
   var current = <PdfKeepBand>[];
@@ -164,7 +177,9 @@ List<List<PdfKeepBand>> packPdfPages(
     final h = b.bottom - b.top;
     // سعة الصفحة اللي بنملأها دلوقتي: الأولى فيها الترويسة، واللي بعدها لأ.
     final capacity = pages.isEmpty ? available : (rest ?? available);
-    if (current.isNotEmpty && used + h > capacity) {
+    // [breakBefore] بيفرض إن البلوك يبدأ صفحة جديدة (شرايح جدول البنود).
+    if (current.isNotEmpty &&
+        (used + h > capacity || breakBefore.contains(b.top))) {
       pages.add(current);
       current = <PdfKeepBand>[];
       used = 0;
