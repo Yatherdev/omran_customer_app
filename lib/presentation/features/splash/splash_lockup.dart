@@ -84,9 +84,9 @@ class _LockupPainter extends CustomPainter {
   static const double _tileTo = 1000;
   static const double _rFrom = 800;
   static const double _rTo = 1050;
-  static const double _bracketsFrom = 1000;
-  static const double _bracketsTo = 1300;
-  static const double _taglineFrom = 1300;
+  static const double _bracketsFrom = 1320;
+  static const double _bracketsTo = 1500;
+  static const double _taglineFrom = 1320;
 
   // Travel, in viewBox units.
   static const double _lettersRise = 6;
@@ -110,6 +110,10 @@ class _LockupPainter extends CustomPainter {
   /// Snaps into place and stops dead.
   static double _easeOutExpo(double x) =>
       x >= 1 ? 1 : 1 - math.pow(2, -10 * x).toDouble();
+
+  /// Fast to visible, then settles: the tagline is already coming up on the
+  /// frame the brackets arrive, so the corners never sit there alone.
+  static double _easeOutCubic(double x) => 1 - math.pow(1 - x, 3).toDouble();
 
   /// Solid from the first frame of its own segment: it moves, it does not
   /// materialise. Nothing in this painter fades except the tagline.
@@ -171,7 +175,9 @@ class _LockupPainter extends CustomPainter {
     _draw(canvas, _Art.leftBracket, _Art.ink, bracketsShown, Offset(shift, 0));
     _draw(canvas, _Art.rightBracket, _Art.ink, bracketsShown, Offset(-shift, 0));
 
-    final double tagline = _segment(time, _taglineFrom, _timeline);
+    final double tagline = _easeOutCubic(
+      ((time - _taglineFrom) / (_timeline - _taglineFrom)).clamp(0.0, 1.0),
+    );
     for (final Path glyph in _Art.tagline) {
       _draw(canvas, glyph, _Art.ink, tagline);
     }
