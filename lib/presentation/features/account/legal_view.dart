@@ -129,7 +129,11 @@ class _OmranLegalViewState extends State<OmranLegalView> {
                     for (var i = 0; i < doc.sections.length; i++)
                       InkWell(
                         onTap: () => _jump(i),
-                        child: Padding(
+                        // ٤٤ على الأقل: صف الفهرس كان ٣٢ وده أصغر من حد
+                        // اللمس المريح.
+                        child: Container(
+                          constraints: const BoxConstraints(minHeight: 44),
+                          alignment: AlignmentDirectional.centerStart,
                           padding: const EdgeInsets.symmetric(
                               vertical: AppSpace.s6),
                           child: Row(

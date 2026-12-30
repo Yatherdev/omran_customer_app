@@ -73,7 +73,15 @@ class _MetaChip extends StatelessWidget {
         children: [
           Icon(icon, size: AppIconSize.xs, color: AppColors.faint),
           const SizedBox(width: AppSpace.s6),
-          Text(label, style: AppText.of(context).caption.copyWith(color: AppColors.muted)),
+          // الليبل بيلفّ جوه الشريحة بدل ما يخرج بره الشاشة: الإنجليزي
+          // أطول من العربي («Last updated 12 December 2026»)، والشريحة
+          // كانت بتاخد عرضها الطبيعي وتعدّي حد الصفحة.
+          Flexible(
+            child: Text(
+              label,
+              style: AppText.of(context).caption.copyWith(color: AppColors.muted),
+            ),
+          ),
         ],
       ),
     );
@@ -179,6 +187,9 @@ class _Index extends StatelessWidget {
           InkWell(
             onTap: () => onTap(i),
             child: Container(
+              // ٤٤ على الأقل: صف الفهرس كان ٤١ وده أصغر من حد اللمس المريح.
+              constraints: const BoxConstraints(minHeight: 44),
+              alignment: AlignmentDirectional.centerStart,
               padding: const EdgeInsets.symmetric(vertical: AppSpace.s10),
               decoration: BoxDecoration(
                 border: Border(
