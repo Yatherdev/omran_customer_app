@@ -141,7 +141,12 @@ class _WhatsNewScreenState extends State<WhatsNewScreen>
     // اللوجو بطل الشاشة: نص العرض على التليفون، وبسقف على التابلت.
     // ١٨ أقل من النسبة: على ٣٢٠ بيدي ٨ بكسل ارتفاع أقل، عشان الكارت
     // يقفل بحدّه فوق شريط التلاشي بدل ما يدوب فيه.
-    final logoWidth = ((width * 0.56) - 18).clamp(150.0, 222.0);
+    // على ٣٢٠ بضيّق المسافات واللوجو شوية: الإنجليزي بيلف سطور أكتر من
+    // العربي، ومن غير كده الكارت بيتعدّى الفوتر ويبان مقطوع.
+    final compact = width < 360;
+    final logoWidth = compact
+        ? (width * 0.44).clamp(120.0, 160.0)
+        : ((width * 0.56) - 18).clamp(150.0, 222.0);
     const side = AppSpace.s24;
 
     return Scaffold(
@@ -197,7 +202,7 @@ class _WhatsNewScreenState extends State<WhatsNewScreen>
                               width: logoWidth, durationMs: _logoMs),
                         ),
                       ),
-                      const SizedBox(height: AppSpace.s16),
+                      SizedBox(height: compact ? AppSpace.s12 : AppSpace.s16),
                       // رقم النسخة بيانات، مش عنوان.
                       _staged(
                         begin: 0.14,
@@ -211,7 +216,7 @@ class _WhatsNewScreenState extends State<WhatsNewScreen>
                           ),
                         ),
                       ),
-                      const SizedBox(height: AppSpace.s24),
+                      SizedBox(height: compact ? AppSpace.s18 : AppSpace.s24),
                       _staged(
                         begin: 0.20,
                         end: 0.42,
@@ -229,8 +234,8 @@ class _WhatsNewScreenState extends State<WhatsNewScreen>
                               .copyWith(color: AppColors.heading),
                         ),
                       ),
-                      const SizedBox(height: AppSpace.s24),
-                      _card(text, release),
+                      SizedBox(height: compact ? AppSpace.s18 : AppSpace.s24),
+                      _card(text, release, compact),
                         ],
                       ),
                     ),
@@ -282,15 +287,16 @@ class _WhatsNewScreenState extends State<WhatsNewScreen>
   }
 
   /// كارت واحد شايل السطور: الشاشة بتاخد شكل، والنص مش طاير على الخلفية.
-  Widget _card(AppText text, WhatsNewRelease release) {
+  Widget _card(AppText text, WhatsNewRelease release, bool compact) {
     final points = release.points;
     return _staged(
       begin: 0.26,
       end: 0.44,
       child: GlassCard(
         border: AppColors.hairline,
-        padding: const EdgeInsetsDirectional.symmetric(
-            horizontal: AppSpace.s20, vertical: AppSpace.s20),
+        padding: EdgeInsetsDirectional.symmetric(
+            horizontal: AppSpace.s20,
+            vertical: compact ? AppSpace.s14 : AppSpace.s20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -300,12 +306,14 @@ class _WhatsNewScreenState extends State<WhatsNewScreen>
                 end: 0.56 + i * 0.10,
                 child: Padding(
                   padding: EdgeInsetsDirectional.only(
-                      bottom: i == points.length - 1 ? 0 : AppSpace.s18),
+                      bottom: i == points.length - 1
+                          ? 0
+                          : (compact ? AppSpace.s12 : AppSpace.s18)),
                   child: Text(
                     points[i].text(widget.languageCode),
                     style: text.body.copyWith(
                       color: AppColors.body,
-                      height: 1.7,
+                      height: compact ? 1.55 : 1.7,
                     ),
                   ),
                 ),

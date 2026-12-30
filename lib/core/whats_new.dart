@@ -45,7 +45,10 @@ const Map<String, WhatsNewRelease> kWhatsNewReleases = <String, WhatsNewRelease>
   '1.0.0': WhatsNewRelease(
     version: '1.0.0',
     titleAr: 'الجديد في النسخة دي',
-    titleEn: 'What is new in this version',
+    // «What's new» مش «What is new in this version»: الطويلة بتلف سطرين
+    // على ٣٢٠، والسطرين بيدفعوا الكارت تحت الفوتر. القصيرة بتقفل سطر واحد
+    // في اللغتين، والمحتوى هو اللي بيقول إيه الجديد.
+    titleEn: "What's new",
     ctaAr: 'تمام',
     ctaEn: 'Got it',
     points: <WhatsNewPoint>[
