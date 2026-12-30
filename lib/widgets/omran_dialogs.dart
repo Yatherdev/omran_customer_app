@@ -96,6 +96,7 @@ class OmranDialog extends StatelessWidget {
     this.note,
     this.noteWidget,
     this.icon,
+    this.header,
     this.child,
     this.primaryLabel,
     this.onPrimary,
@@ -115,6 +116,10 @@ class OmranDialog extends StatelessWidget {
   /// الكالات الملوّن بدل النص العادي.
   final Widget? noteWidget;
   final IconData? icon;
+
+  /// رأس مخصّص بدل مربع الأيقونة (زي اللوجو في دايلوج «الجديد»). لو موجود
+  /// بياخد مكان المربع، ونفس شكل الدايلوج باقي زي ما هو.
+  final Widget? header;
 
   /// محتوى إضافي بين الشرح والزرارين.
   final Widget? child;
@@ -154,17 +159,20 @@ class OmranDialog extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: t.tint,
-                  borderRadius: BorderRadius.circular(AppRadius.control),
-                  border: Border.all(color: t.border),
+              if (header != null)
+                header!
+              else
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: t.tint,
+                    borderRadius: BorderRadius.circular(AppRadius.control),
+                    border: Border.all(color: t.border),
+                  ),
+                  child: Icon(icon ?? _ToneColors.iconOf(tone),
+                      size: AppIconSize.lg, color: t.ink),
                 ),
-                child: Icon(icon ?? _ToneColors.iconOf(tone),
-                    size: AppIconSize.lg, color: t.ink),
-              ),
               const SizedBox(height: AppSpace.s13),
               Text(
                 title,

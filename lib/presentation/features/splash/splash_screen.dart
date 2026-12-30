@@ -1,10 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../../data/auth_repository.dart';
 import '../auth/widgets/auth_widgets.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/whats_new.dart';
+import '../whats_new/whats_new_dialog.dart';
 
 /// سبراش البداية: هو السبراش الوحيد. نافذة أندرويد الافتتاحية بترسم نفس
 /// اللوك-أب بنفس المقاس وفي نفس المكان وبإيد واحدة، والشاشة دي بتكمّل
@@ -40,6 +45,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
 
   bool _minDone = false;
   bool _ready = false;
+  bool _leaving = false;
 
   @override
   void initState() {
@@ -47,7 +53,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     Future.delayed(const Duration(milliseconds: _minMs), () {
       if (!mounted) return;
       _minDone = true;
-      _leaveIfReady();
+      unawaited(_leaveIfReady());
     });
     _prepare();
   }
@@ -69,13 +75,39 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     }
     if (!mounted) return;
     _ready = true;
-    _leaveIfReady();
+    unawaited(_leaveIfReady());
   }
 
-  void _leaveIfReady() {
-    if (!mounted || !_minDone || !_ready) return;
+  /// الخروج من السبراش: «الجديد في النسخة» بييجي هنا، بعد ما الشاشة تبقى
+  /// جاهزة وقبل أول شاشة، عشان يظهر فوق السبراش مش فوق شاشة العميل.
+  Future<void> _leaveIfReady() async {
+    if (!mounted || !_minDone || !_ready || _leaving) return;
+    _leaving = true;
+    await _maybeShowWhatsNew();
+    if (!mounted) return;
     // '/' redirects to /home or /auth/login based on the session.
     context.go('/');
+  }
+
+  Future<void> _maybeShowWhatsNew() async {
+    try {
+      final info = await PackageInfo.fromPlatform();
+      final store = const WhatsNewStore();
+      if (!await store.shouldShow(info.version)) return;
+      final release = whatsNewFor(info.version);
+      if (release == null) return;
+      // بنسجل قبل العرض، زي دايلوج التقييم: لو التطبيق قفل في نص الدايلوج
+      // مايتسألش تاني على نفس النسخة.
+      await store.markSeen(info.version);
+      if (!mounted) return;
+      await showWhatsNewDialog(
+        context,
+        release: release,
+        languageCode: Localizations.localeOf(context).languageCode,
+      );
+    } catch (_) {
+      // أي فشل هنا مش بيمنع الدخول.
+    }
   }
 
   @override
