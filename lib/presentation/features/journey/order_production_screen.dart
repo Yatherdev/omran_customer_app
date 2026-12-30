@@ -58,7 +58,9 @@ class OrderProductionScreen extends ConsumerWidget {
         appBar: JourneyAppBar(
           title: l10n.delivery,
           // رقم الطلب في شيب صغير على الشمال، والعنوان على اليمين.
-          reference: snap.value?['order_number'] as String?,
+          // valueOrNull مش value: في حالة الخطأ value بترمي الاستثناء من
+          // جوه build، فالشاشة كانت بتقع بدل ما تعرض رسالة الخطأ.
+          reference: snap.valueOrNull?['order_number'] as String?,
           background: AppColors.canvasTop,
         ),
         body: snap.when(

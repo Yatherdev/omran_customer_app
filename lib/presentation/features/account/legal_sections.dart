@@ -344,25 +344,43 @@ class _Note extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsetsDirectional.fromSTEB(
-          AppSpace.s12, AppSpace.s10, AppSpace.s12, AppSpace.s12),
-      decoration: BoxDecoration(
-        color: AppColors.cardTop,
-        borderRadius: BorderRadius.circular(AppRadius.row),
-        border: const BorderDirectional(
-          top: BorderSide(color: AppColors.hairline),
-          bottom: BorderSide(color: AppColors.hairline),
-          end: BorderSide(color: AppColors.hairline),
-          start: BorderSide(color: AppColors.brass, width: AppBorder.strong),
+    // الحد الجانبي البراس مش ممكن يتحدد مع border-radius في نفس الـborder
+    // (Flutter بيرمي assertion وقت الرسم لأن ألوان الحدود مش موحدة)، فبقى
+    // شريط مرسوم فوق الحد: نفس الشكل بالظبط من غير الـassertion.
+    return Stack(
+      children: [
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsetsDirectional.fromSTEB(
+              AppSpace.s12, AppSpace.s10, AppSpace.s12, AppSpace.s12),
+          decoration: BoxDecoration(
+            color: AppColors.cardTop,
+            borderRadius: BorderRadius.circular(AppRadius.row),
+            border: Border.all(color: AppColors.hairline),
+          ),
+          child: Text(
+            text,
+            style: AppText.of(context)
+                .caption
+                .copyWith(color: AppColors.muted)
+                .copyWith(color: AppColors.body),
+          ),
         ),
-      ),
-      child: Text(
-        text,
-        style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
-              color: AppColors.body),
-      ),
+        PositionedDirectional(
+          start: 0,
+          top: 0,
+          bottom: 0,
+          child: Container(
+            width: AppBorder.strong,
+            decoration: BoxDecoration(
+              color: AppColors.brass,
+              borderRadius: BorderRadiusDirectional.horizontal(
+                start: Radius.circular(AppRadius.row),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
