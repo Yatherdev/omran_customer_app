@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../new_request/room_localization.dart';
 import '../../../data/request_repository.dart';
 import '../../../data/realtime_db_tick.dart';
 import '../../../widgets/app_loading_bar.dart';
@@ -126,9 +127,14 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
                 children: <Widget>[
                   for (final r in filtered)
                     OmranRequestRow(
-                      title:
-                          (r['categories'] as Map?)?['name_ar'] as String? ??
-                          l10n.request,
+                      // اسم القسم بييجي من الداتابيز عربي؛ في الإنجليزي
+                      // بيتترجم بنفس خرايط الأوض اللي بستخدمها باقي الشاشات.
+                      title: localizedRoomNameFromArabic(
+                        l10n,
+                        (r['categories'] as Map?)?['name_ar'] as String? ??
+                            l10n.request,
+                        isArabic: f.isArabic,
+                      ),
                       orderLine: [
                         if ((r['order_number'] as String?)?.trim()
                             case final String no when no.isNotEmpty)
