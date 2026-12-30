@@ -9,7 +9,7 @@ import '../../../data/auth_repository.dart';
 import '../auth/widgets/auth_widgets.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/whats_new.dart';
-import '../whats_new/whats_new_dialog.dart';
+import '../whats_new/whats_new_screen.dart';
 
 /// سبراش البداية: هو السبراش الوحيد. نافذة أندرويد الافتتاحية بترسم نفس
 /// اللوك-أب بنفس المقاس وفي نفس المكان وبإيد واحدة، والشاشة دي بتكمّل
@@ -79,7 +79,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   }
 
   /// الخروج من السبراش: «الجديد في النسخة» بييجي هنا، بعد ما الشاشة تبقى
-  /// جاهزة وقبل أول شاشة، عشان يظهر فوق السبراش مش فوق شاشة العميل.
+  /// جاهزة وقبل أول شاشة.
   Future<void> _leaveIfReady() async {
     if (!mounted || !_minDone || !_ready || _leaving) return;
     _leaving = true;
@@ -100,7 +100,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
       // مايتسألش تاني على نفس النسخة.
       await store.markSeen(info.version);
       if (!mounted) return;
-      await showWhatsNewDialog(
+      await showWhatsNewScreen(
         context,
         release: release,
         languageCode: Localizations.localeOf(context).languageCode,

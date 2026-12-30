@@ -16,7 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:omran/core/theme/theme.dart';
 import 'package:omran/core/whats_new.dart';
 import 'package:omran/l10n/app_localizations.dart';
-import 'package:omran/presentation/features/whats_new/whats_new_dialog.dart';
+import 'package:omran/presentation/features/whats_new/whats_new_screen.dart';
 
 import '../../support/fonts.dart';
 
@@ -33,7 +33,7 @@ class _AutoShowState extends State<_AutoShow> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      showWhatsNewDialog(
+      showWhatsNewScreen(
         context,
         release: kWhatsNewReleases['1.0.0']!,
         languageCode: widget.lang,
@@ -85,9 +85,9 @@ void main() {
     await tester.pump();
     await tester.pump(Duration(
         milliseconds: switch (state) {
-      'start' => 60,
-      'middle' => 500,
-      _ => 1400,
+      'start' => 80,
+      'middle' => 620,
+      _ => 1800,
     }));
     final boundary =
         key.currentContext!.findRenderObject()! as RenderRepaintBoundary;

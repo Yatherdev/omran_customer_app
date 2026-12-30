@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../widgets/app_button.dart';
+import '../core/store_link.dart';
 import '../core/theme/theme.dart';
 import '../l10n/app_localizations.dart';
 
@@ -50,19 +50,6 @@ class UpdateRequiredScreen extends StatelessWidget {
 
   final VoidCallback onRetry;
 
-  /// صفحة التطبيق على المتجر — «جرّب تاني» لوحده مش بينفع لو النسخة القديمة
-  /// هي المثبتة.
-  static Future<void> _openStore(BuildContext context) async {
-    final uri = Uri.parse(
-        'https://play.google.com/store/apps/details?id=com.omranco.customer');
-    final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    if (!ok && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).sysOpenStore)),
-      );
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -88,7 +75,7 @@ class UpdateRequiredScreen extends StatelessWidget {
                 AppButton(
                   label: AppLocalizations.of(context).sysUpdateButton,
                   icon: Icons.download_outlined,
-                  onPressed: () => _openStore(context),
+                  onPressed: () => openStoreListing(context),
                 ),
                 const SizedBox(height: AppSpace.x2),
                 AppButtonSecondary(
