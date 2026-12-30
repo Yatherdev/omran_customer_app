@@ -175,9 +175,14 @@ class _ProtectedPaymentsLine extends StatelessWidget {
           color: AppColors.faint,
         ),
         const SizedBox(width: AppSpace.s6),
-        Text(
-          AppLocalizations.of(context).paymentsProtected,
-          style: AppText.of(context).label.copyWith(color: AppColors.faint),
+        // النص الإنجليزي أطول من العربي: بيلفّ جوه السطر بدل ما يخرج بره
+        // الشاشة على موبايل ٣٢٠.
+        Flexible(
+          child: Text(
+            AppLocalizations.of(context).paymentsProtected,
+            textAlign: TextAlign.center,
+            style: AppText.of(context).label.copyWith(color: AppColors.faint),
+          ),
         ),
       ],
     );

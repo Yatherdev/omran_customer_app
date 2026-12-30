@@ -149,7 +149,14 @@ Future<void> runAppCase(
     var widget = '';
     for (var i = 0; i < lines.length; i++) {
       if (lines[i].contains('error-causing widget')) {
-        widget = i + 1 < lines.length ? lines[i + 1].trim() : '';
+        // أول سطر بعدها فيه نوع الودجت، واللي بعده فيه الملف والسطر.
+        for (var j = i + 1; j < lines.length && j <= i + 3; j++) {
+          if (lines[j].contains('file:///')) {
+            widget = lines[j].trim();
+            break;
+          }
+        }
+        if (widget.isEmpty) widget = i + 1 < lines.length ? lines[i + 1].trim() : '';
         break;
       }
     }
@@ -178,8 +185,15 @@ Future<void> runAppCase(
     final box = element.renderObject;
     if (box is! RenderBox || !box.hasSize) continue;
     if (box.size.width < 44 || box.size.height < 44) {
+      // اسم الأب بيقول إيه العنصر ده في الشاشة، مش بس إنه InkWell.
+      final owners = <String>[];
+      element.visitAncestorElements((a) {
+        final n = a.widget.runtimeType.toString();
+        if (!n.startsWith('_') && !owners.contains(n)) owners.add(n);
+        return owners.length < 4;
+      });
       final sig =
-          '${box.size.width.toStringAsFixed(0)}x${box.size.height.toStringAsFixed(0)} ${element.widget.runtimeType}';
+          '${box.size.width.toStringAsFixed(0)}x${box.size.height.toStringAsFixed(0)} ${element.widget.runtimeType} in ${owners.join(' < ')}';
       if (seen.add(sig)) report.add(name, 'tapTarget', sig);
     }
   }

@@ -313,7 +313,8 @@ class _DueRow extends StatelessWidget {
           ],
           const SizedBox(height: AppSpace.s10),
           SizedBox(
-            height: 40,
+            // ٤٤ على الأقل: زرار رفع الإثبات كان ٤٠ وده أصغر من حد اللمس.
+            height: 44,
             child: AmberGradientButton(
               label: rejected
                   ? AppLocalizations.of(context).uploadAnotherProof
@@ -321,7 +322,7 @@ class _DueRow extends StatelessWidget {
                   ? AppLocalizations.of(context).uploadPaymentProof
                   : AppLocalizations.of(context).proofUploadedChangeIt,
               onPressed: onUpload,
-              height: 40,
+              height: 44,
               showIcon: false,
             ),
           ),
