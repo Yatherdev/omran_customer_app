@@ -310,6 +310,45 @@ begin
    where profile_id = 'a0000000-0000-0000-0000-000000000006';
 end $$;
 
+-- ---------------------------------------------------------------------------
+-- ٨. staff_login_check: كلمة السر هي اللي بتفرّق بين «موقوف» و«غلط»
+-- ---------------------------------------------------------------------------
+do $$
+declare
+  v_ok text;
+  v_susp text;
+  v_wrong_on_suspended text;
+  v_unknown text;
+  v_empty text;
+begin
+  delete from public.staff_login_attempts;
+
+  v_ok := public.staff_login_check('owner1', 'Staff#2026');
+
+  update public.staff_members set is_active = false
+   where profile_id = 'a0000000-0000-0000-0000-000000000006';
+  v_susp := public.staff_login_check('suspended1', 'Staff#2026');
+  v_wrong_on_suspended := public.staff_login_check('suspended1', 'wrong-password');
+  update public.staff_members set is_active = true
+   where profile_id = 'a0000000-0000-0000-0000-000000000006';
+
+  v_unknown := public.staff_login_check('nobody-here', 'Staff#2026');
+  v_empty := public.staff_login_check('', '');
+
+  if v_ok <> 'ok' then
+    raise exception 'FAIL: الموظف النشط مردش ok (%).', v_ok;
+  end if;
+  if v_susp <> 'suspended' then
+    raise exception 'FAIL: الموقوف بكلمة السر الصح مردش suspended (%).', v_susp;
+  end if;
+  if v_wrong_on_suspended <> 'invalid' then
+    raise exception 'FAIL: الموقوف بكلمة سر غلط مردش invalid (%).', v_wrong_on_suspended;
+  end if;
+  if v_unknown <> 'invalid' or v_empty <> 'invalid' then
+    raise exception 'FAIL: اسم مش موجود أو فاضي مردش invalid (%, %).', v_unknown, v_empty;
+  end if;
+end $$;
+
 rollback;
 
 \echo 'كل اختبارات دخول الموظفين عدّت.'
