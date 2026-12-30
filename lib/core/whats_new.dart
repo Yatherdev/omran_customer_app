@@ -50,16 +50,28 @@ const Map<String, WhatsNewRelease> kWhatsNewReleases = <String, WhatsNewRelease>
     ctaEn: 'Got it',
     points: <WhatsNewPoint>[
       WhatsNewPoint(
-        ar: 'التطبيق كله بقى بيتكلم إنجليزي، مش الأزرار بس، وتقدر ترجع للعربي في أي وقت من الإعدادات.',
-        en: 'The whole app speaks English now, not just the buttons, and Arabic is one tap away in the settings.',
+        ar: 'التطبيق كله بقى إنجليزي، مش الأزرار بس.',
+        en: 'The whole app speaks English, not just the buttons.',
       ),
       WhatsNewPoint(
-        ar: 'الشروط وسياسة الخصوصية والعقد بقوا بلغة اللي بيقرأ.',
-        en: 'The terms, the privacy policy and your contract are now in the language you read.',
+        ar: 'العربي زي ما هو في الإعدادات.',
+        en: 'Arabic is still in the settings.',
       ),
       WhatsNewPoint(
-        ar: 'إصلاحات في شاشة الدفع وقايمة العروض وصفحة التنفيذ.',
-        en: 'Fixes on the payment screen, the offers list and the production page.',
+        ar: 'العقد والشروط وسياسة الخصوصية بقوا بلغة العميل.',
+        en: "The contract, the terms and the privacy policy are in the customer's language.",
+      ),
+      WhatsNewPoint(
+        ar: 'اسم الشركة وعنوانها في العقد بقوا إنجليزي.',
+        en: 'The company name and address in the contract are in English.',
+      ),
+      WhatsNewPoint(
+        ar: 'لو التحميل فشل، شاشة الخطأ بتظهر بدل ما التطبيق يقفل.',
+        en: 'A failed load shows the error screen instead of closing the app.',
+      ),
+      WhatsNewPoint(
+        ar: 'الأزرار الصغيرة كبّرناها عشان تتضغط بسهولة.',
+        en: 'Small buttons are bigger now, so they are easy to tap.',
       ),
     ],
   ),
