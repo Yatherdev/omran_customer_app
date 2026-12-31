@@ -424,9 +424,11 @@ class JourneyController extends FamilyNotifier<JourneyState, String> {
     // الكتابة قبل القراءة بتمسح اللي على السيرفر: بنستنى القراءة الأول.
     if (state.readFailed) {
       await reload();
+      if (_disposed) return false;
       if (state.readFailed) return false;
     } else {
       await load();
+      if (_disposed) return false;
     }
     if (!state.loaded) return true;
     if (_saving) {
@@ -469,6 +471,8 @@ class JourneyController extends FamilyNotifier<JourneyState, String> {
         if (photo.isEmpty) continue;
         await _store.savePhotoNote(id, photo.first.note);
       }
+      // الشاشة قفلت والحفظ خلص: مفيش حالة تتكتب، والحفظ نجح فعلًا.
+      if (_disposed) return true;
       state = state.copyWith(save: JourneySave.saved, clearError: true);
       return true;
     } catch (e) {
@@ -480,12 +484,14 @@ class JourneyController extends FamilyNotifier<JourneyState, String> {
       if (text.contains('category_required')) {
         // السيرفر مالقاش القسم: إعادة المحاولة مش هتحل حاجة، بنقول للعميل.
         _retry?.cancel();
-        state = state.copyWith(
-          save: JourneySave.failed,
-          error: 'مش قادرين نحدد قسم الأوضة دي · كلّمنا وقولنا القسم اللي اخترته',
-          errorEn: 'We cannot set the section for this room. Message us and '
-              'tell us the section you picked.',
-        );
+        if (!_disposed) {
+          state = state.copyWith(
+            save: JourneySave.failed,
+            error: 'مش قادرين نحدد قسم الأوضة دي · كلّمنا وقولنا القسم اللي اخترته',
+            errorEn: 'We cannot set the section for this room. Message us and '
+                'tell us the section you picked.',
+          );
+        }
         return false;
       }
       if (text.contains('request_locked') ||
@@ -493,20 +499,24 @@ class JourneyController extends FamilyNotifier<JourneyState, String> {
         // الطلب اتقفل بعد الإرسال: كل محاولة حفظ هترجع بنفس الرفض، فمفيش
         // مؤقت إعادة محاولة — بنقول للعميل إن التعديل بقى طلب تغيير.
         _retry?.cancel();
-        state = state.copyWith(
-          save: JourneySave.failed,
-          error: 'الطلب اتقفل بعد الإرسال · أي تعديل يبقى طلب تغيير من الفريق',
-          errorEn: 'The request is locked after sending. Any change becomes a '
-              'change request from the team.',
-        );
+        if (!_disposed) {
+          state = state.copyWith(
+            save: JourneySave.failed,
+            error: 'الطلب اتقفل بعد الإرسال · أي تعديل يبقى طلب تغيير من الفريق',
+            errorEn: 'The request is locked after sending. Any change becomes a '
+                'change request from the team.',
+          );
+        }
         return false;
       }
-      state = state.copyWith(
-        save: JourneySave.failed,
-        error: 'مش قادرين نحفظ دلوقتي · البيانات محفوظة عندك وهنحاول تاني',
-        errorEn: 'We cannot save right now. Your data is kept here and we will '
-            'try again.',
-      );
+      if (!_disposed) {
+        state = state.copyWith(
+          save: JourneySave.failed,
+          error: 'مش قادرين نحفظ دلوقتي · البيانات محفوظة عندك وهنحاول تاني',
+          errorEn: 'We cannot save right now. Your data is kept here and we '
+              'will try again.',
+        );
+      }
       _retry?.cancel();
       _retry = Timer(retryDelay, flush);
       return false;

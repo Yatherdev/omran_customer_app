@@ -130,6 +130,7 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
       _cats = cats;
       final picked = _picked;
       if (picked.isEmpty) {
+        if (!mounted) return;
         setState(() {
           _error = l10n.chooseRoomFirst;
           _saving = false;
@@ -153,6 +154,7 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
           if (room.categoryId.isEmpty) room.nameAr,
       ];
       if (missing.isNotEmpty) {
+        if (!mounted) return;
         setState(() {
           _error = l10n.weCouldnTResolveSection(missing.first);
           _saving = false;

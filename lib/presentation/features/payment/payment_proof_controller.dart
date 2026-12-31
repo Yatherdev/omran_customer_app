@@ -17,9 +17,14 @@ class PaymentProofState {
 /// عشان الاتنين ما يتكرروش نفس منطق الإرسال والإبطال.
 class PaymentProofController
     extends AutoDisposeFamilyNotifier<PaymentProofState, String> {
+  bool _disposed = false;
+
   @override
-  PaymentProofState build(String requestId) =>
-      const PaymentProofState();
+  PaymentProofState build(String requestId) {
+    _disposed = false;
+    ref.onDispose(() => _disposed = true);
+    return const PaymentProofState();
+  }
 
   /// [requestId] هو مفتاح الـfamily. بيرجّع الخطأ أو null عند النجاح —
   /// التنقّل بعد النجاح قرار الشاشة.
@@ -47,7 +52,8 @@ class PaymentProofController
       logError('payment_proof.submit', e);
       return failureFrom(e, operation: 'submit_payment_proof');
     } finally {
-      state = const PaymentProofState();
+      // الشاشة قفلت قبل ما الرفع يخلص: مفيش حالة تتكتب.
+      if (!_disposed) state = const PaymentProofState();
     }
   }
 }

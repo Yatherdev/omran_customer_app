@@ -145,6 +145,7 @@ class _AccountDetailsScreenState extends ConsumerState<AccountDetailsScreen> {
       _initialArea = _area.text;
       _initialEmail = _email.text;
       _initialBirth = _birthDate;
+      if (!mounted) return;
       setState(() {
         _dirty = false;
         _saving = false;
@@ -154,6 +155,7 @@ class _AccountDetailsScreenState extends ConsumerState<AccountDetailsScreen> {
       }
     } catch (e) {
       logError('account_details_screen._save', e);
+      if (!mounted) return;
       setState(() {
         _saving = false;
         _error = failureFrom(e, operation: 'save_profile').message;
