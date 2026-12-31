@@ -24,6 +24,9 @@ import 'request_sheet_questions.dart';
 
 
 
+/// عدد الصور اللي بتتنزّل مع بعض في وقت واحد.
+const int _kImageDownloads = 3;
+
 /// بيبني الورقة ويفتح شيت المشاركة. بيرمي لو حصل خطأ — اللي بينادي بيعرض
 /// الرسالة.
 Future<void> shareOrderPdf({
@@ -67,15 +70,32 @@ Future<void> shareOrderPdf({
     requestNameFallback: isArabic ? 'طلبك' : l10n.shareRequestFallback,
   );
 
+  // الصور بتتنزّل ٣ في المرة بدل واحدة ورا التانية، عشان الورقة تطلع أسرع
+  // من غير ما الحمل على الشبكة يتضاعف: نفس الصور، بنفس الترتيب، ونفس الحد.
+  final paths = <String>[
+    for (final room in sheet.rooms)
+      for (final photo in room.photos) photo.storagePath,
+  ];
   final images = <String, Uint8List>{};
   var loaded = 0;
-  for (final room in sheet.rooms) {
-    for (final photo in room.photos) {
-      if (loaded >= maxOrderPdfPhotos) break;
-      final bytes =
-          await catalog.downloadBytes('request-media', photo.storagePath);
+  var next = 0;
+  while (loaded < maxOrderPdfPhotos && next < paths.length) {
+    final batch = paths.sublist(
+      next,
+      next + _kImageDownloads > paths.length
+          ? paths.length
+          : next + _kImageDownloads,
+    );
+    next += batch.length;
+    final fetched = await Future.wait(<Future<Uint8List?>>[
+      for (final path in batch)
+        catalog.downloadBytes('request-media', path),
+    ]);
+    // الترتيب محفوظ: بنحسب اللي وصل بالترتيب اللي طلبناه بيه.
+    for (var i = 0; i < batch.length && loaded < maxOrderPdfPhotos; i++) {
+      final bytes = fetched[i];
       if (bytes == null) continue;
-      images[photo.storagePath] = bytes;
+      images[batch[i]] = bytes;
       loaded++;
     }
   }
