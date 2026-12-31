@@ -47,7 +47,12 @@ final realtimeDbTickProvider = StreamProvider<int>((ref) {
     });
   }
 
-  var channel = client.channel('omran-db-tick');
+  // اسم القناة بياخد جزء متغيّر: إعادة بناء الـProviderScope بتعمل اشتراك
+  // جديد قبل ما القديم يتشال في onDispose، والاسم الثابت كان بيخلي الاتنين
+  // على نفس القناة. نفس الطريقة اللي في realtime.dart.
+  var channel = client.channel(
+    'omran-db-tick-${DateTime.now().microsecondsSinceEpoch}',
+  );
   for (final table in _realtimeTables) {
     channel = channel.onPostgresChanges(
       event: PostgresChangeEvent.all,
