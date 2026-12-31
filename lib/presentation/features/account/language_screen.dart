@@ -3,13 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/auth_repository.dart';
 import 'account_scaffold.dart';
-import '../../../core/app_failure.dart';
-import '../../../core/error_log.dart';
-import '../../../widgets/omran_dialogs.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/locale_controller.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../core/ui_copy.dart';
 
 class LanguageScreen extends ConsumerWidget {
   const LanguageScreen({super.key});
@@ -31,13 +27,13 @@ class LanguageScreen extends ConsumerWidget {
                   title: l10n.arabic,
                   sub: l10n.appLanguage,
                   selected: locale.languageCode == 'ar',
-                  onTap: () => _pick(context, ref, 'ar'),
+                  onTap: () => _pick(ref, 'ar'),
                 ),
                 _LangRow(
                   title: l10n.english,
                   sub: l10n.appLanguage,
                   selected: locale.languageCode == 'en',
-                  onTap: () => _pick(context, ref, 'en'),
+                  onTap: () => _pick(ref, 'en'),
                 ),
               ],
             ),
@@ -56,28 +52,11 @@ class LanguageScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _pick(BuildContext context, WidgetRef ref, String lang) async {
+  Future<void> _pick(WidgetRef ref, String lang) async {
+    // الحفظ على الجهاز وفي البروفايل بقى في LocaleController نفسه، عشان كل
+    // مسارات تغيير اللغة تتحفظ بنفس الطريقة.
     await ref.read(localeControllerProvider.notifier).setLanguage(lang);
-    try {
-      await ref.read(authRepositoryProvider).savePreferences(language: lang);
-      ref.invalidate(profileProvider);
-    } catch (e) {
-      logError('language_screen._pick', e);
-      if (!context.mounted) return;
-      // اللغة ماتغيرتش فعلاً — بنقولها للعميل بدل ما يسيب الشاشة فاكر إنها اتغيرت.
-      final failure = failureFrom(e, operation: 'save_language');
-      showOmranToast(
-        context,
-        uiCopy(
-          AppLocalizations.of(context),
-          ar: 'اللغة ماتغيرتش. ${failure.message}',
-          en: 'The language was not changed. ${failure.message}',
-        ),
-        tone: OmranDialogTone.danger,
-        actionLabel: AppLocalizations.of(context).retry,
-        onAction: () => _pick(context, ref, lang),
-      );
-    }
+    ref.invalidate(profileProvider);
   }
 }
 
