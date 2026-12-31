@@ -605,7 +605,7 @@ class DuePayment {
 /// دفعات الطلب كلها بحالتها (مستحقة / بانتظار التأكيد / مدفوعة / مرفوضة).
 final orderPaymentsProvider = FutureProvider.autoDispose
     .family<List<OrderPaymentRow>, String>((ref, requestId) {
-      ref.watch(realtimeDbTickProvider);
+            ref.watch(realtimeTickProvider(DbTickKind.money));
       return ref.watch(paymentRepositoryProvider).fetchOrderPayments(requestId);
     });
 
@@ -614,7 +614,7 @@ final orderPaymentsProvider = FutureProvider.autoDispose
 /// فمفيش دالة جديدة ولا تغيير في القاعدة.
 final paymentProofsProvider = FutureProvider.autoDispose
     .family<Map<String, List<PaymentProofRow>>, String>((ref, requestId) async {
-      ref.watch(realtimeDbTickProvider);
+            ref.watch(realtimeTickProvider(DbTickKind.money));
       final payments = await ref.watch(orderPaymentsProvider(requestId).future);
       final proofs = await ref
           .watch(paymentRepositoryProvider)
@@ -631,7 +631,7 @@ final paymentProofsProvider = FutureProvider.autoDispose
 /// استردادات الطلب — بتظهر تحت الدفعات في شاشة «الدفعات».
 final requestRefundsProvider = FutureProvider.autoDispose
     .family<List<OrderRefundRow>, String>((ref, requestId) {
-      ref.watch(realtimeDbTickProvider);
+            ref.watch(realtimeTickProvider(DbTickKind.money));
       return ref
           .watch(paymentRepositoryProvider)
           .fetchRequestRefunds(requestId);
@@ -640,13 +640,13 @@ final requestRefundsProvider = FutureProvider.autoDispose
 /// الطلبات اللي عليها دفعة مستحقة دلوقتي — لعلامة قايمة «طلباتي».
 final myDuePaymentsProvider =
     FutureProvider.autoDispose<Map<String, DuePayment>>((ref) {
-      ref.watch(realtimeDbTickProvider);
+            ref.watch(realtimeTickProvider(DbTickKind.money));
       return ref.watch(paymentRepositoryProvider).fetchMyDuePayments();
     });
 
 final depositPaymentProvider = FutureProvider.autoDispose
     .family<OrderPayment?, String>((ref, requestId) {
-      ref.watch(realtimeDbTickProvider);
+            ref.watch(realtimeTickProvider(DbTickKind.money));
       return ref
           .watch(paymentRepositoryProvider)
           .fetchDepositPayment(requestId);
@@ -655,7 +655,7 @@ final depositPaymentProvider = FutureProvider.autoDispose
 /// دفعة واحدة بمعرّفها — لشاشة تأكيد رفع الإثبات.
 final orderPaymentProvider = FutureProvider.autoDispose
     .family<OrderPayment?, String>((ref, paymentId) {
-      ref.watch(realtimeDbTickProvider);
+            ref.watch(realtimeTickProvider(DbTickKind.money));
       return ref.watch(paymentRepositoryProvider).fetchPayment(paymentId);
     });
 
@@ -664,12 +664,12 @@ final orderNumberProvider = FutureProvider.autoDispose.family<String, String>((
   ref,
   requestId,
 ) {
-  ref.watch(realtimeDbTickProvider);
+    ref.watch(realtimeTickProvider(DbTickKind.orders));
   return ref.watch(paymentRepositoryProvider).fetchOrderNumber(requestId);
 });
 
 final publicConfigProvider = FutureProvider<Map<String, dynamic>>((ref) {
-  ref.watch(realtimeDbTickProvider);
+    ref.watch(realtimeTickProvider(DbTickKind.config));
   return ref.watch(paymentRepositoryProvider).getPublicConfig();
 });
 

@@ -91,8 +91,8 @@ class ChatHeader extends ConsumerWidget {
               title: Text(AppLocalizations.of(context).chatRefresh),
               onTap: () {
                 Navigator.pop(ctx);
-                ref.invalidate(_messagesProvider(conversation?.id ?? ''));
-                ref.invalidate(_conversationProvider(conversation?.id ?? ''));
+                ref.invalidate(messagesProvider(conversation?.id ?? ''));
+                ref.invalidate(conversationProvider(conversation?.id ?? ''));
               },
             ),
             ListTile(

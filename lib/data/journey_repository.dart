@@ -102,13 +102,14 @@ final journeyRepositoryProvider = Provider<JourneyRepository>(
 
 /// مراجعة الفريق لطلب: الملاحظات وطلب التعديل الحالي.
 final orderReviewProvider = FutureProvider.autoDispose.family<Map<String, dynamic>, String>((ref, requestId) {
-  ref.watch(realtimeDbTickProvider);
+    ref.watch(realtimeTickProvider(DbTickKind.orders));
   return ref.watch(journeyRepositoryProvider).review(requestId);
 });
 
 /// عقد الطلب: البنود والدفعات والتوقيع.
 final orderContractProvider = FutureProvider.autoDispose.family<Map<String, dynamic>, String>((ref, requestId) {
-  ref.watch(realtimeDbTickProvider);
+    ref.watch(realtimeTickProvider(DbTickKind.orders));
+  ref.watch(realtimeTickProvider(DbTickKind.money));
   return ref.watch(journeyRepositoryProvider).contract(requestId);
 });
 
@@ -116,7 +117,8 @@ final orderContractProvider = FutureProvider.autoDispose.family<Map<String, dyna
 /// واحد بيتقرا بالطلب، واللي فيه أكتر من عقد بيتقرا عقد عقد.
 final orderContractDocProvider = FutureProvider.autoDispose
     .family<Map<String, dynamic>, (String, String?)>((ref, key) {
-  ref.watch(realtimeDbTickProvider);
+    ref.watch(realtimeTickProvider(DbTickKind.orders));
+  ref.watch(realtimeTickProvider(DbTickKind.money));
   return ref
       .watch(journeyRepositoryProvider)
       .contract(key.$1, contractId: key.$2);
@@ -125,7 +127,8 @@ final orderContractDocProvider = FutureProvider.autoDispose
 /// رحلة الطلب: المراحل، التكلفة، وهل فيه عرض ولا لسه (`has_quote`).
 /// زرار «عرض السعر» بيقفل من هنا، مش من صف الطلب.
 final orderJourneyProvider = FutureProvider.autoDispose.family<Map<String, dynamic>, String>((ref, requestId) {
-  ref.watch(realtimeDbTickProvider);
+    ref.watch(realtimeTickProvider(DbTickKind.orders));
+  ref.watch(realtimeTickProvider(DbTickKind.money));
   return ref.watch(journeyRepositoryProvider).journey(requestId);
 });
 

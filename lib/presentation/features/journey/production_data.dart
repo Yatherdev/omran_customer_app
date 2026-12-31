@@ -15,7 +15,8 @@ import '../../../data/realtime_db_tick.dart';
 
 final orderStagesProvider = FutureProvider.autoDispose
     .family<Map<String, dynamic>, String>((ref, id) {
-      ref.watch(realtimeDbTickProvider);
+            ref.watch(realtimeTickProvider(DbTickKind.orders));
+      ref.watch(realtimeTickProvider(DbTickKind.money));
       return ref.watch(journeyRepositoryProvider).stages(id);
     });
 
@@ -25,7 +26,8 @@ final orderStagesProvider = FutureProvider.autoDispose
 /// مع كل build، فلو كانت هي المفتاح العائلة كانت هتفضل تعيد التحميل للأبد.
 final stagePhotoUrlsProvider = FutureProvider.autoDispose
     .family<List<String>, (String, String)>((ref, args) async {
-      ref.watch(realtimeDbTickProvider);
+            ref.watch(realtimeTickProvider(DbTickKind.orders));
+      ref.watch(realtimeTickProvider(DbTickKind.money));
       final payload = await ref.watch(orderStagesProvider(args.$1).future);
       final stage = buildStages(
         payload,

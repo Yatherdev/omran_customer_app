@@ -195,7 +195,9 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
     final l10n = AppLocalizations.of(context);
     // لايف: أي تغيير في طلبات/عروض/دفعات/مراحل بيعيد تحميل الشاشة في
     // مكانها — من غير ما العميل يقفل ويفتح تاني.
-    ref.listen(realtimeDbTickProvider, (_, __) => _load());
+    ref.listen(realtimeTickProvider(DbTickKind.orders), (_, __) => _load());
+    // الشاشة بتعرض حالة الدفع والمدفوع، فدفعة جديدة لازم تعيد تحميلها.
+    ref.listen(realtimeTickProvider(DbTickKind.money), (_, __) => _load());
     return AppFlowScaffold(
       title: l10n.followRequest,
       onRefresh: _load,

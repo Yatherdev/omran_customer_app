@@ -128,13 +128,13 @@ Future<bool> _tryLaunch(Uri uri) async {
 ///
 /// المصدر هو `get_my_warranties` — نفس اللي شاشة ضماناتي بتقرا منه. جدول
 /// `warranties` القديم مبقى مصدر الضمانات خلاص.
-final _hasActiveWarrantyProvider = FutureProvider.autoDispose<bool>((ref) async {
-  ref.watch(realtimeDbTickProvider);
+final hasActiveWarrantyProvider = FutureProvider.autoDispose<bool>((ref) async {
+    ref.watch(realtimeTickProvider(DbTickKind.orders));
   try {
     final list = await ref.watch(myWarrantiesProvider.future);
     return list.any((w) => w.isActive);
   } catch (e) {
-    logError('account_hub_screen._hasActiveWarrantyProvider', e);
+    logError('account_hub_screen.hasActiveWarrantyProvider', e);
     return false;
   }
 });

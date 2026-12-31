@@ -49,7 +49,7 @@ void main() {
     final container = ProviderContainer(
       overrides: <Override>[
         accountRepositoryProvider.overrideWithValue(repo),
-        realtimeDbTickProvider.overrideWith((ref) => controller.stream),
+        realtimeTickProvider(DbTickKind.notifications).overrideWith((ref) => controller.stream),
       ],
     );
     addTearDown(container.dispose);
@@ -75,7 +75,7 @@ void main() {
     final container = ProviderContainer(
       overrides: <Override>[
         accountRepositoryProvider.overrideWithValue(repo),
-        realtimeDbTickProvider.overrideWith((ref) => ticks.stream),
+        realtimeTickProvider(DbTickKind.notifications).overrideWith((ref) => ticks.stream),
       ],
     );
     addTearDown(container.dispose);

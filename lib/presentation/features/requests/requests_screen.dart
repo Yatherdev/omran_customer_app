@@ -62,7 +62,7 @@ String requestStatusLabelL10n(AppLocalizations l10n, String dbValue) =>
 enum RequestsTab { current, drafts, completed }
 
 final myRequestsProvider = FutureProvider.autoDispose((ref) async {
-  ref.watch(realtimeDbTickProvider); // realtime refresh
+    ref.watch(realtimeTickProvider(DbTickKind.orders)); // realtime refresh
   return ref.watch(requestRepositoryProvider).fetchMyRequests();
 });
 

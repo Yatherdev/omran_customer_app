@@ -36,7 +36,9 @@ class _RefreshOnResumeState extends ConsumerState<RefreshOnResume>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       // قناة جديدة = كل الشاشات اللي بتسمع منها بتعيد القراءة.
-      ref.invalidate(realtimeDbTickProvider);
+      for (final kind in DbTickKind.values) {
+        ref.invalidate(realtimeTickProvider(kind));
+      }
     }
   }
 

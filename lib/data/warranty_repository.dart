@@ -24,7 +24,7 @@ final warrantyRepositoryProvider = Provider<WarrantyRepository>(
 );
 
 final myWarrantiesProvider = FutureProvider.autoDispose<List<SectionWarranty>>((ref) {
-  ref.watch(realtimeDbTickProvider);
+    ref.watch(realtimeTickProvider(DbTickKind.orders));
   return ref.watch(warrantyRepositoryProvider).fetchMine();
 });
 

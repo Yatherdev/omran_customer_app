@@ -37,14 +37,14 @@ class AccountHubScreen extends ConsumerWidget {
         ref.watch(_workshopPhoneProvider).valueOrNull ??
         WorkshopInfo.whatsappDial;
     final warrantyActive =
-        ref.watch(_hasActiveWarrantyProvider).valueOrNull ?? false;
+        ref.watch(hasActiveWarrantyProvider).valueOrNull ?? false;
 
     return Scaffold(
       backgroundColor: AppColors.background,
       body: AppRefresh(
         onRefresh: () => refreshAll(ref, [
           profileProvider,
-          _hasActiveWarrantyProvider,
+          hasActiveWarrantyProvider,
           myWarrantiesProvider,
           _workshopPhoneProvider,
           _workshopPhone2Provider,

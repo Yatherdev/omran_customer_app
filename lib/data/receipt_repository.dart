@@ -26,7 +26,7 @@ final receiptRepositoryProvider = Provider<ReceiptRepository>(
 
 final receiptProvider = FutureProvider.autoDispose.family<PaymentReceipt, String>(
   (ref, paymentId) {
-    ref.watch(realtimeDbTickProvider);
+        ref.watch(realtimeTickProvider(DbTickKind.money));
     return ref.watch(receiptRepositoryProvider).fetch(paymentId);
   },
 );

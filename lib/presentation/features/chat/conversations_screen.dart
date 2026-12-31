@@ -22,7 +22,8 @@ import '../../../core/ui_copy.dart';
 final orderThreadsProvider = FutureProvider.autoDispose<List<OrderThread>>((
   ref,
 ) {
-  ref.watch(realtimeDbTickProvider);
+    ref.watch(realtimeTickProvider(DbTickKind.chat));
+  ref.watch(realtimeTickProvider(DbTickKind.orders));
   return ref.watch(chatRepositoryProvider).fetchOrderThreads();
 });
 

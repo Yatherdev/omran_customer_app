@@ -92,7 +92,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     try {
       await ref.read(chatRepositoryProvider).markRead(widget.conversationId);
       if (!mounted) return;
-      ref.invalidate(_messagesProvider(widget.conversationId));
+      ref.invalidate(messagesProvider(widget.conversationId));
     } catch (e) {
       _markedReadCount = -1;
       logError('chat_screen._markRead', e);
@@ -104,11 +104,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     _msgChannel = api.conversationEventsChannel(
       widget.conversationId,
       onMessagesChanged: () {
-        ref.invalidate(_messagesProvider(widget.conversationId));
-        ref.invalidate(_conversationProvider(widget.conversationId));
+        ref.invalidate(messagesProvider(widget.conversationId));
+        ref.invalidate(conversationProvider(widget.conversationId));
       },
       onConversationChanged: () =>
-          ref.invalidate(_conversationProvider(widget.conversationId)),
+          ref.invalidate(conversationProvider(widget.conversationId)),
     );
 
     // typing via presence — the staff app tracks the same channel name
@@ -135,8 +135,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       _markedReadCount = -1;
-      ref.invalidate(_messagesProvider(widget.conversationId));
-      ref.invalidate(_conversationProvider(widget.conversationId));
+      ref.invalidate(messagesProvider(widget.conversationId));
+      ref.invalidate(conversationProvider(widget.conversationId));
     }
   }
 
@@ -177,7 +177,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
       _sendKey.clear();
       _input.clear();
       _typingChannel?.track({'typing': false, 'uid': _uid});
-      ref.invalidate(_messagesProvider(widget.conversationId));
+      ref.invalidate(messagesProvider(widget.conversationId));
     } catch (e) {
       logError('chat_screen._send', e);
       if (mounted) {
@@ -209,7 +209,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
       await ref
           .read(chatRepositoryProvider)
           .rateConversation(widget.conversationId, stars);
-      ref.invalidate(_conversationProvider(widget.conversationId));
+      ref.invalidate(conversationProvider(widget.conversationId));
       if (mounted) {
         showOmranToast(context, AppLocalizations.of(context).thanksForRating);
       }
@@ -231,8 +231,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final conv = ref.watch(_conversationProvider(widget.conversationId));
-    final messages = ref.watch(_messagesProvider(widget.conversationId));
+    final conv = ref.watch(conversationProvider(widget.conversationId));
+    final messages = ref.watch(messagesProvider(widget.conversationId));
     final convData = conv.valueOrNull;
     final closed = convData?.status == 'closed';
     final config = ref.watch(opsConfigProvider).valueOrNull ?? OpsConfig.empty;
@@ -256,7 +256,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                   child: AppErrorState(
                     title: l10n.loadMessagesError,
                     onRetry: () => ref.invalidate(
-                      _messagesProvider(widget.conversationId),
+                      messagesProvider(widget.conversationId),
                     ),
                   ),
                 ),
@@ -314,7 +314,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                   }
                   return AppRefresh(
                     onRefresh: () async {
-                      final p = _messagesProvider(widget.conversationId);
+                      final p = messagesProvider(widget.conversationId);
                       ref.invalidate(p);
                       try {
                         await ref.read(p.future);

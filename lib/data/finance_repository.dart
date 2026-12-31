@@ -23,7 +23,7 @@ final financeRepositoryProvider = Provider<FinanceRepository>(
 );
 
 final financeProvider = FutureProvider.autoDispose<FinanceSnapshot>((ref) {
-  ref.watch(realtimeDbTickProvider);
+    ref.watch(realtimeTickProvider(DbTickKind.money));
   return ref.watch(financeRepositoryProvider).fetch();
 });
 

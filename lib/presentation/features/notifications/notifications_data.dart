@@ -9,7 +9,7 @@ import '../../../data/realtime_db_tick.dart';
 final myNotificationsProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((
   ref,
 ) async {
-  ref.watch(realtimeDbTickProvider);
+    ref.watch(realtimeTickProvider(DbTickKind.notifications));
   return ref.watch(accountRepositoryProvider).fetchNotifications();
 });
 
@@ -20,6 +20,6 @@ final myNotificationsProvider = FutureProvider.autoDispose<List<Map<String, dyna
 /// تحديث عشان يطلّع الرقم ده. القايمة نفسها (`myNotificationsProvider`)
 /// مابتتحمّلش غير لما شاشة الإشعارات تتفتح.
 final unreadNotificationsProvider = FutureProvider.autoDispose<int>((ref) async {
-  ref.watch(realtimeDbTickProvider);
+    ref.watch(realtimeTickProvider(DbTickKind.notifications));
   return ref.watch(accountRepositoryProvider).countUnreadNotifications();
 });

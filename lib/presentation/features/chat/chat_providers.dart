@@ -1,14 +1,14 @@
 part of 'chat_screen.dart';
 
-final _messagesProvider = FutureProvider.autoDispose
+final messagesProvider = FutureProvider.autoDispose
     .family<List<ChatMessage>, String>((ref, conversationId) {
-      ref.watch(realtimeDbTickProvider);
+            ref.watch(realtimeTickProvider(DbTickKind.chat));
       return ref.watch(chatRepositoryProvider).fetchMessages(conversationId);
     });
 
-final _conversationProvider = FutureProvider.autoDispose
+final conversationProvider = FutureProvider.autoDispose
     .family<Conversation?, String>((ref, conversationId) {
-      ref.watch(realtimeDbTickProvider);
+            ref.watch(realtimeTickProvider(DbTickKind.chat));
       return ref
           .watch(chatRepositoryProvider)
           .fetchConversation(conversationId);

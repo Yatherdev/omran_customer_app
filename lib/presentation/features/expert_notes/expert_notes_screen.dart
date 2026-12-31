@@ -16,12 +16,12 @@ import '../../../widgets/omran_dialogs.dart';
 import 'expert_notes_view.dart';
 import '../../../widgets/app_refresh.dart';
 
-final _notesProvider = FutureProvider.autoDispose
+final notesProvider = FutureProvider.autoDispose
     .family<List<({RequestPhoto photo, List<PhotoAnnotation> notes})>, String>((
       ref,
       requestId,
     ) {
-      ref.watch(realtimeDbTickProvider);
+            ref.watch(realtimeTickProvider(DbTickKind.orders));
       return ref.watch(quoteRepositoryProvider).fetchAnnotatedPhotos(requestId);
     });
 
@@ -39,7 +39,7 @@ class ExpertNotesScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final notes = ref.watch(_notesProvider(requestId));
+    final notes = ref.watch(notesProvider(requestId));
 
     return Scaffold(
       appBar: AppBar(
@@ -53,13 +53,13 @@ class ExpertNotesScreen extends ConsumerWidget {
       ),
       body: AppRefresh(
         onRefresh: () =>
-            refreshAll(ref, <ProviderOrFamily>[_notesProvider(requestId)]),
+            refreshAll(ref, <ProviderOrFamily>[notesProvider(requestId)]),
         child: notes.when(
           loading: () => const AppLoadingBar(),
           error: (e, __) => AppErrorState(
             failure: failureFrom(e, operation: 'load_expert_notes'),
             title: AppLocalizations.of(context).expertNotesLoadError,
-            onRetry: () => ref.invalidate(_notesProvider(requestId)),
+            onRetry: () => ref.invalidate(notesProvider(requestId)),
           ),
           data: (items) {
             final groups = <OmranPhotoNotes>[];
@@ -146,7 +146,7 @@ class ExpertNotesScreen extends ConsumerWidget {
       await ref
           .read(quoteRepositoryProvider)
           .replyToAnnotation(photo.id, target.id, reply);
-      ref.invalidate(_notesProvider(requestId));
+      ref.invalidate(notesProvider(requestId));
     } catch (e) {
       logError('expert_notes_screen._replyTo', e);
       if (context.mounted) {

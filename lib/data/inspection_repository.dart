@@ -90,7 +90,7 @@ final inspectionRepositoryProvider = Provider<InspectionRepository>(
 final requestInspectionProvider =
     FutureProvider.autoDispose.family<Map<String, dynamic>?, String>(
   (ref, requestId) {
-    ref.watch(realtimeDbTickProvider);
+        ref.watch(realtimeTickProvider(DbTickKind.orders));
     return ref.watch(inspectionRepositoryProvider).latest(requestId);
   },
 );
