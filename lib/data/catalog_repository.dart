@@ -55,29 +55,51 @@ class CatalogRepository {
     return res;
   }
 
-  /// نفس [signedUrl] لمجموعة مسارات مرة واحدة: النداءات بتمشي مع بعض
-  /// (Future.wait) مش واحد ورا التاني، فشاشة فيها ٨ صور مابتدفعش ٨ رحلات
-  /// شبكة متسلسلة قبل ما ترسم. الصورة اللي تفشل بتاخد '' زي الأول.
+  /// نفس [signedUrl] لمجموعة مسارات، في نداء واحد.
+  ///
+  /// قبل كده كان كل مسار بنداء لوحده (بيمشوا مع بعض بـFuture.wait، بس كل
+  /// واحد رحلة شبكة)، فشاشة فيها ١٢ صورة كانت بتعمل ١٢ رحلة. دلوقتي نداء
+  /// واحد بيرجّعهم كلهم بنفس الصلاحية (٣٦٠٠ ثانية = ساعة).
+  ///
+  /// المسار اللي فشل بياخد '' زي الأول، والفشل الكلي بيرجّع '' للكل من غير
+  /// ما يرمي — صورة واحدة ما توقفش الشاشة.
   Future<Map<String, String>> signedUrls(
     String bucket,
     Iterable<String> paths,
   ) async {
-    final wanted = <String>[
-      for (final p in paths)
-        if (p.isNotEmpty) p,
-    ];
     final out = <String, String>{};
-    await Future.wait(<Future<void>>[
-      for (final path in wanted)
-        () async {
-          try {
-            out[path] = await signedUrl(bucket, path);
-          } catch (e) {
-            logError('catalog_repository.signedUrls', e);
+    final remote = <String>[];
+    for (final p in paths) {
+      if (p.isEmpty) continue;
+      if (p.startsWith('http')) {
+        out[p] = p;
+      } else {
+        remote.add(p);
+      }
+    }
+    if (remote.isEmpty) return out;
+    try {
+      final res = await _client.storage
+          .from(bucket)
+          .createSignedUrlsResult(remote, 3600);
+      for (final r in res) {
+        switch (r) {
+          case SignedUrlSuccess(:final path, :final signedUrl):
+            out[path] = signedUrl;
+          case SignedUrlFailure(:final path):
             out[path] = '';
-          }
-        }(),
-    ]);
+        }
+      }
+    } catch (e) {
+      logError('catalog_repository.signedUrls', e);
+      for (final p in remote) {
+        out[p] = '';
+      }
+    }
+    // أي مسار اتطلب وما رجعش في الرد بياخد '' زي اللي فشل.
+    for (final p in remote) {
+      out.putIfAbsent(p, () => '');
+    }
     return out;
   }
 }
