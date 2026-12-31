@@ -73,7 +73,9 @@ const Map<DbTickKind, List<String>> kDbTickTables = <DbTickKind, List<String>>{
 /// قناة واحدة لكل نوع، واسمها فيه جزء متغيّر: إعادة بناء الـProviderScope
 /// بتعمل اشتراك جديد قبل ما القديم يتشال في onDispose، والاسم الثابت كان
 /// بيخلي الاتنين على نفس القناة.
-final realtimeTickProvider = StreamProvider.family<int, DbTickKind>((
+/// autoDispose: القناة بتتقفل لما آخر شاشة بتسمع النوع ده تتقفل، بدل ما
+/// تفضل مفتوحة على السوكيت طول عمر التطبيق.
+final realtimeTickProvider = StreamProvider.autoDispose.family<int, DbTickKind>((
   ref,
   kind,
 ) {

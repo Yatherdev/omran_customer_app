@@ -668,7 +668,7 @@ final orderNumberProvider = FutureProvider.autoDispose.family<String, String>((
   return ref.watch(paymentRepositoryProvider).fetchOrderNumber(requestId);
 });
 
-final publicConfigProvider = FutureProvider<Map<String, dynamic>>((ref) {
+final publicConfigProvider = FutureProvider.autoDispose<Map<String, dynamic>>((ref) {
     ref.watch(realtimeTickProvider(DbTickKind.config));
   return ref.watch(paymentRepositoryProvider).getPublicConfig();
 });
