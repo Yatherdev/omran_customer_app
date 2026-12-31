@@ -31,6 +31,12 @@ import '../../../widgets/app_refresh.dart';
 part 'chat_providers.dart';
 part 'chat_header.dart';
 
+/// حد أول صفحة من الرسايل اللي بتنزل مع فتح المحادثة.
+const int _kMessagesPage = 200;
+
+/// حد صفحة «الرسائل الأقدم».
+const int _kOlderPage = 50;
+
 /// محادثة الطلب: نص، مؤشر كتابة، وعلامة تسليم.
 /// مفيش كارت عرض سعر ولا دفع جوه الشات — الكلام بس.
 class ChatScreen extends ConsumerStatefulWidget {
@@ -61,6 +67,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
   /// عدد الرسايل اللي اتعلمت مقروء عند آخر نداء.
   int _markedReadCount = -1;
 
+  /// الرسايل الأقدم من أول صفحة (اللي بتنزل مع فتح المحادثة).
+  final List<ChatMessage> _older = <ChatMessage>[];
+  bool _loadingOlder = false;
+  bool _hasOlder = false;
+
+  /// سألنا السيرفر مرة واحدة لكل فتحة، عشان مفيش نداء زيادة في كل بناء.
+  bool _askedOlder = false;
+
   @override
   void initState() {
     super.initState();
@@ -86,6 +100,66 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
   /// اللي اتشاف بيتعلّم مقروء: أول تحميل، وأي رسالة جديدة توصل والشاشة مفتوحة.
   /// قبل كده كان بيتنادى من `ref.listen` مرة واحدة، وده مش بيشتغل على أول
   /// قيمة، فمحادثة بتتفتح على رسايل جديدة كانت بتفضل «مقروءتش».
+  /// فيه رسايل أقدم؟ أول صفحة أقل من حد الصفحة معناها مفيش أقدم،
+  /// فمفيش أي نداء زيادة في المحادثات القصيرة.
+  void _checkOlder(List<ChatMessage> items) {
+    if (_askedOlder) return;
+    _askedOlder = true;
+    if (items.length < _kMessagesPage) return;
+    unawaited(() async {
+      try {
+        final more = await ref
+            .read(chatRepositoryProvider)
+            .hasOlderMessages(widget.conversationId, items.first.createdAt);
+        if (!mounted) return;
+        setState(() => _hasOlder = more);
+      } catch (e) {
+        logError('chat_screen.hasOlder', e);
+      }
+    }());
+  }
+
+  /// بيجيب الصفحة اللي قبل أقدم رسالة معروضة ويحطها فوق.
+  Future<void> _loadOlder(List<ChatMessage> newest) async {
+    if (_loadingOlder) return;
+    final oldest = _older.isNotEmpty
+        ? _older.first
+        : (newest.isNotEmpty ? newest.first : null);
+    if (oldest == null) return;
+    setState(() => _loadingOlder = true);
+    try {
+      final page = await ref
+          .read(chatRepositoryProvider)
+          .fetchMessages(
+            widget.conversationId,
+            limit: _kOlderPage,
+            before: oldest.createdAt,
+          );
+      if (!mounted) return;
+      final known = <String>{
+        for (final m in _older) m.id,
+        for (final m in newest) m.id,
+      };
+      final fresh = <ChatMessage>[
+        for (final m in page)
+          if (!known.contains(m.id)) m,
+      ];
+      setState(() {
+        _older.insertAll(0, fresh);
+        _hasOlder = page.length >= _kOlderPage;
+        _loadingOlder = false;
+      });
+    } catch (e) {
+      logError('chat_screen.loadOlder', e);
+      if (!mounted) return;
+      setState(() => _loadingOlder = false);
+      showOmranToast(
+        context,
+        AppLocalizations.of(context).loadMessagesError,
+      );
+    }
+  }
+
   Future<void> _markReadIfNeeded(List<ChatMessage> items) async {
     final hasUnread = items.any((m) => !m.mine && m.readAt == null);
     if (!hasUnread || _markedReadCount == items.length) return;
@@ -274,6 +348,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                   WidgetsBinding.instance.addPostFrameCallback((_) {
                     if (mounted) unawaited(_markReadIfNeeded(items));
                   });
+                  _checkOlder(items);
                   if (items.isEmpty && !_staffTyping) {
                     return Center(
                       child: Padding(
@@ -290,10 +365,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                       ),
                     );
                   }
+                  // الأقدم اللي اتحمّل بعدين، وبعده أول صفحة — ومن غير تكرار.
+                  final ordered = <ChatMessage>[];
+                  final seen = <String>{};
+                  for (final m in <ChatMessage>[..._older, ...items]) {
+                    if (seen.add(m.id)) ordered.add(m);
+                  }
                   // فاصل اليوم لكل يوم: أول رسالة في اليوم هي اللي بتحمله.
                   final messages = <OmranChatMessage>[];
                   String? lastDay;
-                  for (final m in items) {
+                  for (final m in ordered) {
                     final day = _dayKey(m.createdAt);
                     final label = day != lastDay
                         ? _dayLabel(context, m.createdAt)
@@ -333,6 +414,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                     },
                     child: ChatView(
                       messages: messages,
+                      olderCount: _older.length,
+                      hasOlder: _hasOlder,
+                      loadingOlder: _loadingOlder,
+                      onLoadOlder: () => _loadOlder(items),
                       controller: _input,
                       onSend: _send,
                       onAttach: null,

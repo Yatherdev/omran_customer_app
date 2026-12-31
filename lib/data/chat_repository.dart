@@ -87,7 +87,9 @@ abstract interface class ChatApi {
   Future<List<OrderThread>> fetchOrderThreads();
   Future<String?> fetchExpertName(String requestId);
   Future<Conversation?> fetchConversation(String id);
-  Future<List<ChatMessage>> fetchMessages(String conversationId, {int limit});
+  Future<List<ChatMessage>> fetchMessages(String conversationId,
+      {int limit, String? before});
+  Future<bool> hasOlderMessages(String conversationId, String createdAt);
   Future<String> attachmentUrl(String path);
   Future<String> sendMessage(String conversationId, String body,
       {String? clientMsgId});
@@ -235,16 +237,18 @@ class ChatRepository implements ChatApi {
 
   /// آخر [limit] رسالة بس (الأحدث أول في القراءة، وبعدين بنقلبها)، عشان
   /// فتح محادثة قديمة ما ينزّلش التاريخ كله كل مرة.
+  /// [before] بيكمّل الأقدم: بيرجّع اللي قبل التاريخ ده بس.
   @override
   Future<List<ChatMessage>> fetchMessages(String conversationId,
-      {int limit = 200}) async {
-    final rows = await _client
+      {int limit = 200, String? before}) async {
+    var query = _client
         .from('messages')
         .select('id, conversation_id, sender_id, kind, body, media_path, '
             'internal, created_at, delivered_at, read_at')
-        .eq('conversation_id', conversationId)
-        .order('created_at', ascending: false)
-        .limit(limit);
+        .eq('conversation_id', conversationId);
+    if (before != null) query = query.lt('created_at', before);
+    final rows =
+        await query.order('created_at', ascending: false).limit(limit);
     return [
       for (final r in rows)
         ChatMessage(
@@ -261,6 +265,19 @@ class ChatRepository implements ChatApi {
           mine: r['sender_id'] == _uid,
         ),
     ].reversed.toList();
+  }
+
+  /// فيه رسالة أقدم من [createdAt]؟ بيستخدمه الشات عشان يعرف يعرض
+  /// «الرسائل الأقدم» ولا لأ — قراية صف واحد بس.
+  @override
+  Future<bool> hasOlderMessages(String conversationId, String createdAt) async {
+    final rows = await _client
+        .from('messages')
+        .select('id')
+        .eq('conversation_id', conversationId)
+        .lt('created_at', createdAt)
+        .limit(1);
+    return rows.isNotEmpty;
   }
 
   /// Signed URL for an attachment (chat-media bucket).

@@ -183,7 +183,7 @@ class _Chat extends ChatRepository {
 
   @override
   Future<List<ChatMessage>> fetchMessages(String conversationId,
-      {int limit = 200}) {
+      {int limit = 200, String? before}) {
     messages++;
     throw StateError('fake');
   }

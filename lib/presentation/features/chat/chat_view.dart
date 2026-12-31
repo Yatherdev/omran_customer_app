@@ -51,9 +51,22 @@ class ChatView extends StatefulWidget {
     this.sending = false,
     this.typing = false,
     this.typingLabel,
+    this.olderCount = 0,
+    this.hasOlder = false,
+    this.loadingOlder = false,
+    this.onLoadOlder,
   });
 
   final List<OmranChatMessage> messages;
+
+  /// عدد الرسايل الأقدم اللي اتحمّلت — بيتغير لما نحط صفحة فوق، والفيو
+  /// بيفضل مكانه بدل ما ينزل لآخر المحادثة.
+  final int olderCount;
+
+  /// فيه رسايل أقدم من اللي معروض؟ مفيش زرار خالص لو مفيش.
+  final bool hasOlder;
+  final bool loadingOlder;
+  final VoidCallback? onLoadOlder;
   final TextEditingController controller;
   final VoidCallback onSend;
   final VoidCallback? onAttach;
@@ -86,6 +99,21 @@ class _ChatViewState extends State<ChatView> {
   @override
   void didUpdateWidget(covariant ChatView old) {
     super.didUpdateWidget(old);
+    if (widget.olderCount > old.olderCount) {
+      // صفحة أقدم اتحطت فوق: بنزحزح القايمة بنفس الطول اللي اتضاف عشان
+      // العميل يفضل واقف على نفس الرسالة اللي كان بيقراها.
+      final before =
+          _scroll.hasClients ? _scroll.position.maxScrollExtent : 0.0;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !_scroll.hasClients) return;
+        final added = _scroll.position.maxScrollExtent - before;
+        if (added <= 0) return;
+        _scroll.jumpTo(
+          (_scroll.offset + added).clamp(0.0, _scroll.position.maxScrollExtent),
+        );
+      });
+      return;
+    }
     if (widget.messages.length != old.messages.length) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (_scroll.hasClients) {
@@ -122,10 +150,22 @@ class _ChatViewState extends State<ChatView> {
               AppSpace.screenPadding,
               AppSpace.s16,
             ),
-            itemCount: _visible.length + (widget.typing ? 1 : 0),
+            itemCount:
+                _visible.length + (widget.typing ? 1 : 0) +
+                (widget.hasOlder ? 1 : 0),
             separatorBuilder: (_, __) => const SizedBox(height: AppSpace.s8),
             itemBuilder: (context, i) {
-              if (widget.typing && i == _visible.length) {
+              var index = i;
+              if (widget.hasOlder) {
+                if (index == 0) {
+                  return _OlderMessagesControl(
+                    loading: widget.loadingOlder,
+                    onTap: widget.onLoadOlder,
+                  );
+                }
+                index -= 1;
+              }
+              if (widget.typing && index == _visible.length) {
                 return _TypingBubble(
                   label:
                       widget.typingLabel ??
@@ -136,7 +176,7 @@ class _ChatViewState extends State<ChatView> {
                       ),
                 );
               }
-              final m = _visible[i];
+              final m = _visible[index];
               // المحادثة نصّية: المرفقات مش بتتعرض (لا اللي جاية من الخبراء
               // ولا القديمة).
               final bubble = OmranChatBubble(
@@ -261,6 +301,39 @@ class _DayChip extends StatelessWidget {
       child: Text(
         label,
         style: AppText.of(context).caption.copyWith(color: AppColors.muted),
+      ),
+    );
+  }
+}
+
+/// «الرسائل الأقدم»: سطر واحد فوق المحادثة، وبيظهر بس لما يبقى فيه أقدم.
+class _OlderMessagesControl extends StatelessWidget {
+  const _OlderMessagesControl({required this.loading, required this.onTap});
+
+  final bool loading;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: TextButton(
+        onPressed: loading ? null : onTap,
+        child: loading
+            ? const SizedBox(
+                width: 16,
+                height: 16,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : Text(
+                uiCopy(
+                  AppLocalizations.of(context),
+                  ar: 'الرسائل الأقدم',
+                  en: 'Older messages',
+                ),
+                style: AppText.of(context)
+                    .caption
+                    .copyWith(color: AppColors.muted),
+              ),
       ),
     );
   }
