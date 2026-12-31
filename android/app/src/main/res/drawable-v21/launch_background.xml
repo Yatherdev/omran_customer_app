@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- من أندرويد ٥ وطالع: نفس السبراش القديم، مش خلفية فاضية. -->
+<!-- من أندرويد ٥ وطالع: نفس الحكاية، لون الصفحة بس من غير لوجو، عشان تسليم
+     النافذة لسبراش فلاتر يبقا لون ورا لون. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@color/omran_splash_background" />
-    <item>
-        <bitmap android:gravity="center" android:src="@drawable/splash_lockup" />
-    </item>
 </layer-list>

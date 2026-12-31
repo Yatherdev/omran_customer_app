@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- سبراش أندرويد ١٢+: النظام بيرسم نافذة سبراش بنفسه، فبنخليها نسخة
-         من سبراش التطبيق: نفس الخلفية، ونفس اللوك-أب في نفس المكان
-         (نفس مقاس شاشة فلاتر: ٢٤٢ نقطة في النص)، ومن غير دايرة خلفية. -->
+    <!-- سبراش أندرويد ١٢+: النظام بيرسم نافذة سبلاش بنفسه. بنسيبها لون
+         الصفحة بس من غير أي أيقونة: حركة فلاتر بتبدأ من نفس اللون وتبني
+         العلامة بنفسها، فأي لوجو هنا كان بيظهر كامل ويختفي في أول فريم. -->
     <style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar">
         <item name="android:windowBackground">@drawable/launch_background</item>
         <item name="android:windowSplashScreenBackground">@color/omran_splash_background</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_lockup</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
         <item name="android:windowSplashScreenIconBackgroundColor">@android:color/transparent</item>
     </style>
 </resources>

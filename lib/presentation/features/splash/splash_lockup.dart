@@ -72,25 +72,27 @@ class _LockupPainter extends CustomPainter {
 
   /// Length of the choreography in milliseconds. Every segment below is
   /// written in these units, so the painter reads like the storyboard.
-  static const double _timeline = 1800;
+  static const double _timeline = 3000;
 
   // The storyboard.
   static const double _roofFrom = 0;
-  static const double _roofTo = 450;
-  static const double _lettersFrom = 200;
-  static const double _lettersTo = 700;
-  static const double _tileFrom = 700;
-  static const double _tileLands = 780;
-  static const double _tileTo = 1000;
-  static const double _rFrom = 800;
-  static const double _rTo = 1050;
-  static const double _bracketsFrom = 1320;
-  static const double _bracketsTo = 1500;
-  static const double _taglineFrom = 1320;
+  static const double _roofTo = 750;
+  static const double _lettersFrom = 333;
+  static const double _lettersTo = 1167;
+  static const double _tileFrom = 1167;
+  static const double _tileLands = 1300;
+  static const double _tileTo = 1667;
+  static const double _rFrom = 1333;
+  static const double _rTo = 1750;
+  static const double _bracketsFrom = 2200;
+  static const double _bracketsTo = 2500;
+  static const double _taglineFrom = 2200;
 
-  // Travel, in viewBox units.
-  static const double _lettersRise = 6;
-  static const double _rDrop = 6;
+  // Travel, in viewBox units. The lockup is 242 logical points wide over a
+  // 986-unit viewBox, so one logical point is about 4.07 units: 24 units is
+  // the 6 logical points these two moves travel.
+  static const double _lettersRise = 24;
+  static const double _rDrop = 24;
   static const double _bracketShift = 40;
   static const double _tileFall = 72;
   static const double _tileOvershoot = 0.06;
