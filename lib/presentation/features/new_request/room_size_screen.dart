@@ -166,8 +166,9 @@ class _RoomSizeScreenState extends ConsumerState<RoomSizeScreen> {
     if (_values.isEmpty) {
       for (final f in _defs) {
         final row = _room.fields[f.key];
-        if (row is Map && row['value_cm'] is num) {
-          _controller(f.key).text = asNum(row['value_cm'])!.toString();
+        final stored = row is Map ? asNum(row['value_cm']) : null;
+        if (stored != null) {
+          _controller(f.key).text = stored.toString();
         } else if (row is Map && row['source'] == 'unknown') {
           // العميل قال «مش عارف»: مفيش تقدير يتكتب مكانه.
           continue;
