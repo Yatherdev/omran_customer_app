@@ -14,7 +14,12 @@ final myNotificationsProvider = FutureProvider.autoDispose<List<Map<String, dyna
 });
 
 /// عدد الإشعارات اللي لسه مقروءتش — للجرس.
+///
+/// رقم واحد بييجي من عدّ في السيرفر، مش من تحميل الصفوف: الجرس قاعد على
+/// الشاشة الرئيسية طول الوقت، وكان بيسحب آخر ١٠٠ إشعار بكل حمولتها مع كل
+/// تحديث عشان يطلّع الرقم ده. القايمة نفسها (`myNotificationsProvider`)
+/// مابتتحمّلش غير لما شاشة الإشعارات تتفتح.
 final unreadNotificationsProvider = FutureProvider.autoDispose<int>((ref) async {
-  final rows = await ref.watch(myNotificationsProvider.future);
-  return rows.where((n) => n['read_at'] == null).length;
+  ref.watch(realtimeDbTickProvider);
+  return ref.watch(accountRepositoryProvider).countUnreadNotifications();
 });

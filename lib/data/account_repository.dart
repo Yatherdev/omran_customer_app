@@ -141,6 +141,26 @@ class AccountRepository {
     ];
   }
 
+  /// عدد الإشعارات اللي لسه مقروءتش — الرقم اللي على الجرس.
+  ///
+  /// العدّ بيحصل في السيرفر: `count=exact` على `read_at is null`، والرقم
+  /// بيرجع في هيدر Content-Range مش في صفوف. الـ`limit(1)` بيخلي اللي
+  /// بيعدّي على السلك صف واحد على الأكتر، والعدّ نفسه مش بيتأثر بالـlimit
+  /// (الـcount بيهتم بالفلاتر بس). قبل كده كان بينزّل آخر ١٠٠ إشعار
+  /// بكل حمولتها ويعدّهم في التطبيق عشان رقم واحد.
+  Future<int> countUnreadNotifications() async {
+    final uid = _client.auth.currentUser?.id;
+    if (uid == null) return 0;
+    final res = await _client
+        .from('notifications')
+        .select('id')
+        .eq('user_id', uid)
+        .isFilter('read_at', null)
+        .limit(1)
+        .count(CountOption.exact);
+    return res.count;
+  }
+
   /// يعلّم إشعارات كمقروءة («mark_notifications_read»).
   Future<void> markNotificationsRead(List<int> ids) =>
       _client.rpc<int>('mark_notifications_read', params: {'p_ids': ids});
