@@ -359,7 +359,7 @@ tools/check.sh analyze  # one step at a time
 - ARB extraction of the Arabic strings and a real English translation pass.
 - Golden assertions for the five auth screens: the reference images are captured in `test/goldens/`, the comparisons are not wired up yet.
 - FCM delivery for the notification rows that triggers already write.
-- Offline draft queue (`drift` and `sqlite3_flutter_libs` are in the dependency list but not wired into the app yet).
+- Offline draft queue (not built yet; it would need a local database package added when it is).
 - Vector text in the exported quote PDF instead of rasterised bands, so the file is searchable.
 - The staff app, against the same database and the same contract document.
 - Play Store release pipeline: upload keystore in CI, signed release build, restore runbook filled in and tested.
