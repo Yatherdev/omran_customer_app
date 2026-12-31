@@ -173,7 +173,7 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
     try {
       await ref
           .read(requestRepositoryProvider)
-          .cancelRequest(widget.requestId, wasDraft: isDraft);
+          .cancelRequest(widget.requestId);
       if (!mounted) return;
       await _load();
       if (!mounted) return;

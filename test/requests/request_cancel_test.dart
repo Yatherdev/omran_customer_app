@@ -4,6 +4,7 @@
 // شغّله بـ: flutter test test/requests/request_cancel_test.dart
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omran/core/request_cancel.dart';
+import 'package:omran/presentation/features/requests/requests_screen.dart';
 
 void main() {
   group('cancelActionFor', () {
@@ -94,5 +95,25 @@ void main() {
       cancelErrorMessage(Exception('timeout'), isArabic: false),
       'We cannot cancel right now. Try again.',
     );
+  });
+
+  group('تاب المسودات بعد الإلغاء', () {
+    test('المسودة الحية في تاب المسودات', () {
+      expect(inRequestsTab(RequestsTab.drafts, 'draft', true), isTrue);
+      expect(inRequestsTab(RequestsTab.drafts, 'submitted', true), isTrue);
+    });
+
+    test('مسودة اتلغت خرجت من المسودات ونزلت المنتهية', () {
+      // الخادم بيحط cancelled، والعميل مابيعملش أي خطوة تانية بعد كده،
+      // فالـdraft بيفضل زي ما هو والصف لازم يختفي من المسودات بالحالة.
+      expect(inRequestsTab(RequestsTab.drafts, 'cancelled', true), isFalse);
+      expect(inRequestsTab(RequestsTab.completed, 'cancelled', true), isTrue);
+    });
+
+    test('الطلب الشغال مش في المسودات ولا في المنتهية', () {
+      expect(inRequestsTab(RequestsTab.current, 'submitted', false), isTrue);
+      expect(inRequestsTab(RequestsTab.drafts, 'submitted', false), isFalse);
+      expect(inRequestsTab(RequestsTab.completed, 'submitted', false), isFalse);
+    });
   });
 }

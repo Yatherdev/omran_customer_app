@@ -1,4 +1,5 @@
 import '../../../core/formatters.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -58,20 +59,26 @@ String requestStatusLabelL10n(AppLocalizations l10n, String dbValue) =>
     };
 
 /// Tab grouping: current work, drafts, finished requests.
-enum _RequestsTab { current, drafts, completed }
+enum RequestsTab { current, drafts, completed }
 
 final myRequestsProvider = FutureProvider.autoDispose((ref) async {
   ref.watch(realtimeDbTickProvider); // realtime refresh
   return ref.watch(requestRepositoryProvider).fetchMyRequests();
 });
 
-bool _inTab(_RequestsTab tab, String status, bool draft) {
+/// تاب الصف في قايمة «طلباتي».
+///
+/// المسودة الملغية مش مسودة: الحالة cancelled كفاية عشان الصف يخرج من
+/// «المسودات» وينزل «المنتهية»، من غير أي خطوة تانية على العميل بعد
+/// الإلغاء.
+@visibleForTesting
+bool inRequestsTab(RequestsTab tab, String status, bool draft) {
   switch (tab) {
-    case _RequestsTab.drafts:
-      return draft || status == 'draft';
-    case _RequestsTab.completed:
+    case RequestsTab.drafts:
+      return (draft || status == 'draft') && status != 'cancelled';
+    case RequestsTab.completed:
       return const {'delivered', 'closed', 'cancelled'}.contains(status);
-    case _RequestsTab.current:
+    case RequestsTab.current:
       return !draft &&
           status != 'draft' &&
           !const {'delivered', 'closed', 'cancelled'}.contains(status);
@@ -88,7 +95,7 @@ class RequestsScreen extends ConsumerStatefulWidget {
 }
 
 class _RequestsScreenState extends ConsumerState<RequestsScreen> {
-  _RequestsTab _tab = _RequestsTab.current;
+  RequestsTab _tab = RequestsTab.current;
 
   @override
   Widget build(BuildContext context) {
@@ -109,7 +116,7 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
           data: (items) {
             final filtered = items
                 .where(
-                  (r) => _inTab(
+                  (r) => inRequestsTab(
                     _tab,
                     r['status'] as String? ?? 'draft',
                     r['draft'] as bool? ?? true,
@@ -121,7 +128,7 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
                   refreshAll(ref, <ProviderOrFamily>[myRequestsProvider]),
               child: RequestsView(
                 tabIndex: _tab.index,
-                onTab: (i) => setState(() => _tab = _RequestsTab.values[i]),
+                onTab: (i) => setState(() => _tab = RequestsTab.values[i]),
                 emptyTitle: l10n.noRequestsYet,
                 emptyBody: l10n.startFirstRequestIt,
                 children: <Widget>[

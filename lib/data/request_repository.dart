@@ -124,17 +124,18 @@ class RequestRepository {
     await _client.from('request_photos').delete().eq('id', photo.id);
   }
 
-  Future<void> cancelRequest(String requestId, {bool wasDraft = false}) async {
+  /// إلغاء طلب لسه قبل التعاقد — والمسودة بتتلغي بنفس النداء.
+  ///
+  /// مفيش خطوة تانية بعد النداء: `cancel_request` بتحطّ الحالة cancelled،
+  /// والقايمة بتعرف إن الصف خرج من المسودات من حالته (شوف [inRequestsTab]).
+  /// قبل كده كان فيه update تاني بيمسح `draft`، ولو الخطوة دي فشلت بعد ما
+  /// النداء نجح كانت المسودة تفضل ظاهرة في تاب «المسودات» والعميل شايفها
+  /// ملغية.
+  Future<void> cancelRequest(String requestId) async {
     await _client.rpc<void>(
       'cancel_request',
       params: {'p_request_id': requestId},
     );
-    if (wasDraft) {
-      await _client
-          .from('requests')
-          .update({'draft': false})
-          .eq('id', requestId);
-    }
   }
 
   Future<void> updatePhotoNote(String photoId, String? note) async {
