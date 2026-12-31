@@ -109,6 +109,29 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    // أول قراءة للطلبات ممكن تكون وصلت قبل ما الشاشة تسمع، فالفحص الأول
+    // بيتعمل بعد أول فريم، والباقي بييجي من الـlisten.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _scheduleDeliveryPrompt(
+        ref.read(myRequestsProvider).valueOrNull ?? const [],
+      );
+    });
+  }
+
+  /// دايلوج التسليم والتقييم: بيتحاول مرة واحدة بعد ما الطلبات توصل.
+  void _scheduleDeliveryPrompt(List<Map<String, dynamic>> requests) {
+    if (_deliveryPromptTried || requests.isEmpty) return;
+    _deliveryPromptTried = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _maybePromptDeliveryRating();
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final profileAsync = ref.watch(profileProvider);
@@ -118,24 +141,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final requests = requestsAsync.valueOrNull ?? const [];
 
     // كل فشل تحميل بيتسجل بمكانه: الشاشة + العملية + الكود.
-    ref.listen(myRequestsProvider, (_, next) {
-      final error = next.error;
-      if (error != null) {
-        AppErrorReporter.instance.report(
-          screen: 'home_shell',
-          operation: 'fetch_my_requests',
-          error: error,
-        );
-      }
-    });
-
-    // دايلوج التسليم والتقييم: بيتحاول مرة واحدة بعد ما الطلبات توصل.
-    if (!_deliveryPromptTried && requests.isNotEmpty) {
-      _deliveryPromptTried = true;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        _maybePromptDeliveryRating();
-      });
-    }
+    // دايلوج التسليم والتقييم بيتبعت من هنا كمان، مش من جوه build: الـbuild
+    // ممكن يتنادى أكتر من مرة، والقرار بيتاخد مرة واحدة بس.
+    ref.listen(
+      myRequestsProvider,
+      (_, next) {
+        final error = next.error;
+        if (error != null) {
+          AppErrorReporter.instance.report(
+            screen: 'home_shell',
+            operation: 'fetch_my_requests',
+            error: error,
+          );
+        }
+        _scheduleDeliveryPrompt(next.valueOrNull ?? const []);
+      },
+    );
 
     // Incomplete profile (name + phone + area) is gated by the router —
     // it sends the customer to /profile before any screen loads.
