@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android 6 to 11 (API 23-30): nothing leaves the device through a backup.
+  The session token lives in SharedPreferences, and a backup would carry it
+  off the phone. allowBackup="false" already turns the backup off; these
+  rules say the same thing in the file the platform reads, so the intent
+  does not depend on a default staying what it is.
+-->
+<full-backup-content>
+    <exclude domain="root" path="." />
+    <exclude domain="file" path="." />
+    <exclude domain="database" path="." />
+    <exclude domain="sharedpref" path="." />
+    <exclude domain="external" path="." />
+</full-backup-content>
