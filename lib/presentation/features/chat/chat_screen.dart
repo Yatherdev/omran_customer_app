@@ -11,6 +11,7 @@ import '../../../core/error_log.dart';
 import '../../../core/formatters.dart';
 import '../../../data/auth_repository.dart';
 import '../../../data/chat_repository.dart';
+import '../../../data/realtime.dart';
 import '../../../data/models.dart';
 import '../../../data/ops_config.dart';
 import '../../../data/realtime_db_tick.dart';
@@ -145,8 +146,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     WidgetsBinding.instance.removeObserver(this);
     _typingDebounce?.cancel();
     _input.removeListener(_onTyping);
-    _msgChannel?.unsubscribe();
-    _typingChannel?.unsubscribe();
+    // مش بس unsubscribe: القناة لازم تتشال من العميل كمان، وإلا بتفضل
+    // محفوظة عنده وبتتكرر مع كل فتح وقفل للشاشة. بنفضّي المرجع الأول عشان
+    // مايتشالش مرتين لو dispose اتنادى تاني.
+    final client = ref.read(realtimeClientProvider);
+    final msg = _msgChannel;
+    _msgChannel = null;
+    if (msg != null) client?.removeChannel(msg);
+    final typing = _typingChannel;
+    _typingChannel = null;
+    if (typing != null) client?.removeChannel(typing);
     _input.dispose();
     super.dispose();
   }
