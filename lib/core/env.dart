@@ -3,37 +3,53 @@ import 'package:flutter/foundation.dart';
 /// Compile-time configuration injected with the dart-define-from-file flag.
 /// Never put secrets here; the anon key is public by design.
 ///
-/// أرقام وباسورد حساب الاختبار مالهاش أي نسخة في الكود. بتتقرا من
-/// --dart-define (أو من env/*.json وقت البناء)، وفاضية معناها «مقفولة».
+/// مفيش أي عنوان مشروع ولا مفتاح مكتوب في الكود — لا في السورس ولا كقيمة
+/// افتراضية. كل حاجة بتيجي من --dart-define (أو من env/*.json وقت البناء)،
+/// وفاضية معناها «مفيش إعدادات». البوابة تحت هي اللي بتمنع التطبيق من إنه
+/// يقوم بإعدادات ناقصة بدل ما يقع على مشروع التطوير بالغلط.
 abstract final class Env {
   static const String flavor = String.fromEnvironment(
     'FLAVOR',
     defaultValue: 'dev',
   );
-  static const String supabaseUrl = String.fromEnvironment(
-    'SUPABASE_URL',
-    defaultValue: 'https://clmrgubicedylcdreqpc.supabase.co',
-  );
+  static const String supabaseUrl = String.fromEnvironment('SUPABASE_URL');
   static const String supabaseAnonKey = String.fromEnvironment(
     'SUPABASE_ANON_KEY',
-    defaultValue: 'sb_publishable_F7ucDFeULCxSoyXSfIoGTQ__nejgaKT',
   );
 
   static bool get isSupabaseConfigured =>
       supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
 
-  /// في بناء الإصدار ممنوع نقع على مشروع التطوير بالغلط: لو الإعدادات
-  /// مجتش من --dart-define، البناء بيفشل بصوت عالي بدل ما يوصل للعميل
-  /// وهو متوصل بداتابيز تجريبية.
+  /// أسماء المتغيرات الناقصة بالظبط، عشان رسالة الفشل تقول إيه المطلوب
+  /// مش «الإعدادات ناقصة» وبس.
+  static List<String> get missingSupabaseDefines => <String>[
+        if (supabaseUrl.isEmpty) 'SUPABASE_URL',
+        if (supabaseAnonKey.isEmpty) 'SUPABASE_ANON_KEY',
+      ];
+
+  /// رسالة واحدة بيستخدمها الحارس: الناقص بالاسم، والأمر اللي يوفّره،
+  /// ومكان ملف التطوير المحلي.
+  static String get missingSupabaseMessage =>
+      'إعدادات Supabase ناقصة: ${missingSupabaseDefines.join(' و ')}. '
+      'مفيش عنوان مشروع ولا مفتاح افتراضي في الكود، فالتطبيق مش هيقوم '
+      'من غيرهم. ابعتهم مع البناء: '
+      'flutter build appbundle --dart-define-from-file=env/prod.json — '
+      'وللتطوير المحلي: flutter run --dart-define-from-file=env/dev.json '
+      '(شوف env/README.md و env/dev.example.json).';
+
+  /// البوابة الوحيدة لإعدادات البناء.
+  ///
+  /// أول حاجة: الإعدادات نفسها. من غيرها التطبيق بيقف هنا في أي بناء —
+  /// debug أو release — بدل ما يشتغل على مشروع التطوير وهو مش قاصد.
+  /// وبعد كده قواعد الإصدار: حساب الاختبار ممنوع يدخل نسخة النشر.
+  ///
+  /// مفيش فحص تاني بيقول «القيم لازم تكون جاية من --dart-define»: من غير
+  /// أي قيمة افتراضية في الكود، أي قيمة موجودة أصلها من --dart-define.
   static void assertReleaseConfigured() {
-    if (!kReleaseMode) return;
-    const fromDefine = bool.fromEnvironment('SUPABASE_FROM_DEFINE');
-    if (!fromDefine) {
-      throw StateError(
-        'بناء الإصدار لازم ياخد SUPABASE_URL و SUPABASE_ANON_KEY من '
-        '--dart-define-from-file، وممنوع يستخدم مشروع التطوير.',
-      );
+    if (!isSupabaseConfigured) {
+      throw StateError(missingSupabaseMessage);
     }
+    if (!kReleaseMode) return;
     // بوابة تانية: حساب الاختبار ممنوع يدخل نسخة النشر بأي شكل. لو
     // DEV_BYPASS_* وصلت لبناء release، البناء بيرفض يشتغل خالص بدل ما
     // يشتغل وفيه باب خلفي.

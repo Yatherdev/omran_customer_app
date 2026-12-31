@@ -18,13 +18,14 @@ import 'widgets/app_broken_view.dart';
 
 Future<void> main() async {
   LucideIcons.forceCompileTimeTreeShaking();
+  // بوابة الإعدادات قبل الزون: بناء من غير SUPABASE_URL و SUPABASE_ANON_KEY
+  // لازم يقف بصوت عالي برسالة بتقول الناقص بالاسم. جوه الزون كان الخطأ
+  // بيتسجل كخطأ async والتطبيق يقوم بشاشة فاضية، وده مش فشل واضح.
+  Env.assertReleaseConfigured();
   // كل حاجة جوه زون محمي: أي خطأ async مش متوقع بيتسجل بدل ما يضيع.
   runZonedGuarded<void>(
     () async {
       WidgetsFlutterBinding.ensureInitialized();
-      // بناء إصدار من غير إعدادات Supabase بيفشل بصوت عالي، مش بيقع على
-      // مشروع التطوير بالغلط.
-      Env.assertReleaseConfigured();
       _installErrorHandlers();
       await _start();
     },

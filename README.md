@@ -226,7 +226,7 @@ flutter pub get
 
 ### 2. Point the app at a Supabase project
 
-The app reads its configuration at compile time from a JSON file passed with `--dart-define-from-file`, so each environment supplies its own project URL and key. `lib/core/env.dart` carries compile-time defaults for local dev; a real build should always pass a file. Create your own next to the templates:
+The app reads its configuration at compile time from a JSON file passed with `--dart-define-from-file`, so each environment supplies its own project URL and key. `lib/core/env.dart` carries no defaults at all: a build without them stops at startup with a message naming what is missing, so nothing ever falls back to a development project by accident. Create your own file next to the templates:
 
 ```bash
 cp env/dev.example.json env/dev.json
@@ -269,7 +269,7 @@ All migrations live in **`supabase/migrations/`** (46 files, `20261205000001` on
 flutter run --dart-define-from-file=env/dev.json
 ```
 
-There are no Android product flavors, so `flutter run` and `flutter build apk` need no `--flavor`, and the APK lands at `build/app/outputs/flutter-apk/app-debug.apk`. The flag is optional for a first run too: `lib/core/env.dart` carries the dev project defaults, so `flutter run` alone starts against the development project.
+There are no Android product flavors, so `flutter run` and `flutter build apk` need no `--flavor`, and the APK lands at `build/app/outputs/flutter-apk/app-debug.apk`. The configuration flag is not optional: `flutter run` on its own has no project to talk to and stops at startup telling you to pass `--dart-define-from-file=env/dev.json`. `env/README.md` has the details.
 
 Production builds use the same mechanism: copy `env/prod.example.json` to `env/prod.json`, fill it in, and run with `--dart-define-from-file=env/prod.json`.
 
