@@ -11,12 +11,14 @@ import '../../../widgets/app_button.dart';
 import '../../../widgets/app_field.dart';
 import '../../../widgets/app_flow_body.dart';
 import '../../../widgets/app_hero.dart';
-import '../../../widgets/app_section_label.dart';
-import '../../../widgets/app_segmented.dart';
 import '../../../widgets/app_skeleton.dart';
 import 'room_journey.dart';
 import 'journey_controller.dart';
 import 'section_content.dart';
+import 'section_localization.dart';
+import 'journey_steps.dart';
+import 'room_question_tiles.dart';
+import 'order_steps.dart';
 import 'room_localization.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_dialogs.dart';
@@ -54,38 +56,20 @@ class _RoomSizeScreenState extends ConsumerState<RoomSizeScreen> {
 
   String get _roomName => _room.nameAr;
 
-  List<RoomFieldDef> get _defs => fieldsForRoom(_roomName.trim());
-
-  String _localizedFieldLabel(
-    AppLocalizations l10n,
-    RoomFieldDef field,
-    bool isArabic,
-  ) {
-    if (isArabic) return field.label;
-    return switch (field.key) {
-      'room_length' => l10n.measurementRoomLength,
-      'room_width' => l10n.measurementRoomWidth,
-      'wall_length' => l10n.measurementWallLength,
-      'depth' || 'العمق' => l10n.measurementDepth,
-      'ceiling' || 'ارتفاع السقف' => l10n.measurementCeilingHeight,
-      'مقاس المرتبة' => l10n.measurementMattressSize,
-      'عرض الحائط' => l10n.measurementWallWidth,
-      'طول الدولاب' => l10n.measurementWardrobeLength,
-      'عمق الدولاب' => l10n.measurementWardrobeDepth,
-      'عمق التخزين' => l10n.measurementStorageDepth,
-      'مقاس السرير' => l10n.measurementBedSize,
-      'مساحة الحوائط' => l10n.measurementWallArea,
-      'المساحة اللازمة' => l10n.measurementRequiredSpace,
-      'طول الطربيزة' => l10n.measurementTableLength,
-      'عرض الطربيزة' => l10n.measurementTableWidth,
-      'مساحة الحركة' => l10n.measurementClearance,
-      'عرض وحدة التليفزيون' => l10n.measurementTvUnitWidth,
-      'الارتفاع' => l10n.measurementHeight,
-      'الحوائط' => l10n.measurementWalls,
-      'الرخام' => l10n.measurementCountertop,
-      _ => l10n.measurementGeneric,
-    };
+  /// شكل المطبخ: بيغيّر عدد خانات الجدران. بيتحفظ كإجابة في الكتالوج
+  /// (`room.kitchen_shape`) زي أي سؤال اختيار.
+  String get _shape {
+    final picked = _room.answer('room.kitchen_shape');
+    return picked.isEmpty ? kShapeStraight : picked.first;
   }
+
+  bool get _isKitchen => _roomName.trim() == kKitchenRoom;
+
+  /// حقول المقاسات: المطبخ ليه حقوله (جدران حسب الشكل، سقف، عمق، رخام)،
+  /// وأي أوضة تانية بتقرا حقولها من الكِت زي ما هي.
+  List<RoomFieldDef> get _defs => _isKitchen
+      ? kitchenSizeFields(_shape)
+      : fieldsForRoom(_roomName.trim());
 
   String _localizedFieldHint(
     AppLocalizations l10n,
@@ -189,6 +173,28 @@ class _RoomSizeScreenState extends ConsumerState<RoomSizeScreen> {
     });
   }
 
+  /// حقول الجدران لوحدها، والباقي في كارت تاني.
+  List<RoomFieldDef> get _wallDefs =>
+      <RoomFieldDef>[for (final f in _defs) if (f.key.startsWith('wall_')) f];
+
+  List<RoomFieldDef> get _restDefs =>
+      <RoomFieldDef>[for (final f in _defs) if (!f.key.startsWith('wall_')) f];
+
+  Widget _fieldRow(AppLocalizations l10n, RoomFieldDef f, bool isArabic) =>
+      AppMeasurementRow(
+        label: fieldLabel(l10n, f.key, f.label),
+        hint: _localizedFieldHint(l10n, f, isArabic),
+        controller: _controller(f.key),
+        source: _source(f.key),
+        optional: !f.required,
+        onSourceChanged: (s) => _ctl.setField(
+          widget.index,
+          f.key,
+          num.tryParse(_latin(_controller(f.key).text)),
+          s.name,
+        ),
+      );
+
   /// نفس قاعدة الشاشة المفردة: رقم بين ١٠ و٢٠٠٠، أو سيبها فاضية.
   String? _validate(String text, AppLocalizations l10n) {
     if (text.trim().isEmpty) return null;
@@ -223,10 +229,8 @@ class _RoomSizeScreenState extends ConsumerState<RoomSizeScreen> {
       () => _ctl.warmPhotos(_journey.photosOf(widget.index)),
     );
     if (!mounted) return;
-    pushOnce(
-      context,
-      '/request/${widget.requestId}/room/${widget.index}/notes',
-    );
+    // بعد المقاسات: الأولويات والميزانية، وبعدها ملاحظات الأوضة.
+    pushOnce(context, '/request/${widget.requestId}/budget');
   }
 
   @override
@@ -251,6 +255,8 @@ class _RoomSizeScreenState extends ConsumerState<RoomSizeScreen> {
     // مختصر + «جرّب تاني» جوه نفس الإطار.
     final ready = _journey.loaded && widget.index < _journey.rooms.length;
     return AppFlowBody(
+      contentMaxWidth: kJourneyContentMaxWidth,
+      footerInset: kJourneyFooterInset,
       banner: _error == null
           ? null
           : OmranBanner(
@@ -284,51 +290,121 @@ class _RoomSizeScreenState extends ConsumerState<RoomSizeScreen> {
               children: <Widget>[
                 AppHero(
                   title: l10n.roomMeasurementsTitle(roomName),
-                  message: l10n.roomMeasurementsMessage,
                 ),
-                const SizedBox(height: AppSpace.x4),
-                AppSegmented(
-                  labels: <String>[
-                    l10n.haveMeasurements,
-                    l10n.estimatedMeasurements,
-                    l10n.omranMeasures,
-                  ],
-                  selectedIndex: switch (_defaultSource) {
-                    FieldSource.measured => 0,
-                    FieldSource.estimated => 1,
-                    FieldSource.unknown => 2,
-                  },
-                  onChanged: (i) => setState(() {
-                    _defaultSource = switch (i) {
-                      0 => FieldSource.measured,
-                      1 => FieldSource.estimated,
-                      _ => FieldSource.unknown,
-                    };
-                  }),
-                ),
-                const SizedBox(height: AppSpace.x4),
-                for (final f in _defs)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpace.blockGap),
-                    child: AppMeasurementRow(
-                      label: _localizedFieldLabel(l10n, f, isArabic),
-                      hint: _localizedFieldHint(l10n, f, isArabic),
-                      controller: _controller(f.key),
-                      source: _source(f.key),
-                      optional: !f.required,
-                      onSourceChanged: (s) => _ctl.setField(
-                        widget.index,
-                        f.key,
-                        num.tryParse(_latin(_controller(f.key).text)),
-                        s.name,
+                const SizedBox(height: AppSpace.heroGap),
+                // كارت لكل سؤال، زي صفحتي الأسئلة: مصدر المقاسات، وشكل
+                // المطبخ، وأطوال الجدران، والارتفاع والعمق والرخام.
+                QuestionsSheet(
+                  scrolls: false,
+                  children: <Widget>[
+                    Padding(
+                      padding: const EdgeInsets.only(top: AppSpace.sectionPad),
+                      child: QuestionHead(
+                        number: 1,
+                        title: l10n.measurementsSourceQuestion,
                       ),
                     ),
+                    const SizedBox(height: AppSpace.headGap),
+                    for (final source in FieldSource.values) ...<Widget>[
+                      if (source != FieldSource.values.first)
+                        const SizedBox(height: kJourneyRowGap),
+                      AnswerRow(
+                        label: switch (source) {
+                          FieldSource.measured => l10n.haveMeasurements,
+                          FieldSource.estimated => l10n.estimatedMeasurements,
+                          FieldSource.unknown => l10n.omranMeasures,
+                        },
+                        picked: _defaultSource == source,
+                        height: kJourneyRowHeight,
+                        multi: false,
+                        onTap: () => setState(() => _defaultSource = source),
+                      ),
+                    ],
+                    const SizedBox(height: AppSpace.sectionPad),
+                  ],
+                ),
+                if (_isKitchen) ...<Widget>[
+                  const SizedBox(height: AppSpace.x3),
+                  QuestionsSheet(
+                    scrolls: false,
+                    children: <Widget>[
+                      Padding(
+                        padding: const EdgeInsets.only(top: AppSpace.sectionPad),
+                        child: QuestionHead(
+                            number: 2, title: l10n.shapeQuestion),
+                      ),
+                      const SizedBox(height: AppSpace.headGap),
+                      for (final shape in const <(String, String)>[
+                        (kShapeStraight, 'جدار واحد'),
+                        (kShapeL, 'حرف L'),
+                        (kShapeU, 'حرف U'),
+                      ]) ...<Widget>[
+                        if (shape.$1 != kShapeStraight)
+                          const SizedBox(height: kJourneyRowGap),
+                        AnswerRow(
+                          label: switch (shape.$1) {
+                            kShapeL => l10n.shapeL,
+                            kShapeU => l10n.shapeU,
+                            _ => l10n.shapeOneWall,
+                          },
+                          picked: _shape == shape.$1,
+                          height: kJourneyRowHeight,
+                          multi: false,
+                          onTap: () => setState(() {
+                            _ctl.setRoomAnswer(widget.index,
+                                'room.kitchen_shape', <String>[shape.$1]);
+                          }),
+                        ),
+                      ],
+                      const SizedBox(height: AppSpace.sectionPad),
+                    ],
                   ),
-                AppSectionLabel(l10n.measurementUnitCm),
+                ],
+                const SizedBox(height: AppSpace.x3),
+                // كارت للجدران، وكارت للارتفاع والعمق.
+                QuestionsSheet(
+                  scrolls: false,
+                  children: <Widget>[
+                    Padding(
+                      padding: const EdgeInsets.only(top: AppSpace.sectionPad),
+                      child: QuestionHead(
+                          number: _isKitchen ? 3 : 2, title: l10n.wallsSection),
+                    ),
+                    const SizedBox(height: AppSpace.headGap),
+                    for (final f in _wallDefs)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpace.rowGap),
+                        child: _fieldRow(l10n, f, isArabic),
+                      ),
+                    const SizedBox(height: AppSpace.sectionPad),
+                  ],
+                ),
+                const SizedBox(height: AppSpace.x3),
+                QuestionsSheet(
+                  scrolls: false,
+                  children: <Widget>[
+                    Padding(
+                      padding: const EdgeInsets.only(top: AppSpace.sectionPad),
+                      child: QuestionHead(
+                          number: _isKitchen ? 4 : 3,
+                          title: l10n.heightAndDepth),
+                    ),
+                    const SizedBox(height: AppSpace.headGap),
+                    for (final f in _restDefs)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpace.rowGap),
+                        child: _fieldRow(l10n, f, isArabic),
+                      ),
+                    const SizedBox(height: AppSpace.sectionPad),
+                  ],
+                ),
               ],
             ),
       primary: AppButton(
-        label: l10n.continueToRoomNotes(roomName),
+        label: nextStepLabelFor(
+          l10n,
+          journeyPlan.nextLabelOf(JourneyPlan.sizeKey, room: widget.index),
+        ),
         onPressed: _loading || _journey.save == JourneySave.saving
             ? null
             : _next,

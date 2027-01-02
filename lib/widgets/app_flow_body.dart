@@ -14,6 +14,8 @@ class AppFlowBody extends StatelessWidget {
     this.busy = false,
     this.scrollable = true,
     this.onRefresh,
+    this.contentMaxWidth,
+    this.footerInset = 0,
   });
 
   final Widget body;
@@ -31,20 +33,39 @@ class AppFlowBody extends StatelessWidget {
   /// السحب لتحت لتحديث داتا الشاشة. null = الشاشة مش بتقرا داتا متغيرة.
   final Future<void> Function()? onRefresh;
 
+  /// أقصى عرض للمحتوى، وبيتوسّط لما الشاشة أوسع. null = زي ما كان بالظبط:
+  /// الشاشات اللي برّه الرحلة مبتتغيرش.
+  final double? contentMaxWidth;
+
+  /// مساحة زيادة تحت المحتوى القابل للسكرول، عشان آخر صف يبان كامل وفوقه
+  /// هوا لما السكرول يوصل لآخره. صفر = زي ما كان.
+  final double footerInset;
+
   Widget get _list => ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsetsDirectional.fromSTEB(
+        padding: EdgeInsetsDirectional.fromSTEB(
           AppSpace.screenPadding,
           AppSpace.x2,
           AppSpace.screenPadding,
-          AppSpace.x6,
+          AppSpace.x6 + footerInset,
         ),
         children: [body],
       );
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    final column = _column;
+    final max = contentMaxWidth;
+    if (max == null) return column;
+    return Center(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: max),
+        child: column,
+      ),
+    );
+  }
+
+  Widget get _column => Column(
       children: [
         if (banner != null)
           Padding(
@@ -75,7 +96,10 @@ class AppFlowBody extends StatelessWidget {
         // الفوتر: ارتفاعه من محتواه، وتحته المساحة الآمنة للجهاز — مفيش
         // ارتفاع ثابت بيزق المحتوى بره الشاشة.
         if (primary != null || secondary != null)
-          SafeArea(
+          // الفوتر على سطح صلب: مفيش حاجة بتبان من وراه وهو ثابت.
+          ColoredBox(
+            color: AppColors.ground,
+            child: SafeArea(
             top: false,
             child: Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(
@@ -95,7 +119,7 @@ class AppFlowBody extends StatelessWidget {
               ),
             ),
           ),
+          ),
       ],
     );
-  }
 }

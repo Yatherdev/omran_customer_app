@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/formatters.dart';
+import '../../../../l10n/app_localizations.dart';
 
 import '../auth_ui.dart';
 import '../../../../core/theme/theme.dart';
@@ -146,7 +147,8 @@ class _AuthOtpRowState extends State<AuthOtpRow>
         child: Center(
           child: filled
               ? Text(
-                  toArabicDigits(text[i]),
+                  AppFormats.of(AppLocalizations.of(context).localeName)
+                      .digits(text[i]),
                   style: AppText.of(context).sectionTitle.copyWith(color: AppColors.heading).copyWith(color: digitColor),
                 )
               : isCurrent

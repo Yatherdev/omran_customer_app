@@ -204,12 +204,14 @@ class RequestRepository {
     String? budgetBand,
     int? budgetMin,
     int? budgetMax,
+    String? finishTime,
   }) =>
       _client.from('requests').update({
         'priorities': priorities,
         'budget_band': budgetBand,
         'budget_min': budgetMin,
         'budget_max': budgetMax,
+        'finish_time': finishTime,
       }).eq('id', requestId);
 
   Future<List<Map<String, dynamic>>> fetchRoomRows(String requestId) async {

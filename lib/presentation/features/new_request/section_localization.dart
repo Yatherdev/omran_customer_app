@@ -9,6 +9,8 @@
 /// one covers everything else the request flow asks about.
 library;
 
+import '../../../l10n/app_localizations.dart';
+
 /// Section name, by the stable section id (kitchen, dressing, …).
 const Map<String, String> kSectionTitleEn = <String, String>{
   'kitchen': 'Kitchen',
@@ -59,7 +61,7 @@ const Map<String, String> kArabicLabelEn = <String, String>{
   'عرض الغرفة': 'Room width',
   'طول الحائط': 'Wall length',
   'العمق المتاح': 'Available depth',
-  'من الحيطة للحيطة': 'Wall to wall',
+  'من الجدار للجدار': 'Wall to wall',
   'العرض اللي السرير هيتحط فيه': 'The width the bed goes into',
   'أطول حائط في الأوضة': 'The longest wall in the room',
   'من الحائط لأول حاجة قدامه':
@@ -149,6 +151,51 @@ const Map<String, String> kArabicLabelEn = <String, String>{
   'شفاط': 'Extractor',
   'تلاجة': 'Fridge',
   'غسالة أطباق': 'Dishwasher',
+  // الخطوات الجديدة وأسئلتها.
+  'الصور والمكان': 'Photos and the place',
+  'الطراز والخامات': 'Style and materials',
+  'الاستخدام والأجهزة': 'Use and appliances',
+  'الملاحظات وميعاد الشغل': 'Notes and timing',
+  // اختيارات الطراز والخامات.
+  'كبس ودهان': 'Pressed and painted',
+  'كونتر': 'Blockboard',
+  'لون سادة': 'Solid colour',
+  'خشابي': 'Wood grain',
+  'لامع': 'Glossy',
+  'مطفي': 'Matte',
+  'نص لمعة': 'Semi-gloss',
+  'لحد السقف': 'Up to the ceiling',
+  'عادي': 'Standard',
+  'من غير': 'None',
+  'رخام': 'Marble',
+  'جرانيت': 'Granite',
+  'كوارتز': 'Quartz',
+  'عالية': 'High',
+  // الاستخدام والأجهزة.
+  'نعم موجودة': 'Yes, I have them',
+  'لأ لسه': 'No, not yet',
+  'فرن بلت إن': 'Built-in oven',
+  'ميكروويف بلت إن': 'Built-in microwave',
+  'ثلاجة': 'Fridge',
+  'ديب فريزر': 'Chest freezer',
+  'حوض': 'Sink',
+  'سخان صغير تحت الحوض': 'Small under-sink heater',
+  'فلتر مياه': 'Water filter',
+  'غسالة ملابس': 'Washing machine',
+  // المقاسات.
+  'طول الجدار': 'Wall length',
+  'الجدار الأول': 'Wall one',
+  'الجدار التاني': 'Wall two',
+  'الجدار التالت': 'Wall three',
+  
+  'شكل الخامة': 'Material finish',
+  'الدولاب العلوي': 'Upper cabinet',
+  'الرخام · العرض': 'Marble width',
+  'الرخام · الطول': 'Marble length',
+  'جدار واحد': 'One wall',
+  'حرف L': 'L shape',
+  'حرف U': 'U shape',
+  'أقصى عمق للوحدة': 'Deepest cabinet depth',
   // Step names, as the flow's own list holds them.
   'اختيار النوع': 'Choose the type',
   'الصور': 'Photos',
@@ -186,4 +233,36 @@ String localizedSectionName({
 }) {
   if (isArabic) return nameAr;
   return kSectionTitleEn[sectionId] ?? kArabicLabelEn[nameAr] ?? nameAr;
+}
+
+/// اسم المقاس للعرض: العربي هو اللي في تعريف الحقل، والإنجليزي من خريطة
+/// الترجمة أو من نصوص التطبيق. مصدر واحد لشاشة المقاسات وصفحة المراجعة،
+/// فمفيش مكان بيعرض الاسم بشكل مختلف عن التاني.
+String fieldLabel(AppLocalizations l10n, String key, String arabicLabel) {
+  if (l10n.localeName != 'en') return arabicLabel;
+  return switch (key) {
+    // أسماء الجدران بتتغير مع شكل المطبخ، فبنترجم النص نفسه.
+    'wall_1' || 'wall_2' || 'wall_3' => englishLabel(arabicLabel),
+    'room_length' => l10n.measurementRoomLength,
+    'room_width' => l10n.measurementRoomWidth,
+    'wall_length' => l10n.measurementWallLength,
+    'depth' || 'العمق' => l10n.measurementDepth,
+    'ceiling' || 'ارتفاع السقف' => l10n.measurementCeilingHeight,
+    'مقاس المرتبة' => l10n.measurementMattressSize,
+    'عرض الحائط' => l10n.measurementWallWidth,
+    'طول الدولاب' => l10n.measurementWardrobeLength,
+    'عمق الدولاب' => l10n.measurementWardrobeDepth,
+    'عمق التخزين' => l10n.measurementStorageDepth,
+    'مقاس السرير' => l10n.measurementBedSize,
+    'مساحة الحوائط' => l10n.measurementWallArea,
+    'المساحة اللازمة' => l10n.measurementRequiredSpace,
+    'طول الطربيزة' => l10n.measurementTableLength,
+    'عرض الطربيزة' => l10n.measurementTableWidth,
+    'مساحة الحركة' => l10n.measurementClearance,
+    'عرض وحدة التليفزيون' => l10n.measurementTvUnitWidth,
+    'الارتفاع' => l10n.measurementHeight,
+    'الحوائط' => l10n.measurementWalls,
+    'الرخام' => l10n.measurementCountertop,
+    _ => englishLabel(arabicLabel),
+  };
 }

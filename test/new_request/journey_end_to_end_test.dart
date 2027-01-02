@@ -63,6 +63,7 @@ class _MemStore implements JourneyStore {
     String? budgetBand,
     int? budgetMin,
     int? budgetMax,
+    String? finishTime,
   }) async {
     doc = <String, dynamic>{
       ...doc,

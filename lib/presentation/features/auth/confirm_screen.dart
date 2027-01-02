@@ -138,7 +138,8 @@ class _ConfirmScreenState extends ConsumerState<ConfirmScreen> {
     final remaining = _remainingSeconds;
     final mm = (remaining ~/ 60).toString().padLeft(2, '0');
     final ss = (remaining % 60).toString().padLeft(2, '0');
-    final countdown = toArabicDigits('$mm:$ss');
+    final countdown =
+        AppFormats.of(AppLocalizations.of(context).localeName).digits('$mm:$ss');
 
     return AuthScaffold(
       onBack: () => context.pop(),

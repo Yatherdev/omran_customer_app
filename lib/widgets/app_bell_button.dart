@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../core/formatters.dart';
 import '../core/theme/theme.dart';
+import '../l10n/app_localizations.dart';
 import '../presentation/features/notifications/notifications_screen.dart'
     show unreadNotificationsProvider;
 
@@ -16,9 +17,12 @@ class AppBellButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final unread = ref.watch(unreadNotificationsProvider).valueOrNull ?? 0;
+    final l10n = AppLocalizations.of(context);
     return Semantics(
       button: true,
-      label: unread == 0 ? 'الإشعارات' : 'الإشعارات، $unread غير مقروء',
+      label: unread == 0
+          ? l10n.notifications
+          : l10n.notificationsUnread('$unread'),
       child: SizedBox(
         width: 48,
         height: 48,

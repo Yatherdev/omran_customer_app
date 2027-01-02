@@ -67,6 +67,7 @@ abstract final class AppRadius {
   static const double noteThumb = 10;
   static const double iconSquare = 9;
   static const double row = 10;
+  static const double mark = 4;
   static const double hintBar = 3;
   static const double sheetTop = 24;
   static const double glassHero = 34;
@@ -136,6 +137,22 @@ abstract final class AppSize {
   static const double measureFieldHeight = 40;
   static const double addWallRow = 46;
 
+  // رحلة الطلب: صف الاختيار، المسافة اللي تسيب آخر الصفوف ظاهرة تحت
+  // الزرار الثابت، وأقصى عرض للمحتوى على التابلت.
+  static const double choiceRow = 46;
+  static const double flowFooterInset = 88;
+  static const double flowContentMaxWidth = 720;
+
+  // عداد الأسئلة: دايرة الزرار، خانة الرقم جنبه، ورأس السؤال في الورقة.
+  static const double counterButton = 26;
+  static const double counterSlot = 34;
+  static const double questionHead = 48;
+  static const double questionSheetRoom = 556;
+
+  // علامة الاختيار: النقطة الداخلية، ومساحة خانة القيمة في آخر الحقل.
+  static const double answerDot = 7;
+  static const double fieldTrailing = 92;
+
   // صور المكان: مقاس المصغّرة وشارة الحذف فوقها.
   static const double spaceTileWidth = 84;
   static const double spaceTileHeight = 64;
@@ -145,6 +162,7 @@ abstract final class AppSize {
 
 abstract final class AppIconSize {
   static const double xs = 12;
+  static const double check = 10;
   static const double sm = 14;
   static const double md = 16;
   static const double base = 18;
@@ -162,6 +180,7 @@ abstract final class AppBorder {
   static const double hairline = 1;
   static const double focus = 1.5;
   static const double strong = 2;
+  static const double mark = 1.6;
 }
 
 abstract final class AppShadow {

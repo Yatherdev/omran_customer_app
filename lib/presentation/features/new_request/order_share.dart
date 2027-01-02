@@ -4,9 +4,13 @@
 /// بتاع الموبايل نفسه بالملف — مش شيت من عندنا.
 library;
 
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' show Rect;
 import 'dart:typed_data';
+
+import 'package:flutter/widgets.dart'
+    show AppLifecycleState, VoidCallback, WidgetsBinding, WidgetsBindingObserver;
 
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -27,9 +31,77 @@ import 'request_sheet_questions.dart';
 /// عدد الصور اللي بتتنزّل مع بعض في وقت واحد.
 const int _kImageDownloads = 3;
 
+/// قفل واحد لكل التطبيق: الورقة بتتبني مرة واحدة بس، ومهما اتنده عليها
+/// مرتين ورا بعض (دوسة سريعة أو شاشتين مفتوحين) الشيت بيفتح مرة واحدة.
+///
+/// القفل مابيتفتحش أول ما `share` يرجّع: أندرويد بيرجّع فوراً والشيت لسه
+/// مفتوح، فالدوسة التانية كانت بتعمل share تاني بنفس الملف. القفل بيفضل
+/// مقفول لحد ما التطبيق يرجع للمقدمة بعد الشيت، أو لحد ما المدة دي تخلص.
+bool _sharing = false;
+const Duration _shareHold = Duration(seconds: 10);
+
+/// ورقة كل طلب بتتبني مرة واحدة وتتعاد: مفيش بناء PDF جديد مع كل دوسة.
+final Map<String, File> _pdfCache = <String, File>{};
+
+/// بيفضل مستني لحد ما الشيت يتقفل (التطبيق يرجع للمقدمة) أو تخلص المدة.
+Future<void> _holdWhileSheetOpen(ShareResult result) async {
+  if (result.status != ShareResultStatus.unavailable) return;
+  final done = Completer<void>();
+  final started = DateTime.now();
+  final observer = _ResumeObserver(() {
+    if (!done.isCompleted) done.complete();
+  }, started);
+  WidgetsBinding.instance.addObserver(observer);
+  final timer = Timer(_shareHold, () {
+    if (!done.isCompleted) done.complete();
+  });
+  try {
+    await done.future;
+  } finally {
+    timer.cancel();
+    WidgetsBinding.instance.removeObserver(observer);
+  }
+}
+
+/// الشيت بيقفل لما التطبيق يرجع للمقدمة، بشرط يكون عدّى وقت كفاية عشان
+/// الرجوع ده يبقى رجوع من الشيت مش نفس اللحظة اللي فتحناه فيها.
+class _ResumeObserver with WidgetsBindingObserver {
+  _ResumeObserver(this.onResume, this.started);
+
+  final VoidCallback onResume;
+  final DateTime started;
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) return;
+    if (DateTime.now().difference(started) < const Duration(seconds: 1)) return;
+    onResume();
+  }
+}
+
 /// بيبني الورقة ويفتح شيت المشاركة. بيرمي لو حصل خطأ — اللي بينادي بيعرض
 /// الرسالة.
 Future<void> shareOrderPdf({
+  required RequestRepository repo,
+  required CatalogRepository catalog,
+  required String requestId,
+  required AppLocalizations l10n,
+}) async {
+  if (_sharing) return;
+  _sharing = true;
+  try {
+    await _shareOnce(
+      repo: repo,
+      catalog: catalog,
+      requestId: requestId,
+      l10n: l10n,
+    );
+  } finally {
+    _sharing = false;
+  }
+}
+
+Future<void> _shareOnce({
   required RequestRepository repo,
   required CatalogRepository catalog,
   required String requestId,
@@ -131,12 +203,22 @@ Future<void> shareOrderPdf({
     materials: levelLabelFor(l10n, request?['level']),
   );
 
-  final dir = await getTemporaryDirectory();
-  final safeNumber = sheet.orderNumber.replaceAll(RegExp(r'[^A-Za-z0-9-]'), '');
-  final file = File('${dir.path}/omran-${safeNumber.isEmpty ? orderRef(requestId) : safeNumber}.pdf');
-  await file.writeAsBytes(bytes);
+  final cached = _pdfCache[requestId];
+  File file;
+  if (cached != null && await cached.exists()) {
+    file = cached;
+  } else {
+    final dir = await getTemporaryDirectory();
+    final safeNumber =
+        sheet.orderNumber.replaceAll(RegExp(r'[^A-Za-z0-9-]'), '');
+    file = File(
+      '${dir.path}/omran-${safeNumber.isEmpty ? orderRef(requestId) : safeNumber}.pdf',
+    );
+    await file.writeAsBytes(bytes);
+    _pdfCache[requestId] = file;
+  }
 
-  await SharePlus.instance.share(
+  final result = await SharePlus.instance.share(
     ShareParams(
       files: <XFile>[XFile(file.path)],
       subject: l10n.orderPdfRequestLine(sheet.orderNumber),
@@ -144,4 +226,5 @@ Future<void> shareOrderPdf({
       sharePositionOrigin: const Rect.fromLTWH(0, 0, 1, 1),
     ),
   );
+  await _holdWhileSheetOpen(result);
 }

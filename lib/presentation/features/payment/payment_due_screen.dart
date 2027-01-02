@@ -22,6 +22,7 @@ import '../../../core/theme/theme.dart';
 import '../../../widgets/app_refresh.dart';
 import '../../../core/json_num.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../new_request/room_localization.dart' show localizedRoomNameFromArabic;
 import '../../../core/app_failure.dart';
 
 part 'payment_due_logic.dart';

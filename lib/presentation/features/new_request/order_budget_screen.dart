@@ -13,16 +13,16 @@ import '../../../widgets/app_skeleton.dart';
 import '../../../widgets/app_field.dart';
 import '../../../widgets/app_flow_scaffold.dart';
 import '../../../widgets/app_hero.dart';
-import '../../../widgets/app_level_card.dart';
-import '../../../widgets/app_section_label.dart';
 import '../../../data/catalog_repository.dart';
 import 'journey_controller.dart';
 import 'journey_steps.dart';
+import 'room_question_tiles.dart';
 import 'section_content.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_dialogs.dart';
 import '../../../l10n/app_localizations.dart';
 import 'section_localization.dart';
+import 'room_localization.dart';
 
 class OrderBudgetScreen extends ConsumerStatefulWidget {
   const OrderBudgetScreen({super.key, required this.requestId});
@@ -48,6 +48,18 @@ class _OrderBudgetScreenState extends ConsumerState<OrderBudgetScreen> {
   Set<String> get _priorities => _journey.project.priorities.toSet();
   String get _budget => _journey.project.budgetBand;
   bool get _saving => _journey.save == JourneySave.saving;
+
+  /// اسم الأوضة اللي الزرار بيقول عليه: «كمّل لملاحظات المطبخ».
+  String _roomNameFor(AppLocalizations l10n) {
+    final rooms = _journey.rooms;
+    if (rooms.isEmpty) return '';
+    return localizedRoomName(
+      l10n,
+      roomKey: rooms.first.roomKey,
+      nameAr: rooms.first.nameAr,
+      isArabic: l10n.localeName != 'en',
+    );
+  }
 
   @override
   void initState() {
@@ -104,8 +116,8 @@ class _OrderBudgetScreenState extends ConsumerState<OrderBudgetScreen> {
       }
     });
     if (!mounted) return;
-    // الخطوة اللي بعد الميزانية في الخطة هي المراجعة.
-    pushOnce(context, '/request/${widget.requestId}/review');
+    // الخطوة اللي بعد الميزانية في الخطة هي ملاحظات الأوضة وميعاد الشغل.
+    pushOnce(context, '/request/${widget.requestId}/room/0/notes');
   }
 
   /// الرجوع: بنحفظ الأول، ولو الحفظ فشل بنفضل مكاننا.
@@ -131,6 +143,8 @@ class _OrderBudgetScreenState extends ConsumerState<OrderBudgetScreen> {
 
     final plan = journeyPlan;
     return AppFlowScaffold(
+      contentMaxWidth: kJourneyContentMaxWidth,
+      footerInset: kJourneyFooterInset,
       title: l10n.stepPrioritiesBudget,
       // العدد من الخطة الواحدة؛ ولو الطلب لسه بيتقري مفيش شريط مخمّن.
       steps: plan.bar,
@@ -151,76 +165,100 @@ class _OrderBudgetScreenState extends ConsumerState<OrderBudgetScreen> {
         children: [
           AppHero(
             title: l10n.stepPrioritiesBudget,
-            message:
-                l10n.tellUsWhatMatters,
+            message: l10n.budgetPageMessage,
           ),
-          const SizedBox(height: AppSpace.x4),
-          AppSectionLabel(l10n.whatMattersMost),
-          const SizedBox(height: AppSpace.x2),
-          for (final p in kPriorities)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpace.blockGap),
-              child: AppLevelCard(
-                title: isEnglish ? englishLabel(p) : p,
-                caption: '',
-                selected: _priorities.contains(p),
-                onTap: () => setState(() {
-                  final next = _priorities;
-                  if (!next.remove(p)) next.add(p);
-                  _ctl.setPriorities(next.toList());
-                }),
+          const SizedBox(height: AppSpace.heroGap),
+          // كارت للأولويات، وكارت للمبلغ والرقم.
+          QuestionsSheet(
+            scrolls: false,
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpace.sectionPad),
+                child: QuestionHead(number: 1, title: l10n.whatMattersMost),
               ),
-            ),
-          const SizedBox(height: AppSpace.x4),
-          AppSectionLabel(l10n.roughBudget),
-          const SizedBox(height: AppSpace.x2),
-          for (final b in kBudgets)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpace.blockGap),
-              child: AppLevelCard(
-                title: isEnglish ? englishLabel(b.label) : b.label,
-                caption: '',
-                selected: _budget == b.key,
-                onTap: () => setState(() {
-                  _ctl.setBudget(
-                    band: b.key,
-                    min: _amount(_min),
-                    max: _amount(_max),
-                  );
-                }),
-              ),
-            ),
-          const SizedBox(height: AppSpace.x4),
-          AppSectionLabel(l10n.orEnterExactAmount),
-          const SizedBox(height: AppSpace.x2),
-          Row(
-            children: [
-              Expanded(
-                child: AppTextField(
-                  controller: _min,
-                  hint: l10n.from,
-                  keyboardType: TextInputType.number,
+              const SizedBox(height: AppSpace.headGap),
+              for (final p in kPriorities) ...<Widget>[
+                if (p != kPriorities.first)
+                  const SizedBox(height: kJourneyRowGap),
+                AnswerRow(
+                  label: isEnglish ? englishLabel(p) : p,
+                  picked: _priorities.contains(p),
+                  height: kJourneyRowHeight,
+                  multi: true,
+                  onTap: () => setState(() {
+                    final next = _priorities;
+                    if (!next.remove(p)) next.add(p);
+                    _ctl.setPriorities(next.toList());
+                  }),
                 ),
-              ),
-              const SizedBox(width: AppSpace.blockGap),
-              Expanded(
-                child: AppTextField(
-                  controller: _max,
-                  hint: l10n.text,
-                  keyboardType: TextInputType.number,
-                ),
-              ),
+              ],
+              const SizedBox(height: AppSpace.sectionPad),
             ],
           ),
-          const SizedBox(height: AppSpace.x2),
-          Text(
-            l10n.leaveThemBlankIf,
-            style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.ink3),
+          const SizedBox(height: AppSpace.x3),
+          QuestionsSheet(
+            scrolls: false,
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpace.sectionPad),
+                child: QuestionHead(number: 2, title: l10n.roughBudget),
+              ),
+              const SizedBox(height: AppSpace.headGap),
+              for (final b in kBudgets) ...<Widget>[
+                if (b != kBudgets.first)
+                  const SizedBox(height: kJourneyRowGap),
+                AnswerRow(
+                  label: isEnglish ? englishLabel(b.label) : b.label,
+                  picked: _budget == b.key,
+                  height: kJourneyRowHeight,
+                  multi: false,
+                  onTap: () => setState(() {
+                    _ctl.setBudget(
+                      band: b.key,
+                      min: _amount(_min),
+                      max: _amount(_max),
+                    );
+                  }),
+                ),
+              ],
+              const SizedBox(height: AppSpace.x2),
+              Row(
+                children: [
+                  // اللافتة فوق كل خانة: «من» و«إلى» جوه الخانة مكانوش
+                  // بيقولوا أنهي فيهم الأقل وأنهي الأعلى.
+                  Expanded(
+                    child: AppTextField(
+                      controller: _min,
+                      label: l10n.lowestAmount,
+                      keyboardType: TextInputType.number,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpace.blockGap),
+                  Expanded(
+                    child: AppTextField(
+                      controller: _max,
+                      label: l10n.highestAmount,
+                      keyboardType: TextInputType.number,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpace.x2),
+              Text(
+                l10n.leaveThemBlankIf,
+                style: AppText.of(context)
+                    .caption
+                    .copyWith(color: AppColors.ink3),
+              ),
+              const SizedBox(height: AppSpace.sectionPad),
+            ],
           ),
         ],
       ),
       primary: AppButton(
-        label: l10n.continueReview,
+        label: _roomNameFor(l10n).isEmpty
+            ? l10n.continueReview
+            : l10n.continueToRoomNotes(_roomNameFor(l10n)),
         onPressed: _saving || _loading ? null : _next,
       ),
       secondary: AppButtonSecondary(

@@ -5,23 +5,29 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../data/catalog_repository.dart';
-import '../../../data/models.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_field.dart';
-import '../../../widgets/app_flow_body.dart';
+import '../../../widgets/app_flow_scaffold.dart';
 import '../../../widgets/app_hero.dart';
-import '../../../widgets/app_section_label.dart';
 import '../../../core/nav_guard.dart';
 import '../../../widgets/app_icons.dart';
 import '../../../widgets/app_skeleton.dart';
-import '../../../widgets/app_thumb_strip.dart';
 import 'room_journey.dart';
 import 'journey_controller.dart';
+import 'journey_steps.dart';
+import 'room_question_tiles.dart';
 import 'room_localization.dart';
 import '../../../core/theme/theme.dart';
 import '../../../widgets/omran_dialogs.dart';
 import '../../../../l10n/app_localizations.dart';
+
+/// «محتاج الشغل إمتى؟» — الاختيارات بمفاتيح الكتالوج (order.finish_time).
+const List<(String, String)> _finishTimesAr = <(String, String)>[
+  ('within_month', 'خلال شهر'),
+  ('one_to_three', 'من شهر لـ٣ شهور'),
+  ('more_than_three', 'أكتر من ٣ شهور'),
+  ('undecided', 'مش محدد'),
+];
 
 class RoomNotesScreen extends ConsumerStatefulWidget {
   const RoomNotesScreen({
@@ -40,7 +46,6 @@ class RoomNotesScreen extends ConsumerStatefulWidget {
 class _RoomNotesScreenState extends ConsumerState<RoomNotesScreen> {
   // مفيش بيانات طلب في الشاشة: الملاحظة والصور من الكنترولر.
   final TextEditingController _notes = TextEditingController();
-  final Map<String, String> _urls = <String, String>{};
   bool _loading = true;
   String? _error;
 
@@ -49,14 +54,21 @@ class _RoomNotesScreenState extends ConsumerState<RoomNotesScreen> {
   JourneyController get _ctl =>
       ref.read(journeyControllerProvider(widget.requestId).notifier);
   RoomDraft get _room => _journey.room(widget.index);
-  List<RequestPhoto> get _photos => _journey.photosOf(widget.index);
   String get _roomName => _room.nameAr;
+
+  String? get _finishTime => _journey.project.finishTime;
+
+  String _finishTimeLabel(AppLocalizations l10n, String key) => switch (key) {
+        'within_month' => l10n.finishTimeWithinMonth,
+        'one_to_three' => l10n.finishTimeOneToThree,
+        'more_than_three' => l10n.finishTimeMoreThanThree,
+        'undecided' => l10n.finishTimeUndecided,
+        _ => key,
+      };
 
   @override
   void initState() {
     super.initState();
-    // روابط الصور اللي اتجهّزت قبل الانتقال: بتتفتح مليانة.
-    _urls.addAll(_ctl.photoUrls);
     _notes.addListener(_onTyped);
     _read();
   }
@@ -89,13 +101,6 @@ class _RoomNotesScreenState extends ConsumerState<RoomNotesScreen> {
       _loading = false;
       _error = null;
     });
-    final catalog = ref.read(catalogRepositoryProvider);
-    for (final photo in _photos) {
-      if (_urls.containsKey(photo.id)) continue;
-      final url = await catalog.signedUrl('request-media', photo.storagePath);
-      if (!mounted) return;
-      setState(() => _urls[photo.id] = url);
-    }
   }
 
   Future<void> _next() async {
@@ -106,9 +111,9 @@ class _RoomNotesScreenState extends ConsumerState<RoomNotesScreen> {
     // الخطوة الجاية بتتجهّز والشريط شغال، وبعدها بننتقل.
     await _ctl.prepareStep(_ctl.ensureRead);
     if (!mounted) return;
-    // بعد الملاحظات: الأولويات والميزانية، وبعدها المراجعة. الرحلة أوضة
-    // واحدة، فمفيش أوضة تانية بعدها. (المواعيد اتشالت من الرحلة.)
-    pushOnce(context, '/request/${widget.requestId}/budget');
+    // بعد الملاحظات وميعاد الشغل: المراجعة. الرحلة أوضة واحدة، فمفيش
+    // أوضة تانية بعدها.
+    pushOnce(context, '/request/${widget.requestId}/review');
   }
 
   @override
@@ -133,7 +138,15 @@ class _RoomNotesScreenState extends ConsumerState<RoomNotesScreen> {
     // الخطوة. لو مفيش أوضة اتقرّت أصلاً، مكان المحتوى سطر خطأ
     // مختصر + «جرّب تاني» جوه نفس الإطار.
     final ready = _journey.loaded && widget.index < _journey.rooms.length;
-    return AppFlowBody(
+    final plan = journeyPlan;
+    return AppFlowScaffold(
+      contentMaxWidth: kJourneyContentMaxWidth,
+      footerInset: kJourneyFooterInset,
+      title: l10n.stepNotesAndTiming,
+      steps: plan.bar,
+      step: plan.stepOf(JourneyPlan.roomNotesKey, room: widget.index),
+      onBack: () => goBack(context),
+      busy: _loading,
       banner: _error == null
           ? null
           : OmranBanner(
@@ -167,37 +180,64 @@ class _RoomNotesScreenState extends ConsumerState<RoomNotesScreen> {
               children: <Widget>[
                 AppHero(
                   title: l10n.roomNotesTitle(roomInSentence),
-                  message: l10n.roomNotesMessage,
+                  message: l10n.notesPageMessage,
                 ),
-                if (_photos.isNotEmpty) ...<Widget>[
-                  const SizedBox(height: AppSpace.x4),
-                  AppSectionLabel(l10n.yourPhotos),
-                  const SizedBox(height: AppSpace.x2),
-                  AppThumbStrip(
-                    children: <Widget>[
-                      for (var i = 0; i < _photos.length; i++)
-                        AppThumb(number: i + 1, imageUrl: _urls[_photos[i].id]),
+                const SizedBox(height: AppSpace.heroGap),
+                // كارت للملاحظة، وكارت لميعاد الشغل.
+                QuestionsSheet(
+                  scrolls: false,
+                  children: <Widget>[
+                    Padding(
+                      padding: const EdgeInsets.only(top: AppSpace.sectionPad),
+                      child: QuestionHead(number: 1, title: l10n.yourNotes),
+                    ),
+                    const SizedBox(height: AppSpace.headGap),
+                    AppTextField(
+                      controller: _notes,
+                      hint: l10n.roomNotesHint,
+                      maxLines: 8,
+                    ),
+                    const SizedBox(height: AppSpace.sectionPad),
+                  ],
+                ),
+                const SizedBox(height: AppSpace.x3),
+                QuestionsSheet(
+                  scrolls: false,
+                  children: <Widget>[
+                    Padding(
+                      padding: const EdgeInsets.only(top: AppSpace.sectionPad),
+                      child: QuestionHead(
+                          number: 2, title: l10n.finishTimeQuestion),
+                    ),
+                    const SizedBox(height: AppSpace.headGap),
+                    for (final option in _finishTimesAr) ...<Widget>[
+                      if (option != _finishTimesAr.first)
+                        const SizedBox(height: kJourneyRowGap),
+                      AnswerRow(
+                        label: _finishTimeLabel(
+                            AppLocalizations.of(context), option.$1),
+                        picked: _finishTime == option.$1,
+                        height: kJourneyRowHeight,
+                        multi: false,
+                        onTap: () {
+                          _ctl.setFinishTime(option.$1);
+                          setState(() {});
+                        },
+                      ),
                     ],
-                  ),
-                ],
-                const SizedBox(height: AppSpace.x4),
-                AppSectionLabel(l10n.yourNotes),
-                const SizedBox(height: AppSpace.x2),
-                AppTextField(
-                  controller: _notes,
-                  hint: l10n.roomNotesHint,
-                  maxLines: 5,
+                    const SizedBox(height: AppSpace.sectionPad),
+                  ],
                 ),
                 const SizedBox(height: AppSpace.x3),
                 OmranBanner(
-                  message: l10n.roomNoteOptional,
+                  message: l10n.finishTimeHint,
                   tone: OmranBannerTone.info,
                   iconPaths: OmranIcons.info,
                 ),
               ],
             ),
       primary: AppButton(
-        label: !ready ? l10n.continueText : l10n.continueToBudget,
+        label: !ready ? l10n.continueText : l10n.continueReview,
         onPressed: _loading || _journey.save == JourneySave.saving
             ? null
             : _next,

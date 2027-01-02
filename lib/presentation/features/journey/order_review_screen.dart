@@ -32,7 +32,7 @@ part 'order_review_notes.dart';
 part 'order_review_photos.dart';
 
 /// قيمة العدّاد: «—» بدل صفر، عشان الخانة ما تطلعش نقطة أو فاضية.
-String _countOrDash(int n) => n > 0 ? formatCountAr(n) : '—';
+String _countOrDash(int n, AppFormats f) => n > 0 ? f.digits(n) : '—';
 
 /// /order/:id/review — «المراجعة الفنية»: the technician's review grouped by
 /// room, with per-photo pins and the customer's replies.
@@ -303,7 +303,10 @@ class _ReviewBody extends StatelessWidget {
                   Row(
                     children: [
                       OmranStatTile(
-                        value: _countOrDash(rooms.length),
+                        value: _countOrDash(
+                          rooms.length,
+                          AppFormats.of(AppLocalizations.of(context).localeName),
+                        ),
                         label: AppLocalizations.of(context).countPiece(
                             rooms.length,
                             AppFormats.of(
@@ -311,7 +314,10 @@ class _ReviewBody extends StatelessWidget {
                       ),
                       const SizedBox(width: 7),
                       OmranStatTile(
-                        value: _countOrDash(photos),
+                        value: _countOrDash(
+                          photos,
+                          AppFormats.of(AppLocalizations.of(context).localeName),
+                        ),
                         label: AppLocalizations.of(context).photosLabel,
                       ),
                     ],

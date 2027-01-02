@@ -106,7 +106,10 @@ class _SentScreenState extends ConsumerState<SentScreen> {
     final raw = _request?['submitted_at'] as String?;
     final parsed = raw == null ? null : DateTime.tryParse(raw);
     if (parsed == null) return '';
-    return toArabicDigits(DateFormat('d MMMM y', 'ar').format(parsed));
+    final formats = AppFormats.of(AppLocalizations.of(context).localeName);
+    final text = DateFormat('d MMMM y', formats.isArabic ? 'ar' : 'en')
+        .format(parsed);
+    return formats.isArabic ? toArabicDigits(text) : text;
   }
 
   @override

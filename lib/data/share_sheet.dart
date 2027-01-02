@@ -10,6 +10,7 @@ library;
 import '../core/formatters.dart';
 import '../l10n/app_localizations.dart';
 import 'models.dart';
+import 'section_questions.dart';
 
 /// مصدر المقاس زي ما العميل شافه.
 String shareSourceLabel(String? source) => switch (source) {
@@ -84,7 +85,6 @@ class ShareRoom {
     this.style = '',
     this.needs = const <String>[],
     this.doors = '',
-    this.storage = const <String>[],
     this.appliances = const <String>[],
     this.chairs = 0,
     this.level = '',
@@ -105,7 +105,6 @@ class ShareRoom {
   final String style;
   final List<String> needs;
   final String doors;
-  final List<String> storage;
   final List<String> appliances;
   final int chairs;
   final String level;
@@ -114,7 +113,6 @@ class ShareRoom {
       style.trim().isNotEmpty ||
       needs.isNotEmpty ||
       doors.trim().isNotEmpty ||
-      storage.isNotEmpty ||
       appliances.isNotEmpty ||
       chairs > 0 ||
       level.trim().isNotEmpty;
@@ -237,7 +235,6 @@ ShareSheet buildShareSheet({
           style: answers['style']! as String,
           needs: answers['needs']! as List<String>,
           doors: answers['doors']! as String,
-          storage: answers['storage']! as List<String>,
           appliances: answers['appliances']! as List<String>,
           chairs: answers['chairs']! as int,
           level: answers['level']! as String,
@@ -344,6 +341,8 @@ List<ShareField> _fieldsFor({
     }
   }
   rows.sort((a, b) => _int(a['sort']).compareTo(_int(b['sort'])));
+  rows.removeWhere(
+      (row) => kRemovedMeasurementFields.contains(row['field_key']));
 
   final out = <ShareField>[
     for (final row in rows)
@@ -359,6 +358,7 @@ List<ShareField> _fieldsFor({
     final fields = payload['fields'];
     if (fields is Map) {
       for (final entry in fields.entries) {
+        if (kRemovedMeasurementFields.contains(entry.key)) continue;
         final value = entry.value;
         if (value is! Map) continue;
         out.add(
@@ -402,7 +402,6 @@ Map<String, Object> _answersOf(
     'style': text(payloadRoom?['style']),
     'needs': list(payloadRoom?['needs']),
     'doors': text(payloadRoom?['doors']),
-    'storage': kitchen is Map ? list(kitchen['storage']) : const <String>[],
     'appliances': kitchen is Map ? list(kitchen['appliances']) : const <String>[],
     'chairs': chairs is num ? chairs.toInt() : 0,
     'level': text(payloadRoom?['level']).isEmpty

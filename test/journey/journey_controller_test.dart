@@ -53,6 +53,7 @@ class FakeStore implements JourneyStore {
     String? budgetBand,
     int? budgetMin,
     int? budgetMax,
+    String? finishTime,
   }) async {
     if (fail) throw StateError('offline');
     saves++;

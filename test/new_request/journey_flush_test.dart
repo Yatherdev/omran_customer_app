@@ -29,6 +29,7 @@ class _OkStore implements JourneyStore {
     String? budgetBand,
     int? budgetMin,
     int? budgetMax,
+    String? finishTime,
   }) async {}
 
   @override
@@ -43,6 +44,7 @@ class _FailingStore extends _OkStore {
     String? budgetBand,
     int? budgetMin,
     int? budgetMax,
+    String? finishTime,
   }) async =>
       throw StateError('network down');
 }

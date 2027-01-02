@@ -12,6 +12,7 @@ import '../../../widgets/app_refresh.dart';
 import '../../../widgets/app_feedback.dart';
 import '../../../widgets/glass_kit.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../new_request/room_localization.dart';
 import '../../../core/app_failure.dart';
 
 /// ضماناتي: كارت واحد، صف لكل ضمان، الحالة باللون.
@@ -133,7 +134,11 @@ class _WarrantyRow extends StatelessWidget {
                 ),
                 SizedBox(width: s.d(8)),
                 Text(
-                  item.titleAr,
+                  localizedRoomNameFromArabic(
+                    AppLocalizations.of(context),
+                    item.titleAr,
+                    isArabic: AppLocalizations.of(context).localeName != 'en',
+                  ),
                   style: text.cardTitle.copyWith(color: AppColors.glassInk),
                 ),
                 const Spacer(),

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/nav_guard.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../core/app_error_reporter.dart';
 import '../../../core/app_failure.dart';
 import '../../../core/error_log.dart';
@@ -27,6 +28,8 @@ Future<String?> startSingleSection({
   required OmranSection section,
   required String screen,
 }) async {
+  // نصوص الشاشة بتتقري قبل أي انتظار: الشاشة ممكن تتقفل في النص.
+  final l10n = AppLocalizations.of(context);
   try {
     final name = section.title.trim();
     // الكتالوج بيتقري من الكاش لو موجود؛ ولو القراءة فشلت بنقراه تاني
@@ -59,7 +62,7 @@ Future<String?> startSingleSection({
           code: 'CATEGORY-404',
         ),
       );
-      return 'القسم «$name» مش متاح دلوقتي، جرّب تاني بعد شوية.';
+      return l10n.categoryNotAvailable(name);
     }
     final room = PickedRoom(
       roomKey: roomKeyFor(name),
@@ -88,6 +91,6 @@ Future<String?> startSingleSection({
       operation: 'start_single_section',
       error: e,
     );
-    return 'مش قادرين نبدأ الطلب، جرّب تاني.';
+    return l10n.couldNotStart;
   }
 }

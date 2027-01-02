@@ -57,7 +57,14 @@ class OrderReviewController
       return null;
     } catch (e) {
       final text = e.toString();
-      if (text.contains('change_pending')) return 'فيه طلب تعديل لسه مستني ردك';
+      if (text.contains('change_pending')) {
+        return const AppFailure(
+          kind: AppFailureKind.conflict,
+          message: 'فيه طلب تعديل لسه مستني ردك',
+          messageEn: 'A change request is still waiting for your reply.',
+          code: 'CHG',
+        ).message;
+      }
       return failureFrom(e, operation: 'request_quote').message;
     } finally {
       state = state.copyWith(busy: false);

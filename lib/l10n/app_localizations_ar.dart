@@ -339,8 +339,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get more => 'المزيد';
 
   @override
-  String get requestSectionsIntro =>
-      'اختار الأوضة اللي عايز تعملها. بعدها بناخد صورها ونسأل أسئلتها ومقاساتها.';
+  String get requestSectionsIntro => 'تقدر تختار أكتر من أوضة.';
 
   @override
   String get continueToPhotos => 'كمّل لتصوير الأوض';
@@ -676,7 +675,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get placeReadyQuestion => 'المكان جاهز إمتى؟';
 
   @override
-  String get placeReady => 'المكان جاهز للقياس';
+  String get placeReady => 'المكان جاهز للقياس (متشطب)';
 
   @override
   String get placeFinishing => 'لسه بيتشطب';
@@ -688,8 +687,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get placeDesignOnly => 'تصميم بس';
 
   @override
-  String get placePhotoOptional =>
-      'مش هتقدر تصوّر دلوقتي؟ كمّل — الصورة اختيارية.';
+  String get placePhotoOptional => 'صورة المكان اختيارية.';
 
   @override
   String get continueToQuestions => 'كمّل للأسئلة';
@@ -757,9 +755,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get omranMeasures => 'عمران يقيس';
-
-  @override
-  String get measurementUnitCm => 'الوحدة: سم';
 
   @override
   String continueToRoomNotes(String roomName) {
@@ -839,7 +834,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get measurementCountertop => 'الرخام';
 
   @override
-  String get measurementRoomLengthHint => 'من الحيطة للحيطة';
+  String get measurementRoomLengthHint => 'من الجدار للجدار';
 
   @override
   String get measurementRoomWidthHint => 'العرض اللي السرير هيتحط فيه';
@@ -870,7 +865,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get roomNotesHint =>
-      'مثال: صورة رقم ٢ هي الحيطة اللي هيتحط عليها الدولاب';
+      'مثال: صورة رقم ٢ هي الجدار اللي هيتحط عليه الدولاب';
 
   @override
   String get roomNoteOptional => 'الملاحظة اختيارية. تقدر تكمّل من غيرها.';
@@ -1079,6 +1074,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get stepChooseType => 'اختيار النوع';
 
   @override
+  String get stepRooms => 'أقسام الطلب';
+
+  @override
+  String get stepPhotosAndPlace => 'الصور والمكان';
+
+  @override
+  String get stepQuestionOptions => 'الأسئلة';
+
+  @override
+  String get stepQuestionUsage => 'الاستخدام والأجهزة';
+
+  @override
   String get stepPhotos => 'الصور';
 
   @override
@@ -1127,7 +1134,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get text => 'إلى';
 
   @override
-  String get leaveThemBlankIf => 'اتركهم فاضيين لو مش عارف — مش شرط.';
+  String get lowestAmount => 'أقل مبلغ';
+
+  @override
+  String get highestAmount => 'أعلى مبلغ';
+
+  @override
+  String get leaveThemBlankIf =>
+      'لو مش عارف، سيب خانتين المبلغ فاضيين — مش شرط.';
 
   @override
   String get continueReview => 'كمّل للمراجعة';
@@ -1170,13 +1184,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get questionLevel => 'فئة الخامة';
 
   @override
-  String get questionNeeds => 'إيه المهم بالنسبالك';
+  String get questionNeeds => 'إيه اللي محتاجه في المطبخ؟';
 
   @override
   String get questionDoors => 'الأبواب بتفتح إزاي؟';
-
-  @override
-  String get questionStorage => 'التخزين في المطبخ';
 
   @override
   String get questionAppliances => 'الأجهزة الكهربائية';
@@ -1232,8 +1243,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get canStillSendIt => 'تقدر ترسل برضه';
 
   @override
-  String get thereSNoPrice =>
-      'مفيش سعر هنا. العرض بيطلع بعد المراجعة الفنية، ببنود واضحة وإجمالي واحد.';
+  String get thereSNoPrice => 'مفيش سعر هنا — العرض بييجي بعد المراجعة.';
 
   @override
   String summaryReadyCount(Object done, Object total) {
@@ -1284,11 +1294,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get uploadRoomPhotosFrom => 'ارفع صور الأوضة من جهازك';
 
   @override
-  String get jPGOrPNGUp => 'JPG أو PNG · لحد ٨ صور';
+  String get jPGOrPNGUp => 'JPG أو PNG';
 
   @override
-  String get photosStayPhoneWe =>
-      'صورك مش بتتشال من عندك. بنستخدمها في الطلب بس.';
+  String get photosStayPhoneWe => 'ارفع صور التصميم اللي عاجبك';
 
   @override
   String get weCouldnTLoad4 => 'مش قادرين نحمّل رقم طلبك، جرّب تاني.';
@@ -1309,9 +1318,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String continueToRoomPhotoNotes(Object room) {
-    return 'كمّل لملاحظات صور $room';
-  }
+  String get continueToRoomPhotoNotes => 'كمّل لملاحظات الصور';
 
   @override
   String uploadingCount(Object done, Object total) {
@@ -1346,8 +1353,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get writeNotesEachPhoto => 'اكتب ملاحظاتك على كل صورة';
 
   @override
-  String get photosAreNumberedEach =>
-      'النظام رقّم صورك. تحت كل صورة خانة بسيطة — اكتب اللي عاجبك أو اللي عايز تغيّره، ولو مفيش حاجة سيبها فاضية.';
+  String get photosAreNumberedEach => 'لو مفيش حاجة، سيبها فاضية.';
 
   @override
   String get noPinsOrMarking =>
@@ -4705,5 +4711,179 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String paymentRemaining(String kind, String amount) {
     return 'المتبقي من $kind: $amount';
+  }
+
+  @override
+  String get stepFinishMaterials => 'الطراز والخامات';
+
+  @override
+  String get stepNotesAndTiming => 'الملاحظات وميعاد الشغل';
+
+  @override
+  String photosAndPlaceTitle(Object room) {
+    return 'صور $room والمكان';
+  }
+
+  @override
+  String get upToEightPhotos => 'لحد ٨ صور';
+
+  @override
+  String get onePhotoBadge => 'صورة واحدة';
+
+  @override
+  String continueToRoomQuestions(Object room) {
+    return 'كمّل لأسئلة $room';
+  }
+
+  @override
+  String get usagePageMessage => 'اختار اللي عندك بالفعل.';
+
+  @override
+  String get questionWorkType => 'نوع الشغل';
+
+  @override
+  String get questionLook => 'شكل الخامة';
+
+  @override
+  String get questionGloss => 'اللمعة';
+
+  @override
+  String get questionTopCabinets => 'الدولاب العلوي';
+
+  @override
+  String get questionCountertop => 'الرخامة';
+
+  @override
+  String get questionAppliancesExist => 'الأجهزة موجودة ولا لسه؟';
+
+  @override
+  String get countertopNotPriced => 'مش داخل التسعير حاليًا';
+
+  @override
+  String get shapeOneWall => 'جدار واحد';
+
+  @override
+  String get shapeL => 'حرف L';
+
+  @override
+  String get shapeU => 'حرف U';
+
+  @override
+  String get wallsSection => 'أطوال الجدران';
+
+  @override
+  String get wallOne => 'طول الجدار';
+
+  @override
+  String get wallTwo => 'الجدار التاني';
+
+  @override
+  String get wallThree => 'الجدار التالت';
+
+  @override
+  String get heightAndDepth => 'الارتفاع والعمق';
+
+  @override
+  String get optionalBadge => 'اختياري';
+
+  @override
+  String get measurementsSourceQuestion => 'مصدر المقاسات';
+
+  @override
+  String get notesPageMessage => 'اكتب اللي مش باين في الصور.';
+
+  @override
+  String get finishTimeQuestion => 'محتاج الشغل إمتى؟';
+
+  @override
+  String get finishTimeWithinMonth => 'خلال شهر';
+
+  @override
+  String get finishTimeOneToThree => 'من شهر لـ٣ شهور';
+
+  @override
+  String get finishTimeMoreThanThree => 'أكتر من ٣ شهور';
+
+  @override
+  String get finishTimeUndecided => 'مش محدد';
+
+  @override
+  String get finishTimeHint => 'ده مش ميعاد بدء التنفيذ.';
+
+  @override
+  String get roomSectionLabel => 'الأوضة';
+
+  @override
+  String get sizesSectionLabel => 'المقاسات';
+
+  @override
+  String get answersSectionLabel => 'الإجابات';
+
+  @override
+  String get addressSectionLabel => 'العنوان';
+
+  @override
+  String get changeSectionAction => 'تغيير';
+
+  @override
+  String get editSectionAction => 'تعديل';
+
+  @override
+  String get noAnswersYet => 'لسه مفيش إجابات';
+
+  @override
+  String get budgetPageMessage => 'تقدر تعدّلها بعد العرض.';
+
+  @override
+  String get noQuestionsForRoom =>
+      'الأوضة دي مالهاش أسئلة هنا — كمّل للمقاسات.';
+
+  @override
+  String get questionNeedsGeneric => 'إيه اللي محتاجه؟';
+
+  @override
+  String get shapeQuestion => 'شكل المطبخ';
+
+  @override
+  String get offlineRetrying => 'بنجرّب نتصل…';
+
+  @override
+  String get offlineBanner =>
+      'مفيش اتصال بالإنترنت. اتأكد من الشبكة وجرّب تاني.';
+
+  @override
+  String get loadingSlow => 'التحميل بياخد وقت';
+
+  @override
+  String notificationsUnread(String count) {
+    return 'الإشعارات، $count غير مقروء';
+  }
+
+  @override
+  String get changeRequestPending => 'فيه طلب تعديل لسه مستني ردك';
+
+  @override
+  String get needsClarification => 'محتاج توضيح';
+
+  @override
+  String get workshopVisitTitle => 'الدفع كاش في الورشة';
+
+  @override
+  String get workshopVisitMessage => 'منتظرين زيارتك في الورشة.';
+
+  @override
+  String get rateDelivery => 'تقييم التسليم';
+
+  @override
+  String categoryNotAvailable(String name) {
+    return 'القسم «$name» مش متاح دلوقتي، جرّب تاني بعد شوية.';
+  }
+
+  @override
+  String get couldNotStart => 'مش قادرين نبدأ الطلب، جرّب تاني.';
+
+  @override
+  String photoCounter(String index, String total) {
+    return '$index من $total';
   }
 }

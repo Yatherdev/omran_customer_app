@@ -22,7 +22,10 @@ class AppFieldDisplay extends StatelessWidget {
     return Container(
       width: double.infinity,
       constraints: const BoxConstraints(minHeight: AppSize.fieldMinHeight),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpace.sheetPadH,
+        vertical: AppSpace.s9,
+      ),
       decoration: BoxDecoration(
         color: AppColors.paper,
         borderRadius: BorderRadius.circular(AppRadius.field),
@@ -178,7 +181,10 @@ class AppMeasurementRow extends StatelessWidget {
     final unknown = source == FieldSource.unknown;
     final pill = _pill(l10n);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpace.s12,
+        vertical: AppSpace.s10,
+      ),
       decoration: BoxDecoration(
         color: AppColors.paper,
         borderRadius: BorderRadius.circular(AppRadius.card),
@@ -200,11 +206,17 @@ class AppMeasurementRow extends StatelessWidget {
                 const SizedBox(height: 2),
                 Row(
                   children: [
-                    Text(
-                      hint,
-                      style: AppText.of(context).caption
-                          .copyWith(color: AppColors.muted)
-                          .copyWith(color: AppColors.ink2),
+                    // السطر الصغير بيلف/بيتقصر بدل ما يزق «اختياري» برّه
+                    // الكارت على الموبايل.
+                    Flexible(
+                      child: Text(
+                        hint,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.of(context).caption
+                            .copyWith(color: AppColors.muted)
+                            .copyWith(color: AppColors.ink2),
+                      ),
                     ),
                     if (optional) ...[
                       const SizedBox(width: AppSpace.x2),
@@ -217,7 +229,7 @@ class AppMeasurementRow extends StatelessWidget {
           ),
           const SizedBox(width: AppSpace.x2),
           SizedBox(
-            width: 92,
+            width: AppSize.fieldTrailing,
             child: TextField(
               controller: controller,
               enabled: !unknown,

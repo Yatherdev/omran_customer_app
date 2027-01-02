@@ -26,8 +26,7 @@ import 'package:omran/presentation/features/new_request/room_camera_screen.dart'
 import 'package:omran/presentation/features/new_request/room_flow_shell.dart';
 import 'package:omran/presentation/features/new_request/room_notes_screen.dart';
 import 'package:omran/presentation/features/new_request/room_picker_screen.dart';
-import 'package:omran/presentation/features/new_request/room_place_screen.dart';
-import 'package:omran/presentation/features/new_request/room_questions_screen.dart';
+import 'package:omran/presentation/features/new_request/room_answers_screen.dart';
 import 'package:omran/presentation/features/new_request/room_size_screen.dart';
 import 'package:omran/presentation/features/new_request/summary_screen.dart';
 import 'package:omran/widgets/app_step_bar.dart';
@@ -98,6 +97,7 @@ class _FakeStore implements JourneyStore {
     String? budgetBand,
     int? budgetMin,
     int? budgetMax,
+    String? finishTime,
   }) async {}
 
   @override
@@ -151,15 +151,17 @@ GoRouter _router() => GoRouter(
           ),
         ),
         GoRoute(
-          path: '/request/:id/room/:index/place',
-          builder: (_, state) => RoomPlaceScreen(
-            requestId: state.pathParameters['id'],
+          path: '/request/:id/room/:index/finish',
+          builder: (_, state) => RoomAnswersScreen(
+            step: RoomAnswersStep.finish,
+            requestId: state.pathParameters['id']!,
             index: int.parse(state.pathParameters['index']!),
           ),
         ),
         GoRoute(
-          path: '/request/:id/room/:index/questions',
-          builder: (_, state) => RoomQuestionsScreen(
+          path: '/request/:id/room/:index/usage',
+          builder: (_, state) => RoomAnswersScreen(
+            step: RoomAnswersStep.usage,
             requestId: state.pathParameters['id']!,
             index: int.parse(state.pathParameters['index']!),
           ),
@@ -171,15 +173,15 @@ GoRouter _router() => GoRouter(
             index: int.parse(state.pathParameters['index']!),
           ),
         ),
-        GoRoute(
+      ],
+    ),
+    GoRoute(
           path: '/request/:id/room/:index/notes',
           builder: (_, state) => RoomNotesScreen(
             requestId: state.pathParameters['id']!,
             index: int.parse(state.pathParameters['index']!),
           ),
         ),
-      ],
-    ),
     GoRoute(
       path: '/request/:id/budget',
       builder: (_, state) =>
@@ -214,10 +216,10 @@ String _routeFor(JourneyStop stop) {
       return '/request/r1/review';
     default:
       const leaf = <String, String>{
-        JourneyPlan.designKey: 'camera',
+        JourneyPlan.photosPlaceKey: 'camera',
         JourneyPlan.photoNotesKey: 'photo-notes',
-        JourneyPlan.placeKey: 'place',
-        JourneyPlan.questionsKey: 'questions',
+        JourneyPlan.finishKey: 'finish',
+        JourneyPlan.usageKey: 'usage',
         JourneyPlan.sizeKey: 'size',
         JourneyPlan.roomNotesKey: 'notes',
       };

@@ -25,6 +25,7 @@ class RoomDraft {
     this.chairs,
     this.fields = const <String, dynamic>{},
     this.notes = '',
+    this.answers = const <String, List<String>>{},
   });
 
   final String roomKey;
@@ -41,6 +42,27 @@ class RoomDraft {
   final String? chairs;
   final Map<String, dynamic> fields;
   final String notes;
+
+  /// إجابات الأسئلة الجديدة بمفاتيح الكتالوج: `room.work_type` → الاختيارات
+  /// المختارة. الأسئلة القديمة (الطراز/فئة الخامة/الاحتياجات/الأجهزة)
+  /// ليها حقولها فوق، والسيرفر بيحوّلها لمفاتيح الكتالوج وقت الحفظ.
+  final Map<String, List<String>> answers;
+
+  /// الاختيارات المختارة لسؤال، أو لستة فاضية.
+  List<String> answer(String key) => answers[key] ?? const <String>[];
+
+  /// هل اتجاوب أي سؤال من أسئلة خطوة «الطراز والخامات»؟
+  bool get hasFinishAnswers =>
+      style != null ||
+      level != null ||
+      doors != null ||
+      <String>[
+        'room.work_type',
+        'room.finish_look',
+        'room.gloss',
+        'room.top_cabinets',
+        'room.countertop',
+      ].any((key) => answer(key).isNotEmpty);
 
   factory RoomDraft.fromPicked(PickedRoom room) => RoomDraft(
         roomKey: room.roomKey,
@@ -81,6 +103,7 @@ class RoomDraft {
       chairs: opt(row['chairs']),
       fields: fields is Map ? Map<String, dynamic>.from(fields) : const {},
       notes: text(row['notes']),
+      answers: _answersFromJson(row['answers']),
     );
   }
 
@@ -100,6 +123,7 @@ class RoomDraft {
         if (doors != null) 'doors': doors,
         if (kitchen != null) 'kitchen': kitchen,
         if (chairs != null) 'chairs': chairs,
+        if (answers.isNotEmpty) 'answers': answers,
       };
 
   RoomDraft copyWith({
@@ -118,6 +142,7 @@ class RoomDraft {
     String? chairs,
     Map<String, dynamic>? fields,
     String? notes,
+    Map<String, List<String>>? answers,
   }) =>
       RoomDraft(
         roomKey: roomKey ?? this.roomKey,
@@ -135,7 +160,25 @@ class RoomDraft {
         chairs: chairs ?? this.chairs,
         fields: fields ?? this.fields,
         notes: notes ?? this.notes,
+        answers: answers ?? this.answers,
       );
+}
+
+/// إجابات الأسئلة الجديدة من الحمولة المحفوظة: مفتاح الكتالوج → الاختيارات.
+Map<String, List<String>> _answersFromJson(Object? raw) {
+  if (raw is! Map) return const <String, List<String>>{};
+  final out = <String, List<String>>{};
+  for (final entry in raw.entries) {
+    final key = entry.key;
+    final value = entry.value;
+    if (key is! String || key.isEmpty || value is! List) continue;
+    final picked = <String>[
+      for (final v in value)
+        if (v is String && v.isNotEmpty) v,
+    ];
+    if (picked.isNotEmpty) out[key] = picked;
+  }
+  return out;
 }
 
 /// الأولويات والميزانية: على الطلب، مش على أوضة.
@@ -145,12 +188,17 @@ class ProjectDraft {
     this.budgetBand = 'undecided',
     this.budgetMin,
     this.budgetMax,
+    this.finishTime,
   });
 
   final List<String> priorities;
   final String budgetBand;
   final int? budgetMin;
   final int? budgetMax;
+
+  /// «محتاج الشغل إمتى؟» — مفتاح من كتالوج الأسئلة (order.finish_time)،
+  /// أو null لو العميل لسه ما اختارش.
+  final String? finishTime;
 
   factory ProjectDraft.fromRequest(Map<String, dynamic>? request) {
     int? num_(Object? v) => v is num ? v.toInt() : null;
@@ -165,6 +213,10 @@ class ProjectDraft {
       budgetBand: band is String && band.isNotEmpty ? band : 'undecided',
       budgetMin: num_(request?['budget_min']),
       budgetMax: num_(request?['budget_max']),
+      finishTime: switch (request?['finish_time']) {
+        final String v when v.trim().isNotEmpty => v.trim(),
+        _ => null,
+      },
     );
   }
 
@@ -176,6 +228,8 @@ class ProjectDraft {
     String? budgetBand,
     int? budgetMin,
     int? budgetMax,
+    String? finishTime,
+    bool clearFinishTime = false,
     bool clearBudgetRange = false,
   }) =>
       ProjectDraft(
@@ -185,6 +239,8 @@ class ProjectDraft {
             clearBudgetRange ? budgetMin : (budgetMin ?? this.budgetMin),
         budgetMax:
             clearBudgetRange ? budgetMax : (budgetMax ?? this.budgetMax),
+        finishTime:
+            clearFinishTime ? finishTime : (finishTime ?? this.finishTime),
       );
 }
 

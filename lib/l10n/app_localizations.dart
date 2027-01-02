@@ -755,7 +755,7 @@ abstract class AppLocalizations {
   /// No description provided for @requestSectionsIntro.
   ///
   /// In ar, this message translates to:
-  /// **'اختار الأوضة اللي عايز تعملها. بعدها بناخد صورها ونسأل أسئلتها ومقاساتها.'**
+  /// **'تقدر تختار أكتر من أوضة.'**
   String get requestSectionsIntro;
 
   /// No description provided for @continueToPhotos.
@@ -1409,7 +1409,7 @@ abstract class AppLocalizations {
   /// No description provided for @placeReady.
   ///
   /// In ar, this message translates to:
-  /// **'المكان جاهز للقياس'**
+  /// **'المكان جاهز للقياس (متشطب)'**
   String get placeReady;
 
   /// No description provided for @placeFinishing.
@@ -1433,7 +1433,7 @@ abstract class AppLocalizations {
   /// No description provided for @placePhotoOptional.
   ///
   /// In ar, this message translates to:
-  /// **'مش هتقدر تصوّر دلوقتي؟ كمّل — الصورة اختيارية.'**
+  /// **'صورة المكان اختيارية.'**
   String get placePhotoOptional;
 
   /// No description provided for @continueToQuestions.
@@ -1561,12 +1561,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'عمران يقيس'**
   String get omranMeasures;
-
-  /// No description provided for @measurementUnitCm.
-  ///
-  /// In ar, this message translates to:
-  /// **'الوحدة: سم'**
-  String get measurementUnitCm;
 
   /// No description provided for @continueToRoomNotes.
   ///
@@ -1721,7 +1715,7 @@ abstract class AppLocalizations {
   /// No description provided for @measurementRoomLengthHint.
   ///
   /// In ar, this message translates to:
-  /// **'من الحيطة للحيطة'**
+  /// **'من الجدار للجدار'**
   String get measurementRoomLengthHint;
 
   /// No description provided for @measurementRoomWidthHint.
@@ -1775,7 +1769,7 @@ abstract class AppLocalizations {
   /// No description provided for @roomNotesHint.
   ///
   /// In ar, this message translates to:
-  /// **'مثال: صورة رقم ٢ هي الحيطة اللي هيتحط عليها الدولاب'**
+  /// **'مثال: صورة رقم ٢ هي الجدار اللي هيتحط عليه الدولاب'**
   String get roomNotesHint;
 
   /// No description provided for @roomNoteOptional.
@@ -2186,6 +2180,30 @@ abstract class AppLocalizations {
   /// **'اختيار النوع'**
   String get stepChooseType;
 
+  /// No description provided for @stepRooms.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقسام الطلب'**
+  String get stepRooms;
+
+  /// No description provided for @stepPhotosAndPlace.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصور والمكان'**
+  String get stepPhotosAndPlace;
+
+  /// No description provided for @stepQuestionOptions.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسئلة'**
+  String get stepQuestionOptions;
+
+  /// No description provided for @stepQuestionUsage.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاستخدام والأجهزة'**
+  String get stepQuestionUsage;
+
   /// No description provided for @stepPhotos.
   ///
   /// In ar, this message translates to:
@@ -2276,10 +2294,22 @@ abstract class AppLocalizations {
   /// **'إلى'**
   String get text;
 
+  /// No description provided for @lowestAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقل مبلغ'**
+  String get lowestAmount;
+
+  /// No description provided for @highestAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعلى مبلغ'**
+  String get highestAmount;
+
   /// No description provided for @leaveThemBlankIf.
   ///
   /// In ar, this message translates to:
-  /// **'اتركهم فاضيين لو مش عارف — مش شرط.'**
+  /// **'لو مش عارف، سيب خانتين المبلغ فاضيين — مش شرط.'**
   String get leaveThemBlankIf;
 
   /// No description provided for @continueReview.
@@ -2363,7 +2393,7 @@ abstract class AppLocalizations {
   /// No description provided for @questionNeeds.
   ///
   /// In ar, this message translates to:
-  /// **'إيه المهم بالنسبالك'**
+  /// **'إيه اللي محتاجه في المطبخ؟'**
   String get questionNeeds;
 
   /// No description provided for @questionDoors.
@@ -2371,12 +2401,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الأبواب بتفتح إزاي؟'**
   String get questionDoors;
-
-  /// No description provided for @questionStorage.
-  ///
-  /// In ar, this message translates to:
-  /// **'التخزين في المطبخ'**
-  String get questionStorage;
 
   /// No description provided for @questionAppliances.
   ///
@@ -2477,7 +2501,7 @@ abstract class AppLocalizations {
   /// No description provided for @thereSNoPrice.
   ///
   /// In ar, this message translates to:
-  /// **'مفيش سعر هنا. العرض بيطلع بعد المراجعة الفنية، ببنود واضحة وإجمالي واحد.'**
+  /// **'مفيش سعر هنا — العرض بييجي بعد المراجعة.'**
   String get thereSNoPrice;
 
   /// No description provided for @summaryReadyCount.
@@ -2567,13 +2591,13 @@ abstract class AppLocalizations {
   /// No description provided for @jPGOrPNGUp.
   ///
   /// In ar, this message translates to:
-  /// **'JPG أو PNG · لحد ٨ صور'**
+  /// **'JPG أو PNG'**
   String get jPGOrPNGUp;
 
   /// No description provided for @photosStayPhoneWe.
   ///
   /// In ar, this message translates to:
-  /// **'صورك مش بتتشال من عندك. بنستخدمها في الطلب بس.'**
+  /// **'ارفع صور التصميم اللي عاجبك'**
   String get photosStayPhoneWe;
 
   /// No description provided for @weCouldnTLoad4.
@@ -2609,8 +2633,8 @@ abstract class AppLocalizations {
   /// No description provided for @continueToRoomPhotoNotes.
   ///
   /// In ar, this message translates to:
-  /// **'كمّل لملاحظات صور {room}'**
-  String continueToRoomPhotoNotes(Object room);
+  /// **'كمّل لملاحظات الصور'**
+  String get continueToRoomPhotoNotes;
 
   /// No description provided for @uploadingCount.
   ///
@@ -2669,7 +2693,7 @@ abstract class AppLocalizations {
   /// No description provided for @photosAreNumberedEach.
   ///
   /// In ar, this message translates to:
-  /// **'النظام رقّم صورك. تحت كل صورة خانة بسيطة — اكتب اللي عاجبك أو اللي عايز تغيّره، ولو مفيش حاجة سيبها فاضية.'**
+  /// **'لو مفيش حاجة، سيبها فاضية.'**
   String get photosAreNumberedEach;
 
   /// No description provided for @noPinsOrMarking.
@@ -8413,6 +8437,330 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'المتبقي من {kind}: {amount}'**
   String paymentRemaining(String kind, String amount);
+
+  /// No description provided for @stepFinishMaterials.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطراز والخامات'**
+  String get stepFinishMaterials;
+
+  /// No description provided for @stepNotesAndTiming.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملاحظات وميعاد الشغل'**
+  String get stepNotesAndTiming;
+
+  /// No description provided for @photosAndPlaceTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'صور {room} والمكان'**
+  String photosAndPlaceTitle(Object room);
+
+  /// No description provided for @upToEightPhotos.
+  ///
+  /// In ar, this message translates to:
+  /// **'لحد ٨ صور'**
+  String get upToEightPhotos;
+
+  /// No description provided for @onePhotoBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة واحدة'**
+  String get onePhotoBadge;
+
+  /// No description provided for @continueToRoomQuestions.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمّل لأسئلة {room}'**
+  String continueToRoomQuestions(Object room);
+
+  /// No description provided for @usagePageMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار اللي عندك بالفعل.'**
+  String get usagePageMessage;
+
+  /// No description provided for @questionWorkType.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع الشغل'**
+  String get questionWorkType;
+
+  /// No description provided for @questionLook.
+  ///
+  /// In ar, this message translates to:
+  /// **'شكل الخامة'**
+  String get questionLook;
+
+  /// No description provided for @questionGloss.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللمعة'**
+  String get questionGloss;
+
+  /// No description provided for @questionTopCabinets.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدولاب العلوي'**
+  String get questionTopCabinets;
+
+  /// No description provided for @questionCountertop.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرخامة'**
+  String get questionCountertop;
+
+  /// No description provided for @questionAppliancesExist.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأجهزة موجودة ولا لسه؟'**
+  String get questionAppliancesExist;
+
+  /// No description provided for @countertopNotPriced.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش داخل التسعير حاليًا'**
+  String get countertopNotPriced;
+
+  /// No description provided for @shapeOneWall.
+  ///
+  /// In ar, this message translates to:
+  /// **'جدار واحد'**
+  String get shapeOneWall;
+
+  /// No description provided for @shapeL.
+  ///
+  /// In ar, this message translates to:
+  /// **'حرف L'**
+  String get shapeL;
+
+  /// No description provided for @shapeU.
+  ///
+  /// In ar, this message translates to:
+  /// **'حرف U'**
+  String get shapeU;
+
+  /// No description provided for @wallsSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'أطوال الجدران'**
+  String get wallsSection;
+
+  /// No description provided for @wallOne.
+  ///
+  /// In ar, this message translates to:
+  /// **'طول الجدار'**
+  String get wallOne;
+
+  /// No description provided for @wallTwo.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجدار التاني'**
+  String get wallTwo;
+
+  /// No description provided for @wallThree.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجدار التالت'**
+  String get wallThree;
+
+  /// No description provided for @heightAndDepth.
+  ///
+  /// In ar, this message translates to:
+  /// **'الارتفاع والعمق'**
+  String get heightAndDepth;
+
+  /// No description provided for @optionalBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختياري'**
+  String get optionalBadge;
+
+  /// No description provided for @measurementsSourceQuestion.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصدر المقاسات'**
+  String get measurementsSourceQuestion;
+
+  /// No description provided for @notesPageMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اللي مش باين في الصور.'**
+  String get notesPageMessage;
+
+  /// No description provided for @finishTimeQuestion.
+  ///
+  /// In ar, this message translates to:
+  /// **'محتاج الشغل إمتى؟'**
+  String get finishTimeQuestion;
+
+  /// No description provided for @finishTimeWithinMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلال شهر'**
+  String get finishTimeWithinMonth;
+
+  /// No description provided for @finishTimeOneToThree.
+  ///
+  /// In ar, this message translates to:
+  /// **'من شهر لـ٣ شهور'**
+  String get finishTimeOneToThree;
+
+  /// No description provided for @finishTimeMoreThanThree.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكتر من ٣ شهور'**
+  String get finishTimeMoreThanThree;
+
+  /// No description provided for @finishTimeUndecided.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش محدد'**
+  String get finishTimeUndecided;
+
+  /// No description provided for @finishTimeHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ده مش ميعاد بدء التنفيذ.'**
+  String get finishTimeHint;
+
+  /// No description provided for @roomSectionLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأوضة'**
+  String get roomSectionLabel;
+
+  /// No description provided for @sizesSectionLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المقاسات'**
+  String get sizesSectionLabel;
+
+  /// No description provided for @answersSectionLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجابات'**
+  String get answersSectionLabel;
+
+  /// No description provided for @addressSectionLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'العنوان'**
+  String get addressSectionLabel;
+
+  /// No description provided for @changeSectionAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير'**
+  String get changeSectionAction;
+
+  /// No description provided for @editSectionAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل'**
+  String get editSectionAction;
+
+  /// No description provided for @noAnswersYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش إجابات'**
+  String get noAnswersYet;
+
+  /// No description provided for @budgetPageMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقدر تعدّلها بعد العرض.'**
+  String get budgetPageMessage;
+
+  /// No description provided for @noQuestionsForRoom.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأوضة دي مالهاش أسئلة هنا — كمّل للمقاسات.'**
+  String get noQuestionsForRoom;
+
+  /// No description provided for @questionNeedsGeneric.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيه اللي محتاجه؟'**
+  String get questionNeedsGeneric;
+
+  /// No description provided for @shapeQuestion.
+  ///
+  /// In ar, this message translates to:
+  /// **'شكل المطبخ'**
+  String get shapeQuestion;
+
+  /// No description provided for @offlineRetrying.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنجرّب نتصل…'**
+  String get offlineRetrying;
+
+  /// No description provided for @offlineBanner.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش اتصال بالإنترنت. اتأكد من الشبكة وجرّب تاني.'**
+  String get offlineBanner;
+
+  /// No description provided for @loadingSlow.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحميل بياخد وقت'**
+  String get loadingSlow;
+
+  /// No description provided for @notificationsUnread.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات، {count} غير مقروء'**
+  String notificationsUnread(String count);
+
+  /// No description provided for @changeRequestPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'فيه طلب تعديل لسه مستني ردك'**
+  String get changeRequestPending;
+
+  /// No description provided for @needsClarification.
+  ///
+  /// In ar, this message translates to:
+  /// **'محتاج توضيح'**
+  String get needsClarification;
+
+  /// No description provided for @workshopVisitTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع كاش في الورشة'**
+  String get workshopVisitTitle;
+
+  /// No description provided for @workshopVisitMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'منتظرين زيارتك في الورشة.'**
+  String get workshopVisitMessage;
+
+  /// No description provided for @rateDelivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقييم التسليم'**
+  String get rateDelivery;
+
+  /// No description provided for @categoryNotAvailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'القسم «{name}» مش متاح دلوقتي، جرّب تاني بعد شوية.'**
+  String categoryNotAvailable(String name);
+
+  /// No description provided for @couldNotStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نبدأ الطلب، جرّب تاني.'**
+  String get couldNotStart;
+
+  /// No description provided for @photoCounter.
+  ///
+  /// In ar, this message translates to:
+  /// **'{index} من {total}'**
+  String photoCounter(String index, String total);
 }
 
 class _AppLocalizationsDelegate

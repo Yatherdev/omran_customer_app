@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../widgets/omran_dialogs.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// زيارة الورشة للدفع كاش: رسالة بس.
 ///
@@ -8,11 +9,12 @@ import '../../../widgets/omran_dialogs.dart';
 /// ولا لوجو هنا. جدول `bookings` ودوال الحجز في الداتابيز سايبين للمستقبل،
 /// والتطبيق مش بيندههم.
 Future<void> showWorkshopVisitDialog(BuildContext context) {
+  final l10n = AppLocalizations.of(context);
   return showOmranResult(
     context,
-    title: 'الدفع كاش في الورشة',
-    message: 'منتظرين زيارتك في الورشة.',
+    title: l10n.workshopVisitTitle,
+    message: l10n.workshopVisitMessage,
     tone: OmranDialogTone.confirm,
-    buttonLabel: 'تمام',
+    buttonLabel: l10n.confirmOk,
   );
 }

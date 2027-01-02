@@ -133,13 +133,19 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
     }
   }
 
-  String _sectionOf(AppLocalizations l10n) => _sectionName.isEmpty
-      ? l10n.yourRequest
-      : localizedSectionName(
-          sectionId: _sectionId,
-          nameAr: _sectionName,
-          isArabic: l10n.localeName != 'en',
-        );
+  String _sectionOf(AppLocalizations l10n) {
+    if (_sectionName.isEmpty) return l10n.yourRequest;
+    final isArabic = l10n.localeName != 'en';
+    final bySection = localizedSectionName(
+      sectionId: _sectionId,
+      nameAr: _sectionName,
+      isArabic: isArabic,
+    );
+    // اسم القسم ممكن يوصل من غير مُعرّفه (الطلب بيتبني من الأوضة)، وقتها
+    // بنجيب الاسم المترجم من اسم الأوضة نفسه بدل ما يفضل عربي في الإنجليزي.
+    if (isArabic || bySection != _sectionName) return bySection;
+    return localizedRoomNameFromArabic(l10n, _sectionName, isArabic: false);
+  }
 
   /// اسم الأوضة بلغة العميل: القيمة العربي هي المفتاح، والاسم المترجم للعرض.
   String _roomName(AppLocalizations l10n, int index) => localizedRoomName(
@@ -203,6 +209,13 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
 
   void _edit(String route) => pushOnce(context, '/request/${widget.requestId}/$route');
 
+  /// سطر الملاحظات: ملاحظة الأوضة، ومعاها «محتاج الشغل» لو اتحدد.
+  String _notesDetail(AppLocalizations l10n) {
+    final notes = notesSummary(l10n, _rooms);
+    final timing = finishTimeLabel(l10n, _draft.project.finishTime);
+    return timing == null ? notes : '$notes · ${l10n.finishTimeQuestion} $timing';
+  }
+
   /// «ملاحظاتك» بتجمع ملاحظات كل الأوض، فلازم التعديل يوصّل لأي أوضة منهم —
   /// مش لآخر أوضة بس. أوضة واحدة: ندخل عليها على طول. أكتر: نعرض الأوض كلها
   /// بملاحظاتها والعميل يختار اللي عايز يعدّلها.
@@ -245,7 +258,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                   style: AppText.of(ctx).caption.copyWith(color: AppColors.muted),
                 ),
                 trailing: const Icon(Icons.edit_outlined,
-                    size: 18, color: AppColors.primary),
+                    size: AppIconSize.base, color: AppColors.primary),
                 onTap: () => Navigator.of(ctx).pop(i),
               ),
           ],
@@ -272,6 +285,8 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
     final ready = _readiness;
     final plan = journeyPlan;
     return AppFlowScaffold(
+      contentMaxWidth: kJourneyContentMaxWidth,
+      footerInset: kJourneyFooterInset,
       title: l10n.reviewRequest,
       steps: plan.bar,
       step: plan.stepOf(JourneyPlan.reviewKey),
@@ -332,18 +347,32 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                     ),
                     const SizedBox(height: AppSpace.x4),
                     if (_rooms.isNotEmpty) ...[
-                      AppSectionLabel(l10n.rooms),
+                      AppSectionLabel(l10n.roomSectionLabel),
                       const SizedBox(height: AppSpace.x2),
-                      for (var i = 0; i < _rooms.length; i++) ...[
-                        AppSummaryRow(
-                          title: '${f.digits(i + 1)}. ${_roomName(l10n, i)}',
-                          detail: roomDetailSummary(l10n, _rooms[i]),
-                          // تعديل الأوضة بيفتح أول خطوة فيها (الصور)،
-                          // مش الأسئلة في النص.
-                          onEdit: () => _edit('room/$i/camera'),
-                        ),
-                        const AppDivider(),
-                      ],
+                      AppSummaryRow(
+                        title: _roomName(l10n, 0),
+                        detail: roomDetailSummary(l10n, _rooms.first),
+                        // تعديل الأوضة بيفتح أول خطوة فيها (الصور والمكان).
+                        onEdit: () => _edit('room/0/camera'),
+                      ),
+                      const AppDivider(),
+                      AppSectionLabel(l10n.sizesSectionLabel),
+                      const SizedBox(height: AppSpace.x2),
+                      AppSummaryRow(
+                        title: _roomName(l10n, 0),
+                        detail: measurementsSummary(l10n, _rooms.first),
+                        onEdit: () => _edit('room/0/size'),
+                      ),
+                      const AppDivider(),
+                      AppSectionLabel(l10n.answersSectionLabel),
+                      const SizedBox(height: AppSpace.x2),
+                      AppSummaryRow(
+                        // اسم الأوضة زي باقي الأقسام: عنوان القسم فوقه
+                        // مكتوب «الإجابات» خلاص، فالصف ميكررش نفس الكلمة.
+                        title: _roomName(l10n, 0),
+                        detail: answersSummary(l10n, _rooms.first),
+                        onEdit: () => _edit('room/0/finish'),
+                      ),
                       const SizedBox(height: AppSpace.x4),
                     ],
                     AppSectionLabel(l10n.photos),
@@ -358,8 +387,6 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                       ],
                     ),
                     const SizedBox(height: AppSpace.x4),
-                    // كل طلب ليه أوضة واحدة على الأقل — صفوف الفلو القديم
-                    // («التصميم/المكان/المقاسات/الخامات/الاحتياجات») اتشالت.
                     AppSummaryRow(
                       title: l10n.budget,
                       detail: budgetSummary(l10n, _draft.project),
@@ -368,8 +395,8 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                     const AppDivider(),
                     AppSummaryRow(
                       title: l10n.notes,
-                      detail: notesSummary(l10n, _rooms),
-                      // الملاحظات بتتكتب في آخر خطوة جوه كل أوضة.
+                      detail: _notesDetail(l10n),
+                      // الملاحظات وميعاد الشغل بيتكتبوا في نفس الخطوة.
                       onEdit: _editNotes,
                     ),
                     const SizedBox(height: AppSpace.x4),

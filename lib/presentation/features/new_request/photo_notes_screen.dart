@@ -66,8 +66,9 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
       ref.read(journeyControllerProvider(widget.requestId).notifier);
   List<RequestPhoto> get _photos => _journey.photosOf(widget.index);
 
-  String get _placeRoute =>
-      '/request/${widget.requestId}/room/${widget.index}/place';
+  /// بعد ملاحظات الصور: أسئلة الطراز والخامات.
+  String get _nextRoute =>
+      '/request/${widget.requestId}/room/${widget.index}/finish';
 
   @override
   void initState() {
@@ -168,7 +169,7 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
     await _ctl.prepareStep(() => _ctl.warmPhotos(_journey.photos));
     if (!mounted) return;
     // الخطوة اللي بعد ملاحظات الصور في كل أوضة: مكان الأوضة.
-    pushOnce(context, _placeRoute);
+    pushOnce(context, _nextRoute);
   }
 
   @override
@@ -179,12 +180,14 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
     // مش بيعيد بناء الشاشة كلها مع كل دوسة.
     ref.watch(journeyControllerProvider(widget.requestId).select((s) => (s.loaded, s.rooms, s.photos)));
 
-    // الزرار بيقول اللي بعده فعلًا، من نفس خطة الرحلة (مش نص ثابت).
-    final nextLabel = journeyPlan.nextLabelOf(
-      JourneyPlan.photoNotesKey,
-      room: widget.index,
-    );
+    // الزرار بيقول اللي بعده فعلًا: أسئلة الأوضة دي.
+    final room = _journey.room(widget.index);
+    final nextLabel = room.nameAr.isEmpty
+        ? journeyPlan.nextLabelOf(JourneyPlan.photoNotesKey, room: widget.index)
+        : null;
     return AppFlowBody(
+      contentMaxWidth: kJourneyContentMaxWidth,
+      footerInset: kJourneyFooterInset,
       banner: _messageFor(l10n) == null
           ? null
           : OmranBanner(
@@ -245,7 +248,9 @@ class _PhotoNotesScreenState extends ConsumerState<PhotoNotesScreen> {
                   ],
                 ),
       primary: AppButton(
-        label: nextStepLabelFor(l10n, nextLabel),
+        label: nextLabel == null
+            ? l10n.continueToRoomQuestions(room.nameAr)
+            : nextStepLabelFor(l10n, nextLabel),
         onPressed: _loading || _navigating ? null : () => _next(skip: false),
       ),
       secondary: AppButtonSecondary(

@@ -24,12 +24,11 @@ import '../features/auth/signup_screen.dart';
 import '../features/home/home_shell.dart';
 import '../features/notifications/notifications_screen.dart';
 import '../features/new_request/order_budget_screen.dart';
+import '../features/new_request/room_answers_screen.dart';
 import '../features/new_request/room_camera_screen.dart';
 import '../features/new_request/room_flow_shell.dart';
 import '../features/new_request/room_notes_screen.dart';
 import '../features/new_request/room_picker_screen.dart';
-import '../features/new_request/room_place_screen.dart';
-import '../features/new_request/room_questions_screen.dart';
 import '../features/new_request/room_size_screen.dart';
 import '../features/new_request/summary_screen.dart';
 import '../features/chat/chat_screen.dart';
@@ -153,26 +152,27 @@ List<RouteBase> appRoutes() => [
               ),
             ),
           ),
+          // خطوة «الطراز والخامات»: النص الأول من أسئلة الأوضة.
           GoRoute(
-            path: '/request/:id/room/:index/place',
-            pageBuilder: (_, state) {
-              final id = state.pathParameters['id'];
-              return NoTransitionPage<void>(
-                key: state.pageKey,
-                child: RoomPlaceScreen(
-                  requestId: id == 'new' ? null : id,
-                  index: safeIndexParam(state.pathParameters['index']),
-                ),
-              );
-            },
-          ),
-          GoRoute(
-            path: '/request/:id/room/:index/questions',
+            path: '/request/:id/room/:index/finish',
             pageBuilder: (_, state) => NoTransitionPage<void>(
               key: state.pageKey,
-              child: RoomQuestionsScreen(
+              child: RoomAnswersScreen(
                 requestId: state.pathParameters['id']!,
                 index: safeIndexParam(state.pathParameters['index']),
+                step: RoomAnswersStep.finish,
+              ),
+            ),
+          ),
+          // خطوة «الاستخدام والأجهزة»: النص التاني من أسئلة الأوضة.
+          GoRoute(
+            path: '/request/:id/room/:index/usage',
+            pageBuilder: (_, state) => NoTransitionPage<void>(
+              key: state.pageKey,
+              child: RoomAnswersScreen(
+                requestId: state.pathParameters['id']!,
+                index: safeIndexParam(state.pathParameters['index']),
+                step: RoomAnswersStep.usage,
               ),
             ),
           ),
@@ -186,17 +186,16 @@ List<RouteBase> appRoutes() => [
               ),
             ),
           ),
-          GoRoute(
-            path: '/request/:id/room/:index/notes',
-            pageBuilder: (_, state) => NoTransitionPage<void>(
-              key: state.pageKey,
-              child: RoomNotesScreen(
-                requestId: state.pathParameters['id']!,
-                index: safeIndexParam(state.pathParameters['index']),
-              ),
-            ),
-          ),
         ],
+      ),
+      // ملاحظات الأوضة وميعاد الشغل: بعد الأولويات والميزانية، فمش جوه
+      // شِل الأوضة — الشِل مبيتقدرش ترجع تفتح فوق خطوة براه.
+      GoRoute(
+        path: '/request/:id/room/:index/notes',
+        builder: (_, state) => RoomNotesScreen(
+          requestId: state.pathParameters['id']!,
+          index: safeIndexParam(state.pathParameters['index']),
+        ),
       ),
       GoRoute(
         path: '/request/:id/budget',

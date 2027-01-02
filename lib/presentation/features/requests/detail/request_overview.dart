@@ -323,7 +323,8 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
             stepCount: stepState.count,
             onStageTap: _openStage,
             interactiveStages: const {1, 2, 3, 4, 5},
-            statusFor: (i) => i == 1 ? overviewReviewHint(reviewData) : null,
+            statusFor: (i) =>
+                i == 1 ? overviewReviewHint(reviewData, l10n) : null,
           ),
         ),
         if (requestId != null)

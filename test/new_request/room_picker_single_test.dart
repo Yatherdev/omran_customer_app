@@ -53,6 +53,7 @@ class _FakeStore implements JourneyStore {
     String? budgetBand,
     int? budgetMin,
     int? budgetMax,
+    String? finishTime,
   }) async {}
 
   @override

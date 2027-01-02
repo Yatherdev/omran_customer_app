@@ -310,6 +310,19 @@ class JourneyController extends FamilyNotifier<JourneyState, String> {
   void setKitchen(int index, Map<String, dynamic> value) =>
       _patchRoom(index, (room) => room.copyWith(kitchen: value));
 
+  /// إجابة سؤال من أسئلة الكتالوج الجديدة: الاختيارات بمفاتيحها.
+  /// لستة فاضية = السؤال اتلغى، فالمفتاح بيتشال من الحمولة.
+  void setRoomAnswer(int index, String key, List<String> optionKeys) =>
+      _patchRoom(index, (room) {
+        final answers = <String, List<String>>{...room.answers};
+        if (optionKeys.isEmpty) {
+          answers.remove(key);
+        } else {
+          answers[key] = <String>[...optionKeys];
+        }
+        return room.copyWith(answers: answers);
+      });
+
   // --- المقاسات والملاحظات -----------------------------------------------
 
   void setField(int index, String key, num? valueCm, String source) =>
@@ -334,6 +347,17 @@ class JourneyController extends FamilyNotifier<JourneyState, String> {
 
   void setPriorities(List<String> values) => _update(
         state.copyWith(project: state.project.copyWith(priorities: values)),
+        project: true,
+      );
+
+  /// «محتاج الشغل إمتى؟» — سؤال على الطلب كله، وnull = مفيش اختيار.
+  void setFinishTime(String? value) => _update(
+        state.copyWith(
+          project: state.project.copyWith(
+            finishTime: value,
+            clearFinishTime: true,
+          ),
+        ),
         project: true,
       );
 
@@ -464,6 +488,7 @@ class JourneyController extends FamilyNotifier<JourneyState, String> {
           budgetBand: snapshot.project.budgetBand,
           budgetMin: snapshot.project.budgetMin,
           budgetMax: snapshot.project.budgetMax,
+          finishTime: snapshot.project.finishTime,
         );
       }
       for (final id in notesDirty) {

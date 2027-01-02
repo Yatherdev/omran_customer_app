@@ -287,7 +287,12 @@ class _DueRow extends StatelessWidget {
                       const SizedBox(height: AppSpace.s3),
                       Text(
                         AppLocalizations.of(context).paymentRemaining(
-                          row.titleAr,
+                          localizedRoomNameFromArabic(
+                            AppLocalizations.of(context),
+                            row.titleAr,
+                            isArabic:
+                                AppLocalizations.of(context).localeName != 'en',
+                          ),
                           f.egp(row.remainingEgp),
                         ),
                         style: text.caption.copyWith(color: AppColors.heading),

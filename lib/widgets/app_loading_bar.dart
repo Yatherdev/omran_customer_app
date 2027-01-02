@@ -12,6 +12,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../core/theme/theme.dart';
+import '../l10n/app_localizations.dart';
 
 class AppLoadingBar extends StatefulWidget {
   const AppLoadingBar({
@@ -20,8 +21,8 @@ class AppLoadingBar extends StatefulWidget {
     this.label,
     this.timeout = const Duration(seconds: 10),
     this.onRetry,
-    this.retryLabel = 'جرّب تاني',
-    this.slowLabel = 'التحميل بياخد وقت',
+    this.retryLabel,
+    this.slowLabel,
   });
 
   /// تقدّم حقيقي من ٠ لـ١. لو null الشريط بيفضل لا نهائي (سلوك الشاشات القديمة).
@@ -36,8 +37,9 @@ class AppLoadingBar extends StatefulWidget {
   /// لو موجود، بيظهر زرار إعادة محاولة مع التنبيه.
   final VoidCallback? onRetry;
 
-  final String retryLabel;
-  final String slowLabel;
+  /// لو null، السطر بياخد نصه من ملف الترجمة بلغة الشاشة.
+  final String? retryLabel;
+  final String? slowLabel;
 
   @override
   State<AppLoadingBar> createState() => _AppLoadingBarState();
@@ -82,11 +84,12 @@ class _AppLoadingBarState extends State<AppLoadingBar> {
     // إدّاه ارتفاع مقفول الـColumn بيتمدد لوحده من غير Expanded.
     // الشاشات اللي مابتبعتش نص (كل الشاشات القديمة) بتفضل زي ما هي بالحرف:
     // شريط بس، من غير أي كلام ولا تنبيه — حتى بعد المهلة.
+    final l10n = AppLocalizations.of(context);
     final optedIn = widget.label != null || widget.onRetry != null;
     final text = !optedIn
         ? ''
         : _slow
-            ? widget.slowLabel
+            ? (widget.slowLabel ?? l10n.loadingSlow)
             : (widget.label ?? '');
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -125,7 +128,7 @@ class _AppLoadingBarState extends State<AppLoadingBar> {
                 if (optedIn && _slow && widget.onRetry != null)
                   TextButton(
                     onPressed: widget.onRetry,
-                    child: Text(widget.retryLabel),
+                    child: Text(widget.retryLabel ?? l10n.retry),
                   ),
               ],
             ),

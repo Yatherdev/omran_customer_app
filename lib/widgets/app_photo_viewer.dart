@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/formatters.dart';
 import '../core/theme/theme.dart';
+import '../l10n/app_localizations.dart';
 import 'app_image.dart';
 
 /// عارض صور كامل الشاشة — واحد لكل التطبيق.
@@ -137,7 +138,7 @@ class _AppPhotoViewerState extends State<AppPhotoViewer> {
                 children: [
                   IconButton(
                     onPressed: () => Navigator.of(context).maybePop(),
-                    tooltip: 'إغلاق',
+                    tooltip: AppLocalizations.of(context).close,
                     icon: const Icon(Icons.close, color: AppColors.white),
                   ),
                   Expanded(
@@ -145,8 +146,12 @@ class _AppPhotoViewerState extends State<AppPhotoViewer> {
                       child: Text(
                         single
                             ? ''
-                            : '${formatCountAr(_index + 1)} من '
-                                  '${formatCountAr(widget.urls.length)}',
+                            : AppLocalizations.of(context).photoCounter(
+                                AppFormats.of(AppLocalizations.of(context).localeName)
+                                    .digits(_index + 1),
+                                AppFormats.of(AppLocalizations.of(context).localeName)
+                                    .digits(widget.urls.length),
+                              ),
                         style: AppText.of(
                           context,
                         ).caption.copyWith(color: AppColors.white),

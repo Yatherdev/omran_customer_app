@@ -24,7 +24,6 @@ const List<String> _requiredQuestions = <String>[
   'room.style',
   'room.level',
   'room.doors',
-  'room.storage',
   'room.appliances',
   'room.needs',
   'room.chairs',

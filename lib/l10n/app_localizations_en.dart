@@ -340,8 +340,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get more => 'More';
 
   @override
-  String get requestSectionsIntro =>
-      'Choose the room you want to furnish. Then, we will take photos and ask details and measurements.';
+  String get requestSectionsIntro => 'You can pick more than one room.';
 
   @override
   String get continueToPhotos => 'Continue to photo capture';
@@ -679,7 +678,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placeReadyQuestion => 'When will the space be ready?';
 
   @override
-  String get placeReady => 'Ready for measurements';
+  String get placeReady => 'The place is ready to measure (finished)';
 
   @override
   String get placeFinishing => 'Finishing work is underway';
@@ -691,8 +690,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placeDesignOnly => 'Design only';
 
   @override
-  String get placePhotoOptional =>
-      'Can\'t take a photo now? You can continue. The photo is optional.';
+  String get placePhotoOptional => 'The place photo is optional.';
 
   @override
   String get continueToQuestions => 'Continue to questions';
@@ -762,9 +760,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get omranMeasures => 'Have Omran measure';
-
-  @override
-  String get measurementUnitCm => 'Unit: cm';
 
   @override
   String continueToRoomNotes(String roomName) {
@@ -1090,6 +1085,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stepChooseType => 'Choose the type';
 
   @override
+  String get stepRooms => 'Order sections';
+
+  @override
+  String get stepPhotosAndPlace => 'Photos and place';
+
+  @override
+  String get stepQuestionOptions => 'Questions';
+
+  @override
+  String get stepQuestionUsage => 'Use and appliances';
+
+  @override
   String get stepPhotos => 'Photos';
 
   @override
@@ -1138,8 +1145,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get text => 'To';
 
   @override
+  String get lowestAmount => 'Lowest amount';
+
+  @override
+  String get highestAmount => 'Highest amount';
+
+  @override
   String get leaveThemBlankIf =>
-      'Leave them blank if you don\'t know. It\'s optional.';
+      'If you don\'t know, leave both amount fields blank. It\'s optional.';
 
   @override
   String get continueReview => 'Continue to review';
@@ -1183,13 +1196,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get questionLevel => 'Material grade';
 
   @override
-  String get questionNeeds => 'What matters to you';
+  String get questionNeeds => 'What do you need in the kitchen?';
 
   @override
   String get questionDoors => 'How do the doors open?';
-
-  @override
-  String get questionStorage => 'Kitchen storage';
 
   @override
   String get questionAppliances => 'Appliances';
@@ -1249,7 +1259,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get thereSNoPrice =>
-      'There\'s no price here. The quote comes after the technical review, with clear line items and one total.';
+      'No price here. The quote comes after the review.';
 
   @override
   String summaryReadyCount(Object done, Object total) {
@@ -1304,11 +1314,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get uploadRoomPhotosFrom => 'Upload the room photos from your phone';
 
   @override
-  String get jPGOrPNGUp => 'JPG or PNG · up to 8 photos';
+  String get jPGOrPNGUp => 'JPG or PNG';
 
   @override
-  String get photosStayPhoneWe =>
-      'Your photos stay on your phone. We only use them for the request.';
+  String get photosStayPhoneWe => 'Upload the design photos you like';
 
   @override
   String get weCouldnTLoad4 =>
@@ -1331,9 +1340,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String continueToRoomPhotoNotes(Object room) {
-    return 'Continue to photo notes for $room';
-  }
+  String get continueToRoomPhotoNotes => 'Continue to photo notes';
 
   @override
   String uploadingCount(Object done, Object total) {
@@ -1371,7 +1378,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get photosAreNumberedEach =>
-      'Your photos are numbered. Each one has a simple box under it. Say what you like or what you want changed, and leave it blank if there is nothing.';
+      'If there is nothing to say, leave it empty.';
 
   @override
   String get noPinsOrMarking =>
@@ -4804,5 +4811,181 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String paymentRemaining(String kind, String amount) {
     return '$amount still due on $kind';
+  }
+
+  @override
+  String get stepFinishMaterials => 'Style and materials';
+
+  @override
+  String get stepNotesAndTiming => 'Notes and timing';
+
+  @override
+  String photosAndPlaceTitle(Object room) {
+    return 'Photos of $room and the place';
+  }
+
+  @override
+  String get upToEightPhotos => 'Up to 8 photos';
+
+  @override
+  String get onePhotoBadge => 'One photo';
+
+  @override
+  String continueToRoomQuestions(Object room) {
+    return 'Continue to the $room questions';
+  }
+
+  @override
+  String get usagePageMessage => 'Pick what you already have.';
+
+  @override
+  String get questionWorkType => 'Work type';
+
+  @override
+  String get questionLook => 'Material finish';
+
+  @override
+  String get questionGloss => 'Gloss';
+
+  @override
+  String get questionTopCabinets => 'Upper cabinet';
+
+  @override
+  String get questionCountertop => 'Countertop';
+
+  @override
+  String get questionAppliancesExist => 'Do you have the appliances yet?';
+
+  @override
+  String get countertopNotPriced => 'Not priced for now';
+
+  @override
+  String get shapeOneWall => 'One wall';
+
+  @override
+  String get shapeL => 'L shape';
+
+  @override
+  String get shapeU => 'U shape';
+
+  @override
+  String get wallsSection => 'Wall lengths';
+
+  @override
+  String get wallOne => 'Wall length';
+
+  @override
+  String get wallTwo => 'Wall two';
+
+  @override
+  String get wallThree => 'Wall three';
+
+  @override
+  String get heightAndDepth => 'Height and depth';
+
+  @override
+  String get optionalBadge => 'Optional';
+
+  @override
+  String get measurementsSourceQuestion => 'Measurement source';
+
+  @override
+  String get notesPageMessage => 'Write what the photos do not show.';
+
+  @override
+  String get finishTimeQuestion => 'When do you need the work?';
+
+  @override
+  String get finishTimeWithinMonth => 'Within a month';
+
+  @override
+  String get finishTimeOneToThree => 'One to three months';
+
+  @override
+  String get finishTimeMoreThanThree => 'More than three months';
+
+  @override
+  String get finishTimeUndecided => 'Not decided';
+
+  @override
+  String get finishTimeHint => 'This is not the start date of the work.';
+
+  @override
+  String get roomSectionLabel => 'The room';
+
+  @override
+  String get sizesSectionLabel => 'Measurements';
+
+  @override
+  String get answersSectionLabel => 'Answers';
+
+  @override
+  String get addressSectionLabel => 'Address';
+
+  @override
+  String get changeSectionAction => 'Change';
+
+  @override
+  String get editSectionAction => 'Edit';
+
+  @override
+  String get noAnswersYet => 'No answers yet';
+
+  @override
+  String get budgetPageMessage => 'You can change it after the quote.';
+
+  @override
+  String get noQuestionsForRoom =>
+      'This room has no questions here. Continue to the measurements.';
+
+  @override
+  String get questionNeedsGeneric => 'What do you need?';
+
+  @override
+  String get shapeQuestion => 'Kitchen shape';
+
+  @override
+  String get offlineRetrying => 'Trying to connect…';
+
+  @override
+  String get offlineBanner =>
+      'No internet connection. Check your network and try again.';
+
+  @override
+  String get loadingSlow => 'This is taking a while';
+
+  @override
+  String notificationsUnread(String count) {
+    return 'Notifications, $count unread';
+  }
+
+  @override
+  String get changeRequestPending =>
+      'A change request is still waiting for your reply';
+
+  @override
+  String get needsClarification => 'Needs clarification';
+
+  @override
+  String get workshopVisitTitle => 'Paying cash at the workshop';
+
+  @override
+  String get workshopVisitMessage =>
+      'We are waiting for your visit at the workshop.';
+
+  @override
+  String get rateDelivery => 'Rate the delivery';
+
+  @override
+  String categoryNotAvailable(String name) {
+    return 'The $name section is not available right now. Try again in a bit.';
+  }
+
+  @override
+  String get couldNotStart => 'We could not start the request. Try again.';
+
+  @override
+  String photoCounter(String index, String total) {
+    return '$index of $total';
   }
 }

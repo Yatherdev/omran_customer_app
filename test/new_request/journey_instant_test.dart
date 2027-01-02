@@ -16,7 +16,7 @@ import 'package:omran/data/catalog_repository.dart';
 import 'package:omran/data/models.dart';
 import 'package:omran/data/request_repository.dart';
 import 'package:omran/presentation/features/new_request/journey_controller.dart';
-import 'package:omran/presentation/features/new_request/room_questions_screen.dart';
+import 'package:omran/presentation/features/new_request/room_answers_screen.dart';
 import 'package:omran/l10n/app_localizations.dart';
 
 /// مخزن بطيء: الحفظ بيعلّق — أي مؤشر مربوط بالحفظ لازم يبان لو موجود.
@@ -65,6 +65,7 @@ class _SlowStore implements JourneyStore {
     String? budgetBand,
     int? budgetMin,
     int? budgetMax,
+    String? finishTime,
   }) async {}
 
   @override
@@ -98,18 +99,19 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     final store = _SlowStore();
     final router = GoRouter(
-      initialLocation: '/request/r1/room/0/questions',
+      initialLocation: '/request/r1/room/0/finish',
       routes: <RouteBase>[
         GoRoute(
-          path: '/request/:id/room/:index/questions',
-          builder: (_, state) => RoomQuestionsScreen(
+          path: '/request/:id/room/:index/finish',
+          builder: (_, state) => RoomAnswersScreen(
+            step: RoomAnswersStep.finish,
             requestId: state.pathParameters['id']!,
             index: int.parse(state.pathParameters['index']!),
           ),
         ),
         GoRoute(
-          path: '/request/:id/room/:index/size',
-          builder: (_, __) => const Scaffold(body: Text('size-screen')),
+          path: '/request/:id/room/:index/usage',
+          builder: (_, __) => const Scaffold(body: Text('usage-screen')),
         ),
       ],
     );
@@ -136,7 +138,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final container = ProviderScope.containerOf(
-      tester.element(find.byType(RoomQuestionsScreen)),
+      tester.element(find.byType(RoomAnswersScreen)),
     );
     final state = container.read(journeyControllerProvider('r1'));
 
@@ -163,9 +165,9 @@ void main() {
     expect(find.textContaining('بيتحفظ'), findsNothing);
 
     // الانتقال فوري حتى والحفظ لسه معلّق.
-    await tester.tap(find.textContaining('كمّل لمقاسات'));
+    await tester.tap(find.textContaining('كمّل للاستخدام والأجهزة'));
     await tester.pumpAndSettle();
-    expect(find.text('size-screen'), findsOneWidget);
+    expect(find.text('usage-screen'), findsOneWidget);
 
     store.saveGate.complete();
     await tester.pumpAndSettle();

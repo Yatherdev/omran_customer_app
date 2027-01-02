@@ -3,11 +3,14 @@
 // كل شاشة بتسأل نفس السؤال: «أنا فين في الطلب ده؟»، ومحدش بيحسب الشريط
 // أو ترتيب الخطوات بنفسه. الترتيب والأسماء والعدد كله هنا وبس.
 //
-// الرحلة واحدة لكل طلب: اختيار النوع، وبعدها ٦ خطوات الأوضة، وبعدهم
-// الأولويات والميزانية والمراجعة. العدد ٩.
+// الرحلة واحدة لكل طلب، وعددها ٩ خطوات:
+//   ١ نوع الطلب · ٢ صور ومكان · ٣ ملاحظات الصور · ٤ الطراز والخامات
+//   ٥ الاستخدام والأجهزة · ٦ المقاسات · ٧ الأولويات والميزانية
+//   ٨ ملاحظات الأوضة وميعاد الشغل · ٩ المراجعة
 import 'room_journey.dart';
 import 'journey_controller.dart';
 import 'order_steps.dart';
+import '../../../core/theme/theme.dart';
 import '../../../l10n/app_localizations.dart';
 
 /// مرحلة الخطوة: اختيار الأوض، جوه أوضة، أو خطوة على مستوى الطلب كله.
@@ -23,8 +26,8 @@ class JourneyStop {
     this.roomStep,
   });
 
-  /// مفتاح ثابت للخطوة. مش نفس اسم الراوت: شاشة ملاحظات الأوضة
-  /// (room-notes) وشاشة «ملاحظاتك» (notes) ليهم نفس آخر قطعة في المسار،
+  /// مفتاح ثابت للخطوة. مش نفس اسم الراوت: شاشة صور المكان (camera)
+  /// وشاشة ملاحظات الصور (photo-notes) ليهم نفس آخر قطعة في المسار،
   /// فالمفتاح هو اللي بيفرّق.
   final String key;
 
@@ -45,13 +48,13 @@ class JourneyStop {
   /// المفتاح اللي الشاشات والاختبارات بتقارن بيه.
   String labelFor(AppLocalizations l10n) => switch (key) {
         JourneyPlan.roomsKey => l10n.stepChooseType,
-        JourneyPlan.designKey => l10n.stepPhotos,
+        JourneyPlan.photosPlaceKey => l10n.stepPhotosAndPlace,
         JourneyPlan.photoNotesKey => l10n.stepPhotoNotes,
-        JourneyPlan.placeKey => l10n.stepPlace,
-        JourneyPlan.questionsKey => l10n.stepQuestions,
+        JourneyPlan.finishKey => l10n.stepFinishMaterials,
+        JourneyPlan.usageKey => l10n.stepQuestionUsage,
         JourneyPlan.sizeKey => l10n.stepSizes,
-        JourneyPlan.roomNotesKey => l10n.stepNotes,
         JourneyPlan.budgetKey => l10n.stepPrioritiesBudget,
+        JourneyPlan.roomNotesKey => l10n.stepNotesAndTiming,
         JourneyPlan.reviewKey => l10n.stepReview,
         _ => label,
       };
@@ -59,40 +62,43 @@ class JourneyStop {
 
 /// الرحلة كلها: ٩ خطوات، واحدة لكل طلب ومهما كان القسم.
 ///
-/// مفيش «وضع» تاني ومفيش عدد أوض: اختيار النوع، ٦ خطوات الأوضة، الأولويات
-/// والميزانية، المراجعة. العدد ثابت في الكود، فمستحيل شاشتين يقولوا رقمين.
+/// مفيش «وضع» تاني ومفيش عدد أوض: اختيار النوع، صور ومكان، ملاحظات الصور،
+/// أسئلة الطراز والخامات، أسئلة الاستخدام والأجهزة، المقاسات، الأولويات
+/// والميزانية، ملاحظات الأوضة وميعاد الشغل، المراجعة. العدد ثابت في الكود،
+/// فمستحيل شاشتين يقولوا رقمين.
 class JourneyPlan {
   const JourneyPlan();
 
   // مفاتيح الخطوات، الشاشات بتسأل بيها، مش بأسماء الراوت.
-  static const String designKey = 'design';
-  static const String photoNotesKey = 'photo-notes';
-  static const String placeKey = 'place';
   static const String roomsKey = 'rooms';
-  static const String questionsKey = 'questions';
+  static const String photosPlaceKey = 'photos-place';
+  static const String photoNotesKey = 'photo-notes';
+  static const String finishKey = 'finish';
+  static const String usageKey = 'usage';
   static const String sizeKey = 'size';
-  static const String roomNotesKey = 'room-notes';
   static const String budgetKey = 'budget';
+  static const String roomNotesKey = 'room-notes';
   static const String reviewKey = 'review';
 
-  /// أسماء خطوات الأوضة الستة، بالترتيب: تصميم ← ملاحظات الصور ← مكان
-  /// ← أسئلة ← مقاسات ← ملاحظات. الترتيب ده متغطي باختبارات
-  /// `test/journey/journey_plan_test.dart` — أي تغيير فيه يكسرها.
+  /// أسماء خطوات الأوضة الستة، بالترتيب: صور ومكان ← ملاحظات الصور ←
+  /// الطراز والخامات ← الاستخدام والأجهزة ← المقاسات ← الملاحظات.
+  /// الترتيب ده متغطي باختبارات `test/journey/journey_plan_test.dart` —
+  /// أي تغيير فيه يكسرها.
   static const List<String> roomStepLabels = <String>[
-    'الصور',
+    'الصور والمكان',
     'ملاحظات الصور',
-    'المكان',
-    'الأسئلة',
+    'الطراز والخامات',
+    'الاستخدام والأجهزة',
     'المقاسات',
     'الملاحظات',
   ];
 
   /// مفاتيح خطوات الأوضة الستة، بنفس الترتيب.
   static const List<String> roomStepKeys = <String>[
-    designKey,
+    photosPlaceKey,
     photoNotesKey,
-    placeKey,
-    questionsKey,
+    finishKey,
+    usageKey,
     sizeKey,
     roomNotesKey,
   ];
@@ -101,18 +107,18 @@ class JourneyPlan {
   /// الـdebug بدل ما يعدّي بصمت.
   static const List<String> allKeys = <String>[
     roomsKey,
-    designKey,
+    photosPlaceKey,
     photoNotesKey,
-    placeKey,
-    questionsKey,
+    finishKey,
+    usageKey,
     sizeKey,
-    roomNotesKey,
     budgetKey,
+    roomNotesKey,
     reviewKey,
   ];
 
-  /// خطوات الأوضة: الصور، ملاحظات الصور، المكان، الأسئلة، المقاسات،
-  /// الملاحظات.
+  /// خطوات الأوضة: الصور والمكان، ملاحظات الصور، الطراز والخامات،
+  /// الاستخدام والأجهزة، المقاسات، الملاحظات.
   static List<JourneyStop> roomStops(int room) => <JourneyStop>[
         for (var s = 0; s < roomStepKeys.length; s++)
           JourneyStop(
@@ -124,30 +130,36 @@ class JourneyPlan {
           ),
       ];
 
-  /// الخطوات اللي على الطلب كله، بتتسأل مرة واحدة بعد آخر أوضة.
-  static const List<JourneyStop> projectStops = <JourneyStop>[
-    JourneyStop(
-      key: budgetKey,
-      label: 'الأولويات والميزانية',
-      phase: JourneyPhase.project,
-    ),
-    JourneyStop(
-      key: reviewKey,
-      label: 'المراجعة',
-      phase: JourneyPhase.project,
-    ),
-  ];
+  /// الخطوة اللي على مستوى الطلب كله قبل آخر خطوة أوضة: الأولويات
+  /// والميزانية. بتتسأل مرة واحدة بعد المقاسات.
+  static const JourneyStop budgetStop = JourneyStop(
+    key: budgetKey,
+    label: 'الأولويات والميزانية',
+    phase: JourneyPhase.project,
+  );
 
-  /// الخطوات كاملة، بالترتيب: اختيار النوع، وبعدها ٦ خطوات الأوضة، وبعدهم
-  /// الأولويات والميزانية والمراجعة. ٩ خطوات في كل طلب.
+  /// المراجعة: آخر خطوة في الرحلة.
+  static const JourneyStop reviewStop = JourneyStop(
+    key: reviewKey,
+    label: 'المراجعة',
+    phase: JourneyPhase.project,
+  );
+
+  /// الخطوات كاملة، بالترتيب: اختيار النوع، وبعدها خطوات الأوضة الستة
+  /// ما عدا الملاحظات، وبعدهم الأولويات والميزانية، وبعدها الملاحظات
+  /// (وميعاد الشغل معاها)، وبعدها المراجعة. ٩ خطوات في كل طلب.
   static final List<JourneyStop> stops = <JourneyStop>[
     const JourneyStop(
       key: roomsKey,
       label: 'اختيار النوع',
       phase: JourneyPhase.roomPick,
     ),
-    ...roomStops(0),
-    ...projectStops,
+    for (final stop in roomStops(0))
+      if (stop.key != roomNotesKey) stop,
+    budgetStop,
+    for (final stop in roomStops(0))
+      if (stop.key == roomNotesKey) stop,
+    reviewStop,
   ];
 
   /// الشريط اللي بيتعرض تحت الهيدر: اسم لكل خطوة في الطلب كله.
@@ -171,8 +183,6 @@ class JourneyPlan {
       ]);
 
   /// الشريط المرسوم: نفس قايمة الخطوات بالظبط — مفيش قايمة تانية للرسم.
-  /// (كان في قايمة مختصرة «أوضة ١ + الأولويات + المراجعة» فالشاشة كانت
-  /// بتقول «من تلاتة» وبعدها «من تسعة» في نفس الرحلة.)
   OrderSteps get segments => bar;
 
   /// رقم القطعة المرسومة (يبدأ من ١) للخطوة رقم [step] (برضه من ١).
@@ -227,28 +237,27 @@ bool _stopDone(JourneyState state, JourneyStop stop) {
   switch (stop.key) {
     case JourneyPlan.roomsKey:
       return room.roomKey.isNotEmpty && room.categoryId.isNotEmpty;
-    case JourneyPlan.designKey:
-      return room.photoIds.isNotEmpty || state.photosOf(i).isNotEmpty;
+    case JourneyPlan.photosPlaceKey:
+      return (room.photoIds.isNotEmpty || state.photosOf(i).isNotEmpty) &&
+          room.placeReady.isNotEmpty;
     case JourneyPlan.photoNotesKey:
       return state
           .photosOf(i)
           .any((p) => (p.note ?? '').trim().isNotEmpty);
-    case JourneyPlan.placeKey:
-      return room.placeReady.isNotEmpty && room.placePhotoId != null;
-    case JourneyPlan.questionsKey:
+    case JourneyPlan.finishKey:
+      return room.hasFinishAnswers;
+    case JourneyPlan.usageKey:
       return room.needs.isNotEmpty ||
-          room.style != null ||
-          room.level != null ||
-          room.doors != null ||
+          room.chairs != null ||
           room.kitchen != null ||
-          room.chairs != null;
+          room.answer('room.appliances_exist').isNotEmpty;
     case JourneyPlan.sizeKey:
       return room.fields.values.any((v) => v is Map && v['value_cm'] != null);
-    case JourneyPlan.roomNotesKey:
-      return room.notes.trim().isNotEmpty;
     case JourneyPlan.budgetKey:
       return state.project.priorities.isNotEmpty &&
           state.project.budgetBand != 'undecided';
+    case JourneyPlan.roomNotesKey:
+      return room.notes.trim().isNotEmpty || state.project.finishTime != null;
     case JourneyPlan.reviewKey:
       // المراجعة جاهزة لما الطلب يتبعت — قبل كده لسه خطوة.
       return false;
@@ -256,6 +265,20 @@ bool _stopDone(JourneyState state, JourneyStop stop) {
       return false;
   }
 }
+
+/// عرض عمود الرحلة على التابلت: المحتوى بيتوسّط بدل ما يتفرّد على الشاشة
+/// كلها. الرقم واحد لكل شاشات الرحلة، والشاشات اللي برّاها مش بتستخدمه.
+const double kJourneyContentMaxWidth = AppSize.flowContentMaxWidth;
+
+/// مساحة زيادة في آخر المحتوى: ارتفاع الزرار الثابت وهامشه، عشان آخر صف
+/// يبان كامل وتحته هوا لما السكرول يوصل لآخره.
+const double kJourneyFooterInset = AppSize.flowFooterInset;
+
+/// ارتفاع صف الاختيار الموحّد في كل شاشات الرحلة.
+const double kJourneyRowHeight = AppSize.choiceRow;
+
+/// المسافة بين صفوف الاختيار: من سلّم المسافات.
+const double kJourneyRowGap = AppSpace.s8;
 
 /// خطة الرحلة: واحدة لكل طلب. الشاشات بتقرا منها ومفيش حساب في أي مكان.
 const JourneyPlan journeyPlan = JourneyPlan();
@@ -269,34 +292,56 @@ String resumeLeafFor(Map<String, dynamic> request) {
   // أوضة واحدة بس في الرحلة: الرجوع دايماً على أوضة ٠.
   const i = 0;
   final room = rooms.first;
-  // الصور أول خطوة في الأوضة: أوضة من غير صور ترجع للكاميرا.
+  // الصور والمكان أول خطوة في الأوضة: أوضة من غير صور ترجع للكاميرا.
   final photos = (room['photo_ids'] as List?) ?? const <dynamic>[];
-  if (photos.isEmpty) return 'room/$i/camera';
-  // بعد الصور: ملاحظات الصور (مالهاش أثر على الأوضة نفسها)، وبعدها المكان.
   final place = (room['place_photo_id'] as String?)?.trim() ?? '';
-  // شاشة الأسئلة هي اللي بتكتب style و level و needs.
+  final ready = (room['place_ready'] as String?)?.trim() ?? '';
+  if (photos.isEmpty) return 'room/$i/camera';
+  // جاهزية المكان بتتسأل في نفس الصفحة، فمن غيرها بنرجع لنفس الخطوة.
+  if (ready.isEmpty && place.isEmpty) return 'room/$i/camera';
+  // أسئلة الطراز والخامات: أول سؤال فيها هو الطراز.
+  final answers = room['answers'];
+  final answered = <String>{
+    if (answers is Map)
+      for (final e in answers.entries)
+        if (e.value is List && (e.value as List).isNotEmpty) e.key as String,
+    if (room['style'] != null) 'room.style',
+    if (room['level'] != null) 'room.level',
+    if (room['doors'] != null) 'room.doors',
+  };
+  if (!answered.any(_finishKeys.contains)) return 'room/$i/finish';
   final needs = (room['needs'] as List?) ?? const <dynamic>[];
-  final answered = needs.isNotEmpty ||
-      room['style'] != null ||
-      room['level'] != null ||
-      room['doors'] != null ||
+  final usage = needs.isNotEmpty ||
+      room['chairs'] != null ||
       room['kitchen'] != null ||
-      room['chairs'] != null;
-  if (!answered && place.isEmpty) return 'room/$i/place';
-  if (!answered) return 'room/$i/questions';
+      answered.contains('room.appliances_exist');
+  if (!usage) return 'room/$i/usage';
   // شاشة المقاسات هي اللي بتكتب fields.
   final fields = room['fields'];
   final sized = fields is Map && fields.isNotEmpty;
   if (!sized) return 'room/$i/size';
-  // آخر خطوة في الأوضة: ملاحظات الأوضة.
-  final notes = (room['notes'] as String?)?.trim() ?? '';
-  if (notes.isEmpty) return 'room/$i/notes';
   final priorities = request['priorities'];
   final hasPriorities = priorities is List && priorities.isNotEmpty;
   final band = request['budget_band'];
   if (!hasPriorities && (band == null || band == 'undecided')) return 'budget';
+  // آخر خطوة في الأوضة: الملاحظات وميعاد الشغل.
+  final notes = (room['notes'] as String?)?.trim() ?? '';
+  final finishTime = (request['finish_time'] as String?)?.trim() ?? '';
+  if (notes.isEmpty && finishTime.isEmpty) return 'room/$i/notes';
   return 'review';
 }
+
+/// أسئلة خطوة «الطراز والخامات» — أي واحدة اتجاوبت بتخلي الخطوة جاهزة.
+const Set<String> _finishKeys = <String>{
+  'room.style',
+  'room.level',
+  'room.work_type',
+  'room.finish_look',
+  'room.gloss',
+  'room.top_cabinets',
+  'room.countertop',
+  'room.doors',
+};
 
 /// نفس الحاجة، بس مسار كامل جاهز للـ push.
 String resumeRouteFor(Map<String, dynamic> request) {

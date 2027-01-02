@@ -1,17 +1,35 @@
-part of 'room_questions_screen.dart';
+// صفوف الأسئلة: رأس السؤال، صف الاختيار، العداد، والورقة اللي شايلاهم.
+// شاشتين الأسئلة (الطراز والخامات / الاستخدام والأجهزة) بيستخدموا نفس
+// الصفوف، فالشكل واحد في الاتنين.
+import 'package:flutter/material.dart';
+
+import '../../../core/formatters.dart';
+import '../../../core/theme/theme.dart';
+import '../../../widgets/app_icons.dart';
+import '../../../l10n/app_localizations.dart';
+
 
 
 /// رأس قسم: دايرة رقم السؤال، والعنوان.
-class _QuestionHead extends StatelessWidget {
-  const _QuestionHead({required this.number, required this.title});
+class QuestionHead extends StatelessWidget {
+  const QuestionHead({
+    required this.number,
+    required this.title,
+    this.badge,
+  });
 
   final int number;
   final String title;
 
+  /// شارة صغيرة على الشمال: «أكتر من اختيار» أو «مش داخل التسعير حاليًا».
+  final String? badge;
+
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: AppSize.numCircle,
+    // أدنى ارتفاع بس — مش ارتفاع ثابت: ارتفاع السطر (٢٦) أكبر من الدايرة،
+    // والارتفاع الثابت كان بيقص نزلات الحروف العربية (ج · ل · ي).
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: AppSize.numCircle),
       child: Row(
         children: [
           Container(
@@ -39,6 +57,19 @@ class _QuestionHead extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ),
+          if (badge != null) ...<Widget>[
+            const SizedBox(width: AppSpace.x2),
+            // الشارة بتقصر بدل ما تزقّ الصف برّه الشاشة.
+            Flexible(
+              child: Text(
+                badge!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style:
+                    AppText.of(context).caption.copyWith(color: AppColors.ink3),
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -47,8 +78,8 @@ class _QuestionHead extends StatelessWidget {
 
 /// صف اختيار واحد. [multi] بيغيّر شكل العلامة من دايرة لمربع،
 /// وبيتحدد من نوع السؤال اللي الشاشة شايلاه أصلاً.
-class _AnswerRow extends StatelessWidget {
-  const _AnswerRow({
+class AnswerRow extends StatelessWidget {
+  const AnswerRow({
     required this.label,
     required this.picked,
     required this.height,
@@ -68,14 +99,14 @@ class _AnswerRow extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 120),
+        duration: AppDuration.fast,
         curve: Curves.easeOut,
         // الارتفاع أدنى مش ثابت: لو النص لفّ على سطرين الكارت بيكبر بدل
         // ما يعمل overflow.
         constraints: BoxConstraints(minHeight: height),
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpace.rowPadH,
-          vertical: 6,
+          vertical: AppSpace.s6,
         ),
         decoration: BoxDecoration(
           color: picked ? AppColors.rowFillPicked : AppColors.rowFill,
@@ -96,7 +127,7 @@ class _AnswerRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: AppSpace.x2),
-            _Mark(picked: picked, multi: multi),
+            AnswerMark(picked: picked, multi: multi),
           ],
         ),
       ),
@@ -106,8 +137,8 @@ class _AnswerRow extends StatelessWidget {
 
 /// صف العداد: نفس شكل صف الاختيار، بس بعلامة + و− بدل الدايرة.
 /// بيبدأ من صفر والعميل يزيد ويقلل على طول.
-class _CounterRow extends StatelessWidget {
-  const _CounterRow({
+class CounterRow extends StatelessWidget {
+  const CounterRow({
     required this.label,
     required this.value,
     required this.height,
@@ -142,12 +173,12 @@ class _CounterRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpace.x2),
-          _CounterButton(
+          CounterButton(
             paths: OmranIcons.minus,
             onTap: value > 0 ? () => onChanged(value - 1) : null,
           ),
           SizedBox(
-            width: 34,
+            width: AppSize.counterSlot,
             child: Center(
               child: Text(
                 AppFormats.of(AppLocalizations.of(context).localeName).digits(value),
@@ -155,7 +186,7 @@ class _CounterRow extends StatelessWidget {
               ),
             ),
           ),
-          _CounterButton(
+          CounterButton(
             paths: OmranIcons.plus,
             onTap: () => onChanged(value + 1),
           ),
@@ -166,8 +197,8 @@ class _CounterRow extends StatelessWidget {
 }
 
 /// زرار + أو − صغير جوه صف العداد. نفس حدود الديزاين: ورقي بإطار رفيع.
-class _CounterButton extends StatelessWidget {
-  const _CounterButton({required this.paths, this.onTap});
+class CounterButton extends StatelessWidget {
+  const CounterButton({required this.paths, this.onTap});
 
   final String paths;
   final VoidCallback? onTap;
@@ -177,15 +208,15 @@ class _CounterButton extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        width: 26,
-        height: 26,
+        width: AppSize.counterButton,
+        height: AppSize.counterButton,
         decoration: BoxDecoration(
           color: AppColors.paper,
           shape: BoxShape.circle,
           border: Border.all(color: AppColors.radioBorder),
         ),
         child: Center(
-          child: AppIcon(paths, size: 12, color: AppColors.ink2),
+          child: AppIcon(paths, size: AppIconSize.xs, color: AppColors.ink2),
         ),
       ),
     );
@@ -193,15 +224,15 @@ class _CounterButton extends StatelessWidget {
 }
 
 /// العلامة: دايرة للسؤال اللي اختياره واحد، ومربع للسؤال اللي اختياره متعدد.
-class _Mark extends StatelessWidget {
-  const _Mark({required this.picked, required this.multi});
+class AnswerMark extends StatelessWidget {
+  const AnswerMark({required this.picked, required this.multi});
 
   final bool picked;
   final bool multi;
 
   @override
   Widget build(BuildContext context) {
-    final radius = multi ? BorderRadius.circular(4) : null;
+    final radius = multi ? BorderRadius.circular(AppRadius.mark) : null;
     return Container(
       width: AppSize.radio,
       height: AppSize.radio,
@@ -211,17 +242,17 @@ class _Mark extends StatelessWidget {
         borderRadius: radius,
         border: Border.all(
           color: picked ? AppColors.primary : AppColors.radioBorder,
-          width: 1.6,
+          width: AppBorder.focus,
         ),
       ),
       child: picked
           ? Center(
               child: multi
                   ? const AppIcon(OmranIcons.check,
-                      size: 10, color: AppColors.onAccent)
+                      size: AppIconSize.check, color: AppColors.onAccent)
                   : Container(
-                      width: 7,
-                      height: 7,
+                      width: AppSize.answerDot,
+                      height: AppSize.answerDot,
                       decoration: BoxDecoration(
                         color: AppColors.rowFillPicked,
                         shape: BoxShape.circle,
@@ -235,8 +266,8 @@ class _Mark extends StatelessWidget {
 
 /// الورقة: كل الأسئلة في ورقة واحدة، مفصولة بخطوط رقيقة،
 /// وبتسكرول لوحدها لو المحتوى أطول من الشاشة.
-class _Sheet extends StatelessWidget {
-  const _Sheet({required this.children, required this.scrolls});
+class QuestionsSheet extends StatelessWidget {
+  const QuestionsSheet({required this.children, required this.scrolls});
 
   final List<Widget> children;
   final bool scrolls;
@@ -250,7 +281,7 @@ class _Sheet extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.paper,
         borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: AppColors.inputBorder, width: 1.5),
+        border: Border.all(color: AppColors.inputBorder, width: AppBorder.focus),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(AppRadius.card),
@@ -271,9 +302,9 @@ class _Sheet extends StatelessWidget {
             // تلاشي آخر الورقة، عشان يبان إن فيه باقي. بيظهر بس لما بيسكرول.
             if (scrolls)
               Positioned(
-                left: 1,
-                right: 1,
-                bottom: 1,
+                left: AppBorder.hairline,
+                right: AppBorder.hairline,
+                bottom: AppBorder.hairline,
                 height: AppSize.sheetFade,
                 child: IgnorePointer(
                   child: DecoratedBox(
@@ -303,12 +334,15 @@ class _Sheet extends StatelessWidget {
   }
 }
 
+/// ارتفاع الورقة المتاح للصفوف: ٥٦٣ ناقص ٧ هامش أمان.
+const _sheetRoom = AppSize.questionSheetRoom;
+
 /// ارتفاع صف واحد من عدد الأسئلة وإجمالي الاختيارات.
 /// ٤٨ = رأس القسم، ٤ = المسافة بين الصفوف، ٥٥٦ = مساحة الورقة.
-double _rowHeight(int questions, int answers) {
+double questionRowHeight(int questions, int answers) {
   if (answers == 0) return AppSize.rowMax;
   final room = (_sheetRoom -
-          48 * questions -
+          AppSize.questionHead * questions -
           AppSpace.rowGap * (answers - questions)) /
       answers;
   return room.clamp(AppSize.rowMin, AppSize.rowMax);

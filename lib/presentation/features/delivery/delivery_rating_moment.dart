@@ -22,7 +22,7 @@ Future<bool> showDeliveryRatingMoment(
   final rated = await showGeneralDialog<bool>(
     context: context,
     barrierDismissible: true,
-    barrierLabel: 'تقييم التسليم',
+    barrierLabel: AppLocalizations.of(context).rateDelivery,
     barrierColor: AppColors.scrim.withValues(alpha: 0.55),
     transitionDuration: const Duration(milliseconds: 260),
     pageBuilder: (_, __, ___) => const SizedBox.shrink(),

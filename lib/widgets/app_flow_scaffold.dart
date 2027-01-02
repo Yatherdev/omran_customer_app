@@ -25,6 +25,8 @@ class AppFlowScaffold extends StatelessWidget {
     this.showProgress = true,
     this.scrollableBody = true,
     this.onRefresh,
+    this.contentMaxWidth,
+    this.footerInset = 0,
   });
 
   final String title;
@@ -56,6 +58,12 @@ class AppFlowScaffold extends StatelessWidget {
   /// السحب لتحت لتحديث داتا الشاشة من السيرفر.
   final Future<void> Function()? onRefresh;
 
+  /// أقصى عرض للمحتوى على التابلت، وبيتوسّط. null = زي ما كان.
+  final double? contentMaxWidth;
+
+  /// مساحة زيادة تحت المحتوى عشان آخر صف يبان كامل فوق الزرار.
+  final double footerInset;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -76,6 +84,8 @@ class AppFlowScaffold extends StatelessWidget {
               AppProgressSteps(steps: steps, current: step),
             Expanded(
               child: AppFlowBody(
+                contentMaxWidth: contentMaxWidth,
+                footerInset: footerInset,
                 scrollable: scrollableBody,
                 onRefresh: onRefresh,
                 banner: banner,

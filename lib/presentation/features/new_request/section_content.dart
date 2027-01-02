@@ -106,7 +106,7 @@ const Map<String, List<RoomFieldDef>> kRoomFields =
         RoomFieldDef(
           'room_length',
           'طول الغرفة',
-          'من الحيطة للحيطة',
+          'من الجدار للجدار',
           defaultCm: 400,
         ),
         RoomFieldDef(
@@ -142,9 +142,6 @@ const Map<String, List<String>> kRoomNeeds = <String, List<String>>{
   'دريسنج': <String>['تخزين', 'شكل الأبواب', 'سهولة التنظيف', 'دريسنج مفتوح'],
 };
 
-/// أسئلة المطبخ الإضافية: التخزين (اختيار متعدد) والأجهزة الكهربائية.
-const List<String> kKitchenStorageOptions = <String>['أدراج', 'ضلف'];
-
 const List<String> kKitchenApplianceOptions = <String>[
   'بوتاجاز',
   'فرن',
@@ -177,6 +174,35 @@ const List<String> kDoorOptions = <String>[
   'مفصلي',
   'مش متأكد · انصحوني',
 ];
+
+/// أشكال المطبخ: الشكل بيحدد عدد خانات الجدران في المقاسات.
+const String kShapeStraight = 'straight';
+const String kShapeL = 'l_shape';
+const String kShapeU = 'u_shape';
+
+/// حقول مقاسات المطبخ: الجدران بعدد خانات الشكل اللي العميل اختاره، وبعدها
+/// السقف والعمق والرخام (عرض وطول). المفاتيح ثابتة عشان القيمة تفضل
+/// مربوطة بالحقل مهما اتغير الشكل.
+List<RoomFieldDef> kitchenSizeFields(String shape) {
+  // الاسم بيتقال زي ما بنقول: جدار واحد، أو جدار أول وتاني وتالت.
+  final walls = switch (shape) {
+    kShapeL => const <(String, String, int)>[
+        ('wall_1', 'الجدار الأول', 320),
+        ('wall_2', 'الجدار التاني', 240),
+      ],
+    kShapeU => const <(String, String, int)>[
+        ('wall_1', 'الجدار الأول', 320),
+        ('wall_2', 'الجدار التاني', 240),
+        ('wall_3', 'الجدار التالت', 180),
+      ],
+    _ => const <(String, String, int)>[('wall_1', 'طول الجدار', 320)],
+  };
+  return <RoomFieldDef>[
+      for (final w in walls) RoomFieldDef(w.$1, w.$2, 'سم', defaultCm: w.$3),
+      const RoomFieldDef('ceiling', 'ارتفاع السقف', 'بعد التشطيب', defaultCm: 270),
+      const RoomFieldDef('depth', 'العمق', 'أقصى عمق للوحدة', defaultCm: 60),
+  ];
+}
 
 /// مفتاح الأوضة. الأوض المعروفة ليها مفتاح إنجليزي، وأي أوضة تانية بتاخد اسمها
 /// نفسه، فمفيش أوضتين بيتكتبوا على بعض.

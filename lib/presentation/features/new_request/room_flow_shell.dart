@@ -38,10 +38,10 @@ class _RoomFlowShellState extends ConsumerState<RoomFlowShell> {
 
   /// آخر قطعة في المسار → مفتاح الخطوة في الخطة. مفيش رقم مكتوب بإيد هنا.
   static const _keyOfLeaf = <String, String>{
-    'camera': JourneyPlan.designKey,
+    'camera': JourneyPlan.photosPlaceKey,
     'photo-notes': JourneyPlan.photoNotesKey,
-    'place': JourneyPlan.placeKey,
-    'questions': JourneyPlan.questionsKey,
+    'finish': JourneyPlan.finishKey,
+    'usage': JourneyPlan.usageKey,
     'size': JourneyPlan.sizeKey,
     'notes': JourneyPlan.roomNotesKey,
   };
@@ -127,7 +127,7 @@ class _RoomFlowShellState extends ConsumerState<RoomFlowShell> {
     final key = _keyOfLeaf[leaf];
     // أي مسار جوه الشِل مش معروف في الخريطة لازم يبان في وضع الـdebug.
     assert(key != null, 'مسار رحلة غير معروف: $leaf');
-    final step = plan.stepOf(key ?? JourneyPlan.designKey, room: _roomZero);
+    final step = plan.stepOf(key ?? JourneyPlan.photosPlaceKey, room: _roomZero);
 
     final saving = _requestId.isEmpty
         ? JourneySave.idle
@@ -158,13 +158,15 @@ class _RoomFlowShellState extends ConsumerState<RoomFlowShell> {
                 subtitle: plan.subtitleAtFor(l10n, step),
                 onBack: _back,
               ),
-              _SaveLine(state: saving, onRetry: _flush),
               if (preparing) const AppLoadingBar(),
               AppProgressSteps(
                 steps: plan.segments,
                 current: plan.segmentOf(step),
               ),
               Expanded(child: widget.child),
+              // سطر الحفظ في آخر الشاشة، تحت الزراير: مكانه لوحده فمستحيل
+              // يلمس الهيدر أو الشريط في أي شاشة.
+              _SaveLine(state: saving, onRetry: _flush),
             ],
           ),
         ),
@@ -185,20 +187,22 @@ class _SaveLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final failed = state == JourneySave.failed;
-    final visible = failed ||
-        state == JourneySave.pending ||
-        state == JourneySave.saving;
+    // «بيتحفظ» العادي مش بيظهر: الحفظ في الخلفية ومش محتاج سطر.
+    // اللي بيظهر هو الفشل بس — لأنه محتاج دوسة من العميل.
+    final visible = failed;
     if (!visible) return const SizedBox.shrink();
+    // ارتفاعه من محتواه: مفيش ارتفاع ثابت بيقص النص من فوق.
     return GestureDetector(
       onTap: failed ? () => onRetry() : null,
       child: Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(
-            AppSpace.screenPadding, 0, AppSpace.screenPadding, 4),
+            AppSpace.screenPadding, AppSpace.s2, AppSpace.screenPadding, AppSpace.s10),
         child: Align(
           alignment: AlignmentDirectional.centerStart,
           child: Text(
             failed ? l10n.weCouldnTSave2 : l10n.saving,
-            style: AppText.of(context).caption.copyWith(color: failed ? AppColors.heading : AppColors.faint),
+            style: AppText.of(context).caption
+                .copyWith(color: failed ? AppColors.heading : AppColors.faint),
           ),
         ),
       ),

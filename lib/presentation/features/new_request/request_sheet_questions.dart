@@ -125,18 +125,12 @@ PdfRoomSpec requestSheetRoom({
         label: l10n.questionDoors,
         options: options(kDoorOptions, <String>[room.doors]),
       ),
-    if (roomNameAr == kKitchenRoom) ...[
-      PdfSpecItem.options(
-        label: l10n.questionStorage,
-        options: options(kKitchenStorageOptions, room.storage),
-        multi: true,
-      ),
+    if (roomNameAr == kKitchenRoom)
       PdfSpecItem.options(
         label: l10n.questionAppliances,
         options: options(kKitchenApplianceOptions, room.appliances),
         multi: true,
       ),
-    ],
     if (needsForRoom(roomNameAr).isNotEmpty)
       PdfSpecItem.options(
         label: l10n.questionNeeds,

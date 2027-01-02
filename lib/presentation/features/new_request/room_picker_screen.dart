@@ -216,6 +216,8 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
     final step = plan.stepOf(JourneyPlan.roomsKey);
     return async.when(
       loading: () => AppFlowScaffold(
+        contentMaxWidth: kJourneyContentMaxWidth,
+      footerInset: kJourneyFooterInset,
         title: l10n.requestSectionsTitle,
         steps: plan.bar,
         step: step,
@@ -238,6 +240,7 @@ class _RoomPickerScreenState extends ConsumerState<RoomPickerScreen> {
     final plan = journeyPlan;
     final step = plan.stepOf(JourneyPlan.roomsKey);
     return AppFlowScaffold(
+      contentMaxWidth: kJourneyContentMaxWidth,
       title: l10n.requestSectionsTitle,
       steps: plan.bar,
       step: step,

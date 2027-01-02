@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'omran_dialogs.dart';
+import '../l10n/app_localizations.dart';
 
 /// الغلاف القديم — بقى بينادي عيلة عمران.
 ///
@@ -10,15 +11,15 @@ Future<bool> showAppConfirmDialog(
   BuildContext context, {
   required String title,
   String? message,
-  String confirmLabel = 'تأكيد',
-  String cancelLabel = 'إلغاء',
+  String? confirmLabel,
+  String? cancelLabel,
   bool destructive = false,
 }) =>
     showOmranConfirm(
       context,
       title: title,
       message: message,
-      confirmLabel: confirmLabel,
-      cancelLabel: cancelLabel,
+      confirmLabel: confirmLabel ?? AppLocalizations.of(context).confirm,
+      cancelLabel: cancelLabel ?? AppLocalizations.of(context).cancel,
       destructive: destructive,
     );

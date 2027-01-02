@@ -2,9 +2,6 @@ import 'package:flutter/material.dart';
 import '../presentation/features/new_request/order_steps.dart';
 import '../core/theme/theme.dart';
 
-/// مدة حركة الشريط. قصيرة عشان تتحس فورية مش تقيلة.
-const _kBarMove = Duration(milliseconds: 140);
-
 /// شريط الخطوات: خمس قطع، وحركة واحدة لما الخطوة تتغير.
 class AppProgressSteps extends StatelessWidget {
   const AppProgressSteps({super.key, required this.steps, required this.current});
@@ -15,13 +12,16 @@ class AppProgressSteps extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
+      // مسافة فوق الشريط: من غيرها الشريط بيلزق في سطر الخطوة اللي في
+      // الهيدر وبيدخل في نزلة الحروف.
       padding: const EdgeInsetsDirectional.fromSTEB(
-        AppSpace.screenPadding, 0, AppSpace.screenPadding, AppSpace.x2),
+        AppSpace.screenPadding, AppSpace.s8, AppSpace.screenPadding,
+        AppSpace.x2),
       child: _SegmentedBar(
         total: steps.total,
         current: steps.clampStep(current),
         height: AppSize.stepBarHeight,
-        gap: 5,
+        gap: AppSpace.s5,
       ),
     );
   }
@@ -50,7 +50,7 @@ class _SegmentedBarState extends State<_SegmentedBar>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: _kBarMove,
+    duration: AppDuration.fast,
   );
   late double _from = widget.current.toDouble();
 
@@ -113,12 +113,12 @@ class _Segment extends StatelessWidget {
       height: height,
       decoration: BoxDecoration(
         color: AppColors.stepTrack,
-        borderRadius: BorderRadius.circular(3),
+        borderRadius: BorderRadius.circular(AppRadius.hintBar),
       ),
       child: fill <= 0
           ? null
           : ClipRRect(
-              borderRadius: BorderRadius.circular(3),
+              borderRadius: BorderRadius.circular(AppRadius.hintBar),
               child: FractionallySizedBox(
                 alignment: AlignmentDirectional.centerStart,
                 widthFactor: fill,

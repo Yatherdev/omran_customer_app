@@ -24,8 +24,7 @@ import 'package:omran/presentation/features/new_request/room_camera_screen.dart'
 import 'package:omran/presentation/features/new_request/room_flow_shell.dart';
 import 'package:omran/presentation/features/new_request/room_notes_screen.dart';
 import 'package:omran/presentation/features/new_request/room_picker_screen.dart';
-import 'package:omran/presentation/features/new_request/room_place_screen.dart';
-import 'package:omran/presentation/features/new_request/room_questions_screen.dart';
+import 'package:omran/presentation/features/new_request/room_answers_screen.dart';
 import 'package:omran/presentation/features/new_request/room_size_screen.dart';
 import 'package:omran/presentation/features/new_request/summary_screen.dart';
 import 'package:omran/widgets/app_button.dart';
@@ -118,6 +117,7 @@ class _FakeStore implements JourneyStore {
     String? budgetBand,
     int? budgetMin,
     int? budgetMax,
+    String? finishTime,
   }) async {
     db.doc = <String, dynamic>{
       ...db.doc,
@@ -182,15 +182,17 @@ GoRouter _router() => GoRouter(
           ),
         ),
         GoRoute(
-          path: '/request/:id/room/:index/place',
-          builder: (_, state) => RoomPlaceScreen(
-            requestId: state.pathParameters['id'],
+          path: '/request/:id/room/:index/finish',
+          builder: (_, state) => RoomAnswersScreen(
+            step: RoomAnswersStep.finish,
+            requestId: state.pathParameters['id']!,
             index: int.parse(state.pathParameters['index']!),
           ),
         ),
         GoRoute(
-          path: '/request/:id/room/:index/questions',
-          builder: (_, state) => RoomQuestionsScreen(
+          path: '/request/:id/room/:index/usage',
+          builder: (_, state) => RoomAnswersScreen(
+            step: RoomAnswersStep.usage,
             requestId: state.pathParameters['id']!,
             index: int.parse(state.pathParameters['index']!),
           ),
@@ -202,15 +204,15 @@ GoRouter _router() => GoRouter(
             index: int.parse(state.pathParameters['index']!),
           ),
         ),
-        GoRoute(
+      ],
+    ),
+    GoRoute(
           path: '/request/:id/room/:index/notes',
           builder: (_, state) => RoomNotesScreen(
             requestId: state.pathParameters['id']!,
             index: int.parse(state.pathParameters['index']!),
           ),
         ),
-      ],
-    ),
     GoRoute(
       path: '/request/:id/budget',
       builder: (_, state) =>
@@ -350,8 +352,13 @@ void main() {
     expect(db.rooms, hasLength(1));
     expect(db.rooms.first['category_id'], isNotEmpty);
 
-    // ٢ · الصور.
-    await tapPrimary('الصور');
+    // ٢ · الصور والمكان: صور الأوضة وجاهزية المكان في نفس الصفحة.
+    await tester.ensureVisible(find.text('المكان جاهز للقياس (متشطب)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('المكان جاهز للقياس (متشطب)'));
+    await tester.pumpAndSettle();
+    drain('الصور والمكان');
+    await tapPrimary('الصور والمكان');
     expect(find.byType(PhotoNotesScreen), findsOneWidget);
 
     // ٣ · ملاحظات الصور.
@@ -359,32 +366,45 @@ void main() {
     await tester.pumpAndSettle();
     drain('ملاحظات الصور');
     await tapPrimary('ملاحظات الصور');
-    expect(find.byType(RoomPlaceScreen), findsOneWidget);
+    expect(find.byType(RoomAnswersScreen), findsOneWidget);
 
-    // ٤ · المكان.
-    await tester.tap(find.text('المكان جاهز للقياس'));
+    // ٤ · الطراز والخامات.
+    await tester.ensureVisible(find.text('مودرن'));
     await tester.pumpAndSettle();
-    drain('المكان');
-    await tapPrimary('المكان');
-    expect(find.byType(RoomQuestionsScreen), findsOneWidget);
+    await tester.tap(find.text('مودرن'));
+    await tester.pumpAndSettle();
+    drain('الطراز والخامات');
+    await tapPrimary('الطراز والخامات');
 
-    // ٥ · الأسئلة.
-    await tapPrimary('الأسئلة');
+    // ٥ · الاستخدام والأجهزة.
+    expect(find.byType(RoomAnswersScreen), findsOneWidget);
+    await tester.ensureVisible(find.text('جزيرة وسطية'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('جزيرة وسطية'));
+    await tester.pumpAndSettle();
+    drain('الاستخدام والأجهزة');
+    await tapPrimary('الاستخدام والأجهزة');
     expect(find.byType(RoomSizeScreen), findsOneWidget);
 
     // ٦ · المقاسات.
     await tapPrimary('المقاسات');
+    expect(find.byType(OrderBudgetScreen), findsOneWidget);
+
+    // ٧ · الأولويات والميزانية.
+    await tester.tap(find.text('أعلى جودة'));
+    await tester.pumpAndSettle();
+    await tapPrimary('الأولويات والميزانية');
     expect(find.byType(RoomNotesScreen), findsOneWidget);
 
-    // ٧ · الملاحظات.
+    // ٨ · ملاحظات الأوضة وميعاد الشغل.
     await tester.enterText(find.byType(TextField).first, 'باب على الشمال');
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('من شهر لـ٣ شهور'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('من شهر لـ٣ شهور'));
     await tester.pumpAndSettle();
     drain('الملاحظات');
     await tapPrimary('الملاحظات');
-    expect(find.byType(OrderBudgetScreen), findsOneWidget);
-
-    // ٨ · الأولويات والميزانية.
-    await tapPrimary('الأولويات والميزانية');
     expect(find.byType(SummaryScreen), findsOneWidget);
 
     // ٩ · المراجعة: القسم والعدّاد والأوضة والمقاسات.
@@ -476,42 +496,47 @@ void main() {
     await tester.ensureVisible(find.text('Kitchen'));
     await tester.tap(find.text('Kitchen'));
     await tester.pumpAndSettle();
+    // ١ · اختيار النوع ← ٢ · الصور والمكان.
     await tapPrimary();
-    await tapPrimary();
-    await tapPrimary();
-
-    expect(find.byType(RoomPlaceScreen), findsOneWidget);
-    expect(find.text('Photo of the space'), findsOneWidget);
+    expect(find.byType(RoomCameraScreen), findsOneWidget);
+    expect(find.text('Photos of the kitchen and the place'), findsOneWidget);
     expect(find.text('When will the space be ready?'), findsOneWidget);
-    expect(find.text('Ready for measurements'), findsOneWidget);
-    expect(find.text('Continue to questions'), findsOneWidget);
-    expect(find.text('المكان جاهز للقياس'), findsNothing);
+    expect(
+      find.text('The place is ready to measure (finished)'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Continue to photo notes'), findsOneWidget);
 
-    await tester.tap(find.text('Ready for measurements'));
+    await tester.tap(find.text('The place is ready to measure (finished)'));
     await tester.pumpAndSettle();
     await tapPrimary();
+    expect(find.byType(PhotoNotesScreen), findsOneWidget);
+
+    // ٣ · ملاحظات الصور ← ٤ · الطراز والخامات.
     await tapPrimary();
+    expect(find.byType(RoomAnswersScreen), findsOneWidget);
+    expect(find.text('Questions about the kitchen'), findsOneWidget);
+    expect(find.text('Work type'), findsOneWidget);
+    expect(find.text('Gloss'), findsOneWidget);
+    expect(find.text('Continue to use and appliances'), findsOneWidget);
 
+    // ٥ · الاستخدام والأجهزة ← ٦ · المقاسات.
+    await tapPrimary();
+    expect(find.text('Do you have the appliances yet?'), findsOneWidget);
+    await tapPrimary();
     expect(find.byType(RoomSizeScreen), findsOneWidget);
-    expect(find.text('Kitchen measurements'), findsOneWidget);
-    expect(find.text('Wall dimensions'), findsOneWidget);
-    expect(find.text('Estimated'), findsWidgets);
-    expect(find.text('Unit: cm'), findsOneWidget);
-    expect(find.text('Continue to Kitchen notes'), findsOneWidget);
+    expect(find.text('Measurement source'), findsOneWidget);
+    expect(find.text('Wall lengths'), findsOneWidget);
+    expect(
+      find.text('Continue to priorities and budget'),
+      findsOneWidget,
+    );
 
+    // ٧ · الأولويات والميزانية ← ٨ · الملاحظات وميعاد الشغل.
+    await tapPrimary();
     await tapPrimary();
     expect(find.byType(RoomNotesScreen), findsOneWidget);
-    expect(find.text('Your notes on the kitchen'), findsOneWidget);
-    expect(find.text('Your photos'), findsOneWidget);
-    expect(find.text('Your notes'), findsOneWidget);
-    expect(
-      find.text('Example: Photo 2 shows the wall where the wardrobe will go.'),
-      findsOneWidget,
-    );
-    expect(
-      find.text('Notes are optional. You can continue without them.'),
-      findsOneWidget,
-    );
-    expect(find.text('Continue · Priorities and budget'), findsOneWidget);
+    expect(find.text('When do you need the work?'), findsOneWidget);
+    expect(find.text('Continue to review'), findsOneWidget);
   });
 }

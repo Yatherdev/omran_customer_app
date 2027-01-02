@@ -27,6 +27,7 @@ abstract class JourneyStore {
     String? budgetBand,
     int? budgetMin,
     int? budgetMax,
+    String? finishTime,
   });
 
   Future<void> savePhotoNote(String photoId, String? note);
@@ -66,6 +67,7 @@ class RepositoryJourneyStore implements JourneyStore {
     String? budgetBand,
     int? budgetMin,
     int? budgetMax,
+    String? finishTime,
   }) =>
       _repo.savePrioritiesAndBudget(
         requestId,
@@ -73,6 +75,7 @@ class RepositoryJourneyStore implements JourneyStore {
         budgetBand: budgetBand,
         budgetMin: budgetMin,
         budgetMax: budgetMax,
+        finishTime: finishTime,
       );
 
   @override

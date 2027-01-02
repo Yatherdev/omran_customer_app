@@ -4,6 +4,7 @@ import 'app_icons.dart';
 import '../core/offline_status.dart';
 import '../data/auth_repository.dart';
 import '../core/theme/theme.dart';
+import '../l10n/app_localizations.dart';
 import 'omran_back_button.dart';
 
 /// هيدر الشاشة: دايرة رجوع، العنوان، سطر الخطوة، وسطر الأوضة لما يكون فيه أوض.
@@ -149,6 +150,7 @@ class _OfflineStripState extends ConsumerState<_OfflineStrip> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return AnimatedBuilder(
       animation: OfflineStatus.instance,
       builder: (context, _) {
@@ -176,7 +178,7 @@ class _OfflineStripState extends ConsumerState<_OfflineStrip> {
                     const AppIcon(OmranIcons.alert, size: 12, color: AppColors.danger),
                   const SizedBox(width: AppSpace.x2),
                   Text(
-                    _busy ? 'بنجرّب نتصل…' : 'مفيش اتصال بالإنترنت. اتأكد من الشبكة وجرّب تاني.',
+                    _busy ? l10n.offlineRetrying : l10n.offlineBanner,
                     textAlign: TextAlign.center,
                     style:
                         AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.danger),

@@ -8,10 +8,10 @@ import 'package:omran/presentation/features/new_request/journey_steps.dart';
 
 /// أسماء خطوات الأوضة الستة، نفس الأسماء في الوضعين.
 const _roomLabels = <String>[
-  'الصور',
+  'الصور والمكان',
   'ملاحظات الصور',
-  'المكان',
-  'الأسئلة',
+  'الطراز والخامات',
+  'الاستخدام والأجهزة',
   'المقاسات',
   'الملاحظات',
 ];
@@ -29,13 +29,13 @@ void main() {
     test('أسماء الخطوات وترتيبها', () {
       expect(JourneyPlan.stops.map((s) => s.label).toList(), <String>[
         'اختيار النوع',
-        'الصور',
+        'الصور والمكان',
         'ملاحظات الصور',
-        'المكان',
-        'الأسئلة',
+        'الطراز والخامات',
+        'الاستخدام والأجهزة',
         'المقاسات',
-        'الملاحظات',
         'الأولويات والميزانية',
+        'الملاحظات',
         'المراجعة',
       ]);
       expect(plan.bar.total, 9);
@@ -43,20 +43,20 @@ void main() {
 
     test('كل شاشة بتلاقي رقمها', () {
       expect(plan.stepOf(JourneyPlan.roomsKey), 1);
-      expect(plan.stepOf(JourneyPlan.designKey), 2);
+      expect(plan.stepOf(JourneyPlan.photosPlaceKey), 2);
       expect(plan.stepOf(JourneyPlan.photoNotesKey), 3);
-      expect(plan.stepOf(JourneyPlan.placeKey), 4);
-      expect(plan.stepOf(JourneyPlan.questionsKey), 5);
+      expect(plan.stepOf(JourneyPlan.finishKey), 4);
+      expect(plan.stepOf(JourneyPlan.usageKey), 5);
       expect(plan.stepOf(JourneyPlan.sizeKey), 6);
-      expect(plan.stepOf(JourneyPlan.roomNotesKey), 7);
-      expect(plan.stepOf(JourneyPlan.budgetKey), 8);
+      expect(plan.stepOf(JourneyPlan.budgetKey), 7);
+      expect(plan.stepOf(JourneyPlan.roomNotesKey), 8);
       expect(plan.stepOf(JourneyPlan.reviewKey), 9);
     });
 
     test('الكاميرا بتيجي بعد اختيار الأوضة على طول', () {
       expect(JourneyPlan.stops.first.key, JourneyPlan.roomsKey);
-      expect(plan.nextOf(JourneyPlan.roomsKey)!.key, JourneyPlan.designKey);
-      expect(plan.stepOf(JourneyPlan.designKey), 2);
+      expect(plan.nextOf(JourneyPlan.roomsKey)!.key, JourneyPlan.photosPlaceKey);
+      expect(plan.stepOf(JourneyPlan.photosPlaceKey), 2);
     });
 
     test('ملاحظات الصور خطوة في الأوضة الواحدة، مش خطوة على الطلب', () {
@@ -67,17 +67,22 @@ void main() {
       expect(stop.roomStep, 2);
     });
 
-    test('الميزانية والمراجعة مش خطوات أوضة', () {
-      expect(JourneyPlan.stops[7].isRoom, isFalse);
+    test('الميزانية والمراجعة مش خطوات أوضة، والملاحظات بينهم', () {
+      // الميزانية قبل الملاحظات: ٧ ميزانية، ٨ ملاحظات، ٩ مراجعة.
+      expect(JourneyPlan.stops[6].isRoom, isFalse);
+      expect(JourneyPlan.stops[7].key, JourneyPlan.roomNotesKey);
       expect(JourneyPlan.stops[8].isRoom, isFalse);
-      expect(plan.bar.nameAt(8), 'الأولويات والميزانية');
-      expect(plan.bar.subtitle(8), contains('الأولويات والميزانية'));
+      expect(plan.bar.nameAt(7), 'الأولويات والميزانية');
+      expect(plan.bar.subtitle(7), contains('الأولويات والميزانية'));
     });
 
-    test('اللي بعد ملاحظات الصور هو المكان، واللي بعد المكان هو الأسئلة', () {
-      expect(plan.nextOf(JourneyPlan.photoNotesKey)!.key, JourneyPlan.placeKey);
-      expect(plan.nextOf(JourneyPlan.placeKey)!.key, JourneyPlan.questionsKey);
-      expect(plan.nextOf(JourneyPlan.budgetKey)!.key, JourneyPlan.reviewKey);
+    test('ترتيب الخطوات: أسئلة، مقاسات، ميزانية، ملاحظات، مراجعة', () {
+      expect(plan.nextOf(JourneyPlan.photoNotesKey)!.key, JourneyPlan.finishKey);
+      expect(plan.nextOf(JourneyPlan.finishKey)!.key, JourneyPlan.usageKey);
+      expect(plan.nextOf(JourneyPlan.usageKey)!.key, JourneyPlan.sizeKey);
+      expect(plan.nextOf(JourneyPlan.sizeKey)!.key, JourneyPlan.budgetKey);
+      expect(plan.nextOf(JourneyPlan.budgetKey)!.key, JourneyPlan.roomNotesKey);
+      expect(plan.nextOf(JourneyPlan.roomNotesKey)!.key, JourneyPlan.reviewKey);
       expect(plan.nextOf(JourneyPlan.reviewKey), isNull);
     });
 
@@ -120,8 +125,9 @@ void main() {
           'room_key': 'kitchen',
           'photo_ids': photos,
           'place_photo_id': place,
-          'needs': <String>[],
-          'style': answered ? 'حديث' : null,
+          'place_ready': place == null ? null : 'ready',
+          'needs': answered ? <String>['جزيرة وسطية'] : <String>[],
+          'style': answered ? 'مودرن' : null,
           'level': answered ? 'balanced' : null,
           'fields': fields,
           'notes': notes,
@@ -139,18 +145,34 @@ void main() {
       expect(leaf, 'room/0/camera');
     });
 
-    test('صور من غير مكان ولا أسئلة: نرجع لخطوة المكان', () {
+    test('صور من غير مكان: نرجع لنفس صفحة الصور والمكان', () {
       final leaf = resumeLeafFor(req(<Map<String, dynamic>>[
         room(place: null, answered: false, fields: const <String, dynamic>{}),
       ]));
-      expect(leaf, 'room/0/place');
+      expect(leaf, 'room/0/camera');
     });
 
-    test('صور ومكان من غير أسئلة: نرجع للأسئلة', () {
+    test('صور ومكان من غير أسئلة: نرجع لأسئلة الطراز والخامات', () {
       final leaf = resumeLeafFor(req(<Map<String, dynamic>>[
         room(answered: false, fields: const <String, dynamic>{}),
       ]));
-      expect(leaf, 'room/0/questions');
+      expect(leaf, 'room/0/finish');
+    });
+
+    test('أسئلة من غير احتياجات: نرجع لخطوة الاستخدام والأجهزة', () {
+      final leaf = resumeLeafFor(req(<Map<String, dynamic>>[
+        <String, dynamic>{
+          'room_key': 'kitchen',
+          'photo_ids': <String>['p1'],
+          'place_photo_id': 'p2',
+          'place_ready': 'ready',
+          'style': 'مودرن',
+          'needs': <String>[],
+          'fields': <String, dynamic>{'wall_1': 320},
+          'notes': '',
+        },
+      ]));
+      expect(leaf, 'room/0/usage');
     });
 
     test('أسئلة من غير مقاسات: نرجع للمقاسات', () {
@@ -160,8 +182,17 @@ void main() {
       expect(leaf, 'room/0/size');
     });
 
-    test('مقاسات من غير ملاحظات: نرجع لملاحظات الأوضة', () {
+    test('مقاسات من غير أولويات: نرجع للأولويات والميزانية', () {
       final leaf = resumeLeafFor(req(<Map<String, dynamic>>[room(notes: '')]));
+      expect(leaf, 'budget');
+    });
+
+    test('بعد الأولويات من غير ملاحظات: نرجع لملاحظات الأوضة', () {
+      final leaf = resumeLeafFor(req(
+        <Map<String, dynamic>>[room(notes: '')],
+        priorities: const <String>['أعلى جودة'],
+        band: 'medium',
+      ));
       expect(leaf, 'room/0/notes');
     });
 

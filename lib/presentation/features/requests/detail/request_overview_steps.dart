@@ -1,4 +1,5 @@
 import '../../../../core/enums.dart';
+import '../../../../l10n/app_localizations.dart';
 
 /// منطق «خط الرحلة» في صفحة الطلب: حساب المرحلة الحالية من حالة الطلب
 /// أو من خطوات الـjourney، وتلميح المراجعة تحت اسم المرحلة.
@@ -61,7 +62,10 @@ int fallbackOverviewStep(Map<String, dynamic> request) {
 
 /// تلميح قصير تحت اسم المرحلة في الخط — مش نص الملاحظة.
 /// الملاحظة نفسها بتتقرا في شاشة المراجعة، مش هنا.
-String? overviewReviewHint(Map<String, dynamic>? data) {
+String? overviewReviewHint(
+  Map<String, dynamic>? data,
+  AppLocalizations l10n,
+) {
   if (data == null) return null;
   final changes = data['changes'] as List? ?? const [];
   for (final c in changes) {
@@ -74,7 +78,7 @@ String? overviewReviewHint(Map<String, dynamic>? data) {
     final notes = review['notes'] as List? ?? const [];
     if (notes.isNotEmpty && notes.first is Map) {
       final body = (notes.first as Map)['body'];
-      if (body is String && body.trim().isNotEmpty) return 'محتاج توضيح';
+      if (body is String && body.trim().isNotEmpty) return l10n.needsClarification;
     }
   }
   return null;
