@@ -501,5 +501,3 @@ class GlassPillButton extends StatelessWidget {
 }
 
 /// «٦٠٪»
-String percentAr(double ratio) =>
-    '${toArabicDigits((ratio.clamp(0.0, 1.0) * 100).round().toString())}٪';

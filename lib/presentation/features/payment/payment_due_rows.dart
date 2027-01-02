@@ -59,10 +59,10 @@ class _RefundTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final f = AppFormats.of(AppLocalizations.of(context).localeName);
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(AppSpace.s14),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.stat),
         border: Border.all(color: AppColors.sheetBorder),
       ),
       child: Column(
@@ -115,7 +115,7 @@ class _ProofLine extends ConsumerWidget {
       padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 12, 10),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.banner),
         border: Border.all(color: AppColors.hairline),
       ),
       child: Column(
@@ -250,7 +250,7 @@ class _DueRow extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: AppColors.accentSoft,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(
           color: AppColors.accent.withValues(alpha: 0.45),
           width: 1.2,

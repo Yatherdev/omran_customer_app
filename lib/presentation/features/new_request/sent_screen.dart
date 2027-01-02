@@ -134,7 +134,7 @@ class _SentScreenState extends ConsumerState<SentScreen> {
                       : (_error != null || _loadFailed)
                       ? Center(
                           child: Padding(
-                            padding: const EdgeInsets.all(24),
+                            padding: const EdgeInsets.all(AppSpace.s24),
                             child: OmranBanner(
                               message: _error ?? l10n.weCouldnTLoad4,
                               tone: OmranBannerTone.danger,
@@ -147,14 +147,14 @@ class _SentScreenState extends ConsumerState<SentScreen> {
                           children: [
                             Padding(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 26,
+                                horizontal: AppSize.receiptPadH,
                               ),
                               child: const _Header(),
                             ),
-                            const SizedBox(height: 76),
+                            const SizedBox(height: AppSize.receiptHeadGap),
                             Padding(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 26,
+                                horizontal: AppSize.receiptPadH,
                               ),
                               child: Center(
                               child: _SentTicket(

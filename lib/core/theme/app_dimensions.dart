@@ -149,6 +149,10 @@ abstract final class AppSize {
   static const double questionHead = 48;
   static const double questionSheetRoom = 556;
 
+  // شاشة «استلمنا طلبك»: هامش جانبي للكارت، والمسافة بين العنوان والكارت.
+  static const double receiptPadH = 26;
+  static const double receiptHeadGap = 76;
+
   // علامة الاختيار: النقطة الداخلية، ومساحة خانة القيمة في آخر الحقل.
   static const double answerDot = 7;
   static const double fieldTrailing = 92;

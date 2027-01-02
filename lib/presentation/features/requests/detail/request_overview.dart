@@ -230,12 +230,12 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
             padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 10),
             child: InkWell(
               onTap: () => context.push('/request/$requestId/payments'),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.banner),
               child: Container(
-                padding: const EdgeInsets.all(13),
+                padding: const EdgeInsets.all(AppSpace.s13),
                 decoration: BoxDecoration(
                   color: AppColors.warmBg,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadius.banner),
                   border: Border.all(color: AppColors.warmBorder),
                 ),
                 child: Row(
