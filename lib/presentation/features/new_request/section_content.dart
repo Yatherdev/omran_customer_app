@@ -218,5 +218,5 @@ String? askForRoom(String nameAr) =>
 
 bool roomHasDoors(String nameAr) => nameAr == kDoorsRoom;
 
-/// كل الأوض ليها أسئلة: الطراز ومستوى الخامات على الأقل.
+/// كل الأوض ليها أسئلة: الطراز وفئة الخامة على الأقل.
 bool roomHasQuestions(String nameAr) => true;

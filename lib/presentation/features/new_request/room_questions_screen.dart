@@ -132,12 +132,12 @@ class _RoomQuestionsScreenState extends ConsumerState<RoomQuestionsScreen> {
 
   bool get _hasChairs => _roomName.trim() == kChairsRoom;
 
-  /// الأسئلة بتتبني من حالة الأوضة: الطراز ومستوى الخامات في كل الأوض.
+  /// الأسئلة بتتبني من حالة الأوضة: الطراز وفئة الخامة في كل الأوض.
   /// وبعدهم «إيه المهم بالنسبالك» لو الأوضة ليها لستة، والأبواب للدريسنج بس.
   List<_QuestionData> get _questions => <_QuestionData>[
         const _QuestionData('style', 'الطراز', kStyles,
             multi: false, kind: _AnswerKind.style),
-        const _QuestionData('level', 'مستوى الخامات', kLevels,
+        const _QuestionData('level', 'فئة الخامة', kLevels,
             multi: false, kind: _AnswerKind.level),
         if (_needsOptions.isNotEmpty)
           _QuestionData('needs', 'إيه المهم بالنسبالك', _needsOptions,

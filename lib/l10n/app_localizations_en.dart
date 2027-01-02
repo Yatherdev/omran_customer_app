@@ -1148,7 +1148,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get style => 'Style';
 
   @override
-  String get materialLevel => 'Material level';
+  String get materialLevel => 'Material grade';
 
   @override
   String get whatMatters => 'What matters to you';
@@ -1180,7 +1180,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get questionStyle => 'Style';
 
   @override
-  String get questionLevel => 'Material level';
+  String get questionLevel => 'Material grade';
 
   @override
   String get questionNeeds => 'What matters to you';

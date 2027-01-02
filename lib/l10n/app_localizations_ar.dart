@@ -1136,7 +1136,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get style => 'الطراز';
 
   @override
-  String get materialLevel => 'مستوى الخامات';
+  String get materialLevel => 'فئة الخامة';
 
   @override
   String get whatMatters => 'إيه المهم بالنسبالك';
@@ -1167,7 +1167,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get questionStyle => 'الطراز';
 
   @override
-  String get questionLevel => 'مستوى الخامات';
+  String get questionLevel => 'فئة الخامة';
 
   @override
   String get questionNeeds => 'إيه المهم بالنسبالك';

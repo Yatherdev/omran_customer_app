@@ -2297,7 +2297,7 @@ abstract class AppLocalizations {
   /// No description provided for @materialLevel.
   ///
   /// In ar, this message translates to:
-  /// **'مستوى الخامات'**
+  /// **'فئة الخامة'**
   String get materialLevel;
 
   /// No description provided for @whatMatters.
@@ -2357,7 +2357,7 @@ abstract class AppLocalizations {
   /// No description provided for @questionLevel.
   ///
   /// In ar, this message translates to:
-  /// **'مستوى الخامات'**
+  /// **'فئة الخامة'**
   String get questionLevel;
 
   /// No description provided for @questionNeeds.
