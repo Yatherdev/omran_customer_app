@@ -48,7 +48,7 @@ class _ContractHero extends StatelessWidget {
                     ),
                     if (issuedLabel != null)
                       Padding(
-                        padding: const EdgeInsets.only(top: 2),
+                        padding: const EdgeInsets.only(top: AppSpace.s2),
                         child: Text(issuedLabel!,
                             style: AppText.of(context).caption.copyWith(color: AppColors.muted)),
                       ),
@@ -120,7 +120,7 @@ class _PartyRow extends StatelessWidget {
                 // الموبايل سطر تحت الاسم، مش ملزوق بنقطة في نص السطر.
                 if (meta != null && meta!.trim().isNotEmpty)
                   Padding(
-                    padding: const EdgeInsets.only(top: 2),
+                    padding: const EdgeInsets.only(top: AppSpace.s2),
                     child: Text(
                       omranIsolate(meta!),
                       style: AppText.of(context).caption.copyWith(color: AppColors.muted),
@@ -385,7 +385,7 @@ class _SignatureBox extends StatelessWidget {
               Text(signedName ?? '', style: text.cardTitle.copyWith(color: AppColors.heading)),
               if (signedLine != null)
                 Padding(
-                  padding: const EdgeInsets.only(top: 2),
+                  padding: const EdgeInsets.only(top: AppSpace.s2),
                   child: Text(signedLine!, style: text.caption.copyWith(color: AppColors.muted)),
                 ),
             ],
@@ -432,7 +432,7 @@ class _StepRow extends StatelessWidget {
                     style: AppText.of(context).body.copyWith(color: AppColors.body)),
                 if (step.note != null)
                   Padding(
-                    padding: const EdgeInsets.only(top: 1),
+                    padding: const EdgeInsets.only(top: AppSpace.s1),
                     child: Text(step.note!, style: AppText.of(context).caption.copyWith(color: AppColors.muted)),
                   ),
               ],

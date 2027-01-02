@@ -61,7 +61,7 @@ class _SentTicket extends ConsumerWidget {
                         l10n.orderNumber,
                         style: AppText.of(context).caption.copyWith(color: AppColors.textMuted),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: AppSpace.s8),
                       if (orderNumber != null)
                         Directionality(
                           textDirection: ui.TextDirection.ltr,
@@ -80,19 +80,19 @@ class _SentTicket extends ConsumerWidget {
                 ),
                 // الفاصل المقطوع الأول.
                 const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 28),
+                  padding: EdgeInsets.symmetric(vertical: AppSpace.s28),
                   child: _TicketCut(),
                 ),
                 // صف البيانات: نوع الطلب + الوقت.
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpace.s24),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(child: _dataCell(context, l10n.requestType, section)),
                       // صف الوقت بيختفي لو مفيش وقت مسجل: ممنوع خانة فاضية.
                       if (createdAt.isNotEmpty) ...[
-                        const SizedBox(width: 16),
+                        const SizedBox(width: AppSpace.s16),
                         Expanded(child: _dataCell(context, l10n.time, createdAt)),
                       ],
                     ],
@@ -100,12 +100,12 @@ class _SentTicket extends ConsumerWidget {
                 ),
                 // الفاصل المقطوع التاني.
                 const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 28),
+                  padding: EdgeInsets.symmetric(vertical: AppSpace.s28),
                   child: _TicketCut(),
                 ),
                 // اللي جاي.
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpace.s24),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -195,7 +195,7 @@ class _SentTicket extends ConsumerWidget {
           label,
           style: AppText.of(context).caption.copyWith(color: AppColors.textMuted),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: AppSpace.s6),
         Text(
           value,
           style: AppText.of(context).body.copyWith(color: AppColors.textPrimary),
@@ -211,7 +211,7 @@ class _SentTicket extends ConsumerWidget {
         Container(
           width: 18,
           height: 18,
-          margin: const EdgeInsets.only(top: 1),
+          margin: const EdgeInsets.only(top: AppSpace.s1),
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             border: Border.all(
@@ -227,7 +227,7 @@ class _SentTicket extends ConsumerWidget {
             ),
           ),
         ),
-        const SizedBox(width: 11),
+        const SizedBox(width: AppSpace.s11),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -238,7 +238,7 @@ class _SentTicket extends ConsumerWidget {
               ),
               // التفصيل بيتخفي لو المدة مش متظبطة في app_config.
               if (detail != null) ...[
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpace.s2),
                 Text(
                   detail,
                   style: AppText.of(context).caption.copyWith(color: AppColors.textMuted),
@@ -252,7 +252,7 @@ class _SentTicket extends ConsumerWidget {
   }
 
   Widget _sentButton(BuildContext context) {
-    final radius = BorderRadius.circular(14);
+    final radius = BorderRadius.circular(AppRadius.control);
     return Material(
       color: AppColors.brandWalnut,
       borderRadius: radius,
@@ -349,7 +349,7 @@ class _Header extends StatelessWidget {
           textAlign: TextAlign.center,
           style: AppText.of(context).pageTitle.copyWith(color: AppColors.textPrimary),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: AppSpace.s10),
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 290),
           child: Text(

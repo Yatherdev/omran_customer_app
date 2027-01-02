@@ -64,8 +64,8 @@ class _QuotePage extends ConsumerWidget {
             // مسافة واحدة على الاتجاهين، وفوق زي تحت (٢٢ فوق في حالة
             // العروض المتعددة عشان شريحة الرقم اللي نصها فوق الحد).
             padding: EdgeInsets.symmetric(
-              horizontal: 12,
-              vertical: multi ? 22 : 12,
+              horizontal: AppSpace.s12,
+              vertical: multi ? 22 : AppSpace.s12,
             ),
             child: Stack(
               clipBehavior: Clip.none,
@@ -91,7 +91,7 @@ class _QuotePage extends ConsumerWidget {
 
   Widget _offerChip(BuildContext context, int number) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s10, vertical: AppSpace.s2),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(6),
@@ -133,24 +133,24 @@ class _Button extends StatelessWidget {
         : (enabled ? AppColors.heading : AppColors.quieterText);
     return Material(
       color: bg,
-      borderRadius: BorderRadius.circular(9),
+      borderRadius: BorderRadius.circular(AppRadius.iconSquare),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(9),
+        borderRadius: BorderRadius.circular(AppRadius.iconSquare),
         child: Container(
           height: 46,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(9),
+            borderRadius: BorderRadius.circular(AppRadius.iconSquare),
             border: filled ? null : Border.all(color: AppColors.quietLine),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 10),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s10),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (icon != null) ...[
-                Icon(icon, size: 16, color: fg),
-                const SizedBox(width: 5),
+                Icon(icon, size: AppIconSize.md, color: fg),
+                const SizedBox(width: AppSpace.s5),
               ],
               Flexible(
                 child: Text(

@@ -18,7 +18,7 @@ class _Figure extends StatelessWidget {
       crossAxisAlignment: align,
       children: [
         Text(label, style: text.caption.copyWith(color: AppColors.muted)),
-        const SizedBox(height: 2),
+        const SizedBox(height: AppSpace.s2),
         Text(value, style: text.cardTitle.copyWith(color: AppColors.heading)),
       ],
     );
@@ -42,9 +42,9 @@ class _SectionLine extends StatelessWidget {
             context,
           ).cardTitle.copyWith(color: AppColors.heading),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: AppSpace.s10),
         const Expanded(child: Divider(height: 1, color: AppColors.hairline)),
-        if (trailing != null) ...[const SizedBox(width: 6), trailing!],
+        if (trailing != null) ...[const SizedBox(width: AppSpace.s6), trailing!],
       ],
     );
   }
@@ -95,7 +95,7 @@ class _ShortcutCard extends StatelessWidget {
                 ),
                 child: Center(child: icon),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppSpace.s10),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -106,7 +106,7 @@ class _ShortcutCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpace.s2),
                     Text(
                       subtitle,
                       style: text.caption.copyWith(color: subtitleColor),
@@ -152,7 +152,7 @@ class _OrderCard extends StatelessWidget {
           child: Row(
             children: [
               GlassIconSquare(glyph: AppGlyph.svg(_roomIcon(row)), size: 38),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppSpace.s10),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -163,7 +163,7 @@ class _OrderCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpace.s2),
                     Text(
                       row.orderNumber,
                       style: text.caption.copyWith(color: AppColors.muted),
@@ -174,8 +174,8 @@ class _OrderCard extends StatelessWidget {
               if (row.dueNowCount > 0)
                 Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 3,
+                    horizontal: AppSpace.s8,
+                    vertical: AppSpace.s3,
                   ),
                   decoration: BoxDecoration(
                     color: AppColors.warmBg,
@@ -213,7 +213,7 @@ class _EmptyPayments extends StatelessWidget {
         gap: 4,
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s24),
         child: Text(
           uiCopy(
             AppLocalizations.of(context),

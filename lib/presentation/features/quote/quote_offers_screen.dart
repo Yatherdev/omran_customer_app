@@ -69,24 +69,24 @@ class QuoteOffersScreen extends ConsumerWidget {
   Widget _empty(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(AppSpace.s24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.receipt_long_outlined, size: 28, color: AppColors.quieterText),
-            const SizedBox(height: 10),
+            const Icon(Icons.receipt_long_outlined, size: AppIconSize.xxxl, color: AppColors.quieterText),
+            const SizedBox(height: AppSpace.s10),
             Text(
               AppLocalizations.of(context).noQuotesYet,
               textAlign: TextAlign.center,
               style: AppText.of(context).body.copyWith(color: AppColors.heading),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpace.s6),
             Text(
               AppLocalizations.of(context).firstQuoteLandsHere,
               textAlign: TextAlign.center,
               style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: AppSpace.s14),
             QuoteGhostButton(
               label: AppLocalizations.of(context).backToRequest,
               onTap: () => context.pushReplacement('/request/$requestId'),
@@ -111,19 +111,19 @@ class QuoteOffersScreen extends ConsumerWidget {
                 ),
                 style: AppText.of(context).caption.copyWith(color: AppColors.labelSection),
               ),
-              const SizedBox(height: 7),
+              const SizedBox(height: AppSpace.s7),
               Text(
                 AppLocalizations.of(context).yourRequestOffers,
                 style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpace.s8),
               Text(
                 AppLocalizations.of(context).offersExplain,
                 style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: AppSpace.s14),
               QuoteCard(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpace.s14, vertical: AppSpace.s4),
                 child: Column(
                   children: [
                     for (var i = 0; i < rows.length; i++)
@@ -135,11 +135,11 @@ class QuoteOffersScreen extends ConsumerWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.s12),
               QuoteNoteBar(
                 text: AppLocalizations.of(context).eachQuoteApprovedAlone,
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.s12),
               QuoteCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -148,7 +148,7 @@ class QuoteOffersScreen extends ConsumerWidget {
                       AppLocalizations.of(context).whenYouApproveRoomQuote,
                       style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
                     ),
-                    SizedBox(height: 10),
+                    SizedBox(height: AppSpace.s10),
                     QuoteSteps(
                       items: [
                         AppLocalizations.of(context).quoteStepSealed,
@@ -218,7 +218,7 @@ class _OfferRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 13),
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.s13),
         decoration: BoxDecoration(
           border: last
               ? null
@@ -240,7 +240,7 @@ class _OfferRow extends StatelessWidget {
                           style: AppText.of(context).body.copyWith(color: AppColors.heading),
                         ),
                       ),
-                      const SizedBox(width: 7),
+                      const SizedBox(width: AppSpace.s7),
                       QuoteChip(
                         label: row.statusLabel(l10n),
                         tone: row.statusTone,
@@ -248,7 +248,7 @@ class _OfferRow extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: AppSpace.s4),
                   Text(
                     meta,
                     style: AppText.of(context).caption.copyWith(color: AppColors.quieterText),
@@ -256,13 +256,13 @@ class _OfferRow extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSpace.s8),
             Text(
               quoteMoney(f, row.total),
               style: AppText.of(context).body.copyWith(color: row.isAccepted ? AppColors.quieterText : AppColors.heading),
             ),
-            const SizedBox(width: 6),
-            const Icon(Icons.chevron_right, size: 16, color: AppColors.accent),
+            const SizedBox(width: AppSpace.s6),
+            const Icon(Icons.chevron_right, size: AppIconSize.md, color: AppColors.accent),
           ],
         ),
       ),

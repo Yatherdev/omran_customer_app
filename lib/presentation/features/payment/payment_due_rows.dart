@@ -147,13 +147,13 @@ class _ProofLine extends ConsumerWidget {
               alignment: AlignmentDirectional.centerStart,
               child: TextButton.icon(
                 onPressed: () => openPaymentProof(context, ref, proof),
-                icon: const Icon(Icons.image_outlined, size: 16),
+                icon: const Icon(Icons.image_outlined, size: AppIconSize.md),
                 label: Text(
                   AppLocalizations.of(context).seeProofImage,
                   style: text.caption.copyWith(color: AppColors.primary),
                 ),
                 style: TextButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  padding: const EdgeInsets.symmetric(vertical: AppSpace.s4),
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
@@ -217,7 +217,7 @@ class _StatusMark extends StatelessWidget {
         border: done ? null : Border.all(color: AppColors.hairline, width: 1.6),
       ),
       child: done
-          ? const Icon(Icons.check_rounded, size: 14, color: AppColors.success)
+          ? const Icon(Icons.check_rounded, size: AppIconSize.sm, color: AppColors.success)
           : null,
     );
   }
@@ -348,7 +348,7 @@ class _DueRow extends StatelessWidget {
                 onPressed: () => showWorkshopVisitDialog(context),
                 style: TextButton.styleFrom(
                   minimumSize: Size.zero,
-                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  padding: const EdgeInsets.symmetric(vertical: AppSpace.s6),
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
                 child: Text(

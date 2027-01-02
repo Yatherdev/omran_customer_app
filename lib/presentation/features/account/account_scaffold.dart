@@ -70,7 +70,7 @@ class AccountCard extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         color: AppColors.white,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppRadius.chip),
         border: Border.all(color: AppColors.hairline),
         boxShadow: const [
           BoxShadow(
@@ -152,7 +152,7 @@ class AccountRow extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpace.x4,
-          vertical: AppSpace.x2 + 2,
+          vertical: AppSpace.x2 + AppSpace.s2,
         ),
         child: Row(
           children: [
@@ -163,7 +163,7 @@ class AccountRow extends StatelessWidget {
                 color: destructive
                     ? AppColors.clay100
                     : AppColors.oak100,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppRadius.banner),
               ),
               child: iconPaths == null
                   ? Icon(icon, size: 21, color: color)

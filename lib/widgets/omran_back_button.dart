@@ -16,7 +16,7 @@ class OmranBackButton extends StatelessWidget {
     return IconButton(
       tooltip: AppLocalizations.of(context).back,
       onPressed: onTap ?? () => Navigator.of(context).maybePop(),
-      icon: const Icon(Icons.chevron_left, size: 22, color: AppColors.primary),
+      icon: const Icon(Icons.chevron_left, size: AppIconSize.xl, color: AppColors.primary),
       style: IconButton.styleFrom(
         backgroundColor: AppColors.surface,
         side: const BorderSide(color: AppColors.hairline),

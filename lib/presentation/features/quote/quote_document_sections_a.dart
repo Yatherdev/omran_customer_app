@@ -28,7 +28,7 @@ class _Header extends StatelessWidget {
                   height: 30,
                   fit: BoxFit.contain,
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: AppSpace.s4),
                 Text(
                   data.companyNameFor(AppLocalizations.of(context)),
                   maxLines: 1,
@@ -41,7 +41,7 @@ class _Header extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpace.s12),
             // الختم في الفراغ بين بلوك الشركة والتواريخ — ما بياخدش سطر
             // لوحده ولا بيسيب فراغ مستني، وبيلفّ لفة صغيرة زي ختم اتحط بإيد.
             if (data.confidenceLabel(AppLocalizations.of(context)).isNotEmpty)
@@ -58,7 +58,7 @@ class _Header extends StatelessWidget {
                   ),
                 ),
               ),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpace.s12),
             // الشمال: رقم العرض والتاريخ، سطر لكل واحد.
             Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
@@ -72,7 +72,7 @@ class _Header extends StatelessWidget {
                     style: _metaStyle(context),
                   ),
                   if (data.issuedAt != null) ...[
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppSpace.s4),
                     Text(
                       AppLocalizations.of(context).docDate(
                         AppFormats.of(
@@ -85,7 +85,7 @@ class _Header extends StatelessWidget {
                     ),
                   ],
                   if (data.validUntil != null) ...[
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppSpace.s4),
                     Text(
                       AppLocalizations.of(context).docValidUntil(
                         ltrIsolate(
@@ -106,12 +106,12 @@ class _Header extends StatelessWidget {
               ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.s12),
         // عنوان المستند في النص، وخط رفيع على كل جنب على منتصف ارتفاعه.
         Row(
           children: [
             const Expanded(child: _TitleRule()),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpace.s12),
             Text(
               AppLocalizations.of(context).docTitle,
               style: TextStyle(
@@ -122,7 +122,7 @@ class _Header extends StatelessWidget {
                 color: AppColors.primary,
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpace.s12),
             const Expanded(child: _TitleRule()),
           ],
         ),
@@ -149,7 +149,7 @@ class _ConfidenceStamp extends StatelessWidget {
   Widget build(BuildContext context) {
     final ink = estimate ? AppColors.warning : AppColors.primary;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s3),
       decoration: BoxDecoration(
         border: Border.all(color: ink, width: 1.4),
         borderRadius: BorderRadius.circular(2),
@@ -201,7 +201,7 @@ class _SectionLabel extends StatelessWidget {
             color: AppColors.heading,
           ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: AppSpace.s8),
         Expanded(child: Container(height: 0.94, color: AppColors.rowLine)),
       ],
     );
@@ -231,15 +231,15 @@ class _OfferData extends StatelessWidget {
             Expanded(
               child: _head(context, AppLocalizations.of(context).docClientData),
             ),
-            const SizedBox(width: 24),
+            const SizedBox(width: AppSpace.s24),
             Expanded(
               child: _head(context, AppLocalizations.of(context).docOfferData),
             ),
           ],
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: AppSpace.s4),
         Container(height: 0.94, color: AppColors.rowLine),
-        const SizedBox(height: 2),
+        const SizedBox(height: AppSpace.s2),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -264,7 +264,7 @@ class _OfferData extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 24),
+            const SizedBox(width: AppSpace.s24),
             // الشمال: بيانات العرض.
             Expanded(
               child: Column(
@@ -322,7 +322,7 @@ class _OfferData extends StatelessWidget {
   }) {
     final v = value.trim();
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 5),
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.s5),
       decoration: const BoxDecoration(
         border: Border(
             bottom: BorderSide(color: AppColors.sheetBorder, width: 0.4)),
@@ -347,7 +347,7 @@ class _OfferData extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpace.s8),
           Expanded(
             child: v.isEmpty
                 ? Text(
@@ -375,7 +375,7 @@ class _OfferData extends StatelessWidget {
                             color: AppColors.warm,
                           ),
                         ),
-                        const SizedBox(width: 4),
+                        const SizedBox(width: AppSpace.s4),
                       ],
                       Flexible(
                         child: Text(
@@ -461,7 +461,7 @@ class _Items extends StatelessWidget {
     // العشرين بند يركبوا في صفحة واحدة من غير ما الخط نفسه يصغر.
     final fs = 9.0 * scale;
     return Container(
-      padding: EdgeInsets.symmetric(vertical: 4 * scale),
+      padding: EdgeInsets.symmetric(vertical: AppSpace.s4 * scale),
       decoration: BoxDecoration(
         border: last
             ? null
@@ -620,7 +620,7 @@ class _Materials extends StatelessWidget {
     final header = m == null;
     final style = header ? _mHead(context) : _mBody(context);
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.s4),
       decoration: BoxDecoration(
         border: header
             ? null
@@ -774,7 +774,7 @@ InlineSpan _percentLabelSpan(String label, TextStyle style) {
     bool last = false,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.s6),
       decoration: BoxDecoration(
         border: last
             ? null

@@ -39,13 +39,13 @@ class AppDropZone extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppRadius.card),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s16),
             child: Column(
               children: [
-                AppIcon(iconPaths, size: 22),
-                const SizedBox(height: 7),
+                AppIcon(iconPaths, size: AppIconSize.xl),
+                const SizedBox(height: AppSpace.s7),
                 Text(label, style: AppText.of(context).body.copyWith(color: AppColors.body), textAlign: TextAlign.center),
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpace.s2),
                 Text(hint, style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.ink2), textAlign: TextAlign.center),
               ],
             ),

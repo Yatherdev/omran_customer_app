@@ -141,7 +141,7 @@ class _PhotoChip extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: small ? 12 : 13, color: AppColors.white),
-          const SizedBox(width: 5),
+          const SizedBox(width: AppSpace.s5),
           Text(
             text,
             style: AppText.of(

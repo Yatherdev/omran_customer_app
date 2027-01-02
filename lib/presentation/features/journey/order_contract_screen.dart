@@ -188,14 +188,14 @@ class _RoomRow extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: AppSpace.x2),
       child: Material(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppRadius.row),
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(AppRadius.row),
           child: Container(
             padding: const EdgeInsets.all(AppSpace.x3),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(AppRadius.row),
               border: Border.all(color: AppColors.sheetBorder),
             ),
             child: Row(
@@ -214,7 +214,7 @@ class _RoomRow extends StatelessWidget {
                           context,
                         ).title.copyWith(color: AppColors.heading),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: AppSpace.s4),
                       Text(
                         number.isEmpty ? '' : ltrIsolate(number),
                         style: AppText.of(
@@ -224,7 +224,7 @@ class _RoomRow extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: AppSpace.s12),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
@@ -234,7 +234,7 @@ class _RoomRow extends StatelessWidget {
                         context,
                       ).title.copyWith(color: AppColors.primary),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppSpace.s4),
                     Text(
                       signed
                           ? AppLocalizations.of(context).signedWord
@@ -312,7 +312,7 @@ class _ContractPage extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (ctx, box) => SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(12, 12, 12, 20),
+        padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s12, AppSpace.s12, AppSpace.s20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -324,10 +324,10 @@ class _ContractPage extends StatelessWidget {
                   child: Text(AppLocalizations.of(context).allUnits),
                 ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: AppSpace.s4),
             ],
             _sheetBox(doc, box.maxWidth - 24),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpace.s16),
             if (signed)
               Text(
                 AppLocalizations.of(context).contractSignedCopySaved,
@@ -402,7 +402,7 @@ class _SignSheetState extends State<_SignSheet> {
       ),
       child: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppSpace.s16),
           // المحتوى بيسكرول: الكيبورد بياكل نص الشاشة، فالشيت مابيطلعش
           // بره الشاشة ولا يعمل overflow.
           child: SingleChildScrollView(
@@ -420,7 +420,7 @@ class _SignSheetState extends State<_SignSheet> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpace.s12),
                 Text(
                   AppLocalizations.of(context).confirmSignature,
                   textAlign: TextAlign.center,
@@ -428,7 +428,7 @@ class _SignSheetState extends State<_SignSheet> {
                     context,
                   ).title.copyWith(color: AppColors.heading),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpace.s8),
                 TextField(
                   controller: _ctrl,
                   autofocus: true,
@@ -441,7 +441,7 @@ class _SignSheetState extends State<_SignSheet> {
                   ),
                 ),
                 if (_error != null) ...[
-                  const SizedBox(height: 6),
+                  const SizedBox(height: AppSpace.s6),
                   Text(
                     _error!,
                     style: AppText.of(
@@ -449,14 +449,14 @@ class _SignSheetState extends State<_SignSheet> {
                     ).caption.copyWith(color: AppColors.danger),
                   ),
                 ],
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpace.s8),
                 Text(
                   AppLocalizations.of(context).signingAgreesToTerms,
                   style: AppText.of(
                     context,
                   ).caption.copyWith(color: AppColors.muted),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpace.s12),
                 AppButton(
                   label: AppLocalizations.of(context).signContract,
                   onPressed: _confirm,

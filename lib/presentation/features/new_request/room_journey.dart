@@ -2,12 +2,8 @@
 // الاختيار والإجابات الحقيقية محفوظين في الطلب نفسه (requests.rooms)؛
 // اللي هنا بس القراءة والتحويل لصف أوضة.
 import 'package:flutter/widgets.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../data/request_repository.dart';
-import '../../../core/error_log.dart';
-import '../../../core/formatters.dart';
 
 /// أوضة اختارها العميل. ترتيبها في اللستة هو ترتيب مشيها في الرحلة.
 class PickedRoom {

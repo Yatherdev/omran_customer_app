@@ -116,7 +116,7 @@ class _HomeNoOrderHintCardState extends State<HomeNoOrderHintCard>
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: AppSpace.x2,
-                      vertical: 4,
+                      vertical: AppSpace.s4,
                     ),
                     decoration: BoxDecoration(
                       color: chipIsGold ? AppColors.oak100 : AppColors.sage100,

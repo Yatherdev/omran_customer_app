@@ -85,19 +85,19 @@ class QuoteApprovedScreen extends ConsumerWidget {
                   size: 96,
                 ),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: AppSpace.s14),
               Text(
                 l10n.quoteApprovedTitle,
                 textAlign: TextAlign.center,
                 style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpace.s8),
               Text(
                 l10n.quoteApprovedLine(quoteSealNo(f, d.offerNumber, d.issuedAt)),
                 textAlign: TextAlign.center,
                 style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpace.s16),
               QuoteCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -118,9 +118,9 @@ class QuoteApprovedScreen extends ConsumerWidget {
                           ),
                       ],
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: AppSpace.s10),
                     const Divider(height: 1, thickness: 1, color: AppColors.rowLine),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppSpace.s4),
                     if (data.snapshot.hasSplit)
                       QuotePaymentStages(
                         firstPercent: data.snapshot.payFirstPercent,
@@ -146,7 +146,7 @@ class QuoteApprovedScreen extends ConsumerWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.s12),
               QuoteCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -155,7 +155,7 @@ class QuoteApprovedScreen extends ConsumerWidget {
                       l10n.afterFirstPayment,
                       style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
                     ),
-                    SizedBox(height: 10),
+                    SizedBox(height: AppSpace.s10),
                     QuoteSteps(
                       items: [
                         l10n.afterFirstStep1,
@@ -166,7 +166,7 @@ class QuoteApprovedScreen extends ConsumerWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: AppSpace.s14),
               Text(
                 l10n.sealedQuoteSaved,
                 textAlign: TextAlign.center,
@@ -210,7 +210,7 @@ class QuoteApprovedScreen extends ConsumerWidget {
                     context.pushReplacement(route);
                   },
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpace.s2),
                 QuoteGhostButton(
                   label: l10n.payLater,
                   onTap: () => context.pushReplacement('/request/$requestId'),

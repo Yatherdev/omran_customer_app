@@ -17,7 +17,7 @@ class AppSegmented extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(4),
+      padding: const EdgeInsets.all(AppSpace.s4),
       decoration: BoxDecoration(
         color: AppColors.ground,
         borderRadius: BorderRadius.circular(AppRadius.banner),
@@ -29,10 +29,10 @@ class AppSegmented extends StatelessWidget {
             child: GestureDetector(
               onTap: () => onChanged(i),
               child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 7),
+                padding: const EdgeInsets.symmetric(vertical: AppSpace.s7),
                 decoration: BoxDecoration(
                   color: on ? AppColors.paper : Colors.transparent,
-                  borderRadius: BorderRadius.circular(9),
+                  borderRadius: BorderRadius.circular(AppRadius.iconSquare),
                   boxShadow: on
                       ? const [BoxShadow(color: AppColors.shadowSegmented, blurRadius: 2, offset: Offset(0, 1))]
                       : null,

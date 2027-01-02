@@ -123,24 +123,24 @@ class _QuoteExpiredScreenState extends ConsumerState<QuoteExpiredScreen> {
                   ),
                   child: const Icon(
                     Icons.schedule,
-                    size: 24,
+                    size: AppIconSize.xxl,
                     color: AppColors.warning,
                   ),
                 ),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: AppSpace.s14),
               Text(
                 l10n.thisQuoteExpired,
                 textAlign: TextAlign.center,
                 style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpace.s8),
               Text(
                 l10n.quoteExpiredBecause(validUntil),
                 textAlign: TextAlign.center,
                 style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpace.s16),
               QuoteCard(
                 child: Column(
                   children: [
@@ -158,7 +158,7 @@ class _QuoteExpiredScreenState extends ConsumerState<QuoteExpiredScreen> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppSpace.s4),
                     QuoteRow(
                       label: l10n.quoteIssuedOn,
                       value: f.date(d.issuedAt?.toIso8601String()),
@@ -178,7 +178,7 @@ class _QuoteExpiredScreenState extends ConsumerState<QuoteExpiredScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.s12),
               QuoteCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -187,18 +187,18 @@ class _QuoteExpiredScreenState extends ConsumerState<QuoteExpiredScreen> {
                       l10n.whatYouCanDo,
                       style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: AppSpace.s8),
                     Text(
                       l10n.askUpdatedExplain,
                       style: AppText.of(context).caption.copyWith(color: AppColors.body),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppSpace.s12),
                     QuotePrimaryButton(
                       label: l10n.askUpdatedQuote,
                       busy: _busy,
                       onTap: () => _askForNewQuote(data),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpace.s2),
                     QuoteGhostButton(
                       label: l10n.talkToTeam,
                       onTap: () => _openChat(data),
@@ -206,7 +206,7 @@ class _QuoteExpiredScreenState extends ConsumerState<QuoteExpiredScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: AppSpace.s14),
               Text(
                 l10n.requestStillThere,
                 textAlign: TextAlign.center,

@@ -36,16 +36,16 @@ class _FinanceBody extends StatelessWidget {
                 textAlign: TextAlign.start,
                 style: text.caption.copyWith(color: AppColors.primary),
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: AppSpace.s2),
               Text(
                 f.egp(snapshot.remainingEgp),
                 textAlign: TextAlign.start,
                 style: text.pageTitle.copyWith(color: AppColors.heading),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: AppSpace.s10),
               PaidProgressBar(paidPct: paidPct),
               const Divider(height: 1, color: AppColors.hairline),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.s12),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -65,7 +65,7 @@ class _FinanceBody extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.s12),
               // البلوك الكريمي: اللي مستحق دلوقتي ويفتح شاشة الدفعات.
               Material(
                 color: Colors.transparent,
@@ -89,7 +89,7 @@ class _FinanceBody extends StatelessWidget {
                           l10n.due,
                           style: text.caption.copyWith(color: AppColors.warm),
                         ),
-                        const SizedBox(width: 10),
+                        const SizedBox(width: AppSpace.s10),
                         Text(
                           f.egp(snapshot.dueNowEgp),
                           style: text.cardTitle
@@ -98,7 +98,7 @@ class _FinanceBody extends StatelessWidget {
                         const Spacer(),
                         if (due != null)
                           const Icon(Icons.chevron_left,
-                              size: 18, color: AppColors.warm),
+                              size: AppIconSize.base, color: AppColors.warm),
                       ],
                     ),
                   ),
@@ -114,7 +114,7 @@ class _FinanceBody extends StatelessWidget {
             Expanded(
               child: _ShortcutCard(
                 icon: const AppGlyph.svg(OmranIcons.list)
-                    .build(size: 20, color: AppColors.warm),
+                    .build(size: AppIconSize.lg, color: AppColors.warm),
                 title: l10n.payments,
                 subtitle: l10n.paymentSchedule,
                 // جدول الدفعات بيتفتح دايمًا لو فيه طلب؛ «ادفع» بس هو اللي
@@ -134,7 +134,7 @@ class _FinanceBody extends StatelessWidget {
             Expanded(
               child: _ShortcutCard(
                 icon: const Icon(Icons.credit_card,
-                    size: 20, color: AppColors.warm),
+                    size: AppIconSize.lg, color: AppColors.warm),
                 title: l10n.pay,
                 subtitle: l10n.uploadPaymentProof,
                 onTap: due == null
@@ -150,7 +150,7 @@ class _FinanceBody extends StatelessWidget {
             Expanded(
               child: _ShortcutCard(
                 icon: const Icon(Icons.verified_user_outlined,
-                    size: 20, color: AppColors.warm),
+                    size: AppIconSize.lg, color: AppColors.warm),
                 title: l10n.warranty,
                 subtitle: l10n.warrantyTerms,
                 onTap: () => context.push('/account/warranties'),
@@ -160,7 +160,7 @@ class _FinanceBody extends StatelessWidget {
             Expanded(
               child: _ShortcutCard(
                 icon: const Icon(Icons.receipt_long_outlined,
-                    size: 20, color: AppColors.warm),
+                    size: AppIconSize.lg, color: AppColors.warm),
                 title: l10n.receipts,
                 subtitle: l10n.downloadReceipts,
                 onTap: () => context.push('/account/receipts'),
@@ -175,7 +175,7 @@ class _FinanceBody extends StatelessWidget {
             onPressed: () => context.go('/requests'),
             style: TextButton.styleFrom(
               minimumSize: Size.zero,
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.s4, vertical: AppSpace.s2),
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
             child: Text(

@@ -496,12 +496,12 @@ class QuoteDocument extends StatelessWidget {
               children: [
                 _Header(data: d),
                 // خط فاصل بعرض الورقة، ومسافة متساوية فوقه وتحته.
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpace.s8),
                 Container(height: 0.94, color: AppColors.primary),
               ],
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpace.s8),
           KeyedSubtree(key: dataKey, child: _OfferData(data: d)),
           const SizedBox(height: 9.02),
           KeyedSubtree(

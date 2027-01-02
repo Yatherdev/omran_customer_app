@@ -241,8 +241,8 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
                 child: Row(
                   children: [
                     const Icon(Icons.payments_outlined,
-                        size: 18, color: AppColors.warm),
-                    const SizedBox(width: 9),
+                        size: AppIconSize.base, color: AppColors.warm),
+                    const SizedBox(width: AppSpace.s9),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -251,7 +251,7 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
                             AppLocalizations.of(context).duePaymentBanner,
                             style: AppText.of(context).caption.copyWith(color: AppColors.warm),
                           ),
-                          const SizedBox(height: 2),
+                          const SizedBox(height: AppSpace.s2),
                           Text(
                             AppLocalizations.of(context).duePaymentAction(
                               AppFormats.of(AppLocalizations.of(context).localeName)
@@ -263,7 +263,7 @@ class _RequestOverviewState extends ConsumerState<RequestOverview> {
                       ),
                     ),
                     const Icon(Icons.chevron_right,
-                        size: 18, color: AppColors.warm),
+                        size: AppIconSize.base, color: AppColors.warm),
                   ],
                 ),
               ),

@@ -91,10 +91,10 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
         children: [
           IconButton(
             tooltip: l10n.closeQuote,
-            icon: const Icon(Icons.close, size: 22, color: AppColors.heading),
+            icon: const Icon(Icons.close, size: AppIconSize.xl, color: AppColors.heading),
             onPressed: () => Navigator.of(context).maybePop(),
           ),
-          const SizedBox(width: 2),
+          const SizedBox(width: AppSpace.s2),
           Expanded(
             child: Text(
               l10n.quote,
@@ -163,7 +163,7 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
     return Padding(
       // النقط على أرضية الصفحة، مش على الورقة: مسافة فوقها بتفصلها عن
       // حد الورقة اللي بتتقص عنده.
-      padding: const EdgeInsets.only(top: 18, bottom: 8),
+      padding: const EdgeInsets.only(top: AppSpace.s18, bottom: AppSpace.s8),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -171,7 +171,7 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
             Container(
               width: 6,
               height: 6,
-              margin: const EdgeInsets.symmetric(horizontal: 3),
+              margin: const EdgeInsets.symmetric(horizontal: AppSpace.s3),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: i == _page
@@ -228,7 +228,7 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
                         shape: BoxShape.circle,
                       ),
                     ),
-                    const SizedBox(width: 7),
+                    const SizedBox(width: AppSpace.s7),
                     Expanded(
                       child: Text(
                         l10n.countQuoteSeveral(data.count, data.index, f),
@@ -237,7 +237,7 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
                     ),
                   ],
                 ),
-              if (data.count > 1) const SizedBox(height: 6),
+              if (data.count > 1) const SizedBox(height: AppSpace.s6),
               Text(
                 data.count > 1
                     ? l10n.quoteApproveCancelsOthers(
@@ -252,14 +252,14 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
                 style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
               ),
               if (note != null) ...[
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpace.s8),
                 Text(
                   note,
                   style: AppText.of(context).caption.copyWith(color: noteColor),
                 ),
               ],
               if (!d.isApproved && !d.isCancelled) ...[
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpace.s2),
                 Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: TextButton(
@@ -269,7 +269,7 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
                           : '/quote/$_version/change',
                     ),
                     style: TextButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s4),
                       minimumSize: const Size(0, 34),
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
@@ -280,7 +280,7 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
                   ),
                 ),
               ],
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpace.s8),
               Row(
                 children: [
                   Expanded(
@@ -297,7 +297,7 @@ class _QuoteViewScreenState extends ConsumerState<QuoteViewScreen> {
                       onTap: canApprove ? () => _openConfirm(data) : null,
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpace.s8),
                   Expanded(
                     flex: 2,
                     child: _Button(

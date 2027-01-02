@@ -252,7 +252,7 @@ class _LegalLine extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.only(top: 9),
+            padding: const EdgeInsets.only(top: AppSpace.s9),
             child: Container(
               width: 4,
               height: 4,

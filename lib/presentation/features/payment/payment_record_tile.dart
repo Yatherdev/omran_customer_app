@@ -302,7 +302,7 @@ class _TileTextButton extends StatelessWidget {
         style: AppText.of(context).caption.copyWith(color: AppColors.primary),
       ),
       style: TextButton.styleFrom(
-        padding: const EdgeInsets.symmetric(vertical: 4),
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.s4),
         minimumSize: Size.zero,
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       ),

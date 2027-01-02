@@ -195,7 +195,7 @@ class _NoteBody extends StatelessWidget {
                   Text(note.title,
                       style: text.caption.copyWith(color: AppColors.muted).copyWith(
                         color: AppColors.heading)),
-                  const SizedBox(height: 1),
+                  const SizedBox(height: AppSpace.s1),
                   Text(note.meta, style: text.caption.copyWith(color: AppColors.muted)),
                 ],
               ),

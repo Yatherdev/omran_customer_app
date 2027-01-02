@@ -118,14 +118,14 @@ class _AuthFieldState extends State<AuthField> {
             children: [
               if (widget.prefixIcon != null) ...[
                 Container(
-                  padding: const EdgeInsets.all(9),
+                  padding: const EdgeInsets.all(AppSpace.s9),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: AppColors.primary.withValues(alpha: 0.12),
                   ),
                   child: Icon(
                     widget.prefixIcon,
-                    size: 24,
+                    size: AppIconSize.xxl,
                     color: AppColors.primary,
                   ),
                 ),

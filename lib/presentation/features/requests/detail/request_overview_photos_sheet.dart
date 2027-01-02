@@ -97,7 +97,7 @@ class _PhotosSheetState extends ConsumerState<_PhotosSheet> {
                   TextButton.icon(
                     onPressed: () =>
                         context.push('/request/$id/expert-notes'),
-                    icon: const Icon(Icons.sticky_note_2_outlined, size: 18),
+                    icon: const Icon(Icons.sticky_note_2_outlined, size: AppIconSize.base),
                     label: Text(AppLocalizations.of(context)
                         .expertNotesOnPhotos),
                     style:

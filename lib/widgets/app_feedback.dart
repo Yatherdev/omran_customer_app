@@ -37,9 +37,9 @@ class AppEmptyState extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (iconPaths != null)
-              AppIcon(iconPaths!, size: 48, color: AppColors.oak400)
+              AppIcon(iconPaths!, size: AppIconSize.display, color: AppColors.oak400)
             else
-              Icon(icon, size: 48, color: AppColors.oak400),
+              Icon(icon, size: AppIconSize.display, color: AppColors.oak400),
             const SizedBox(height: AppSpace.x3),
             Text(
               title,
@@ -119,7 +119,7 @@ class AppErrorState extends StatelessWidget {
               (f?.isOffline ?? false)
                   ? Icons.wifi_off_outlined
                   : Icons.cloud_off_outlined,
-              size: 48,
+              size: AppIconSize.display,
               color: AppColors.oak400,
             ),
             const SizedBox(height: AppSpace.x3),
@@ -224,7 +224,7 @@ class AppInlineError extends StatelessWidget {
         children: [
           Icon(
             failure.isOffline ? Icons.wifi_off_outlined : Icons.error_outline,
-            size: 18,
+            size: AppIconSize.base,
             color: AppColors.danger,
           ),
           const SizedBox(width: AppSpace.x2),

@@ -159,7 +159,7 @@ class _AppPhotoViewerState extends State<AppPhotoViewer> {
                     ),
                   ),
                   // نفس عرض زرار الإغلاق، فالعدّاد في نص الشاشة بالظبط.
-                  const SizedBox(width: 48),
+                  const SizedBox(width: AppSpace.s48),
                 ],
               ),
             ),

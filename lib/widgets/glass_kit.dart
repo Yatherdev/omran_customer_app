@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../core/formatters.dart';
 import 'app_glyphs.dart';
 import '../core/theme/theme.dart';
 

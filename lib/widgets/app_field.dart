@@ -41,13 +41,13 @@ class AppFieldDisplay extends StatelessWidget {
                 .copyWith(color: AppColors.muted)
                 .copyWith(color: AppColors.ink2),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: AppSpace.s2),
           Text(
             value,
             style: AppText.of(context).body.copyWith(color: AppColors.body),
           ),
           if (hint != null) ...[
-            const SizedBox(height: 2),
+            const SizedBox(height: AppSpace.s2),
             Text(
               hint!,
               style: AppText.of(context).caption
@@ -203,7 +203,7 @@ class AppMeasurementRow extends StatelessWidget {
                   label,
                   style: AppText.of(context).body.copyWith(color: AppColors.body),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpace.s2),
                 Row(
                   children: [
                     // السطر الصغير بيلف/بيتقصر بدل ما يزق «اختياري» برّه
@@ -243,8 +243,8 @@ class AppMeasurementRow extends StatelessWidget {
               decoration: const InputDecoration(
                 isDense: true,
                 contentPadding: EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 8,
+                  horizontal: AppSpace.s10,
+                  vertical: AppSpace.s8,
                 ),
                 hintText: '—',
               ),

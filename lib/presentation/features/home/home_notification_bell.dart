@@ -52,7 +52,7 @@ class HomeNotificationBell extends ConsumerWidget {
                         child: const Center(
                           child: Icon(
                             Icons.notifications_none,
-                            size: 20,
+                            size: AppIconSize.lg,
                             color: AppColors.heading,
                           ),
                         ),
@@ -68,7 +68,7 @@ class HomeNotificationBell extends ConsumerWidget {
                       child: Container(
                         constraints: const BoxConstraints(minWidth: _badge),
                         height: _badge,
-                        padding: const EdgeInsets.symmetric(horizontal: 3),
+                        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s3),
                         alignment: Alignment.center,
                         decoration: const BoxDecoration(
                           color: AppColors.brandOrange,

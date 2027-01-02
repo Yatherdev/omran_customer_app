@@ -67,7 +67,7 @@ class HomeCurrentRequestCard extends StatelessWidget {
                 height: 34,
                 decoration: BoxDecoration(
                   color: AppColors.oak100,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadius.banner),
                 ),
                 child: const Icon(
                   Icons.assignment_outlined,
@@ -97,11 +97,11 @@ class HomeCurrentRequestCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppSpace.x2,
-                  vertical: 4,
+                  vertical: AppSpace.s4,
                 ),
                 decoration: BoxDecoration(
                   color: AppColors.sage100,
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(AppRadius.chip),
                 ),
                 child: Text(
                   requestStatusLabelL10n(AppLocalizations.of(context), status),
@@ -158,7 +158,7 @@ class _StepProgress extends StatelessWidget {
             Expanded(
               child: Container(
                 height: 3,
-                margin: const EdgeInsets.only(bottom: 18),
+                margin: const EdgeInsets.only(bottom: AppSpace.s18),
                 decoration: BoxDecoration(
                   color: i <= currentStage
                       ? AppColors.sage600
@@ -207,7 +207,7 @@ class _StepProgress extends StatelessWidget {
                         ),
                 ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: AppSpace.s4),
               SizedBox(
                 width: 74,
                 child: Text(

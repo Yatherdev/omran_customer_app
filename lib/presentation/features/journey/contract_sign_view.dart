@@ -145,7 +145,7 @@ class ContractSignView extends StatelessWidget {
                       Text(AppLocalizations.of(context).orderSummary, style: AppText.of(context).cardTitle.copyWith(color: AppColors.heading)),
                       if (quoteRef != null && quoteRef!.isNotEmpty)
                         Padding(
-                          padding: const EdgeInsets.only(top: 2),
+                          padding: const EdgeInsets.only(top: AppSpace.s2),
                           child: Text(AppLocalizations.of(context).quoteRefLabel(omranIsolate(quoteRef!)),
                               style: AppText.of(context).caption.copyWith(color: AppColors.muted)),
                         ),

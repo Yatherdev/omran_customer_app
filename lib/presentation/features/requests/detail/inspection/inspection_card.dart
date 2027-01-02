@@ -272,7 +272,7 @@ class _InspectionCardState extends ConsumerState<InspectionCard> {
           for (var i = 0; i < steps.length; i++)
             Padding(
               padding: EdgeInsets.only(
-                bottom: i == steps.length - 1 ? 0 : AppSpace.s12,
+                bottom: i == steps.length - AppSpace.s1 ? 0 : AppSpace.s12,
               ),
               child: _InspectionStep(index: i + 1, label: steps[i]),
             ),

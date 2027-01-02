@@ -43,7 +43,7 @@ class PaidProgressBar extends StatelessWidget {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: showLabel ? AppColors.inputFill : AppColors.barTrack,
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(AppRadius.row),
                   ),
                 ),
               ),
@@ -55,7 +55,7 @@ class PaidProgressBar extends StatelessWidget {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: AppColors.primary,
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(AppRadius.row),
                   ),
                 ),
               ),
@@ -63,7 +63,7 @@ class PaidProgressBar extends StatelessWidget {
                 Center(
                   // النسبة على خلفية بيضا صغيرة عشان تتقرا فوق الجزء المدفوع وفوق الفاضي.
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8),
                     decoration: BoxDecoration(
                       color: AppColors.surface,
                       borderRadius: BorderRadius.circular(8),

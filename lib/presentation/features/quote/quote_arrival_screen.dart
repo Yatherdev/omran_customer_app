@@ -124,17 +124,17 @@ class _QuoteArrivalScreenState extends ConsumerState<QuoteArrivalScreen> {
                     l10n.newQuoteArrived,
                     style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: AppSpace.s6),
                   Text(
                     l10n.quoteReadyToReview,
                     style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpace.s8),
                   Text(
                     l10n.quoteArrivalIntro,
                     style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AppSpace.s14),
                   QuoteCard(
                     child: Column(
                       children: [
@@ -160,13 +160,13 @@ class _QuoteArrivalScreenState extends ConsumerState<QuoteArrivalScreen> {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: AppSpace.s12),
                         const Divider(
                           height: 1,
                           thickness: 1,
                           color: AppColors.rowLine,
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: AppSpace.s10),
                         QuoteRow(
                           label: l10n.theRoom,
                           value: d.roomName.isEmpty
@@ -197,7 +197,7 @@ class _QuoteArrivalScreenState extends ConsumerState<QuoteArrivalScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpace.s12),
                   QuoteCard(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -206,13 +206,13 @@ class _QuoteArrivalScreenState extends ConsumerState<QuoteArrivalScreen> {
                           label: l10n.quoteTotal,
                           amount: d.total,
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: AppSpace.s10),
                         const Divider(
                           height: 1,
                           thickness: 1,
                           color: AppColors.rowLine,
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: AppSpace.s4),
                         if (d.hasSplit)
                           QuotePaymentStages(
                             firstPercent: d.payFirstPercent,
@@ -232,7 +232,7 @@ class _QuoteArrivalScreenState extends ConsumerState<QuoteArrivalScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpace.s12),
                   QuoteCard(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -241,7 +241,7 @@ class _QuoteArrivalScreenState extends ConsumerState<QuoteArrivalScreen> {
                           l10n.whatYouCanDoHere,
                           style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
                         ),
-                        SizedBox(height: 10),
+                        SizedBox(height: AppSpace.s10),
                         _ActionHint(
                           icon: Icons.receipt_long_outlined,
                           text: l10n.arrivalHint1,
@@ -280,7 +280,7 @@ class _QuoteArrivalScreenState extends ConsumerState<QuoteArrivalScreen> {
                             : '/quote/$versionId',
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpace.s2),
                     QuoteGhostButton(
                       label: l10n.notNow,
                       onTap: () => context.pop(),
@@ -310,11 +310,11 @@ class _ActionHint extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.only(bottom: last ? 0 : 10),
+      padding: EdgeInsets.only(bottom: last ? 0 : AppSpace.s10),
       child: Row(
         children: [
           Icon(icon, size: 15, color: AppColors.accent),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpace.s8),
           Expanded(
             child: Text(
               text,

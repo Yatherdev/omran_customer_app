@@ -126,7 +126,7 @@ class _MyComplaintsState extends ConsumerState<_MyComplaints> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: AppSpace.s4),
                 Text(
                   c['description'] as String? ?? '',
                   style: AppText.of(
@@ -135,7 +135,7 @@ class _MyComplaintsState extends ConsumerState<_MyComplaints> {
                   maxLines: 2,
                 ),
                 if ((c['staff_note'] as String?)?.isNotEmpty ?? false) ...[
-                  const SizedBox(height: 6),
+                  const SizedBox(height: AppSpace.s6),
                   Text(
                     AppLocalizations.of(context)
                         .complaintTeamReply('${c['staff_note']}'),
@@ -156,7 +156,7 @@ class _MyComplaintsState extends ConsumerState<_MyComplaints> {
                           onPressed: () => _respond(c['id'] as String, true),
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: AppSpace.s8),
                       Expanded(
                         child: AppButtonSecondary(
                           label:

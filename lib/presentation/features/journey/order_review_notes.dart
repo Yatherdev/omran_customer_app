@@ -14,7 +14,7 @@ class _ReviewerCard extends StatelessWidget {
     final date = f.date(review['reviewed_at'] as String?);
     final time = f.time(review['reviewed_at'] as String?);
     return AppCard(
-      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s13, vertical: AppSpace.s10),
       child: Row(
         children: [
           CircleAvatar(
@@ -27,7 +27,7 @@ class _ReviewerCard extends StatelessWidget {
                   .copyWith(color: AppColors.onAccent),
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: AppSpace.s10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -111,7 +111,7 @@ class _NoteLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 7),
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.s7),
       child: Text(
         text,
         style: AppText.of(context).caption
@@ -190,7 +190,7 @@ class _RoomBlock extends StatelessWidget {
                   color: AppColors.primary,
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpace.s8),
               Expanded(
                 child: Text(
                   name,
@@ -222,7 +222,7 @@ class _RoomBlock extends StatelessWidget {
                   ),
                   child: const Icon(Icons.check, size: 13, color: Colors.white),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpace.s8),
                 Expanded(
                   child: Text(
                     AppLocalizations.of(context).expertReviewedLine(lineName),
@@ -306,7 +306,7 @@ class _RoomNoteState extends ConsumerState<_RoomNote> {
   Widget build(BuildContext context) {
     final body = widget.note['body'] as String? ?? '';
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 7),
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.s7),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -345,7 +345,7 @@ class _RoomNoteState extends ConsumerState<_RoomNote> {
             ),
           ),
           if (_editing) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.s8),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -357,7 +357,7 @@ class _RoomNoteState extends ConsumerState<_RoomNote> {
                     onChanged: (_) => setState(() {}),
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpace.s8),
                 AppButton(
                   label: AppLocalizations.of(context).reviewSaveNote,
                   expand: false,
@@ -367,13 +367,13 @@ class _RoomNoteState extends ConsumerState<_RoomNote> {
               ],
             ),
           ] else if (_hasReply) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.s8),
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.s10, vertical: AppSpace.s8),
               decoration: BoxDecoration(
                 color: AppColors.inputFill,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppRadius.banner),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -384,7 +384,7 @@ class _RoomNoteState extends ConsumerState<_RoomNote> {
                         .copyWith(color: AppColors.muted)
                         .copyWith(color: AppColors.labelSection),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: AppSpace.s2),
                   Text(
                     _reply!['body'] as String? ?? '',
                     style: AppText.of(context).caption

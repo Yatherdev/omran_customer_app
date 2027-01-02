@@ -237,7 +237,7 @@ class _ComplaintScreenState extends ConsumerState<ComplaintScreen> {
                     padding: const EdgeInsets.all(AppSpace.x3),
                     decoration: BoxDecoration(
                       color: AppColors.oak100,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppRadius.banner),
                     ),
                     child: Text(
                       AppLocalizations.of(context).complaintLinkedToOrder,

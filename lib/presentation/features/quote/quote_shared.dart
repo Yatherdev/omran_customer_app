@@ -33,7 +33,7 @@ class QuoteCard extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.control),
         border: Border.all(color: AppColors.sheetBorder),
       ),
       child: child,
@@ -68,7 +68,7 @@ class QuoteRow extends StatelessWidget {
       children: [
         if (divider)
           const Padding(
-            padding: EdgeInsets.symmetric(vertical: 9),
+            padding: EdgeInsets.symmetric(vertical: AppSpace.s9),
             child: Divider(height: 1, thickness: 1, color: AppColors.rowLine),
           ),
         Row(
@@ -84,7 +84,7 @@ class QuoteRow extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: AppSpace.s10),
             Text(
               value,
               textAlign: TextAlign.start,
@@ -130,7 +130,7 @@ class QuoteAmountBlock extends StatelessWidget {
             color: AppColors.quietText,
           ),
         ),
-        const SizedBox(height: 2),
+        const SizedBox(height: AppSpace.s2),
         // قاعدة المبلغ: رقم + مسافة غير قابلة للكسر + «ج.م» في نص واحد،
         // فمستحيل ينفصلوا على سطرين. FittedBox بيصغّرهم لو الكارت ضيق.
         FittedBox(
@@ -197,7 +197,7 @@ class QuoteChip extends StatelessWidget {
         border = AppColors.quietLine;
     }
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s9, vertical: AppSpace.s4),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(8),
@@ -212,7 +212,7 @@ class QuoteChip extends StatelessWidget {
               height: 5,
               decoration: BoxDecoration(shape: BoxShape.circle, color: fg),
             ),
-            const SizedBox(width: 5),
+            const SizedBox(width: AppSpace.s5),
           ],
           Text(
             label,
@@ -297,7 +297,7 @@ class QuoteGhostButton extends StatelessWidget {
       width: double.infinity,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.banner),
         child: Center(
           child: Text(
             label,
@@ -326,7 +326,7 @@ class QuoteTextLink extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.s6, horizontal: AppSpace.s2),
         child: Text(
           label,
           style: TextStyle(
@@ -352,10 +352,10 @@ class QuoteNoteBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s10),
       decoration: BoxDecoration(
         color: AppColors.warningTint,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppRadius.row),
       ),
       child: Row(
         children: [
@@ -364,7 +364,7 @@ class QuoteNoteBar extends StatelessWidget {
             size: 15,
             color: AppColors.warning,
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpace.s8),
           Expanded(
             child: Text(
               text,
@@ -394,7 +394,7 @@ class QuoteSteps extends StatelessWidget {
       children: [
         for (var i = 0; i < items.length; i++)
           Padding(
-            padding: EdgeInsets.only(top: i == 0 ? 0 : 10),
+            padding: EdgeInsets.only(top: i == 0 ? 0 : AppSpace.s10),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -422,10 +422,10 @@ class QuoteSteps extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 9),
+                const SizedBox(width: AppSpace.s9),
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.only(top: 1),
+                    padding: const EdgeInsets.only(top: AppSpace.s1),
                     child: Text(
                       items[i],
                       style: TextStyle(
@@ -453,7 +453,7 @@ class QuoteLoading extends StatelessWidget {
   Widget build(BuildContext context) {
     return const Center(
       child: Padding(
-        padding: EdgeInsets.all(40),
+        padding: EdgeInsets.all(AppSpace.s40),
         child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary),
       ),
     );
@@ -469,7 +469,7 @@ class QuoteErrorView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(AppSpace.s24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -483,7 +483,7 @@ class QuoteErrorView extends StatelessWidget {
                 color: AppColors.heading,
               ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpace.s10),
             TextButton(
               onPressed: onRetry,
               child: Text(AppLocalizations.of(context).retry),
@@ -546,7 +546,7 @@ class QuotePaymentStages extends StatelessWidget {
       children: [
         for (var i = 0; i < rows.length; i++)
           Container(
-            padding: const EdgeInsets.symmetric(vertical: 9),
+            padding: const EdgeInsets.symmetric(vertical: AppSpace.s9),
             decoration: BoxDecoration(
               border: i == rows.length - 1
                   ? null
@@ -574,7 +574,7 @@ class QuotePaymentStages extends StatelessWidget {
                               ),
                             ),
                           ),
-                          const SizedBox(width: 6),
+                          const SizedBox(width: AppSpace.s6),
                           Text(
                             quotePercent(
                               AppFormats.of(
@@ -592,7 +592,7 @@ class QuotePaymentStages extends StatelessWidget {
                         ],
                       ),
                       if (rows[i].no == dueNow) ...[
-                        const SizedBox(height: 4),
+                        const SizedBox(height: AppSpace.s4),
                         QuoteChip(
                           label: AppLocalizations.of(context).dueNowLabel,
                           tone: QuoteChipTone.ok,
@@ -602,7 +602,7 @@ class QuotePaymentStages extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: AppSpace.s10),
                 Text(
                   quoteMoney(
                     AppFormats.of(AppLocalizations.of(context).localeName),

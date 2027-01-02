@@ -32,7 +32,7 @@ class _ComplaintPhotos extends StatelessWidget {
               Stack(
                 children: [
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadius.banner),
                     // معاينة محلية: الصورة على الجهاز مش على الشبكة.
                     child: Image.file(
                       File(previews[i]),
@@ -56,10 +56,10 @@ class _ComplaintPhotos extends StatelessWidget {
                           color: AppColors.clay700,
                           shape: BoxShape.circle,
                         ),
-                        padding: const EdgeInsets.all(2),
+                        padding: const EdgeInsets.all(AppSpace.s2),
                         child: const Icon(
                           Icons.close,
-                          size: 14,
+                          size: AppIconSize.sm,
                           color: AppColors.white,
                         ),
                       ),
@@ -78,7 +78,7 @@ class _ComplaintPhotos extends StatelessWidget {
                       color: AppColors.oak400,
                       style: BorderStyle.solid,
                     ),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadius.banner),
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -115,10 +115,10 @@ class _OptionalChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
       decoration: BoxDecoration(
         color: AppColors.oak100,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.banner),
       ),
       child: Text(
         AppLocalizations.of(context).optional,

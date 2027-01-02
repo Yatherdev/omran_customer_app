@@ -285,7 +285,7 @@ class ContractDocument extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _Head(data: d),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.s8),
             Container(height: 0.94, color: AppColors.primary),
             const SizedBox(height: 9.02),
             _SectionLabel(text: l10n.docPartiesSection),
@@ -350,7 +350,7 @@ class _Head extends StatelessWidget {
                   height: 30,
                   fit: BoxFit.contain,
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: AppSpace.s4),
                 Text(
                   data.companyName,
                   maxLines: 1,
@@ -363,7 +363,7 @@ class _Head extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpace.s12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
@@ -371,13 +371,13 @@ class _Head extends StatelessWidget {
                 children: [
                   _metaLine(context, l10n.docContractNumber,
                       data.number.isEmpty ? '—' : ltrIsolate(data.number)),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: AppSpace.s4),
                   _metaLine(
                       context,
                       l10n.dateLabel,
                       _date(formats, data.issuedAt?.toIso8601String())),
                   if (data.orderNumber.isNotEmpty) ...[
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppSpace.s4),
                     _metaLine(
                         context, l10n.orderNumber, ltrIsolate(data.orderNumber)),
                   ],
@@ -386,11 +386,11 @@ class _Head extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.s12),
         Row(
           children: [
             const Expanded(child: _TitleRule()),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpace.s12),
             Text(
               l10n.docExecutionContract,
               style: TextStyle(
@@ -401,7 +401,7 @@ class _Head extends StatelessWidget {
                 color: AppColors.primary,
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpace.s12),
             const Expanded(child: _TitleRule()),
           ],
         ),
@@ -423,7 +423,7 @@ class _Head extends StatelessWidget {
       textDirection: Directionality.of(context),
       children: [
         Text(label, maxLines: 1, style: _meta(context)),
-        const SizedBox(width: 4),
+        const SizedBox(width: AppSpace.s4),
         Flexible(
           child: Text(
             value,
@@ -464,7 +464,7 @@ class _SectionLabel extends StatelessWidget {
             color: AppColors.heading,
           ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: AppSpace.s8),
         Expanded(child: Container(height: 0.94, color: AppColors.rowLine)),
       ],
     );
@@ -489,13 +489,13 @@ class _Parties extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(child: _head(context, l10n.docPartyFirst)),
-            const SizedBox(width: 24),
+            const SizedBox(width: AppSpace.s24),
             Expanded(child: _head(context, l10n.docPartySecond)),
           ],
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: AppSpace.s4),
         Container(height: 0.94, color: AppColors.rowLine),
-        const SizedBox(height: 2),
+        const SizedBox(height: AppSpace.s2),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -514,7 +514,7 @@ class _Parties extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 24),
+            const SizedBox(width: AppSpace.s24),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -555,7 +555,7 @@ class _Parties extends StatelessWidget {
   }) {
     final v = value.trim();
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 5),
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.s5),
       decoration: const BoxDecoration(
         border: Border(
             bottom: BorderSide(color: AppColors.sheetBorder, width: 0.4)),
@@ -578,7 +578,7 @@ class _Parties extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpace.s8),
           Expanded(
             child: v.isEmpty
                 ? Text(
@@ -646,7 +646,7 @@ class _Facts extends StatelessWidget {
   Widget _row(BuildContext context, String label, String value) {
     final v = value.trim();
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 5),
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.s5),
       decoration: const BoxDecoration(
         border: Border(
             bottom: BorderSide(color: AppColors.sheetBorder, width: 0.4)),
@@ -665,7 +665,7 @@ class _Facts extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpace.s8),
           Expanded(
             child: Text(
               v.isEmpty ? '—' : v,
@@ -719,7 +719,7 @@ class _Items extends StatelessWidget {
         Container(height: 0.94, color: AppColors.sheetBorder),
         for (var i = 0; i < lines.length; i++)
           Container(
-            padding: const EdgeInsets.symmetric(vertical: 6),
+            padding: const EdgeInsets.symmetric(vertical: AppSpace.s6),
             decoration: BoxDecoration(
               border: i == lines.length - 1
                   ? null
@@ -896,7 +896,7 @@ class _Money extends StatelessWidget {
     final percent =
         p.percent != null ? ' (${formats.percent(p.percent)})' : '';
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.s6),
       decoration: BoxDecoration(
         border: last
             ? null
@@ -954,7 +954,7 @@ class _Money extends StatelessWidget {
     bool last = false,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.s6),
       decoration: BoxDecoration(
         border: last
             ? null
@@ -1047,7 +1047,7 @@ class _Signatures extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 24),
+            const SizedBox(width: AppSpace.s24),
             // العميل
             Expanded(
               child: Column(
@@ -1124,7 +1124,7 @@ class _Stamp extends StatelessWidget {
   Widget build(BuildContext context) {
     final ink = signed ? AppColors.primary : AppColors.warning;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s10, vertical: AppSpace.s5),
       decoration: BoxDecoration(
         border: Border.all(color: ink, width: 1.4),
         borderRadius: BorderRadius.circular(2),
@@ -1143,7 +1143,7 @@ class _Stamp extends StatelessWidget {
               color: ink,
             ),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: AppSpace.s2),
           Text(
             ltrIsolate(number.isEmpty ? '—' : number),
             style: TextStyle(

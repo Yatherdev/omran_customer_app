@@ -20,7 +20,7 @@ class AppChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.chipSquare),
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s11, vertical: AppSpace.s7),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppRadius.chipSquare),
             border: Border.all(color: selected ? AppColors.primary : AppColors.inputBorder, width: 1.5),
@@ -70,7 +70,7 @@ class AppPill extends StatelessWidget {
         border = AppColors.inputBorder;
     }
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s7, vertical: AppSpace.s2),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(AppRadius.chip),

@@ -52,7 +52,7 @@ class ChatHeader extends ConsumerWidget {
                   ).sectionTitle.copyWith(color: AppColors.heading),
                 ),
                 if (parts.isNotEmpty) ...[
-                  const SizedBox(height: 2),
+                  const SizedBox(height: AppSpace.s2),
                   Text(
                     parts.join(' · '),
                     textAlign: TextAlign.center,
@@ -130,7 +130,7 @@ class ChatCircleButton extends StatelessWidget {
         child: SizedBox(
           width: 42,
           height: 42,
-          child: Icon(icon, size: 20, color: AppColors.heading),
+          child: Icon(icon, size: AppIconSize.lg, color: AppColors.heading),
         ),
       ),
     );

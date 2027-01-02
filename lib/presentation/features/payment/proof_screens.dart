@@ -108,7 +108,7 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
         iconTheme: const IconThemeData(color: AppColors.heading),
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpace.s16),
         children: [
           GestureDetector(
             onTap: _pick,
@@ -128,17 +128,17 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
                       children: [
                         Icon(
                           Icons.add_a_photo_outlined,
-                          size: 28,
+                          size: AppIconSize.xxxl,
                           color: AppColors.accent,
                         ),
-                        SizedBox(height: 8),
+                        SizedBox(height: AppSpace.s8),
                         Text(
                           AppLocalizations.of(context).tapToUploadTransfer,
                           style: AppText.of(
                             context,
                           ).caption.copyWith(color: AppColors.heading),
                         ),
-                        SizedBox(height: 4),
+                        SizedBox(height: AppSpace.s4),
                         Text(
                           AppLocalizations.of(context).oneImageOnly,
                           style: AppText.of(
@@ -186,7 +186,7 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
                               ),
                               child: const Icon(
                                 Icons.close,
-                                size: 14,
+                                size: AppIconSize.sm,
                                 color: AppColors.surface,
                               ),
                             ),
@@ -196,14 +196,14 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
                     ],
                   ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpace.s16),
           Text(
             AppLocalizations.of(context).transferRefOptional,
             style: AppText.of(
               context,
             ).caption.copyWith(color: AppColors.quietText),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpace.s6),
           TextField(
             controller: _refController,
             keyboardType: TextInputType.number,
@@ -212,21 +212,21 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
               filled: true,
               fillColor: AppColors.surface,
               contentPadding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 12,
+                horizontal: AppSpace.s12,
+                vertical: AppSpace.s12,
               ),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(11),
+                borderRadius: BorderRadius.circular(AppRadius.thumb),
                 borderSide: const BorderSide(color: AppColors.quietLine),
               ),
               enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(11),
+                borderRadius: BorderRadius.circular(AppRadius.thumb),
                 borderSide: const BorderSide(color: AppColors.quietLine),
               ),
             ),
           ),
           if (_error != null) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.s8),
             Text(
               _error!,
               style: AppText.of(
@@ -234,7 +234,7 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
               ).caption.copyWith(color: AppColors.deepError),
             ),
           ],
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSpace.s24),
         ],
       ),
       bottomNavigationBar: SafeArea(
@@ -253,7 +253,7 @@ class _PaymentProofScreenState extends ConsumerState<PaymentProofScreen> {
                 backgroundColor: AppColors.primary,
                 disabledBackgroundColor: AppColors.sheetBorder,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(AppRadius.control),
                 ),
               ),
               child: _busy

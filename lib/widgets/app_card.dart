@@ -8,7 +8,7 @@ class AppCard extends StatelessWidget {
     super.key,
     required this.child,
     this.flat = false,
-    this.padding = const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+    this.padding = const EdgeInsets.symmetric(horizontal: AppSpace.s14, vertical: AppSpace.s12),
     this.onTap,
     this.borderColor,
     this.fillColor,
@@ -81,7 +81,7 @@ class AppDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: verticalPadding / 2),
+      padding: EdgeInsets.symmetric(vertical: verticalPadding / AppSpace.s2),
       child: const Divider(height: 1, color: AppColors.divider),
     );
   }

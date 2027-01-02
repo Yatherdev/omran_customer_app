@@ -276,7 +276,7 @@ class _BackCircle extends StatelessWidget {
           // chevron_left في Flutter أصلاً matchTextDirection، فبيقلب لوحده في
           // العربي. أي قلب يدوي هنا هيقلبه مرتين ويرجّعه غلط.
           child: const Icon(Icons.chevron_left,
-              size: 20, color: AppColors.heading),
+              size: AppIconSize.lg, color: AppColors.heading),
         ),
       ),
     );

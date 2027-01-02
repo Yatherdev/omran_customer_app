@@ -31,7 +31,7 @@ class AppNoteCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s10, vertical: AppSpace.s9),
       decoration: BoxDecoration(
         color: AppColors.paper,
         borderRadius: BorderRadius.circular(AppRadius.noteCard),
@@ -58,7 +58,7 @@ class AppNoteCard extends StatelessWidget {
                     top: 3,
                     right: 3,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s5, vertical: AppSpace.s1),
                       decoration: BoxDecoration(
                         color: AppColors.badge,
                         borderRadius: BorderRadius.circular(AppRadius.chip),
@@ -74,13 +74,13 @@ class AppNoteCard extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: 9),
+          const SizedBox(width: AppSpace.s9),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(l10n.photoNumber(AppFormats.of(l10n.localeName).digits(number)), style: AppText.of(context).cardTitle),
-                const SizedBox(height: 3),
+                const SizedBox(height: AppSpace.s3),
                 AppTextField(
                   controller: controller,
                   hint: l10n.writeYourNote,

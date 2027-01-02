@@ -156,7 +156,7 @@ class CounterRow extends StatelessWidget {
       constraints: BoxConstraints(minHeight: height),
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpace.rowPadH,
-        vertical: 6,
+        vertical: AppSpace.s6,
       ),
       decoration: BoxDecoration(
         color: AppColors.rowFill,

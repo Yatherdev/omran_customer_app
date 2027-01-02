@@ -135,7 +135,7 @@ class ProofReviewScreen extends ConsumerWidget {
       ),
       body: Center(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 32),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s32),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -148,11 +148,11 @@ class ProofReviewScreen extends ConsumerWidget {
                 ),
                 child: const Icon(
                   Icons.schedule,
-                  size: 24,
+                  size: AppIconSize.xxl,
                   color: AppColors.accent,
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: AppSpace.s20),
               Text(
                 payment.method == 'cash_at_workshop'
                     ? AppLocalizations.of(context).cashRegistered
@@ -163,7 +163,7 @@ class ProofReviewScreen extends ConsumerWidget {
                   context,
                 ).pageTitle.copyWith(color: AppColors.heading),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpace.s8),
               Text(
                 payment.method == 'cash_at_workshop'
                     ? AppLocalizations.of(context).cashAtPickup
@@ -181,7 +181,7 @@ class ProofReviewScreen extends ConsumerWidget {
                   context,
                 ).caption.copyWith(color: AppColors.quietText),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpace.s24),
               PaymentCard(
                 child: Column(
                   children: [
@@ -208,7 +208,7 @@ class ProofReviewScreen extends ConsumerWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpace.s24),
               SizedBox(
                 width: double.infinity,
                 height: 48,
@@ -217,7 +217,7 @@ class ProofReviewScreen extends ConsumerWidget {
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(AppRadius.control),
                     ),
                   ),
                   child: Text(
@@ -229,7 +229,7 @@ class ProofReviewScreen extends ConsumerWidget {
                 ),
               ),
               if (whatsapp.isNotEmpty) ...[
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpace.s12),
                 TextButton(
                   onPressed: () => launchUrl(
                     Uri.parse('https://wa.me/$whatsapp'),
@@ -260,7 +260,7 @@ class _SummaryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.s10),
       child: Row(
         children: [
           Text(

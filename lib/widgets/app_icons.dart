@@ -83,7 +83,7 @@ class AppSectionIcon extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.iconSquare),
         border: Border.all(color: AppColors.iconSquareBorder),
       ),
-      child: Center(child: AppIcon(paths, size: 16)),
+      child: Center(child: AppIcon(paths, size: AppIconSize.md)),
     );
   }
 }

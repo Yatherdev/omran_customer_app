@@ -53,7 +53,7 @@ class AppSectionCard extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(height: 7),
+          const SizedBox(height: AppSpace.s7),
           Text(
             title,
             textAlign: TextAlign.center,
@@ -61,7 +61,7 @@ class AppSectionCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: AppText.of(context).cardTitle,
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: AppSpace.s2),
           Text(
             caption,
             textAlign: TextAlign.center,
@@ -94,7 +94,7 @@ class AppSectionGrid extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(child: children[i]),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpace.s8),
               Expanded(
                 child: hasPair ? children[i + 1] : const SizedBox.shrink(),
               ),
@@ -108,7 +108,7 @@ class AppSectionGrid extends StatelessWidget {
       children: [
         for (var r = 0; r < rows.length; r++)
           Padding(
-            padding: EdgeInsets.only(bottom: r == rows.length - 1 ? 0 : 8),
+            padding: EdgeInsets.only(bottom: r == rows.length - AppSpace.s1 ? 0 : AppSpace.s8),
             child: rows[r],
           ),
       ],

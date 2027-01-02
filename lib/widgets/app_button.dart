@@ -46,7 +46,7 @@ class AppButton extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (icon != null) ...[
-                        Icon(icon, size: 18, color: _enabled ? AppColors.onAccent : AppColors.ink3),
+                        Icon(icon, size: AppIconSize.base, color: _enabled ? AppColors.onAccent : AppColors.ink3),
                         const SizedBox(width: AppSpace.x2),
                       ],
                       Flexible(

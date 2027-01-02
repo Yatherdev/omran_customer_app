@@ -335,7 +335,7 @@ class _AuthToastOverlayState extends State<_AuthToastOverlay>
                       filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 12),
+                            horizontal: AppSpace.s14, vertical: AppSpace.s12),
                         decoration: BoxDecoration(
                           color: AppColors.authNoticeBg,
                           borderRadius: BorderRadius.circular(18),
@@ -368,7 +368,7 @@ class _AuthToastOverlayState extends State<_AuthToastOverlay>
                                 color: accent,
                               ),
                             ),
-                            const SizedBox(width: 10),
+                            const SizedBox(width: AppSpace.s10),
                             Flexible(
                               child: Text(
                                 widget.message,

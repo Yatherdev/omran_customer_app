@@ -60,9 +60,9 @@ class ReceiptsScreen extends ConsumerWidget {
                   total: receipts.fold<double>(0, (a, b) => a + b.amountEgp),
                   count: receipts.length,
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: AppSpace.s14),
                 for (var i = 0; i < receipts.length; i++) ...[
-                  if (i > 0) const SizedBox(height: 10),
+                  if (i > 0) const SizedBox(height: AppSpace.s10),
                   _ReceiptCard(row: receipts[i]),
                 ],
               ],
@@ -103,13 +103,13 @@ class _Summary extends StatelessWidget {
             textAlign: TextAlign.start,
             style: text.caption.copyWith(color: AppColors.primary),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: AppSpace.s2),
           Text(
             AppFormats.of(AppLocalizations.of(context).localeName).egp(total),
             textAlign: TextAlign.start,
             style: text.pageTitle.copyWith(color: AppColors.heading),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpace.s4),
           Text(
             '${AppFormats.of(AppLocalizations.of(context).localeName).digits(count)} '
             '${count == 1 ? AppLocalizations.of(context).receiptsCountOne : AppLocalizations.of(context).receiptsCountMany}',
@@ -159,7 +159,7 @@ class _ReceiptCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 3),
+                    const SizedBox(height: AppSpace.s3),
                     Text(
                       AppFormats.of(
                         AppLocalizations.of(context).localeName,
@@ -171,16 +171,16 @@ class _ReceiptCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpace.s8),
               Text(
                 AppFormats.of(
                   AppLocalizations.of(context).localeName,
                 ).egp(row.amountEgp),
                 style: text.cardTitle.copyWith(color: AppColors.heading),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppSpace.s10),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s3),
                 decoration: BoxDecoration(
                   color: AppColors.deepSuccess.withValues(alpha: 0.10),
                   borderRadius: BorderRadius.circular(AppRadius.row),
@@ -205,7 +205,7 @@ class _EmptyReceipts extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s20, vertical: AppSpace.s28),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.card),

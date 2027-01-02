@@ -270,7 +270,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       // اتجاه التقدّم جوه سكشن «المزيد».
                       const Icon(
                         Icons.chevron_right,
-                        size: 16,
+                        size: AppIconSize.md,
                         color: AppColors.body,
                       ),
                     ],

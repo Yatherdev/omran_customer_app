@@ -9,7 +9,7 @@ class _SheetHandle extends StatelessWidget {
       child: Container(
         width: context.sizes.d(9.4 * Sizes.designWidth / 100).clamp(30, 40),
         height: 4,
-        margin: const EdgeInsets.only(top: 10, bottom: 4),
+        margin: const EdgeInsets.only(top: AppSpace.s10, bottom: AppSpace.s4),
         decoration: BoxDecoration(
           color: AppColors.border2,
           borderRadius: BorderRadius.circular(2),
@@ -33,7 +33,7 @@ class _SheetHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s20),
       child: Row(
         children: [
           Expanded(
@@ -45,7 +45,7 @@ class _SheetHeader extends StatelessWidget {
                   title,
                   style: AppText.of(context).caption.copyWith(color: AppColors.ink),
                 ),
-                const SizedBox(height: 3),
+                const SizedBox(height: AppSpace.s3),
                 Text(
                   subtitle,
                   style: AppText.of(context).caption.copyWith(color: AppColors.ink2),
@@ -62,7 +62,7 @@ class _SheetHeader extends StatelessWidget {
                 color: AppColors.paper,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.close, size: 16, color: AppColors.primary),
+              child: const Icon(Icons.close, size: AppIconSize.md, color: AppColors.primary),
             ),
           ),
         ],
@@ -165,9 +165,9 @@ class _RoomsStripState extends State<_RoomsStrip> {
                   size: _iconSize,
                   color: selected ? cs.onPrimary : cs.onSurfaceVariant,
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: AppSpace.s6),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpace.s4),
                   child: Text(
                     widget.rooms[i],
                     maxLines: 1,
@@ -231,7 +231,7 @@ class _FieldsGrid extends StatelessWidget {
       children: [
         for (final line in lines)
           Container(
-            padding: const EdgeInsets.only(top: 9, bottom: 10),
+            padding: const EdgeInsets.only(top: AppSpace.s9, bottom: AppSpace.s10),
             decoration: const BoxDecoration(
               border: Border(bottom: BorderSide(color: AppColors.divider)),
             ),
@@ -239,7 +239,7 @@ class _FieldsGrid extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 for (var i = 0; i < line.length; i++) ...[
-                  if (i > 0) const SizedBox(width: 16),
+                  if (i > 0) const SizedBox(width: AppSpace.s16),
                   Expanded(child: _cell(context, line[i])),
                 ],
               ],
@@ -260,7 +260,7 @@ class _FieldsGrid extends StatelessWidget {
           spec.label,
           style: AppText.of(context).caption.copyWith(color: AppColors.ink2),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: AppSpace.s4),
         Text(
           spec.value,
           style: AppText.of(context).caption.copyWith(color: empty ? AppColors.ink3 : AppColors.ink),
@@ -278,7 +278,7 @@ class _SheetNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s14, vertical: AppSpace.s11),
       decoration: BoxDecoration(
         color: AppColors.accentSoft,
         borderRadius: BorderRadius.circular(context.sizes.d(3 * Sizes.designWidth / 100).clamp(9, 13)),
@@ -292,7 +292,7 @@ class _SheetNote extends StatelessWidget {
             AppLocalizations.of(context).sheetYourNote,
             style: AppText.of(context).caption.copyWith(color: AppColors.orange),
           ),
-          const SizedBox(height: 5),
+          const SizedBox(height: AppSpace.s5),
           Text(
             text,
             style: AppText.of(context).caption.copyWith(color: AppColors.ink),

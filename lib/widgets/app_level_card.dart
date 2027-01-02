@@ -26,12 +26,12 @@ class AppLevelCard extends StatelessWidget {
     return SelectableCard(
       selected: selected,
       onTap: onTap,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s11),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.only(top: 2),
+            padding: const EdgeInsets.only(top: AppSpace.s2),
             child: Container(
               width: 18,
               height: 18,
@@ -59,7 +59,7 @@ class AppLevelCard extends StatelessWidget {
                   : null,
             ),
           ),
-          const SizedBox(width: 9),
+          const SizedBox(width: AppSpace.s9),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -72,7 +72,7 @@ class AppLevelCard extends StatelessWidget {
                     if (badge != null) AppPill(label: badge!),
                   ],
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpace.s2),
                 Text(
                   caption,
                   style: AppText.of(

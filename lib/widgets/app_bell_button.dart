@@ -41,7 +41,7 @@ class AppBellButton extends ConsumerWidget {
                   child: const Center(
                     child: Icon(
                       Icons.notifications_none,
-                      size: 22,
+                      size: AppIconSize.xl,
                       color: AppColors.heading,
                     ),
                   ),
@@ -55,12 +55,12 @@ class AppBellButton extends ConsumerWidget {
                 child: Container(
                   constraints: const BoxConstraints(minWidth: 20),
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 5,
-                    vertical: 1,
+                    horizontal: AppSpace.s5,
+                    vertical: AppSpace.s1,
                   ),
                   decoration: BoxDecoration(
                     color: AppColors.brandOrange,
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(AppRadius.row),
                   ),
                   child: Text(
                     formatCountAr(unread),

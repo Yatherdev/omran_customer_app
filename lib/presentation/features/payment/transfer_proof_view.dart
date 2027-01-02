@@ -152,7 +152,7 @@ class TransferProofView extends StatelessWidget {
                                 padding: EdgeInsetsDirectional.only(
                                     end: AppSpace.s6),
                                 child: Icon(Icons.check,
-                                    size: 16, color: AppColors.success),
+                                    size: AppIconSize.md, color: AppColors.success),
                               ),
                             Expanded(
                               child: OmranKvLine(

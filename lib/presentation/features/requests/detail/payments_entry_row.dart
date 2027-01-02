@@ -36,8 +36,8 @@ class PaymentsEntryRow extends StatelessWidget {
           child: Row(
             children: [
               const Icon(Icons.payments_outlined,
-                  size: 18, color: AppColors.primary),
-              const SizedBox(width: 9),
+                  size: AppIconSize.base, color: AppColors.primary),
+              const SizedBox(width: AppSpace.s9),
               Expanded(
                 child: Text(
                   l10n.requestPayments,
@@ -53,9 +53,9 @@ class PaymentsEntryRow extends StatelessWidget {
                   maxLines: 1,
                   style: AppText.of(context).caption.copyWith(color: AppColors.warm),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpace.s8),
               ],
-              const Icon(Icons.chevron_right, size: 18, color: AppColors.faint),
+              const Icon(Icons.chevron_right, size: AppIconSize.base, color: AppColors.faint),
             ],
           ),
         ),

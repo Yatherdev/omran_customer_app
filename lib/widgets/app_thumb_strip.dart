@@ -66,7 +66,7 @@ class AppThumb extends StatelessWidget {
               top: 4,
               right: 4,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: AppSpace.s1),
                 decoration: BoxDecoration(
                   color: AppColors.badge,
                   borderRadius: BorderRadius.circular(AppRadius.chip),
@@ -125,7 +125,7 @@ class AppAddThumb extends StatelessWidget {
             color: AppColors.chip,
             borderRadius: BorderRadius.circular(AppRadius.thumb),
           ),
-          child: const Icon(Icons.add, size: 16, color: AppColors.primary),
+          child: const Icon(Icons.add, size: AppIconSize.md, color: AppColors.primary),
         ),
       ),
       ),
@@ -146,7 +146,7 @@ class AppThumbStrip extends StatelessWidget {
       child: Row(
         children: [
           for (var i = 0; i < children.length; i++) ...[
-            if (i > 0) const SizedBox(width: 7),
+            if (i > 0) const SizedBox(width: AppSpace.s7),
             children[i],
           ],
         ],

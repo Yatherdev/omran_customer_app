@@ -101,7 +101,7 @@ class OmranStatusPill extends StatelessWidget {
         border = AppColors.iconSquareBorder;
     }
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(AppRadius.pill),
@@ -116,7 +116,7 @@ class OmranStatusPill extends StatelessWidget {
               height: 5,
               decoration: BoxDecoration(color: fg, shape: BoxShape.circle),
             ),
-            const SizedBox(width: 5),
+            const SizedBox(width: AppSpace.s5),
           ],
           Text(
             label,
@@ -150,7 +150,7 @@ class OmranSectionRule extends StatelessWidget {
             borderRadius: BorderRadius.circular(2),
           ),
         ),
-        const SizedBox(width: 7),
+        const SizedBox(width: AppSpace.s7),
         Text(
           text,
           style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
@@ -174,7 +174,7 @@ class OmranKeyValueRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.s6),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.baseline,
         textBaseline: TextBaseline.alphabetic,
@@ -211,7 +211,7 @@ class OmranStatTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Expanded(
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.s8, horizontal: AppSpace.s6),
         decoration: BoxDecoration(
           color: AppColors.inputFill,
           borderRadius: BorderRadius.circular(AppRadius.tile),
@@ -224,7 +224,7 @@ class OmranStatTile extends StatelessWidget {
               // السلم: الرقم الكبير ٢٠/٧٠٠ (AppText.title) — مش مقاس مخترع.
               style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading),
             ),
-            const SizedBox(height: 1),
+            const SizedBox(height: AppSpace.s1),
             Text(label, style: AppText.of(context).caption.copyWith(color: AppColors.muted)),
           ],
         ),
@@ -249,7 +249,7 @@ class OmranNextStepRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.only(top: last ? 2 : 8, bottom: last ? 0 : 8),
+      padding: EdgeInsets.only(top: last ? AppSpace.s2 : AppSpace.s8, bottom: last ? 0 : AppSpace.s8),
       decoration: BoxDecoration(
         border: last
             ? null
@@ -261,7 +261,7 @@ class OmranNextStepRow extends StatelessWidget {
           Container(
             width: 21,
             height: 21,
-            margin: const EdgeInsets.only(top: 1),
+            margin: const EdgeInsets.only(top: AppSpace.s1),
             decoration: BoxDecoration(
               color: AppColors.accentSoft,
               shape: BoxShape.circle,
@@ -275,7 +275,7 @@ class OmranNextStepRow extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: 9),
+          const SizedBox(width: AppSpace.s9),
           Expanded(
             child: Text(
               text,
@@ -386,7 +386,7 @@ class OmranWaitStepper extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: AppSpace.s6),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [

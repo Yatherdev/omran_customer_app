@@ -47,7 +47,7 @@ class _RoomPhotosState extends ConsumerState<_RoomPhotos> {
         AspectRatio(
           aspectRatio: 3 / 2,
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(AppRadius.control),
             child: Stack(
               children: [
                 PageView.builder(
@@ -135,7 +135,7 @@ class _RoomPhotosState extends ConsumerState<_RoomPhotos> {
           ),
         ),
         if (!single) ...[
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpace.s6),
           Row(
             children: [
               Text(
@@ -157,13 +157,13 @@ class _RoomPhotosState extends ConsumerState<_RoomPhotos> {
                   margin: const EdgeInsetsDirectional.only(start: 4),
                   decoration: BoxDecoration(
                     color: i == _index ? AppColors.primary : AppColors.oak400,
-                    borderRadius: BorderRadius.circular(3),
+                    borderRadius: BorderRadius.circular(AppRadius.hintBar),
                   ),
                 ),
             ],
           ),
         ],
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.s8),
         if (totalAnnotations == 0)
           Text(
             AppLocalizations.of(context).noPhotoComments,
@@ -237,7 +237,7 @@ class _RailArrow extends StatelessWidget {
               ),
             ],
           ),
-          child: Icon(icon, size: 20, color: AppColors.primary),
+          child: Icon(icon, size: AppIconSize.lg, color: AppColors.primary),
         ),
       ),
     );
@@ -257,7 +257,7 @@ class _PhotoAnnotations extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.s8),
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: Text(
@@ -267,10 +267,10 @@ class _PhotoAnnotations extends StatelessWidget {
                 .copyWith(color: AppColors.disabledText),
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: AppSpace.s6),
         for (var i = 0; i < annotations.length; i++) ...[
           Padding(
-            padding: const EdgeInsets.only(bottom: 6),
+            padding: const EdgeInsets.only(bottom: AppSpace.s6),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -289,7 +289,7 @@ class _PhotoAnnotations extends StatelessWidget {
                         .copyWith(color: AppColors.onAccent),
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpace.s8),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -308,7 +308,7 @@ class _PhotoAnnotations extends StatelessWidget {
                             return const SizedBox.shrink();
                           }
                           return Padding(
-                            padding: const EdgeInsets.only(top: 2),
+                            padding: const EdgeInsets.only(top: AppSpace.s2),
                             child: Text(
                               AppLocalizations.of(context).yourReply(reply),
                               style: AppText.of(context).caption
@@ -409,7 +409,7 @@ class _ReviewFooterState extends ConsumerState<_ReviewFooter> {
                     }
                   },
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpace.s8),
                 Expanded(
                   child: widget.hasReplies
                       ? AppButton(
@@ -421,7 +421,7 @@ class _ReviewFooterState extends ConsumerState<_ReviewFooter> {
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.s8),
             AppButtonSecondary(
               label: AppLocalizations.of(context).requestQuoteAction,
               icon: Icons.description_outlined,
@@ -446,7 +446,7 @@ class _DisabledSend extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: AppColors.cardBottom,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.banner),
       ),
       child: Text(
         AppLocalizations.of(context).sendMyComment,
@@ -480,7 +480,7 @@ class _ChangeCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.card),
         border: const BorderDirectional(
           start: BorderSide(color: AppColors.accent, width: 3),
           top: BorderSide(color: AppColors.hairline),
@@ -488,7 +488,7 @@ class _ChangeCard extends StatelessWidget {
           bottom: BorderSide(color: AppColors.hairline),
         ),
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s13, vertical: AppSpace.s12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -535,9 +535,9 @@ class _ChangeCard extends StatelessWidget {
                 .copyWith(color: AppColors.muted)
                 .copyWith(color: AppColors.muted),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpace.s6),
           const Divider(height: 1, color: AppColors.rowLine),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpace.s6),
           Text(
             AppLocalizations.of(context).noChangeIfRejected,
             style: AppText.of(context).caption
@@ -545,7 +545,7 @@ class _ChangeCard extends StatelessWidget {
                 .copyWith(color: AppColors.disabledText),
           ),
           if (state == 'pending' || state == null) ...[
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpace.s10),
             Row(
               children: [
                 Expanded(
@@ -556,7 +556,7 @@ class _ChangeCard extends StatelessWidget {
                     onPressed: () => onRespond(change['id'] as String, true),
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpace.s8),
                 Expanded(
                   child: AppButtonSecondary(
                     label: AppLocalizations.of(context).rejectChange,

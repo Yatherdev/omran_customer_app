@@ -83,7 +83,7 @@ class SuccessScreen extends ConsumerWidget {
           if (address != null && address.isNotEmpty)
             Container(
               padding:
-                  const EdgeInsets.symmetric(horizontal: AppSpace.x4, vertical: 14),
+                  const EdgeInsets.symmetric(horizontal: AppSpace.x4, vertical: AppSpace.s14),
               decoration: BoxDecoration(
                 color: AppColors.cardTop,
                 borderRadius: BorderRadius.circular(AppRadius.control),

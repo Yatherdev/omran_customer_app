@@ -90,10 +90,10 @@ class MembershipCard extends StatelessWidget {
                               ),
                               const Spacer(),
                               const Padding(
-                                padding: EdgeInsets.only(top: 2),
+                                padding: EdgeInsets.only(top: AppSpace.s2),
                                 child: Icon(
                                   Icons.edit_outlined,
-                                  size: 16,
+                                  size: AppIconSize.md,
                                   color: AppColors.brass,
                                 ),
                               ),
@@ -116,7 +116,7 @@ class MembershipCard extends StatelessWidget {
                                         .copyWith(color: AppColors.heading),
                                   ),
                                   if (phone.trim().isNotEmpty) ...[
-                                    const SizedBox(height: 2),
+                                    const SizedBox(height: AppSpace.s2),
                                     Text(
                                       formatPhoneLatin(phone),
                                       style: AppText.of(context).caption
@@ -128,7 +128,7 @@ class MembershipCard extends StatelessWidget {
                               ),
                               const Spacer(),
                               Padding(
-                                padding: const EdgeInsets.only(bottom: 2),
+                                padding: const EdgeInsets.only(bottom: AppSpace.s2),
                                 child: Text(
                                   footer ??
                                       uiCopy(

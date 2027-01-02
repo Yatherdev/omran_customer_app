@@ -21,7 +21,7 @@ class AppSendPhotoCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.card),
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s13, vertical: AppSpace.s12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppRadius.card),
             border: Border.all(color: AppColors.inputBorder, width: 1.5),
@@ -40,7 +40,7 @@ class AppSendPhotoCard extends StatelessWidget {
                 child: const Center(
                   child: Icon(
                     Icons.photo_camera_outlined,
-                    size: 20,
+                    size: AppIconSize.lg,
                     color: AppColors.ink2,
                   ),
                 ),
@@ -56,7 +56,7 @@ class AppSendPhotoCard extends StatelessWidget {
                       style: AppText.of(context).body.copyWith(color: AppColors.body).copyWith(
                         color: AppColors.ink),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpace.s2),
                     Text(
                       'وتابع طلبك مع الفريق',
                       style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
@@ -75,7 +75,7 @@ class AppSendPhotoCard extends StatelessWidget {
                   border: Border.all(color: AppColors.inputBorder),
                 ),
                 child: const Center(
-                  child: Icon(Icons.chevron_right, size: 18, color: AppColors.primary),
+                  child: Icon(Icons.chevron_right, size: AppIconSize.base, color: AppColors.primary),
                 ),
               ),
             ],

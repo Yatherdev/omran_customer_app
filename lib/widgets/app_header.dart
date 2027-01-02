@@ -175,7 +175,7 @@ class _OfflineStripState extends ConsumerState<_OfflineStrip> {
                       ),
                     )
                   else
-                    const AppIcon(OmranIcons.alert, size: 12, color: AppColors.danger),
+                    const AppIcon(OmranIcons.alert, size: AppIconSize.xs, color: AppColors.danger),
                   const SizedBox(width: AppSpace.x2),
                   Text(
                     _busy ? l10n.offlineRetrying : l10n.offlineBanner,
@@ -231,7 +231,7 @@ class AppIconButton extends StatelessWidget {
                 shape: BoxShape.circle,
                 border: Border.all(color: AppColors.inputBorder),
               ),
-              child: Center(child: AppIcon(paths, size: 16)),
+              child: Center(child: AppIcon(paths, size: AppIconSize.md)),
             ),
           ),
         ),

@@ -145,7 +145,7 @@ class OmranListRow extends StatelessWidget {
                   ),
                   if (meta != null)
                     Padding(
-                      padding: const EdgeInsets.only(top: 1),
+                      padding: const EdgeInsets.only(top: AppSpace.s1),
                       child: Text(
                         meta!,
                         style: AppText.of(
@@ -362,7 +362,7 @@ class OmranChatBubble extends StatelessWidget {
                 ),
               if (time != null || (mine && delivery != null))
                 Padding(
-                  padding: const EdgeInsets.only(top: 3),
+                  padding: const EdgeInsets.only(top: AppSpace.s3),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -562,7 +562,7 @@ class OmranUploadBox extends StatelessWidget {
             ),
             if (hint != null && fileName == null)
               Padding(
-                padding: const EdgeInsets.only(top: 2),
+                padding: const EdgeInsets.only(top: AppSpace.s2),
                 child: Text(
                   hint!,
                   style: AppText.of(
@@ -617,7 +617,7 @@ class OmranAmountBlock extends StatelessWidget {
           ),
           if (note != null)
             Padding(
-              padding: const EdgeInsets.only(top: 2),
+              padding: const EdgeInsets.only(top: AppSpace.s2),
               child: Text(
                 note!,
                 style: AppText.of(
@@ -681,7 +681,7 @@ class OmranKvLine extends StatelessWidget {
 /// لو حبيت تنقلها لملف الخطوط، ضيف في [AppType] على `app_typography.dart`:
 /// ```dart
 /// TextStyle get groupLabel => _style(
-///     size: 12, weight: FontWeight.w700, height: 1.4,
+///     size: AppIconSize.xs, weight: FontWeight.w700, height: 1.4,
 ///     color: AppColors.labelSection);
 /// ```
 abstract final class OmranType {

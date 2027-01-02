@@ -364,7 +364,7 @@ class _PhotosBadge extends StatelessWidget {
             size: _kPhotosBadgeIconSize,
             color: AppColors.primary,
           ),
-          const SizedBox(width: 4),
+          const SizedBox(width: AppSpace.s4),
           Text(
             AppLocalizations.of(context).countProdStagePhotos(
                 count, AppFormats.of(AppLocalizations.of(context).localeName)),

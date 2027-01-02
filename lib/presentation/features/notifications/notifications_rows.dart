@@ -97,8 +97,8 @@ class _NotificationRow extends StatelessWidget {
             borderRadius: BorderRadius.circular(AppRadius.card),
             child: AppCard(
               padding: narrow
-                  ? const EdgeInsets.symmetric(horizontal: 12, vertical: 10)
-                  : const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  ? const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s10)
+                  : const EdgeInsets.symmetric(horizontal: AppSpace.s14, vertical: AppSpace.s12),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -150,7 +150,7 @@ class _NotificationRow extends StatelessWidget {
                             if (isNew) ...[
                               const SizedBox(width: AppSpace.s6),
                               Container(
-                                margin: const EdgeInsets.only(top: 6),
+                                margin: const EdgeInsets.only(top: AppSpace.s6),
                                 width: 8,
                                 height: 8,
                                 decoration: const BoxDecoration(

@@ -229,7 +229,7 @@ class AppRouteNotFoundPage extends StatelessWidget {
                     ),
                     child: const Icon(
                       Icons.explore_off_outlined,
-                      size: 24,
+                      size: AppIconSize.xxl,
                       color: AppColors.ink2,
                     ),
                   ),

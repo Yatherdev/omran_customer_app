@@ -197,11 +197,11 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                       decoration: BoxDecoration(
                         color: AppColors.surface,
                         border: Border.all(color: AppColors.hairline),
-                        borderRadius: BorderRadius.circular(9),
+                        borderRadius: BorderRadius.circular(AppRadius.iconSquare),
                       ),
                       child: const Icon(
                         Icons.close,
-                        size: 14,
+                        size: AppIconSize.sm,
                         color: AppColors.primary,
                       ),
                     ),
@@ -269,10 +269,10 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
               if (s.hasSplit) ...[
                 const SizedBox(height: AppSpace.s14),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12),
                   decoration: BoxDecoration(
                     color: AppColors.cardTop,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadius.banner),
                     border: Border.all(color: AppColors.hairline),
                   ),
                   child: QuotePaymentStages(
@@ -314,14 +314,14 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                 onTap: _busy ? null : () => setState(() => _terms = !_terms),
                 borderRadius: BorderRadius.circular(8),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  padding: const EdgeInsets.symmetric(vertical: AppSpace.s6),
                   child: Row(
                     children: [
                       Icon(
                         _terms
                             ? Icons.check_box
                             : Icons.check_box_outline_blank,
-                        size: 18,
+                        size: AppIconSize.base,
                         color: _terms
                             ? AppColors.primary
                             : AppColors.quieterText,
@@ -346,7 +346,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                     onTap: _busy ? null : _openTerms,
                     borderRadius: BorderRadius.circular(6),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      padding: const EdgeInsets.symmetric(vertical: AppSpace.s4),
                       child: Text(
                         l10n.termsAndConditions,
                         style: AppText.of(
@@ -362,10 +362,10 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                 height: 50,
                 child: Material(
                   color: canPay ? AppColors.primary : AppColors.sheetBorder,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(AppRadius.control),
                   child: InkWell(
                     onTap: canPay ? _submit : null,
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(AppRadius.control),
                     child: Center(
                       child: _busy
                           ? const SizedBox(
@@ -394,7 +394,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                   padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 12, 10),
                   decoration: BoxDecoration(
                     color: AppColors.warmBg,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadius.banner),
                     border: Border.all(color: AppColors.warmBorder),
                   ),
                   child: Column(
@@ -413,7 +413,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                         alignment: AlignmentDirectional.centerStart,
                         child: TextButton.icon(
                           onPressed: _teamBusy ? null : _openTeamChat,
-                          icon: const Icon(Icons.chat_bubble_outline, size: 16),
+                          icon: const Icon(Icons.chat_bubble_outline, size: AppIconSize.md),
                           label: Text(
                             l10n.talkToTeamInChat,
                             style: AppText.of(
@@ -421,7 +421,7 @@ class _QuoteConfirmSheetState extends ConsumerState<QuoteConfirmSheet> {
                             ).caption.copyWith(color: AppColors.primary),
                           ),
                           style: TextButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(vertical: 4),
+                            padding: const EdgeInsets.symmetric(vertical: AppSpace.s4),
                             minimumSize: Size.zero,
                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           ),

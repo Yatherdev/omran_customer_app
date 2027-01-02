@@ -143,7 +143,7 @@ class _Instructions extends StatelessWidget {
             for (var i = 0; i < steps.length; i++)
               Padding(
                 padding: EdgeInsets.only(
-                    bottom: i == steps.length - 1 ? 0 : AppSpace.s8),
+                    bottom: i == steps.length - AppSpace.s1 ? 0 : AppSpace.s8),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -166,7 +166,7 @@ class _Instructions extends StatelessWidget {
                     const SizedBox(width: AppSpace.s8),
                     Expanded(
                       child: Padding(
-                        padding: const EdgeInsets.only(top: 1),
+                        padding: const EdgeInsets.only(top: AppSpace.s1),
                         child: Text(
                           steps[i],
                           style: text.caption.copyWith(color: AppColors.muted).copyWith(

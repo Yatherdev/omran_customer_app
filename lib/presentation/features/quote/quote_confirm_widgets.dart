@@ -24,10 +24,10 @@ class _MethodRow extends StatelessWidget {
       child: Container(
         // الارتفاع من المحتوى: العنوان + الوصف + الهامش، مش رقم ثابت.
         constraints: const BoxConstraints(minHeight: 54),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
         decoration: BoxDecoration(
           color: selected ? AppColors.cardTop : AppColors.surface,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppRadius.control),
           border: Border.all(
             color: selected ? AppColors.primary : AppColors.hairline,
           ),
@@ -79,8 +79,8 @@ class _MethodRow extends StatelessWidget {
                         const SizedBox(width: AppSpace.s6),
                         Container(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
+                            horizontal: AppSpace.s8,
+                            vertical: AppSpace.s2,
                           ),
                           decoration: BoxDecoration(
                             color: AppColors.fastestChipBg,
@@ -169,9 +169,9 @@ class _TermsSheet extends StatelessWidget {
               height: 46,
               child: Material(
                 color: AppColors.primary,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(AppRadius.control),
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(AppRadius.control),
                   onTap: () => Navigator.of(context).pop(),
                   child: Center(
                     child: Text(

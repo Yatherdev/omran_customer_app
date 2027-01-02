@@ -24,7 +24,7 @@ class AppSummaryRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s10),
       decoration: missing
           ? BoxDecoration(
               color: AppColors.warmBg,
@@ -39,7 +39,7 @@ class AppSummaryRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(title, style: AppText.of(context).body.copyWith(color: AppColors.body)),
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpace.s2),
                 Text(
                   detail,
                   style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: missing ? AppColors.warm : AppColors.ink2),

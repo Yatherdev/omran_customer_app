@@ -96,7 +96,7 @@ class _SignatureRow extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 24),
+            const SizedBox(width: AppSpace.s24),
             // Left cell: توقيع العميل — الموافقة
             Expanded(
               child: Column(
@@ -323,7 +323,7 @@ class _Footer extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: 6),
+        const SizedBox(width: AppSpace.s6),
         // رقم الصفحة بيتحط في الـPDF لكل صفحة لوحدها؛ الورقة على الشاشة
         // ورقة واحدة، فمفيش رقم هنا.
         if (pageNumber != null)

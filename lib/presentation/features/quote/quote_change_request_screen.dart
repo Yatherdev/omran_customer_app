@@ -160,14 +160,14 @@ class _QuoteChangeRequestScreenState
                 l10n.changeRequestHeading,
                 style: AppText.of(context).pageTitle.copyWith(color: AppColors.heading),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpace.s8),
               Text(
                 l10n.changeRequestIntro,
                 style: AppText.of(context).caption.copyWith(color: AppColors.quietText),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpace.s16),
               _FieldLabel(l10n.whatToChange),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpace.s8),
               Wrap(
                 spacing: 7,
                 runSpacing: 7,
@@ -182,17 +182,17 @@ class _QuoteChangeRequestScreenState
                     ),
                 ],
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpace.s16),
               _FieldLabel(l10n.writeDetails),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpace.s8),
               Container(
                 decoration: BoxDecoration(
                   color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadius.banner),
                   border: Border.all(color: AppColors.sheetBorder),
                 ),
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s6),
                 child: TextField(
                   controller: _details,
                   minLines: 4,
@@ -206,9 +206,9 @@ class _QuoteChangeRequestScreenState
                   ),
                 ),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: AppSpace.s18),
               _FieldLabel(l10n.whatHappensNext),
-              const SizedBox(height: 10),
+              const SizedBox(height: AppSpace.s10),
               QuoteSteps(
                 items: [
                   l10n.changeStep1,
@@ -216,13 +216,13 @@ class _QuoteChangeRequestScreenState
                   l10n.changeStep3,
                 ],
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: AppSpace.s14),
               QuoteNoteBar(
                 text: l10n.currentOfferOpenUntil(
                   quoteDateFromIso(f, data.doc.validUntil),
                 ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: AppSpace.s6),
               QuoteTextLink(
                 label: l10n.dontWantOffer,
                 onTap: _busy ? null : () => _reject(data),
@@ -246,7 +246,7 @@ class _QuoteChangeRequestScreenState
                   busy: _busy,
                   onTap: () => _submit(data),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpace.s2),
                 QuoteGhostButton(
                   label: l10n.backToOffer,
                   onTap: () => context.pop(),
@@ -290,10 +290,10 @@ class _ReasonChip extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
         decoration: BoxDecoration(
           color: selected ? AppColors.primary : AppColors.surface,
-          borderRadius: BorderRadius.circular(9),
+          borderRadius: BorderRadius.circular(AppRadius.iconSquare),
           border: Border.all(color: selected ? AppColors.primary : AppColors.quietLine),
         ),
         child: Text(

@@ -175,7 +175,7 @@ class FactRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 7),
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.s7),
       decoration: BoxDecoration(
         border: last
             ? null
@@ -227,7 +227,7 @@ class StagePhotoRail extends StatelessWidget {
     return Row(
       children: [
         for (var i = 0; i < urls.length && i < 3; i++) ...[
-          if (i > 0) const SizedBox(width: 6),
+          if (i > 0) const SizedBox(width: AppSpace.s6),
           Expanded(
             child: Semantics(
               button: onTap != null,
@@ -276,10 +276,10 @@ class SignatureTarget extends StatelessWidget {
         painter: _DashPainter(),
         child: Container(
           width: double.infinity,
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(AppSpace.s12),
           decoration: BoxDecoration(
             color: AppColors.signatureBg,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(AppRadius.control),
           ),
           child: signed
               ? Column(
@@ -295,12 +295,12 @@ class SignatureTarget extends StatelessWidget {
                 )
               : Column(
                   children: [
-                    const Icon(Icons.draw, size: 20, color: AppColors.accent),
-                    const SizedBox(height: 6),
+                    const Icon(Icons.draw, size: AppIconSize.lg, color: AppColors.accent),
+                    const SizedBox(height: AppSpace.s6),
                     Text(AppLocalizations.of(context).tapToSignHere,
                         style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(
                             color: AppColors.primary)),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppSpace.s4),
                     Text(AppLocalizations.of(context).signatureUsesDeviceDate,
                         style: AppText.of(context).caption.copyWith(color: AppColors.muted)
                             .copyWith(color: AppColors.disabledText)),
@@ -343,7 +343,7 @@ class JourneyFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 12, bottom: 8),
+        padding: const EdgeInsets.only(top: AppSpace.s12, bottom: AppSpace.s8),
         child: Center(
           child: Text(text,
               style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(color: AppColors.disabledText)),
@@ -406,10 +406,10 @@ class JourneyChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s3),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppRadius.chip),
       ),
       child: Text(label,
           style: AppText.of(context).caption.copyWith(color: AppColors.muted).copyWith(

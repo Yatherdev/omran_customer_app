@@ -140,7 +140,7 @@ class PhotoSheetView extends StatelessWidget {
                               start: 4,
                               child: Container(
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: AppSpace.s6, vertical: 1),
+                                    horizontal: AppSpace.s6, vertical: AppSpace.s1),
                                 decoration: BoxDecoration(
                                   color: AppColors.badge,
                                   borderRadius:

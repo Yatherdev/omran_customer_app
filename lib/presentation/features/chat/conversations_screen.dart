@@ -98,7 +98,7 @@ class ConversationsBody extends ConsumerWidget {
                         context,
                       ).pageTitle.copyWith(color: AppColors.heading),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpace.s2),
                     Text(
                       l10n.conversationsSubtitle,
                       style: AppText.of(context).caption
@@ -169,7 +169,7 @@ class ThreadSectionLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 2),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s2),
       child: OmranSectionRule(text),
     );
   }
@@ -206,11 +206,11 @@ class OrderThreadRow extends ConsumerWidget {
             height: 46,
             decoration: BoxDecoration(
               color: AppColors.inputFill,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(AppRadius.control),
               border: Border.all(color: AppColors.iconSquareBorder),
             ),
             child: Center(
-              child: AppIcon(icon, size: 22, color: AppColors.textBrown),
+              child: AppIcon(icon, size: AppIconSize.xl, color: AppColors.textBrown),
             ),
           ),
           const SizedBox(width: AppSpace.x3),
@@ -226,7 +226,7 @@ class OrderThreadRow extends ConsumerWidget {
                     context,
                   ).sectionTitle.copyWith(color: AppColors.heading),
                 ),
-                const SizedBox(height: 3),
+                const SizedBox(height: AppSpace.s3),
                 Row(
                   children: [
                     Flexible(
@@ -249,12 +249,12 @@ class OrderThreadRow extends ConsumerWidget {
                         ).caption.copyWith(color: AppColors.muted),
                       ),
                     ),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: AppSpace.s6),
                     OmranStatusPill(label: status, tone: tone),
                   ],
                 ),
                 if ((thread.expertName ?? '').trim().isNotEmpty) ...[
-                  const SizedBox(height: 2),
+                  const SizedBox(height: AppSpace.s2),
                   Text(
                     uiCopy(
                       AppLocalizations.of(context),
@@ -272,7 +272,7 @@ class OrderThreadRow extends ConsumerWidget {
             ),
           ),
           const SizedBox(width: AppSpace.x2),
-          const Icon(Icons.chevron_right, size: 20, color: AppColors.oak400),
+          const Icon(Icons.chevron_right, size: AppIconSize.lg, color: AppColors.oak400),
         ],
       ),
     );
@@ -322,13 +322,13 @@ class GeneralChatCard extends ConsumerWidget {
             height: 46,
             decoration: BoxDecoration(
               color: AppColors.paper,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(AppRadius.control),
               border: Border.all(color: AppColors.warmBorder),
             ),
             child: const Center(
               child: Icon(
                 Icons.chat_bubble_outline,
-                size: 20,
+                size: AppIconSize.lg,
                 color: AppColors.brandOrange,
               ),
             ),
@@ -344,7 +344,7 @@ class GeneralChatCard extends ConsumerWidget {
                       .copyWith(color: AppColors.body)
                       .copyWith(color: AppColors.heading),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpace.s2),
                 Text(
                   l10n.generalChatSubtitle,
                   style: AppText.of(
@@ -356,7 +356,7 @@ class GeneralChatCard extends ConsumerWidget {
           ),
           const Icon(
             Icons.chevron_left,
-            size: 20,
+            size: AppIconSize.lg,
             color: AppColors.quieterText,
           ),
         ],

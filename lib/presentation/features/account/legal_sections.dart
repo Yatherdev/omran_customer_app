@@ -120,12 +120,12 @@ class _Summary extends StatelessWidget {
           for (var i = 0; i < lines.length; i++)
             Padding(
               padding: EdgeInsets.only(
-                  bottom: i == lines.length - 1 ? 0 : AppSpace.s6),
+                  bottom: i == lines.length - AppSpace.s1 ? 0 : AppSpace.s6),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Padding(
-                    padding: const EdgeInsets.only(top: 8),
+                    padding: const EdgeInsets.only(top: AppSpace.s8),
                     child: Container(
                       width: 4,
                       height: 4,
@@ -273,7 +273,7 @@ class _SectionBlock extends StatelessWidget {
               const SizedBox(width: AppSpace.s10),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.only(top: 2),
+                  padding: const EdgeInsets.only(top: AppSpace.s2),
                   child: Text(section.title, style: text.sectionTitle.copyWith(color: AppColors.heading)),
                 ),
               ),
@@ -318,7 +318,7 @@ class _LegalLine extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.only(top: 10),
+            padding: const EdgeInsets.only(top: AppSpace.s10),
             child: Container(
               width: 4,
               height: 4,

@@ -114,14 +114,14 @@ class _RoomsSheetState extends State<_RoomsSheet> {
               ] else
                 const SizedBox(height: _roomsSubGap),
               Container(
-                margin: const EdgeInsets.symmetric(horizontal: 20),
+                margin: const EdgeInsets.symmetric(horizontal: AppSpace.s20),
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 14,
+                  horizontal: AppSpace.s14,
+                  vertical: AppSpace.s14,
                 ),
                 decoration: BoxDecoration(
                   color: AppColors.paperAlt,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(AppRadius.card),
                   border: Border.all(color: AppColors.divider),
                 ),
                 child: Column(
@@ -131,23 +131,23 @@ class _RoomsSheetState extends State<_RoomsSheet> {
                       l10n.roomTab(_twoDigits(_tab + 1, formats)),
                       style: AppText.of(context).caption.copyWith(color: AppColors.orange),
                     ),
-                    const SizedBox(height: 3),
+                    const SizedBox(height: AppSpace.s3),
                     Text(
                       activeName,
                       style: AppText.of(context).caption.copyWith(color: AppColors.ink),
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: AppSpace.s10),
                     _FieldsGrid(rows: activeSpecs),
                     if (activeNotes.isNotEmpty) ...[
-                      const SizedBox(height: 12),
+                      const SizedBox(height: AppSpace.s12),
                       _SheetNote(text: activeNotes),
                     ],
                   ],
                 ),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: AppSpace.s14),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpace.s20),
                 child: _SheetCloseButton(
                   onTap: () => Navigator.of(context).pop(),
                 ),

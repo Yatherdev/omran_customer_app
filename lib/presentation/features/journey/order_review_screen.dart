@@ -312,7 +312,7 @@ class _ReviewBody extends StatelessWidget {
                             AppFormats.of(
                                 AppLocalizations.of(context).localeName)),
                       ),
-                      const SizedBox(width: 7),
+                      const SizedBox(width: AppSpace.s7),
                       OmranStatTile(
                         value: _countOrDash(
                           photos,
