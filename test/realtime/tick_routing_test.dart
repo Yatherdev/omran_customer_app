@@ -35,8 +35,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 final _client = SupabaseClient('https://example.supabase.co', 'anon');
 
-int _n() => 0;
-
 class _Receipt extends ReceiptRepository {
   _Receipt() : super(_client);
   int calls = 0;
@@ -276,7 +274,7 @@ void main() {
 
   /// بيقرا provider مرة، وبعدين بيبعت تغيير على كل نوع لوحده ويشوف مين
   /// اللي أعاد القراءة. [expected] هو النوع (أو الأنواع) اللي المفروض تعيد.
-  Future<void> follows(String name, ProviderListenable listen,
+  Future<void> follows(String name, ProviderListenable<Object?> listen,
       int Function() count, Set<DbTickKind> expected) async {
     final sub = container.listen<Object?>(listen, (_, __) {});
     await pumpEventQueue();

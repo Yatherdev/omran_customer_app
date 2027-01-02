@@ -15,6 +15,7 @@ import 'package:omran/presentation/features/quote/quote_approved_screen.dart';
 import 'package:omran/presentation/features/quote/quote_document.dart';
 import 'package:omran/presentation/features/quote/quote_view_data.dart';
 import 'package:omran/presentation/features/quote/quote_view_screen.dart';
+import 'package:omran/presentation/features/payment/transfer_screen.dart';
 
 import '../support/fonts.dart';
 import 'package:omran/l10n/app_localizations.dart';
@@ -146,6 +147,17 @@ void main() {
               QuoteViewScreen(versionId: state.pathParameters['versionId']!),
         ),
         GoRoute(
+          path: '/pay/:requestId/vodafone',
+          builder: (_, state) => TransferInstructionsScreen(
+            requestId: state.pathParameters['requestId']!,
+            method: 'vodafone_cash',
+            afterUploadVersion:
+                state.uri.queryParameters['next'] == 'approved'
+                    ? state.uri.queryParameters['version']
+                    : null,
+          ),
+        ),
+        GoRoute(
           path: '/quote/:versionId/approved',
           builder: (_, state) => QuoteApprovedScreen(
             versionId: state.pathParameters['versionId']!,
@@ -169,7 +181,12 @@ void main() {
             },
           ),
         ],
-        child: MaterialApp.router(routerConfig: router),
+        child: MaterialApp.router(
+          routerConfig: router,
+          locale: const Locale('ar'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -193,8 +210,9 @@ void main() {
     expect(payments.submitCalls, 1);
     expect(payments.lastTerms, isTrue);
     expect(payments.lastMethod, 'vodafone_cash');
-    // والطلب مش واقف: الشاشة اللي بعد الاعتماد ظهرت.
-    expect(find.text('تم اعتماد عرضك'), findsOneWidget);
+    // والطلب مش واقف: التحويل بيروح لتعليمات التحويل عشان الإثبات،
+    // وشاشة «تم اعتماد عرضك» بتتفتح بعد ما الإثبات يترفع.
+    expect(find.byType(TransferInstructionsScreen), findsOneWidget);
   });
 
   testWidgets('الدفعة المدفوعة بترجع للعميل برقمها وصورة إثباتها', (tester) async {

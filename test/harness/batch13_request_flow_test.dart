@@ -9,7 +9,6 @@ import 'package:omran/data/models/catalog.dart';
 import 'package:omran/data/request_repository.dart';
 import 'package:omran/l10n/app_localizations.dart';
 import 'package:omran/presentation/features/new_request/journey_store.dart';
-import 'package:omran/presentation/features/new_request/room_picker_screen.dart';
 import 'package:omran/presentation/navigation/app_routes.dart';
 
 import '../support/fonts.dart';

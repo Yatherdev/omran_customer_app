@@ -6,9 +6,6 @@ import 'package:gotrue/gotrue.dart' show AuthException, AuthResponse;
 import 'package:omran/core/theme/theme.dart';
 import 'package:omran/data/auth_repository.dart';
 import 'package:omran/l10n/app_localizations.dart';
-import 'package:omran/data/journey_repository.dart';
-import 'package:omran/data/realtime.dart';
-import 'package:omran/presentation/features/journey/order_contract_screen.dart';
 import 'package:omran/presentation/navigation/app_routes.dart';
 
 import '../support/fonts.dart';
@@ -48,45 +45,6 @@ class _FakeAuth implements AuthRepository {
   dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
 }
 
-class _FakeJourney implements JourneyRepository {
-  int signCalls = 0;
-  String? signedName;
-
-  @override
-  Future<Map<String, dynamic>> contract(String requestId,
-          {String? contractId}) async =>
-      <String, dynamic>{
-        'order_number': 'OM-001170',
-        'customer_name': 'Yasmin Adel',
-        'customer_phone': '01012345678',
-        'contract': <String, dynamic>{
-          'id': 'c1',
-          'number': 'CT-OM-001170',
-          'issued_at': '2026-12-20T10:00:00Z',
-          'signed_at': null,
-          'signature_name': null,
-          'total_egp': 62000,
-          'product_line': 'Kitchen',
-          'lead_days': 45,
-          'delivery_date': '2027-02-05',
-          'warranty_months': 24,
-          'replacement_days': 14,
-          'terms': '١. نطاق العرض: يشمل البنود المكتوبة فيه فقط.',
-          'lines': <Map<String, dynamic>>[],
-          'payments': <Map<String, dynamic>>[],
-        },
-      };
-
-  @override
-  Future<void> signContract(String requestId, String name, String device,
-      {String? contractId}) async {
-    signCalls++;
-    signedName = name;
-  }
-
-  @override
-  dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
-}
 
 Widget _app({required String lang, required _FakeAuth auth}) {
   return ProviderScope(

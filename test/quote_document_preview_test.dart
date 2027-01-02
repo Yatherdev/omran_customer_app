@@ -170,6 +170,8 @@ void main() {
       await tester.binding.setSurfaceSize(Size(width, 1600));
       await tester.pumpWidget(MaterialApp(
         debugShowCheckedModeBanner: false,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Directionality(
           textDirection: TextDirection.rtl,
           child: MediaQuery(

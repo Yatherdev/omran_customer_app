@@ -11,14 +11,11 @@ import '../support/fonts.dart';
 import 'support/harness.dart';
 
 class _FakeAccount implements AccountRepository {
-  _FakeAccount({this.failWith});
-  final AccountDeletionException? failWith;
   int deletes = 0;
 
   @override
   Future<void> deleteAccount() async {
     deletes++;
-    if (failWith != null) throw failWith!;
   }
 
   @override
